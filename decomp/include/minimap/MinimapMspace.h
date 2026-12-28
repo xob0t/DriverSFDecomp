@@ -1,0 +1,630 @@
+#ifndef DSF_SPIKE_MINIMAP_MSPACE_H
+#define DSF_SPIKE_MINIMAP_MSPACE_H
+
+#include <stddef.h>
+#include <intrin.h>
+#include "common/dsf_base.h"
+#include "common/PoolListLink.h"
+#include "common/VehicleDeletionListener.h"
+#include "common/LocalPlayerCountService.h"
+#include "minimap/QuadBatcher.h"
+
+inline void * __cdecl operator new(size_t, void *p) {
+    return p;
+}
+inline void __cdecl operator delete(void *, void *) {
+}
+
+extern "C" {
+    void __cdecl GameAllocator_Free(void *ptr);
+
+    // Mspace C functions
+    void * __cdecl Mspace_Create(void *externalBuf, uint32_t capacity, bool threadSafe);
+    void __cdecl Mspace_Destroy(void **mspacePtr);
+    void __cdecl Mspace_SetThreadSafe(void *mspace, bool threadSafe);
+    void * __cdecl Mspace_Malloc(void *mspace, uint32_t size);
+    void * __cdecl Mspace_Memalign(void *mspace, uint32_t alignment, uint32_t size);
+    void * __cdecl Mspace_Realloc(void *mspace, void *ptr, uint32_t size);
+    void __cdecl Mspace_FreeAndNull(void *mspace, void **ptr);
+    void __cdecl Mspace_GetUsageStats(void *mspace, uint32_t *outA, uint32_t *outB, uint32_t *outC);
+
+    // Vertex decl
+    void * __cdecl VertexDecl_GetMinimapVehicleQuad(void *outDecl);
+}
+
+// Render state stack
+void __cdecl RenderStateStack_PushLayerA(uint8_t layer);
+void __cdecl RenderStateStack_PushLayerB(uint8_t layer);
+void __cdecl RenderStateStack_PopLayerA();
+void __cdecl RenderStateStack_PopLayerB();
+
+// =========================================================================
+// MspaceTable
+// =========================================================================
+
+class MspaceTable {
+public:
+    void *m_mspaces[7]; // +0x00
+
+    bool CreateSlot(uint32_t capacity, int32_t slot, bool threadSafe);
+    void DestroySlot(int32_t slot);
+    void SetSlotThreadSafe(int32_t slot, bool threadSafe);
+    void *Alloc(uint32_t size, int32_t slot);
+    void *Memalign(uint32_t alignment, uint32_t size, int32_t slot);
+    void *Realloc(void *ptr, uint32_t size, int32_t slot);
+    void Free(void *ptr, int32_t slot);
+    void GetSlotStats(int32_t slot, uint32_t *outA, uint32_t *outB, uint32_t *outC);
+    void DestroyAll();
+};
+
+// =========================================================================
+// Forward declarations & Engine services
+// =========================================================================
+
+class GameVehicle;
+class MinimapManager;
+class WorldMap3DRenderer;
+class MinimapMarkerManager;
+class OneShotSoundManager;
+class ShiftRenderOwner;
+class CameraSystem;
+class Camera;
+class GraphicsManager;
+class MinimapVehicleQuadGen;
+
+struct RenderTargetHandle {
+    uint32_t handle;
+
+    RenderTargetHandle() {}
+    RenderTargetHandle(uint32_t h) : handle(h) {}
+};
+
+struct GameVehicleHandle {
+    GameVehicle *ptr;
+
+    GameVehicleHandle() : ptr(0) {}
+    GameVehicleHandle(GameVehicle *p) : ptr(p) {}
+};
+
+struct MeshGenPtr {
+    MinimapVehicleQuadGen *ptr;
+
+    MeshGenPtr(MinimapVehicleQuadGen *p) : ptr(p) {}
+    MeshGenPtr(const MeshGenPtr &other) : ptr(other.ptr) {}
+};
+
+class PlayerViewportRenderer {
+public:
+    uint8_t m_pad_0000[0x23AC];
+    int32_t m_renderMode; // +0x23AC
+};
+
+class WorldRenderController {
+public:
+    void                   *m_vftable;               // +0x00
+    void                   *m_renderCallbackVftable; // +0x04
+    float                   m_backbufferDims[2];     // +0x08
+    uint8_t                 m_pad_10[0x08];          // +0x10
+    float                   m_viewportShaderScale[2];// +0x18
+    PlayerViewportRenderer *m_viewports[2];          // +0x20
+    int32_t                 m_activeViewportCount;   // +0x28
+    void                   *m_rootRenderSlot;        // +0x2C
+};
+
+class GameVehicle {
+public:
+    void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
+    void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
+};
+
+class OneShotSoundManager {
+public:
+    uint32_t PlayGUIByEventId(uint32_t eventId, bool8_t preventDuplicate);
+};
+
+class MinimapMarkerManager {
+public:
+    void SetMinimapMarkerViewportId(uint32_t markerHandle, int32_t viewportId);
+};
+
+class ShiftRenderOwner {
+public:
+    void DestroyViewportAndRenderTarget(void **renderViewPtr);
+};
+
+class Camera {
+public:
+    uint32_t GetHandle() const;
+};
+
+class CameraSystem {
+public:
+    void DeleteCamera(uint32_t cameraHandle);
+};
+
+class GraphicsManager {
+public:
+    uint64_t CreateDynamicMesh(const void *vertexDecl, uint32_t numVerts, uint32_t numIndices, uint32_t flags, MeshGenPtr generator);
+};
+
+class ResourceObjectPoolOwner {
+public:
+    void Free(void *ptr);
+};
+
+extern ResourceObjectPoolOwner g_ResourceObjectPoolOwner;
+extern bool8_t g_PauseMenuActiveFlag;
+extern bool8_t g_PauseMapExitFlag;
+extern uint32_t g_WorldMap3D_RoadParam;
+
+template <typename T>
+struct ServiceProxy {
+    T *ptr;
+    ServiceProxy(T *p) : ptr(p) {}
+    T *operator->() { return ptr; }
+};
+
+class Engine {
+public:
+    uint8_t                         m_pad_000[0x00C];
+    GraphicsManager                *m_graphicsManager;       // +0x00C
+    uint8_t                         m_pad_010[0x004];
+    ShiftRenderOwner               *m_shiftRenderOwner;      // +0x014
+    uint8_t                         m_pad_018[0x0D8];
+    WorldMap3DRenderer             *m_worldMap3DRenderer;    // +0x0F0
+    uint8_t                         m_pad_0F4[0x254];
+    CameraSystem * volatile         m_cameraSystem;          // +0x348
+    uint8_t                         m_pad_34C[0x06C];
+    WorldRenderController          *m_worldRenderController; // +0x3B8
+    uint8_t                         m_pad_3BC[0x36C];
+    OneShotSoundManager            *m_oneShotSoundManager;   // +0x728
+    uint8_t                         m_pad_72C[0x018];
+    uint32_t                        m_localPlayerCount;  // +0x744, service address
+    uint8_t                         m_pad_748[0x01C];
+    MinimapMarkerManager * volatile m_minimapMarkerManager;  // +0x764
+
+    static Engine *s_instance;
+    static Engine * __cdecl GetSingleton();
+
+    static Engine *Get() {
+        if (s_instance == 0) {
+            s_instance = GetSingleton();
+        }
+        return s_instance;
+    }
+
+    static ServiceProxy<CameraSystem> GetCameraSystemProxy() {
+        return ServiceProxy<CameraSystem>(Get()->m_cameraSystem);
+    }
+
+    static ServiceProxy<MinimapMarkerManager> GetMinimapMarkerManagerProxy() {
+        return ServiceProxy<MinimapMarkerManager>(Get()->m_minimapMarkerManager);
+    }
+};
+
+typedef char assert_player_count_slot[offsetof(Engine, m_localPlayerCount) == 0x744 ? 1 : -1];
+
+// =========================================================================
+// Fixed containers used in Minimap
+// =========================================================================
+
+template <typename T>
+inline T *FindLinear(T *first, T *last, const T &val) {
+    for (; first != last; ++first) {
+        if (val == *first) {
+            break;
+        }
+    }
+    return first;
+}
+
+template <typename T, int Capacity>
+struct FixedVector {
+    T        data[Capacity];
+    uint32_t count;
+
+    struct Iterator {
+        T *ptr;
+        Iterator() : ptr(0) {}
+        Iterator(T *p) : ptr(p) {}
+    };
+
+    T *Begin() { return data; }
+    T *End() { return data + count; }
+    uint32_t Size() const { return count; }
+
+    void PushBack(const T &val) {
+        T *slot = &data[count];
+        if (slot != 0) {
+            *slot = val;
+        }
+        count++;
+    }
+
+    __declspec(noinline) Iterator Erase(Iterator pos);
+};
+
+struct HighlightTrackerEntry {
+    uint32_t words[7];
+};
+
+struct UnderTrailerArrowEntry {
+    uint32_t words[5];
+};
+
+template <typename T, int Capacity>
+struct FixedPoolListEx {
+    void                     *pool_free_head;
+    uint32_t                  free_count;
+    uint32_t                  active_count;
+    IntrusiveNode<T>          nodes[Capacity];
+    IntrusiveListSentinel<T>  sentinel;
+
+    void PushFront(const T &val);
+    void PushBack(const T &val);
+    IntrusiveNode<T> *AllocAndCopy(const T &val);
+
+    IntrusiveNode<T> *Begin() { return sentinel.next; }
+    IntrusiveNode<T> *EndPtr() { return reinterpret_cast<IntrusiveNode<T> *>(&sentinel); }
+
+    bool IsFull() const {
+        return pool_free_head == reinterpret_cast<const void *>(&sentinel);
+    }
+
+    void PopBackUnlink() {
+        IntrusiveNode<T> *end = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
+        IntrusiveNode<T> *node = *reinterpret_cast<IntrusiveNode<T> * volatile *>(&end->prev);
+        IntrusiveNode<T> *prev = node->prev;
+        node->prev = reinterpret_cast<IntrusiveNode<T> *>(pool_free_head);
+        free_count++;
+        active_count--;
+        pool_free_head = node;
+        prev->next = end;
+        end->prev = prev;
+    }
+
+    void InitEmpty() {
+        pool_free_head = &nodes[0];
+        free_count = 0;
+        active_count = 0;
+        sentinel.next = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
+        sentinel.prev = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
+    }
+
+    FixedPoolListEx() {
+        InitEmpty();
+    }
+
+    FixedPoolListEx(const FixedPoolListEx<T, Capacity> &other);
+};
+
+// The return type of the out-of-line AllocAndCopy is part of its decorated name.
+template <>
+struct IntrusiveNode<UnderTrailerArrowEntry> : dsf::PoolListNode<UnderTrailerArrowEntry> {};
+
+template <typename T, int Capacity, typename NodeType>
+struct MinimapPoolStorage {
+    typedef dsf::PoolListLink<T> Link;
+    typedef NodeType Node;
+
+    Node     *pool_free_head;
+    uint32_t  free_count;
+    uint32_t  active_count;
+    Node      nodes[Capacity];
+    Link      sentinel;
+
+    void InitEmpty() {
+        pool_free_head = &nodes[0];
+        free_count = 0;
+        active_count = 0;
+        sentinel.next = &sentinel;
+        sentinel.prev = &sentinel;
+    }
+};
+
+template <>
+struct FixedPoolListEx<UnderTrailerArrowEntry, 32>
+    : MinimapPoolStorage<UnderTrailerArrowEntry, 32, IntrusiveNode<UnderTrailerArrowEntry> > {
+    FixedPoolListEx() { InitEmpty(); }
+    FixedPoolListEx(const FixedPoolListEx &other);
+    Node *AllocAndCopy(const UnderTrailerArrowEntry &val);
+};
+
+template <>
+struct FixedPoolListEx<HighlightTrackerEntry, 64>
+    : MinimapPoolStorage<HighlightTrackerEntry, 64, dsf::PoolListNode<HighlightTrackerEntry> > {
+    FixedPoolListEx() { InitEmpty(); }
+    FixedPoolListEx(const FixedPoolListEx &other);
+    void PushBack(const HighlightTrackerEntry &val);
+};
+
+template <>
+struct FixedPoolListEx<float, 32>
+    : MinimapPoolStorage<float, 32, dsf::PoolListNode<float> > {
+    FixedPoolListEx() { InitEmpty(); }
+    FixedPoolListEx(const FixedPoolListEx &other);
+    void PushBack(const float &val);
+};
+
+typedef FixedPoolListEx<UnderTrailerArrowEntry, 32> MinimapArrowList;
+typedef FixedPoolListEx<HighlightTrackerEntry, 64> MinimapTrackerList;
+typedef FixedPoolListEx<float, 32> MinimapFloatList;
+DSF_LAYOUT_ASSERT(sizeof(MinimapArrowList::Node) == 0x1C, minimap_arrow_node);
+DSF_LAYOUT_ASSERT(offsetof(MinimapArrowList::Node, value) == 8, minimap_arrow_value);
+DSF_LAYOUT_ASSERT(offsetof(MinimapArrowList, nodes) == 0x0C, minimap_arrow_nodes);
+DSF_LAYOUT_ASSERT(offsetof(MinimapArrowList, sentinel) == 0x38C, minimap_arrow_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(MinimapArrowList) == 0x394, minimap_arrow_list);
+DSF_LAYOUT_ASSERT(sizeof(MinimapTrackerList::Node) == 0x24, minimap_tracker_node);
+DSF_LAYOUT_ASSERT(offsetof(MinimapTrackerList::Node, value) == 8, minimap_tracker_value);
+DSF_LAYOUT_ASSERT(offsetof(MinimapTrackerList, nodes) == 0x0C, minimap_tracker_nodes);
+DSF_LAYOUT_ASSERT(offsetof(MinimapTrackerList, sentinel) == 0x90C, minimap_tracker_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(MinimapTrackerList) == 0x914, minimap_tracker_list);
+DSF_LAYOUT_ASSERT(sizeof(MinimapFloatList::Node) == 0x0C, minimap_float_node);
+DSF_LAYOUT_ASSERT(sizeof(MinimapFloatList::Link) == 8, minimap_float_link);
+DSF_LAYOUT_ASSERT(sizeof(MinimapFloatList) == 0x194, minimap_float_list);
+
+// =========================================================================
+// Interfaces / Base classes
+// =========================================================================
+
+class IPropSystemListener {
+public:
+    virtual ~IPropSystemListener() {}
+};
+
+class IMinimapManagerBase {
+public:
+    virtual ~IMinimapManagerBase() {}
+};
+
+// =========================================================================
+// Minimap subcomponents
+// =========================================================================
+
+class MinimapRoadTileGrid {
+public:
+    uint8_t m_pad_04[0x8D34]; // +0x04 .. +0x8D38 (TrafficLaneMovie.h)
+
+    virtual ~MinimapRoadTileGrid();
+    void RenderVisibleTiles(
+        void *renderCtx,
+        uint32_t flags,
+        float rangeX,
+        float rangeZ,
+        Vec4f camPos,
+        uint32_t roadParam,
+        float param10
+    );
+};
+
+class MinimapPlayerMarker {
+public:
+    uint8_t  m_pad_00[0x28];
+    uint32_t m_markerHandle; // +0x28
+
+    void BindViewport(int32_t viewportId);
+};
+
+struct MinimapHighlightEntry {
+    uint32_t modelUid;
+    bool     flag;
+    uint8_t  pad[3];
+
+    bool operator==(const MinimapHighlightEntry &other) const {
+        return modelUid == other.modelUid && flag == other.flag;
+    }
+
+    bool operator!=(const MinimapHighlightEntry &other) const {
+        bool res = true;
+        if (modelUid == other.modelUid) {
+            res = (flag != other.flag);
+        }
+        return res;
+    }
+};
+
+class MinimapUnderTrailerArrows : public IPropSystemListener, public IVehicleDeletionListener {
+public:
+    int32_t                                     m_viewportIndex;    // +0x08
+    float                                       m_unk0C;            // +0x0C
+    FixedPoolListEx<GameVehicle *, 32>          m_excludedVehicles; // +0x10 .. +0x1A4
+    FixedPoolListEx<UnderTrailerArrowEntry, 32> m_activeArrows;     // +0x1A4 .. +0x538
+
+    MinimapUnderTrailerArrows();
+    virtual ~MinimapUnderTrailerArrows();
+
+    void ExcludeVehicle(GameVehicle *vehicle);
+    void ClearExcludedVehicles();
+    void ClearActiveArrows();
+    void *ScalarDeletingDtor(uint8_t flags);
+};
+
+class MinimapVehicleQuadGen {
+public:
+    virtual void Generate() = 0;
+};
+
+class MinimapVehicleQuadGenImpl : public MinimapVehicleQuadGen {
+public:
+    virtual void Generate() {}
+};
+
+struct MinimapViewport {
+    Mat44f                                     m_regularVehicleMatrices[512];     // +0x00000
+    uint32_t                                   m_regularVehicleCount;             // +0x08000
+    Mat44f                                     m_highlightedVehicleMatrices[512]; // +0x08004
+    uint32_t                                   m_highlightedVehicleMatrixCount;   // +0x10004
+    FixedPoolListEx<HighlightTrackerEntry, 64> m_highlightTrackers;               // +0x10008 .. +0x1091C
+    FixedVector<MinimapHighlightEntry, 64>     m_highlightedVehicleModels;        // +0x1091C .. +0x10B20
+    GameVehicle                               *m_excludedHighlightVehicles[64];   // +0x10B20 .. +0x10C20
+    uint32_t                                   m_excludedHighlightVehicleCount;   // +0x10C20
+    MinimapUnderTrailerArrows                  m_underTrailerArrows;              // +0x10C24 .. +0x1115C
+    RenderTargetHandle                         m_renderTargetHandle;              // +0x1115C
+    uint32_t                                   m_renderViewHandle;                // +0x11160
+    Mat44f                                     m_computedCameraMatrix;            // +0x11164 .. +0x111A4
+    uint8_t                                    m_pad_111A4[0x04];                 // +0x111A4 .. +0x111A8
+    MinimapRoadTileGrid                        m_roadTileGrid;                    // +0x111A8 .. +0x19EE0
+    uint8_t                                    m_pad_19EE0[0x44];                 // +0x19EE0 .. +0x19F24
+    MinimapPlayerMarker                        m_playerMarker;                    // +0x19F24 .. +0x19F50
+    Mat44f                                     m_targetMatrix;                    // +0x19F50 .. +0x19F90
+    float                                      m_mapHeadingRad;                   // +0x19F90
+    uint32_t                                   m_pad_19F94;                       // +0x19F94
+    uint64_t                                   m_vehicleQuadMeshUid;              // +0x19F98
+    uint32_t                                   m_markerHandleA;                   // +0x19FA0
+    uint32_t                                   m_markerHandleB;                   // +0x19FA4
+    uint8_t                                    m_pad_19FA8[0x08];                 // +0x19FA8
+    float                                      m_viewportAspectRatio;             // +0x19FB0
+    float                                      m_viewportFov;                     // +0x19FB4
+    float                                      m_cameraHeight;                    // +0x19FB8
+    uint8_t                                    m_pad_19FBC[0x08];                 // +0x19FBC
+    float                                      m_cameraDistanceBehind;            // +0x19FC4
+    uint8_t                                    m_pad_19FC8[0x08];                 // +0x19FC8
+    float                                      m_cameraPitch;                     // +0x19FD0
+    uint8_t                                    m_pad_19FD4[0x14];                 // +0x19FD4
+    float                                      m_viewportWidth;                   // +0x19FE8
+    float                                      m_viewportHeight;                  // +0x19FEC
+    float                                      m_viewportCenterX;                 // +0x19FF0
+    float                                      m_viewportCenterY;                 // +0x19FF4
+    float                                      m_viewportTopY;                    // +0x19FF8
+    float                                      m_viewportRadius;                  // +0x19FFC
+    uint8_t                                    m_pad_1A000[0x08];                 // +0x1A000
+    float                                      m_viewportRadiusSq;                // +0x1A008
+    float                                      m_viewportParam7;                  // +0x1A00C
+    float                                      m_viewportParam8;                  // +0x1A010
+    float                                      m_viewportScaleFactor;             // +0x1A014
+    uint8_t                                    m_pad_1A018[0x50];                 // +0x1A018
+    QuadBatcher                                m_quadBatcher;                     // +0x1A068 .. +0x1A0F0
+    bool8_t                                    m_isVisible;                       // +0x1A0F0
+    bool8_t                                    m_isEnabled;                       // +0x1A0F1
+    uint8_t                                    m_pad_1A0F2;                       // +0x1A0F2
+    bool8_t                                    m_isPauseMapOverride;              // +0x1A0F3
+    uint8_t                                    m_pad_1A0F4[0x0C];                 // +0x1A0F4
+    uint32_t                                   m_roadColour;                      // +0x1A100
+    uint32_t                                   m_roadOutlineColour;               // +0x1A104
+    uint8_t                                    m_pad_1A108[0x18];                 // +0x1A108 .. +0x1A120
+
+    void AppendVehicleMatrix(const Mat44f &mat);
+    static uint64_t __cdecl CreateVehicleQuadMesh();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(MinimapUnderTrailerArrows, m_activeArrows) == 0x1A4, minimap_active_arrows);
+DSF_LAYOUT_ASSERT(sizeof(MinimapUnderTrailerArrows) == 0x538, minimap_under_trailer_arrows);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_highlightTrackers) == 0x10008, minimap_highlight_trackers);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_underTrailerArrows) == 0x10C24, minimap_viewport_arrows);
+
+class MinimapManager : public IVehicleDeletionListener, public IMinimapManagerBase {
+public:
+    MinimapViewport                m_viewports[2];                  // +0x00008 .. +0x34248
+    RenderTargetHandle             m_sharedRenderHandles[2];        // +0x34248
+    float                          m_lastZonePromptTimeSec;         // +0x34250
+    int32_t                        m_localPlayerCount;              // +0x34254
+    uint8_t                        m_currentCityZoneId;             // +0x34258
+    uint8_t                        m_pad_34259[0x07];               // +0x34259
+    uint64_t                       m_iconUidAE;                     // +0x34260
+    uint8_t                        m_pad_34268[0x08];               // +0x34268
+    bool8_t                        m_locationPromptsEnabled;        // +0x34270
+    bool8_t                        m_initStarted;                   // +0x34271
+    bool8_t                        m_initComplete;                  // +0x34272
+    uint8_t                        m_pad_34273;                     // +0x34273
+    FixedVector<GameVehicle *, 64> m_deletionListenerVehicles;      // +0x34274 .. +0x34378
+    int32_t                       *m_mmdkVarCurrentCityZone;        // +0x34378
+    int32_t                       *m_mmdkVarRoadSign;               // +0x3437C
+
+    __declspec(noinline) virtual ~MinimapManager();
+
+    // External helpers
+    void UpdateCameraMatrix(const Mat44f *mat, int32_t viewportIdx);
+    void CreateRenderTarget(uint32_t *outHandles, uint32_t width, uint32_t height, uint32_t flags);
+    void RenderClampedMarkers(int32_t viewportIdx);
+    void RemoveAllHighlightedVehicleModelUIDs(int32_t viewportIdx);
+    void ShutdownHUD();
+    void UpdatePlayerMarkerAndFrustum(uint32_t renderViewHandle, MinimapViewport *viewport, int32_t viewportIdx);
+    void UpdateMarkers(uint32_t renderViewHandle, MinimapViewport *viewport, int32_t viewportIdx);
+
+    // Target methods
+    void SetRoadColour(const uint32_t *colour, int32_t viewportIdx);
+    void SetRoadOutlineColour(const uint32_t *colour, int32_t viewportIdx);
+    void SetPauseMapOverride(bool8_t overrideFlag, int32_t viewportIdx);
+    void SetViewportFOV(float fov, int32_t viewportIdx);
+    float GetViewportFOV(int32_t viewportIdx);
+    void SetCameraHeight(float height, int32_t viewportIdx);
+    void SetCameraDistanceBehind(float dist, int32_t viewportIdx);
+    void SetCameraPitch(float pitch, int32_t viewportIdx);
+    void SetViewportScreenRect(
+        float width,
+        float height,
+        float centerX,
+        float centerY,
+        float radius,
+        float param7,
+        float param8,
+        int32_t viewportIdx
+    );
+    Vec4f ScreenToViewportUV(const Vec4f *screenPos, int32_t viewportIdx);
+    void AddHighlightedVehicleModelUID(uint32_t modelUid, bool flag, int32_t viewportIdx);
+    void UnderTrailerArrowsExcludeGameVehicle(GameVehicle *vehicle, int32_t viewportIdx);
+    void RegisterVehicleDeletionListener(GameVehicleHandle vehicle);
+    void UnregisterVehicleDeletionListener(GameVehicleHandle vehicle);
+    void SetTargetMatrix(const Mat44f *mat, int32_t viewportIdx);
+    RenderTargetHandle GetActiveRenderTarget(int32_t viewportIdx);
+    int32_t ResolveViewportIndexFromView(uint32_t renderViewHandle);
+    void AllocateRenderTargets();
+    void RenderHUDMarkerOverlay();
+    void SetHighlightedVehicleModelUID(uint32_t modelUid, bool flag, int32_t viewportIdx);
+    void UpdateAllViewports();
+    void *ScalarDeletingDtor(uint8_t flags);
+};
+
+DSF_LAYOUT_ASSERT(sizeof(MinimapViewport) == 0x1A120, minimap_viewport_stride);
+DSF_LAYOUT_ASSERT(sizeof(MinimapManager) == 0x34380, minimap_manager_size);
+
+// =========================================================================
+// WorldMap3DRenderer
+// =========================================================================
+
+class WorldMapCameraHook {
+public:
+    virtual void vslot0() = 0;
+    virtual void vslot1() = 0;
+    virtual void vslot2() = 0;
+    virtual void vslot3() = 0;
+    virtual void vslot4() = 0;
+    virtual void vslot5() = 0;
+    virtual void vslot6() = 0;
+    virtual void vslot7() = 0;
+    virtual void SetActive(bool active) = 0; // +0x20
+};
+
+class WorldMap3DRenderer {
+public:
+    uint32_t                       m_pad_04;              // +0x04
+    void                          *m_renderViewPtr;       // +0x08
+    uint32_t                       m_pad_0C;              // +0x0C
+    MinimapRoadTileGrid            m_roadTileGrid;        // +0x10 .. +0x8D48
+    Mat44f                         m_currentCameraMatrix; // +0x8D48
+    Mat44f                         m_targetCameraMatrix;  // +0x8D88
+    uint8_t                        m_pad_8DC8[0xA0];      // +0x8DC8
+    Camera * volatile              m_dedicatedCamera;     // +0x8E68
+    WorldMapCameraHook * volatile  m_cameraHook;          // +0x8E6C
+    void                          *m_shaderConstBlock;    // +0x8E70
+    float                          m_minAltitude;         // +0x8E74
+    float                          m_maxAltitude;         // +0x8E78
+    bool8_t                        m_isActive;            // +0x8E7C
+    bool8_t                        m_showRoadGrid;        // +0x8E7D
+    uint8_t                        m_pad_8E7E[0x02];      // +0x8E7E
+    int32_t                        m_zoomAudioState;      // +0x8E80
+    uint8_t                        m_pad_8E84[0x08];      // +0x8E84
+    bool8_t                        m_isMapOpen;           // +0x8E8C
+    uint8_t                        m_pad_8E8D[0x03];      // +0x8E8D
+
+    virtual ~WorldMap3DRenderer();
+
+    void RenderMarkers(void *renderCtx, void *renderViewPtr);
+
+    void Deactivate();
+    void Render(void * volatile renderCtx);
+    void UpdateZoomAudio(float zoomDelta, float altitude);
+    void *ScalarDeletingDtor(uint8_t flags);
+};
+
+#endif // DSF_SPIKE_MINIMAP_MSPACE_H

@@ -1,0 +1,16 @@
+# AI controller storage at `+0xC8C`
+
+**The combined evidence favors an embedded behaviour object.** The [field ledger](../symbols/fields.jsonl#L850) records a four-byte `void *`. The [reconstructed controller](../decomp/include/ai/AIVehiclePathfinder.h#L601) reserves 28 bytes. The difference is consistent with identifying the leading virtual table pointer in one view and the containing object in another. Keep the width discrepancy uncertain until the owner and subobject are independently established.
+
+## Evidence for the receiver and extent
+
+1. The [constructor record](../symbols/functions.jsonl#L415) places the call to `0x00463670` at controller offset `+0xC8C`. The [master constructor](../symbols/functions.jsonl#L1153) installs the [master table](../symbols/vtables.jsonl#L26) in the first word and clears relative offset `+0x14`. The [deactivation](../symbols/functions.jsonl#L405) and [matrix update](../symbols/functions.jsonl#L397) observations dispatch through the word at `+0xC8C`. A four-byte dispatch word alone gives no extent.
+2. [Tree construction and shutdown](band6-profile-and-ai-behaviour-trees.md#L1047) use two four-byte slots at relative offsets `+0x14` and `+0x18`. With that receiver, they occupy controller offsets `+0xCA0..+0xCA7`. The [driving parameters](../symbols/fields.jsonl#L851) start at `+0xCA8`. This yields a minimum span of `0x18 + 4 = 0x1C` bytes and leaves no gap before the next recorded field.
+3. In the saved VC9 listing `build/relocs/archive_07eb825/decomp/src/ai/ai_vehicle_pathfinder.cpp.cod`, find the [destructor](../progress/matches.json#L412) and [deleting wrapper](../progress/matches.json#L542). Both pass the address of the controller plus 3,212 (`0xC8C`) as the receiver to `??1ActiveLifeBehaviourSub@@QAE@XZ`. Neither loads a receiver pointer from that word. Another compiler-generated wrapper also appears in the listing. Only two calls have mapped v4 observations.
+4. Filter the [reviewed v4 evidence](verification-v4.md#reproduction) by that exact symbol. Fields `0x00411F02` and `0x00412612` both reach [ActiveLifeBehaviour_Dtor](../symbols/functions.jsonl#L1151) at `0x00463620`. Both bindings remain **unproven**. The recorded base destructor changes the receiver's first word to the base and then pure virtual tables. That behavior is consistent with teardown of an embedded polymorphic subobject.
+
+## Limits
+
+The reconstructed [opaque byte array](../decomp/include/ai/AIVehiclePathfinder.h#L587) and its size assertion encode a working model. The compiler listing shows how VC9 lowered that model. The separate saved static observations in `work/band6/aibt_part4.c` at functions `00463620`, `00463670`, `00463690` and `004636C0` support the receiver-relative accesses. The [older table caption](band6-profile-and-ai-behaviour-trees.md#L427) groups `00463670` with destruction, in conflict with its constructor body and [function entry](band6-profile-and-ai-behaviour-trees.md#L1046). Use the function-specific evidence.
+
+To confirm a concrete type, verify the original constructor's receiver adjustment and the master table's dispatch to the observed lifecycle methods together. The two child slots still need independent type and ownership evidence. No ledger or header change follows from this comparison.

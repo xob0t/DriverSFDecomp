@@ -1,0 +1,274 @@
+#include "profile/ProfileManager.h"
+
+// FUNCTION: DRIVER 0x00503BB0
+void __cdecl ProfilePath_SanitizeTrailingDot(char *dst, uint32_t dstCap, const char *src) {
+    Str_CopySafe(dst, dstCap, src);
+    size_t len = strlen(dst);
+    if (len != 0 && dst[len - 1] == '.') {
+        dst[len - 1] = '@';
+    }
+}
+
+// FUNCTION: DRIVER 0x00503C20
+int32_t ProfileManager::GetIOStateOrStatus() const {
+    if (m_ioState == 0) {
+        return 0;
+    }
+    if (m_ioState != 3) {
+        return 1;
+    }
+    if (m_ioDisabledOrReadonly != 0) {
+        return 0;
+    }
+    return m_ioStatus;
+}
+
+// FUNCTION: DRIVER 0x00503C60
+const char *ProfileManager::GetName() const {
+    return m_profileName.m_buf;
+}
+
+// FUNCTION: DRIVER 0x00503CB0
+int32_t ProfileManager::GetProfileCount() const {
+    return static_cast<int32_t>(m_profileList.size());
+}
+
+// FUNCTION: DRIVER 0x00503CD0
+void ProfileManager::SaveControlsAndQueueProfileWrite() {
+    char prevDir[MAX_PATH];
+    GetCurrentDirectoryA(MAX_PATH, prevDir);
+    SetCurrentDirectoryA(m_activeProfileDir.c_str());
+    g_InputControlSetManagerA.SaveActionsCtrlFile(g_ActionsCtrlFilename);
+    SetCurrentDirectoryA(prevDir);
+    m_isLoadedFromDisk = 1;
+    m_stagingBlob = m_activeBlob;
+    m_ioState = 6;
+}
+
+// FUNCTION: DRIVER 0x00503D80
+bool ProfileManager::CreateProfileDirectory(const char *profileName) {
+    char prevDir[MAX_PATH];
+    GetCurrentDirectoryA(MAX_PATH, prevDir);
+    SetCurrentDirectoryA(m_saveRootDir.c_str());
+    char sanitized[1024];
+    ProfilePath_SanitizeTrailingDot(sanitized, 1024, profileName);
+    if (CreateDirectoryA(sanitized, NULL)) {
+        m_activeBlob = ProfileBlob();
+    }
+    SetCurrentDirectoryA(prevDir);
+    return true;
+}
+
+// FUNCTION: DRIVER 0x00503E50
+const char *ProfileManager::GetProfileNameByIndex(uint32_t index) {
+    const char *result = NULL;
+    if (index < m_profileList.size()) {
+        result = m_profileList[index].c_str();
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00503ED0
+int32_t ProfileManager::FindProfileIndexByName(const char *profileName) {
+    char sanitized[1024];
+    ProfilePath_SanitizeTrailingDot(sanitized, 1024, profileName);
+    uint32_t count = m_profileList.size();
+    int32_t found = -1;
+    for (uint32_t i = 0; found == -1 && i < count; ++i) {
+        if (_strnicmp(sanitized, m_profileList[i].c_str(), 64) == 0) {
+            found = i;
+        }
+    }
+    return found;
+}
+
+// FUNCTION: DRIVER 0x00503FB0
+void ProfileManager::SelectSaveDevice(uint32_t userOrDevice) {
+    Engine::GetSingleton()->m_saveSystem->SelectSaveDevice(userOrDevice);
+    m_hasSaveDevice = 1;
+    m_ioState = 1;
+    m_ioStatus = 1;
+}
+
+// FUNCTION: DRIVER 0x00503FF0
+bool ProfileManager::BeginAsyncLoadProfile() {
+    if (m_ioState == 3) {
+        m_ioStatus = 0;
+        if (m_ioDisabledOrReadonly) {
+            return true;
+        }
+        ISaveSystem *saveSys = Engine::GetSingleton()->m_saveSystem;
+        if (saveSys->IsStorageReady()) {
+            m_stagingBlob = ProfileBlob();
+            m_ioState = 4;
+            return true;
+        }
+        m_ioStatus = saveSys->GetLastError();
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00504090
+bool ProfileManager::BeginAsyncSaveProfile(bool snapshotActive, bool commitToDisk) {
+    if (m_ioState != 3) {
+        return false;
+    }
+    m_ioStatus = 0;
+    if (!m_ioDisabledOrReadonly) {
+        if (snapshotActive) {
+            m_isLoadedFromDisk = 1;
+            m_stagingBlob = m_activeBlob;
+        }
+        if (m_hasSaveDevice && commitToDisk) {
+            if (!Engine::GetSingleton()->m_saveSystem->IsStorageReady()) {
+                m_ioStatus = 3;
+                return false;
+            }
+            m_ioState = 6;
+        }
+    }
+    return true;
+}
+
+// FUNCTION: DRIVER 0x00504130
+bool ProfileManager::BeginEnumerateSecondaryFiles() {
+    if (m_ioState == 3) {
+        ISaveSystem *saveSys = Engine::GetSingleton()->m_saveSystem;
+        if (saveSys->IsSecondaryReady()) {
+            saveSys->EnumerateSecondary();
+            m_ioState = 8;
+            m_lastSecondaryOpResult = 0;
+            return true;
+        }
+        m_ioStatus = saveSys->GetLastError();
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005041A0
+bool ProfileManager::BeginLoadSecondaryDataB(uint32_t param1, void *param2) {
+    if (m_ioState == 3) {
+        m_ioStatus = 0;
+        if (m_ioDisabledOrReadonly) {
+            return true;
+        }
+        ISaveSystem *saveSys = Engine::GetSingleton()->m_saveSystem;
+        if (saveSys->IsSecondaryReady()) {
+            saveSys->BeginLoadSecondaryB(param1, param2);
+            m_ioState = 9;
+            return true;
+        }
+        m_ioStatus = saveSys->GetLastError();
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00504220
+bool ProfileManager::BeginDeleteSecondaryData(uint32_t param1) {
+    if (m_ioState == 3) {
+        m_ioStatus = 0;
+        if (m_ioDisabledOrReadonly) {
+            return true;
+        }
+        ISaveSystem *saveSys = Engine::GetSingleton()->m_saveSystem;
+        if (saveSys->IsSecondaryReady()) {
+            saveSys->BeginDeleteSecondary(param1);
+            m_ioState = 11;
+            return true;
+        }
+        m_ioStatus = saveSys->GetLastError();
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005042A0
+void ProfileManager::BeginMountOrCheckDevice(uint32_t param1, uint32_t param2) {
+    Engine::GetSingleton()->m_saveSystem->BeginMountOrCheckDevice(param1, param2);
+    m_hasSaveDevice = 1;
+    m_ioState = 2;
+    m_ioStatus = 1;
+}
+
+// FUNCTION: DRIVER 0x005042F0
+bool ProfileManager::BeginLoadSecondaryDataA(uint32_t param1, void *param2) {
+    if (m_ioState == 3) {
+        m_ioStatus = 0;
+        if (m_ioDisabledOrReadonly) {
+            return true;
+        }
+        ISaveSystem *saveSys = Engine::GetSingleton()->m_saveSystem;
+        if (saveSys->IsSecondaryReady()) {
+            saveSys->BeginLoadSecondaryA(param1, param2);
+            m_ioState = 9;
+            return true;
+        }
+        m_ioStatus = saveSys->GetLastError();
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00504530
+void ProfileManager::ResetBonusContentAndOnlineFlags() {
+    Engine::GetSingleton()->m_uplayManager->ResetRewardsSyncState();
+    Engine::GetSingleton()->m_uniqueKeysManager->m_luaRewardsSynced = 0;
+}
+
+// FUNCTION: DRIVER 0x00504690
+void ProfileManager::FormatSaveMetadataStrings(const wchar_t *description) {
+    const wchar_t *subtitle = Engine::GetSingleton()->m_stringManager->LookupByStr("ID:235423");
+    WStr_CopySafe(m_saveTitleWide, 32, L"DRIVER San Francisco");
+    WStr_CopySafe(m_saveSubtitleWide, 32, subtitle);
+    WStr_CopySafe(m_saveDescriptionWide, 96, description);
+}
+
+// FUNCTION: DRIVER 0x005047C0
+bool ProfileManager::LoadAllInputControlSets() {
+    bool ok = true;
+    for (int32_t i = 0; i < 3; ++i) {
+        ok &= LoadInputControlSet(i);
+    }
+    return ok;
+}
+
+// FUNCTION: DRIVER 0x00504C60
+void ProfileManager::InitDefaultProfile() {
+    Engine::GetSingleton()->m_platformHost->OnInitDefaultProfile();
+    m_activeBlob = ProfileBlob();
+    m_isLoadedFromDisk = 0;
+    m_pendingFlag = 0;
+    CallLuaFunction("initialiseProfileData", ">");
+    ApplySettingsToEngine();
+}
+
+// FUNCTION: DRIVER 0x00504CE0
+void ProfileManager::ClearProgressionAndResetOnline() {
+    m_activeBlob.m_progression = ProfileProgression();
+    ResetBonusContentAndOnlineFlags();
+}
+
+// FUNCTION: DRIVER 0x00504D20
+void ProfileManager::ResetStoryModeAndOnline() {
+    m_activeBlob.m_progression.ResetStoryMode();
+    ResetBonusContentAndOnlineFlags();
+}
+
+// FUNCTION: DRIVER 0x00505270
+bool ProfileManager::SelectProfileByName(const char *profileName) {
+    int32_t idx = FindProfileIndexByName(profileName);
+    if (idx == -1) {
+        return false;
+    }
+    return SelectProfileByIndex(idx);
+}
+
+// FUNCTION: DRIVER 0x00505590
+bool ProfileManager::DeleteProfileByIndex(uint32_t profileIndex) {
+    if (m_activeProfileIndex == static_cast<int32_t>(profileIndex)) {
+        return false;
+    }
+    m_profileName = m_profileList[m_activeProfileIndex];
+    DirectoryDeleter_ForPath(GetActiveProfileNameWString().c_str())->Execute();
+    EnumerateProfileDirs();
+    m_activeProfileIndex = FindProfileIndexByName(m_profileName.c_str());
+    return true;
+}

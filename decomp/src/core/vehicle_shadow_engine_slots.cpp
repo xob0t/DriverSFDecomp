@@ -1,0 +1,391 @@
+#include "core/VehicleShadowEngineSlots.h"
+
+// =========================================================================
+// ProjectedQuadPool / VehicleEffectsRenderManager
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00535A50
+void VehicleEffectsRenderManager::AddOrientedQuadSecondary(const float *quadParams, float priority) {
+    m_quadPool1->AddOrientedQuad(quadParams, priority);
+}
+
+// =========================================================================
+// VehicleShadowManager
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00535BB0
+ShadowInstanceHandle VehicleShadowManager::CreateInstance(GameVehicle *vehicle) {
+    ObjectPool_GetFreeCount(0x1F);
+    VehicleShadowInstance *inst;
+    ClassFactory_MakeObject(&inst, 0x93);
+    ShadowInstanceHandle handle(inst);
+    ClassFactory_GetClassInfo(0x93);
+    handle.ptr->Init(m_atlasTextureHandle, vehicle);
+    m_instances.PushBack(handle.ptr);
+    return handle;
+}
+
+// FUNCTION: DRIVER 0x00535C20
+void VehicleShadowManager::RebuildGpuMeshBuffers() {
+    VehicleShadowMeshDesc desc(4, 16);
+    uint32_t vertexCount = desc.GetVertexCount();
+    uint32_t indexCount = desc.GetIndexCount();
+    GraphicsManager *gm = Engine::GetSingleton()->m_graphicsManager;
+    gm->UpdateDynamicMeshBuffers(
+        &m_atlasTextureHandle, vertexCount, indexCount, PtrArg<VehicleShadowMeshDesc>(&desc));
+}
+
+// FUNCTION: DRIVER 0x00535C80
+void VehicleShadowManager::Shutdown() {
+    if (m_atlasTextureHandle != ~0ULL) {
+        GraphicsManager *gm = Engine::GetSingleton()->m_graphicsManager;
+        ULARGE_INTEGER uid;
+        uid.LowPart = m_atlasTextureHandlePts.lo;
+        uid.HighPart = m_atlasTextureHandlePts.hi;
+        gm->ReleaseDynamicMesh(uid.QuadPart);
+    }
+    m_atlasTextureHandle = ~0ULL;
+    m_renderTargets.Clear();
+    m_instances.m_size = 0;
+    ObjectPool_Destroy(0x1F);
+}
+
+// FUNCTION: DRIVER 0x00535CE0
+void VehicleShadowManager::DestroyInstance(ShadowInstanceHandle *handle) {
+    VehicleShadowInstance **it = std::find(m_instances.Begin(), m_instances.End(), handle->ptr);
+    m_instances.Erase(it);
+    VehicleShadowInstance *obj = handle->ptr;
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        obj->~VehicleShadowInstance();
+        ClassFactory_FreeObject(classId, obj);
+    } else {
+        if (obj != NULL) {
+            obj->~VehicleShadowInstance();
+            operator delete(obj);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00535D80
+void VehicleShadowManager::SubmitRenderables() {
+    ShiftRenderOwner *shiftOwner = Engine::GetSingleton()->m_shiftRenderOwner;
+    VehicleShadowInstance **it = m_instances.Begin();
+    VehicleShadowInstance **end = m_instances.End();
+    ShiftRequestManager *reqMgr = &shiftOwner->m_requestManager;
+    for (; it != end; ++it) {
+        VehicleShadowInstance *inst = *it;
+        if (inst->m_flagA1 && inst->m_boundsValid) {
+            DynamicRenderSubmission sub;
+            sub.m_flags = 0;
+            _ReadWriteBarrier();
+            sub.m_bounds.InitFromMinMax(inst->m_aabbMin, inst->m_aabbMax);
+            sub.m_flags = 0x8000;
+            sub.m_userData = inst;
+            reqMgr->SubmitDynamicObject(&sub, this);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00535ED0 SIZE 0x5C
+VehicleShadowManager::~VehicleShadowManager() {
+    Shutdown();
+}
+
+// FUNCTION: DRIVER 0x005361A0 SIZE 0x3F
+template <>
+void FixedArray<VehicleShadowTarget, 2>::Clear() {
+    VehicleShadowTarget *first = Data();
+    DestroyRange(first, first + m_size);
+    m_size = 0;
+}
+
+// FUNCTION: DRIVER 0x005361E0
+template <>
+void FixedArray<VehicleShadowTarget, 2>::FillCopy(
+    const VehicleShadowTarget &fillVal, VehicleShadowTarget *first, VehicleShadowTarget *last) {
+    for (; first != last; ++first) {
+        if (first != NULL) {
+            new (first) VehicleShadowTarget(fillVal);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00536210
+void __cdecl StdSort_MedianOfNine_Ptr32(
+    ShadowPtrIter first,
+    ShadowPtrIter mid,
+    ShadowPtrIter last,
+    ShadowPtrCompareFn pred) {
+    if (40 < last - first) {
+        size_t step = (last - first + 1) / 8;
+        StdSort_MedianOfThree_Ptr32(first, first + step, first + 2 * step, pred);
+        StdSort_MedianOfThree_Ptr32(mid - step, mid, mid + step, pred);
+        StdSort_MedianOfThree_Ptr32(last - 2 * step, last - step, last, pred);
+        StdSort_MedianOfThree_Ptr32(first + step, mid, last - step, pred);
+    } else {
+        StdSort_MedianOfThree_Ptr32(first, mid, last, pred);
+    }
+}
+
+// FUNCTION: DRIVER 0x00536490 SIZE 0x76
+template <>
+void FixedArray<VehicleShadowTarget, 2>::Resize(uint32_t newSize, const VehicleShadowTarget &fillVal) {
+    if (newSize < m_size) {
+        DestroyRange(Data() + newSize, Data() + m_size);
+    } else if (newSize > m_size) {
+        FillCopy(fillVal, Data() + m_size, Data() + newSize);
+        m_size = newSize;
+        return;
+    }
+    m_size = newSize;
+}
+
+// FUNCTION: DRIVER 0x00536510
+VehicleShadowManager *VehicleShadowManager::ScalarDeletingDtor(uint8_t flags) {
+    this->VehicleShadowManager::~VehicleShadowManager();
+    if (flags & 1) {
+        operator delete(this);
+    }
+    return this;
+}
+
+// FUNCTION: DRIVER 0x00536530
+VehicleShadowManager * __cdecl VehicleShadowManager_Create() {
+    return new VehicleShadowManager();
+}
+
+// =========================================================================
+// SimWorldSession
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00536E30
+SimWorldSession::SimWorldSession() {
+    LARGE_INTEGER qpc;
+    QueryPerformanceCounter(&qpc);
+    m_sessionStartQpc = qpc.QuadPart;
+    m_trafficSettingsTable = NULL;
+    Engine::GetSingleton()->m_shiftRenderOwner->ResetSectorStateStorage();
+}
+
+// =========================================================================
+// Pool Destruct & Free Helpers (ScriptedBufferPool & PlayerControlMgr)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00539190
+__declspec(noinline) void __cdecl EngineSlot0x654_PoolDestructAndFree(ScriptedBufferPool *obj, uint32_t classId) {
+    obj->~ScriptedBufferPool();
+    ClassFactory_FreeObject(classId, obj);
+}
+
+// FUNCTION: DRIVER 0x005391D0
+__declspec(noinline) void __cdecl PlayerController_PoolDestructAndFree(PlayerControlMgr *obj, uint32_t classId) {
+    obj->~PlayerControlMgr();
+    ClassFactory_FreeObject(classId, obj);
+}
+
+// FUNCTION: DRIVER 0x00539210
+void __stdcall EngineSlot0x654_Destroy(ScriptedBufferPool *obj) {
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        EngineSlot0x654_PoolDestructAndFree(obj, classId);
+    } else {
+        delete obj;
+    }
+}
+
+// FUNCTION: DRIVER 0x00539270
+void __stdcall PlayerController_Destroy(PlayerControlMgr *obj) {
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        PlayerController_PoolDestructAndFree(obj, classId);
+    } else {
+        delete obj;
+    }
+}
+
+// =========================================================================
+// Engine Service Slot Destroyers (30 functions)
+// =========================================================================
+
+template <typename T>
+static __forceinline void ReleaseEngineServiceSlotImpl(int32_t slotIndex) {
+    // Both paths call the concrete service destructor directly, including for AssistManager.
+    T *obj = static_cast<T *>(Engine::GetSingleton()->m_serviceSlots[slotIndex]);
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        obj->T::~T();
+        ClassFactory_FreeObject(classId, obj);
+    } else {
+        if (obj != NULL) {
+            obj->T::~T();
+            operator delete(obj);
+        }
+    }
+    Engine::GetSingleton()->m_serviceSlots[slotIndex] = NULL;
+}
+
+// FUNCTION: DRIVER 0x005392D0
+void __cdecl Engine_DestroySlot_RoadSpawnSearchManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<RoadSpawnSearchManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539350
+void __cdecl Engine_DestroySlot_Garages(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<Garages>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005393D0
+void __cdecl Engine_DestroySlot_AssistManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<AssistManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539450
+void __cdecl Engine_DestroySlot_0x6C4(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<FollowVehicleController>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005394D0
+void __cdecl Engine_DestroySlot_FelonyVehicleSpawnMgr(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<FelonyVehicleSpawnManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539550
+void __cdecl Engine_DestroySlot_RouteArrowsManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<RouteArrowsManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005395D0
+void __cdecl Engine_DestroySlot_RaceManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<RaceManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539650
+void __cdecl Engine_DestroySlot_OnlineRaceManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<OnlineRaceManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005396D0
+void __cdecl Engine_DestroySlot_CheckpointTracker(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<CheckpointTracker>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539750
+void __cdecl Engine_DestroySlot_ZapShieldZoneMgr(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<ZapShieldZoneMgr>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005397D0
+void __cdecl Engine_DestroySlot_0x69C(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<PauseMenuInputController>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539850
+void __cdecl Engine_DestroySlot_CityLockManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<CityLockManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005398D0
+void __cdecl Engine_DestroySlot_0x67C(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<ZapAutoPilot>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539950
+void __cdecl Engine_DestroySlot_GameplayTracking(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<GameplayTracking>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x005399D0
+void __cdecl Engine_DestroySlot_Orphanage(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<AISessionService>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539A50
+void __cdecl Engine_DestroySlot_NetworkTrafficNoMansLand(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<NetworkTrafficNoMansLand>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539AD0
+void __cdecl Engine_DestroyServiceSlot_Vt0C(int32_t slotIndex) {
+    IVirtualServiceVt0C *obj = static_cast<IVirtualServiceVt0C *>(Engine::GetSingleton()->m_serviceSlots[slotIndex]);
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        obj->~IVirtualServiceVt0C();
+        ClassFactory_FreeObject(classId, obj);
+    } else {
+        delete obj;
+    }
+    Engine::GetSingleton()->m_serviceSlots[slotIndex] = NULL;
+}
+
+// FUNCTION: DRIVER 0x00539B50
+void __cdecl Engine_DestroySlot_0x7C8(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<SNVEventSyncComponentMgr>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539BD0
+void __cdecl Engine_DestroySlot_0x7C4(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<SNVPhysicsSyncComponentMgr>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539C50
+void __cdecl Engine_DestroyTrivialServiceSlot(int32_t slotIndex) {
+    TrivialServiceSlot *obj = static_cast<TrivialServiceSlot *>(Engine::GetSingleton()->m_serviceSlots[slotIndex]);
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        ClassFactory_FreeObject(classId, obj);
+    } else {
+        delete obj;
+    }
+    Engine::GetSingleton()->m_serviceSlots[slotIndex] = NULL;
+}
+
+// FUNCTION: DRIVER 0x00539CB0
+void __cdecl Engine_DestroySlot_0x2F4(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<EngineSlot2F4Service>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539D30
+void __cdecl Engine_DestroySlot_0x7DC(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<OutdoorAudioManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539DB0
+void __cdecl Engine_DestroySlot_BillboardManager(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<OutdoorAtrdSpawner>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539E30
+void __cdecl Engine_DestroySlot_BillboardManager7D8(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<BillboardManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539EB0
+void __cdecl Engine_DestroySlot_SoundLoadingScreenService(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<GameMusicManager>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539F30
+void __cdecl Engine_DestroySlot_SoundEnvironmentOverrideService(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<SoundEnvironmentOverrideService>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x00539FB0
+void __cdecl Engine_DestroySlot_SoundAmbienceOverrideService(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<SoundAmbienceOverrideService>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x0053A030
+void __cdecl Engine_DestroySlot_0x734(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<VoiceAudioStream>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x0053A0B0
+void __cdecl Engine_DestroySlot_ZapController(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<ZapController>(slotIndex);
+}
+
+// FUNCTION: DRIVER 0x0053A130
+void __cdecl Engine_DestroySlot_PlayerVehicleMgr(int32_t slotIndex) {
+    ReleaseEngineServiceSlotImpl<PlayerVehicleMgr>(slotIndex);
+}

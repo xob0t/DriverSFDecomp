@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Native engine progress · Driver: San Francisco</title>
+<style>
+:root{--ink:#162d2b;--muted:#546966;--rule:#dbe4df;--paper:#f3f6f3;--green:#00795e;--mint:#d9f3e6;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1340px;margin:auto;padding:0 clamp(16px,4vw,56px)}
+header{background:#102f2d;color:white}
+header>div,.row,nav,.switch,.brand,.key{display:flex;align-items:center;gap:12px}
+header>div,.row{justify-content:space-between;flex-wrap:wrap}
+header>div{padding-block:17px}
+.brand{font-size:16px;font-weight:650;letter-spacing:.15px}
+.mark{display:inline-block;width:32px;height:19px;transform:skew(-24deg);background:repeating-linear-gradient(90deg,#73e7b0 0 8px,transparent 8px 12px);margin:0 4px}
+header small{color:#b4cfc6}
+main{padding-bottom:42px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3.3vw,42px);letter-spacing:-1.4px;font-weight:650;line-height:1.14}
+h2{font-size:18px;font-weight:650;letter-spacing:-.35px}
+h3,.eyebrow{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+small,.note{font-size:13px;color:var(--muted)}
+code,.num{font:14px var(--mono)}
+.intro{padding:32px 0 23px;align-items:end}
+.intro p{margin-top:8px;color:var(--muted)}
+.gain{font:600 14px var(--mono);color:var(--green);margin-top:4px}
+.card{background:white;border:1px solid var(--rule);border-radius:13px}
+.metrics,.charts,.detailgrid{display:grid;gap:16px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.metric{padding:20px 24px;min-width:0;display:flex;flex-direction:column}
+.metric small{flex:1}
+.metric+.metric{border-left:1px solid var(--rule)}
+#spans{border-top:1px solid var(--rule);padding:14px 22px}
+#spans p{margin-top:5px}
+#spans .parts{display:flex;flex-wrap:wrap;gap:6px 20px}
+#spans b{color:var(--ink)}
+.value{font-size:clamp(24px,2.5vw,34px);font-weight:650;letter-spacing:-1px;margin:5px 0 1px}
+.metric:first-child .value,.active{color:var(--green)}
+.bar{display:block;width:100%;height:6px;border-radius:6px;margin-top:13px}
+.charts{grid-template-columns:1fr 1fr;margin:16px 0 26px}
+.checks{margin-bottom:16px}
+.checks table{white-space:normal}
+.checks th,.checks td{min-width:0;padding:6px 4px;font-size:13px}
+.checks th:first-child,.checks td:first-child{padding-left:0}
+.checks th:last-child,.checks td:last-child{padding-right:0}
+.checks th{background:white}
+.checks .summary{margin:12px 0 8px;font-weight:600}
+.checks .note{margin:8px 0 0}
+.breakdown{display:flex;gap:2px;height:9px;border-radius:3px;overflow:hidden;margin:14px 0 10px}
+.dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px}
+.badge{font:600 12px var(--mono);padding:4px 8px;border-radius:4px;background:var(--mint);color:#075443}
+.alert{background:#ffeddf;color:#883510}
+.checks details{margin:12px 0 0;padding:0;font-size:13px;overflow-wrap:anywhere}
+.checks summary{color:var(--green)}
+.checks code,.wrap{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#regressions{padding:12px 20px;overflow-wrap:anywhere}
+#regressions p{margin-top:5px}
+.panel{padding:20px 22px;min-width:0}
+.panel>.note{margin:5px 0 13px}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #db841d;outline-offset:2px}
+.switch{background:var(--paper);border-radius:8px;padding:3px;gap:0}
+.switch button{font-size:12px;font-weight:600;padding:6px 11px;color:var(--muted);border-radius:6px}
+.switch [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #203a3726;color:var(--green)}
+#heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#heat button{border-radius:6px;padding:7px 1px;line-height:1.35;font:600 14px var(--mono)}
+#heat span{display:block;font-size:11px;font-weight:400;margin-top:2px}
+#heat button:hover,.tile:hover rect{outline:2px solid var(--ink)}
+.key{gap:4px;margin-top:14px;font-size:12px;color:var(--muted)}
+.key i{width:20px;height:9px}
+#velocity svg,#treemap svg{width:100%;display:block}
+#velocity svg{height:202px}
+svg text{font:12px var(--mono);fill:var(--muted)}
+.point,.tile{cursor:pointer}
+.point:hover .column,.point:focus .column{fill:#e29b42}
+#reading{margin-top:8px;font:13px var(--mono);color:var(--muted);min-height:20px}
+.tabs{padding:16px 20px;border-bottom:1px solid var(--rule)}
+nav{gap:4px;flex-wrap:wrap}
+nav button{padding:8px 12px;font-size:14px;font-weight:600;color:var(--muted);border-radius:7px}
+nav button[aria-pressed=true]{color:var(--green);background:var(--mint)}
+input{border:1px solid #c3d2cb;border-radius:7px;background:white;padding:9px 12px;font-size:14px;width:min(100%,280px)}
+#caption{margin:14px 22px}
+#treemap:not(:empty){padding:18px 22px 0}
+.tile text{fill:white;pointer-events:none;font-weight:600}
+.scroll{overflow:auto;border-radius:0 0 13px 13px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{text-align:right;padding:13px 16px;border-top:1px solid #e6ece8}
+th{color:var(--muted);font-size:12px;background:#f7f9f7}
+th:first-child,td:first-child{text-align:left;padding-left:22px}
+th:last-child,td:last-child{padding-right:22px}
+th button{font-weight:600}
+th[aria-sort=ascending] button::after{content:" ↑"}
+th[aria-sort=descending] button::after{content:" ↓"}
+th button:hover,td button:hover{color:var(--green);text-decoration:underline}
+td .bar{margin-top:5px;height:4px}
+td button{font-weight:600;text-align:left}
+td:first-child{white-space:normal;min-width:210px}
+td button code{color:var(--green);font-weight:600;white-space:nowrap}
+td small{display:block;margin-top:2px}
+tr.expand{cursor:pointer}
+tr.expand:hover,tr.open{background:#f2faf6}
+.detail td{background:#f6faf8;padding:18px 26px;white-space:normal}
+.detailgrid{grid-template-columns:1fr 1fr;gap:28px}
+.detailgrid p{margin-top:10px;overflow-wrap:anywhere}
+.detailgrid code{color:var(--green);font-size:13px}
+.detailgrid small{display:block}
+.file td{font-size:13px;background:#f7faf8}
+.file td:first-child{padding-left:44px;overflow-wrap:anywhere}
+details{margin:18px 0;padding:16px 20px}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px;color:var(--muted);max-width:94ch}
+footer{text-align:center;padding:5px}
+@media(max-width:1000px){.metric{padding:16px}.panel{padding:16px}#heat{gap:4px}#heat span{font-size:10px}}
+@media(max-width:850px){.metrics{grid-template-columns:1fr 1fr}.metric:nth-child(3){border-left:0}.metric:nth-child(n+3){border-top:1px solid var(--rule)}.charts,.detailgrid{grid-template-columns:1fr}.charts{margin-bottom:16px}.tabs{padding:12px}input{width:100%}#heat span{font-size:11px}}
+@media(max-width:490px){header small{display:none}.intro{padding:22px 0 18px}.metric{padding:14px}.metric small{font-size:12px}.eyebrow{font-size:11px}.value{font-size:23px}.panel{padding:14px}nav button{padding:7px;font-size:13px}#heat span{font-size:10px}#heat button{font-size:13px}#velocity svg{height:176px}.detailgrid{width:72vw}.key i{width:12px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span class="mark"></span>Driver: San Francisco</div><small>PC 1.04 &nbsp; / &nbsp; MSVC 2008 SP1 &nbsp; / &nbsp; Offline report</small></div></header>
+<main>
+<section class="row intro">
+  <div><h1>Native engine progress</h1><p id="scope"></p></div>
+  <div id="latest"></div>
+</section>
+<noscript>Enable JavaScript to explore this offline report. The Markdown and JSON reports also work without JavaScript.</noscript>
+<section class="card" aria-label="Matching totals">
+  <div class="metrics" id="metrics"></div>
+  <div class="note" id="spans"></div>
+</section>
+<div class="charts checks">
+  <section class="panel card" id="reloc" aria-label="Relocation verification"></section>
+  <section class="panel card" id="ci" aria-label="Compile and link diagnostics"></section>
+</div>
+<section class="card note" id="regressions" aria-live="polite"></section>
+<div class="charts">
+  <section class="panel card">
+    <div class="row"><h2>Band coverage</h2><div class="switch" id="unit" role="group" aria-label="Coverage unit"></div></div>
+    <p class="note">Select a TU number to inspect matches and candidates.</p>
+    <div id="heat"></div><div class="key" id="scale"></div>
+  </section>
+  <section class="panel card">
+    <div class="row"><h2>Batch velocity</h2><div class="switch" id="velocityUnit" role="group" aria-label="Velocity unit"></div></div>
+    <p class="note">Net change since the preceding progress commit.</p>
+    <div id="velocity"></div><div id="reading" aria-live="polite"></div>
+  </section>
+</div>
+<section class="card" id="explorer">
+  <div class="row tabs">
+    <nav id="tabs" aria-label="Explore progress"></nav>
+    <input id="search" type="search" placeholder="Filter bands or symbols" aria-label="Filter table">
+  </div>
+  <div id="treemap"></div>
+  <p id="caption" class="note" aria-live="polite"></p>
+  <div class="scroll"><table aria-label="Progress details"><thead id="head"></thead><tbody id="body"></tbody></table></div>
+</section>
+<details class="card"><summary>Accounting and data sources</summary><div id="audit"></div></details>
+<footer class="note" id="catalog"></footer>
+</main>
+<script id="report" type="application/json"><!--REPORT--></script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("report").textContent);
+const {summary:s, accounting:a, bands, subsystems, history:commits, relocations:r, ci, regressions:diff} = data;
+const el = id => document.getElementById(id);
+const esc = x => String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const num = x => x.toLocaleString("en-US");
+const signed = x => x == null ? "—" : (x>0?"+":"")+num(x);
+const pct = x => x.toFixed(2)+"%";
+function bar(x,color="#008367"){
+  return `<svg class="bar" viewBox="0 0 100 5" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="5" fill="#e6eeea"/><rect width="${x}" height="5" fill="${color}"/></svg>`;
+}
+function metric(title,value,subtitle,percent,color){
+  return `<div class="metric"><div class="eyebrow">${title}</div><div class="value">${value}</div><small>${subtitle}</small>${typeof percent==="number"?bar(percent,color):""}</div>`;
+}
+el("scope").textContent = `Reflections · ${s.landed_tus} translation units across ${s.landed_subsystems} subsystems · ${s.active_bands} / ${bands.length} active bands`;
+const last = commits[commits.length-1];
+if(last) el("latest").innerHTML = `<div class="eyebrow">Latest · ${esc(last.label)} &nbsp; ${last.commit.slice(0,8)}</div><div class="gain">${signed(last.delta_funcs)} functions &nbsp; ${signed(last.delta_bytes)} B</div>`;
+const indexed = typeof s.indexed_code_bytes === "number";
+const ratio = bytes => `${num(bytes)} / ${num(s.native_engine_total_bytes)} B`;
+el("metrics").innerHTML =
+  metric("Indexed code coverage",indexed?s.indexed_code_pct_bytes.toFixed(4)+"%":"Unknown",
+    indexed?`${ratio(s.indexed_code_bytes)} · ${num(a.indexed_match_funcs)} indexed functions`:"No index or boundary ledger",s.indexed_code_pct_bytes) +
+  metric("Matched-span coverage",s.matched_span_pct_bytes.toFixed(4)+"%",ratio(s.matched_span_bytes)+" · relocations masked",s.matched_span_pct_bytes) +
+  metric("Fuzzy match",s.fuzzy_match_pct_bytes.toFixed(4)+"%",`${num(s.fuzzy_weighted_bytes)} weighted B · ${num(s.fuzzy_only_funcs)} fuzzy-only functions (${num(s.fuzzy_only_bytes)} B)`,s.fuzzy_match_pct_bytes,"#5089af") +
+  metric("Masked functions",num(s.exact_match_funcs),`${pct(s.perfect_match_pct_funcs)} of ${num(s.native_engine_total_funcs)}`,s.perfect_match_pct_funcs);
+const parts = typeof a.switch_table_bytes==="number" ? [
+  [`Switch-table data (${a.switch_table_count} tables)`,a.switch_table_bytes],["Switch-table alignment",a.switch_alignment_bytes],
+  ["Internal gaps",a.gap_bytes],["Additional code beyond indexed sizes",a.code_extension_bytes],["Tail exclusions",-a.tail_exclusion_bytes]
+] : [["Switch-table data, alignment, gaps, code extensions and tail exclusions","unknown"]];
+if(indexed) parts.push([`Unindexed functions (${a.unindexed_funcs})`,a.unindexed_bytes]);
+el("spans").innerHTML = `<b>Span reconciliation · ${indexed?signed(a.byte_delta)+" B":"unknown"}</b>
+  <p class="parts">${parts.map(([label,n])=>`<span>${label} <b>${typeof n==="number"?signed(n)+" B":"unknown"}</b></span>`).join("")}</p>`;
+el("audit").innerHTML = `<p>Both percentages use native code bytes from the Reflections bands of the TU atlas inside the PE .text section. The landing gate counts original spans. Fuzzy scores are weighted by those spans. Remaining values subtract landed spans and functions from the atlas.</p>
+<p>${a.index ? `The ${esc(a.index)} index verifies all native band totals.` : indexed ? "Indexed sizes come from landing records and the boundary ledger. No local index was available." : "No local index or boundary ledger was available."} ${a.size_overrides} SIZE annotations.</p>
+${indexed && a.unindexed_funcs ? `<p>Unindexed entries · ${a.unindexed_vas.join(", ")}<br>${a.unindexed_files.map(esc).join(", ")}</p>` : ""}
+<p>Masked equality skips relocation fields. The dashboard groups vtables by PE address, including different names at the same address. The verifier follows each named table separately. A failure takes precedence over an unproven field. Verified functions include functions with zero fields. Review flags can overlap any outcome.</p>
+<p>Snapshot checks cover the PE identity, compiler flags, shared headers, symbol tables, source files and matching records. A changed object set invalidates the link measurement. CI counts distinct COFF names globally. A name can affect several TUs.</p>
+<p>Clusters exclude tracked functions. Each band’s 4 KiB windows rank by the number of functions up to 256 B, then code bytes. With symbols alone, windows rank by entry count. Review these leads before assigning work.</p>
+<p>Milestones use first-parent Git snapshots of progress/matches.json. Source indicators count SIZE annotations and C++ tokens outside comments and strings. Log numbers refer to lines in docs/REMATCH.md.</p>`;
+el("catalog").textContent = Object.entries(data.catalog).map(([key,n])=>num(n)+" "+(key==="lua"?"Lua bindings":key)).join("  ·  ");
+
+const categories={matched_va_mismatch:"Landed VA mismatch",unmatched_native:"Unmatched native",import:"Expected CRT / Win32 / middleware",synthetic:"Synthetic"};
+const outcomes={verified:"#00795e",unproven:"#d88b2c",failed:"#b84434",unknown:"#889995"};
+function snapshot(d){
+  return `<small>${esc(d.snapshot_commit.slice(0,8))} · ${esc(d.status)}${d.reason?" · "+esc(d.reason):""}</small>`;
+}
+function resultHeading(label,d,headline,warn){
+  return `<div class="row"><h2>${label}</h2><span class="badge ${warn?"alert":""}">${headline}</span></div>${snapshot(d)}`;
+}
+function breakdown(parts,total){
+  return '<div class="breakdown" aria-hidden="true">'+parts.map(([value,color])=>
+    value?`<span style="width:${value*100/total}%;background:${color}"></span>`:"").join("")+"</div>";
+}
+function relocationPanel(){
+  const known=r.status==="measured", states=Object.keys(outcomes);
+  const heading=known?`${r.verified_pct_bytes.toFixed(4)}% by matched span`:esc(r.status);
+  const rows=states.map(k=>{
+    const v=r.coverage[k];
+    const fields=!known||k==="unknown"?"—":num(r.fields[k]);
+    return `<tr><td><i class="dot" style="background:${outcomes[k]}"></i>${k}</td><td>${num(v.funcs)}</td><td>${num(r.verifier_coverage[k].funcs)}</td><td>${num(v.bytes)}</td><td>${fields}</td></tr>`;
+  });
+  el("reloc").innerHTML=resultHeading("Relocation verification",r,heading,!known)+
+    breakdown(states.map(k=>[r.coverage[k].bytes,outcomes[k]]),s.exact_match_bytes)+
+    `<table><thead><tr><th>Outcome</th><th>Dashboard</th><th>Verifier</th><th>Bytes</th><th>Checks</th></tr></thead><tbody>${rows.join("")}</tbody></table>`+
+    (known?`<p class="note">${num(r.field_count)} observations cover ${num(r.physical_field_count)} distinct COFF fields at ${num(r.pe_field_count)} PE addresses.</p>
+      <p>Verified functions cover ${r.verified_pct_funcs.toFixed(4)}% of native functions, including ${num(r.no_relocations)} with no relocation fields. ${num(r.code_fields.failed)} failed checks in code and ${num(r.extra_fields.failed)} in additional slots. ${num(r.contradictory_symbols)} contradictory symbols.</p>
+      <p>Function counts differ for ${num(Object.keys(r.verifier_differences).length)} functions because the dashboard groups all tables at each address. Bytes use the dashboard grouping.</p>
+      <details><summary>Code-only results and ${r.literal_failures.length} literal or constant failures</summary>
+      <p>${states.slice(0,3).map(k=>`${k} · ${num(r.code_coverage[k].funcs)} functions / ${num(r.code_coverage[k].bytes)} B / ${num(r.code_fields[k])} fields`).join("<br>")}</p>
+      ${r.literal_failures.map(x=>`<p><code>${esc(x.function)} · ${esc(x.kind)}</code> in ${esc(x.file.slice(11))}<br>Field ${esc(x.va)} → ${esc(x.target)}</p>`).join("")}</details>`:
+      '<p class="note">Full-tree field counts and literal failures are unknown. Uncovered functions are listed as unknown.</p>');
+  if(r.previous_audit){
+    const old=r.previous_audit;
+    const totals=key=>states.slice(0,3).map(k=>num(old[key][k].funcs)+" "+k).join(", ");
+    el("reloc").innerHTML+='<h3>Archived v3 measurements</h3><p>These counts predate the v4 provider checks and are excluded from current coverage.</p>'+
+      '<p>Named verifier · '+totals("verifier_coverage")+'<br>Address grouping · '+totals("coverage")+'</p>';
+  }
+}
+function ciPanel(){
+  const title=resultHeading("CI and integration",ci,"Link "+esc(ci.link_status),ci.link_status!=="passed");
+  if(ci.status!=="measured"){
+    el("ci").innerHTML=title+'<p class="note">Compilation, warnings, collisions and unresolved symbols are unknown.</p>';
+    return;
+  }
+  const colors=["#b84434","#406f8a","#40977d","#d88b2c"];
+  const buckets=Object.entries(categories);
+  el("ci").innerHTML=title+`
+    <p class="summary">${ci.tus_compiled}/${ci.tus_compiled+ci.tus_failed} TUs compiled (${pct(ci.compile_pct)}) · ${ci.headers_compiled}/${ci.headers_compiled+ci.headers_failed} headers · ${ci.warning_count} /W3 warnings</p>
+    <p>${ci.lnk2005_count} LNK2005 collisions · ${ci.strong_duplicates} strong duplicates · ${ci.comdat_mismatches} COMDAT mismatches</p>
+    ${breakdown(buckets.map(([k],i)=>[ci.unresolved_by_category[k],colors[i]]),ci.unresolved_total)}
+    <table><thead><tr><th>Unresolved COFF names</th><th>${num(ci.unresolved_total)}</th></tr></thead><tbody>
+    ${buckets.map(([k,label],i)=>`<tr><td><i class="dot" style="background:${colors[i]}"></i>${label}</td><td>${num(ci.unresolved_by_category[k])}</td></tr>`).join("")}
+    </tbody></table><p class="note">The link probe omits libraries and an entry point. The linker reported ${num(ci.link_unresolved_total)} unresolved names.</p>
+    <details><summary>LNK2005 definitions and ${ci.gate_findings.length} other gate findings</summary>
+    ${ci.gate_findings.map(f=>`<p><code>${esc(f)}</code></p>`).join("")}
+    ${Object.entries(ci.collisions).map(([name,item])=>`<p><code>${esc(name)}</code> · ${esc(item.kind.replaceAll("_"," "))}<br>${item.files.map(p=>esc(p.slice(11))).join(", ")}</p>`).join("")}</details>`;
+}
+relocationPanel();
+ciPanel();
+el("regressions").innerHTML="<strong>Regressions</strong> · "+(diff.status==="unknown"?
+  "unknown. Supply <code>--prev-dashboard</code> to compare snapshots.":
+  `${diff.changes.length} in comparable metrics${diff.unknown.length?" · unknown for "+esc(diff.unknown.join(", ")):""}`+
+  diff.changes.map(d=>`<p>${esc(d.metric)} · ${esc(d.previous)} → ${esc(d.current)}</p>`).join(""));
+
+function buttons(id,labels,index,action){
+  el(id).innerHTML = labels.map((label,i)=>`<button aria-pressed="${i===index}">${label}</button>`).join("");
+  [...el(id).children].forEach((b,i)=>b.onclick=()=>action(i));
+}
+function heatmap(index){
+  buttons("unit",["Span bytes","Functions"],index,heatmap);
+  const field = index ? "function_pct" : "byte_pct";
+  const colors = ["#eef3f0","#d6eee2","#abe1c7","#6dceaa","#167f66","#06483e"];
+  el("heat").innerHTML = bands.map(b=>{
+    const x=b[field], bin=[1,3,6,12,25].filter(c=>x>=c).length;
+    return `<button style="background:${colors[bin]};color:${bin>3?"white":"#143b31"}" title="${esc(b.name)} · ${pct(x)}" aria-label="${b.id} ${esc(b.name)} ${pct(x)}">${b.id.slice(3)}<span>${x.toFixed(1)}%</span></button>`;
+  }).join("");
+  [...el("heat").children].forEach((b,i)=>b.onclick=()=>reveal(0,bands[i].id));
+  el("scale").innerHTML = `${bands.length} native bands <span style="margin-left:auto">0%</span>${colors.map(c=>`<i style="background:${c}"></i>`).join("")}25%+`;
+}
+function velocity(index){
+  buttons("velocityUnit",["Bytes","Functions"],index,velocity);
+  const changes=commits.slice(1), field=index?"delta_funcs":"delta_bytes";
+  if(!changes.length){ el("velocity").textContent="At least two Git snapshots are needed."; return; }
+  const w=Math.max(255,el("velocity").clientWidth), h=el("velocity").clientWidth<400?176:202;
+  const unit=index?100:5000, values=changes.map(c=>c[field]);
+  const max=Math.max(1,Math.ceil(Math.max(...values)/unit))*unit, min=Math.floor(Math.min(0,...values)/unit)*unit;
+  const y=v=>12+(max-v)/(max-min)*(h-42), step=(w-54)/changes.length;
+  const ticks=[max,(max+min)/2,min];
+  const info=c=>`${c.label}  ·  ${signed(c.delta_bytes)} B  /  ${signed(c.delta_funcs)} functions`;
+  let svg=ticks.map(v=>`<path d="M44 ${y(v)}H${w}" stroke="#dbe4df"/><text x="38" y="${y(v)+4}" text-anchor="end">${Math.abs(v)>=1000?v/1000+"k":v}</text>`).join("");
+  svg+=changes.map((c,i)=>{
+    const x=46+step*i, v=c[field], width=Math.max(1,step*.68);
+    return `<g class="point" tabindex="0" aria-label="${esc(info(c))}"><title>${esc(info(c))}</title><rect class="column" x="${x}" width="${width}" y="${Math.min(y(v),y(0))}" height="${Math.abs(y(0)-y(v))}" rx="3" fill="${v<0?"#c2604d":c===last?"#006b54":"#74ceb0"}"/></g>`;
+  }).join("");
+  svg+=`<path d="M44 ${y(0)}H${w}" stroke="#b4c9c0"/><text x="44" y="${h-6}">${esc(changes[0].label)}</text><text x="${w-5}" y="${h-6}" text-anchor="end">${esc(last.label)}</text>`;
+  el("velocity").innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="Batch gains">${svg}</svg>`;
+  el("reading").textContent=info(last);
+  document.querySelectorAll(".point").forEach((p,i)=>p.onfocus=p.onmouseenter=()=>el("reading").textContent=info(changes[i]));
+}
+
+function treemap(){
+  const holder=el("treemap");
+  if(tab!==1 || !subsystems.length){ holder.innerHTML=""; return; }
+  const width=holder.clientWidth-44, height=width<620?320:190;
+  const nodes=subsystems.filter(b=>b.matched_bytes).sort((x,y)=>y.matched_bytes-x.matched_bytes);
+  if(!nodes.length){ holder.innerHTML=""; return; }
+  const colors=["#126955","#265a63","#008064","#386d81","#355a50"];
+  function split(items,x,y,w,h){
+    if(items.length===1){
+      const b=items[0], name=esc(b.name), label=`${name} · ${num(b.matched_bytes)} B`;
+      const labelWidth=b.name.length*7+12;
+      const rotate=w<=labelWidth && h>labelWidth;
+      const fits=rotate ? w>23 : w>labelWidth && h>23;
+      return `<g class="tile" role="button" tabindex="0" aria-label="${label}"><title>${label}</title>
+        <rect x="${x+1}" y="${y+1}" width="${Math.max(0,w-2)}" height="${Math.max(0,h-2)}" rx="4" fill="${colors[nodes.indexOf(b)%colors.length]}"/>
+        ${fits?`<text transform="translate(${x+w/2} ${y+h/2}) rotate(${rotate?-90:0})" y="4" text-anchor="middle">${name}</text>`:""}</g>`;
+    }
+    const total=items.reduce((sum,b)=>sum+b.matched_bytes,0);
+    let cut=1, sum=items[0].matched_bytes;
+    while(cut<items.length-1 && sum+items[cut].matched_bytes/2<total/2) sum+=items[cut++].matched_bytes;
+    const fraction=sum/total, left=items.slice(0,cut), right=items.slice(cut);
+    if(w>h) return split(left,x,y,w*fraction,h)+split(right,x+w*fraction,y,w*(1-fraction),h);
+    return split(left,x,y,w,h*fraction)+split(right,x,y+h*fraction,w,h*(1-fraction));
+  }
+  holder.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Subsystem share of matched bytes">${split(nodes,0,0,width,height)}</svg>`;
+  document.querySelectorAll(".tile").forEach((tile,i)=>{
+    tile.onclick=()=>reveal(1,nodes[i].name);
+    tile.onkeydown=e=>{if(e.key==="Enter" || e.key===" "){e.preventDefault();tile.onclick();}};
+  });
+}
+
+const columns=[
+  [["id","Band / area"],["matched_funcs","Functions"],["remaining_funcs","Left"],["function_pct","Func %"],["matched_bytes","Span B"],["remaining_bytes","Left"],["byte_pct","Span %"],["average_bytes","Mean B"]],
+  [["name","Subsystem / file"],["matched_funcs","Functions"],["matched_bytes","Bytes"],["SIZE","SIZE"],["volatile","volatile"],["_ReadWriteBarrier","_ReadWriteBarrier"],["noinline","noinline"],["log","Log lines"]],
+  [["label","Batch"],["date","Commit date"],["commit","Commit"],["matched_funcs","Functions"],["delta_funcs","Δ funcs"],["matched_bytes","Bytes"],["delta_bytes","Δ bytes"]],
+  [["area","Native subsystem"],["remaining_funcs","Functions left"],["remaining_bytes","Bytes left"],["remaining_mean_bytes","Mean left (B)"],["unmatched_large_funcs","≥ 512 B"],["heuristic_points","Heuristic points"]],
+  [["path","Source file"],["verified","Verified"],["unproven","Unproven"],["failed","Failed"],["unknown","Unknown"],["readiness","CI"],["warning_count","/W3"],["lnk2005_count","LNK2005"],["unresolved_total","Unresolved"]],
+  [["symbol","Unresolved external"],["category","COFF category"]]
+];
+const difficulty=bands.map(b=>({area:b.id+" · "+b.name,remaining_funcs:b.remaining_funcs,remaining_bytes:b.remaining_bytes,...b.difficulty}));
+const sources=subsystems.flatMap(g=>g.tus.map(t=>({path:t.file.slice(11),...t.ci,failed_vas:t.failed_vas,
+  ...Object.fromEntries(Object.entries(t.relocations).map(([k,v])=>[k,v.funcs]))})));
+const externals=ci.status==="measured"?Object.entries(ci.unresolved).flatMap(([k,names])=>names.map(symbol=>({symbol,category:categories[k]}))):[];
+const views=[bands,subsystems,commits,difficulty,sources,externals];
+const hints=["Select a band for largest matches and next candidates.","Area shows matched bytes. Select a subsystem for per-file indicators.","First-parent milestones. The first snapshot is the baseline.",data.difficulty_method,
+  "Full audit function counts by source. Filter by failed VA or file. The same external may affect several files.",
+  ci.status==="measured"?"Distinct COFF names. Filter by symbol or category.":"Unresolved names are unknown."];
+let tab=0, sortKey="", direction=1, expanded="";
+function bandDetail(b){
+  const top=b.largest.map(t=>`<p><code>${t.va}</code> · ${num(t.bytes)} B<br>${esc(t.name)}<small>${esc(t.file)}</small></p>`).join("");
+  const leads=b.clusters.map(c=>`<p><code>${c.first_va}${c.last_va===c.first_va?"":"–"+c.last_va}</code> · ${c.candidate_funcs} ${c.candidate_funcs===1?"function":"functions"}<br>${esc(c.name)}
+    <small>Lead ${c.lead_va}${c.small_funcs==null?"":` · ${c.small_funcs} up to 256 B · ${num(c.code_bytes)} B total`}</small></p>`).join("");
+  return `<tr class="detail"><td colspan="8"><div class="detailgrid"><div><h3>Largest matches</h3>${top||"No matches"}</div>
+    <div><h3>Next 4 KiB clusters</h3>${leads||"No candidates"}</div></div></td></tr>`;
+}
+function value(row,key){
+  if(key==="log") return row.tus ? new Set(row.tus.flatMap(t=>t.rematch_lines)).size : row.rematch_lines.join(", ");
+  return row[key] ?? row.indicators?.[key] ?? null;
+}
+function cell(row,key){
+  const v=value(row,key);
+  if(key==="path" || key==="symbol") return `<code class="wrap">${esc(v)}</code>`;
+  if(key==="failed" && v) return `<details><summary>${num(v)}</summary><code>${row.failed_vas.map(esc).join("<br>")}</code></details>`;
+  if(key==="readiness") return esc(v.replaceAll("_"," "));
+  if(key==="label") return esc(v);
+  if(key==="name" || key==="id"){
+    if(row.file) return `<code>${esc(row.file.slice(11))}</code>`;
+    const id=tab===0?row.id:row.name, open=expanded===id;
+    const title=tab===0?`<code>${row.id}</code> &nbsp;${esc(row.name)}`:`${esc(row.name)} <small>${row.tus.length} translation ${row.tus.length===1?"unit":"units"}</small>`;
+    return `<button aria-expanded="${open}">${open?"−":"+"} &nbsp;${title}</button>`;
+  }
+  if(key==="log") return v||"—";
+  if(key==="commit") return `<code>${v.slice(0,8)}</code>`;
+  if(key==="average_bytes") return row.matched_funcs?v.toFixed(1):"—";
+  if(key.endsWith("_pct")) return pct(v)+bar(v);
+  if(key.startsWith("delta")) return signed(v);
+  if(!tab && key.startsWith("matched")) return `${num(v)} <small>of ${num(row[key.replace("matched","total")])}</small>`;
+  return typeof v==="number"?num(v):esc(v);
+}
+function render(){
+  const query=el("search").value.trim().toLowerCase(), cols=columns[tab];
+  if(tab===5 && ci.status!=="measured"){
+    el("caption").textContent=hints[tab];el("head").innerHTML="";el("body").innerHTML="";return;
+  }
+  const rows=views[tab].filter(r=>!query || JSON.stringify(Object.values(r)).toLowerCase().includes(query));
+  if(sortKey) rows.sort((x,y)=>{
+    const l=value(x,sortKey), r=value(y,sortKey);
+    return direction*(typeof l==="string"?l.localeCompare(r,"en",{numeric:true}):(l??-Infinity)-(r??-Infinity));
+  });
+  el("caption").textContent=`${rows.length} of ${views[tab].length} · ${hints[tab]}`;
+  el("head").innerHTML="<tr>"+cols.map(([key,label])=>`<th scope="col" aria-sort="${key!==sortKey?"none":direction===1?"ascending":"descending"}"><button>${label}</button></th>`).join("")+"</tr>";
+  el("head").querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>{
+    const key=cols[i][0];
+    direction=key===sortKey?-direction:(i===0?1:-1);sortKey=key;render();
+    el("head").querySelectorAll("button")[i].focus();
+  });
+  const tds=r=>cols.map(([key])=>`<td>${cell(r,key)}</td>`).join("");
+  el("body").innerHTML=rows.map(r=>{
+    const open=tab<2 && (r.id||r.name)===expanded;
+    const detail=!open?"":tab===0?bandDetail(r):r.tus.map(t=>`<tr class="file">${tds(t)}</tr>`).join("");
+    return `<tr class="${tab<2?"expand":""} ${open?"open":""}">${tds(r)}</tr>${detail}`;
+  }).join("") || `<tr><td colspan="${cols.length}">No results. Try another filter.</td></tr>`;
+  el("body").querySelectorAll("tr.expand").forEach((tr,i)=>tr.onclick=()=>{
+    const id=rows[i].id||rows[i].name;
+    expanded=expanded===id?"":id;render();
+    el("body").querySelectorAll("tr.expand button")[i].focus({preventScroll:true});
+  });
+}
+function show(index,open=""){
+  tab=index;expanded=open;sortKey="";direction=1;
+  buttons("tabs",["Native bands","Subsystems","History","Difficulty","Verification","Externals"],tab,show);
+  el("search").value="";
+  el("search").placeholder=["Filter bands or symbols","Filter subsystems or files","Filter commits or batches","Filter native subsystems","Filter files or failed VAs","Filter symbols or categories"][tab];
+  treemap();render();
+}
+function reveal(index,id){
+  show(index,id);
+  const active=el("body").querySelector(".open button");
+  active.focus({preventScroll:true});active.scrollIntoView({block:"center"});
+}
+el("search").oninput=render;
+window.addEventListener("resize",()=>{
+  velocity(el("velocityUnit").firstElementChild.getAttribute("aria-pressed")==="true"?0:1);
+  treemap();
+});
+heatmap(0);velocity(0);show(0);
+</script>
+</body>
+</html>

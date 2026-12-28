@@ -1,0 +1,413 @@
+#include "citylock/CityLockBarriers.h"
+
+// FUNCTION: DRIVER 0x007D01B0
+void CityLockManager::TriggerProgressionBoundaryPushback(Vec4f pos, int32_t localId) {
+    if (m_cityLockEnabled) {
+        m_lastPushbackPos = pos;
+        m_lastPushbackLocalId = localId;
+        lua_getfield(g_luaState, -10002, "ForceInsideProgressionBoundaries");
+        lua_createtable(g_luaState, 0, 0);
+        lua_pushstring(g_luaState, "localID");
+        lua_pushinteger(g_luaState, localId);
+        lua_rawset(g_luaState, -3);
+        Lua_PCall(g_luaState, 1, 0, 1);
+        GetEngine()->m_soundProgressionService->PlayBoundaryPushbackEvent();
+    }
+}
+
+// FUNCTION: DRIVER 0x007D04A0
+void CityLockManager::BindWorldOverlayShaderParams(ShaderParamBlock *block) {
+    BindBoundaryShaderParams(block, 0);
+    Vec4f val = g_CityLockWorldOverlayParams;
+    val.x = (float)m_worldOverlayMode;
+    block->AddVec4Param(g_ShaderConstId_CityLockOverlayStyle, val);
+}
+
+// FUNCTION: DRIVER 0x007D0520
+void CityLockManager::BindMinimapShaderParams(ShaderParamBlock *block) {
+    if (m_minimapMaskEnabled) {
+        BindBoundaryShaderParams(block, 1);
+        block->AddVec4Param(g_ShaderConstId_CityLockOverlayStyle, g_CityLockMinimapOverlayParams);
+        return;
+    }
+    uint64_t texId = g_CityLockDefaultMaskTextureId;
+    block->AddTextureRef(&g_ShaderParam_CityLockMaskTexture, &texId);
+}
+
+// FUNCTION: DRIVER 0x007D05C0
+RoadMaskRange CityLockManager::GetLockedRoadMaskRange() {
+    CityLockRoadMaskProvider *prov = GetEngine()->m_cityLockRoadMaskProvider;
+    uint32_t maskPtr = (uint32_t)prov->m_roadMask;
+    if (m_boundaryActive && maskPtr != 0) {
+        return RoadMaskRange(maskPtr, maskPtr + prov->m_roadMaskSize);
+    }
+    uint32_t start = m_defaultRoadMaskPtr;
+    return RoadMaskRange(start, start + 0x10);
+}
+
+// FUNCTION: DRIVER 0x007D0620
+bool CityLockManager::IsRoadAllowed(uint32_t roadId) {
+    bool allowed = true;
+    CityLockRoadMask *mask = GetEngine()->GetCityLockRoadMaskProvider()->m_roadMask;
+    if (m_boundaryActive && mask != 0) {
+        allowed = mask->IsRoadAllowed(roadId);
+    }
+    return allowed;
+}
+
+// FUNCTION: DRIVER 0x007D08B0
+void CityLockManager::HideBarrierVisualSlot(CityLockBarrierVisualSlot *slot) {
+    MinimapMarkerManager *mgr = GetEngine()->m_minimapMarkerManager;
+    mgr->SetWorldMarkerVisible(slot->m_lowerMarkerId, 0);
+    mgr->SetWorldMarkerVisible(slot->m_upperMarkerId, 0);
+    slot->m_isFree = 1;
+}
+
+// FUNCTION: DRIVER 0x007D1560
+float CityLockManager::GetSignedDistanceToBoundary(const Vec4f &queryPos) {
+    if (m_cityLockEnabled && m_boundaryActive) {
+        ComputeClosestBoundaryPoint(&queryPos);
+        return m_boundaryDistanceMetric;
+    }
+    return FLT_MAX;
+}
+
+// FUNCTION: DRIVER 0x007D15A0
+float CityLockManager::GetSignedDistanceAndClosestPoint(const Vec4f *queryPos, Vec4f *outClosestPoint) {
+    if (m_cityLockEnabled && m_boundaryActive) {
+        ComputeClosestBoundaryPoint(queryPos);
+        *outClosestPoint = m_closestBoundaryPoint;
+        return m_boundaryDistanceMetric;
+    }
+    return FLT_MAX;
+}
+
+// FUNCTION: DRIVER 0x007D1700
+void CityLockManager::UnrequestSpooledLockPackage() {
+    if (m_spoolState == 4 && m_loadedPackageId != 0) {
+        GetEngine()->GetSpoolSystem()->UnrequestEntityWrapper(3, m_loadedPackageId, 0, 1);
+    } else if (m_spoolState == 1 || m_spoolState == 3 || m_spoolState == 2) {
+        GetEngine()->GetSpoolSystem()->UnrequestEntityWrapper(3, m_pendingPackageId, 0, 1);
+    }
+}
+
+// FUNCTION: DRIVER 0x007D1790
+CityLockManager::~CityLockManager() {
+    m_defaultRoadMaskPtr = 0;
+    GetEngine()->m_cityLockRoadMaskProvider->m_active = 0;
+    GetEngine()->m_cityLockBoundaryGeometryProvider->m_active = 0;
+    UnrequestSpooledLockPackage();
+}
+
+// FUNCTION: DRIVER 0x007D1810
+void CityLockManager::ShutdownActiveBarriers() {
+    if (m_activeBarrierList.active_count != 0) {
+        CityLockActiveBarrierNode *end = reinterpret_cast<CityLockActiveBarrierNode *>(&m_activeBarrierList.sentinel);
+        for (CityLockActiveBarrierNode *it = m_activeBarrierList.sentinel.next; it != end; it = it->next) {
+            it->ValuePtr()->DestroyPhysicsWall();
+            it->ValuePtr()->Reset();
+        }
+    }
+    for (int32_t i = 0; i < 12; ++i) {
+        HideBarrierVisualSlot(&m_barrierVisualSlots[i]);
+        m_barrierVisualSlots[i].m_isFree = 1;
+    }
+    m_activeBarrierList.Clear();
+}
+
+// FUNCTION: DRIVER 0x007D1FD0
+void CityLockManager::ClearActiveBarriers() {
+    if (m_activeBarrierList.active_count != 0) {
+        CityLockActiveBarrierNode *end = reinterpret_cast<CityLockActiveBarrierNode *>(&m_activeBarrierList.sentinel);
+        for (CityLockActiveBarrierNode *it = m_activeBarrierList.sentinel.next; it != end; it = it->next) {
+            it->ValuePtr()->DestroyPhysicsWall();
+            it->ValuePtr()->Reset();
+        }
+    }
+    for (int32_t i = 0; i < 12; ++i) {
+        HideBarrierVisualSlot(&m_barrierVisualSlots[i]);
+        m_barrierVisualSlots[i].m_isFree = 1;
+    }
+    m_activeBarrierList.Clear();
+}
+
+// FUNCTION: DRIVER 0x007D2180
+bool CityLockManager::InsideLockedArea(Vec4f pos) {
+    if (m_cityLockEnabled && m_boundaryActive) {
+        ComputeClosestBoundaryPoint(&pos);
+        return (m_boundaryDistanceMetric > 0.0f) ? 1 : 0;
+    }
+    return true;
+}
+
+// FUNCTION: DRIVER 0x007D21D0
+void CityLockManager::RequestLockPackage(uint32_t packageEntityId) {
+    UnrequestSpooledLockPackage();
+    GetEngine()->m_spoolSystem->RequestEntityChecked(3, (uint16_t)packageEntityId, 0, 1);
+    m_pendingPackageId = (uint16_t)packageEntityId;
+    m_spoolState = 1;
+    m_loadedPackageId = 0;
+}
+
+// FUNCTION: DRIVER 0x007D2230
+void CityLockManager::OnLockPackageSpoolEvent(int32_t resourceKind) {
+    if (m_spoolState != 3 && m_spoolState != 2) {
+        m_spoolState = (resourceKind == 1) ? 3 : 2;
+        return;
+    }
+    m_loadedPackageId = m_pendingPackageId;
+    m_spoolState = 4;
+    ClearActiveBarriers();
+    int32_t ref = m_luaLoadCallbackRef;
+    m_cityLockEnabled = 1;
+    if (ref != -1) {
+        m_luaLoadCallbackRef = -1;
+        LuaCallback_InvokeVoid(g_luaState, ref);
+        LuaCallback_ReleaseRef(g_luaState, ref);
+    }
+}
+
+// FUNCTION: DRIVER 0x007D2350
+LineSegmentQuery &LineSegmentQuery::Copy(const LineSegmentQuery &src) {
+    m_segStart = src.m_segStart;
+    m_segEnd = src.m_segEnd;
+    m_queryPoint = src.m_queryPoint;
+    m_segDelta = src.m_segDelta;
+    m_clampedT = src.m_clampedT;
+    m_offsetToPoint = src.m_offsetToPoint;
+    m_closestPoint = src.m_closestPoint;
+    m_distSq = src.m_distSq;
+    return *this;
+}
+
+// FUNCTION: DRIVER 0x007D2410
+void LineSegmentQueryResult::ResetExt() {
+    m_extCount = 0;
+    m_extVec0 = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_extVec1 = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: DRIVER 0x007D24A0
+CityLockActiveBarrierList::Iterator CityLockActiveBarrierList::EraseNode(Iterator it) {
+    CityLockActiveBarrierNode *node = it.node;
+    CityLockActiveBarrierNode *prev = node->prev;
+    CityLockActiveBarrierNode *next = node->next;
+    prev->next = next;
+    next->prev = prev;
+    it.node->ValuePtr()->~CityLockActiveBarrier();
+    CityLockActiveBarrierNode *dead = it.node;
+    dead->prev = pool_free_head;
+    ++free_count;
+    --active_count;
+    pool_free_head = dead;
+    return Iterator(next);
+}
+
+// FUNCTION: DRIVER 0x007D24E0
+void CityLockActiveBarrierList::PushBack(const CityLockActiveBarrier &src) {
+    CityLockActiveBarrierNode *node = pool_free_head;
+    if (free_count != 0) {
+        CityLockActiveBarrierNode *nextFree = node->prev;
+        new (node->ValuePtr()) CityLockActiveBarrier(src);
+        --free_count;
+        pool_free_head = nextFree;
+    } else {
+        new (node->ValuePtr()) CityLockActiveBarrier(src);
+        pool_free_head++;
+    }
+    ++active_count;
+    CityLockActiveBarrierNode *end = reinterpret_cast<CityLockActiveBarrierNode *>(&sentinel);
+    node->prev = sentinel.prev;
+    node->next = end;
+    sentinel.prev->next = node;
+    sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x007D2540
+CityLockActiveBarrierList::Iterator CityLockActiveBarrierList::InsertBefore(Iterator beforeIt, const CityLockActiveBarrier &src) {
+    CityLockActiveBarrierNode *node = pool_free_head;
+    if (free_count != 0) {
+        CityLockActiveBarrierNode *nextFree = node->prev;
+        new (node->ValuePtr()) CityLockActiveBarrier(src);
+        --free_count;
+        pool_free_head = nextFree;
+    } else {
+        new (node->ValuePtr()) CityLockActiveBarrier(src);
+        pool_free_head++;
+    }
+    ++active_count;
+    CityLockActiveBarrierNode *prev = beforeIt.node->prev;
+    node->prev = prev;
+    node->next = beforeIt.node;
+    beforeIt.node->prev = node;
+    prev->next = node;
+    return Iterator(node);
+}
+
+// FUNCTION: DRIVER 0x007D2600
+void CityLockBarrierBuilder::Reset() {
+    m_count = 0;
+    do {
+        m_barriers[m_count].Clear();
+        ++m_count;
+    } while (m_count < 200);
+    m_count = 0;
+}
+
+// FUNCTION: DRIVER 0x007D2FE0
+void CityLockBarrierBuilder::AddJunctionBarrier(void *junctionInfo, Vec4f pos) {
+    (void)junctionInfo;
+    uint32_t idx = m_count;
+    CityLockBarrierDesc *desc = &m_barriers[idx];
+    if (idx < 199) {
+        m_count = idx + 1;
+    }
+    Mat44fInit xform = GetEngine()->GetCityLockManager()->BuildBoundaryTransformAtPoint(&pos);
+    Vec4fInit dir = xform.row2;
+    desc->m_pos = xform.row3;
+    desc->m_pos.y = pos.y;
+    desc->m_dir.CopyFrom(dir);
+    desc->m_width = 4.0f;
+}
+
+// FUNCTION: DRIVER 0x007D3330
+void CityLockBarrierBuilder::TestRoadSpanCrossing(RoadChunk *chunk, RoadSplineSpan *span, uint32_t spanIndex) {
+    CityLockManager *clm = GetEngine()->m_cityLockManager;
+    float d0 = clm->GetSignedDistanceToBoundary(span->GetSubsegmentStartPosition(spanIndex));
+    float d1 = clm->GetSignedDistanceToBoundary(span->GetSubsegmentEndPosition(spanIndex));
+    if ((d0 <= 0.0f && d1 >= 0.0f) || (d0 >= 0.0f && d1 <= 0.0f)) {
+        AddRoadSpanBarrier(chunk, span, spanIndex);
+    }
+}
+
+// FUNCTION: DRIVER 0x007D33D0
+void CityLockBarrierBuilder::ProcessRoadSpansRange(RoadChunk *chunk, RoadSplineSpan *span, uint32_t endIdx, uint32_t startIdx) {
+    for (; endIdx > startIdx; ++startIdx) {
+        TestRoadSpanCrossing(chunk, span, startIdx);
+    }
+}
+
+// FUNCTION: DRIVER 0x007D34F0
+void CityLockBarrierBuilder::ProcessRoadSectionsRange(RoadChunk *chunk, RoadSplineSpan *sectionsBase, uint32_t endIdx, uint32_t startIdx) {
+    for (; endIdx > startIdx; ++startIdx) {
+        TestRoadSectionCrossing(chunk, &sectionsBase[startIdx]);
+    }
+}
+
+// FUNCTION: DRIVER 0x007D3630
+void CityLockBarrierBuilder::GenerateFromRoadNetwork() {
+    Reset();
+    RoadNetworkTable *tbl = g_TrafficSettingsTable;
+    RoadChunk *chunk = tbl->m_chunks;
+    uint32_t count = tbl->m_chunkCount;
+    for (uint32_t i = 0; i < count; ++i) {
+        TestRoadChunkCrossing(chunk);
+        ++chunk;
+    }
+}
+
+// FUNCTION: DRIVER 0x007D3670
+void CityLockBarrierDesc::Clear() {
+    m_pos = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_dir = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_width = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x007D36F0
+CityLockBarrierDesc::CityLockBarrierDesc() {
+    m_pos = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_dir = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_width = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x007D3770
+CityLockBarrierDesc::~CityLockBarrierDesc() {
+    m_pos = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_dir = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    m_width = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x007D37F0
+void CityLockPhysicsWall::Destroy() {
+    if (m_physicsBody != 0) {
+        PhysicsWall_DestroyBody(m_physicsBody);
+        m_physicsBody = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x007D3C20
+CityLockPhysicsWall::CityLockPhysicsWall() : m_physicsBody(0) {
+}
+
+// FUNCTION: DRIVER 0x007D3C50
+void CityLockActiveBarrier::Reset() {
+    m_visualSlotIndex = 0xFFFFFF;
+    m_segment = 0;
+}
+
+// FUNCTION: DRIVER 0x007D3C70
+void CityLockActiveBarrier::SpawnPhysicsWall() {
+    if (m_segment != 0) {
+        m_physicsWall.Create(m_segment->m_pos, m_segment->m_dir, m_segment->m_width);
+    }
+}
+
+// FUNCTION: DRIVER 0x007D3CC0
+void CityLockActiveBarrier::DestroyPhysicsWall() {
+    m_physicsWall.Destroy();
+}
+
+// FUNCTION: DRIVER 0x007D3CD0
+CityLockBarrierVisualSlot::CityLockBarrierVisualSlot() {
+    m_isFree = 0;
+    m_lowerMarkerId = 0xFFFFFFFF;
+    m_upperMarkerId = 0xFFFFFFFF;
+}
+
+// FUNCTION: DRIVER 0x007D3CF0
+CityLockActiveBarrier::CityLockActiveBarrier(const CityLockActiveBarrier &src) {
+    m_visualSlotIndex = 0xFFFFFF;
+    m_segment = 0;
+    m_segment = src.m_segment;
+    m_visualSlotIndex = src.m_visualSlotIndex;
+    m_hasVisualSlot = src.m_hasVisualSlot;
+}
+
+// FUNCTION: DRIVER 0x007D3F10
+CityLockActiveBarrier::CityLockActiveBarrier() {
+    m_visualSlotIndex = 0xFFFFFF;
+    m_segment = 0;
+}
+
+// FUNCTION: DRIVER 0x007D3F30
+float CityLockActiveBarrier::GetDistanceToNearestPlayer() const {
+    if (m_segment != 0) {
+        return CityLockBarrierSegment_DistanceToNearestPlayer(m_segment);
+    }
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x007D42B0
+void RouteArrowsManager::SetSimpleDrawMode(int32_t playerIdx, bool8_t enabled) {
+    m_slots[playerIdx].m_simpleDrawMode = enabled;
+}
+
+// FUNCTION: DRIVER 0x007D42D0
+void RouteArrowsManager::SetActiveArrowColour(int32_t playerIdx, uint32_t rgbaPacked) {
+    m_slots[playerIdx].m_activeArrowColour = rgbaPacked;
+}
+
+// FUNCTION: DRIVER 0x007D42F0
+void RouteArrowsManager::SetInactiveArrowColour(int32_t playerIdx, uint32_t rgbaPacked) {
+    m_slots[playerIdx].m_inactiveArrowColour = rgbaPacked;
+}
+
+// FUNCTION: DRIVER 0x007D4310
+void RouteArrowsManager::SetDistanceToShowArrowsInFront(int32_t playerIdx, float distanceM) {
+    m_slots[playerIdx].m_distanceInFront = distanceM;
+}
+
+// FUNCTION: DRIVER 0x007D4330
+void RouteArrowsManager::SetDistanceToShowArrowsBehind(int32_t playerIdx, float distanceM) {
+    m_slots[playerIdx].m_distanceBehind = distanceM;
+}

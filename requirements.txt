@@ -1,0 +1,4 @@
+# Versions used to validate the offline research tools on Windows.
+libclang==18.1.1
+capstone==5.0.7
+pefile==2024.8.26

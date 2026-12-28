@@ -1,0 +1,523 @@
+#ifndef DSF_SPIKE_COCKPIT_OCCUPANT_H
+#define DSF_SPIKE_COCKPIT_OCCUPANT_H
+
+#include "dsf_decomp.h"
+#include "cockpit/DroppedAccessory.h"
+#include "common/VehicleDeletionListener.h"
+#include "world/PhysicsFragmentPool.h"
+#include <math.h>
+
+struct Vec4fInit : public Vec4f {
+    Vec4fInit() {}
+    Vec4fInit(float ix, float iy, float iz, float iw) {
+        x = ix;
+        y = iy;
+        z = iz;
+        w = iw;
+    }
+
+    Vec4fInit operator+(const Vec4f &rhs) const {
+        return Vec4fInit(x + rhs.x, y + rhs.y, z + rhs.z, w + rhs.w);
+    }
+
+    void SetWFromSelectMask();
+};
+
+static __forceinline float Vec4_LengthSSE(const Vec4f *v) {
+    float w = v->w;
+    float z = v->z;
+    float y = v->y;
+    float x = v->x;
+    float dot = w * w + z * z + y * y + x * x;
+    Vec4fInit tmp(dot, dot, dot, dot);
+    volatile float *slot = &tmp.x;
+    return (float)sqrt((double)(*slot));
+}
+
+struct Mat34f {
+    Vec4f row0;
+    Vec4f row1;
+    Vec4f row2;
+};
+
+struct Mat44IdentityTag {};
+
+struct Mat44 : public Mat44f {
+    Mat44() {}
+    explicit Mat44(Mat44IdentityTag) {
+        SetIdentity();
+    }
+    void SetIdentity();
+};
+
+struct RenderContextArg {
+    void *m_ctx;
+    explicit RenderContextArg(void *c) : m_ctx(c) {}
+    RenderContextArg(const RenderContextArg &rhs) : m_ctx(rhs.m_ctx) {}
+};
+
+class GameVehicle {
+public:
+    bool IsActive();
+    void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
+};
+
+// Forward decls for scheduler
+struct CharacterUpdateOutput;
+template <typename T> struct SchedulerSlotPool;
+struct CirclingBirdTask;
+struct CutsceneCharUpdateSlot;
+struct InCarArmsUpdateSlot;
+struct PedestrianUpdateSlot;
+struct OutdoorCharUpdateSlot;
+struct VehicleOccupantUpdateSlot;
+
+class CharacterUpdateScheduler {
+public:
+    void UnregisterInCarArms(void **taskHandle, void *owner);
+
+    void BatchStepCirclingBirds(SchedulerSlotPool<CirclingBirdTask> *pool, CharacterUpdateOutput *out);
+    void BatchStepCutsceneChars(SchedulerSlotPool<CutsceneCharUpdateSlot> *pool, CharacterUpdateOutput *out);
+    void BatchStepInCarArms(SchedulerSlotPool<InCarArmsUpdateSlot> *pool, CharacterUpdateOutput *out);
+    void BatchStepPedestrians(void *ctx, SchedulerSlotPool<PedestrianUpdateSlot> *pool, CharacterUpdateOutput *out);
+    void BatchStepOutdoorGroundChars(SchedulerSlotPool<OutdoorCharUpdateSlot> *pool, CharacterUpdateOutput *out);
+    void BatchStepVehicleOccupants(SchedulerSlotPool<VehicleOccupantUpdateSlot> *pool, CharacterUpdateOutput *out);
+};
+
+struct RenderBoundsBlock {
+    uint8_t  m_data[0x40];
+    uint32_t m_flags;
+    uint8_t  m_pad44[0x0C];
+};
+
+class ShiftRequestManager {
+public:
+    void SubmitDynamicObject(RenderBoundsBlock *bounds, void *owner);
+};
+
+struct ShiftRenderOwner {
+    uint8_t             m_pad00[0x40];
+    ShiftRequestManager m_requestManager; // +0x40
+};
+
+struct Engine {
+    uint8_t                    m_pad000[0x014];
+    ShiftRenderOwner * volatile m_shiftRenderOwner;        // +0x014
+    uint8_t                    m_pad018[0x28C];
+    CharacterUpdateScheduler  *m_characterUpdateScheduler; // +0x2A4
+};
+
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
+
+static __forceinline Engine *GetEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
+    }
+    return g_Engine;
+}
+
+extern void __cdecl GameAllocator_Free(void *ptr);
+
+// ---------------------------------------------------------------------------
+// Intrusive fixed-pool list (next at +0, prev at +4)
+// ---------------------------------------------------------------------------
+template <typename T>
+struct CockpitPoolNode {
+    CockpitPoolNode<T> *next;
+    CockpitPoolNode<T> *prev;
+    T                   value;
+};
+
+template <typename T>
+struct CockpitPoolSentinel {
+    CockpitPoolNode<T> *next;
+    CockpitPoolNode<T> *prev;
+};
+
+template <int Align> struct PoolAlignType { typedef uint32_t Type; };
+template <> struct PoolAlignType<8> { typedef uint64_t Type; };
+
+template <typename T, int Capacity, int Align = 4>
+struct CockpitPoolList {
+    typedef CockpitPoolNode<T> Node;
+    typedef typename PoolAlignType<Align>::Type AlignWord;
+
+    void                  *m_freeHead;
+    uint32_t               m_freeCount;
+    uint32_t               m_count;
+    AlignWord              m_storage[(Capacity * sizeof(Node)) / sizeof(AlignWord)];
+    CockpitPoolSentinel<T> m_sentinel;
+
+    CockpitPoolList() : m_freeHead(m_storage), m_freeCount(0), m_count(0) {
+        Node *end = End();
+        m_sentinel.prev = end;
+        m_sentinel.next = end;
+    }
+
+    Node *End() {
+        return reinterpret_cast<Node *>(&m_sentinel);
+    }
+
+    const Node *End() const {
+        return reinterpret_cast<const Node *>(&m_sentinel);
+    }
+
+    bool IsFull() const {
+        return m_freeHead == End();
+    }
+
+    T &Back() {
+        return m_sentinel.prev->value;
+    }
+
+    T &Front() {
+        return m_sentinel.next->value;
+    }
+
+    Node *AllocNode(const T &val);
+    void PushBack(const T &val);
+    void PushFront(const T &val);
+};
+
+// ---------------------------------------------------------------------------
+// CharacterHeldAccessory
+// ---------------------------------------------------------------------------
+struct HeldPropUid {
+    uint64_t m_val;
+    HeldPropUid(uint64_t v) : m_val(v) {}
+};
+
+struct HeldPropHandle {
+    int32_t m_val;
+    HeldPropHandle() : m_val(-1) {}
+};
+
+struct CharacterHeldAccessory {
+    Mat44          m_worldMatrix;             // +0x00
+    Vec4f          m_prevPivotPos;            // +0x40
+    Vec4f          m_prevPrevPivotPos;        // +0x50
+    HeldPropUid    m_modelUid;                // +0x60 (8-byte aligned!)
+    HeldPropHandle m_field68;                 // +0x68 (4-byte aligned, no tail pad!)
+    float          m_pendulumAngle;           // +0x6C
+    float          m_pendulumAngularVel;      // +0x70
+    float          m_pendulumDtAccumLastT[3]; // +0x74
+    int8_t         m_attachBoneIndex;         // +0x80
+    uint8_t        m_pad81[7];                // +0x81 -> total 0x88
+
+    __declspec(noinline) CharacterHeldAccessory(uint64_t modelUid);
+    ~CharacterHeldAccessory();
+    __declspec(noinline) void ResetPendulumState();
+    __declspec(noinline) void ResetPendulumStateWorker();
+};
+
+// ---------------------------------------------------------------------------
+// BallisticPropFragment & PropFragmentManager
+// ---------------------------------------------------------------------------
+struct BallisticPropFragment {
+    uint64_t m_alignForce;    // +0x00
+    uint8_t  m_pad08[0x78];   // +0x08..+0x7F
+    int32_t  m_field80;       // +0x80
+    uint8_t  m_pad84[0x14];   // +0x84..+0x97 -> total 0x98
+
+    BallisticPropFragment() : m_field80(-1) {}
+    void MarkExpired();
+    bool Init(const void *params);
+};
+
+typedef CockpitPoolList<BallisticPropFragment, 60, 8> BallisticFragmentPool;
+
+class PropFragmentManager {
+public:
+    uint8_t             m_pad0000[0x18];
+    PhysicsFragmentPool m_dynamicFragmentPool;       // +0x0018
+    uint8_t             m_pad1D30[0x32E8];
+    void               *m_activeImpactCarrierBody;   // +0x5018
+    uint8_t             m_suppressVehicleUnregister; // +0x501C
+    uint8_t             m_pad501D[3];
+
+    __declspec(noinline) bool EvictOldestPhysicsFragment(PhysicsFragmentPool *pool);
+    bool SpawnPhysicsFragment(const void *params, PhysicsFragmentPool *pool, PhysicsPropFragment **outFrag);
+    bool SpawnBallisticFragment(const void *params, BallisticFragmentPool *pool, BallisticPropFragment **outFrag);
+};
+
+// ---------------------------------------------------------------------------
+// PedestrianPropManager & its base classes
+// ---------------------------------------------------------------------------
+struct ShiftRenderableListNode {
+    ShiftRenderableListNode *next;
+    ShiftRenderableListNode *prev;
+};
+
+extern ShiftRenderableListNode g_VehicleShadowManager_ListHead;
+extern void __cdecl PedestrianPropManager_RenderCallback();
+
+class ShiftRenderableLinkBase {
+public:
+    ShiftRenderableListNode m_link;     // +0x04 in derived
+    void                   *m_callback; // +0x0C in derived
+
+    explicit ShiftRenderableLinkBase(void *cb) : m_callback(cb) {
+        m_link.prev = g_VehicleShadowManager_ListHead.prev;
+        m_link.next = &g_VehicleShadowManager_ListHead;
+        g_VehicleShadowManager_ListHead.prev->next = &m_link;
+        g_VehicleShadowManager_ListHead.prev = &m_link;
+    }
+
+    ~ShiftRenderableLinkBase() {
+        m_link.prev->next = m_link.next;
+        m_link.next->prev = m_link.prev;
+    }
+};
+
+class ShiftRenderableBase : public ShiftRenderableLinkBase {
+public:
+    explicit ShiftRenderableBase(void *cb) : ShiftRenderableLinkBase(cb) {}
+    virtual ~ShiftRenderableBase() {}
+};
+
+template <typename T, int Capacity, int Align = 4>
+struct PedestrianPropPool : public CockpitPoolList<T, Capacity, Align> {
+    ~PedestrianPropPool() {
+        CockpitPoolNode<T> *end = this->End();
+        for (CockpitPoolNode<T> *it = this->m_sentinel.prev; it != end; it = it->prev) {
+            it->value.~T();
+        }
+    }
+};
+
+class PedestrianPropManager : public ShiftRenderableBase {
+public:
+    PedestrianPropPool<CharacterHeldAccessory, 256, 8> m_heldAccessoryPool;    // +0x10
+    PedestrianPropPool<DroppedAccessory, 64, 4>        m_droppedAccessoryPool; // +0x9028
+
+    PedestrianPropManager();
+    virtual ~PedestrianPropManager();
+
+    PedestrianPropManager *ScalarDeletingDtor(uint8_t flags);
+    void GetAttachBoneHash(uint32_t *outHash, uint32_t unused);
+    void UpdateDroppedAccessories();
+    void ReleaseHeldAccessory(CharacterHeldAccessory *accessory);
+    CharacterHeldAccessory *AllocHeldAccessory(uint64_t modelUid);
+    void QueueDroppedRender();
+};
+
+// ---------------------------------------------------------------------------
+// CharacterScheduler batch step types
+// ---------------------------------------------------------------------------
+struct SchedulerHandle {
+    uint32_t m_val;
+    SchedulerHandle &operator=(const SchedulerHandle &rhs) {
+        if (this != &rhs) {
+            m_val = rhs.m_val;
+        }
+        return *this;
+    }
+};
+
+struct CharacterUpdateOutput {
+    Mat44           m_matrix;    // +0x00
+    uint8_t         m_pad40[0x20];
+    uint32_t        m_field60;   // +0x60
+    uint8_t         m_pad64[0x40];
+    uint32_t        m_fieldA4;   // +0xA4
+    uint8_t         m_padA8[0x28];
+    uint32_t        m_fieldD0;   // +0xD0
+    uint8_t         m_padD4[0x40];
+    uint32_t        m_field114;  // +0x114
+    float           m_field118;  // +0x118 (-1.0f)
+    SchedulerHandle m_field11C;  // +0x11C
+
+    void Reset() {
+        m_matrix.SetIdentity();
+        m_field60 = 0;
+        m_fieldA4 = 0;
+        m_fieldD0 = 0;
+        m_field114 = 0;
+        m_field118 = -1.0f;
+        SchedulerHandle zero;
+        zero.m_val = 0;
+        m_field11C = zero;
+    }
+}; // size 0x120
+
+template <typename T>
+struct SchedulerSlotEntry {
+    T        m_data;
+    uint16_t m_prevIndex;
+    uint16_t m_nextIndex;
+};
+
+template <typename T>
+struct SchedulerSlotPool {
+    uint32_t              m_field00;
+    uint16_t              m_headIndex;
+    uint16_t              m_pad06;
+    SchedulerSlotEntry<T> m_entries[1];
+
+    SchedulerSlotEntry<T> *GetFirst() {
+        if (m_headIndex == 0xFFFF) {
+            return 0;
+        }
+        return &m_entries[m_headIndex];
+    }
+
+    SchedulerSlotEntry<T> *GetNext(SchedulerSlotEntry<T> *entry) {
+        if (entry->m_nextIndex != 0xFFFF) {
+            return &m_entries[entry->m_nextIndex];
+        }
+        return 0;
+    }
+};
+
+struct CirclingBirdTask {
+    uint8_t m_data[0x64];
+    void Step(CharacterUpdateOutput *out);
+};
+
+struct CutsceneCharUpdateSlot {
+    uint8_t m_data[0x58];
+    void ComputeTransform(CharacterUpdateOutput *out);
+};
+
+struct InCarArmsUpdateSlot {
+    uint8_t m_data[0xD4];
+    void ComputeUpdate(CharacterUpdateOutput *out);
+};
+
+struct PedestrianUpdateSlot {
+    uint8_t m_data[0xA4];
+    void ComputeUpdate(void *ctx, CharacterUpdateOutput *out);
+};
+
+struct OutdoorCharUpdateSlot {
+    uint8_t m_data[0x58];
+    void ComputeTransform(CharacterUpdateOutput *out);
+};
+
+struct VehicleOccupantUpdateSlot {
+    uint8_t m_data[0x98];
+    void ComputeUpdate(CharacterUpdateOutput *out);
+};
+
+// ---------------------------------------------------------------------------
+// AnimOffsetTable
+// ---------------------------------------------------------------------------
+struct AnimOffsetTable {
+    int32_t m_offsets[1][4];
+    void *GetEntryPtr(int32_t row, int32_t col);
+};
+
+// ---------------------------------------------------------------------------
+// CharacterBase, InCarArms & VehicleOccupant
+// ---------------------------------------------------------------------------
+struct AnimControlInstance {
+    uint8_t m_data[0x24C];
+    void Construct();
+    void PushEvent(const uint32_t *eventId);
+};
+
+class CharacterBase {
+public:
+    Mat44               m_worldMatrix;       // +0x00
+    Mat44               m_prevWorldMatrix;   // +0x40
+    Mat44               m_renderWorldMatrix; // +0x80
+    Vec4f               m_linearVelocity;    // +0xC0
+    AnimControlInstance m_animControl;       // +0xD0
+    float               m_masterScale;       // +0x31C
+    float               m_field320;          // +0x320
+    uint16_t            m_field324;          // +0x324
+    uint8_t             m_updateSliceIndex;  // +0x326
+    bool8_t             m_isActive;          // +0x327
+    bool8_t             m_isUpgradedLod;     // +0x328
+    uint8_t             m_field329;          // +0x329
+    bool8_t             m_useSecondarySlice; // +0x32A
+    bool8_t             m_useAsyncSkinning;  // +0x32B
+
+    __declspec(noinline) CharacterBase();
+    __declspec(noinline) ~CharacterBase();
+    void DeactivateAnim();
+};
+
+class IActiveLifeBehaviour {
+public:
+    virtual ~IActiveLifeBehaviour() {}
+};
+
+class InCarArms : public IActiveLifeBehaviour {
+public:
+    CharacterBase m_base;                     // +0x04
+    Vec4f         m_shaderTintColor;          // +0x330
+    void         *m_modelDescs[2];            // +0x340
+    GameVehicle  *m_attachedVehicle;          // +0x348
+    float         m_armBlendWeights[2];       // +0x34C
+    float         m_accumulatedImpactImpulse; // +0x354
+    int32_t       m_playerIndex;              // +0x358
+    bool8_t       m_useAltModel;              // +0x35C
+    uint8_t       m_field35D;                 // +0x35D
+    uint8_t       m_pad35E[2];                // +0x35E
+    Mat44         m_cachedLocalMatrix;        // +0x360
+    void         *m_schedulerTaskHandle;      // +0x3A0
+
+    InCarArms();
+    virtual ~InCarArms();
+    InCarArms *ScalarDeletingDtor(uint8_t flags);
+    void AddImpactImpulse(const Vec4f *impulse);
+    void SetShaderTintColor(const Vec4f *color);
+    void DetachAndClear();
+    void UpdatePose();
+    void Render(RenderContextArg p2, void *p4, void *p5);
+};
+
+struct InCarArmsRenderItem {
+    uint8_t    m_pad00[0x44];
+    InCarArms *m_arms;
+    uint8_t    m_pad48[0x08];
+}; // size 0x50
+
+struct InCarArmsRenderBatch {
+    InCarArmsRenderItem *m_items;
+    uint32_t             m_field04;
+    uint32_t             m_field08;
+    uint32_t             m_count;
+};
+
+class VehicleOccupant : public CharacterBase {
+public:
+    Vec4f        m_lookAtTarget;             // +0x32C
+    Vec4f        m_shaderTintColor;          // +0x33C
+    Vec4fInit    m_accumulatedImpactForce;   // +0x34C
+    void        *m_modelDesc;                // +0x35C
+    GameVehicle *m_vehicle;                  // +0x360
+    int32_t      m_seatIndex;                // +0x364
+    uint32_t     m_seatAnimBankOverride;     // +0x368
+    void        *m_cutsceneCurClip;          // +0x36C
+    void        *m_cutscenePrevClip;         // +0x370
+    float        m_cutsceneCurT;             // +0x374
+    float        m_cutscenePrevT;            // +0x378
+    float        m_cutscenePrevCurT;         // +0x37C
+    float        m_cutsceneBlendDur;         // +0x380
+    float        m_accumulatedImpactImpulse; // +0x384
+    uint16_t     m_spoolUidIndex;            // +0x388
+    uint8_t      m_field38A;                 // +0x38A
+    uint8_t      m_lookAtAndHideFlags[5];    // +0x38B
+    uint8_t      m_field390;                 // +0x390
+    uint8_t      m_pad391[3];                // +0x391
+    void        *m_schedulerTaskHandle;      // +0x394
+    uint32_t     m_field398;                 // +0x398
+
+    VehicleOccupant();
+    ~VehicleOccupant();
+    void SetLookAtEnabled(uint8_t enabled);
+    void SetShaderTintColor(const Vec4f *color);
+    void AddImpactForce(const Vec4f *impulse, const Vec4f *force);
+    void TriggerLookAtEvent(uint32_t eventId, Vec4f target);
+    void ClearLookAtActive();
+};
+
+// External functions
+extern Mat44 __cdecl VehicleOccupant_BuildSeatAttachmentMatrix(GameVehicle *veh, int32_t seatIndex);
+extern void __cdecl RenderStateStack_PushLayerB(uint8_t layer);
+extern void __cdecl RenderStateStack_PopLayerB();
+
+#endif // DSF_SPIKE_COCKPIT_OCCUPANT_H

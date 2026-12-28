@@ -1,0 +1,9 @@
+targets:
+  DRIVER:
+    filename: Driver.exe
+    hash: 847224a7df8536e653a6d39c65d9a242e7a42f4e9d87f14a3d02dcabcf5dc34b
+    source_root: decomp/src
+    include_dirs:
+      - decomp/include
+      - types/include
+    compiler_flags_manifest: builds/compiler-flags.json

@@ -1,0 +1,534 @@
+#ifndef DSF_SPIKE_TU04_ONLINE_SESSION_BASE_H
+#define DSF_SPIKE_TU04_ONLINE_SESSION_BASE_H
+
+#ifndef _HAS_EXCEPTIONS
+#define _HAS_EXCEPTIONS 0
+#endif
+
+#include "dsf_decomp.h"
+#include "common/PerformanceCounter.h"
+#include "network/NetworkEvent.h"
+#include "network/PartyBusManager.h"
+#include "replay/ReplayCloudUploader.h"
+#include <stddef.h>
+#include <string.h>
+#include <intrin.h>
+
+// =========================================================================
+// Win32 Imports & External C Functions / Globals
+// =========================================================================
+
+extern void __cdecl GameAllocator_Free(void *ptr);
+extern void __cdecl CallLuaFunction(const char *funcName, const char *sig);
+extern const char g_EmptyString[];
+
+// =========================================================================
+// StdExtException (VC9 _HAS_EXCEPTIONS == 0 stdext::exception)
+// =========================================================================
+
+class StdExtException;
+
+typedef void (__cdecl *StdRaiseHandlerFn)(const StdExtException &);
+extern StdRaiseHandlerFn g_StdRaiseHandler;
+extern void __cdecl Std_Throw(const StdExtException &ex);
+
+class StdExtException {
+public:
+    const char *m_what; // +0x04
+
+    virtual ~StdExtException();
+    virtual const char *what() const;
+    virtual void _Doraise() const {}
+
+    void _Raise() const;
+    StdExtException *ScalarDeletingDtor(uint8_t flags);
+};
+
+// =========================================================================
+// OnlineAccessManager (MI layout defined BEFORE PMF typedef -> 8-byte PMF)
+// =========================================================================
+
+class IPlatformUserListener {
+public:
+    virtual ~IPlatformUserListener() {}
+};
+
+class IOnlineErrorListener {
+public:
+    virtual ~IOnlineErrorListener() {}
+};
+
+class IOnlinePassScreenListener {
+public:
+    virtual ~IOnlinePassScreenListener() {}
+};
+
+class OnlineAccessManager
+    : public IPlatformUserListener
+    , public IOnlineErrorListener
+    , public IOnlinePassScreenListener {
+public:
+    virtual ~OnlineAccessManager();
+
+    bool HasPendingRequestType(int32_t reqType);
+    OnlineAccessManager *ScalarDeletingDtor(uint8_t flags);
+};
+
+// =========================================================================
+// CallbackTrackerList & OnlineDialogCallbackHandle & ErrorMessageManager
+// =========================================================================
+
+struct OnlineDialogCallbackHandle;
+
+class CallbackTrackerList {
+public:
+    void RegisterHandle(OnlineDialogCallbackHandle *handle);
+    void UnregisterHandle(OnlineDialogCallbackHandle *handle);
+};
+
+typedef void (OnlineAccessManager::*OnlineAccessOverlayCbFn)(int32_t);
+typedef void (__cdecl *CallbackInvokeThunkFn)(void *handle, int32_t arg);
+
+extern void __cdecl OnlineDialogCallbackHandle_InvokeThunk(void *handle, int32_t arg);
+
+#pragma pack(push, 4)
+struct OnlineDialogCallbackHandle {
+    OnlineAccessManager       *m_target;   // +0x00
+    OnlineAccessOverlayCbFn    m_memberFn; // +0x04..+0x0B (8-byte MI PMF)
+    CallbackInvokeThunkFn      m_thunk;    // +0x0C
+    CallbackTrackerList       *m_tracker;  // +0x10
+
+    __declspec(noinline) OnlineDialogCallbackHandle(
+        OnlineAccessManager *target,
+        OnlineAccessOverlayCbFn memberFn,
+        CallbackTrackerList *tracker);
+
+    __forceinline ~OnlineDialogCallbackHandle() {
+        if (m_tracker != 0) {
+            m_tracker->UnregisterHandle(this);
+            m_tracker = 0;
+        }
+        m_thunk = 0;
+    }
+
+    __forceinline void Clear() {
+        if (m_tracker != 0) {
+            m_tracker->UnregisterHandle(this);
+            m_tracker = 0;
+        }
+        m_thunk = 0;
+    }
+};
+#pragma pack(pop)
+
+class ErrorMessageManager {
+public:
+    bool HasPriority4Active();
+
+    uint32_t OpenConnecting(
+        uint32_t priority,
+        const OnlineDialogCallbackHandle &cb,
+        const uint16_t *title,
+        const uint16_t *body,
+        bool8_t allowCancel);
+
+    uint32_t OpenConnectingAscii(
+        uint32_t priority,
+        CallbackTrackerList *tracker,
+        OnlineAccessManager *owner,
+        OnlineAccessOverlayCbFn callbackFn,
+        const char *title,
+        const char *body,
+        bool8_t allowCancel);
+};
+
+class FrontendOverlayManager {
+public:
+    uint32_t            m_pad_00;      // +0x00
+    ErrorMessageManager m_errorMsgMgr; // +0x04
+};
+
+// =========================================================================
+// Quazal Primitives (RefPtr, MemoryManager, ScopedLock, Subobject getters)
+// =========================================================================
+
+struct QuazalRefHolder {
+    void *m_ptr; // +0x00
+};
+
+struct QuazalRefPtr {
+    QuazalRefHolder *m_holder; // +0x00
+
+    void *GetOrNull() const;
+    bool IsValid() const;
+};
+
+extern void *g_QuazalMemoryManager;
+extern void * __cdecl QuazalMemoryManager_Init();
+extern void * __cdecl QuazalMemoryManager_EnsureInitialized();
+
+extern bool8_t g_QuazalMutexBypassFlag;
+
+class QuazalMutex {
+public:
+    void Lock();
+    void Unlock();
+};
+
+class QuazalScopedLock {
+public:
+    bool8_t      m_locked;   // +0x00
+    uint8_t      m_pad_01[3];
+    QuazalMutex *m_mutex;    // +0x04
+
+    QuazalScopedLock(QuazalMutex *mutex);
+    void Release();
+};
+
+class QuazalObjectWithSubobjects {
+public:
+    uint8_t m_pad_000[0x150];
+    uint8_t m_subobject150[0x150]; // +0x150
+    uint8_t m_subobject2A0[0x150]; // +0x2A0
+
+    void *GetSubobject150();
+    void *GetSubobject2A0();
+};
+
+// =========================================================================
+// QpcTimestamp & RepeatTimer
+// =========================================================================
+
+static __forceinline float Qpc_QueryFreqFloat() {
+    LargeInteger freq;
+    QueryPerformanceFrequency(&freq);
+    return static_cast<float>(freq.QuadPart);
+}
+
+static __forceinline float Qpc_GetCachedFreqFloat() {
+    static float s_qpcFreqFloat = Qpc_QueryFreqFloat();
+    return s_qpcFreqFloat;
+}
+
+class QpcTimestamp {
+public:
+    int64_t m_ticks; // +0x00
+
+    QpcTimestamp(float seconds);
+};
+
+class RepeatTimer {
+public:
+    int64_t m_intervalTicks;   // +0x00
+    int64_t m_baselineTicks;   // +0x08
+    int64_t m_lastSampleTicks; // +0x10
+
+    RepeatTimer(float intervalSeconds);
+    void Reset(int32_t flag);
+};
+
+// =========================================================================
+// Network Event & Packet Types
+// =========================================================================
+
+class NetMsgPeerKick {
+public:
+    uint8_t m_code; // +0x04
+    uint8_t m_pad_05[3];
+
+    virtual void DummyVirtual() {}
+
+    __forceinline NetMsgPeerKick() : m_code(0x65) {}
+};
+
+struct PeerSlotRef {
+    uint8_t m_playerId; // +0x00
+};
+
+// =========================================================================
+// OnlineSessionInviteData
+// =========================================================================
+
+struct OnlineInviteSenderIdBase {
+    uint32_t m_lo; // +0x04
+    uint32_t m_hi; // +0x08
+
+    virtual void DummyVirtual() {}
+};
+
+struct OnlineInviteSenderId : public OnlineInviteSenderIdBase {
+    virtual void DummyVirtual() {}
+};
+
+struct OnlineInviteSessionDesc {
+    uint32_t m_data[8]; // size 0x20
+
+    OnlineInviteSessionDesc &operator=(const OnlineInviteSessionDesc &rhs);
+};
+
+struct OnlineSessionInviteData {
+    OnlineInviteSenderId    m_senderId;    // +0x00 (size 0x0C)
+    int32_t                 m_userId;      // +0x0C (size 0x04)
+    OnlineInviteSessionDesc m_sessionDesc; // +0x10 (size 0x20)
+};
+
+// =========================================================================
+// Engine Subsystems referenced by OnlineSessionBaseManager
+// =========================================================================
+
+class SimClock120Hz {
+public:
+    uint32_t m_frameTickAccumReset; // +0x00
+    float    m_interpAlpha;         // +0x04
+    int32_t  m_tickCount120Hz;      // +0x08
+};
+
+class LoadingScreenManager {
+public:
+    uint32_t m_pad_00;        // +0x00
+    int32_t  m_loadingStatus; // +0x04
+    void    *m_fchunkRequest; // +0x08
+    bool8_t  m_isActive;      // +0x0C
+    uint8_t  m_pad_0D[3];
+
+    void SetStatusComplete();
+};
+
+class ProfileTaskManager {
+public:
+    bool8_t HasPendingTasks();
+};
+
+class SplitScreenManager {
+public:
+    bool8_t m_splitscreenEnabled; // +0x00
+};
+
+class NetZSessionManager {
+public:
+    uint8_t m_pad_000[0x179];
+    bool8_t m_bShuttingDown; // +0x179
+
+    bool8_t LoadSyncConfigFromLua();
+    void ShutdownSession();
+};
+
+class QuazalSessionBrowser {
+public:
+    uint8_t m_pad_0000[0x5D88];
+    int32_t m_browserState; // +0x5D88
+
+    void AbortAndResetState();
+    void LeaveAndResetCallContext();
+    void JoinLanSessionByIndex(int32_t index);
+};
+
+class NetworkClock {
+public:
+    uint8_t  m_pad_00[0x18];
+    uint32_t m_simTimeMs; // +0x18
+};
+
+class NetMessenger {
+public:
+    void SendPacketToPlayer(uint8_t playerId, const NetMsgPeerKick *msg, int32_t arg3, int32_t arg4);
+};
+
+class MatchmakingSearchMgr {
+public:
+    uint8_t  m_pad_000[0x488];
+    int32_t  m_opState;           // +0x488
+    uint8_t  m_pad_48C[0x5C];
+    uint32_t m_searchResPad[2];   // +0x4E8..+0x4EF
+    int32_t  m_searchResultCount; // +0x4F0
+
+    bool8_t LoadBandConfigFromLua();
+    void LeaveSession(bool flag);
+    void BeginConnectionTransition();
+    void EndConnectionTransition();
+};
+
+class PartySessionService {
+public:
+    uint8_t m_pad_000[0x16C];
+    int32_t m_partyState;    // +0x16C
+    uint8_t m_pad_170[0x3AA];
+    bool8_t m_isPartyLeader; // +0x51A
+
+    int32_t IsIdleOrDisconnected();
+    void ResetReadyList();
+    void LeaveParty(bool flag);
+    bool8_t IsEventFromLocalPartyMember(const OnlineSessionInviteData *invite);
+    void RefreshActiveMemberPrincipalIds();
+    void SetPartyPrivacyType(int32_t privacyType, bool flag);
+};
+
+class OnlineGameConfig {
+public:
+    bool8_t GetBoolConfig(const char *section, const char *key);
+};
+
+class MatchmakingTelemetry {
+public:
+    void MarkCancelled();
+};
+
+class GameplayTracking {
+public:
+    void MarkQuitReasonDisconnect();
+    void StopLobbyTimer(bool flag);
+};
+
+class QuazalLanManager {
+public:
+    static QuazalLanManager * __cdecl GetInstance();
+    bool8_t IsLanActive();
+};
+
+class QuazalSessionHostCheck {
+public:
+    static uint8_t __cdecl IsSessionHost();
+};
+
+// =========================================================================
+// ServiceSlotRef & Engine
+// =========================================================================
+
+template <typename T>
+struct ServiceSlotRef {
+    T *ptr;
+};
+
+class Engine {
+public:
+    uint8_t                 m_pad_000[0x7C];
+    SimClock120Hz          *m_simClock120Hz;          // +0x7C
+    uint8_t                 m_pad_080[0x2E8];
+    LoadingScreenManager   *m_loadingScreenManager;   // +0x368
+    uint8_t                 m_pad_36C[0x8];
+    ProfileTaskManager     *m_profileTaskManager;     // +0x374
+    uint8_t                 m_pad_378[0x34];
+    PartyBusManager        *m_partyBusManager;        // +0x3AC
+    SplitScreenManager     *m_splitScreenManager;     // +0x3B0
+    uint8_t                 m_pad_3B4[0x1C8];
+    NetZSessionManager     *m_netZSessionManager;     // +0x57C
+    QuazalSessionBrowser   *m_quazalSessionBrowser;   // +0x580
+    NetworkClock           *m_networkClock;           // +0x584
+    uint8_t                 m_pad_588[0x10];
+    NetMessenger           *m_netMessenger;           // +0x598
+    uint8_t                 m_pad_59C[0x20];
+    MatchmakingSearchMgr   *m_matchmakingSearchMgr;   // +0x5BC
+    uint8_t                 m_pad_5C0[0xC];
+    PartySessionService    *m_partySessionService;    // +0x5CC
+    uint8_t                 m_pad_5D0[0x30];
+    ReplayCloudUploader    *m_replayCloudUploader;    // +0x600
+    OnlineGameConfig       *m_onlineGameConfig;       // +0x604
+    uint8_t                 m_pad_608[0x10];
+    MatchmakingTelemetry   *m_matchmakingTelemetry;   // +0x618
+    uint8_t                 m_pad_61C[0x2C];
+    OnlineAccessManager    *m_onlineAccessManager;    // +0x648
+    uint8_t                 m_pad_64C[0x6C];
+    GameplayTracking       *m_gameplayTracking;       // +0x6B8
+    uint8_t                 m_pad_6BC[0x60];
+    FrontendOverlayManager *m_frontendOverlayManager; // +0x71C
+
+    static Engine *s_instance;
+    static Engine * __cdecl GetSingleton();
+
+    static __forceinline Engine *Get() {
+        if (s_instance == 0) {
+            s_instance = GetSingleton();
+        }
+        return s_instance;
+    }
+
+    template <typename T>
+    static inline ServiceSlotRef<T> GetServiceRef(T * Engine::*member) {
+        if (s_instance == 0) {
+            s_instance = GetSingleton();
+        }
+        ServiceSlotRef<T> r;
+        r.ptr = s_instance->*member;
+        return r;
+    }
+
+    static inline ServiceSlotRef<PartySessionService> GetPartySessionServiceFrom(Engine *eng) {
+        ServiceSlotRef<PartySessionService> r;
+        r.ptr = eng->m_partySessionService;
+        return r;
+    }
+
+    static inline MatchmakingSearchMgr *GetMatchmakingSearchMgrVolatile() {
+        MatchmakingSearchMgr * const volatile *slot = &Get()->m_matchmakingSearchMgr;
+        return *slot;
+    }
+
+    NetworkClock *GetNetworkClockVolatile() const {
+        NetworkClock * const volatile *slot = &m_networkClock;
+        return *slot;
+    }
+};
+
+typedef char assert_session_party_slot[offsetof(Engine, m_partyBusManager) == 0x3AC ? 1 : -1];
+
+// =========================================================================
+// OnlineSessionBaseManager
+// =========================================================================
+
+class OnlineSessionBaseManager {
+public:
+    OnlineSessionInviteData m_inviteData;                 // +0x00 (size 0x30)
+    int32_t                 m_inviteState;                // +0x30
+    uint32_t                m_disconnectPulseTimestamp;   // +0x34
+    int32_t                 m_sessionState;               // +0x38
+    int32_t                 m_onlineSessionActive;        // +0x3C
+    int32_t                 m_field40;                    // +0x40
+    uint8_t                 m_pad_44[0x8];
+    float                   m_transitionTimestampSec;     // +0x4C
+    uint8_t                 m_pad_50[0x14];
+    int32_t                 m_currentSearchAttempt;       // +0x64
+    uint8_t                 m_pad_68[0x32];
+    bool8_t                 m_flag9A;                     // +0x9A
+    uint8_t                 m_pad_9B[0x3];
+    bool8_t                 m_inConnectionTransition;     // +0x9E
+    bool8_t                 m_wasPartyHostOnTransition;   // +0x9F
+    uint8_t                 m_pad_A0;                     // +0xA0
+    bool8_t                 m_isBusyTransitioning;        // +0xA1
+    bool8_t                 m_cancelMatchmakingRequested; // +0xA2
+    bool8_t                 m_flagA3;                     // +0xA3
+
+    void ResetInvite();
+
+    void ResetToIdleOrLanInit();
+    void EnterState23();
+    void EnterState16_Disconnect();
+    void BeginLANSearch();
+    bool ConfirmPendingInvite(int32_t userId);
+    void OnConfigLoaded();
+    bool8_t ShouldUseLanguageFilter();
+    bool IsInPartySession();
+    int32_t IsLANGame();
+    bool8_t IsSessionHostOrOffline();
+    void HandlePartyDisband();
+    void SendPeerKickPacket(const PeerSlotRef *peer);
+    void HandleDisconnectQuit();
+    __declspec(noinline) void LeaveMatchSession(bool flag);
+    void ShutdownAllSessions();
+    void LeaveToShutdown();
+    void JoinLANSession(int32_t index);
+    void LeaveToState1B();
+    void ShutdownForModeChange(bool flag);
+    int32_t CanProceedFromTitleScreen();
+    void QueueSessionInvite(const OnlineSessionInviteData *invite);
+    void BeginConnectionTransition(bool param);
+    void EndConnectionTransition(bool param);
+    void EnablePartyBusOverlay();
+    void DisablePartyBusOverlay();
+    void RequestCancelMatchmaking();
+    void FinishCancelMatchmaking();
+    uint32_t GetQuazalPulseTimestamp();
+    int32_t GetSearchResultCount();
+    void SetConnection(int32_t mode, bool8_t shutdownIfActive);
+};
+
+#endif // DSF_SPIKE_TU04_ONLINE_SESSION_BASE_H

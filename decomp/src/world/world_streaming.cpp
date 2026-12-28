@@ -1,0 +1,636 @@
+#include "world/WorldStreaming.h"
+
+// ============================================================================
+// Group 1: InputControlMap (0x005805F0..0x00580850)
+// ============================================================================
+
+// FUNCTION: DRIVER 0x005805F0 SIZE 0x55
+void InputControlMap::InitDualPlayer(uint32_t controlSetId) {
+    for (int32_t i = 0; i < 2; ++i) {
+        int32_t tableHeader;
+        CompiledActionTable *table = static_cast<CompiledActionTable *>(
+            g_InputControlSetManagerA.GetCompiledActionTable(i, controlSetId, &tableHeader));
+        InputControlMap *map = this + i;
+        if (map != 0) {
+            map->Init(tableHeader, table, &table->m_entries[table->m_count], i);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00580810
+void IInputActionDispatcher::NotifyDualPlayers() {
+    for (int32_t i = 0; i < 2; ++i) {
+        NotifyPlayer(i);
+    }
+}
+
+// FUNCTION: DRIVER 0x00580850
+void IInputActionDispatcher::DispatchFilteredActions(uint32_t context) {
+    for (int32_t actionId = 0x49; actionId < 0x7D; ++actionId) {
+        bool excluded = false;
+        for (uint32_t i = 0; i < 10; ++i) {
+            if (actionId == g_FilteredActionIds[i]) {
+                excluded = true;
+                break;
+            }
+        }
+        if (!excluded) {
+            DispatchAction(context, actionId);
+        }
+    }
+}
+
+// ============================================================================
+// Group 2: ShiftSectorVisibility (0x00580B00..0x00581490)
+// ============================================================================
+
+// FUNCTION: DRIVER 0x00580B00
+void ShiftSectorVisibility::Reset() {
+    m_focusedCellX = 0;
+    m_focusedCellZ = 0;
+    m_prevFocusedCellPacked = 0xFFFEFFFEu;
+    m_isEnabled = 0;
+    m_resourceId = -1;
+    m_visBlobHeader = 0;
+}
+
+// FUNCTION: DRIVER 0x00580C70
+void ShiftSectorVisibility::ExpandMaskBank(VisMask256 *outMask, const uint8_t *rleBank) {
+    uint32_t count = m_visBlobHeader->m_neighborCount;
+    const uint8_t *bankCursor = rleBank + count;
+    uint32_t i = 0;
+    if (count > 0) {
+        do {
+            const uint8_t *cursor = bankCursor;
+            const uint8_t *end = bankCursor + rleBank[i];
+            int32_t bitIdx = 0;
+            int32_t nibblePhase = 0;
+            bool bitVal = false;
+            while (cursor < end) {
+                uint32_t runLen = ShiftSectorVisibility_DecodeRleNibbleCount(&cursor, &nibblePhase);
+                for (uint32_t k = 0; k < runLen; ++k) {
+                    int32_t byteIdx = bitIdx >> 3;
+                    int32_t shift = 7 - (bitIdx & 7);
+                    outMask[i].m_bytes[byteIdx] = (uint8_t)((outMask[i].m_bytes[byteIdx] & ~(1 << shift)) | ((uint8_t)bitVal << shift));
+                    ++bitIdx;
+                }
+                bitVal = !bitVal;
+            }
+            bankCursor = end;
+            ++i;
+        } while (i < m_visBlobHeader->m_neighborCount);
+    }
+}
+
+// FUNCTION: DRIVER 0x00580E10
+void ShiftSectorVisibility::SelectNeighbor(int32_t sectorId) {
+    m_selectedNeighborMask = 0;
+    if (g_ShiftSectorVisibility_Enabled != 0 && m_activeSlicePtr != 0) {
+        VisHeightSlice *slice = m_activeSlicePtr;
+        uint8_t *maskPtr = slice->m_neighborMaskLens + m_visBlobHeader->m_neighborCount;
+        for (uint32_t i = 0; i < m_visBlobHeader->m_neighborCount; ++i) {
+            if (m_neighborSectorIds[i] == sectorId) {
+                m_selectedNeighborMask = maskPtr;
+                m_selectedNeighborIndex = i;
+                return;
+            }
+            maskPtr += slice->m_neighborMaskLens[i];
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00580E70
+void __cdecl ShiftSectorVisibility_InitCursor(void **outMaskPtr) {
+    *outMaskPtr = g_ShiftSectorVisibility_AllOnesPtr;
+}
+
+// FUNCTION: DRIVER 0x00580E80
+void __cdecl ShiftSectorVisibility_ClearGlobalMaskPtr() {
+    g_ShiftSectorVisibility_GlobalMaskPtr = 0;
+}
+
+// FUNCTION: DRIVER 0x00580E90
+void ShiftSectorVisibility::BindResource(VisBlobHeader *blob) {
+    m_visBlobHeader = blob;
+    m_neighborSectorIds = blob->m_neighborSectorIds;
+    m_cellOffsetGrid = reinterpret_cast<uint32_t *>(m_neighborSectorIds + blob->m_neighborCount);
+    m_activeSlicePtr = 0;
+    m_selectedNeighborMask = 0;
+    m_cellHeightScale = (float)blob->m_cellHeightScaleRaw * 0.0625f;
+    m_resourceId = blob->m_resourceId;
+    switch (m_visMode) {
+        case 2:
+        case 4:
+            m_isEnabled = 1;
+            break;
+    }
+}
+
+// FUNCTION: DRIVER 0x00580EE0
+VisMaskCursor ShiftSectorVisibility::ResolveSelection() {
+    uint32_t cellZ = m_focusedCellZ;
+    if (m_selectedNeighborMask == 0) {
+        uint32_t cellX = m_focusedCellX;
+        g_ShiftVisDebugCellX = cellX;
+        void *mask = *reinterpret_cast<void * volatile *>(&g_ShiftSectorVisibility_AllOnesPtr);
+        g_ShiftVisDebugCellZ = cellZ;
+        g_ShiftVisDebugSelectionValid = 0;
+        return VisMaskCursor(mask);
+    }
+    uint32_t cellX = m_focusedCellX;
+    g_ShiftVisDebugCellZ = cellZ;
+    g_ShiftVisDebugSelectionValid = 1;
+    g_ShiftVisDebugCellX = cellX;
+    return VisMaskCursor(m_selectedNeighborMask);
+}
+
+// FUNCTION: DRIVER 0x00580F40
+VisMaskCursor ShiftSectorVisibility::GetExpandedMask(int32_t slotIndex) {
+    if (m_hasExpandedMask != 0 && g_ShiftSectorVisibility_UseExpandedCache != 0 && g_ShiftSectorVisibility_Enabled != 0) {
+        return VisMaskCursor(&g_ShiftVisExpandedMaskCache[(slotIndex * 0x20 + m_selectedNeighborIndex) * 0x100]);
+    }
+    return VisMaskCursor(g_ShiftSectorVisibility_AllOnesPtr);
+}
+
+// FUNCTION: DRIVER 0x00581430
+void __cdecl ShiftSectorVisibility_InitializeGlobals() {
+    uint8_t fill = 0;
+    g_ShiftSectorVisibility_MaskVec.Resize(0x100, fill);
+    memset(g_ShiftSectorVisibility_ZeroMask, 0, 0x100);
+    memset(g_ShiftSectorVisibility_AllOnesMask, 0xFF, 0x100);
+    g_ShiftSectorVisibility_GlobalMaskPtr = g_ShiftSectorVisibility_AllOnesMask;
+    g_ShiftSectorVisibility_AllOnesPtr = g_ShiftSectorVisibility_AllOnesMask;
+}
+
+// FUNCTION: DRIVER 0x00581490
+void VisMaskBuffer::Resize(uint32_t newSize, const uint8_t &fillValue) {
+    if (newSize >= m_size && newSize > m_size) {
+        uint8_t *it = &m_data[m_size];
+        uint8_t *end = &m_data[newSize];
+        while (it != end) {
+            if (it != 0) {
+                *it = fillValue;
+            }
+            ++it;
+        }
+    }
+    m_size = newSize;
+}
+
+// ============================================================================
+// Group 4: SceneResource & StaticPropInstance (0x00581960..0x00583020)
+// ============================================================================
+
+// FUNCTION: DRIVER 0x00581960
+SceneResource::SceneResource() {
+    m_animatedPropCount = 0;
+    for (int32_t i = 0; i < 50; ++i) {
+        m_animatedPropHandles[i] = g_InvalidAnimatedPropHandle;
+    }
+    m_pvsrVisOwner = 0;
+}
+
+// FUNCTION: DRIVER 0x00582890
+void SceneResource::ReleaseAnimatedProps() {
+    if (g_EngineSingleton == 0) {
+        g_EngineSingleton = Engine::GetSingleton();
+    }
+    AnimatedPropManager *mgr = g_EngineSingleton->m_animatedPropManager;
+    for (int32_t i = 0; i < m_animatedPropCount; ++i) {
+        mgr->DestroyByHandle(m_animatedPropHandles[i]);
+    }
+    m_animatedPropCount = 0;
+}
+
+// FUNCTION: DRIVER 0x00582B40
+SceneResource::~SceneResource() {
+    if (m_desc.m_jnrPhysicsResource != 0) {
+        PhysicsWorld_DetachSectorJnr(g_PhysicsWorldHandle, m_desc.m_jnrPhysicsResource);
+    }
+    ReleaseAnimatedProps();
+    *reinterpret_cast<void **>(&m_physics) = &g_SceneResourcePhysicsBaseVftable;
+}
+
+// FUNCTION: DRIVER 0x00582B70
+void SceneResource::Refresh() {
+    {
+        GebiHeader *gebi = m_desc.m_gebiHeader;
+        StaticPropInstance *base = gebi->m_instances;
+        uint32_t idx = gebi->m_range0Begin;
+        StaticPropInstance *it = base + idx;
+        StaticPropInstance *end = base + gebi->m_range0End;
+        for (; it != end; ++it, ++idx) {
+            TrySpawnAnimatedProp(it, idx);
+        }
+    }
+    {
+        GebiHeader *gebi = m_desc.m_gebiHeader;
+        StaticPropInstance *base = gebi->m_instances;
+        uint32_t idx = gebi->m_range1Begin;
+        StaticPropInstance *it = base + idx;
+        StaticPropInstance *end = base + gebi->m_range1End;
+        for (; it != end; ++it, ++idx) {
+            TrySpawnAnimatedProp(it, idx);
+        }
+    }
+    {
+        GebiHeader *gebi = m_desc.m_gebiHeader;
+        StaticPropInstance *base = gebi->m_instances;
+        uint32_t idx = gebi->m_range2Begin;
+        StaticPropInstance *it = base + idx;
+        StaticPropInstance *end = base + (gebi->m_instanceCountFlags & 0x7FFF);
+        for (; it != end; ++it, ++idx) {
+            TrySpawnAnimatedProp(it, idx);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00582C10
+void SceneResource::ResetState() {
+    ReleaseAnimatedProps();
+    memset(m_physics.m_propBitsetWords, 0, sizeof(m_physics.m_propBitsetWords));
+    Refresh();
+    PhysicsWorld_ResetSector(g_PhysicsWorldHandle);
+    if (g_EngineSingleton == 0) {
+        g_EngineSingleton = Engine::GetSingleton();
+    }
+    PropSystem *ps = g_EngineSingleton->m_propSystem;
+    if (ps != 0) {
+        ps->ApplyDisabledTypesToSector(this);
+    }
+}
+
+// FUNCTION: DRIVER 0x00582C70
+void SceneResource::Copy(const StagingSectorDesc *desc) {
+    m_desc = *desc;
+    memset(m_physics.m_propBitsetWords, 0, sizeof(m_physics.m_propBitsetWords));
+    m_physics.m_physicsGebiHeader = m_desc.m_gebiHeader;
+    m_isBaseLodSector = (m_desc.m_sectorId.packed == -0x10002) ? 1u : 0u;
+    if (m_desc.m_jnrPhysicsResource != 0) {
+        PhysicsWorld_AttachSectorJnr(g_PhysicsWorldHandle, m_desc.m_jnrPhysicsResource, &m_physics);
+    }
+    Refresh();
+    if (desc->m_pvsrVisOwner != 0) {
+        m_pvsrVisOwner = desc->m_pvsrVisOwner;
+    }
+    m_callbackPalette.Reset();
+    BuildSpatialQuadtree();
+    ComputeWorldBounds();
+    RegisterModelFlags();
+    if (g_EngineSingleton == 0) {
+        g_EngineSingleton = Engine::GetSingleton();
+    }
+    PropSystem *ps = g_EngineSingleton->m_propSystem;
+    if (ps != 0) {
+        ps->ApplyDisabledTypesToSector(this);
+    }
+}
+
+// FUNCTION: DRIVER 0x00582D40
+void SceneResource::MarkPropSmashed(uint32_t propIdx) {
+    m_physics.m_propBitsetWords[propIdx >> 5] |= (1u << (propIdx & 31));
+}
+
+// FUNCTION: DRIVER 0x00582D60
+ScenePropBitset::ScenePropBitset() {
+    memset(m_words, 0, sizeof(m_words));
+}
+
+// FUNCTION: DRIVER 0x00583020
+Mat44f StaticPropInstance::GetWorldMatrix() const {
+    if ((m_flagsAndRot & 0x80000000u) != 0) {
+        return DecodeYawMatrix();
+    }
+    return *StaticProp_GetFullTransformMatrix(this);
+}
+
+// ============================================================================
+// Group 5: WorldSectorPool, ProviderListenerList, SceneResourceSubState
+// ============================================================================
+
+// FUNCTION: DRIVER 0x0053A460
+SceneResource *WorldSectorPool::FindSectorById(int32_t sectorId) {
+    SceneResource *cached = m_mruStaticInstanceSector;
+    if (cached == 0 || cached->m_desc.m_sectorId.packed != sectorId) {
+        WorldSectorPoolNode *it = m_sectorList.m_sentinelNext;
+        WorldSectorPoolNode *end = m_sectorList.end();
+        for (; it != end; it = it->m_next) {
+            if (it->m_value.m_desc.m_sectorId.packed == sectorId) {
+                return &it->m_value;
+            }
+        }
+        return 0;
+    }
+    return cached;
+}
+
+// FUNCTION: DRIVER 0x005830B0
+void StagingSectorDesc::StageJnrResource(void *jnrRes) {
+    m_jnrPhysicsResource = jnrRes;
+    m_sectorId.packed = PhysicsJnr_GetSectorId(jnrRes);
+}
+
+// FUNCTION: DRIVER 0x005830D0
+void StagingSectorDesc::StageScndResource(ScndSpatialHeader *scndRes) {
+    m_scndSpatialHeader = scndRes;
+    SectorIdKey key;
+    key.parts.x = scndRes->m_sectorCoordX;
+    key.parts.z = scndRes->m_sectorCoordZ;
+    m_sectorId = key;
+}
+
+// FUNCTION: DRIVER 0x00583100
+void WorldSectorPool::NoOpThunk() {
+    WorldSectorPool_DebugHookB();
+}
+
+// FUNCTION: DRIVER 0x00583110
+void WorldSectorPool::StubNoOp(uint32_t, uint32_t) {
+}
+
+// FUNCTION: DRIVER 0x00583150
+void WorldSectorPool::ResetSectorById(SectorIdKey sectorId) {
+    WorldSectorPoolNode *end = m_sectorList.end();
+    for (WorldSectorPoolNode *it = m_sectorList.m_sentinelNext; it != end; it = it->m_next) {
+        if (it->m_value.m_desc.m_sectorId == sectorId) {
+            it->m_value.ResetState();
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00583180
+void WorldSectorPool::SetPropTypeEnabled(uint64_t propTypeHash, bool enabled) {
+    WorldSectorPoolNode *end = m_sectorList.end();
+    for (WorldSectorPoolNode *it = m_sectorList.m_sentinelNext; it != end; it = it->m_next) {
+        it->m_value.SetPropTypeDisabledMask(propTypeHash, enabled);
+    }
+}
+
+// FUNCTION: DRIVER 0x00583D30
+bool WorldSectorPool::FindStaticInstance(const StaticPropInstance *inst, StaticInstanceHit *outHit) {
+    SceneResource *mru = m_mruStaticInstanceSector;
+    if (mru != 0) {
+        uint32_t idx = (uint32_t)(inst - mru->m_desc.m_gebiHeader->m_instances);
+        if (idx < (uint32_t)(mru->m_desc.m_gebiHeader->m_instanceCountFlags & 0x7FFF)) {
+            outHit->m_sector = mru;
+            outHit->m_instanceIndex = idx;
+            return true;
+        }
+    }
+    for (WorldSectorPoolNode *it = m_sectorList.m_sentinelNext; it != m_sectorList.end(); it = it->m_next) {
+        SceneResource *sector = &it->m_value;
+        uint32_t idx = (uint32_t)(inst - sector->m_desc.m_gebiHeader->m_instances);
+        if (idx < (uint32_t)(sector->m_desc.m_gebiHeader->m_instanceCountFlags & 0x7FFF)) {
+            outHit->m_sector = sector;
+            outHit->m_instanceIndex = idx;
+            m_mruStaticInstanceSector = &it->m_value;
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00583DF0
+WorldSectorPoolList::Iterator WorldSectorPoolList::Remove(Iterator it) {
+    WorldSectorPoolNode *prev = it.m_node->m_prev;
+    WorldSectorPoolNode *next = it.m_node->m_next;
+    prev->m_next = next;
+    next->m_prev = prev;
+    it.m_node->m_value.~SceneResource();
+    WorldSectorPoolNode *node = it.m_node;
+    node->m_prev = m_poolFreeHead;
+    ++m_poolFreeCount;
+    --m_activeCount;
+    m_poolFreeHead = node;
+    return Iterator(next);
+}
+
+// FUNCTION: DRIVER 0x00583E30
+template <>
+ProviderListenerList<30>::Iterator ProviderListenerList<30>::EraseAt(Iterator pos) {
+    ProviderListenerEntry *dst = pos.m_ptr;
+    ProviderListenerEntry *src = pos.m_ptr + 1;
+    ProviderListenerEntry *last = end();
+    while (src != last) {
+        *dst = *src;
+        ++dst;
+        ++src;
+    }
+    --m_count;
+    return pos;
+}
+
+// FUNCTION: DRIVER 0x00583E70 SIZE 0xB7
+void SectorCallbackHashMap::CopyBuckets(const SectorCallbackHashMap &src) {
+    SectorCallbackHashNode *iterHead = 0;
+    SectorCallbackHashNode *const *srcBegin = src.m_index.m_buckets;
+    SectorCallbackHashNode **dstBucket = m_index.m_buckets;
+    SectorCallbackHashNode *const *srcEnd = srcBegin + 257;
+    if (srcBegin != srcEnd) {
+        SectorCallbackHashNode *const *srcBucket = src.m_index.m_buckets;
+        do {
+            for (const SectorCallbackHashNode *srcNode = *srcBucket; srcNode != 0; srcNode = srcNode->m_bucketNext) {
+                SectorCallbackHashNode *dstNode = m_poolFreeHead;
+                SectorCallbackPair *valSlot = &dstNode->m_value;
+                if (m_poolFreeCount != 0) {
+                    SectorCallbackHashNode *nextFree = dstNode->m_bucketNext;
+                    new (valSlot) SectorCallbackPair(srcNode->m_value);
+                    --m_poolFreeCount;
+                    m_poolFreeHead = nextFree;
+                } else {
+                    new (valSlot) SectorCallbackPair(srcNode->m_value);
+                    ++m_poolFreeHead;
+                }
+                ++m_activeCount;
+                dstNode->m_bucketNext = *dstBucket;
+                dstNode->m_iterNext = iterHead;
+                *dstBucket = dstNode;
+                iterHead = dstNode;
+            }
+            ++srcBucket;
+            ++dstBucket;
+        } while (srcBucket != srcEnd);
+    }
+    m_index.m_iterHead = iterHead;
+}
+
+// FUNCTION: DRIVER 0x00583F30 SIZE 0x4C
+template <>
+void ProviderListenerList<1>::RemoveByPointer(NonTrivialPtrArg<void> listener) {
+    ProviderListenerEntry *it = FindByListener(listener.m_ptr);
+    if (it != end()) {
+        ProviderListenerEntry *dst = it;
+        ProviderListenerEntry *src = it;
+        ProviderListenerEntry *last = end();
+        while (++src != last) {
+            *dst = *src;
+            ++dst;
+        }
+        --m_count;
+    }
+}
+
+// FUNCTION: DRIVER 0x00583F80
+template <>
+void ProviderListenerList<30>::RegisterOrUpdate(void *listener, void *callback) {
+    ProviderListenerEntry *it = FindByListener(listener);
+    ProviderListenerEntry *last = end();
+    if (it != last) {
+        it->m_callback = callback;
+        return;
+    }
+    if (last != 0) {
+        last->m_listener = listener;
+        _ReadWriteBarrier();
+        last->m_callback = callback;
+    }
+    ++m_count;
+}
+
+// FUNCTION: DRIVER 0x00583FD0
+WorldSectorPool *WorldSectorPool::ScalarDeletingDtor(uint8_t flags) {
+    Destruct();
+    if ((flags & 1) != 0) {
+        GameAllocator_Free(this);
+    }
+    return this;
+}
+
+// FUNCTION: DRIVER 0x00583FF0
+SectorCallbackPalette::SectorCallbackPalette(const SectorCallbackPalette &src)
+    : m_callbackPtrs(src.m_callbackPtrs),
+      m_lastCallbackPtr(src.m_lastCallbackPtr),
+      m_callbackMap(src.m_callbackMap),
+      m_paletteCount(src.m_paletteCount)
+{
+    memcpy(m_instancePaletteIndex, src.m_instancePaletteIndex, sizeof(m_instancePaletteIndex));
+    m_lastPaletteIndex = src.m_lastPaletteIndex;
+}
+
+// FUNCTION: DRIVER 0x00584090
+WorldSectorPool * __cdecl WorldSectorPool::Create() {
+    WorldSectorPool *pool = reinterpret_cast<WorldSectorPool *>(GameAllocator_Allocate(sizeof(WorldSectorPool)));
+    if (pool != 0) {
+        return new (pool) WorldSectorPool();
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00584220
+void WorldSectorPoolList::CopyAppend(const SceneResource &src) {
+    WorldSectorPoolNode *node = m_poolFreeHead;
+    if (m_poolFreeCount != 0) {
+        WorldSectorPoolNode *nextFree = node->m_prev;
+        new (&node->m_value) SceneResource(src);
+        --m_poolFreeCount;
+        m_poolFreeHead = nextFree;
+    } else {
+        new (&node->m_value) SceneResource(src);
+        ++m_poolFreeHead;
+    }
+    ++m_activeCount;
+    WorldSectorPoolNode *sentinel = end();
+    node->m_prev = m_sentinelPrev;
+    node->m_next = sentinel;
+    m_sentinelPrev->m_next = node;
+    m_sentinelPrev = node;
+}
+
+// ============================================================================
+// Group 6: GrtdTerrain & ShiftSceneTracking (0x00584280..0x005860B0)
+// ============================================================================
+
+// FUNCTION: DRIVER 0x00584280
+uint32_t __cdecl GrtdTerrain_QuantizeHeightU16(float height) {
+    if (height <= -500.0f) {
+        return 0;
+    }
+    return (uint16_t)(int32_t)((height - -50.0f) * 163.8375f);
+}
+
+// FUNCTION: DRIVER 0x00584490
+void GrtdTerrainQuery::AcceptSurfaceSample(float sampleHeight, const Vec4f *plane, uint32_t surfaceType, uint32_t flags) {
+    float curBest = m_bestHeight;
+    float threshold = m_queryHeight + 0.5f;
+    float diff = curBest - sampleHeight;
+    float thrDiff = threshold - curBest;
+    float minDiff = curBest - -500.0f;
+    float negDiff = -diff;
+    float r1 = DsfFsel(diff, 1.0f, sampleHeight - threshold);
+    float r2 = DsfFsel(thrDiff, 1.0f, negDiff);
+    float r3 = DsfFsel(r1, r2, r1);
+    float r4 = DsfFsel(r3, minDiff, r3);
+    if (r4 <= 0.0f) {
+        m_bestHeight = sampleHeight;
+        static_cast<Vec4f &>(m_bestPlane) = *plane;
+        m_bestPlane.SetWFromSelect();
+        m_bestSurfaceType = surfaceType;
+        m_bestFlags = flags;
+    }
+}
+
+// FUNCTION: DRIVER 0x00584540
+void ShiftSceneTracking::ValidateRegistryNoOp(const Vec4f *p0, const Vec4f *p1) {
+    volatile float box[4];
+    box[0] = p0->x;
+    float p0z = p0->z;
+    p0 = *reinterpret_cast<const Vec4f * volatile *>(&p1);
+    box[0] = p0z;
+    box[0] = p0->x;
+    float p1z = p0->z;
+    _ReadWriteBarrier();
+    GrtdTileList *list = &m_grtdTiles;
+    void **it = list->m_tiles;
+    void **end = it + list->m_count;
+    box[0] = p1z;
+    for (; it != end; ++it) {
+        _ReadWriteBarrier();
+    }
+}
+
+// FUNCTION: DRIVER 0x005855A0
+void ShiftSceneTracking::Destruct() {
+    m_vftable = &g_ShiftSceneTrackingVftable;
+    PhysicsWorld_UnregisterTerrainProvider(g_PhysicsWorldHandle, 0, 0);
+    ServiceProxy<GrtdProvider>(GetEngineSingleton()->m_grtdProvider)->m_listeners.RemoveByPointer(this);
+    for (int32_t i = 0; i < 2; ++i) {
+        if (g_TerrainPatchWallBodies[i] != 0) {
+            PhysicsWorld_ReleaseWallBody(g_TerrainPatchWallBodies[i]);
+            g_TerrainPatchWallBodies[i] = 0;
+        }
+    }
+    m_vftable = &g_IPropSystemListenerBaseVftable;
+}
+
+// FUNCTION: DRIVER 0x005857E0
+bool __cdecl GrtdTile::ContainsPointXZ(const GrtdTile *tile, float x, float z) {
+    float halfX = (float)tile->m_cellCountX * tile->m_cellSizeX * 0.5f;
+    float halfZ = (float)tile->m_cellCountZ * tile->m_cellSizeZ * 0.5f;
+    float dx = fabsf(x - (tile->m_originX + halfX)) - halfX;
+    float dz = fabsf(z - (tile->m_originZ + halfZ)) - halfZ;
+    if (dz < dx) {
+        dz = dx;
+    }
+    return dz <= 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00585850
+bool __cdecl GrtdLeafCell::ContainsPointXZ(const GrtdLeafCell *cell, float x, float z, float originX, float originZ) {
+    float halfX = cell->m_sizeX * 0.5f;
+    float dx = fabsf(x - (halfX + originX)) - halfX;
+    float halfZ = cell->m_sizeZ * 0.5f;
+    float dz = fabsf(z - (halfZ + originZ)) - halfZ;
+    if (dz < dx) {
+        dz = dx;
+    }
+    return dz <= 0.0f;
+}
+
+// FUNCTION: DRIVER 0x005860B0
+ShiftSceneTracking *ShiftSceneTracking::ScalarDeletingDtor(uint8_t flags) {
+    Destruct();
+    if ((flags & 1) != 0) {
+        GameAllocator_Free(this);
+    }
+    return this;
+}

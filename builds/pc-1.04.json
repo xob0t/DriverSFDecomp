@@ -1,0 +1,116 @@
+{
+  "build_id": "pc-1.04",
+  "game": "Driver: San Francisco",
+  "platform": "PC (Windows x86)",
+  "version": "1.04 (4GB-patched)",
+  "binary_name": "Driver.exe",
+  "binary_size": 12773688,
+  "sha256": "847224A7DF8536E653A6D39C65D9A242E7A42F4E9D87F14A3D02DCABCF5DC34B",
+  "pe": {
+    "machine": "0x014C",
+    "architecture": "x86",
+    "pe_timestamp": 1321261355,
+    "pe_timestamp_utc": "2011-11-14T09:02:35Z",
+    "linker_version": "9.0",
+    "image_base": "0x00400000",
+    "entry_point_rva": "0x0082FBD0",
+    "entry_point_va": "0x00C2FBD0",
+    "size_of_image": 27000832,
+    "characteristics": "0x0123",
+    "large_address_aware": true,
+    "dll_characteristics": "0x8000",
+    "aslr_enabled": false,
+    "nx_compat": false,
+    "subsystem": 2,
+    "checksum": "0x00C36B0F",
+    "sections": [
+      {
+        "name": ".text",
+        "virtual_address": "0x00001000",
+        "va": "0x00401000",
+        "virtual_size": 10252657,
+        "raw_offset": "0x00000400",
+        "raw_size": 10252800,
+        "characteristics": "0x60000020",
+        "executable": true,
+        "readable": true,
+        "writable": false,
+        "sha256": "9c9bb34d2d4fceeed015e99d196e1e5426d9a5019684f663aead4dccf371d798"
+      },
+      {
+        "name": ".rdata",
+        "virtual_address": "0x009C9000",
+        "va": "0x00DC9000",
+        "virtual_size": 1276251,
+        "raw_offset": "0x009C7600",
+        "raw_size": 1276416,
+        "characteristics": "0x40000040",
+        "executable": false,
+        "readable": true,
+        "writable": false,
+        "sha256": "d1a8523591896645c817a53fe3d9a15609d0b5221e663318f0d9fa62ada2e92a"
+      },
+      {
+        "name": ".data",
+        "virtual_address": "0x00B01000",
+        "va": "0x00F01000",
+        "virtual_size": 15159512,
+        "raw_offset": "0x00AFF000",
+        "raw_size": 943104,
+        "characteristics": "0xC0000040",
+        "executable": false,
+        "readable": true,
+        "writable": true,
+        "sha256": "714dfff795e15a4c2c3b21901789e351cbea91f3c37209759d9cbe29e91547e9"
+      },
+      {
+        "name": ".tls",
+        "virtual_address": "0x01977000",
+        "va": "0x01D77000",
+        "virtual_size": 229,
+        "raw_offset": "0x00BE5400",
+        "raw_size": 512,
+        "characteristics": "0xC0000040",
+        "executable": false,
+        "readable": true,
+        "writable": true,
+        "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+      },
+      {
+        "name": ".rsrc",
+        "virtual_address": "0x01978000",
+        "va": "0x01D78000",
+        "virtual_size": 291160,
+        "raw_offset": "0x00BE5600",
+        "raw_size": 291328,
+        "characteristics": "0x40000040",
+        "executable": false,
+        "readable": true,
+        "writable": false,
+        "sha256": "bc831c881836ede7946162b864b8008496a520e181cdcca5b92dbb13ef88eddd"
+      }
+    ]
+  },
+  "toolchain": {
+    "ghidra_version": "12.1.4_PUBLIC",
+    "jdk_version": "OpenJDK 21.0.13"
+  },
+  "references": {
+    "driversf-forza": {
+      "commit": "12000e44080522dcd4021ced8005178a68d647ea"
+    },
+    "driver-sf-mods": {
+      "commit": "7f217424ec68ddad5bddb0887230e044619b4cad"
+    },
+    "DriverNGToolkit": {
+      "commit": "c6c98d823b6870eb4650291145ca890efc38cf05"
+    },
+    "driversf-recomp": {
+      "commit": "75996fea345e9c58df2ceed55b5bd27fdcc9a641"
+    },
+    "DSF-Decompiled": {
+      "url": "https://github.com/Olanovski/DSF-Decompiled",
+      "commit": "8c006cdaaa197ee7113d2ee20112f7614bb913eb"
+    }
+  }
+}

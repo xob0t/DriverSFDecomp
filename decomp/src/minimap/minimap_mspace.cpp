@@ -1,0 +1,518 @@
+#include "minimap/MinimapMspace.h"
+
+// =========================================================================
+// MspaceTable (9 functions)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x0075A190
+bool MspaceTable::CreateSlot(uint32_t capacity, int32_t slot, bool threadSafe) {
+    void *mspace = Mspace_Create(0, capacity, threadSafe);
+    m_mspaces[slot] = mspace;
+    return mspace != 0;
+}
+
+// FUNCTION: DRIVER 0x0075A1C0
+void MspaceTable::DestroySlot(int32_t slot) {
+    Mspace_Destroy(&m_mspaces[slot]);
+}
+
+// FUNCTION: DRIVER 0x0075A1E0
+void MspaceTable::SetSlotThreadSafe(int32_t slot, bool threadSafe) {
+    Mspace_SetThreadSafe(m_mspaces[slot], threadSafe);
+}
+
+// FUNCTION: DRIVER 0x0075A200
+void *MspaceTable::Alloc(uint32_t size, int32_t slot) {
+    return Mspace_Malloc(m_mspaces[slot], size);
+}
+
+// FUNCTION: DRIVER 0x0075A220
+void *MspaceTable::Memalign(uint32_t alignment, uint32_t size, int32_t slot) {
+    return Mspace_Memalign(m_mspaces[slot], alignment, size);
+}
+
+// FUNCTION: DRIVER 0x0075A240
+void *MspaceTable::Realloc(void *ptr, uint32_t size, int32_t slot) {
+    return Mspace_Realloc(m_mspaces[slot], ptr, size);
+}
+
+// FUNCTION: DRIVER 0x0075A290
+void MspaceTable::Free(void *ptr, int32_t slot) {
+    Mspace_FreeAndNull(m_mspaces[slot], &ptr);
+}
+
+// FUNCTION: DRIVER 0x0075A2B0
+void MspaceTable::GetSlotStats(int32_t slot, uint32_t *outA, uint32_t *outB, uint32_t *outC) {
+    if (m_mspaces[slot] != 0) {
+        Mspace_GetUsageStats(m_mspaces[slot], outA, outB, outC);
+    } else {
+        *outA = 0;
+        *outB = 0;
+        *outC = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x0075A300
+void MspaceTable::DestroyAll() {
+    for (int32_t i = 0; i < 7; ++i) {
+        if (m_mspaces[i] != 0) {
+            Mspace_Destroy(&m_mspaces[i]);
+        }
+    }
+}
+
+// =========================================================================
+// MinimapManager simple setters / getters
+// =========================================================================
+
+// FUNCTION: DRIVER 0x0075A510
+void MinimapManager::SetRoadColour(const uint32_t *colour, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_roadColour = *colour;
+}
+
+// FUNCTION: DRIVER 0x0075A550
+void MinimapManager::SetRoadOutlineColour(const uint32_t *colour, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_roadOutlineColour = *colour;
+}
+
+// FUNCTION: DRIVER 0x0075A670
+void MinimapManager::SetPauseMapOverride(bool8_t overrideFlag, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_isPauseMapOverride = overrideFlag;
+}
+
+// FUNCTION: DRIVER 0x0075A790
+void MinimapManager::SetViewportFOV(float fov, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_viewportFov = fov;
+}
+
+// FUNCTION: DRIVER 0x0075A7B0
+float MinimapManager::GetViewportFOV(int32_t viewportIdx) {
+    return m_viewports[viewportIdx].m_viewportFov;
+}
+
+// FUNCTION: DRIVER 0x0075A7D0
+void MinimapManager::SetCameraHeight(float height, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_cameraHeight = height;
+}
+
+// FUNCTION: DRIVER 0x0075A7F0
+void MinimapManager::SetCameraDistanceBehind(float dist, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_cameraDistanceBehind = dist;
+}
+
+// FUNCTION: DRIVER 0x0075A810
+void MinimapManager::SetCameraPitch(float pitch, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_cameraPitch = pitch;
+}
+
+// FUNCTION: DRIVER 0x0075A8B0
+void MinimapManager::SetViewportScreenRect(
+    float width,
+    float height,
+    float centerX,
+    float centerY,
+    float radius,
+    float param7,
+    float param8,
+    int32_t viewportIdx
+) {
+    MinimapViewport &vp = m_viewports[viewportIdx];
+    vp.m_viewportWidth = width;
+    vp.m_viewportHeight = height;
+    vp.m_viewportCenterX = centerX;
+    vp.m_viewportCenterY = centerY;
+    vp.m_viewportTopY = centerY - height * 0.5f;
+    vp.m_viewportRadius = radius;
+    vp.m_viewportRadiusSq = radius * radius;
+    vp.m_viewportParam7 = param7;
+    vp.m_viewportParam8 = param8;
+    vp.m_viewportScaleFactor = width * 0.00078125f;
+    vp.m_viewportAspectRatio = width / height;
+}
+
+// FUNCTION: DRIVER 0x0075AF40
+void MinimapManager::AddHighlightedVehicleModelUID(uint32_t modelUid, bool flag, int32_t viewportIdx) {
+    MinimapViewport &vp = m_viewports[viewportIdx];
+    MinimapHighlightEntry entry;
+    entry.modelUid = modelUid;
+    entry.flag = flag;
+    if (vp.m_highlightedVehicleModels.Size() < 64) {
+        vp.m_highlightedVehicleModels.PushBack(entry);
+    }
+}
+
+// =========================================================================
+// MinimapUnderTrailerArrows & Listeners
+// =========================================================================
+
+// FUNCTION: DRIVER 0x0075B110
+void MinimapUnderTrailerArrows::ExcludeVehicle(GameVehicle *vehicle) {
+    IntrusiveNode<GameVehicle *> *it = m_excludedVehicles.Begin();
+    while (it != m_excludedVehicles.EndPtr() && it->value != vehicle) {
+        it = it->next;
+    }
+    if (it == m_excludedVehicles.EndPtr()) {
+        if (!m_excludedVehicles.IsFull()) {
+            m_excludedVehicles.PushFront(vehicle);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x0075B1A0
+void MinimapManager::UnderTrailerArrowsExcludeGameVehicle(GameVehicle *vehicle, int32_t viewportIdx) {
+    MinimapViewport *vp = &m_viewports[viewportIdx];
+    if (vp != 0) {
+        vp->m_underTrailerArrows.ExcludeVehicle(vehicle);
+    }
+}
+
+// FUNCTION: DRIVER 0x0075B1D0
+void MinimapManager::RegisterVehicleDeletionListener(GameVehicleHandle vehicle) {
+    GameVehicle *veh = vehicle.ptr;
+    if (veh != 0) {
+        GameVehicle **end = m_deletionListenerVehicles.End();
+        GameVehicle **it = FindLinear(m_deletionListenerVehicles.Begin(), end, veh);
+        if (it == m_deletionListenerVehicles.End() && m_deletionListenerVehicles.Size() != 64) {
+            vehicle.ptr->RegisterDeletionListener(PointerArgHandle(static_cast<IVehicleDeletionListener *>(this)), 1);
+            m_deletionListenerVehicles.PushBack(veh);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x0075B240
+void MinimapManager::UnregisterVehicleDeletionListener(GameVehicleHandle vehicle) {
+    if (vehicle.ptr != 0) {
+        GameVehicle **end = m_deletionListenerVehicles.End();
+        GameVehicle **it = FindLinear(m_deletionListenerVehicles.Begin(), end, vehicle.ptr);
+        if (it != m_deletionListenerVehicles.End()) {
+            m_deletionListenerVehicles.Erase(FixedVector<GameVehicle *, 64>::Iterator(it));
+            vehicle.ptr->UnregisterDeletionListener(DeletionListenerPtr(this), false);
+        }
+    }
+}
+
+// =========================================================================
+// MinimapManager camera / RT / overlay / update / destroy
+// =========================================================================
+
+// FUNCTION: DRIVER 0x0075B4F0
+void MinimapUnderTrailerArrows::ClearExcludedVehicles() {
+    if (m_excludedVehicles.active_count != 0) {
+        do {
+            GameVehicle *veh = m_excludedVehicles.sentinel.prev->value;
+            m_excludedVehicles.PopBackUnlink();
+
+            const IntrusiveNode<GameVehicle *> *end = m_excludedVehicles.EndPtr();
+            const IntrusiveNode<GameVehicle *> *it = m_excludedVehicles.Begin();
+            while (it != end && it->value != veh) {
+                it = it->next;
+            }
+            bool found = (it != end);
+            if (!found) {
+                veh->UnregisterDeletionListener(DeletionListenerPtr(this), false);
+            }
+        } while (m_excludedVehicles.active_count != 0);
+    }
+}
+
+// FUNCTION: DRIVER 0x0075BB60
+void MinimapManager::SetTargetMatrix(const Mat44f *mat, int32_t viewportIdx) {
+    if (viewportIdx == 1) {
+        LocalPlayerCountService *playerCount = LocalPlayerCountService::FromSlot(Engine::Get()->m_localPlayerCount);
+        if (playerCount == 0 || playerCount->m_count <= 1) {
+            return;
+        }
+    }
+    MinimapViewport &vp = m_viewports[viewportIdx];
+    if (vp.m_isEnabled && (vp.m_isVisible || g_PauseMenuActiveFlag)) {
+        vp.m_targetMatrix = *mat;
+        UpdateCameraMatrix(mat, viewportIdx);
+    }
+}
+
+// FUNCTION: DRIVER 0x0075C9F0 SIZE 0x53
+void MinimapManager::AllocateRenderTargets() {
+    CreateRenderTarget(&m_sharedRenderHandles[0].handle, 0x400, 0x2D0, 1);
+    for (int32_t i = 0; i < 2; ++i) {
+        CreateRenderTarget(&m_viewports[i].m_renderTargetHandle.handle, 0x1B0, 0x130, 1);
+    }
+}
+
+// FUNCTION: DRIVER 0x0075CE10
+void MinimapManager::RenderHUDMarkerOverlay() {
+    if (!m_initComplete) {
+        return;
+    }
+    RenderStateStack_PushLayerB(12);
+    RenderStateStack_PushLayerA(5);
+    int32_t count = 1;
+    if (Engine::Get()->m_localPlayerCount != 0) {
+        count = LocalPlayerCountService::FromSlot(Engine::Get()->m_localPlayerCount)->m_count;
+    }
+    for (int32_t i = 0; i < count; ++i) {
+        if (!m_viewports[i].m_isPauseMapOverride) {
+            RenderClampedMarkers(i);
+        }
+    }
+    RenderStateStack_PopLayerA();
+    RenderStateStack_PopLayerB();
+}
+
+// FUNCTION: DRIVER 0x0075E1A0
+void MinimapManager::SetHighlightedVehicleModelUID(uint32_t modelUid, bool flag, int32_t viewportIdx) {
+    MinimapViewport &vp = m_viewports[viewportIdx];
+    MinimapHighlightEntry entry;
+    entry.modelUid = modelUid;
+    entry.flag = flag;
+    if (vp.m_highlightedVehicleModels.Size() != 1) {
+        RemoveAllHighlightedVehicleModelUIDs(viewportIdx);
+        vp.m_highlightedVehicleModels.PushBack(entry);
+    } else {
+        bool isDiff = (entry != vp.m_highlightedVehicleModels.data[0]);
+        if (isDiff) {
+            RemoveAllHighlightedVehicleModelUIDs(viewportIdx);
+            vp.m_highlightedVehicleModels.PushBack(entry);
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x0075E730
+__declspec(noinline) MinimapManager::~MinimapManager() {
+    ShutdownHUD();
+}
+
+// FUNCTION: DRIVER 0x00760B50
+void MinimapManager::UpdateAllViewports() {
+    if (m_initComplete) {
+        int32_t count = 1;
+        if (Engine::Get()->m_localPlayerCount != 0) {
+            count = LocalPlayerCountService::FromSlot(Engine::Get()->m_localPlayerCount)->m_count;
+        }
+        bool8_t mapOpen = Engine::Get()->m_worldMap3DRenderer->m_isMapOpen;
+        for (int32_t i = 0; i < count; ++i) {
+            MinimapViewport &vp = m_viewports[i];
+            if (!vp.m_isPauseMapOverride || g_PauseMapExitFlag || mapOpen) {
+                uint32_t viewHandle = vp.m_renderViewHandle;
+                UpdatePlayerMarkerAndFrustum(viewHandle, &vp, i);
+                UpdateMarkers(viewHandle, &vp, i);
+            }
+        }
+    }
+}
+
+// =========================================================================
+// Containers & Helpers
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00760EE0
+void MinimapViewport::AppendVehicleMatrix(const Mat44f &mat) {
+    Mat44f *dst = &m_regularVehicleMatrices[m_regularVehicleCount];
+    if (dst != 0) {
+        *dst = mat;
+    }
+    m_regularVehicleCount++;
+}
+
+// FUNCTION: DRIVER 0x00760F10
+template <>
+__declspec(noinline) FixedVector<GameVehicle *, 64>::Iterator FixedVector<GameVehicle *, 64>::Erase(Iterator pos) {
+    GameVehicle **dst = pos.ptr;
+    GameVehicle **src = dst + 1;
+    GameVehicle **end = data + count;
+    while (src != end) {
+        *dst = *src;
+        ++src;
+        ++dst;
+    }
+    count--;
+    return pos;
+}
+
+// FUNCTION: DRIVER 0x00760F50
+FixedPoolListEx<UnderTrailerArrowEntry, 32>::FixedPoolListEx(const FixedPoolListEx<UnderTrailerArrowEntry, 32> &other) {
+    pool_free_head = &nodes[0];
+    free_count = 0;
+    active_count = 0;
+    const Link *otherSentinel = (&other != 0) ? &other.sentinel : 0;
+    sentinel = *otherSentinel;
+    sentinel.next = &sentinel;
+    sentinel.prev = &sentinel;
+    Link *tail = &sentinel;
+    const Link *it = other.sentinel.next;
+    const Link *otherEnd = &other.sentinel;
+    for (; it != otherEnd; it = it->next) {
+        Node *node = AllocAndCopy(static_cast<const Node *>(it)->value);
+        node->prev = tail;
+        node->next = &sentinel;
+        tail->next = node;
+        sentinel.prev = node;
+        tail = node;
+    }
+}
+
+// FUNCTION: DRIVER 0x00760FD0
+void FixedPoolListEx<HighlightTrackerEntry, 64>::PushBack(const HighlightTrackerEntry &val) {
+    Node *node = pool_free_head;
+    if (free_count != 0) {
+        Node *nextFree = node->nextFree;
+        HighlightTrackerEntry *dst = &node->value;
+        if (dst != 0) {
+            *dst = val;
+        }
+        free_count--;
+        pool_free_head = nextFree;
+    } else {
+        HighlightTrackerEntry *dst = &node->value;
+        if (dst != 0) {
+            *dst = val;
+        }
+        ++pool_free_head;
+    }
+    active_count++;
+    Link *end = &sentinel;
+    node->prev = end->prev;
+    node->next = end;
+    end->prev->next = node;
+    end->prev = node;
+}
+
+// FUNCTION: DRIVER 0x00761030
+void FixedPoolListEx<float, 32>::PushBack(const float &val) {
+    Node *node = pool_free_head;
+    if (free_count != 0) {
+        Node *nextFree = node->nextFree;
+        float *dst = &node->value;
+        if (dst != 0) {
+            *dst = val;
+        }
+        free_count--;
+        pool_free_head = nextFree;
+    } else {
+        float *dst = &node->value;
+        if (dst != 0) {
+            *dst = val;
+        }
+        ++pool_free_head;
+    }
+    active_count++;
+    Link *end = &sentinel;
+    node->prev = end->prev;
+    node->next = end;
+    end->prev->next = node;
+    end->prev = node;
+}
+
+// FUNCTION: DRIVER 0x00761240
+MinimapUnderTrailerArrows::MinimapUnderTrailerArrows()
+    : m_viewportIndex(-1),
+      m_unk0C(0.0f) {
+}
+
+MinimapUnderTrailerArrows::~MinimapUnderTrailerArrows() {
+    ClearActiveArrows();
+}
+
+// FUNCTION: DRIVER 0x007615F0
+void *MinimapUnderTrailerArrows::ScalarDeletingDtor(uint8_t flags) {
+    this->MinimapUnderTrailerArrows::~MinimapUnderTrailerArrows();
+    if (flags & 1) {
+        GameAllocator_Free(this);
+    }
+    return this;
+}
+
+// FUNCTION: DRIVER 0x00761640
+void *MinimapManager::ScalarDeletingDtor(uint8_t flags) {
+    this->MinimapManager::~MinimapManager();
+    if (flags & 1) {
+        GameAllocator_Free(this);
+    }
+    return this;
+}
+
+// =========================================================================
+// WorldMap3DRenderer
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00761F90
+WorldMap3DRenderer::~WorldMap3DRenderer() {
+    g_ResourceObjectPoolOwner.Free(m_shaderConstBlock);
+    Engine::Get()->m_shiftRenderOwner->DestroyViewportAndRenderTarget(&m_renderViewPtr);
+    m_renderViewPtr = 0;
+}
+
+// FUNCTION: DRIVER 0x00762950
+void WorldMap3DRenderer::Deactivate() {
+    if (m_isActive) {
+        m_isActive = 0;
+        m_cameraHook->SetActive(false);
+        m_cameraHook = 0;
+        uint32_t handle = m_dedicatedCamera->GetHandle();
+        m_dedicatedCamera = 0;
+        Engine::GetCameraSystemProxy()->DeleteCamera(handle);
+    }
+}
+
+// FUNCTION: DRIVER 0x00762E20
+void WorldMap3DRenderer::Render(void * volatile renderCtx) {
+    if (m_isActive) {
+        if (m_showRoadGrid) {
+            m_roadTileGrid.RenderVisibleTiles(
+                renderCtx,
+                0,
+                10000.0f,
+                10000.0f,
+                m_currentCameraMatrix.row3,
+                g_WorldMap3D_RoadParam,
+                5.0f
+            );
+        }
+        RenderMarkers(renderCtx, m_renderViewPtr);
+    }
+}
+
+// FUNCTION: DRIVER 0x00762EA0
+void WorldMap3DRenderer::UpdateZoomAudio(float zoomDelta, float altitude) {
+    int32_t newState = 0;
+    if (zoomDelta > 0.01f && altitude < 5200.0f) {
+        newState = 2;
+    } else if (zoomDelta < -0.01f && altitude > 3100.0f) {
+        newState = 1;
+    }
+    if (m_zoomAudioState != newState) {
+        OneShotSoundManager *soundMgr = Engine::Get()->m_oneShotSoundManager;
+        if (m_zoomAudioState != 0) {
+            soundMgr->PlayGUIByEventId(0x879BB6E3u, false);
+        }
+        if (newState != 0) {
+            soundMgr->PlayGUIByEventId(0x352D3865u, false);
+        }
+        m_zoomAudioState = newState;
+    }
+}
+
+// FUNCTION: DRIVER 0x00763440
+void *WorldMap3DRenderer::ScalarDeletingDtor(uint8_t flags) {
+    this->WorldMap3DRenderer::~WorldMap3DRenderer();
+    if (flags & 1) {
+        GameAllocator_Free(this);
+    }
+    return this;
+}
+
+// =========================================================================
+// MinimapViewport & MinimapPlayerMarker
+// =========================================================================
+
+// FUNCTION: DRIVER 0x007646E0
+uint64_t __cdecl MinimapViewport::CreateVehicleQuadMesh() {
+    MinimapVehicleQuadGenImpl gen;
+    uint8_t vertexDecl[184];
+    VertexDecl_GetMinimapVehicleQuad(vertexDecl);
+    return Engine::Get()->m_graphicsManager->CreateDynamicMesh(vertexDecl, 4, 6, 0, MeshGenPtr(&gen));
+}
+
+// FUNCTION: DRIVER 0x00765120
+void MinimapPlayerMarker::BindViewport(int32_t viewportId) {
+    Engine::GetMinimapMarkerManagerProxy()->SetMinimapMarkerViewportId(m_markerHandle, viewportId);
+}

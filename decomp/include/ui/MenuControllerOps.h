@@ -1,0 +1,464 @@
+#ifndef DSF_SPIKE_MENU_CONTROLLER_OPS_H
+#define DSF_SPIKE_MENU_CONTROLLER_OPS_H
+
+#include "dsf_decomp.h"
+#include "ui/MmDkVarTable.h"
+#include <stddef.h>
+#include <stdarg.h>
+#include <string.h>
+#include <intrin.h>
+
+// =========================================================================
+// Forward Declarations
+// =========================================================================
+
+class Engine;
+class TextureManager;
+class PlatformHost;
+class UplayManager;
+class FrontendOverlayManager;
+class ResourceManager;
+
+class MmDkIResBase;
+class MmDkCResText;
+class MmDkObject;
+class MmDkPage;
+class MmDkMenu;
+class MenuController;
+class MenuScreen;
+class MenuScreenDescriptor;
+class MenuScreenListProvider;
+
+// =========================================================================
+// Basic Math & Pending Resource Types
+// =========================================================================
+
+struct Vec3f {
+    float x;
+    float y;
+    float z;
+};
+
+struct MmDkPropMode {
+    int32_t m_mode;
+    int32_t m_axis;
+};
+
+struct TextureInfo {
+    uint32_t m_width;
+    uint32_t m_height;
+    uint32_t m_unk08;
+    uint32_t m_unk0C;
+    uint32_t m_unk10;
+    uint32_t m_unk14;
+}; // size = 0x18
+
+struct PendingUidPair {
+    uint32_t lo;
+    uint32_t hi;
+};
+
+// =========================================================================
+// External Globals & Free Functions
+// =========================================================================
+
+extern Engine          *g_Engine;
+extern ResourceManager  g_ResourceManager;
+extern PendingUidPair   g_ResourceManager_PendingUids[];
+extern void            *g_ResourceManager_PendingPtrs[];
+extern uint32_t         g_ResourceManager_PendingRefCount;
+
+extern Engine * __cdecl Engine_GetSingleton();
+extern void __cdecl GameAllocator_Free(void *ptr);
+extern void __cdecl UiText_FormatLocalized(uint16_t *outBuf, int32_t maxChars, const char *fmt, va_list args);
+extern void __cdecl MmDkScript_RegisterCustomFunctions(MmDkMenu *menu);
+
+struct MmDkLoadResult {
+    MmDkMenu *m_menu;  // +0x00
+    int32_t   m_error; // +0x04
+};
+
+extern void __cdecl MmDk_LoadMenuFromMemory(void *data, MmDkLoadResult **outResult, int32_t flags, int32_t unk);
+
+// =========================================================================
+// Engine Services
+// =========================================================================
+
+#define DSF_VSLOT_PAD_4(p) \
+    virtual void p##_0(); virtual void p##_1(); virtual void p##_2(); virtual void p##_3()
+#define DSF_VSLOT_PAD_16(p) \
+    DSF_VSLOT_PAD_4(p##_a); DSF_VSLOT_PAD_4(p##_b); DSF_VSLOT_PAD_4(p##_c); DSF_VSLOT_PAD_4(p##_d)
+
+class TextureManager {
+public:
+    bool8_t Find(uint64_t uid, TextureInfo *outInfo);
+};
+
+class PlatformHost {
+public:
+    DSF_VSLOT_PAD_4(p0);
+    DSF_VSLOT_PAD_4(p1);
+    DSF_VSLOT_PAD_4(p2);
+    virtual void p3_0(); // +0x30
+    virtual void p3_1(); // +0x34
+    virtual void p3_2(); // +0x38
+    virtual int32_t GetRegionCode(); // +0x3C (slot 15)
+};
+
+class UplayManager {
+public:
+    bool8_t IsUplayEnabledForRegion();
+};
+
+class FrontendOverlayManager {
+public:
+    uint8_t  _pad_04[0x1277C];
+    uint32_t m_inputBlockLayerMask; // +0x12780
+
+    DSF_VSLOT_PAD_16(f0);
+    DSF_VSLOT_PAD_4(f1);
+    DSF_VSLOT_PAD_4(f2);
+    virtual void f3_0(); // +0x60 (slot 24)
+    virtual void UpdateMenu(MmDkMenu *menu, uint32_t timeMs); // +0x64 (slot 25)
+
+    __forceinline bool IsHigherLayerBlocked(int32_t layer) const {
+        uint32_t bit = 1u << layer;
+        return (m_inputBlockLayerMask & ((0u - bit) ^ bit)) != 0;
+    }
+};
+
+class ResourceManager {
+public:
+    void UnregisterRef(void *uidPtr);
+};
+
+template <typename T>
+struct ServiceSlotRef {
+    T *ptr;
+};
+
+class Engine {
+public:
+    uint8_t                 _pad_000[0x00C];
+    TextureManager         *m_textureManager;         // +0x00C
+    uint8_t                 _pad_010[0x00C];
+    PlatformHost           *m_platformHost;           // +0x01C
+    uint8_t                 _pad_020[0x5BC];
+    UplayManager           *m_uplayManager;           // +0x5DC
+    uint8_t                 _pad_5E0[0x13C];
+    FrontendOverlayManager *m_frontendOverlayManager; // +0x71C
+
+    static __forceinline Engine *Get() {
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
+        }
+        return g_Engine;
+    }
+
+    __forceinline ServiceSlotRef<TextureManager> GetTextureManagerRef() {
+        ServiceSlotRef<TextureManager> ref;
+        ref.ptr = m_textureManager;
+        return ref;
+    }
+};
+
+// =========================================================================
+// MmDk Types
+// =========================================================================
+
+class MmDkIResBase {
+public:
+    uint8_t _pad_04[0x3C];
+    void   *m_textureOwner; // +0x40
+    uint8_t _pad_44[0x08];
+    int32_t m_ownerFlag;    // +0x4C
+
+    virtual ~MmDkIResBase();
+};
+
+class MmDkCResText : public MmDkIResBase {
+public:
+    // slots 1..41 (+0x04..+0xA4)
+    virtual void VSlot01();
+    virtual void VSlot02();
+    virtual void VSlot03();
+    DSF_VSLOT_PAD_4(t0);
+    DSF_VSLOT_PAD_16(t1);
+    DSF_VSLOT_PAD_16(t2);
+    virtual void VSlot40(); // +0xA0
+    virtual void VSlot41(); // +0xA4
+    virtual int32_t CanEdit();            // +0xA8 (slot 42)
+    virtual int32_t IsLocalized();        // +0xAC (slot 43)
+    virtual uint32_t GetValueA();         // +0xB0 (slot 44)
+    virtual uint16_t *GetWideString();    // +0xB4 (slot 45)
+    virtual void SetWideString(const uint16_t *wideText); // +0xB8 (slot 46)
+    virtual void SetString(const char *text);             // +0xBC (slot 47)
+
+    int32_t GetMaxLength();
+    void MarkDirty(int32_t a1, int32_t a2);
+};
+
+struct MmDkResourceEntry {
+    uint8_t       _pad_00[0x1C];
+    MmDkIResBase *m_resource; // +0x1C
+};
+
+class MmDkResourceManager {
+public:
+    virtual void VSlot00();
+    virtual void VSlot01();
+    virtual void VSlot02();
+    virtual void VSlot03();
+    virtual void VSlot04();
+    virtual MmDkResourceEntry *FindResource(const char *name, int32_t resType, int32_t flags); // +0x14
+};
+
+class MmDkScriptContext {
+public:
+    uint8_t  _pad_000[0x7C8];
+    uint32_t m_activeFlag; // +0x7C8
+};
+
+class MmDkTimelineController {
+public:
+    int32_t HasTimeline(const char *animName);
+    void GetTimelineState(int16_t *outState, const char *animName, int32_t a3, int32_t a4, int32_t a5);
+};
+
+struct MmDkScriptHolder {
+    uint8_t _pad_00[0x10];
+    void   *m_scriptData; // +0x10
+};
+
+class MmDkObject {
+public:
+    uint8_t                 _pad_04[0xA4];
+    MmDkScriptHolder       *m_scriptHolder; // +0xA8
+    uint8_t                 _pad_AC[0x04];
+    MmDkTimelineController *m_timelineCtrl; // +0xB0
+
+    // VSlot 36 (+0x90)
+    DSF_VSLOT_PAD_16(o0);
+    DSF_VSLOT_PAD_16(o1);
+    DSF_VSLOT_PAD_4(o2);
+    virtual MmDkResourceEntry *GetResourceSlot(int32_t slotIdx); // +0x90 (slot 36)
+
+    void SetVisibility(int32_t show, int32_t hide, int32_t a3);
+    void SetProperty(void *propSlot, const void *valuePtr, const void *modePtr, int32_t a4, int32_t a5);
+    void GetProperty(void *propSlot, void *outValuePtr, const void *modePtr);
+    MmDkObject *GetFirstChild();
+    MmDkObject *GetNextSibling();
+
+    void *GetScriptData();
+};
+
+class MmDkSubWidget {
+public:
+    uint8_t     _pad_00[0xC0];
+    MmDkObject *m_object; // +0xC0
+
+    void *GetScriptData();
+};
+
+class MmDkPage : public MmDkObject {
+public:
+    MmDkObject *FindObject(const char *objectName, int32_t flags);
+    void *FindList(const char *listName, int32_t flags);
+};
+
+class MmDkMenu {
+public:
+    uint8_t              _pad_000[0x1B8];
+    MmDkPage            *m_activePage;      // +0x1B8
+    MmDkPage            *m_nextPage;        // +0x1BC
+    uint8_t              _pad_1C0[0x090];
+    int32_t              m_transitionState; // +0x250
+    uint8_t              _pad_254[0x02C];
+    MmDkResourceManager *m_resourceManager; // +0x280
+    uint8_t              _pad_284[0x018];
+    MmDkVarTable        *m_varTable;        // +0x29C
+    uint8_t              _pad_2A0[0x004];
+    MmDkScriptContext   *m_scriptContext;   // +0x2A4
+
+    MmDkPage *FindPage(const char *pageName);
+    void SetInputState(int32_t enabled);
+    void Update(uint32_t timeMs);
+    void Prepare();
+};
+
+// =========================================================================
+// TextureSlot
+// =========================================================================
+
+class TextureSlot {
+public:
+    uint8_t  _pad_00[0x30];
+    uint64_t m_textureUid; // +0x30
+
+    void SetDimensions(uint32_t width, uint32_t height);
+
+    __declspec(noinline) void ResolveAndQueueUid();
+    void SetUid(uint64_t newUid);
+};
+
+// =========================================================================
+// MenuScreenDescriptor, MenuScreenListProvider, MenuScreen
+// =========================================================================
+
+class MenuScreenDescriptor {
+public:
+    MenuScreenDescriptor *m_next; // +0x04
+
+    virtual void VSlot00();                      // +0x00
+    virtual void Attach(MenuController *ctrl);   // +0x04 (slot 1)
+    virtual void Detach();                       // +0x08 (slot 2)
+    virtual MenuScreen *GetScreen();             // +0x0C (slot 3)
+    virtual const char *GetName();               // +0x10 (slot 4)
+
+    __declspec(noinline) MenuScreenDescriptor *GetNext();
+};
+
+class MenuScreenListProvider {
+public:
+    virtual void VSlot00();
+    virtual void VSlot01();
+    virtual void VSlot02();
+    virtual void VSlot03();
+    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
+};
+
+class MenuScreen {
+public:
+    MenuController *m_menuController; // +0x04
+    MmDkPage       *m_mmdkPage;       // +0x08
+    const char     *m_pageName;       // +0x0C
+
+    virtual void VSlot00();                                  // +0x00 (slot 0)
+    virtual void OnEvent5();                                 // +0x04 (slot 1)
+    virtual void OnEvent6();                                 // +0x08 (slot 2)
+    virtual void OnEvent2(uint32_t argA, uint32_t argB);     // +0x0C (slot 3)
+    virtual void OnEvent1(uint32_t argA, uint32_t argB);     // +0x10 (slot 4)
+    virtual void OnEvent0(uint32_t argA, uint32_t argB);     // +0x14 (slot 5)
+    virtual void OnEvent3(uint32_t argA, uint32_t argB);     // +0x18 (slot 6)
+    virtual void OnEvent4();                                 // +0x1C (slot 7)
+
+    MmDkPage *GetPage();
+    MenuController *GetController();
+    const char *GetPageName();
+    void DispatchPageEvent(uint32_t argA, uint32_t argB, uint32_t eventKind);
+};
+
+// =========================================================================
+// MenuController
+// =========================================================================
+
+class MenuController {
+public:
+    void                   *m_binaryDataPtr;      // +0x04
+    MmDkMenu               *m_mmdkMenu;           // +0x08
+    int32_t                 m_menuId;             // +0x0C
+    MenuScreenListProvider *m_screenListProvider; // +0x10
+    void                   *m_callbackTable;      // +0x14
+    uint32_t                m_field18;            // +0x18
+    bool8_t                 m_isLoaded;           // +0x1C
+    bool8_t                 m_isActive;           // +0x1D
+    uint8_t                 m_pad1E;              // +0x1E
+    bool8_t                 m_wantsInputEnabled;  // +0x1F
+    int32_t                 m_screenCount;        // +0x20
+    uint16_t                m_buttonStates[2][2]; // +0x24
+    uint8_t                 m_inputBufferIndex;   // +0x2C
+    uint8_t                 m_inputEnabled : 1;   // +0x2D bit 0
+    uint8_t                 m_inputFlag1   : 1;   // +0x2D bit 1
+
+    MenuController(MenuScreenListProvider *provider, int32_t menuId);
+
+    virtual ~MenuController();                                      // +0x00 (slot 0)
+    virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr);// +0x04 (slot 1)
+    virtual void VSlot02();                                         // +0x08 (slot 2)
+    virtual void OnLoaded();                                        // +0x0C (slot 3)
+    virtual void OnPreUnload();                                     // +0x10 (slot 4)
+    virtual void VSlot05();                                         // +0x14 (slot 5)
+    virtual void SetMasterVar(const char *name, int32_t value);     // +0x18 (slot 6)
+    virtual void VSlot07();                                         // +0x1C (slot 7)
+    DSF_VSLOT_PAD_4(mc1);                                           // +0x20..+0x2C (slots 8..11)
+    DSF_VSLOT_PAD_4(mc2);                                           // +0x30..+0x3C (slots 12..15)
+    virtual void RegisterCallbacks();                               // +0x40 (slot 16)
+    virtual void UnregisterCallbacks();                             // +0x44 (slot 17)
+    virtual void InitMenu();                                        // +0x48 (slot 18)
+    virtual void DestroyMenu();                                     // +0x4C (slot 19)
+    virtual void OnRegisterCallbacks();                             // +0x50 (slot 20)
+    virtual void OnUnregisterCallbacks();                           // +0x54 (slot 21)
+
+    // External methods in sibling TU
+    void *FindObject(const char *objectName, MmDkPage *page);
+    void PollButtonStates();
+
+    // Inline helpers
+    __forceinline MmDkPage *GetCurrentPageInline() const {
+        if (m_isLoaded) {
+            MmDkMenu *menu = m_mmdkMenu;
+            if (menu->m_transitionState == 1 || menu->m_transitionState == 4) {
+                return menu->m_nextPage;
+            }
+            return menu->m_activePage;
+        }
+        return 0;
+    }
+
+    __forceinline MmDkObject *FindObjectInline(const char *objectName, MmDkPage *page) const {
+        if (page == 0) {
+            page = GetCurrentPageInline();
+        }
+        if (page != 0) {
+            return page->FindObject(objectName, -1);
+        }
+        return 0;
+    }
+
+    __forceinline void ResetInputStateInline() {
+        memset(m_buttonStates, 0, sizeof(m_buttonStates));
+        m_inputEnabled = 0;
+        m_inputFlag1 = 0;
+        m_inputBufferIndex = 0;
+    }
+
+    // Target methods in this TU
+    const uint16_t *GetTextWideString(const char *resName);
+    void AttachSpriteTextureOwner(MmDkObject *spriteObj, void *owner);
+    void SetObjectVisible(const char *objectName, bool8_t visible, MmDkPage *page);
+    void *FindList(const char *listName, MmDkPage *page);
+    __declspec(noinline) int32_t CheckPageTreeAnimationStopped(MmDkObject *node, const char *animName);
+    int32_t FormatTextByName(const char *resName, const char *fmt, va_list args);
+    int32_t __cdecl FormatTextResource(MmDkCResText *textRes, const char *fmt, ...);
+    bool IsButtonHeld(int32_t buttonIdx, int32_t playerIdx);
+    bool IsButtonJustPressed(int32_t buttonIdx, int32_t playerIdx);
+    void ResetButtonState();
+    void ResetBinding(MenuScreenListProvider *provider, int32_t menuId);
+    __declspec(noinline) void Unload();
+    void SetVariable(MmDkObject *obj, int32_t propId, const void *val, const void *mode);
+    void GetVariable(MmDkObject *obj, int32_t propId, void *outVal, const void *mode);
+    int32_t IsPageAnimationStopped(const char *pageName, const char *animName);
+    void SetVariableSlot0(MmDkObject *obj, float val);
+    void SetObjectPosX(MmDkObject *obj, float val);
+    void SetObjectPosYRelative(MmDkObject *obj, float val);
+    void SetObjectPosY(MmDkObject *obj, float val);
+    void SetObjectPosition3D(MmDkObject *obj, const Vec3f *pos);
+    __declspec(noinline) void SetObjectColorRGB(MmDkObject *obj, float r, float g, float b);
+    __declspec(noinline) void GetObjectColorRGBA(MmDkObject *obj, float *r, float *g, float *b, float *a);
+    __declspec(noinline) void SetObjectColorRGBA(MmDkObject *obj, float r, float g, float b, float a);
+    __declspec(noinline) void SetObjectVertexAlpha(MmDkObject *obj, float alpha);
+    __declspec(noinline) void SetObjectTintRGB(MmDkObject *obj, float r, float g, float b);
+    void SetNamedObjectPosX(const char *objectName, float x, MmDkPage *page);
+    void SetNamedObjectPosY(const char *objectName, float y, MmDkPage *page);
+    void SetNamedObjectColorRGB(const char *objectName, float r, float g, float b, MmDkPage *page);
+    int32_t GetNamedObjectColorRGBA(const char *objectName, float *r, float *g, float *b, float *a);
+    int32_t SetNamedObjectColorRGBA(const char *objectName, float r, float g, float b, float a);
+    void SetNamedObjectVertexAlpha(const char *objectName, float alpha, MmDkPage *page);
+    void SetNamedObjectTintRGB(const char *objectName, float r, float g, float b, MmDkPage *page);
+    __declspec(noinline) void SetInputEnabled(bool8_t enabled);
+    __declspec(noinline) void SetPlatformAndRegionVars();
+    bool8_t LoadFromChunk(void *chunkPtr, uint32_t chunkSize);
+    MenuController *ScalarDeletingDtor(uint8_t flags);
+};
+
+#endif // DSF_SPIKE_MENU_CONTROLLER_OPS_H

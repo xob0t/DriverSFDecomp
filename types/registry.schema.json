@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DSF x86 type registry",
+  "type": "object",
+  "required": ["version", "target", "headers", "types", "assertion_typedefs", "engine", "aliases", "issues", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": 1},
+    "target": {"const": "i686-pc-windows-msvc"},
+    "headers": {"$ref": "#/$defs/strings"},
+    "types": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["definitions", "declarations", "symbols"],
+        "additionalProperties": false,
+        "properties": {
+          "definitions": {"type": "array", "items": {"$ref": "#/$defs/definition"}},
+          "declarations": {"type": "array", "items": {"$ref": "#/$defs/declaration"}},
+          "symbols": {"type": "array", "items": {"$ref": "#/$defs/symbol"}}
+        }
+      }
+    },
+    "assertion_typedefs": {"type": "array", "items": {"$ref": "#/$defs/definition"}},
+    "engine": {
+      "type": "object",
+      "required": ["slots", "views", "claims", "distinct_offsets", "storage", "global_pointer"],
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "candidates"],
+        "properties": {
+          "target": {"type": "string"},
+          "candidates": {"type": "object", "additionalProperties": {"$ref": "#/$defs/strings"}}
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "type", "location", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "severity": {"enum": ["error", "warning"]},
+          "type": {"type": "string"},
+          "location": {"type": "string"},
+          "reference": {"type": "string"},
+          "message": {"type": "string"},
+          "canonical": {"type": "string"},
+          "field": {"type": "string"},
+          "offset": {"type": "integer"},
+          "sites": {"$ref": "#/$defs/strings"},
+          "differences": {"$ref": "#/$defs/strings"}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["headers", "decomp_headers", "types", "definitions", "symbols", "aliases", "counts", "warnings", "errors", "headers_without_checks"],
+      "properties": {
+        "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+        "headers_without_checks": {"$ref": "#/$defs/strings"}
+      },
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    }
+  },
+  "$defs": {
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "measurement": {"type": ["integer", "null"], "minimum": 0},
+    "declaration": {
+      "type": "object",
+      "required": ["name", "kind", "path", "line"],
+      "properties": {
+        "name": {"type": "string"},
+        "kind": {"enum": ["struct", "class", "union", "template", "typedef", "enum"]},
+        "path": {"type": "string"},
+        "line": {"type": "integer", "minimum": 1}
+      }
+    },
+    "definition": {
+      "$ref": "#/$defs/declaration",
+      "required": ["size", "align"],
+      "properties": {
+        "size": {"$ref": "#/$defs/measurement"},
+        "align": {"$ref": "#/$defs/measurement"},
+        "fields": {"type": "array", "items": {"$ref": "#/$defs/field"}},
+        "methods": {"$ref": "#/$defs/strings"},
+        "bases": {"$ref": "#/$defs/strings"},
+        "checks": {"$ref": "#/$defs/strings"},
+        "target": {"type": "string"},
+        "underlying": {"type": "string"},
+        "values": {"type": "object", "additionalProperties": {"type": "integer"}},
+        "coverage": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["claimed", "total"],
+            "additionalProperties": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["name", "type", "line", "offset", "size"],
+      "properties": {
+        "name": {"type": "string"},
+        "type": {"type": "string"},
+        "line": {"type": "integer", "minimum": 1},
+        "size": {"$ref": "#/$defs/measurement"},
+        "offset": {"$ref": "#/$defs/measurement"},
+        "members": {"type": "array", "items": {"$ref": "#/$defs/field"}},
+        "bit_offset": {"$ref": "#/$defs/measurement"},
+        "width": {"type": "integer"}
+      }
+    },
+    "symbol": {
+      "$ref": "#/$defs/field",
+      "required": ["owner"],
+      "properties": {
+        "owner": {"type": "string"},
+        "offset": {"type": "integer", "minimum": 0},
+        "size": {"type": "integer", "minimum": 0},
+        "aliases": {"$ref": "#/$defs/strings"},
+        "status": {"type": "string"},
+        "slot_index": {"type": ["integer", "string"]},
+        "engine_global_va": {"type": "string"}
+      }
+    }
+  }
+}

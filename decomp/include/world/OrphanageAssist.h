@@ -1,0 +1,755 @@
+#ifndef DSF_DECOMP_ORPHANAGE_ASSIST_H
+#define DSF_DECOMP_ORPHANAGE_ASSIST_H
+
+#define _HAS_EXCEPTIONS 0
+#include "dsf_decomp.h"
+#include "ai/AIDrivingParams.h"
+#include "common/PoolListLink.h"
+#include "network/ObjPtrHandle.h"
+#include "vehicle/DynamicVehicleActor.h"
+#include "vehicle/VehicleSpecVsct.h"
+#include <stddef.h>
+#include <string.h>
+#include <new>
+#include <algorithm>
+#include <iterator>
+
+#define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
+
+// Forward declarations
+class GameVehicle;
+class VehicleDynamics;
+class SNVMgr;
+class SNV;
+class CivilianTrafficManager;
+class AIManager;
+class AIVehicleController;
+class GameVehicleManager;
+class PlayerVehicleMgr;
+class PlayerZapController;
+class AssistManager;
+class Orphanage;
+class OnlineOrphanage;
+class IVehicleDeletionListener;
+class IOrphanage;
+struct CameraFrustum;
+struct AIRouteGoal;
+
+extern void * __cdecl GameAllocator_Allocate(uint32_t size);
+extern void __cdecl GameAllocator_Free(void *ptr);
+
+// ============================================================================
+// FixedPoolList
+// ============================================================================
+template <typename T, int Capacity>
+struct FixedNodePool {
+    IntrusiveNode<T> *m_freeHead;
+    uint32_t          m_freeCount;
+    uint32_t          m_activeCount;
+    IntrusiveNode<T>  m_nodes[Capacity];
+
+    FixedNodePool()
+        : m_freeHead(&m_nodes[0]), m_freeCount(0), m_activeCount(0) {}
+};
+
+template <typename T>
+struct IntrusiveListHead {
+    IntrusiveNode<T> *m_prev;
+    IntrusiveNode<T> *m_next;
+
+    IntrusiveNode<T> *End() {
+        return reinterpret_cast<IntrusiveNode<T> *>(this);
+    }
+
+    const IntrusiveNode<T> *End() const {
+        return reinterpret_cast<const IntrusiveNode<T> *>(this);
+    }
+
+    IntrusiveListHead() {}
+
+    IntrusiveListHead(const IntrusiveListHead &other)
+        : m_prev(other.m_prev), m_next(other.m_next) {}
+};
+
+template <typename T, int Capacity>
+struct PoolList {
+    IntrusiveNode<T>         *m_freeHead;
+    uint32_t                  m_freeCount;
+    uint32_t                  m_activeCount;
+    IntrusiveNode<T>          m_nodes[Capacity];
+    IntrusiveListSentinel<T>  m_sentinel;
+
+    PoolList() {
+        Clear();
+    }
+
+    IntrusiveNode<T> *End() {
+        return reinterpret_cast<IntrusiveNode<T> *>(&m_sentinel);
+    }
+
+    const IntrusiveNode<T> *End() const {
+        return reinterpret_cast<const IntrusiveNode<T> *>(&m_sentinel);
+    }
+
+    bool IsFull() const {
+        return m_freeHead == End();
+    }
+
+    void Clear() {
+        m_freeHead = &m_nodes[0];
+        m_freeCount = 0;
+        m_activeCount = 0;
+        IntrusiveNode<T> *end = End();
+        m_sentinel.next = end;
+        m_sentinel.prev = end;
+    }
+
+    IntrusiveNode<T> *AllocNode(const T &val) {
+        IntrusiveNode<T> *node = m_freeHead;
+        if (m_freeCount != 0) {
+            IntrusiveNode<T> *nextFree = node->prev;
+            new (&node->value) T(val);
+            --m_freeCount;
+            m_freeHead = nextFree;
+        } else {
+            new (&node->value) T(val);
+            ++m_freeHead;
+        }
+        ++m_activeCount;
+        return node;
+    }
+
+    void UnlinkAndFree(IntrusiveNode<T> *node) {
+        IntrusiveNode<T> *prev = node->prev;
+        IntrusiveNode<T> *next = node->next;
+        prev->next = next;
+        next->prev = prev;
+        node->prev = m_freeHead;
+        ++m_freeCount;
+        --m_activeCount;
+        m_freeHead = node;
+    }
+
+    void PushFront(const T &val);
+    void PushBack(const T &val);
+};
+
+// ============================================================================
+// Value-Handle Wrappers
+// ============================================================================
+template <typename T>
+struct ServiceHandle {
+    T *ptr;
+    ServiceHandle() : ptr(0) {}
+    ServiceHandle(T *p) : ptr(p) {}
+    T *operator->() const { return ptr; }
+    operator T *() const { return ptr; }
+};
+
+struct VehicleHandle {
+    GameVehicle *ptr;
+    VehicleHandle() : ptr(0) {}
+    VehicleHandle(GameVehicle *p) : ptr(p) {}
+    VehicleHandle(const VehicleHandle &o) : ptr(o.ptr) {}
+    GameVehicle *operator->() const { return ptr; }
+    bool operator==(const VehicleHandle &o) const { return ptr == o.ptr; }
+    bool operator!=(const VehicleHandle &o) const { return ptr != o.ptr; }
+};
+
+struct DeletionListenerHandle {
+    IVehicleDeletionListener *ptr;
+    DeletionListenerHandle() : ptr(0) {}
+    DeletionListenerHandle(IVehicleDeletionListener *p) : ptr(p) {}
+    template <typename U>
+    DeletionListenerHandle(U *p) : ptr(p) {}
+    DeletionListenerHandle(const DeletionListenerHandle &o) : ptr(o.ptr) {}
+};
+
+struct IOrphanageHandle {
+    IOrphanage *ptr;
+    IOrphanageHandle() : ptr(0) {}
+    IOrphanageHandle(IOrphanage *p) : ptr(p) {}
+};
+
+struct VehicleDynamicsHandle {
+    const VehicleDynamics *ptr;
+    VehicleDynamicsHandle() : ptr(0) {}
+    VehicleDynamicsHandle(const VehicleDynamics *p) : ptr(p) {}
+};
+
+struct AIVehicleControllerHandle {
+    AIVehicleController *ptr;
+    AIVehicleControllerHandle() : ptr(0) {}
+    AIVehicleControllerHandle(AIVehicleController *p) : ptr(p) {}
+};
+
+struct Vec4fInit {
+    float x;
+    float y;
+    float z;
+    float w;
+    Vec4fInit() {}
+    Vec4fInit(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
+};
+
+// ============================================================================
+// Shared Vehicle / Engine / Service declarations
+// ============================================================================
+class VehicleDynamics {
+public:
+    uint8_t m_pad_0000[0x1344];
+    bool8_t m_flag1344; // +0x1344
+};
+DSF_STATIC_ASSERT(offsetof(VehicleDynamics, m_flag1344) == 0x1344, vd_flag1344);
+
+class GameVehicle {
+public:
+    uint8_t              m_pad_000[0x53C];
+    DynamicVehicleActor *m_dynamicActor;  // +0x53C
+    uint8_t              m_pad_540[0x14];
+    uint32_t             m_controlMode;   // +0x554
+    uint8_t              m_pad_558[0x54];
+    uint32_t             m_modelId;       // +0x5AC
+    uint8_t              m_pad_5B0[0x04];
+    CVehicleSpecification *m_vehicleSpec; // +0x5B4
+
+    void SetLights(int32_t targetScope, uint32_t mask, bool enable);
+    void SetRoleOverride(uint32_t role);
+    void SetControlMode(uint32_t mode);
+    void SetVehicleRole(uint32_t role);
+    bool EnsureSpatialProxy();
+    void UnregisterTrafficAvoidance();
+    bool ReleaseRoadTracker();
+    void UnregisterDeletionListener(DeletionListenerHandle listener, const char *debugName);
+    VehicleHandle GetChildVehicle() const;
+    uint32_t GetWheelsInContactCount() const;
+    VehicleDynamicsHandle GetVehicleDynamicsConst() const;
+};
+DSF_STATIC_ASSERT(offsetof(GameVehicle, m_dynamicActor) == 0x53C, gv_dyn);
+DSF_STATIC_ASSERT(offsetof(GameVehicle, m_controlMode) == 0x554, gv_ctrl);
+DSF_STATIC_ASSERT(offsetof(GameVehicle, m_modelId) == 0x5AC, gv_model);
+DSF_STATIC_ASSERT(offsetof(GameVehicle, m_vehicleSpec) == 0x5B4, gv_spec);
+
+class SNV {
+public:
+    uint8_t  m_pad_00[0x04];
+    bool8_t  m_isLocal;       // +0x04
+    uint8_t  m_pad_05[0x07];
+    int32_t  m_migrationType; // +0x0C
+    uint32_t m_snvId;         // +0x10
+};
+DSF_STATIC_ASSERT(offsetof(SNV, m_isLocal) == 0x04, snv_local);
+DSF_STATIC_ASSERT(offsetof(SNV, m_migrationType) == 0x0C, snv_mig);
+DSF_STATIC_ASSERT(offsetof(SNV, m_snvId) == 0x10, snv_id);
+
+class SNVMgr {
+public:
+    void SetMigrationTypeDirect(SNV *snv, int32_t type);
+    void DeleteSNVPtr(SNV *snv, int32_t reason);
+    ObjPtrHandle<SNV> FindByGameVehicle(ObjPtrHandle<GameVehicle> veh);
+    void SetMigrationType(uint32_t snvId, int32_t type);
+    void DeleteSNVById(uint32_t snvId, int32_t reason);
+};
+
+class CivilianTrafficManager {
+public:
+    bool ReleaseSlotReservation(uint32_t reservation);
+};
+
+class AIVehicleController {
+public:
+    void SetBehaviourAndGoal(int32_t behaviour, AIRouteGoal goal);
+    void SetTacticalAction(float duration);
+};
+
+class AIManager {
+public:
+    bool DetachVehicle(GameVehicle *veh);
+    AIVehicleControllerHandle FindControllerByVehicle(VehicleHandle veh);
+};
+
+class GameVehicleManager {
+public:
+    bool IsOnlineSessionActive() const;
+    void AddDefaultVehicleSimAnchor(GameVehicle *veh, bool flag);
+    void UnregisterRoleOwner(int32_t role);
+    void DestroyVehicle(GameVehicle * const *veh);
+};
+
+class PlayerVehicleMgr {
+public:
+    Vec4fInit *GetPlayerPosition(Vec4fInit *outPos, int32_t playerIndex);
+};
+
+class PlayerZapController {
+public:
+    Vec4f GetZapCameraTargetPos() const;
+};
+
+struct OrphanageEngine {
+    uint8_t                           m_pad_000[0x138];
+    AIManager                        *m_aiManager;          // +0x138
+    uint8_t                           m_pad_13C[0x51C];
+    SNVMgr                           *m_snvManager;         // +0x658
+    uint8_t                           m_pad_65C[0x1C];
+    PlayerZapController              *m_zapController;      // +0x678
+    uint8_t                           m_pad_67C[0x08];
+    PlayerVehicleMgr * volatile       m_playerVehicleMgr;   // +0x684
+    uint8_t                           m_pad_688[0xD0];
+    CivilianTrafficManager * volatile m_trafficManager;     // +0x758
+    uint8_t                           m_pad_75C[0x38];
+    GameVehicleManager * volatile     m_gameVehicleManager; // +0x794
+};
+DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_aiManager) == 0x138, eng_ai);
+DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_snvManager) == 0x658, eng_snv);
+DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_zapController) == 0x678, eng_zap);
+DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_playerVehicleMgr) == 0x684, eng_pvm);
+DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_trafficManager) == 0x758, eng_traf);
+DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_gameVehicleManager) == 0x794, eng_gvm);
+
+extern OrphanageEngine *g_Engine;
+extern OrphanageEngine * __cdecl Engine_GetSingleton();
+
+static inline OrphanageEngine *GetEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
+    }
+    return g_Engine;
+}
+
+static inline ServiceHandle<AIManager> GetAIManager() {
+    return ServiceHandle<AIManager>(GetEngine()->m_aiManager);
+}
+
+static inline ServiceHandle<CivilianTrafficManager> GetTrafficManager() {
+    return ServiceHandle<CivilianTrafficManager>(GetEngine()->m_trafficManager);
+}
+
+static inline ServiceHandle<GameVehicleManager> GetGameVehicleManager() {
+    return ServiceHandle<GameVehicleManager>(GetEngine()->m_gameVehicleManager);
+}
+
+static inline ServiceHandle<SNVMgr> GetSNVMgr() {
+    return ServiceHandle<SNVMgr>(GetEngine()->m_snvManager);
+}
+
+static inline void VolatileStoreZero(uint32_t *slot) {
+    *static_cast<uint32_t volatile *>(slot) = 0;
+}
+
+static inline void VolatileStoreNull(void **slot) {
+    *static_cast<void * volatile *>(slot) = 0;
+}
+
+// ============================================================================
+// Base Interfaces (all derive from common IActiveLifeBehaviour root)
+// ============================================================================
+class IVehicleManagerListener : public IActiveLifeBehaviour {
+public:
+};
+
+class IVehicleDeletionListener : public IActiveLifeBehaviour {
+public:
+};
+
+class IAIEvictionHandler : public IActiveLifeBehaviour {
+public:
+    virtual bool EvictOneDespawnableActiveEntry() = 0;
+    virtual bool EvictFarthestActiveEntry() = 0;
+};
+
+class IOrphanage : public IActiveLifeBehaviour {
+public:
+    virtual void VSlot01() {}
+    virtual void VSlot02() {}
+    virtual void VSlot03() {}
+    virtual void VSlot04() {}
+    virtual void VSlot05() {}
+    virtual void VSlot06() {}
+    virtual void VSlot07() {}
+    virtual void VSlot08() {}
+    virtual void VSlot09() {}
+    virtual void VSlot10() {}
+    virtual struct OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; } // +0x2C
+    virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal) {}
+
+    void PurgeAllOnlineEntries(bool param1, bool param2);
+    void PurgeAllSPEntries(bool param1, bool param2);
+};
+
+// ============================================================================
+// OnlineOrphanage
+// ============================================================================
+struct OnlineOrphanEntry {
+    GameVehicle *m_vehicle;                // +0x00
+    uint8_t      m_pad_04[0x18];
+    int32_t      m_state;                  // +0x1C
+    SNV         *m_snv;                    // +0x20
+    uint8_t      m_pad_24[0x0C];
+    float        m_wreckDespawnTime;       // +0x30
+    uint8_t      m_pad_34[0x04];
+    float        m_idleDespawnTime;        // +0x38
+    uint8_t      m_pad_3C[0x0C];
+    bool8_t      m_hasAI;                  // +0x48
+    uint8_t      m_pad_49[0x03];
+    Vec4f        m_pulloverGoalPos;        // +0x4C
+    int32_t      m_aiMode;                 // +0x5C
+    uint32_t     m_field60;                // +0x60
+    uint8_t      m_pad_64[0x0C];
+    uint32_t     m_trafficSlotReservation; // +0x70
+    uint8_t      m_pad_74[0x04];
+};
+DSF_STATIC_ASSERT(sizeof(OnlineOrphanEntry) == 0x78, ooe_size);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_state) == 0x1C, ooe_state);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_snv) == 0x20, ooe_snv);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_hasAI) == 0x48, ooe_ai);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_field60) == 0x60, ooe_60);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_trafficSlotReservation) == 0x70, ooe_slot);
+
+class OnlineOrphanage
+    : public IVehicleManagerListener
+    , public IAIEvictionHandler
+    , public IOrphanage
+{
+public:
+    float                                m_maxWreckedTimeSec;         // +0x0C
+    Mat44f                               m_viewportCameraMatrices[2]; // +0x10
+    Vec4f                                m_viewportNegForward[2];     // +0x90
+    PoolList<OnlineOrphanEntry, 32>      m_orphanPool;                // +0xB0
+    float                                m_lastUpdateTime;            // +0x10C4
+    uint8_t                              m_pad_10C8[0x04];
+    uint32_t                             m_activeAICount;             // +0x10CC
+    int32_t                              m_maxOrphanCap;              // +0x10D0
+    int32_t                              m_targetOrphanCount;         // +0x10D4
+    bool8_t                              m_highDensityMode;           // +0x10D8
+    uint8_t                              m_pad_10D9[0x03];
+
+    __declspec(noinline) virtual ~OnlineOrphanage();
+    OnlineOrphanage *ScalarDeletingDtor(uint8_t flags);
+
+    virtual bool EvictOneDespawnableActiveEntry() { return false; }
+    virtual bool EvictFarthestActiveEntry() { return false; }
+
+    void ReleaseEntrySNV(OnlineOrphanEntry *entry);
+    bool DetachAIAndReleaseSlot(OnlineOrphanEntry *entry);
+    bool RemoveVehicle(VehicleHandle veh);
+    virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal);
+};
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanage, m_orphanPool) == 0xB0, oo_pool);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanage, m_activeAICount) == 0x10CC, oo_ai_cnt);
+DSF_STATIC_ASSERT(sizeof(OnlineOrphanage) == 0x10DC, oo_size);
+
+// ============================================================================
+// AIRouteGoal / OBB
+// ============================================================================
+struct AIRouteGoalData {
+    uint8_t  m_buffer[0x64]; // +0x00
+    uint32_t m_dataSize;     // +0x64
+    uint32_t m_fields[6];    // +0x68..+0x7F
+    float    m_float80;      // +0x80
+    float    m_float84;      // +0x84
+    uint32_t m_field88;      // +0x88
+    uint16_t m_field8C;      // +0x8C
+    bool8_t  m_isValidFlag;  // +0x8E
+    uint8_t  m_pad_8F;       // +0x8F
+
+    AIRouteGoalData &operator=(const AIRouteGoalData &other);
+};
+DSF_STATIC_ASSERT(sizeof(AIRouteGoalData) == 0x90, argd_size);
+
+struct AIRouteGoal {
+    virtual ~AIRouteGoal() {} // vftable at +0x00
+    AIRouteGoalData m_data;     // +0x04
+    int32_t         m_goalType; // +0x94
+
+    AIRouteGoal();
+    AIRouteGoal(const AIRouteGoal &other);
+};
+DSF_STATIC_ASSERT(offsetof(AIRouteGoal, m_data) == 0x04, arg_data);
+DSF_STATIC_ASSERT(offsetof(AIRouteGoal, m_goalType) == 0x94, arg_type);
+DSF_STATIC_ASSERT(sizeof(AIRouteGoal) == 0x98, arg_size);
+
+struct OBB {
+    Vec4f m_origin; // +0x00
+    Vec4f m_axisX;  // +0x10
+    Vec4f m_axisY;  // +0x20
+    Vec4f m_axisZ;  // +0x30
+
+    void SetOriginAndAxes(Vec4f origin, Vec4f axisX, Vec4f axisY, Vec4f axisZ);
+};
+
+// ============================================================================
+// Single-Player Orphanage
+// ============================================================================
+struct OrphanSplineSlotInfo {
+    void    *m_splineTarget;       // +0x00 (+0x04 in OrphanEntry)
+    int32_t  m_laneTrackId;        // +0x04 (+0x08)
+    uint32_t m_field0C;            // +0x08 (+0x0C)
+    int32_t  m_trafficVehicleIdx;  // +0x0C (+0x10)
+    uint32_t m_slotReservation;    // +0x10 (+0x14)
+    float    m_field18;            // +0x14 (+0x18)
+
+    OrphanSplineSlotInfo() {
+        m_laneTrackId = 0;
+        m_trafficVehicleIdx = 0;
+        m_field0C = 0;
+        m_splineTarget = 0;
+        m_slotReservation = 0;
+        m_field18 = 0.0f;
+    }
+};
+DSF_STATIC_ASSERT(sizeof(OrphanSplineSlotInfo) == 0x18, ossi_size);
+
+struct OrphanEntry {
+    GameVehicle         *m_vehicle;            // +0x00
+    OrphanSplineSlotInfo m_splineInfo;         // +0x04..+0x1B
+    int32_t              m_aiState;            // +0x1C
+    int32_t              m_vehicleRole;        // +0x20
+    float                m_distSqToFocus;      // +0x24
+    float                m_reentryTimerSec;    // +0x28
+    float                m_aiAgeSec;           // +0x2C
+    float                m_offscreenTimerSec;  // +0x30
+    bool8_t              m_hasBeenEvaluated;   // +0x34
+    bool8_t              m_hasAI;              // +0x35
+    bool8_t              m_usingCrowdedParams; // +0x36
+    bool8_t              m_pendingParamRelax;  // +0x37
+
+    OrphanEntry() {}
+    OrphanEntry(GameVehicle *veh, OrphanSplineSlotInfo splineInfo, int32_t role);
+};
+DSF_STATIC_ASSERT(sizeof(OrphanEntry) == 0x38, oe_size);
+DSF_STATIC_ASSERT(offsetof(OrphanEntry, m_aiState) == 0x1C, oe_state);
+
+struct CameraFrustum {
+    uint8_t m_data[0x84];
+};
+
+struct OrphanPoolIter {
+    typedef std::bidirectional_iterator_tag iterator_category;
+    typedef OrphanEntry value_type;
+    typedef int32_t difference_type;
+    typedef OrphanEntry *pointer;
+    typedef OrphanEntry &reference;
+
+    IntrusiveNode<OrphanEntry> *m_node;
+    OrphanPoolIter() : m_node(0) {}
+    OrphanPoolIter(IntrusiveNode<OrphanEntry> *n) : m_node(n) {}
+    OrphanEntry &operator*() const { return m_node->value; }
+    OrphanPoolIter &operator++() { m_node = m_node->next; return *this; }
+    bool operator!=(const OrphanPoolIter &o) const { return m_node != o.m_node; }
+    bool operator==(const OrphanPoolIter &o) const { return m_node == o.m_node; }
+};
+
+static inline bool operator==(const OrphanEntry &e, GameVehicle *v) {
+    return e.m_vehicle == v;
+}
+
+class Orphanage
+    : public IVehicleManagerListener
+    , public IVehicleDeletionListener
+    , public IAIEvictionHandler
+    , public IOrphanage
+{
+public:
+    bool8_t                     m_crowdedMode;        // +0x10
+    bool8_t                     m_useZapCameraPos;    // +0x11
+    bool8_t                     m_allowTrafficReentry;// +0x12
+    uint8_t                     m_pad_13;             // +0x13
+    PoolList<OrphanEntry, 5>    m_activePool;         // +0x14
+    PoolList<OrphanEntry, 16>   m_wreckedPool;        // +0x168
+    AIDrivingParams             m_crowdedParams;      // +0x57C
+    AIDrivingParams             m_normalParams;       // +0x650
+
+    Orphanage();
+    __declspec(noinline) virtual ~Orphanage();
+    Orphanage *ScalarDeletingDtor(uint8_t flags);
+
+    bool IsVehicleOrTrailerInFrustum(const OrphanEntry *entry, const CameraFrustum *frustum);
+    void BuildCameraFrustum(CameraFrustum *outFrustum);
+    bool DemoteEntryToWreckedPool(OrphanEntry *entry);
+    bool EvictActiveEntryForNew(OrphanEntry *entry);
+    void UpdateEntryDistanceToTarget(const Vec4fInit *refPos, OrphanEntry *entry);
+
+    void ResetEntryToAmbientDrive(OrphanEntry *entry, AIVehicleController *ctrl);
+    bool IsOutsideMinDespawnRadius(const OrphanEntry *entry) const {
+        if (!m_crowdedMode) {
+            int32_t role = entry->m_vehicleRole;
+            if (role == 2 || role == 0x0E || role == 0x0C || role == 5) {
+                return entry->m_distSqToFocus > 10000.0f;
+            }
+            return entry->m_distSqToFocus > 2500.0f;
+        }
+        return entry->m_distSqToFocus > 3600.0f;
+    }
+
+    bool CanDespawnEntry(OrphanEntry *entry, const CameraFrustum *frustum);
+    bool DetachAIAndReleaseSlot(OrphanEntry *entry);
+    bool RemoveVehicle(VehicleHandle veh);
+    Vec4fInit GetReferencePosition();
+    void UpdateActivePoolDistances();
+    void UpdateWreckedPoolDistances();
+    void DetachSNVAndMarkTowed(OrphanEntry *entry);
+    void DestroyOrphanVehicle(OrphanEntry *entry);
+    virtual bool EvictOneDespawnableActiveEntry();
+    virtual bool EvictFarthestActiveEntry();
+    bool AddActiveEntry(OrphanEntry *entry);
+};
+DSF_STATIC_ASSERT(offsetof(Orphanage, m_crowdedMode) == 0x10, orph_crowd);
+DSF_STATIC_ASSERT(offsetof(Orphanage, m_activePool) == 0x14, orph_act);
+DSF_STATIC_ASSERT(offsetof(Orphanage, m_wreckedPool) == 0x168, orph_wrk);
+DSF_STATIC_ASSERT(offsetof(Orphanage, m_crowdedParams) == 0x57C, orph_cp);
+DSF_STATIC_ASSERT(sizeof(Orphanage) == 0x724, orph_size);
+
+extern IOrphanageHandle __cdecl Orphanage_Create();
+
+// ============================================================================
+// TrafficSpawnPattern
+// ============================================================================
+struct TrafficSpawnSlot {
+    float   m_offsetM;
+    int32_t m_slotKind;
+};
+DSF_STATIC_ASSERT(sizeof(TrafficSpawnSlot) == 0x08, tss_size);
+
+struct TrafficSpawnListSentinel : dsf::PoolListLink<TrafficSpawnSlot> {
+    typedef dsf::PoolListLink<TrafficSpawnSlot> Link;
+    typedef dsf::PoolListNode<TrafficSpawnSlot> Node;
+
+    void MergeSortByFloatKey();
+};
+DSF_STATIC_ASSERT(offsetof(TrafficSpawnListSentinel, prev) == 0x00, tsls_prev);
+DSF_STATIC_ASSERT(offsetof(TrafficSpawnListSentinel, next) == 0x04, tsls_next);
+DSF_STATIC_ASSERT(sizeof(TrafficSpawnListSentinel) == 0x08, tsls_size);
+DSF_STATIC_ASSERT(offsetof(TrafficSpawnListSentinel::Node, value) == 0x08, tsln_value);
+DSF_STATIC_ASSERT(offsetof(TrafficSpawnSlot, m_offsetM) == 0x00, tss_offset);
+DSF_STATIC_ASSERT(sizeof(TrafficSpawnListSentinel::Node) == 0x10, tsln_size);
+
+struct TrafficSpawnSlotPool
+    : public FixedNodePool<TrafficSpawnSlot, 100>
+    , public IntrusiveListHead<TrafficSpawnSlot>
+{
+    TrafficSpawnSlotPool();
+    TrafficSpawnSlotPool(const TrafficSpawnSlotPool &other);
+
+    IntrusiveNode<TrafficSpawnSlot> *AllocNode(const TrafficSpawnSlot &val) {
+        IntrusiveNode<TrafficSpawnSlot> *node = m_freeHead;
+        if (m_freeCount != 0) {
+            IntrusiveNode<TrafficSpawnSlot> *nextFree = node->prev;
+            new (&node->value) TrafficSpawnSlot(val);
+            --m_freeCount;
+            m_freeHead = nextFree;
+        } else {
+            new (&node->value) TrafficSpawnSlot(val);
+            ++m_freeHead;
+        }
+        ++m_activeCount;
+        return node;
+    }
+};
+DSF_STATIC_ASSERT(sizeof(TrafficSpawnSlotPool) == 0x654, tssp_size);
+
+class TrafficSpawnPattern {
+public:
+    PoolList<TrafficSpawnSlot, 100> m_slotListPool;     // +0x000
+    float                           m_patternPeriodM;   // +0x654
+    float                           m_laneMetaId;       // +0x658
+    float                           m_baseSlotSpacingM; // +0x65C
+
+    void Reset();
+};
+DSF_STATIC_ASSERT(offsetof(TrafficSpawnPattern, m_patternPeriodM) == 0x654, tsp_period);
+DSF_STATIC_ASSERT(sizeof(TrafficSpawnPattern) == 0x660, tsp_size);
+
+// ============================================================================
+// AssistManager & AssistSettings
+// ============================================================================
+struct AssistSettings {
+    float    m_maxRangeM;                  // +0x00
+    float    m_fovAngleDeg;                // +0x04
+    float    m_headingAlignDeg;            // +0x08
+    float    m_orphanAssistDurationSec;    // +0x0C
+    float    m_collisionAssistDurationSec; // +0x10
+    float    m_zapArriveAssistDurationSec; // +0x14
+    float    m_minCollisionImpulse;        // +0x18
+    uint32_t m_minBehaviourPriority;       // +0x1C
+
+    __declspec(noinline) AssistSettings();
+};
+DSF_STATIC_ASSERT(sizeof(AssistSettings) == 0x20, as_size);
+
+class AssistManager : public IVehicleDeletionListener {
+public:
+    PoolList<GameVehicle *, 20> m_trackedVehicles;   // +0x04..+0x107
+    uint8_t                     m_pad_108[0x04];     // +0x108
+    AssistSettings              m_settings;          // +0x10C
+    GameVehicle                *m_prevZappedVehicle; // +0x12C
+    bool8_t                     m_isEnabled;         // +0x130
+    uint8_t                     m_pad_131[0x03];
+
+    AssistManager();
+    virtual ~AssistManager();
+
+    void UpdateTrackedVehicles();
+    void Update(float dt);
+    void OnZapLeaveVehicle(GameVehicle *veh);
+    void Init();
+    void TriggerForOrphanedVehicle(VehicleHandle veh);
+    int32_t IsEligibleHeavyVehicle(VehicleHandle veh);
+    bool TryBoostVehicle(VehicleHandle veh);
+};
+DSF_STATIC_ASSERT(offsetof(AssistManager, m_trackedVehicles) == 0x04, am_pool);
+DSF_STATIC_ASSERT(offsetof(AssistManager, m_settings) == 0x10C, am_set);
+DSF_STATIC_ASSERT(offsetof(AssistManager, m_prevZappedVehicle) == 0x12C, am_prev);
+DSF_STATIC_ASSERT(offsetof(AssistManager, m_isEnabled) == 0x130, am_en);
+
+// ============================================================================
+// DynamicAtrdSpatialGrid
+// ============================================================================
+struct AtrdDynamicRecord {
+    uint32_t m_field00;    // +0x00 (+0x08 in node)
+    uint32_t m_recordType; // +0x04 (+0x0C in node)
+    uint8_t  m_data[0x14]; // +0x08..+0x1B
+};
+DSF_STATIC_ASSERT(sizeof(AtrdDynamicRecord) == 0x1C, adr_size);
+
+struct AtrdRecordIter {
+    typedef std::bidirectional_iterator_tag iterator_category;
+    typedef AtrdDynamicRecord value_type;
+    typedef int32_t difference_type;
+    typedef AtrdDynamicRecord *pointer;
+    typedef AtrdDynamicRecord &reference;
+
+    IntrusiveNode<AtrdDynamicRecord> *m_node;
+
+    AtrdDynamicRecord &operator*() const { return m_node->value; }
+    AtrdRecordIter &operator++() { m_node = m_node->next; return *this; }
+    AtrdRecordIter &operator--() { m_node = m_node->prev; return *this; }
+    bool operator==(const AtrdRecordIter &o) const { return m_node == o.m_node; }
+    bool operator!=(const AtrdRecordIter &o) const { return m_node != o.m_node; }
+};
+
+class IAtrdTypeHandler {
+public:
+    virtual void VSlot0() = 0;
+    virtual void Clear() = 0; // +0x04
+};
+
+class DynamicAtrdSpatialGrid {
+public:
+    PoolList<AtrdDynamicRecord, 1000> m_recordPool;           // +0x0000..+0x8CB3
+    IntrusiveNode<AtrdDynamicRecord> *m_cellBuckets[257];     // +0x8CB4..+0x90B7
+    uint32_t                          m_nextInstanceId;       // +0x90B8
+    IAtrdTypeHandler                 *m_typeHandlers[19];     // +0x90BC..+0x9107
+    void                             *m_defaultTypeHandlers[19]; // +0x9108..+0x9153
+
+    void Clear();
+};
+DSF_STATIC_ASSERT(offsetof(DynamicAtrdSpatialGrid, m_cellBuckets) == 0x8CB4, dasg_buckets);
+DSF_STATIC_ASSERT(offsetof(DynamicAtrdSpatialGrid, m_typeHandlers) == 0x90BC, dasg_handlers);
+DSF_STATIC_ASSERT(sizeof(DynamicAtrdSpatialGrid) == 0x9154, dasg_size);
+
+struct StubAssignSelf {
+    StubAssignSelf &operator=(const StubAssignSelf &);
+};
+
+#endif // DSF_DECOMP_ORPHANAGE_ASSIST_H

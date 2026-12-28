@@ -1,0 +1,44 @@
+{
+  "target": "DRIVER",
+  "binary": "Driver.exe",
+  "build": "pc-1.04",
+  "sha256": "847224A7DF8536E653A6D39C65D9A242E7A42F4E9D87F14A3D02DCABCF5DC34B",
+  "image_base": "0x00400000",
+  "compiler": {
+    "name": "Microsoft Visual C++ 2008 SP1 (x86)",
+    "version": "15.00.30729.01",
+    "rich_header_product_id": "Utc1500_CPP (build 30729, 2455 C++ objs + 707 C objs)",
+    "remote_host": "ocean",
+    "remote_cl": "/opt/dsf-re/bin/cl9.sh",
+    "remote_link": "/opt/dsf-re/bin/link9.sh",
+    "remote_python": "/opt/dsf-re/venv/bin/python",
+    "remote_binary": "/opt/dsf-re/bin/Driver.exe",
+    "remote_objdiff": "/opt/dsf-re/tools/objdiff-cli"
+  },
+  "flags": [
+    "/nologo",
+    "/c",
+    "/O2",
+    "/Ob2",
+    "/Oi",
+    "/Ot",
+    "/Oy",
+    "/GF",
+    "/Gy",
+    "/GR-",
+    "/GS-",
+    "/EHs-c-",
+    "/arch:SSE",
+    "/fp:fast",
+    "/MT"
+  ],
+  "flag_evidence": {
+    "/O2 /Ob2 /Oi /Ot /Oy": "ESP-relative frames (no EBP frame pointer), intrinsic fsqrt, branchless neg/sbb/inc, proven by exact byte matches on 0x007BAA80, 0x006D3FE0, 0x00503B50, 0x0089E9B0",
+    "/arch:SSE": "5,337 scalar/vector SSE (*ss/*ps) vs 0 SSE2 double/int instructions in 128 KB sample of TU-21 (0x007B0000..0x007D0000)",
+    "/fp:fast": "0x0089E9B0 (VehicleCollisionConfigMgr_ComputePrimaryDamage, 81 B) matches 81/81 bytes ONLY under /fp:fast (/fp:precise emits 105-123 B)",
+    "/GS-": "0 references to ___security_cookie (0x00FDC020) across TU-05, TU-17, TU-21, TU-25, TU-35",
+    "/GR-": "Zero MSVC RTTI descriptors across all 28 Reflections native engine TU bands (TU-01..TU-28, TU-35)",
+    "/EHs-c-": "Reflections native TUs have no C++ EH unwind tables (TU-40 EH funclets belong to /GR middleware)",
+    "/GF /Gy /MT": "String pooling, function-level COMDAT linking (Gy), static CRT matching TU-37"
+  }
+}

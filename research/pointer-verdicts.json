@@ -1,0 +1,172 @@
+{
+  "build": "pc-1.04",
+  "revision": "dad7517",
+  "operations": [
+    {
+      "file": "decomp/include/cutscene/CutsceneDirectorAudio.h",
+      "line": 630,
+      "kind": "offset",
+      "text": "return reinterpret_cast<uint32_t *>(m_keyData + index * m_entryStride + 8);",
+      "verdict": "debt",
+      "va": null,
+      "review": "research/quality-cutscene.md",
+      "missing": "Channel 3 component count, stride and buffer extent for the selected event."
+    },
+    {
+      "file": "decomp/include/network/OrbitStringOnlineAccess.h",
+      "line": 46,
+      "kind": "offset",
+      "text": "return reinterpret_cast<char *>(header + 1);",
+      "verdict": "layout",
+      "va": null,
+      "review": "research/quality-orbit.md"
+    },
+    {
+      "file": "decomp/include/network/OrbitStringOnlineAccess.h",
+      "line": 53,
+      "kind": "offset",
+      "text": "return reinterpret_cast<OrbitStringHeader *>(m_data) - 1;",
+      "verdict": "layout",
+      "va": null,
+      "review": "research/quality-orbit.md"
+    },
+    {
+      "file": "decomp/include/world/ChunkProvidersAudio.h",
+      "line": 361,
+      "kind": "offset",
+      "text": "it.m_ptr = reinterpret_cast<uint8_t *>(this) + m_typeOffsets[type];",
+      "verdict": "layout",
+      "va": null,
+      "review": "research/quality-world.md"
+    },
+    {
+      "file": "decomp/include/world/ChunkProvidersAudio.h",
+      "line": 372,
+      "kind": "offset",
+      "text": "it.m_ptr = reinterpret_cast<uint8_t *>(this) + m_typeOffsets[type + 1];",
+      "verdict": "layout",
+      "va": null,
+      "review": "research/quality-world.md"
+    },
+    {
+      "file": "decomp/include/world/HinfPropSystem.h",
+      "line": 624,
+      "kind": "offset",
+      "text": "pool_free_head = static_cast<IntrusiveNode<RuntimeProp *> *>(pool_free_head) + 1;",
+      "verdict": "layout",
+      "va": null,
+      "review": "research/quality-world.md"
+    },
+    {
+      "file": "decomp/src/cockpit/cockpit_occupant.cpp",
+      "line": 352,
+      "kind": "offset",
+      "text": "return reinterpret_cast<uint8_t *>(this) + offset;",
+      "verdict": "layout",
+      "va": "0x00564400",
+      "review": "research/quality-layouts.md"
+    },
+    {
+      "file": "decomp/src/core/gear_core.cpp",
+      "line": 23,
+      "kind": "offset",
+      "text": "Gear_OpaqueExternal(s, (void *)p[0]);",
+      "verdict": "debt",
+      "va": null,
+      "review": "research/quality-gear.md",
+      "missing": "Original helper binding and receiver dispatch identity at +0."
+    },
+    {
+      "file": "decomp/src/core/gear_core.cpp",
+      "line": 24,
+      "kind": "offset",
+      "text": "Gear_OpaqueExternal(s, (void *)p[1]);",
+      "verdict": "debt",
+      "va": null,
+      "review": "research/quality-gear.md",
+      "missing": "Original helper binding, receiver extent and second word identity at +4."
+    },
+    {
+      "file": "decomp/src/cutscene/cutscene_director_audio.cpp",
+      "line": 169,
+      "kind": "offset",
+      "text": "m_preloadedOffsetTable = hdr + 1;",
+      "verdict": "layout",
+      "va": "0x00823D00",
+      "review": "research/quality-cutscene.md"
+    },
+    {
+      "file": "decomp/src/cutscene/cutscene_director_audio.cpp",
+      "line": 292,
+      "kind": "offset",
+      "text": "static_cast<const uint8_t *>(m_preloadedBinBuffer) + m_preloadedOffsetTable[idx],",
+      "verdict": "layout",
+      "va": "0x00824890",
+      "review": "research/quality-cutscene.md"
+    },
+    {
+      "file": "decomp/src/network/mood_loading_online_error.cpp",
+      "line": 704,
+      "kind": "offset",
+      "text": "return reinterpret_cast<const uint32_t *>(m_data)[-1];",
+      "verdict": "debt",
+      "va": "0x004A3420",
+      "review": "research/quality-orbit.md",
+      "missing": "Return signedness and empty sentinel identity across both declarations."
+    },
+    {
+      "file": "decomp/src/render/renderer_math_params.cpp",
+      "line": 354,
+      "kind": "offset",
+      "text": "ShaderParamValue *values = AlignShaderArray<ShaderParamValue>(block + 1);",
+      "verdict": "layout",
+      "va": "0x00BA96B0",
+      "review": "research/quality-layouts.md"
+    },
+    {
+      "file": "decomp/src/render/scene_render_view.cpp",
+      "line": 205,
+      "kind": "offset",
+      "text": "reinterpret_cast<uint8_t *>(this) + m_headOffset);",
+      "verdict": "layout",
+      "va": "0x006C1820",
+      "review": "research/quality-layouts.md"
+    },
+    {
+      "file": "decomp/src/scoring/player_gameplay.cpp",
+      "line": 203,
+      "kind": "offset",
+      "text": "memcpy(m_bytes4, reinterpret_cast<const uint8_t *>(&hi) + 1, 3);",
+      "verdict": "layout",
+      "va": "0x007822B0",
+      "review": "research/quality-layouts.md"
+    },
+    {
+      "file": "decomp/src/world/chunk_providers_audio.cpp",
+      "line": 158,
+      "kind": "offset",
+      "text": "*outBegin = reinterpret_cast<const uint8_t *>(it) + it->m_dataOffset;",
+      "verdict": "layout",
+      "va": "0x0048E1D0",
+      "review": "research/quality-world.md"
+    },
+    {
+      "file": "decomp/src/world/chunk_providers_audio.cpp",
+      "line": 160,
+      "kind": "offset",
+      "text": "*outEnd = reinterpret_cast<const uint8_t *>(next) + next->m_dataOffset;",
+      "verdict": "layout",
+      "va": "0x0048E1D0",
+      "review": "research/quality-world.md"
+    },
+    {
+      "file": "decomp/src/world/runtime_prop_fragments.cpp",
+      "line": 164,
+      "kind": "offset",
+      "text": "pool_free_head = static_cast<IntrusiveNode<RuntimeProp *> *>(pool_free_head) + 1;",
+      "verdict": "layout",
+      "va": "0x0058E6E0",
+      "review": "research/quality-world.md"
+    }
+  ]
+}

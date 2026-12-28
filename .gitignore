@@ -1,0 +1,39 @@
+# Generated / scratch / local corpora
+work/
+out/
+build/
+orig/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local build artifacts
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+
+# Environment, toolchain and game inputs
+.venv/
+.env
+.env.*
+*.dll
+*.lib
+*.iso
+*.xex
+*.rar
+*.zip
+*.7z
+*.gpr
+*.rep/
+*.gz
+*.cod
+*.pfx
+*.pem
+*.key
