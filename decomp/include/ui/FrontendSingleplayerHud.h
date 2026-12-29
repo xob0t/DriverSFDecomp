@@ -143,12 +143,13 @@ public:
 
 class ErrorMessageManager {
 public:
+    uint32_t m_firstPrioritySlotWord; // +0x00
     void AbortAllExceptPriority1();
 };
 
 class FrontendOverlayManager {
 public:
-    uint8_t             _pad_00[0x04];
+    void               *m_vftable;             // +0x00
     ErrorMessageManager m_errorMessageManager; // +0x04
 };
 
@@ -223,13 +224,14 @@ public:
     virtual MmDkResourceEntry *GetResourceEntry(int32_t resType); // +0x90 (slot 36)
 };
 
-class MmDkPage {
+class MmDkPage : public MmDkObject {
 public:
     MmDkObject *FindObject(const char *objectName, int32_t flags);
 };
 
 class MmDkMenu {
 public:
+    void **m_vftable; // +0x00
     MmDkPage *FindPage(const char *pageName);
     void *GetMainContext();
     void GotoPage(const char *pageName);
@@ -321,7 +323,7 @@ public:
     virtual void VSlot04(); // +0x10
     virtual void VSlot05(); // +0x14
     virtual void VSlot06(); // +0x18
-    virtual void VSlot07(); // +0x1C
+    virtual void Update() {} // +0x1C
     virtual void OnWidgetEvent4(uint32_t a1, uint32_t a2, uint32_t a4, uint32_t a5); // +0x20 (slot 8)
     virtual void OnWidgetEvent5(uint32_t a1, uint32_t a2, uint32_t a4, uint32_t a5); // +0x24 (slot 9)
     virtual void OnWidgetEvent0(uint32_t a1, uint32_t a2, uint32_t a4, uint32_t a5); // +0x28 (slot 10)
@@ -385,8 +387,8 @@ public:
     virtual void ResetState();                                       // +0x00 (slot 0)
     virtual void VSlot01();                                          // +0x04
     virtual void VSlot02();                                          // +0x08
-    virtual void VSlot03();                                          // +0x0C
-    virtual void VSlot04();                                          // +0x10
+    virtual void OnMenuLoaded();                                     // +0x0C
+    virtual void OnEnterGameplay();                                  // +0x10
     virtual void VSlot05();                                          // +0x14
     virtual void SetVarInt(const char *name, int32_t value);         // +0x18 (slot 6)
     virtual void VSlot07();                                          // +0x1C
@@ -502,9 +504,9 @@ public:
     void StartBackgroundMovie();
     void StopBackgroundMovie();
     void DrawBackgroundMovie(void *renderCtx);
-    void OnMenuLoaded();
+    virtual void OnMenuLoaded();
     void ReturnToPressStart();
-    void OnEnterGameplay();
+    virtual void OnEnterGameplay();
     void OnReturnFromGameplay();
     void OnEnterExtrasOrStats();
     FrontEndMenuController *ScalarDeletingDtor(uint8_t flags);
@@ -699,7 +701,7 @@ public:
 
     virtual void SetTextWidgetText(const char *name, const char *s);
 
-    void OnMenuLoaded();
+    virtual void OnMenuLoaded();
     void ResetZapVehiclePreview(int32_t playerIndex);
     void SetZapStatsSuppressed(bool8_t suppressed);
     uint32_t GetMaxVisibleDares() const;
@@ -760,5 +762,26 @@ public:
 SP_HUD_STATIC_ASSERT(sizeof(SingleplayerHUD) == 0x15B0, assert_sp_hud_size);
 SP_HUD_STATIC_ASSERT(__alignof(SingleplayerHUD) == 8, assert_sp_hud_alignment);
 #undef SP_HUD_STATIC_ASSERT
+
+#define DSF_FE_SP_HUD_STATIC_ASSERT(cond, name) typedef char dsf_fe_sp_hud_sa_##name[(cond) ? 1 : -1]
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(FrontEndMenuVars) == 0x44, FrontEndMenuVars_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(FrontEndMenuVars, Multiplayer_on) == 4, FrontEndMenuVars_Multiplayer_on);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(FrontEndMenuVars, PC_OfflineMode) == 0x40, FrontEndMenuVars_PC_OfflineMode);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(ProfileStatsDisplay) == 0xC7C, ProfileStatsDisplay_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(MenuBackgroundMovie) == 0x438, MenuBackgroundMovie_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(ZapVehiclePreviewInfo) == 0x14, ZapVehiclePreviewInfo_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(WorldNumericMarkerEntry) == 0x44, WorldNumericMarkerEntry_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(WorldNumericMarkerEntry, m_transform) == 0, WorldNumericMarkerEntry_m_transform);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(WorldNumericMarkerEntry, m_value) == 0x40, WorldNumericMarkerEntry_m_value);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(HudDareSlot) == 0x18, HudDareSlot_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudDareSlot, m_progressVar) == 12, HudDareSlot_m_progressVar);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudDareSlot, m_stateVar) == 0x10, HudDareSlot_m_stateVar);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(HudCreditLineSlot) == 0x14, HudCreditLineSlot_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudCreditLineSlot, m_visibleVar) == 8, HudCreditLineSlot_m_visibleVar);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(HudCreditHashTable) == 0x30, HudCreditHashTable_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudCreditHashTable, m_buckets) == 0, HudCreditHashTable_m_buckets);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudCreditHashTable, m_listHead) == 0x2C, HudCreditHashTable_m_listHead);
+#undef DSF_FE_SP_HUD_STATIC_ASSERT
 
 #endif // DSF_SPIKE_FRONTEND_SINGLEPLAYER_HUD_H

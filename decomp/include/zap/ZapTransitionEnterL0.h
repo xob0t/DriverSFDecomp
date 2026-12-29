@@ -180,7 +180,6 @@ struct ZapCameraMode {
 // ---------------------------------------------------------------------------
 
 extern lua_State *g_lua_State;
-extern uint32_t g_ZapLeaveLevel0PlayerPosParam;
 extern float g_ZapStandardTransitionGain;
 extern Vec4f g_AxisX; // { 1.0f, 0.0f, 0.0f, 0.0f }
 
@@ -201,8 +200,8 @@ extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 
 extern float __cdecl Math_FastSin(float rad);
 extern float __cdecl FastMath_Acos(float x);
-extern void __fastcall Vec4_SetWFromSelectMask(Vec4f *v);
-extern void __fastcall Vec4_SetYFromSelect(Vec4f *v);
+// 0x00415430 Vec4_SetWFromSelectMask and 0x0040EF00 Vec4_SetYFromSelect are
+// __thiscall methods (see Vec4Self::SetYFromSelect below / AIVec4::SetWFromSelectMask).
 
 struct Vec4Self : public Vec4f {
     void SetYFromSelect();
@@ -339,10 +338,7 @@ public:
     int32_t m_onlineSessionActive; // +0x3C
 };
 
-class PlayerVehicleMgr {
-public:
-    Vec4f GetPlayerPosition(uint32_t localId);
-};
+class PlayerVehicleMgr;
 
 class SNVEntry {
 public:
@@ -350,10 +346,7 @@ public:
     int32_t m_modelId; // +0x10
 };
 
-class SNVMgr {
-public:
-    SNVHandle FindByGameVehicle(GameVehicleHandleCopy veh);
-};
+class SNVMgr;
 
 struct EngineDirectory {
     uint8_t                                   m_pad_000[0x138];
@@ -383,10 +376,10 @@ static inline EngineDirectory *GetEngine() {
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     bool IsActive() const;
     const Mat44f *GetWorldMatrix();
-    bool IsArtic();
-    TowingLinkHandle GetTowingLink() const;
+    bool IsArtic() const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
@@ -571,8 +564,8 @@ public:
     virtual void vslot1();
     virtual void vslot2();
     virtual void InitDefault(PlayerZapController *owner); // +0x0C
-    virtual void vslot4();
-    virtual void OnComplete();                            // +0x14
+    virtual void OnComplete() {}                          // +0x10
+    virtual void vslot5() {}                              // +0x14
     virtual void vslot6();
     virtual void RetargetPoint(const Vec4f *pt, float yawRad); // +0x1C
     virtual void vslot8();
@@ -762,7 +755,7 @@ public:
     ZapLevel GetLevel1C() const { return m_level1C; }
     bool IsAtOrBelowLevel1() const { return m_level1C <= g_ZapLevel_One; }
     void RequestLevel(ZapLevel level);
-    void SnapToLevel(ZapLevel level, bool8_t emitArrive, bool8_t abortTrans);
+    void SnapToLevel(ZapLevel level, bool emitArrive, bool abortTrans);
     void UpdateTransitionMetrics();
 };
 

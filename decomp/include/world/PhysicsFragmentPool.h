@@ -56,7 +56,8 @@ struct FragmentPoolList {
     Node                    *m_poolFreeHead; // +0x00
     uint32_t                 m_freeCount;    // +0x04
     uint32_t                 m_activeCount;  // +0x08
-    uint64_t                 m_storage[(Capacity * sizeof(Node)) / sizeof(uint64_t)]; // +0x10
+    uint32_t                 m_pad0C;                                                 // +0x0C
+    __declspec(align(8)) uint8_t m_storage[Capacity * sizeof(Node)];                  // +0x10
     IntrusiveListSentinel<T> m_sentinel;
 
     __forceinline FragmentPoolList()

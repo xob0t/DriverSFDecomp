@@ -85,8 +85,8 @@ Vec4f PlayerZapController::GetZapCameraTargetPos() const {
 }
 
 // FUNCTION: DRIVER 0x007CC2F0
-ZapLevelSettings *PlayerZapController::GetLevelSettings(int32_t level) {
-    return &m_settings.m_levels[level];
+ZapLevelSettings *PlayerZapController::GetLevelSettings(ZapLevel level) {
+    return &m_settings.m_levels[level.value];
 }
 
 // FUNCTION: DRIVER 0x007CC390

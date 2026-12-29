@@ -1,13 +1,12 @@
 #include "render/GraphicsResourceMgr.h"
+#include "common/ReadWriteBarrier.h"
 #include <string.h>
 #include <algorithm>
 #include <iterator>
 
 extern "C" long __cdecl _InterlockedExchange(long volatile *Target, long Value);
-extern "C" void __cdecl _ReadWriteBarrier(void);
 extern "C" void __cdecl __debugbreak(void);
 #pragma intrinsic(_InterlockedExchange)
-#pragma intrinsic(_ReadWriteBarrier)
 #pragma intrinsic(__debugbreak)
 
 static inline void DrawListThread_WaitIdle_Inline() {

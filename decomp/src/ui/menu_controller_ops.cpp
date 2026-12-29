@@ -176,8 +176,8 @@ void MenuController::Unload() {
         OnPreUnload();
         ResetInputStateInline();
         m_binaryDataPtr = 0;
-        UnregisterCallbacks();
         DestroyMenu();
+        UnregisterCallbacks();
         MenuScreenDescriptor *desc = m_screenListProvider->GetFirst();
         while (desc != 0) {
             desc->Detach();
@@ -456,8 +456,8 @@ bool8_t MenuController::LoadFromChunk(void *chunkPtr, uint32_t chunkSize) {
     ResetInputStateInline();
     OnLoaded();
     SetInputEnabled(m_wantsInputEnabled);
-    RegisterCallbacks();
     InitMenu();
+    RegisterCallbacks();
     m_mmdkMenu->Prepare();
     m_mmdkMenu->m_scriptContext->m_activeFlag = 1;
     MmDkScript_RegisterCustomFunctions(m_mmdkMenu);

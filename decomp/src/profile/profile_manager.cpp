@@ -24,8 +24,8 @@ int32_t ProfileManager::GetIOStateOrStatus() const {
 }
 
 // FUNCTION: DRIVER 0x00503C60
-const char *ProfileManager::GetName() const {
-    return m_profileName.m_buf;
+FixedString68 *ProfileManager::GetName() {
+    return &m_profileName;
 }
 
 // FUNCTION: DRIVER 0x00503CB0

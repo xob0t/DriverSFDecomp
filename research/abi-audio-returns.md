@@ -1,6 +1,6 @@
 # Audio return types at `2e99a55`
 
-The four [confirmed declaration conflicts](../docs/ABI_SIGNATURE_AUDIT.md#return-29) involve seven unresolved VC9 x86 names across 11 REL32 sites, including one separate receiver mismatch. CI classifies two names as `unmatched_native` and five as `matched_va_mismatch`. The relocation report marks ten sites `verified` and one `unproven`. These statuses concern destinations. The COFF names describe the reconstructed objects. None of the four methods has a recorded ABI stack check.
+The four [confirmed declaration conflicts](../docs/ABI_SIGNATURE_AUDIT_93TU.md#return-29) involve seven unresolved VC9 x86 names across 11 REL32 sites, including one separate receiver mismatch. CI classifies two names as `unmatched_native` and five as `matched_va_mismatch`. The relocation report marks ten sites `verified` and one `unproven`. These statuses concern destinations. The COFF names describe the reconstructed objects. None of the four methods has a recorded ABI stack check.
 
 ## AudioEmitter::PostEventSimple → `0x0084CDC0`
 

@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_CAMERA_CONTROLLER_SCENE_H
 #define DSF_SPIKE_CAMERA_CONTROLLER_SCENE_H
 
+#include "common/SimulationSpeed.h"
 #include "audio/GameSoundManager.h"
 #include "dsf_decomp.h"
 #include "camera/CameraController.h"
@@ -48,7 +49,6 @@ extern void __cdecl ObjectPool_Create(int32_t poolId, int32_t capacity);
 extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t poolId, void *obj);
-extern void __cdecl Sim_SetSpeed(float speed);
 
 // ============================================================================
 // Global camera registry (render listener registration)
@@ -167,6 +167,7 @@ public:
 
     Camera();
     virtual ~Camera();
+    virtual void SnapshotPreviousState();
     virtual void OnRenderCameraEvent() {}
 
     Camera *ScalarDeletingDtor(uint32_t flags);

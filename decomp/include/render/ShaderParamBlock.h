@@ -86,4 +86,12 @@ static inline T *AlignShaderArray(void *start) {
     return reinterpret_cast<T *>(AlignShaderSize(reinterpret_cast<uint32_t>(start)));
 }
 
+#define DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT(cond, name) typedef char dsf_shader_param_block_sa_##name[(cond) ? 1 : -1]
+DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT(sizeof(ShaderParamBlock) == 0x24, ShaderParamBlock_size);
+DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT(offsetof(ShaderParamBlock, capacity) == 0, ShaderParamBlock_capacity);
+DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT(offsetof(ShaderParamBlock, count) == 4, ShaderParamBlock_count);
+DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT(offsetof(ShaderParamBlock, values_array) == 8, ShaderParamBlock_values_array);
+DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT(offsetof(ShaderParamBlock, allocator) == 0x20, ShaderParamBlock_allocator);
+#undef DSF_SHADER_PARAM_BLOCK_STATIC_ASSERT
+
 #endif // DSF_RENDER_SHADER_PARAM_BLOCK_H

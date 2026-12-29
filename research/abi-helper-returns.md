@@ -1,6 +1,6 @@
 # Which helper results do callers use?
 
-At `2e99a55`, callers use only the **LookupByStr pointer** and **ClassOf ID** among these five results. The [confirmed findings](../docs/ABI_SIGNATURE_AUDIT.md#return-29) establish conflicting declarations. All five helpers are unresolved in the saved compiler report. A relocation identifies a destination but cannot show a read of EAX or establish the original prototype.
+At `2e99a55`, callers use only the **LookupByStr pointer** and **ClassOf ID** among these five results. The [confirmed findings](../docs/ABI_SIGNATURE_AUDIT_93TU.md#return-29) establish conflicting declarations. All five helpers are unresolved in the saved compiler report. A relocation identifies a destination but cannot show a read of EAX or establish the original prototype.
 
 | Helper and observed destination | Declarations in the conflicting parameter group | Source expressions using result / total | Joined REL32 slots / emitted |
 |---|---|---:|---:|

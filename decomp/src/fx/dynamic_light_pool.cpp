@@ -373,7 +373,7 @@ void DynamicLightPoolManager::AddPointLight(const Vec4f *pos, const Vec4f *color
 // FUNCTION: DRIVER 0x0050E300
 void DynamicLightPoolManager::RebuildGeometry() {
     DynamicLightGeometryBuilder builder;
-    GetGraphicsManager()->UpdateDynamicMeshBuffers(&gpu_geometry_handle, 0x40, 0x60, PtrHandle<DynamicLightGeometryBuilder>(&builder));
+    GetGraphicsManager()->UpdateDynamicMeshBuffers(&gpu_geometry_handle, 0x40, 0x60, DynamicMeshFillCallbackRef(&builder));
 }
 
 // FUNCTION: DRIVER 0x0050F280

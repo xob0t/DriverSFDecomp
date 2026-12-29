@@ -23,7 +23,7 @@ bool __cdecl Lua_IsGlobalNil(const char *name) {
 
 // FUNCTION: DRIVER 0x005E4750
 const char *__cdecl Lua_GetEmptyStringStub() {
-    return g_EmptyString;
+    return "";
 }
 
 // FUNCTION: DRIVER 0x005E4760
@@ -48,7 +48,7 @@ void __cdecl Lua_ReportTopError(lua_State *L) {
     if (msg == 0) {
         msg = "Unknown Lua Error";
     }
-    GetLogOutputService().ptr->ReportFatalError("%s\n%s", msg, g_EmptyString);
+    GetLogOutputService().ptr->ReportFatalError("%s\n%s", msg, "");
 }
 
 // FUNCTION: DRIVER 0x005E4B80
@@ -90,7 +90,7 @@ void __cdecl Lua_ReportGlobalError() {
     if (msg == 0) {
         msg = "Unknown Lua Error";
     }
-    GetLogOutputService().ptr->ReportFatalError("%s\n%s", msg, g_EmptyString);
+    GetLogOutputService().ptr->ReportFatalError("%s\n%s", msg, "");
 }
 
 // FUNCTION: DRIVER 0x005E7D80
@@ -100,7 +100,7 @@ bool __cdecl Lua_InitState() {
             g_lua_State = lua_newstate(Game_LuaAlloc, 0);
             luaL_openlibs(g_lua_State);
             Lua_RegisterPrint(g_lua_State);
-            lua_pushstring(g_lua_State, g_LuaMediaPathDefault);
+            lua_pushstring(g_lua_State, "COM:");
             lua_setfield(g_lua_State, LUA_GLOBALSINDEX, "MediaPath");
             OpenScriptLoader(g_lua_State);
             if (ScriptLoader_DoFile(g_lua_State, "COM:luaScripts\\loadFiles.lua") != 0) {

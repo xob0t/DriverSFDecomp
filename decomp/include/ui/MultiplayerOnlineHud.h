@@ -1,12 +1,13 @@
 #ifndef DSF_SPIKE_MULTIPLAYER_ONLINE_HUD_H
 #define DSF_SPIKE_MULTIPLAYER_ONLINE_HUD_H
 
+#include "ui/UiTextCopy.h"
 #include <stddef.h>
 #include <stdarg.h>
 #include <string.h>
 #include <new>
 #include <intrin.h>
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "common/LocalPlayerCountService.h"
 #include "network/PartyBusManager.h"
 #include "ui/FrontendOverlayManager.h"
@@ -63,18 +64,13 @@ extern Engine * __cdecl Engine_GetSingleton();
 extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern int32_t __cdecl Game_Snprintf(char *dst, uint32_t dstCap, const char *fmt, ...);
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
-extern void __cdecl UiText_FormatLocalized(uint16_t *outBuf, int32_t maxChars, const char *fmt, va_list args);
-extern void __cdecl UiText_CopyAsciiToWide(uint16_t *outBuf, int32_t maxChars, const char *src);
+#include "ui/UiTextFormat.h"
 
 // =========================================================================
 // Engine Subsystems
 // =========================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct ServiceProxy {
@@ -124,7 +120,7 @@ public:
 
 class PlayerGamePlay {
 public:
-    uint8_t _pad_00[0x04];
+    void   *m_vftable;           // +0x00
     uint8_t m_localPlayerIds[2]; // +0x04
     bool8_t m_playerActive[8];   // +0x06
 };
@@ -137,8 +133,9 @@ public:
     virtual uint64_t GetTextureUid(int32_t a, int32_t b);    // +0x0C (slot 3)
 };
 
-class MinimapManager {
+class __declspec(align(8)) MinimapManager {
 public:
+    void **m_vftable; // +0x00
     RenderTarget **GetActiveRenderTarget(RenderTarget **outRt, int32_t viewportIdx);
 };
 
@@ -229,7 +226,7 @@ ONLINE_HUD_STATIC_ASSERT(offsetof(PlayerGamePlay, m_localPlayerIds) == 0x04, ass
 ONLINE_HUD_STATIC_ASSERT(sizeof(((PlayerGamePlay *)0)->m_localPlayerIds) == 2, assert_hud_player_ids_size);
 ONLINE_HUD_STATIC_ASSERT(offsetof(PlayerGamePlay, m_playerActive) == 0x06, assert_hud_player_active);
 ONLINE_HUD_STATIC_ASSERT(sizeof(((PlayerGamePlay *)0)->m_playerActive) == 8, assert_hud_player_active_size);
-ONLINE_HUD_STATIC_ASSERT(sizeof(PlayerGamePlay) == 0x0E, assert_hud_player_prefix);
+ONLINE_HUD_STATIC_ASSERT(sizeof(PlayerGamePlay) == 0x10, assert_hud_player_prefix);
 ONLINE_HUD_STATIC_ASSERT(offsetof(Engine, m_playerGamePlay) == 0x73C, assert_hud_player_slot);
 ONLINE_HUD_STATIC_ASSERT(offsetof(Engine, m_partyBusManager) == 0x3AC, assert_hud_party_slot);
 #undef ONLINE_HUD_STATIC_ASSERT
@@ -347,7 +344,7 @@ public:
 };
 
 uint32_t __cdecl MmDk_GetRuntimeContext();
-void __stdcall MmDk_Object_SyncParentTransform(MmDkObject *obj);
+// 0x006D48B0 is MultiplayerHUD::SyncParentTransform (__thiscall)
 
 // =========================================================================
 // MenuDescriptor, player screens, MenuController
@@ -410,7 +407,7 @@ public:
     virtual void VSlot02();                                            // +0x08 (slot 2)
     virtual void VSlot03();                                            // +0x0C (slot 3)
     virtual void VSlot04();                                            // +0x10 (slot 4)
-    virtual void VSlot05();                                            // +0x14 (slot 5)
+    virtual ~MenuController();                                         // +0x14 (slot 5)
     virtual void SetVarInt(const char *name, int32_t value);           // +0x18 (slot 6)
     virtual void VSlot07();                                            // +0x1C (slot 7)
     virtual void VSlot08();                                            // +0x20 (slot 8)
@@ -603,6 +600,24 @@ public:
     void ShowSessionAlert(const char *playerName, const char *action);
     void ShowTopAlert(const char *upperText, const char *lowerText, bool8_t useAltBg);
     __declspec(noinline) void UpdateMinimapTexture();
+    void SyncParentTransform(MmDkObject *obj);
 };
+
+#define DSF_MP_ONLINE_HUD_STATIC_ASSERT(cond, name) typedef char dsf_mp_online_hud_sa_##name[(cond) ? 1 : -1]
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(OnlineNameplateEntry) == 0x5C, OnlineNameplateEntry_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(OnlineNameplateEntry, m_name) == 0x20, OnlineNameplateEntry_m_name);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(OnlineNameplateEntry, m_playerId) == 0x50, OnlineNameplateEntry_m_playerId);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(OnlineNameplateEntry, m_nameOrColourDirty) == 0x57, OnlineNameplateEntry_m_nameOrColourDirty);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(VoiceChatSlot) == 0x10, VoiceChatSlot_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(VoiceChatSlot, m_playerId) == 4, VoiceChatSlot_m_playerId);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(VoiceChatSlot, m_stopTimeSec) == 8, VoiceChatSlot_m_stopTimeSec);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(VoiceChatSlot, m_active) == 12, VoiceChatSlot_m_active);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(EventFeedEntry) == 0x104, EventFeedEntry_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(EventFeedEntry, m_expiryMs) == 0, EventFeedEntry_m_expiryMs);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(EventFeedEntry, m_message) == 4, EventFeedEntry_m_message);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(EventFeedEntry, m_title) == 0x84, EventFeedEntry_m_title);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(ZapVehiclePreviewInfo) == 0x14, ZapVehiclePreviewInfo_size);
+#undef DSF_MP_ONLINE_HUD_STATIC_ASSERT
 
 #endif // DSF_SPIKE_MULTIPLAYER_ONLINE_HUD_H

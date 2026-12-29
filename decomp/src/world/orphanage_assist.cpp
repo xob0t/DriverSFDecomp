@@ -533,12 +533,12 @@ uint32_t __cdecl AtrdRecord_GetByteSizeForType(uint32_t type) {
 }
 
 // FUNCTION: DRIVER 0x00488A30
-uint32_t __stdcall VtableStub_ReturnZero(uint32_t) {
+uint32_t IcfVtableStub::ReturnZero(uint32_t) {
     return 0;
 }
 
 // FUNCTION: DRIVER 0x00488A40
-void __stdcall SharedEmbeddedProvider_RemoveNoOp(uint32_t) {
+void IcfVtableStub::RemoveNoOp(void *) {
 }
 
 // FUNCTION: DRIVER 0x00488A50

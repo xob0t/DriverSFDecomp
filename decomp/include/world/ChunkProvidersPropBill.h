@@ -2,7 +2,7 @@
 #define DSF_SPIKE_CHUNK_PROVIDERS_PROP_BILL_H
 
 #define _HAS_EXCEPTIONS 0
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "vehicle/VehicleProvider.h"
 #include "world/PropResource.h"
 #include "world/ResourceRegistryLayout.h"
@@ -68,11 +68,7 @@ struct ServiceProxy {
     __forceinline T *operator->() { return ptr; }
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 // Value-returned Vec4f helper (forces sret copy pattern like ChunkProvidersAsync.h)
 struct Vec4fVal {
@@ -108,11 +104,7 @@ struct FixedArrayIter {
 // ChunkReader / Resource Base Interfaces
 // =========================================================================
 
-class ChunkReader {
-public:
-    uint8_t GetVersion(uint32_t entryIndex) const;
-    void *GetPtr(uint32_t entryIndex) const;
-};
+#include "world/ChunkReader.h"
 
 template <typename WrapperT, uint32_t WrapperCap, uint32_t ListenerCap>
 class ResourceProviderBase : public IResourceProvider {
@@ -356,7 +348,7 @@ public:
     }
 };
 
-class PropSystem {
+class __declspec(align(8)) PropSystem {
 public:
     void                   *m_vftable;          // +0x000
     void                   *m_secondaryVftable; // +0x004

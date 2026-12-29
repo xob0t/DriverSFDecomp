@@ -1,7 +1,9 @@
 #ifndef DSF_DECOMP_FLOW_STATES_TAIL_H
 #define DSF_DECOMP_FLOW_STATES_TAIL_H
 
-#include "dsf_decomp.h"
+#include "common/HashCrc32.h"
+#include "render/RenderStateStack.h"
+#include "common/dsf_base.h"
 #include "replay/ReplaySaveBuffer.h"
 #include "replay/ReplaySystemCalls.h"
 #include "cutscene/CutsceneDirector.h"
@@ -31,13 +33,11 @@ struct lua_State;
 extern lua_State *g_lua_State;
 extern EvidenceBoardDatabase *g_EvidenceBoardDb;
 extern int32_t g_InvalidBoardIndex;
-extern const char g_EmptyString[];
 extern const char *g_ReplayLoadedFileFormat;
 extern bool8_t g_SplitScreenMainMenuActive;
 extern bool8_t g_SplitScreenSessionActive;
 
 extern Engine * __cdecl Engine_GetSingleton();
-extern uint32_t __cdecl Hash_ComputeCrc32DefaultSeed(const void *data, uint32_t length);
 extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t ref);
 extern void __cdecl LuaCallback_InvokeVoid(void *luaState, int32_t ref);
 extern void __cdecl EvidenceBoardDef_UnrequestSpool(EvidenceBoardDef *boardDef);
@@ -48,8 +48,6 @@ extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern bool __cdecl SplitScreen_getIsDisconnectPopupShowing();
 extern void __cdecl SplitScreenPause_SetState(int32_t state);
-extern void __cdecl RenderStateStack_PushLayerB(uint8_t layer);
-extern void __cdecl RenderStateStack_PopLayerB();
 
 extern void __cdecl SplitScreenLobbyFlow_CallbackA();
 extern void __cdecl SplitScreenLobbyFlow_CallbackB();
@@ -59,10 +57,7 @@ extern void __cdecl OnlineConnectionFlowState_OnNetworkEvent();
 // Base Interfaces & Helpers
 // =========================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 struct FlowStatePtrArg {
     void *ptr;
@@ -92,16 +87,11 @@ public:
 
     virtual ~IActiveLifeBehaviour() {} // +0x00
     virtual void vslot04() {}
-    virtual void vslot08() {}
+    virtual void Update() {}
     virtual void vslot0C() {}
     virtual void vslot10() {}
     virtual void vslot14() {}
     virtual void vslot18() {}
-    virtual void vslot1C() {}
-    virtual void vslot20() {}
-    virtual void vslot24() {}
-    virtual void vslot28() {}
-    virtual void ChangeSubState(int32_t subStateId) {} // +0x2C
 };
 
 class ICameraEffectListener {
@@ -120,6 +110,15 @@ struct FlowStateMachine {
 class FlowStateBase : public IActiveLifeBehaviour {
 public:
     FlowStateMachine m_fsm; // +0x08
+
+    virtual int32_t GetCurrentStateId() { return 0; }             // +0x1C
+    virtual bool HasActiveState() { return false; }               // +0x20
+    virtual void RequestNextState() {}                            // +0x24
+    virtual void RequestPreviousState() {}                        // +0x28
+    virtual void ChangeSubState(int32_t subStateId) {}            // +0x2C
+    virtual void SetWrapFallbackStateById(int32_t stateId) {}     // +0x30
+    virtual void **RegisterEvent(void **outHandle, int32_t eventId); // +0x34
+    virtual void UnregisterMenuEvent(int32_t eventId) {}          // +0x38
 };
 
 struct WorldPauseGuard {
@@ -185,6 +184,7 @@ public:
 
 class AudioManager {
 public:
+    void **m_vftable; // +0x00
     bool PauseAudio(uint32_t eventId);
     bool ResumeAudio(uint32_t eventId);
     uint32_t PostDefaultEvent(uint32_t eventId);
@@ -217,8 +217,8 @@ public:
 
 class GameSoundManager {
 public:
-    uint8_t m_pad_00[0x0C];
-    bool8_t m_pauseMapFlag0C; // +0x0C
+    uint32_t m_pad_00[3];
+    bool8_t  m_pauseMapFlag0C; // +0x0C
 
     void SetSimTimeScale(float scale);
 };
@@ -403,6 +403,7 @@ public:
 
 class OneShotSoundManager {
 public:
+    void **m_vftable; // +0x00
     uint32_t PlayUIOrCountdown(const char *eventName, bool8_t preventDuplicate);
     uint32_t PlayGUIByEventId(uint32_t eventId, bool8_t preventDuplicate);
 };
@@ -433,8 +434,11 @@ struct MovieDrawParams {
 
 class MoviePlayer {
 public:
-    uint8_t m_pad_00[0xA9];
-    bool8_t m_isPreparing;        // +0xA9
+    void    *m_vftable;           // +0x00
+    uint8_t  m_pad_04[0x14];
+    uint64_t m_shaderUid;         // +0x18
+    uint8_t  m_pad_20[0x89];
+    bool8_t  m_isPreparing;       // +0xA9
     bool8_t m_isPlaying;          // +0xAA
     uint8_t m_pad_AB;
     bool8_t m_completedNaturally; // +0xAC
@@ -451,6 +455,7 @@ public:
 
 class MenuController {
 public:
+    void **m_vftable; // +0x00
     void SetInputEnabled(bool8_t enabled);
 };
 
@@ -853,7 +858,7 @@ public:
     virtual ~FmvFlowState();
     void StopAndCleanup();
     void OnExit(int32_t reason);
-    void Update();
+    virtual void Update();
     FmvFlowState *ScalarDeletingDtor(uint8_t flags);
 };
 
@@ -882,7 +887,7 @@ public:
     InputButtonWatcher m_pauseBtn; // +0x0C
 
     OnlinePauseFlowState();
-    void Update();
+    virtual void Update();
 };
 
 struct NetworkEventListenerNode {

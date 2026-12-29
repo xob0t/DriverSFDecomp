@@ -2,12 +2,14 @@
 #define GRAPHICS_RESOURCE_MGR_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/WaitForSingleObject.h"
+#include "render/GraphicsGlobals.h"
+#include "render/RenderFrameCounter.h"
 #include "dsf_decomp.h"
 #include "render/MdxnWrapper.h"
 #include <stddef.h>
 #include <new>
 
-typedef void *HANDLE;
 typedef unsigned long DWORD;
 typedef long LONG;
 typedef LONG *LPLONG;
@@ -27,7 +29,6 @@ extern "C" {
     void __cdecl GameAllocator_Free(void *ptr);
     void __cdecl _invalid_parameter_noinfo();
 
-    __declspec(dllimport) DWORD __stdcall WaitForSingleObject(HANDLE hHandle, DWORD dwMilliseconds);
     __declspec(dllimport) LONG __stdcall InterlockedIncrement(LONG volatile *Addend);
     __declspec(dllimport) LONG __stdcall InterlockedDecrement(LONG volatile *Addend);
     __declspec(dllimport) LONG __stdcall InterlockedExchange(LONG volatile *Target, LONG Value);
@@ -166,9 +167,6 @@ struct MaterialTextureSlot {
     void SetUid(uint64_t new_uid);
 };
 
-struct MaterialPassSlotHolder {
-    MaterialTextureSlot *slot;
-};
 
 struct MaterialResource : GraphicsResource {
     uint16_t pass_count;                    // +0x20
@@ -402,6 +400,7 @@ struct RenderViewHandle {
 
 struct RenderTargetHandle {
     RenderTarget *target;
+    RenderTargetHandle() {}
     RenderTargetHandle(RenderTarget *t) : target(t) {}
     RenderTargetHandle(const RenderTargetHandle &o) : target(o.target) {}
 };
@@ -554,16 +553,9 @@ extern DrawListSyncObj g_DrawListSyncObj1;
 extern DrawListSyncObj g_DrawListSyncObj2;
 
 extern volatile bool g_DrawListThread_IsIdle;
-extern bool g_DrawListThread_WorkDispatched;
-extern HANDLE g_DrawListThread_DoneSemaphore;
-extern uint64_t g_RenderFrameCounter64;
-extern uint8_t g_Graphics_DeviceSuspendedOrShutdown;
-extern uint8_t g_Graphics_ResourceMutationBusy;
 extern uint8_t g_Graphics_PendingFrameSyncFlag;
 extern uint8_t g_Graphics_FrameSyncAcknowledged;
 extern volatile long g_RenderDrawJobAtomicSeq;
-extern int32_t g_BackbufferWidth;
-extern int32_t g_BackbufferHeight;
 extern uint32_t g_Graphics_ViewportLayerFlags[128];
 extern ExpiredTextureUidList g_Graphics_ExpiredTextureUids;
 extern ExpiredMeshUidList g_Graphics_ExpiredMeshUids;

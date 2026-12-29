@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_CITYLOCK_AUTOPILOT_H
 #define DSF_DECOMP_CITYLOCK_AUTOPILOT_H
 
+#include "citylock/CityLockMask.h"
 #include "dsf_decomp.h"
 #include "citylock/CityLockManager.h"
 #include "zap/ZapAutoPilot.h"
@@ -37,13 +38,11 @@ struct CityLockEngineDirectory {
 
     SplitScreenManager *GetSplitScreenManager() const {
         SplitScreenManager *p = m_splitScreenManager;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
     LocalPlayerCountService *GetLocalPlayerCountService() const {
         LocalPlayerCountService *p = LocalPlayerCountService::FromSlot(m_localPlayerCount);
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -83,6 +82,7 @@ struct SpatialRoadProxy {
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     WeakHandle<SpatialRoadProxy> GetSpatialRoadProxy() const;
     bool IsActive() const;
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t flags);
@@ -193,8 +193,6 @@ public:
     void Initialize();
     void Update();
 };
-
-extern uint64_t g_CityLockDefaultMaskTextureId;
 
 extern float __cdecl CityLockManager_ScaleBarrierDistanceByPlayerSpeed(float baseDistance);
 

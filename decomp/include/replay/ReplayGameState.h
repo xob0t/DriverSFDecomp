@@ -105,6 +105,7 @@ public:
 // ============================================================================
 
 struct EngineSlotRegistry {
+    Engine *m_engine; // Startup snapshot of the engine pointer at +0.
     void **GetSlotPtr(int32_t slotIdx);
 };
 
@@ -217,6 +218,8 @@ extern const char *__cdecl ReplayMoodLayer_GetEndianSwapDescriptor();
 extern const char *__cdecl ReplayFmt_GetMoodTailFormat();
 
 // Layout assertions
+typedef char assert_registry_engine_off[offsetof(EngineSlotRegistry, m_engine) == 0 ? 1 : -1];
+typedef char assert_registry_sz[sizeof(EngineSlotRegistry) == 4 ? 1 : -1];
 typedef char assert_replay_system_off[offsetof(ReplaySystemTail, m_system) == 0 ? 1 : -1];
 typedef char assert_replay_director_off[offsetof(ReplaySystemTail, m_filmDirectorCurState) == 0x4EA10 ? 1 : -1];
 typedef char assert_idmap_sz[sizeof(ReplayVehicleIdMap) == 0x3C18 ? 1 : -1];

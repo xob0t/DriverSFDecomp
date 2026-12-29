@@ -47,30 +47,30 @@
     "unindexed_bytes": 115
   },
   "catalog": {
-    "functions": 19191,
+    "functions": 19334,
     "fields": 9582,
-    "globals": 2077,
-    "vtables": 1661,
+    "globals": 2094,
+    "vtables": 1678,
     "lua": 2597
   },
   "relocations": {
     "status": "measured",
-    "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
-    "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
-    "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8",
+    "snapshot_commit": "48375147ed09c6df60e80554267cc996ba7b264a",
+    "audit_sha256": "02b962277b1495219cce47f93d57fb79d5689fbea1d30f9a8d7f7178ee301d0c",
+    "ci_report_sha256": "550f16cf9dfdad960122d11fa0dabf79161c06dd954998950ded02464f43f1c9",
     "reason": "verifier v4",
     "coverage": {
       "verified": {
-        "funcs": 2470,
-        "bytes": 196493
+        "funcs": 2771,
+        "bytes": 227604
       },
       "unproven": {
-        "funcs": 633,
-        "bytes": 73721
+        "funcs": 338,
+        "bytes": 43170
       },
       "failed": {
-        "funcs": 404,
-        "bytes": 32951
+        "funcs": 398,
+        "bytes": 32391
       },
       "unknown": {
         "funcs": 0,
@@ -79,16 +79,16 @@
     },
     "code_coverage": {
       "verified": {
-        "funcs": 2579,
-        "bytes": 204131
+        "funcs": 2865,
+        "bytes": 236067
       },
       "unproven": {
-        "funcs": 692,
-        "bytes": 78871
+        "funcs": 412,
+        "bytes": 47495
       },
       "failed": {
-        "funcs": 236,
-        "bytes": 20163
+        "funcs": 230,
+        "bytes": 19603
       },
       "unknown": {
         "funcs": 0,
@@ -98,16 +98,16 @@
     "covered_tus": 105,
     "verifier_coverage": {
       "verified": {
-        "funcs": 2470,
-        "bytes": 196493
+        "funcs": 2771,
+        "bytes": 227604
       },
       "unproven": {
-        "funcs": 650,
-        "bytes": 75542
+        "funcs": 355,
+        "bytes": 44991
       },
       "failed": {
-        "funcs": 387,
-        "bytes": 31130
+        "funcs": 381,
+        "bytes": 30570
       },
       "unknown": {
         "funcs": 0,
@@ -133,44 +133,44 @@
       "0x0084BE40": "unproven",
       "0x00BACCC0": "unproven"
     },
-    "verified_pct_funcs": 13.5402,
-    "verified_pct_bytes": 4.7725,
+    "verified_pct_funcs": 15.1902,
+    "verified_pct_bytes": 5.5282,
     "verifier_version": 4,
-    "input_digest": "ba8d0410bb592c96ad4a910b4a1ba15ffaa048c96ddac94a2928b2e96b9e282b",
+    "input_digest": "92c85948c35e4a49824bbfcf181e32385c9cbdcb89612ea137515ba00809fd44",
     "fields": {
-      "verified": 10489,
-      "unproven": 2581,
-      "failed": 908
+      "verified": 11356,
+      "unproven": 1803,
+      "failed": 736
     },
     "code_fields": {
-      "verified": 10290,
-      "unproven": 1852,
-      "failed": 289
+      "verified": 10879,
+      "unproven": 1269,
+      "failed": 283
     },
     "extra_fields": {
-      "verified": 199,
-      "unproven": 729,
-      "failed": 619
+      "verified": 477,
+      "unproven": 534,
+      "failed": 453
     },
-    "field_count": 13978,
-    "physical_field_count": 13948,
-    "pe_field_count": 13735,
+    "field_count": 13895,
+    "physical_field_count": 13865,
+    "pe_field_count": 13657,
     "no_relocations": 820,
     "literal_failures": [],
-    "contradictory_symbols": 140,
+    "contradictory_symbols": 115,
     "contradictory_code_symbols": 38
   },
   "ci": {
     "status": "measured",
-    "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
-    "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
-    "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8",
+    "snapshot_commit": "48375147ed09c6df60e80554267cc996ba7b264a",
+    "audit_sha256": "02b962277b1495219cce47f93d57fb79d5689fbea1d30f9a8d7f7178ee301d0c",
+    "ci_report_sha256": "550f16cf9dfdad960122d11fa0dabf79161c06dd954998950ded02464f43f1c9",
     "link_lnk2005_count": 0,
-    "link_unresolved_total": 2617,
+    "link_unresolved_total": 2574,
     "link_status": "failed",
     "collisions": {},
     "gate_findings": [],
-    "headers_compiled": 242,
+    "headers_compiled": 263,
     "headers_failed": 0,
     "tus_compiled": 105,
     "tus_failed": 0,
@@ -178,13 +178,13 @@
     "lnk2005_count": 0,
     "strong_duplicates": 0,
     "comdat_mismatches": 0,
-    "unresolved_total": 2617,
-    "unresolved_references": 3453,
+    "unresolved_total": 2574,
+    "unresolved_references": 3396,
     "unresolved_by_category": {
-      "matched_va_mismatch": 42,
-      "unmatched_native": 2156,
+      "matched_va_mismatch": 27,
+      "unmatched_native": 2144,
       "import": 284,
-      "synthetic": 135
+      "synthetic": 119
     },
     "compile_pct": 100.0,
     "header_warnings": 0,
@@ -193,18 +193,14 @@
         "??0CutsceneChannelBaseExtern@@QAE@XZ",
         "??0ZapTransitionTask_EnterLevel0BaseExtern@@QAE@XZ",
         "??1CutsceneChannelBaseExtern@@UAE@XZ",
-        "??1LevelChunkLoader@@QAE@XZ",
         "??1MenuController@@QAE@XZ",
         "??1ZapInputComponentBase@@UAE@XZ",
-        "?CreateRequest@AsyncFChunkLoader@@QAE?AUFChunkRequestHandle@@UFChunkRequestFlags@@@Z",
         "?DetachRuntimePropWithImpulse@PropSystem@@QAEXPBURuntimePropHandle@@PBULuaVec4f@@@Z",
-        "?FindAttachedProps@PropSystem@@QAEXPAXPAVIPropSearchVisitor@@@Z",
         "?FindSlotByTrafficVehicle@TrafficRoad@@QAE?AUTrafficSlotHandle@@PAUTrafficVehicle@@@Z",
         "?FreeBuffer@VehicleTrajectoryPoolMgr@@QAEXPAPAUVehicleTrajectoryBuffer@@@Z",
         "?GetController@MenuDescriptor@@UAEPAVMenuController@@XZ",
         "?GetCurrentLevel@PlayerZapState@@QBE?AVZapLevel@@XZ",
         "?GetLevelSettings@PlayerZapController@@QAEPAUZapLevelSettings@@VZapLevel@@@Z",
-        "?GetName@ProfileManager@@QAEPAUProfileNameBuffer@@XZ",
         "?GetRequestedLevel@PlayerZapState@@QBE?AVZapLevel@@XZ",
         "?Insert@?$KeyedMap16@HH$0EA@@@QAE?AU?$KeyedMapIter@HH@@PAU?$KeyedMapNode@HH@@ABU?$KeyedMapPair@HH@@@Z",
         "?Insert@KeyedMap16@@QAE?AUKeyedMap16Iter@@PAUKeyedMap16Node@@ABUKeyedMap16Entry@@@Z",
@@ -212,26 +208,15 @@
         "?InsertNode@?$FixedKeyedMap@HM$02@@QAE?AU?$KeyedMapIterator@HM@@U2@ABU?$KeyedMapPair@HM@@@Z",
         "?InsertNode@CStrKeyedMap16@@QAEPAPAUCStrMapNode@@PAPAU2@PAU2@PBUCStrIntPair@@@Z",
         "?InsertOut@KeyedMap16SceneExtern@@QAEPAUKeyedMapSceneIterPod@@PAU2@PAU?$KeyedMapNode@HU?$PtrHandle@VCutsceneScene@@@@@@ABUKeyedMapScenePairPod@@@Z",
-        "?OpenConnecting@ErrorMessageManager@@QAEIIABUOnlineDialogCallbackHandle@@PBG1E@Z",
         "?OpenSimple@DialogHost@@QAEHIPAXPAVOnlineErrorManager@@0PB_W22@Z",
         "?PostEvent@AudioEmitter@@QAEIIPAX0I@Z",
-        "?RegisterCallbacks@MenuController@@UAEXXZ",
-        "?RemoveStreamedBank@AudioManager@@QAEXUChunkSoundBankPtr@@@Z",
-        "?SetSlotThreadSafe@MspaceTable@@QAEXHH@Z",
         "?SetTarget@ZapTargetSelector@@QAEXUGameVehicleHandleCopy@@_N@Z",
         "?SetWFromSelectMask@Vec4fInit@@QAEXXZ",
         "?SetWFromSelectMask@Vec4fOps@@QAEXXZ",
         "?ShowSelectionDialog@SystemDialogClient@@QAEEHPBD0000H0@Z",
-        "?SubmitRequest@AsyncFChunkLoader@@QAEXPAVFChunkRequest@@@Z",
         "?TrafficLaneTrackPool_Get_Extern@@YAPAUTrafficLaneTrackPool@@XZ",
-        "?TransformByMatrix@RenderBoundsBox@@QAEXPBUMat44fEx@@@Z",
         "?UnpackUpdate@SNO@@UAEXPAVNetBitStream@@@Z",
-        "?UnregisterCallbacks@MenuController@@UAEXXZ",
-        "?UnregisterCollidedVehicleListener@GameplayDrivingTracker@@QAEXXZ",
-        "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KHHU?$PtrHandle@UDynamicLightGeometryBuilder@@@@@Z",
-        "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KHHUDynamicMeshOwnerRef@@@Z",
-        "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KIIU?$PtrArg@VVehicleShadowMeshDesc@@@@@Z",
-        "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KIIUMeshGenRef@@@Z"
+        "?UnregisterCollidedVehicleListener@GameplayDrivingTracker@@QAEXXZ"
       ],
       "unmatched_native": [
         "??0?$CommentaryBankPool@$0BE@@@QAE@XZ",
@@ -627,7 +612,6 @@
         "?DespawnCutsceneCharacter@CharacterManager@@QAEXPAPAVCutsceneCharacter@@@Z",
         "?Destroy@CAkFilePackage@@QAEXXZ",
         "?DestroyAnchorAndDecrementTier@VehicleSimulationArbiter@@QAEXPAVVehicleSimAnchor@@@Z",
-        "?DestroyMenu@MenuController@@UAEXXZ",
         "?DestroyObjectImmediate@NetworkController@@QAEXPAVNetReplicatedObject@@@Z",
         "?DestroyObjectQueued@NetworkController@@QAEXPAVNetReplicatedObject@@@Z",
         "?DestroyOrphanVehicle@Orphanage@@QAEXPAUOrphanEntry@@@Z",
@@ -981,8 +965,6 @@
         "?InitExtended@ZapTransitionTask_EnterLevel0Base@@UAEXPAVPlayerZapController@@UGameVehicleHandleCopy@@EEEEPBUVec4f@@M@Z",
         "?InitExtended@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXPAVPlayerZapController@@UGameVehicleHandle@@EEEEPBUVec4f@@M@Z",
         "?InitFlowWaveToTime@TrafficLaneTrack@@QAEXMEM@Z",
-        "?InitLeaveLevel0@IZapTransitionTask@@UAEXPAVPlayerZapController@@M@Z",
-        "?InitMenu@MenuController@@UAEXXZ",
         "?InitMetadata@AtlasLuaModuleBaseForDerived@@UAEXPAUlua_State@@@Z",
         "?InitMetadata@LuaModule_Garages@@UAEXPAUlua_State@@@Z",
         "?InitMetadata@SpawnLuaModuleBase@@UAEXPAUlua_State@@@Z",
@@ -1147,7 +1129,6 @@
         "?OnArriveLevel0@ZapEventDispatcher@@QAEXABVZapLevel@@UGameVehicleHandle@@EEE@Z",
         "?OnAttach@VehicleTrailComponent@@QAEXUVehicleHandle@@@Z",
         "?OnBackEvent@MenuScreen@@UAEXIIPAUWidgetEventInfo@@I@Z",
-        "?OnComplete@ZapTransitionTask_EnterLevel0Base@@UAEXXZ",
         "?OnComplete@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXXZ",
         "?OnConfigLoaded@PartyBusManager@@QAEXXZ",
         "?OnConnectingOverlayCb@OnlineAccessManager@@QAEXH@Z",
@@ -1861,8 +1842,6 @@
         "?g_AIRouteDifficultyWeight1Lut@@3PAMA",
         "?g_AIRouteDifficultyWeight2Lut@@3PAMA",
         "?g_AIRouteDifficultyWeight3Lut@@3PAMA",
-        "?g_AbilityName_Type0@@3QBDB",
-        "?g_AbilityName_Type1@@3QBDB",
         "?g_ActionsCtrlFilename@@3PBDB",
         "?g_AiEvadeTypeTable@@3PAIA",
         "?g_AsyncTaskManager@@3PAVAsyncTaskManager@@A",
@@ -1929,8 +1908,6 @@
         "?g_DrspStreamer@@3PAUDrspStreamer@@A",
         "?g_EBoardLuaRegs@@3QBUluaL_Reg@@B",
         "?g_EmergencyTypeToSirenVariant@@3PAIA",
-        "?g_EmptyString@@3PADA",
-        "?g_EmptyString@@3QBDB",
         "?g_Engine@@3PAUAudioEngineDirectory@@A",
         "?g_Engine@@3PAUCameraEngineDirectory@@A",
         "?g_Engine@@3PAUCityLockEngine@@A",
@@ -2024,9 +2001,6 @@
         "?g_LateralSwayMinSpeed@@3MA",
         "?g_LuaCallbackOnZapLevelReachedName@@3PBDB",
         "?g_LuaErrorFormatBuffer@@3PADA",
-        "?g_LuaFmt_RegisterLocalPlayer@@3QBDB",
-        "?g_LuaFmt_RegisterRemotePlayer@@3QBDB",
-        "?g_LuaMediaPathDefault@@3QBDB",
         "?g_LuaModule_Atlas_RoadNetworkPtr@@3PAVRoadAtlas@@A",
         "?g_LuaModule_Spawn_CachedPtr@@3PAVSpawnLuaModule@@A",
         "?g_LuaReflEnum_ProfileUnits@@3QBUReflectedLuaEnumEntry@@B",
@@ -2223,7 +2197,6 @@
         "?g_vftable_AIStuckPropFragmentVisitor@@3PAPAXA",
         "?g_vftable_AIStuckRuntimePropVisitor@@3PAPAXA",
         "?g_vftable_NetMsg_ZapAttackTargetState@@3PAXA",
-        "?k_FontsChunkTag@@3EB",
         "?s_aliasName@AlleyChaserLuaModule@@2PBDB",
         "?s_aliasName@AtlasLuaModuleBase@@2PBDB",
         "?s_aliasName@BillboardManagerLuaModule@@2PBDB",
@@ -2727,15 +2700,12 @@
         "?VSlot05@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot06@MenuScreen@@UAEXXZ",
         "?VSlot06@MmDkIResBase@@UAEXXZ",
-        "?VSlot06@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot07@MenuController@@UAEXXZ",
-        "?VSlot07@MenuScreen@@UAEXXZ",
         "?VSlot07@MmDkIResBase@@UAEXXZ",
         "?VSlot07@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot08@MenuController@@UAEXXZ",
         "?VSlot08@MenuScreen@@UAEXXZ",
         "?VSlot08@MmDkIResBase@@UAEXXZ",
-        "?VSlot08@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot09@MenuController@@UAEXXZ",
         "?VSlot09@MmDkIResBase@@UAEXXZ",
         "?VSlot09@MmDkIResourceFactory@@UAEXXZ",
@@ -2749,36 +2719,25 @@
         "?VSlot13@MmDkIResBase@@UAEXXZ",
         "?VSlot13@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot14@MmDkIResBase@@UAEXXZ",
-        "?VSlot14@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot15@MmDkIResBase@@UAEXXZ",
         "?VSlot15@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot16@MmDkIResBase@@UAEXXZ",
-        "?VSlot16@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot17@MmDkIResBase@@UAEXXZ",
         "?VSlot17@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot18@MmDkIResBase@@UAEXXZ",
-        "?VSlot18@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot19@MmDkIResBase@@UAEXXZ",
         "?VSlot19@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot20@MmDkIResBase@@UAEXXZ",
-        "?VSlot20@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot21@MmDkIResBase@@UAEXXZ",
         "?VSlot21@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot22@MmDkIResBase@@UAEXXZ",
-        "?VSlot22@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot23@MmDkIResBase@@UAEXXZ",
         "?VSlot23@MmDkIResourceFactory@@UAEXXZ",
-        "?VSlot24@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot25@MmDkIResourceFactory@@UAEXXZ",
-        "?VSlot26@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot27@MmDkIResourceFactory@@UAEXXZ",
-        "?VSlot28@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot29@MmDkIResourceFactory@@UAEXXZ",
-        "?VSlot30@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot31@MmDkIResourceFactory@@UAEXXZ",
-        "?VSlot32@MmDkIResourceFactory@@UAEXXZ",
         "?VSlot33@MmDkIResourceFactory@@UAEXXZ",
-        "?VSlot34@MmDkIResourceFactory@@UAEXXZ",
         "?VaListHelper_ConsumeArgs@@YAXPAGHPBX@Z",
         "?mc1_0@MenuController@@UAEXXZ",
         "?mc1_1@MenuController@@UAEXXZ",
@@ -2786,7 +2745,6 @@
         "?mc1_3@MenuController@@UAEXXZ",
         "?mc2_0@MenuController@@UAEXXZ",
         "?mc2_1@MenuController@@UAEXXZ",
-        "?mc2_2@MenuController@@UAEXXZ",
         "?mc2_3@MenuController@@UAEXXZ",
         "?vslot10@NetReplicatedObject@@UAEEPAXM@Z",
         "?vslot10@SNO@@UAEEPAXM@Z",
@@ -2803,7 +2761,6 @@
         "?vslot3@LuaReflectionModuleBase@@UAEXXZ",
         "?vslot4@IZapTransitionTask@@UAEXXZ",
         "?vslot4@ZapSpawnValidator@@UAEXXZ",
-        "?vslot4@ZapTransitionTask_EnterLevel0Base@@UAEXXZ",
         "?vslot4@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXXZ",
         "?vslot5@ZapSpawnValidator@@UAEXXZ",
         "?vslot6@IZapTransitionTask@@UAEXXZ",
@@ -2963,12 +2920,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 70,
-          "bytes": 6377
+          "funcs": 77,
+          "bytes": 7112
         },
         "unproven": {
-          "funcs": 10,
-          "bytes": 1013
+          "funcs": 3,
+          "bytes": 278
         },
         "failed": {
           "funcs": 7,
@@ -3044,12 +3001,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 136,
-          "bytes": 11015
+          "funcs": 148,
+          "bytes": 12078
         },
         "unproven": {
-          "funcs": 19,
-          "bytes": 2253
+          "funcs": 7,
+          "bytes": 1190
         },
         "failed": {
           "funcs": 25,
@@ -3125,12 +3082,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 65,
-          "bytes": 5186
+          "funcs": 72,
+          "bytes": 5920
         },
         "unproven": {
-          "funcs": 73,
-          "bytes": 6891
+          "funcs": 66,
+          "bytes": 6157
         },
         "failed": {
           "funcs": 5,
@@ -3206,12 +3163,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 117,
-          "bytes": 12852
+          "funcs": 129,
+          "bytes": 14419
         },
         "unproven": {
-          "funcs": 16,
-          "bytes": 2242
+          "funcs": 4,
+          "bytes": 675
         },
         "failed": {
           "funcs": 8,
@@ -3287,16 +3244,16 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 31,
-          "bytes": 2647
+          "funcs": 41,
+          "bytes": 4076
         },
         "unproven": {
-          "funcs": 9,
-          "bytes": 1392
+          "funcs": 2,
+          "bytes": 204
         },
         "failed": {
-          "funcs": 6,
-          "bytes": 380
+          "funcs": 3,
+          "bytes": 139
         },
         "unknown": {
           "funcs": 0,
@@ -3368,12 +3325,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 50,
-          "bytes": 3798
+          "funcs": 55,
+          "bytes": 4313
         },
         "unproven": {
-          "funcs": 7,
-          "bytes": 742
+          "funcs": 2,
+          "bytes": 227
         },
         "failed": {
           "funcs": 39,
@@ -3449,12 +3406,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 42,
-          "bytes": 4309
+          "funcs": 45,
+          "bytes": 4698
         },
         "unproven": {
-          "funcs": 4,
-          "bytes": 504
+          "funcs": 1,
+          "bytes": 115
         },
         "failed": {
           "funcs": 2,
@@ -3530,12 +3487,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 135,
-          "bytes": 10246
+          "funcs": 141,
+          "bytes": 10707
         },
         "unproven": {
-          "funcs": 41,
-          "bytes": 4357
+          "funcs": 35,
+          "bytes": 3896
         },
         "failed": {
           "funcs": 4,
@@ -3611,12 +3568,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 67,
-          "bytes": 4075
+          "funcs": 70,
+          "bytes": 4394
         },
         "unproven": {
-          "funcs": 4,
-          "bytes": 403
+          "funcs": 1,
+          "bytes": 84
         },
         "failed": {
           "funcs": 6,
@@ -3692,12 +3649,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 39,
-          "bytes": 3489
+          "funcs": 43,
+          "bytes": 3959
         },
         "unproven": {
-          "funcs": 8,
-          "bytes": 909
+          "funcs": 4,
+          "bytes": 439
         },
         "failed": {
           "funcs": 0,
@@ -3773,12 +3730,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 102,
-          "bytes": 12714
+          "funcs": 108,
+          "bytes": 13769
         },
         "unproven": {
-          "funcs": 25,
-          "bytes": 4203
+          "funcs": 19,
+          "bytes": 3148
         },
         "failed": {
           "funcs": 64,
@@ -3854,12 +3811,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 19,
-          "bytes": 2107
+          "funcs": 20,
+          "bytes": 2299
         },
         "unproven": {
-          "funcs": 13,
-          "bytes": 1968
+          "funcs": 12,
+          "bytes": 1776
         },
         "failed": {
           "funcs": 16,
@@ -3935,16 +3892,16 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 233,
-          "bytes": 15651
+          "funcs": 276,
+          "bytes": 20518
         },
         "unproven": {
-          "funcs": 54,
-          "bytes": 6347
+          "funcs": 13,
+          "bytes": 1757
         },
         "failed": {
-          "funcs": 45,
-          "bytes": 2747
+          "funcs": 43,
+          "bytes": 2470
         },
         "unknown": {
           "funcs": 0,
@@ -4016,12 +3973,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 138,
-          "bytes": 10649
+          "funcs": 163,
+          "bytes": 13212
         },
         "unproven": {
-          "funcs": 42,
-          "bytes": 5417
+          "funcs": 17,
+          "bytes": 2854
         },
         "failed": {
           "funcs": 6,
@@ -4097,12 +4054,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 154,
-          "bytes": 10829
+          "funcs": 173,
+          "bytes": 13410
         },
         "unproven": {
-          "funcs": 30,
-          "bytes": 3981
+          "funcs": 11,
+          "bytes": 1400
         },
         "failed": {
           "funcs": 6,
@@ -4178,12 +4135,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 134,
-          "bytes": 9540
+          "funcs": 143,
+          "bytes": 10400
         },
         "unproven": {
-          "funcs": 46,
-          "bytes": 5839
+          "funcs": 37,
+          "bytes": 4979
         },
         "failed": {
           "funcs": 9,
@@ -4259,12 +4216,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 84,
-          "bytes": 5627
+          "funcs": 93,
+          "bytes": 6535
         },
         "unproven": {
-          "funcs": 19,
-          "bytes": 2186
+          "funcs": 10,
+          "bytes": 1278
         },
         "failed": {
           "funcs": 35,
@@ -4340,12 +4297,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 62,
-          "bytes": 3754
+          "funcs": 64,
+          "bytes": 3931
         },
         "unproven": {
-          "funcs": 21,
-          "bytes": 2532
+          "funcs": 19,
+          "bytes": 2355
         },
         "failed": {
           "funcs": 13,
@@ -4421,12 +4378,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 159,
-          "bytes": 10986
+          "funcs": 189,
+          "bytes": 12769
         },
         "unproven": {
-          "funcs": 74,
-          "bytes": 8032
+          "funcs": 44,
+          "bytes": 6249
         },
         "failed": {
           "funcs": 36,
@@ -4502,16 +4459,16 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 83,
-          "bytes": 5970
+          "funcs": 90,
+          "bytes": 6901
         },
         "unproven": {
-          "funcs": 6,
-          "bytes": 889
+          "funcs": 0,
+          "bytes": 0
         },
         "failed": {
-          "funcs": 3,
-          "bytes": 84
+          "funcs": 2,
+          "bytes": 42
         },
         "unknown": {
           "funcs": 0,
@@ -4583,12 +4540,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 59,
-          "bytes": 4562
+          "funcs": 60,
+          "bytes": 4584
         },
         "unproven": {
-          "funcs": 5,
-          "bytes": 547
+          "funcs": 4,
+          "bytes": 525
         },
         "failed": {
           "funcs": 12,
@@ -4664,12 +4621,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 96,
-          "bytes": 8155
+          "funcs": 107,
+          "bytes": 9302
         },
         "unproven": {
-          "funcs": 17,
-          "bytes": 2135
+          "funcs": 6,
+          "bytes": 988
         },
         "failed": {
           "funcs": 22,
@@ -4745,12 +4702,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 47,
-          "bytes": 3358
+          "funcs": 88,
+          "bytes": 6014
         },
         "unproven": {
-          "funcs": 41,
-          "bytes": 2656
+          "funcs": 0,
+          "bytes": 0
         },
         "failed": {
           "funcs": 5,
@@ -4826,12 +4783,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 39,
-          "bytes": 2871
+          "funcs": 40,
+          "bytes": 3002
         },
         "unproven": {
-          "funcs": 3,
-          "bytes": 324
+          "funcs": 2,
+          "bytes": 193
         },
         "failed": {
           "funcs": 1,
@@ -4907,12 +4864,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 122,
-          "bytes": 9604
+          "funcs": 125,
+          "bytes": 9942
         },
         "unproven": {
-          "funcs": 4,
-          "bytes": 529
+          "funcs": 1,
+          "bytes": 191
         },
         "failed": {
           "funcs": 0,
@@ -4988,12 +4945,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 72,
-          "bytes": 6110
+          "funcs": 79,
+          "bytes": 6913
         },
         "unproven": {
-          "funcs": 12,
-          "bytes": 1356
+          "funcs": 5,
+          "bytes": 553
         },
         "failed": {
           "funcs": 5,
@@ -5069,12 +5026,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 103,
-          "bytes": 9245
+          "funcs": 120,
+          "bytes": 11660
         },
         "unproven": {
-          "funcs": 28,
-          "bytes": 3868
+          "funcs": 11,
+          "bytes": 1453
         },
         "failed": {
           "funcs": 1,
@@ -5162,12 +5119,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 2944
+              "funcs": 41,
+              "bytes": 3679
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 735
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 5,
@@ -5201,12 +5158,12 @@
       "matched_bytes": 7998,
       "relocations": {
         "verified": {
-          "funcs": 70,
-          "bytes": 6377
+          "funcs": 77,
+          "bytes": 7112
         },
         "unproven": {
-          "funcs": 10,
-          "bytes": 1013
+          "funcs": 3,
+          "bytes": 278
         },
         "failed": {
           "funcs": 7,
@@ -5244,12 +5201,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 27,
-              "bytes": 1985
+              "funcs": 41,
+              "bytes": 2603
             },
             "unproven": {
-              "funcs": 14,
-              "bytes": 618
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 4,
@@ -5293,12 +5250,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 21,
-              "bytes": 1604
+              "funcs": 48,
+              "bytes": 3642
             },
             "unproven": {
-              "funcs": 27,
-              "bytes": 2038
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 1,
@@ -5317,7 +5274,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 43,
+            "unresolved_total": 42,
             "readiness": "unresolved"
           },
           "matched_funcs": 49,
@@ -5432,12 +5389,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 3189
+              "funcs": 38,
+              "bytes": 3624
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1082
+              "funcs": 5,
+              "bytes": 647
             },
             "failed": {
               "funcs": 2,
@@ -5479,12 +5436,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 39,
-              "bytes": 2758
+              "funcs": 41,
+              "bytes": 3035
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 426
+              "funcs": 1,
+              "bytes": 149
             },
             "failed": {
               "funcs": 5,
@@ -5507,7 +5464,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 34,
+            "unresolved_total": 32,
             "readiness": "unresolved"
           },
           "matched_funcs": 47,
@@ -5531,12 +5488,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 26,
-              "bytes": 2535
+              "funcs": 39,
+              "bytes": 3824
             },
             "unproven": {
-              "funcs": 19,
-              "bytes": 2085
+              "funcs": 6,
+              "bytes": 796
             },
             "failed": {
               "funcs": 0,
@@ -5564,12 +5521,12 @@
       "matched_bytes": 22789,
       "relocations": {
         "verified": {
-          "funcs": 190,
-          "bytes": 14413
+          "funcs": 250,
+          "bytes": 19070
         },
         "unproven": {
-          "funcs": 73,
-          "bytes": 7138
+          "funcs": 13,
+          "bytes": 2481
         },
         "failed": {
           "funcs": 15,
@@ -5646,12 +5603,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 2013
+              "funcs": 36,
+              "bytes": 2332
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 403
+              "funcs": 1,
+              "bytes": 84
             },
             "failed": {
               "funcs": 5,
@@ -5770,12 +5727,12 @@
       "matched_bytes": 4800,
       "relocations": {
         "verified": {
-          "funcs": 67,
-          "bytes": 4075
+          "funcs": 70,
+          "bytes": 4394
         },
         "unproven": {
-          "funcs": 4,
-          "bytes": 403
+          "funcs": 1,
+          "bytes": 84
         },
         "failed": {
           "funcs": 6,
@@ -5895,12 +5852,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 39,
-              "bytes": 2935
+              "funcs": 43,
+              "bytes": 3582
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 647
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 0,
@@ -5979,16 +5936,16 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 40,
-              "bytes": 2798
+              "funcs": 43,
+              "bytes": 3082
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 242
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
-              "funcs": 3,
-              "bytes": 84
+              "funcs": 2,
+              "bytes": 42
             },
             "unknown": {
               "funcs": 0,
@@ -5998,7 +5955,6 @@
           "reloc_status": "measured",
           "failed_vas": [
             "0x007D6930",
-            "0x007D7400",
             "0x007D7430"
           ],
           "ci": {
@@ -6016,16 +5972,16 @@
       "matched_bytes": 6943,
       "relocations": {
         "verified": {
-          "funcs": 83,
-          "bytes": 5970
+          "funcs": 90,
+          "bytes": 6901
         },
         "unproven": {
-          "funcs": 6,
-          "bytes": 889
+          "funcs": 0,
+          "bytes": 0
         },
         "failed": {
-          "funcs": 3,
-          "bytes": 84
+          "funcs": 2,
+          "bytes": 42
         },
         "unknown": {
           "funcs": 0,
@@ -6058,12 +6014,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 39,
-              "bytes": 4281
+              "funcs": 42,
+              "bytes": 4670
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 504
+              "funcs": 1,
+              "bytes": 115
             },
             "failed": {
               "funcs": 2,
@@ -6135,12 +6091,12 @@
       "matched_bytes": 4857,
       "relocations": {
         "verified": {
-          "funcs": 41,
-          "bytes": 4283
+          "funcs": 44,
+          "bytes": 4672
         },
         "unproven": {
-          "funcs": 4,
-          "bytes": 504
+          "funcs": 1,
+          "bytes": 115
         },
         "failed": {
           "funcs": 2,
@@ -6285,12 +6241,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 10,
-              "bytes": 982
+              "funcs": 13,
+              "bytes": 1220
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 316
+              "funcs": 1,
+              "bytes": 78
             },
             "failed": {
               "funcs": 34,
@@ -6342,7 +6298,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 47,
+            "unresolved_total": 46,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -6353,12 +6309,12 @@
       "matched_bytes": 7458,
       "relocations": {
         "verified": {
-          "funcs": 26,
-          "bytes": 2025
+          "funcs": 29,
+          "bytes": 2263
         },
         "unproven": {
-          "funcs": 6,
-          "bytes": 522
+          "funcs": 3,
+          "bytes": 284
         },
         "failed": {
           "funcs": 57,
@@ -6397,12 +6353,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 3220
+              "funcs": 41,
+              "bytes": 3817
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1213
+              "funcs": 3,
+              "bytes": 616
             },
             "failed": {
               "funcs": 0,
@@ -6439,12 +6395,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 30,
-              "bytes": 2119
+              "funcs": 33,
+              "bytes": 2345
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 267
+              "funcs": 1,
+              "bytes": 41
             },
             "failed": {
               "funcs": 10,
@@ -6494,12 +6450,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 2816
+              "funcs": 33,
+              "bytes": 3140
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 655
+              "funcs": 2,
+              "bytes": 331
             },
             "failed": {
               "funcs": 12,
@@ -6540,12 +6496,12 @@
       "matched_bytes": 11927,
       "relocations": {
         "verified": {
-          "funcs": 96,
-          "bytes": 8155
+          "funcs": 107,
+          "bytes": 9302
         },
         "unproven": {
-          "funcs": 17,
-          "bytes": 2135
+          "funcs": 6,
+          "bytes": 988
         },
         "failed": {
           "funcs": 22,
@@ -6581,12 +6537,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 3681
+              "funcs": 39,
+              "bytes": 4407
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 881
+              "funcs": 2,
+              "bytes": 155
             },
             "failed": {
               "funcs": 0,
@@ -6603,7 +6559,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 26,
+            "unresolved_total": 25,
             "readiness": "unresolved"
           },
           "matched_funcs": 41,
@@ -6627,16 +6583,16 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 2647
+              "funcs": 41,
+              "bytes": 4076
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1392
+              "funcs": 2,
+              "bytes": 204
             },
             "failed": {
-              "funcs": 6,
-              "bytes": 380
+              "funcs": 3,
+              "bytes": 139
             },
             "unknown": {
               "funcs": 0,
@@ -6645,9 +6601,6 @@
           },
           "reloc_status": "measured",
           "failed_vas": [
-            "0x00514390",
-            "0x00519560",
-            "0x00519650",
             "0x0051AD90",
             "0x0051C5A0",
             "0x0051CBF0"
@@ -6656,7 +6609,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 31,
+            "unresolved_total": 30,
             "readiness": "unresolved"
           },
           "matched_funcs": 46,
@@ -6667,16 +6620,16 @@
       "matched_bytes": 8981,
       "relocations": {
         "verified": {
-          "funcs": 65,
-          "bytes": 6328
+          "funcs": 80,
+          "bytes": 8483
         },
         "unproven": {
-          "funcs": 16,
-          "bytes": 2273
+          "funcs": 4,
+          "bytes": 359
         },
         "failed": {
-          "funcs": 6,
-          "bytes": 380
+          "funcs": 3,
+          "bytes": 139
         },
         "unknown": {
           "funcs": 0,
@@ -6708,12 +6661,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 39,
-              "bytes": 3489
+              "funcs": 43,
+              "bytes": 3959
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 909
+              "funcs": 4,
+              "bytes": 439
             },
             "failed": {
               "funcs": 0,
@@ -6730,7 +6683,7 @@
             "compiled": true,
             "warning_count": 3,
             "lnk2005_count": 0,
-            "unresolved_total": 69,
+            "unresolved_total": 67,
             "readiness": "unresolved"
           },
           "matched_funcs": 47,
@@ -6751,12 +6704,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 26,
-              "bytes": 3117
+              "funcs": 28,
+              "bytes": 3354
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1708
+              "funcs": 9,
+              "bytes": 1471
             },
             "failed": {
               "funcs": 11,
@@ -6805,12 +6758,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 19,
-              "bytes": 2107
+              "funcs": 20,
+              "bytes": 2299
             },
             "unproven": {
-              "funcs": 13,
-              "bytes": 1968
+              "funcs": 12,
+              "bytes": 1776
             },
             "failed": {
               "funcs": 16,
@@ -6922,12 +6875,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 24,
-              "bytes": 2490
+              "funcs": 26,
+              "bytes": 2904
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 533
+              "funcs": 1,
+              "bytes": 119
             },
             "failed": {
               "funcs": 21,
@@ -6985,12 +6938,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 21,
-              "bytes": 2442
+              "funcs": 23,
+              "bytes": 2846
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1962
+              "funcs": 9,
+              "bytes": 1558
             },
             "failed": {
               "funcs": 15,
@@ -7023,7 +6976,7 @@
             "compiled": true,
             "warning_count": 1,
             "lnk2005_count": 0,
-            "unresolved_total": 89,
+            "unresolved_total": 88,
             "readiness": "unresolved"
           },
           "matched_funcs": 47,
@@ -7034,12 +6987,12 @@
       "matched_bytes": 32818,
       "relocations": {
         "verified": {
-          "funcs": 160,
-          "bytes": 18310
+          "funcs": 171,
+          "bytes": 20027
         },
         "unproven": {
-          "funcs": 46,
-          "bytes": 7080
+          "funcs": 35,
+          "bytes": 5363
         },
         "failed": {
           "funcs": 80,
@@ -7127,12 +7080,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 2185
+              "funcs": 36,
+              "bytes": 2550
             },
             "unproven": {
-              "funcs": 13,
-              "bytes": 1973
+              "funcs": 10,
+              "bytes": 1608
             },
             "failed": {
               "funcs": 2,
@@ -7176,12 +7129,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 36,
-              "bytes": 1865
+              "funcs": 39,
+              "bytes": 2043
             },
             "unproven": {
-              "funcs": 10,
-              "bytes": 1161
+              "funcs": 7,
+              "bytes": 983
             },
             "failed": {
               "funcs": 2,
@@ -7228,12 +7181,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 3869
+              "funcs": 38,
+              "bytes": 4186
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1423
+              "funcs": 8,
+              "bytes": 1106
             },
             "failed": {
               "funcs": 2,
@@ -7264,12 +7217,12 @@
       "matched_bytes": 16117,
       "relocations": {
         "verified": {
-          "funcs": 134,
-          "bytes": 9540
+          "funcs": 143,
+          "bytes": 10400
         },
         "unproven": {
-          "funcs": 46,
-          "bytes": 5839
+          "funcs": 37,
+          "bytes": 4979
         },
         "failed": {
           "funcs": 9,
@@ -7310,12 +7263,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 28,
-              "bytes": 3071
+              "funcs": 30,
+              "bytes": 3207
             },
             "unproven": {
-              "funcs": 19,
-              "bytes": 1731
+              "funcs": 17,
+              "bytes": 1595
             },
             "failed": {
               "funcs": 1,
@@ -7334,7 +7287,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 38,
+            "unresolved_total": 37,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -7385,7 +7338,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 25,
+            "unresolved_total": 24,
             "readiness": "unresolved"
           },
           "matched_funcs": 42,
@@ -7408,12 +7361,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 16,
-              "bytes": 512
+              "funcs": 17,
+              "bytes": 581
             },
             "unproven": {
-              "funcs": 30,
-              "bytes": 2655
+              "funcs": 29,
+              "bytes": 2586
             },
             "failed": {
               "funcs": 2,
@@ -7433,7 +7386,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 53,
+            "unresolved_total": 51,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -7458,12 +7411,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 1767
+              "funcs": 26,
+              "bytes": 2296
             },
             "unproven": {
-              "funcs": 24,
-              "bytes": 2505
+              "funcs": 20,
+              "bytes": 1976
             },
             "failed": {
               "funcs": 2,
@@ -7483,7 +7436,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 49,
+            "unresolved_total": 48,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -7493,7 +7446,7 @@
           "file": "decomp/src/network/sno_snv_managers.cpp",
           "indicators": {
             "SIZE": 2,
-            "volatile": 1,
+            "volatile": 2,
             "_ReadWriteBarrier": 0,
             "noinline": 0
           },
@@ -7504,12 +7457,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 1893
+              "funcs": 36,
+              "bytes": 2070
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1185
+              "funcs": 9,
+              "bytes": 1008
             },
             "failed": {
               "funcs": 5,
@@ -7532,7 +7485,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 43,
+            "unresolved_total": 42,
             "readiness": "unresolved"
           },
           "matched_funcs": 50,
@@ -7625,12 +7578,12 @@
       "matched_bytes": 20297,
       "relocations": {
         "verified": {
-          "funcs": 128,
-          "bytes": 9104
+          "funcs": 137,
+          "bytes": 10015
         },
         "unproven": {
-          "funcs": 94,
-          "bytes": 9423
+          "funcs": 85,
+          "bytes": 8512
         },
         "failed": {
           "funcs": 18,
@@ -7644,7 +7597,7 @@
       "remaining_difficulty": "unknown",
       "indicators": {
         "SIZE": 25,
-        "volatile": 7,
+        "volatile": 8,
         "_ReadWriteBarrier": 3,
         "noinline": 11
       }
@@ -7722,12 +7675,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 30,
-              "bytes": 2852
+              "funcs": 37,
+              "bytes": 3693
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 841
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 5,
@@ -7805,12 +7758,12 @@
       "matched_bytes": 11705,
       "relocations": {
         "verified": {
-          "funcs": 82,
-          "bytes": 9090
+          "funcs": 89,
+          "bytes": 9931
         },
         "unproven": {
-          "funcs": 9,
-          "bytes": 1361
+          "funcs": 2,
+          "bytes": 520
         },
         "failed": {
           "funcs": 8,
@@ -7837,7 +7790,7 @@
           "indicators": {
             "SIZE": 4,
             "volatile": 5,
-            "_ReadWriteBarrier": 5,
+            "_ReadWriteBarrier": 3,
             "noinline": 0
           },
           "rematch_lines": [
@@ -7847,12 +7800,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 39,
-              "bytes": 2812
+              "funcs": 46,
+              "bytes": 3700
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1015
+              "funcs": 2,
+              "bytes": 127
             },
             "failed": {
               "funcs": 0,
@@ -7880,7 +7833,7 @@
           "indicators": {
             "SIZE": 5,
             "volatile": 2,
-            "_ReadWriteBarrier": 4,
+            "_ReadWriteBarrier": 2,
             "noinline": 20
           },
           "rematch_lines": [
@@ -7892,12 +7845,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 27,
-              "bytes": 3178
+              "funcs": 32,
+              "bytes": 3889
             },
             "unproven": {
-              "funcs": 13,
-              "bytes": 1962
+              "funcs": 8,
+              "bytes": 1251
             },
             "failed": {
               "funcs": 1,
@@ -7937,12 +7890,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 37,
-              "bytes": 3255
+              "funcs": 42,
+              "bytes": 4071
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 891
+              "funcs": 1,
+              "bytes": 75
             },
             "failed": {
               "funcs": 0,
@@ -7981,16 +7934,16 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 29,
-              "bytes": 1673
+              "funcs": 34,
+              "bytes": 2166
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 216
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
-              "funcs": 11,
-              "bytes": 1113
+              "funcs": 9,
+              "bytes": 836
             },
             "unknown": {
               "funcs": 0,
@@ -8007,15 +7960,13 @@
             "0x006C2C90",
             "0x006C2CD0",
             "0x006C2D90",
-            "0x006C2E60",
-            "0x006C2F20",
-            "0x006C3090"
+            "0x006C2E60"
           ],
           "ci": {
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 43,
+            "unresolved_total": 42,
             "readiness": "unresolved"
           },
           "matched_funcs": 43,
@@ -8026,16 +7977,16 @@
       "matched_bytes": 16277,
       "relocations": {
         "verified": {
-          "funcs": 132,
-          "bytes": 10918
+          "funcs": 154,
+          "bytes": 13826
         },
         "unproven": {
-          "funcs": 31,
-          "bytes": 4084
+          "funcs": 11,
+          "bytes": 1453
         },
         "failed": {
-          "funcs": 12,
-          "bytes": 1275
+          "funcs": 10,
+          "bytes": 998
         },
         "unknown": {
           "funcs": 0,
@@ -8046,7 +7997,7 @@
       "indicators": {
         "SIZE": 10,
         "volatile": 13,
-        "_ReadWriteBarrier": 10,
+        "_ReadWriteBarrier": 6,
         "noinline": 21
       }
     },
@@ -8068,12 +8019,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 23,
-              "bytes": 2478
+              "funcs": 32,
+              "bytes": 3842
             },
             "unproven": {
-              "funcs": 17,
-              "bytes": 2360
+              "funcs": 8,
+              "bytes": 996
             },
             "failed": {
               "funcs": 2,
@@ -8093,7 +8044,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 70,
+            "unresolved_total": 69,
             "readiness": "unresolved"
           },
           "matched_funcs": 42,
@@ -8155,12 +8106,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 1215
+              "funcs": 39,
+              "bytes": 1984
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 1119
+              "funcs": 2,
+              "bytes": 350
             },
             "failed": {
               "funcs": 0,
@@ -8197,12 +8148,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 881
+              "funcs": 33,
+              "bytes": 963
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 82
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 2,
@@ -8287,12 +8238,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 17,
-              "bytes": 1805
+              "funcs": 19,
+              "bytes": 2171
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 366
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 0,
@@ -8309,7 +8260,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 26,
+            "unresolved_total": 24,
             "readiness": "unresolved"
           },
           "matched_funcs": 19,
@@ -8354,7 +8305,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 12,
+            "unresolved_total": 11,
             "readiness": "unresolved"
           },
           "matched_funcs": 23,
@@ -8365,12 +8316,12 @@
       "matched_bytes": 15222,
       "relocations": {
         "verified": {
-          "funcs": 154,
-          "bytes": 10829
+          "funcs": 173,
+          "bytes": 13410
         },
         "unproven": {
-          "funcs": 30,
-          "bytes": 3981
+          "funcs": 11,
+          "bytes": 1400
         },
         "failed": {
           "funcs": 6,
@@ -8408,12 +8359,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 23,
-              "bytes": 1899
+              "funcs": 25,
+              "bytes": 2091
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 469
+              "funcs": 2,
+              "bytes": 277
             },
             "failed": {
               "funcs": 18,
@@ -8449,7 +8400,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 53,
+            "unresolved_total": 52,
             "readiness": "unresolved"
           },
           "matched_funcs": 45,
@@ -8470,12 +8421,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 24,
-              "bytes": 1887
+              "funcs": 27,
+              "bytes": 2318
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 933
+              "funcs": 4,
+              "bytes": 502
             },
             "failed": {
               "funcs": 17,
@@ -8510,7 +8461,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 56,
+            "unresolved_total": 55,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8530,12 +8481,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 37,
-              "bytes": 1841
+              "funcs": 41,
+              "bytes": 2126
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 784
+              "funcs": 4,
+              "bytes": 499
             },
             "failed": {
               "funcs": 0,
@@ -8552,7 +8503,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 36,
+            "unresolved_total": 35,
             "readiness": "unresolved"
           },
           "matched_funcs": 45,
@@ -8563,12 +8514,12 @@
       "matched_bytes": 10725,
       "relocations": {
         "verified": {
-          "funcs": 84,
-          "bytes": 5627
+          "funcs": 93,
+          "bytes": 6535
         },
         "unproven": {
-          "funcs": 19,
-          "bytes": 2186
+          "funcs": 10,
+          "bytes": 1278
         },
         "failed": {
           "funcs": 35,
@@ -8605,12 +8556,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 41,
-              "bytes": 2261
+              "funcs": 44,
+              "bytes": 2649
             },
             "unproven": {
-              "funcs": 5,
-              "bytes": 678
+              "funcs": 2,
+              "bytes": 290
             },
             "failed": {
               "funcs": 2,
@@ -8630,7 +8581,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 63,
+            "unresolved_total": 60,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8652,12 +8603,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 2563
+              "funcs": 40,
+              "bytes": 3139
             },
             "unproven": {
-              "funcs": 10,
-              "bytes": 1357
+              "funcs": 5,
+              "bytes": 781
             },
             "failed": {
               "funcs": 3,
@@ -8699,12 +8650,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 25,
-              "bytes": 1877
+              "funcs": 44,
+              "bytes": 4254
             },
             "unproven": {
-              "funcs": 20,
-              "bytes": 2458
+              "funcs": 1,
+              "bytes": 81
             },
             "failed": {
               "funcs": 3,
@@ -8725,7 +8676,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 51,
+            "unresolved_total": 45,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8744,12 +8695,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 926
+              "funcs": 25,
+              "bytes": 1142
             },
             "unproven": {
-              "funcs": 5,
-              "bytes": 384
+              "funcs": 2,
+              "bytes": 168
             },
             "failed": {
               "funcs": 21,
@@ -8788,7 +8739,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 105,
+            "unresolved_total": 91,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8810,12 +8761,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 43,
-              "bytes": 2595
+              "funcs": 46,
+              "bytes": 2964
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 369
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 2,
@@ -8835,7 +8786,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 38,
+            "unresolved_total": 37,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8859,12 +8810,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 37,
-              "bytes": 3714
+              "funcs": 42,
+              "bytes": 4162
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 885
+              "funcs": 3,
+              "bytes": 437
             },
             "failed": {
               "funcs": 3,
@@ -8885,7 +8836,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 42,
+            "unresolved_total": 41,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8907,12 +8858,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 2352
+              "funcs": 42,
+              "bytes": 3191
             },
             "unproven": {
-              "funcs": 13,
-              "bytes": 1361
+              "funcs": 5,
+              "bytes": 522
             },
             "failed": {
               "funcs": 1,
@@ -8931,7 +8882,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 29,
+            "unresolved_total": 26,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -8942,12 +8893,12 @@
       "matched_bytes": 25457,
       "relocations": {
         "verified": {
-          "funcs": 237,
-          "bytes": 16288
+          "funcs": 283,
+          "bytes": 21501
         },
         "unproven": {
-          "funcs": 64,
-          "bytes": 7492
+          "funcs": 18,
+          "bytes": 2279
         },
         "failed": {
           "funcs": 35,
@@ -9033,12 +8984,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 2,
-              "bytes": 54
+              "funcs": 3,
+              "bytes": 76
             },
             "unproven": {
-              "funcs": 1,
-              "bytes": 22
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 2,
@@ -9078,12 +9029,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 909
+              "funcs": 34,
+              "bytes": 932
             },
             "unproven": {
-              "funcs": 1,
-              "bytes": 23
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 0,
@@ -9123,12 +9074,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 41,
-              "bytes": 3523
+              "funcs": 42,
+              "bytes": 3675
             },
             "unproven": {
-              "funcs": 1,
-              "bytes": 152
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 0,
@@ -9166,12 +9117,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 46,
-              "bytes": 5118
+              "funcs": 47,
+              "bytes": 5281
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 354
+              "funcs": 1,
+              "bytes": 191
             },
             "failed": {
               "funcs": 0,
@@ -9211,12 +9162,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 2704
+              "funcs": 38,
+              "bytes": 3131
             },
             "unproven": {
-              "funcs": 5,
-              "bytes": 579
+              "funcs": 1,
+              "bytes": 152
             },
             "failed": {
               "funcs": 4,
@@ -9379,7 +9330,7 @@
           "file": "decomp/src/vehicle/vehicle_sim_arbiter.cpp",
           "indicators": {
             "SIZE": 6,
-            "volatile": 2,
+            "volatile": 5,
             "_ReadWriteBarrier": 0,
             "noinline": 19
           },
@@ -9389,12 +9340,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 3368
+              "funcs": 36,
+              "bytes": 3744
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 777
+              "funcs": 4,
+              "bytes": 401
             },
             "failed": {
               "funcs": 1,
@@ -9435,12 +9386,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 37,
-              "bytes": 2718
+              "funcs": 38,
+              "bytes": 2849
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 324
+              "funcs": 2,
+              "bytes": 193
             },
             "failed": {
               "funcs": 1,
@@ -9470,12 +9421,12 @@
       "matched_bytes": 26921,
       "relocations": {
         "verified": {
-          "funcs": 289,
-          "bytes": 22830
+          "funcs": 301,
+          "bytes": 24124
         },
         "unproven": {
-          "funcs": 24,
-          "bytes": 2756
+          "funcs": 12,
+          "bytes": 1462
         },
         "failed": {
           "funcs": 18,
@@ -9489,7 +9440,7 @@
       "remaining_difficulty": "unknown",
       "indicators": {
         "SIZE": 19,
-        "volatile": 2,
+        "volatile": 5,
         "_ReadWriteBarrier": 2,
         "noinline": 24
       }
@@ -9594,12 +9545,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 2631
+              "funcs": 36,
+              "bytes": 2975
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 390
+              "funcs": 1,
+              "bytes": 46
             },
             "failed": {
               "funcs": 10,
@@ -9649,12 +9600,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 2667
+              "funcs": 35,
+              "bytes": 3013
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 346
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 7,
@@ -9701,12 +9652,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 2514
+              "funcs": 35,
+              "bytes": 2640
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 1195
+              "funcs": 5,
+              "bytes": 1069
             },
             "failed": {
               "funcs": 5,
@@ -9797,12 +9748,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 37,
-              "bytes": 3124
+              "funcs": 39,
+              "bytes": 3371
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 247
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 3,
@@ -9849,12 +9800,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 3080
+              "funcs": 37,
+              "bytes": 3244
             },
             "unproven": {
-              "funcs": 12,
-              "bytes": 1272
+              "funcs": 10,
+              "bytes": 1108
             },
             "failed": {
               "funcs": 1,
@@ -9873,7 +9824,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 27,
+            "unresolved_total": 26,
             "readiness": "unresolved"
           },
           "matched_funcs": 48,
@@ -9897,12 +9848,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 28,
-              "bytes": 1358
+              "funcs": 30,
+              "bytes": 1458
             },
             "unproven": {
-              "funcs": 15,
-              "bytes": 1467
+              "funcs": 13,
+              "bytes": 1367
             },
             "failed": {
               "funcs": 1,
@@ -9921,7 +9872,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 40,
+            "unresolved_total": 39,
             "readiness": "unresolved"
           },
           "matched_funcs": 44,
@@ -9987,12 +9938,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 36,
-              "bytes": 2570
+              "funcs": 38,
+              "bytes": 2767
             },
             "unproven": {
-              "funcs": 10,
-              "bytes": 1069
+              "funcs": 8,
+              "bytes": 872
             },
             "failed": {
               "funcs": 0,
@@ -10020,12 +9971,12 @@
       "matched_bytes": 30063,
       "relocations": {
         "verified": {
-          "funcs": 273,
-          "bytes": 21345
+          "funcs": 291,
+          "bytes": 22869
         },
         "unproven": {
-          "funcs": 60,
-          "bytes": 6610
+          "funcs": 42,
+          "bytes": 5086
         },
         "failed": {
           "funcs": 29,
@@ -10062,12 +10013,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 1419
+              "funcs": 25,
+              "bytes": 1922
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 503
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 0,
@@ -10106,12 +10057,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 28,
-              "bytes": 793
+              "funcs": 30,
+              "bytes": 836
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 43
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 0,
@@ -10195,12 +10146,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 2,
-              "bytes": 147
+              "funcs": 8,
+              "bytes": 346
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 263
+              "funcs": 3,
+              "bytes": 64
             },
             "failed": {
               "funcs": 9,
@@ -10289,12 +10240,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 9,
-              "bytes": 1449
+              "funcs": 11,
+              "bytes": 1521
             },
             "unproven": {
-              "funcs": 23,
-              "bytes": 4273
+              "funcs": 21,
+              "bytes": 4201
             },
             "failed": {
               "funcs": 1,
@@ -10333,12 +10284,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 7,
-              "bytes": 505
+              "funcs": 17,
+              "bytes": 855
             },
             "unproven": {
-              "funcs": 10,
-              "bytes": 350
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 8,
@@ -10364,7 +10315,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 31,
+            "unresolved_total": 30,
             "readiness": "unresolved"
           },
           "matched_funcs": 25,
@@ -10476,12 +10427,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 9,
-              "bytes": 821
+              "funcs": 10,
+              "bytes": 880
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 129
+              "funcs": 1,
+              "bytes": 70
             },
             "failed": {
               "funcs": 3,
@@ -10522,12 +10473,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 2,
-              "bytes": 56
+              "funcs": 6,
+              "bytes": 218
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 716
+              "funcs": 4,
+              "bytes": 554
             },
             "failed": {
               "funcs": 0,
@@ -10564,12 +10515,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 18,
-              "bytes": 2655
+              "funcs": 20,
+              "bytes": 3050
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 395
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 5,
@@ -10592,7 +10543,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 61,
+            "unresolved_total": 59,
             "readiness": "unresolved"
           },
           "matched_funcs": 25,
@@ -10638,7 +10589,7 @@
             "compiled": true,
             "warning_count": 0,
             "lnk2005_count": 0,
-            "unresolved_total": 10,
+            "unresolved_total": 9,
             "readiness": "unresolved"
           },
           "matched_funcs": 4,
@@ -10691,12 +10642,12 @@
       "matched_bytes": 21810,
       "relocations": {
         "verified": {
-          "funcs": 159,
-          "bytes": 10986
+          "funcs": 189,
+          "bytes": 12769
         },
         "unproven": {
-          "funcs": 74,
-          "bytes": 8032
+          "funcs": 44,
+          "bytes": 6249
         },
         "failed": {
           "funcs": 36,
@@ -10953,8 +10904,8 @@
     }
   ],
   "regressions": {
-    "status": "unknown",
-    "reason": "no previous dashboard",
+    "status": "compared",
+    "unknown": [],
     "changes": []
   }
 }

@@ -1,10 +1,9 @@
 #include "render/GraphicsManagerCore.h"
+#include "common/ReadWriteBarrier.h"
 #include <string.h>
 
 extern "C" long __cdecl _InterlockedExchange(long volatile *Target, long Value);
-extern "C" void __cdecl _ReadWriteBarrier(void);
 #pragma intrinsic(_InterlockedExchange)
-#pragma intrinsic(_ReadWriteBarrier)
 
 // FUNCTION: DRIVER 0x00BA9CE0
 void ShaderParamBlock::AddVec4ArrayCopy(const uint32_t *param_id, const Vec4Ex *vecs, int32_t vec_count) {
@@ -582,7 +581,7 @@ static inline SubMeshResource *ResolveSubMeshHandle(uint64_t uid) {
 }
 
 // FUNCTION: DRIVER 0x00BAB930
-void GraphicsManager::UpdateDynamicMeshBuffers(const uint64_t *mesh_uid, uint32_t vertex_count, uint32_t index_count, DynamicMeshFillCallback *cb) {
+void GraphicsManager::UpdateDynamicMeshBuffers(const uint64_t *mesh_uid, uint32_t vertex_count, uint32_t index_count, DynamicMeshFillCallbackRef cb) {
     if (*mesh_uid != 0xFFFFFFFFFFFFFFFFULL) {
         SubMeshResource *submesh = ResolveSubMeshHandle(*mesh_uid);
         D3DIndexBuffer *ib = submesh->geometry.index_buffer;
@@ -591,7 +590,7 @@ void GraphicsManager::UpdateDynamicMeshBuffers(const uint64_t *mesh_uid, uint32_
         vb->Lock();
         void *ib_ptr = ib->GetWritePtr();
         void *vb_ptr = vb->GetWritePtr();
-        (*reinterpret_cast<DynamicMeshFillCallback * const volatile *>(&cb))->Fill(DynamicMeshStreamId(), vb_ptr, vertex_count, ib_ptr, index_count);
+        static_cast<DynamicMeshFillCallback *>(*static_cast<void * const volatile *>(&cb.ptr))->Fill(DynamicMeshStreamId(), vb_ptr, vertex_count, ib_ptr, index_count);
         ib->Unlock();
         vb->Unlock();
         g_Graphics_ResourceMutationBusy = 0;

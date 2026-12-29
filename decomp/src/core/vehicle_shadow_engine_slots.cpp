@@ -32,7 +32,7 @@ void VehicleShadowManager::RebuildGpuMeshBuffers() {
     uint32_t indexCount = desc.GetIndexCount();
     GraphicsManager *gm = Engine::GetSingleton()->m_graphicsManager;
     gm->UpdateDynamicMeshBuffers(
-        &m_atlasTextureHandle, vertexCount, indexCount, PtrArg<VehicleShadowMeshDesc>(&desc));
+        &m_atlasTextureHandle, vertexCount, indexCount, DynamicMeshFillCallbackRef(&desc));
 }
 
 // FUNCTION: DRIVER 0x00535C80

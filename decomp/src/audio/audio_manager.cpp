@@ -227,13 +227,13 @@ void AudioManager::SetListenerCount(uint32_t count) {
 }
 
 // FUNCTION: DRIVER 0x008497D0
-void AudioManager::RemoveStreamedBank(ChunkSoundBank *bank) {
+void AudioManager::RemoveStreamedBank(ChunkSoundBankPtr bank) {
     typedef AudioPoolList<ChunkSoundBank *, 50> BankPool;
     BankPool::Link *end = &m_streamedBankPool.m_sentinel;
     BankPool::Link *it = m_streamedBankPool.m_sentinel.next;
     while (it != end) {
         BankPool::Node *node = static_cast<BankPool::Node *>(it);
-        if (node->value == bank) {
+        if (node->value == bank.m_ptr) {
             BankPool::Link *prev = it->prev;
             BankPool::Link *next = it->next;
             prev->next = next;

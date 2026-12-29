@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_WORLD_STREAMING_H
 #define DSF_SPIKE_WORLD_STREAMING_H
 
+#include "world/PhysicsWorld.h"
 #include "profile/InputControlSetManager.h"
 #include "profile/InputControlSlot.h"
 #include "world/AnimatedPropManager.h"
@@ -37,7 +38,6 @@ struct ServiceProxy {
 extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
-extern void *g_PhysicsWorldHandle;
 extern void __cdecl PhysicsWorld_AttachSectorJnr(void *world, void *jnrRes, void *callbackObj);
 extern void __cdecl PhysicsWorld_DetachSectorJnr(void *world, void *jnrRes);
 extern void __cdecl PhysicsWorld_ResetSector(void *world);
@@ -238,8 +238,9 @@ struct ScenePropBitset {
     ScenePropBitset();
 };
 
-class PropSystem {
+class __declspec(align(8)) PropSystem {
 public:
+    void *m_vftable; // +0x00
     void ApplyDisabledTypesToSector(NonTrivialPtrArg<SceneResource> sector);
 };
 

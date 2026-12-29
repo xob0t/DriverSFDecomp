@@ -1,7 +1,7 @@
 #ifndef DSF_DECOMP_AI_PATH_MANAGER_STUCK_H
 #define DSF_DECOMP_AI_PATH_MANAGER_STUCK_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "ai/AIRoute.h"
 #include "ai/AIVec4.h"
 #include "ai/AIMat44.h"
@@ -40,12 +40,7 @@ extern float   __cdecl Math_FastSin(float angle);
 // ---------------------------------------------------------------------------
 // ServiceSlotRef & PtrHandleArg
 // ---------------------------------------------------------------------------
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct PtrHandleArg {
@@ -288,7 +283,7 @@ public:
 
     __declspec(noinline) bool8_t IsCurrentRequest(PtrHandleArg<LowLevelAIPathRequest> req) const;
     __declspec(noinline) PtrHandleArg<LowLevelAIPathRequest> FindRequestById(const int32_t &requestId);
-    __declspec(noinline) bool8_t CancelRequest(const int32_t &requestId);
+    __declspec(noinline) bool8_t CancelRequest(const int32_t *requestId);
     int32_t SubmitRequest(AIVehicleController *ctrl, void *cb, float spliceStart, float planStart, float sampleDt, bool isReverseRecovery);
 };
 DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIPathManager, m_pendingTasks) == 0x04, llpm_arr);
@@ -366,8 +361,9 @@ DSF_AI2_STATIC_ASSERT(sizeof(AIStuckPropFragmentVisitor) == 0x1C, stuck_frag_vis
 extern void *g_vftable_AIStuckRuntimePropVisitor[];
 extern void *g_vftable_AIStuckPropFragmentVisitor[];
 
-class PropSystem {
+class __declspec(align(8)) PropSystem {
 public:
+    void *m_vftable; // +0x00
     PropTypeProxy CopyPropTypeProxy(const PropEntity *entity, uint32_t handleTag) const;
     bool8_t EnumerateActiveRuntimeProps(IPropVisitor *visitor);
 };
@@ -414,6 +410,7 @@ DSF_AI2_STATIC_ASSERT(sizeof(VehicleQueryList700) == 0x20E4, vql_size);
 
 class GameVehicleManager {
 public:
+    void *m_vtables[3]; // +0x00
     void QueryVehiclesInRadius(const AIVec4 *pos, float radius, VehicleQueryList700 *outList, void *filter, bool8_t includeCoupled, bool8_t includeUncoupled, bool8_t useObb);
 };
 

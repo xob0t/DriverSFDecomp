@@ -289,7 +289,7 @@ MultiplayerHUD::MultiplayerHUD(MenuDescriptor *descriptor)
 }
 
 // FUNCTION: DRIVER 0x006D48B0
-void __stdcall MmDk_Object_SyncParentTransform(MmDkObject *obj) {
+void MultiplayerHUD::SyncParentTransform(MmDkObject *obj) {
     MmDkObject *parent = obj->m_parent;
     if (obj->IsAInline(MmDk_GetRuntimeContext())) {
         if (parent != 0 && parent->IsAInline(MmDk_GetRuntimeContext())) {

@@ -1,11 +1,14 @@
 #ifndef DSF_SPIKE_COCKPIT_OCCUPANT_H
 #define DSF_SPIKE_COCKPIT_OCCUPANT_H
 
+#include "render/RenderStateStack.h"
 #include "dsf_decomp.h"
 #include "cockpit/DroppedAccessory.h"
 #include "common/VehicleDeletionListener.h"
 #include "world/PhysicsFragmentPool.h"
 #include <math.h>
+
+#include <stddef.h>
 
 struct Vec4fInit : public Vec4f {
     Vec4fInit() {}
@@ -40,13 +43,8 @@ struct Mat34f {
     Vec4f row2;
 };
 
-struct Mat44IdentityTag {};
-
 struct Mat44 : public Mat44f {
     Mat44() {}
-    explicit Mat44(Mat44IdentityTag) {
-        SetIdentity();
-    }
     void SetIdentity();
 };
 
@@ -58,6 +56,7 @@ struct RenderContextArg {
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     bool IsActive();
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
@@ -270,10 +269,10 @@ public:
     }
 };
 
-class ShiftRenderableBase : public ShiftRenderableLinkBase {
+class ShiftRenderableVBase { public: virtual ~ShiftRenderableVBase() {} };
+class ShiftRenderableBase : public ShiftRenderableLinkBase, public ShiftRenderableVBase {
 public:
     explicit ShiftRenderableBase(void *cb) : ShiftRenderableLinkBase(cb) {}
-    virtual ~ShiftRenderableBase() {}
 };
 
 template <typename T, int Capacity, int Align = 4>
@@ -515,9 +514,34 @@ public:
     void ClearLookAtActive();
 };
 
+class InCarArmsBatchRenderer {
+public:
+    int32_t RenderBatchCallback(const InCarArmsRenderBatch *batch, void *p2, void *p3, void *p4, void *p5);
+};
+
 // External functions
 extern Mat44 __cdecl VehicleOccupant_BuildSeatAttachmentMatrix(GameVehicle *veh, int32_t seatIndex);
-extern void __cdecl RenderStateStack_PushLayerB(uint8_t layer);
-extern void __cdecl RenderStateStack_PopLayerB();
+
+#include <stddef.h>
+#define DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(cond, name) typedef char dsf_cockpit_occupant_sa_##name[(cond) ? 1 : -1]
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(Mat34f) == 0x30, Mat34f_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Mat34f, row0) == 0, Mat34f_row0);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Mat34f, row1) == 0x10, Mat34f_row1);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Mat34f, row2) == 0x20, Mat34f_row2);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(CharacterHeldAccessory) == 0x88, CharacterHeldAccessory_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterHeldAccessory, m_worldMatrix) == 0, CharacterHeldAccessory_m_worldMatrix);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterHeldAccessory, m_attachBoneIndex) == 0x80, CharacterHeldAccessory_m_attachBoneIndex);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(BallisticPropFragment) == 0x98, BallisticPropFragment_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(BallisticPropFragment, m_alignForce) == 0, BallisticPropFragment_m_alignForce);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(BallisticPropFragment, m_field80) == 0x80, BallisticPropFragment_m_field80);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(CharacterUpdateOutput) == 0x120, CharacterUpdateOutput_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, m_matrix) == 0, CharacterUpdateOutput_m_matrix);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, m_field11C) == 0x11C, CharacterUpdateOutput_m_field11C);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(CharacterBase) == 0x32C, CharacterBase_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterBase, m_worldMatrix) == 0, CharacterBase_m_worldMatrix);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterBase, m_useAsyncSkinning) == 0x32B, CharacterBase_m_useAsyncSkinning);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(InCarArmsRenderItem) == 0x50, InCarArmsRenderItem_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(InCarArmsRenderItem, m_arms) == 0x44, InCarArmsRenderItem_m_arms);
+#undef DSF_COCKPIT_OCCUPANT_STATIC_ASSERT
 
 #endif // DSF_SPIKE_COCKPIT_OCCUPANT_H

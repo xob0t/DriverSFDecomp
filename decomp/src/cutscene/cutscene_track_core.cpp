@@ -72,7 +72,7 @@ CutsceneScene *CutsceneScene::ScalarDeletingDtor(uint32_t flags) {
 }
 
 // FUNCTION: DRIVER 0x008202C0
-void CutsceneTrackBase::StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {
+void CutsceneCameraTrackBase::StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {
     if (ShouldStepWithSubticks()) {
         EvaluateAtTime(static_cast<float>(subTick) * (1.0f / 120.0f) + stepTime.m_prevFrameTime);
     } else if (!m_isEvaluated) {
@@ -81,7 +81,7 @@ void CutsceneTrackBase::StepEvaluate(const CutsceneStepTime &stepTime, int32_t s
 }
 
 // FUNCTION: DRIVER 0x00820330
-void CutsceneTrackBase::SyncAtFrameTime(const CutsceneStepTime &stepTime) {
+void CutsceneCameraTrackBase::SyncAtFrameTime(const CutsceneStepTime &stepTime) {
     if (!ShouldStepWithSubticks()) {
         EvaluateAtTime(stepTime.m_frameTime);
     }
@@ -95,7 +95,7 @@ CutsceneCameraTrackBase::CutsceneCameraTrackBase()
 }
 
 // FUNCTION: DRIVER 0x008203B0
-bool8_t __cdecl ICF_ReturnFalse() {
+bool8_t IcfBoolStub::ReturnFalse() {
     return 0;
 }
 
@@ -300,7 +300,7 @@ void *CutsceneTrackBase::ResolveAnimResource(uint32_t stringId) {
 }
 
 // FUNCTION: DRIVER 0x00821EE0
-bool CutsceneTrackBase::IsParentReady() {
+bool CutsceneTransformTrackBase::IsParentReady() {
     if (GetParentTrackUid() != 0) {
         CutsceneScene *scene = m_ownerScene;
         CutsceneTrackPtr parent = scene->FindActiveTrackByUid(GetParentTrackUid());

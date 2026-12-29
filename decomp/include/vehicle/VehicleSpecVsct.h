@@ -358,4 +358,43 @@ public:
     float GetNeedleValue(int32_t index) const;
 };
 
+#include <stddef.h>
+#define DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(cond, name) typedef char dsf_vehicle_spec_vsct_sa_##name[(cond) ? 1 : -1]
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VsctRecord) == 0x1C, VsctRecord_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VsctRecord, spoolId) == 0, VsctRecord_spoolId);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VsctRecord, category) == 0x1B, VsctRecord_category);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleShaderVariantGroup) == 0xDC4, VehicleShaderVariantGroup_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleShaderVariantGroup, m_variants) == 0, VehicleShaderVariantGroup_m_variants);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleShaderVariantGroup, m_count) == 0xDC0, VehicleShaderVariantGroup_m_count);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleShaderVariantGroupList) == 0x2950, VehicleShaderVariantGroupList_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleShaderVariantGroupList, m_groups) == 0, VehicleShaderVariantGroupList_m_groups);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleShaderVariantGroupList, m_count) == 0x294C, VehicleShaderVariantGroupList_m_count);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleSpecConfig) == 0x32DC, VehicleSpecConfig_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSpecConfig, m_variantGroups) == 0, VehicleSpecConfig_m_variantGroups);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSpecConfig, m_byte_2950) == 0x2950, VehicleSpecConfig_m_byte_2950);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSpecConfig, m_params) == 0x2960, VehicleSpecConfig_m_params);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleModelNode) == 0x50, VehicleModelNode_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelNode, meshUid) == 0, VehicleModelNode_meshUid);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelNode, type) == 8, VehicleModelNode_type);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelNode, meshSlotIndex) == 0x42, VehicleModelNode_meshSlotIndex);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleAttachmentData) == 0x20, VehicleAttachmentData_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleAttachmentData, position) == 0, VehicleAttachmentData_position);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleAttachmentData, direction) == 0x10, VehicleAttachmentData_direction);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleCameraLocatorData) == 0x30, VehicleCameraLocatorData_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorData, position) == 0, VehicleCameraLocatorData_position);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorData, direction) == 0x10, VehicleCameraLocatorData_direction);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorData, fov) == 0x20, VehicleCameraLocatorData_fov);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleAttachmentOut) == 0x2C, VehicleAttachmentOut_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleAttachmentOut, position) == 0, VehicleAttachmentOut_position);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleAttachmentOut, partIndex) == 0x20, VehicleAttachmentOut_partIndex);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleAttachmentOut, nodeIndex) == 0x24, VehicleAttachmentOut_nodeIndex);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleAttachmentOut, valid) == 0x28, VehicleAttachmentOut_valid);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleDeformablePartTransform) == 0xB0, VehicleDeformablePartTransform_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleDeformablePartTransform, transform) == 0, VehicleDeformablePartTransform_transform);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleSubMeshRegion) == 0x30, VehicleSubMeshRegion_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSubMeshRegion, regionMask) == 0x24, VehicleSubMeshRegion_regionMask);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleLodRenderList) == 0x300, VehicleLodRenderList_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleLodRenderList, entries) == 0, VehicleLodRenderList_entries);
+#undef DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT
+
 #endif // DSF_SPIKE_VEHICLE_SPEC_VSCT_H

@@ -1,6 +1,8 @@
 #ifndef DSF_SPIKE_UI_FONT_DIALOG_H
 #define DSF_SPIKE_UI_FONT_DIALOG_H
 
+#include "ui/UiTextCopy.h"
+#include "common/HashCrc32.h"
 #include "common/dsf_base.h"
 #include "common/PoolListLink.h"
 #include <stddef.h>
@@ -49,7 +51,8 @@ struct FixedVector {
         ++m_count;
     }
 
-    void Erase(T *it) {
+    Iterator Erase(Iterator pos) {
+        T *it = pos.m_ptr;
         T *src = it + 1;
         T *end = End();
         if (src != end) {
@@ -61,6 +64,7 @@ struct FixedVector {
             } while (src != end);
         }
         --m_count;
+        return pos;
     }
 };
 
@@ -334,14 +338,23 @@ struct FChunkRequestFlags {
     FChunkRequestFlags(const FChunkRequestFlags &other) : m_flags(other.m_flags) {}
 };
 
-struct FChunkRequestHandle {
-    FChunkRequest *m_ptr;
+class ChunkBatchLoader : public FChunkRequest {
+};
+
+template <typename T>
+struct ObjectHandle {
+    T *ptr;
+    ObjectHandle() : ptr(0) {}
+    explicit ObjectHandle(T *p) : ptr(p) {}
+    ObjectHandle(const ObjectHandle &rhs) : ptr(rhs.ptr) {}
+    ~ObjectHandle() {}
 };
 
 class AsyncFChunkLoader {
 public:
-    FChunkRequestHandle CreateRequest(FChunkRequestFlags flags);
-    void SubmitRequest(FChunkRequest *request);
+    void **m_vftable; // +0x00
+    ObjectHandle<ChunkBatchLoader> CreateRequest(FChunkRequestFlags flags);
+    void SubmitRequest(ChunkBatchLoader *request);
     void ReleaseRequest(FChunkRequest **requestInOut);
 };
 
@@ -373,8 +386,6 @@ public:
     void *ScalarDeletingDtor(uint8_t flags);
 };
 
-extern uint32_t __cdecl Hash_ComputeCrc32(const uint8_t *data, uint32_t len, uint32_t crc);
-extern const uint8_t k_FontsChunkTag;
 
 // =========================================================================
 // Engine Directory & Services
@@ -432,8 +443,7 @@ struct VaListArg {
     va_list args;
 };
 
-extern void __cdecl UiText_CopyAsciiToWide(uint16_t *dstWide, int32_t maxChars, const char *srcAscii);
-extern void __cdecl UiText_FormatLocalized(uint16_t *dstWide, int32_t maxChars, const char *keyOrFmt, va_list args);
+#include "ui/UiTextFormat.h"
 extern void __cdecl UiText_FormatWide(uint16_t *dstWide, int32_t maxChars, const uint16_t *fmtWide, va_list args);
 
 // =========================================================================
@@ -496,7 +506,7 @@ public:
 
 class MenuController;
 
-extern void __stdcall MmDkHost_PushOrJumpScreen(MenuController *menuHost, const char *screenName, bool8_t replaceTop);
+// 0x0072A780 is ConnectingDialog::PushOrJumpScreen (__thiscall)
 
 class ErrorMessageDialog : public SystemMessageDialog {
 public:
@@ -518,6 +528,7 @@ class ConnectingDialog : public SystemMessageDialog {
 public:
     int32_t m_state; // +0xA28 (slot +0x1960)
     int32_t m_padA2C;// +0xA2C (slot +0x1964)
+    void PushOrJumpScreen(MenuController *menuHost, const char *screenName, bool8_t replaceTop);
 };
 
 class ErrorMessageSlot {
@@ -530,10 +541,9 @@ public:
 
 class ErrorMessageManager {
 public:
-    ErrorMessageSlot m_prioritySlots[11];      // +0x00000..+0x11777
-    uint32_t         m_activePriorityQueue[11];// +0x11778..+0x117A3
-    uint32_t         m_activePriorityCount;    // +0x117A4
-    MenuController  *m_menuHost;               // +0x117A8
+    ErrorMessageSlot         m_prioritySlots[11];      // +0x00000..+0x11777
+    FixedVector<uint32_t, 11> m_activePriorityQueue;   // +0x11778..+0x117A7
+    MenuController          *m_menuHost;               // +0x117A8
     uint32_t         m_field117AC;             // +0x117AC
 
     uint32_t OpenSimpleAscii(int32_t priority, void *trackerList, void *cbTarget, SystemDialogCallbackFn cbFn, const char *title, const char *body, const char *confirmBtn);
@@ -552,5 +562,38 @@ public:
     ErrorMessageManager *GetErrorMessageManager() { return &m_errorMsgMgr; }
 };
 DSF_LAYOUT_ASSERT(offsetof(FrontendOverlayManager, m_errorMsgMgr) == 4, overlay_error_manager);
+
+#define DSF_UI_FONT_DIALOG_STATIC_ASSERT(cond, name) typedef char dsf_ui_font_dialog_sa_##name[(cond) ? 1 : -1]
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(AtlasPageDesc) == 0x20, AtlasPageDesc_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(AtlasPageDesc, m_refCount) == 0x14, AtlasPageDesc_m_refCount);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(AtlasPageDesc, m_dirtyFlag) == 0x19, AtlasPageDesc_m_dirtyFlag);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(AtlasEntry) == 0xA4, AtlasEntry_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(AtlasEntry, m_pageCount) == 0x8C, AtlasEntry_m_pageCount);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(AtlasEntry, m_texture) == 0x90, AtlasEntry_m_texture);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(AtlasEntry, m_age) == 0x9C, AtlasEntry_m_age);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontGlyph) == 0x14, FontGlyph_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(FontGlyph, m_code) == 0, FontGlyph_m_code);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontPageTexture) == 0x40, FontPageTexture_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(CallbackHandle) == 0x14, CallbackHandle_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(CallbackHandle, m_fn) == 12, CallbackHandle_m_fn);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(CallbackHandle, m_field10) == 0x10, CallbackHandle_m_field10);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(SystemDialogClient) == 0x54, SystemDialogClient_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemDialogClient, m_priority) == 0x44, SystemDialogClient_m_priority);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemDialogClient, m_dialogId) == 0x48, SystemDialogClient_m_dialogId);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemDialogClient, m_flag50) == 0x50, SystemDialogClient_m_flag50);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(SystemMessageDialog) == 0xA28, SystemMessageDialog_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemMessageDialog, m_callback) == 4, SystemMessageDialog_m_callback);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemMessageDialog, m_titleWide) == 0x18, SystemMessageDialog_m_titleWide);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemMessageDialog, m_bodyWide) == 0x218, SystemMessageDialog_m_bodyWide);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(SystemMessageDialog, m_cbDismissFlag) == 0xA24, SystemMessageDialog_m_cbDismissFlag);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(ErrorMessageDialog) == 0xF38, ErrorMessageDialog_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(ConnectingDialog) == 0xA30, ConnectingDialog_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(ErrorMessageSlot) == 0x1968, ErrorMessageSlot_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageSlot, m_errorDialog) == 0, ErrorMessageSlot_m_errorDialog);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageSlot, m_connectingDialog) == 0xF38, ErrorMessageSlot_m_connectingDialog);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(ErrorMessageManager) == 0x117B0, ErrorMessageManager_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageManager, m_activePriorityQueue) == 0x11778, ErrorMessageManager_m_activePriorityQueue);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageManager, m_menuHost) == 0x117A8, ErrorMessageManager_m_menuHost);
+#undef DSF_UI_FONT_DIALOG_STATIC_ASSERT
 
 #endif // DSF_SPIKE_UI_FONT_DIALOG_H

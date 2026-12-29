@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_MINIMAP_MSPACE_H
 #define DSF_SPIKE_MINIMAP_MSPACE_H
 
+#include "ui/PauseMenuState.h"
 #include <stddef.h>
 #include <intrin.h>
 #include "common/dsf_base.h"
@@ -54,11 +55,11 @@ class MinimapMarkerManager;
 class ShiftRenderOwner;
 class MinimapVehicleQuadGen;
 
-struct RenderTargetHandle {
+struct MinimapRenderTargetHandle {
     uint32_t handle;
 
-    RenderTargetHandle() {}
-    RenderTargetHandle(uint32_t h) : handle(h) {}
+    MinimapRenderTargetHandle() {}
+    MinimapRenderTargetHandle(uint32_t h) : handle(h) {}
 };
 
 struct GameVehicleHandle {
@@ -95,6 +96,7 @@ public:
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
@@ -115,7 +117,6 @@ public:
 };
 
 extern ResourceObjectPoolOwner g_ResourceObjectPoolOwner;
-extern bool8_t g_PauseMenuActiveFlag;
 extern bool8_t g_PauseMapExitFlag;
 extern uint32_t g_WorldMap3D_RoadParam;
 
@@ -284,10 +285,28 @@ struct MinimapPoolStorage {
     }
 };
 
+template <typename T, int Capacity, typename NodeType>
+struct MinimapPoolNodes {
+    typedef NodeType Node;
+
+    Node     *pool_free_head;
+    uint32_t  free_count;
+    uint32_t  active_count;
+    Node      nodes[Capacity];
+
+    MinimapPoolNodes()
+        : pool_free_head(&nodes[0]), free_count(0), active_count(0) {}
+};
+
 template <>
 struct FixedPoolListEx<UnderTrailerArrowEntry, 32>
-    : MinimapPoolStorage<UnderTrailerArrowEntry, 32, IntrusiveNode<UnderTrailerArrowEntry> > {
-    FixedPoolListEx() { InitEmpty(); }
+    : MinimapPoolNodes<UnderTrailerArrowEntry, 32, IntrusiveNode<UnderTrailerArrowEntry> >
+    , dsf::PoolListLink<UnderTrailerArrowEntry> {
+    typedef dsf::PoolListLink<UnderTrailerArrowEntry> Link;
+    FixedPoolListEx() {
+        this->next = this;
+        this->prev = this;
+    }
     FixedPoolListEx(const FixedPoolListEx &other);
     Node *AllocAndCopy(const UnderTrailerArrowEntry &val);
 };
@@ -314,7 +333,7 @@ typedef FixedPoolListEx<float, 32> MinimapFloatList;
 DSF_LAYOUT_ASSERT(sizeof(MinimapArrowList::Node) == 0x1C, minimap_arrow_node);
 DSF_LAYOUT_ASSERT(offsetof(MinimapArrowList::Node, value) == 8, minimap_arrow_value);
 DSF_LAYOUT_ASSERT(offsetof(MinimapArrowList, nodes) == 0x0C, minimap_arrow_nodes);
-DSF_LAYOUT_ASSERT(offsetof(MinimapArrowList, sentinel) == 0x38C, minimap_arrow_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(MinimapPoolNodes<UnderTrailerArrowEntry, 32, IntrusiveNode<UnderTrailerArrowEntry> >) == 0x38C, minimap_arrow_sentinel);
 DSF_LAYOUT_ASSERT(sizeof(MinimapArrowList) == 0x394, minimap_arrow_list);
 DSF_LAYOUT_ASSERT(sizeof(MinimapTrackerList::Node) == 0x24, minimap_tracker_node);
 DSF_LAYOUT_ASSERT(offsetof(MinimapTrackerList::Node, value) == 8, minimap_tracker_value);
@@ -421,7 +440,7 @@ struct MinimapViewport {
     GameVehicle                               *m_excludedHighlightVehicles[64];   // +0x10B20 .. +0x10C20
     uint32_t                                   m_excludedHighlightVehicleCount;   // +0x10C20
     MinimapUnderTrailerArrows                  m_underTrailerArrows;              // +0x10C24 .. +0x1115C
-    RenderTargetHandle                         m_renderTargetHandle;              // +0x1115C
+    MinimapRenderTargetHandle                         m_renderTargetHandle;              // +0x1115C
     uint32_t                                   m_renderViewHandle;                // +0x11160
     Mat44f                                     m_computedCameraMatrix;            // +0x11164 .. +0x111A4
     uint8_t                                    m_pad_111A4[0x04];                 // +0x111A4 .. +0x111A8
@@ -477,7 +496,7 @@ DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_underTrailerArrows) == 0x10C24, mi
 class MinimapManager : public IVehicleDeletionListener, public IMinimapManagerBase {
 public:
     MinimapViewport                m_viewports[2];                  // +0x00008 .. +0x34248
-    RenderTargetHandle             m_sharedRenderHandles[2];        // +0x34248
+    MinimapRenderTargetHandle             m_sharedRenderHandles[2];        // +0x34248
     float                          m_lastZonePromptTimeSec;         // +0x34250
     int32_t                        m_localPlayerCount;              // +0x34254
     uint8_t                        m_currentCityZoneId;             // +0x34258
@@ -528,7 +547,7 @@ public:
     void RegisterVehicleDeletionListener(GameVehicleHandle vehicle);
     void UnregisterVehicleDeletionListener(GameVehicleHandle vehicle);
     void SetTargetMatrix(const Mat44f *mat, int32_t viewportIdx);
-    RenderTargetHandle GetActiveRenderTarget(int32_t viewportIdx);
+    RenderTarget **GetActiveRenderTarget(RenderTarget **outRt, int32_t viewportIdx);
     int32_t ResolveViewportIndexFromView(uint32_t renderViewHandle);
     void AllocateRenderTargets();
     void RenderHUDMarkerOverlay();

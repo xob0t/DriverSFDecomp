@@ -120,7 +120,7 @@ extern void __cdecl ClassFactory_FreeObject(int32_t poolId, void *obj);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
 struct ClassFactoryHandle {
-    void * volatile m_ptr;
+    void *m_ptr;
     ClassFactoryHandle() {}
     ClassFactoryHandle(void *p) : m_ptr(p) {}
 };
@@ -201,13 +201,9 @@ DSF_STATIC_ASSERT(offsetof(ReplayMgr, m_playbackMode) == 0x4E588, rm_mode);
 class SpoolCentreManager {
 public:
     bool IsSlotActive(int32_t slot) const;
-    Vec4 GetPosition(int32_t slot) const;
 };
 
-class RuntimeProp {
-public:
-    Mat44fEx GetTransformReturnOut();
-};
+#include "lua/LuaRuntimeProp.h"
 
 static __forceinline RuntimeProp *PropSystem_ResolveProp(RuntimePropHandle handle) {
     return handle.m_prop;

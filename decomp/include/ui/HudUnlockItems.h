@@ -147,4 +147,20 @@ typedef HudFixedPoolList<HudUnlockItem, 5>                HudUnlockItemList;
 typedef HudFixedPoolList<HudUnlockBatchItem, 5>           HudUnlockBatchList;
 typedef HudFixedPoolList<HudUnlockProgressItem, 5>        HudUnlockProgressList;
 
+#define DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(cond, name) typedef char dsf_hud_unlock_items_sa_##name[(cond) ? 1 : -1]
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(sizeof(HudUnlockProgressItem) == 0x34, HudUnlockProgressItem_size);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockProgressItem, m_currentVal) == 12, HudUnlockProgressItem_m_currentVal);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockProgressItem, m_str1) == 0x14, HudUnlockProgressItem_m_str1);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockProgressItem, m_str2) == 0x24, HudUnlockProgressItem_m_str2);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(sizeof(HudUnlockItem) == 0x38, HudUnlockItem_size);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockItem, m_priority) == 8, HudUnlockItem_m_priority);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockItem, m_str1) == 0x14, HudUnlockItem_m_str1);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockItem, m_f34) == 0x34, HudUnlockItem_m_f34);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(sizeof(HudUnlockBatchItem) == 0x120, HudUnlockBatchItem_size);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockBatchItem, m_idsA) == 0x10, HudUnlockBatchItem_m_idsA);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockBatchItem, m_idsB) == 0x88, HudUnlockBatchItem_m_idsB);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockBatchItem, m_str1) == 0x100, HudUnlockBatchItem_m_str1);
+DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT(offsetof(HudUnlockBatchItem, m_str2) == 0x110, HudUnlockBatchItem_m_str2);
+#undef DSF_HUD_UNLOCK_ITEMS_STATIC_ASSERT
+
 #endif

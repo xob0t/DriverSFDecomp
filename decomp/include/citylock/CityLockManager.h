@@ -206,4 +206,29 @@ CITY_LOCK_STATIC_ASSERT(__alignof(CityLockManager) == 8, manager_alignment);
 #endif
 #undef CITY_LOCK_STATIC_ASSERT
 
+#define DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(cond, name) typedef char dsf_city_lock_mgr_sub_sa_##name[(cond) ? 1 : -1]
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(sizeof(CityLockBarrierVisualSlot) == 12, CityLockBarrierVisualSlot_size);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockBarrierVisualSlot, m_lowerMarkerId) == 0, CityLockBarrierVisualSlot_m_lowerMarkerId);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockBarrierVisualSlot, m_upperMarkerId) == 4, CityLockBarrierVisualSlot_m_upperMarkerId);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockBarrierVisualSlot, m_isFree) == 8, CityLockBarrierVisualSlot_m_isFree);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(sizeof(PhysicsWallInlineStorage) == 0x74, PhysicsWallInlineStorage_size);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(PhysicsWallInlineStorage, m_buf) == 0, PhysicsWallInlineStorage_m_buf);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(PhysicsWallInlineStorage, m_ptr) == 0x70, PhysicsWallInlineStorage_m_ptr);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(sizeof(CityLockPhysicsWall) == 0x90, CityLockPhysicsWall_size);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockPhysicsWall, m_physicsBody) == 0, CityLockPhysicsWall_m_physicsBody);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockPhysicsWall, m_storage) == 0x10, CityLockPhysicsWall_m_storage);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(sizeof(CityLockActiveBarrier) == 0xB0, CityLockActiveBarrier_size);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrier, m_segment) == 0, CityLockActiveBarrier_m_segment);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrier, m_physicsWall) == 0x10, CityLockActiveBarrier_m_physicsWall);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrier, m_hasVisualSlot) == 0xA0, CityLockActiveBarrier_m_hasVisualSlot);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrier, m_visualSlotIndex) == 0xA4, CityLockActiveBarrier_m_visualSlotIndex);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(sizeof(CityLockActiveBarrierNode) == 0xC0, CityLockActiveBarrierNode_size);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrierNode, prev) == 0, CityLockActiveBarrierNode_prev);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrierNode, next) == 4, CityLockActiveBarrierNode_next);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrierNode, storage) == 0x10, CityLockActiveBarrierNode_storage);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(sizeof(CityLockActiveBarrierList) == 0x918, CityLockActiveBarrierList_size);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrierList, nodes) == 0x10, CityLockActiveBarrierList_nodes);
+DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT(offsetof(CityLockActiveBarrierList, sentinel) == 0x910, CityLockActiveBarrierList_sentinel);
+#undef DSF_CITY_LOCK_MGR_SUB_STATIC_ASSERT
+
 #endif // DSF_CITYLOCK_MANAGER_H

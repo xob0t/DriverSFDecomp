@@ -1,0 +1,7 @@
+# Receiver and result checks across 22 units
+
+Pass 377 applies 66 ledger corrections from pass 350 reviews 683 through 690. Thirty-two rows correct calling conventions. Six of those also resolve a separate signature or placeholder finding. The audit retains all 14 existing checks on the ten camera and four Zap rows, and adds 45 checks by address. Seven rows have no local return. The total is 1,379 documented stack checks and 765 uncertain findings.
+
+The fourteen online handlers and ten input remappers use ECX with one four-byte argument. At 005028D0 the return value uses a hidden output address and the function pops eight bytes. The 00411FB0 thunk accepts a preset index, replaces it with an address and transfers to 00410A80. The receiver at 00583100 comes from the world sector pool. The record remains a hypothesis. Neither thunk gains a local return. Incomplete control flow, including the transfers at 008CF140 and the graphics exits, remains visible.
+
+The path argument at 0048A590 and callback arity at 004A5DD0 conflict with the supplied shapes. Shared dispatch at 006C9A70 and pointer evidence at 006CC860 remain unresolved. Caller or receiver evidence also precludes updates at 0050CA70, 0078E2F0 and 008203B0. No relocation, linker or fully verified coverage change.

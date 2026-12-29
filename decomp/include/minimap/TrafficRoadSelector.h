@@ -90,7 +90,8 @@ extern const TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntryConst(const
 
 class GameVehicle {
 public:
-    uint8_t m_pad_000[0x5D8];
+    void   *m_vftable;        // +0x000
+    uint8_t m_pad_004[0x5D4];
     uint8_t m_hideReasonMask; // +0x5D8
 
     void SetHideFlagBit1(bool8_t hidden);
@@ -655,6 +656,7 @@ public:
     TrafficSlotHandle FindSlotByLaneAndVehicleId(int32_t laneTrackId, int32_t vehicleIdx);
     TrafficSlotHandle FindSlotByTrafficVehicle(TrafficVehicle *veh);
     void CollectSpawnCandidates(TrafficSpawnCandidateList *outList, float param3);
+    bool8_t IsOneWayOrDivided(const RoadSegment *seg);
 };
 
 DSF_STATIC_ASSERT(sizeof(TrafficRoad) == 0x2804, tr_size);
@@ -827,7 +829,28 @@ struct TrafficByteHelper {
 // Free functions
 int32_t __cdecl TrafficRoadKey_Encode(const RoadDirPair *pair);
 RoadDirPair __cdecl TrafficRoadKey_Decode(uint32_t key);
-bool8_t __stdcall TrafficRoad_IsOneWayOrDivided(const RoadSegment *seg);
+// 0x00774030 is TrafficRoad::IsOneWayOrDivided (__thiscall)
 int32_t __cdecl TrafficVehicle_ComputeSeed(int32_t a, int32_t b);
+
+#define DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(cond, name) typedef char dsf_traffic_road_sel_sa_##name[(cond) ? 1 : -1]
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficRoadOverlay) == 0x1C, TrafficRoadOverlay_size);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_isInitialized) == 0, TrafficRoadOverlay_m_isInitialized);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionNodes) == 4, TrafficRoadOverlay_m_directionNodes);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionParams) == 0x14, TrafficRoadOverlay_m_directionParams);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(HardcodeRoadList) == 0x404, HardcodeRoadList_size);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(HardcodeRoadList, m_roads) == 0, HardcodeRoadList_m_roads);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(HardcodeRoadList, m_count) == 0x400, HardcodeRoadList_m_count);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(WantedRoadArray) == 0x1004, WantedRoadArray_size);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(WantedRoadArray, m_data) == 0, WantedRoadArray_m_data);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(WantedRoadArray, m_count) == 0x1000, WantedRoadArray_m_count);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficSlot) == 0x1C, TrafficSlot_size);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSlot, m_slotType) == 0, TrafficSlot_m_slotType);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSlot, m_trafficVehicle) == 0x14, TrafficSlot_m_trafficVehicle);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSlot, m_reservationId) == 0x18, TrafficSlot_m_reservationId);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficLanePopulateDesc) == 0x660, TrafficLanePopulateDesc_size);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficRoadPool) == 0x501814, TrafficRoadPool_size);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadPool, m_nodes) == 12, TrafficRoadPool_m_nodes);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadPool, m_sentinel) == 0x50180C, TrafficRoadPool_m_sentinel);
+#undef DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TRAFFIC_ROAD_SELECTOR_H

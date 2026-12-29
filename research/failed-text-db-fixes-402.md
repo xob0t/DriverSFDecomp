@@ -1,0 +1,8 @@
+# Failed code-relocation symbol DB corrections
+
+Pass 402 fixes two mis-anchored symbol database entries responsible for three failed `.text` relocation observations, promoting three failed functions directly to full relocation verification (+319 bytes) with zero increase in unproven functions:
+
+- **Split-screen viewport rect table (`0x00F08624` / `0x00F0862C`) & `SplitScreenManager::IsSplitScreenActive` (`0x00846DB0`):** PC 1.04 `.data` at `0x00F08624..0x00F08643` stores the 32-byte `SplitScreenViewportRect[2]` array (`{0, 0, 0.5, 1.0}`, `{0.5, 0, 0.5, 1.0}`) immediately before `0x00F08644` (`3.0f`). All six `.text` readers index `0x00F08624` with stride `0x10`. Reclassifying the off-by-8 row `0x00F0862C` as `g_SplitScreenViewportRect0_Width`, aliasing `g_SplitScreenViewportRects` onto `0x00F08624`, and aliasing `SplitScreenManager_IsSplitScreenActive` onto confirmed `0x00846DB0` (all 15 callers load `Engine+0x3B0` into `ECX`) promotes `0x006C2F20` (123 B) and `0x006C3090` (154 B) directly from `failed` to `verified`.
+- **`GameplayZapTracker::Reset` (`0x007DA1C0` / `0x007DA0E0`):** Moving the `GameplayZapTracker_Reset` alias from the internal body `0x007DA0E0` (zero direct external callers) to its public 5-byte `jmp 0x007DA0E0` forwarding entry `0x007DA1C0` (called directly by `0x007D7400`) promotes `0x007D7400` (`GameplayTracking::ResetSubTrackers`, 42 B) directly from `failed` to `verified`.
+
+Failed observations drop from 908 to 905 (`-3`), failed functions drop from 404 to 401 (`-3`, verifier `387 -> 384`), and verified coverage rises to 2,548 functions and 203,459 bytes with zero dashboard, CI, ABI, or UB regressions. See `build/spike/000F0759/report.md`.

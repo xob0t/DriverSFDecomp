@@ -217,7 +217,7 @@ OrbitString::OrbitString(const OrbitString &rhs) {
 // =========================================================================
 
 // FUNCTION: DRIVER 0x004A3B40
-void NetworkMemoryAllocator::SetSlot2Param(int32_t threadSafe) {
+void NetworkMemoryAllocator::SetSlot2Param(bool threadSafe) {
     g_HeapManager->SetSlotThreadSafe(2, threadSafe);
 }
 
@@ -230,7 +230,7 @@ NetworkMemoryAllocator::NetworkMemoryAllocator() {
     g_HeapManager->CreateSlot(0x145000, 2, true);
     g_QuazalAllocator_AllocFn = &QuazalSlot2_Alloc;
     g_QuazalAllocator_FreeFn = &QuazalSlot2_Free;
-    g_HeapManager->SetSlotThreadSafe(2, 0);
+    g_HeapManager->SetSlotThreadSafe(2, false);
 }
 
 // =========================================================================
@@ -599,7 +599,7 @@ void OnlineAccessManager::ShowConnectingOverlay(int32_t reqType) {
         g_PauseMenuActiveFlag != 0 ||
         reqType != 12) {
         FrontendOverlayManager *overlay = Engine::GetFrontendOverlayManager().ptr;
-        if (overlay != 0 && &overlay->m_errorMsgMgr != 0) {
+        if (overlay != 0 && overlay->GetErrorMessageManager() != 0) {
             overlay->m_errorMsgMgr.OpenConnectingAscii<OnlineAccessManager>(
                 3,
                 &m_dialogCallbackTracker,

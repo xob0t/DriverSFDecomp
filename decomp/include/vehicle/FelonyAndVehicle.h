@@ -4,6 +4,8 @@
 #include "dsf_decomp.h"
 #include "vehicle/TrafficEvent.h"
 
+#include <stddef.h>
+
 class VehicleTrailManager;
 
 struct EngineDirectory {
@@ -22,6 +24,7 @@ public:
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     float GetSpeed();
     float GetDisplayedSpeed();
     int32_t GetInterceptingTrailCount();

@@ -176,4 +176,13 @@ inline void * __cdecl operator new(unsigned int, void *p) {
     return p;
 }
 
+#define DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(cond, name) typedef char dsf_zap_camera_ctrls_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapRoadTracker) == 0xC0, ZapRoadTracker_size);
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraHeightController) == 0x3C, ZapCameraHeightController_size);
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraYawController) == 0x30, ZapCameraYawController_size);
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraRollController) == 0x24, ZapCameraRollController_size);
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraRoadBoundaryController) == 0x20, ZapCameraRoadBoundaryController_size);
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraTargetController) == 0x88, ZapCameraTargetController_size);
+#undef DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT
+
 #endif // DSF_DECOMP_ZAP_CAMERA_CTRLS_H

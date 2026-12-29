@@ -315,20 +315,20 @@ PlayerAnalysisChannel::PlayerAnalysisChannel()
 // FUNCTION: DRIVER 0x007F5440
 template <>
 float &FixedKeyedMap<int32_t, float, 3>::operator[](const int32_t &key) {
-    Node *end = reinterpret_cast<Node *>(&this->prev);
-    Node *lb = this->next;
-    while (lb != end && lb->value.key < key) {
+    Link *end = &this->sentinel;
+    Link *lb = this->sentinel.next;
+    while (lb != end && static_cast<Node *>(lb)->value.key < key) {
         lb = lb->next;
     }
-    Node *ub = lb;
-    while (ub != end && !(key < ub->value.key)) {
+    Link *ub = lb;
+    while (ub != end && !(key < static_cast<Node *>(ub)->value.key)) {
         ub = ub->next;
     }
     if (lb != ub) {
-        return lb->value.value;
+        return static_cast<Node *>(lb)->value.value;
     }
     Pair p(key, 0.0f);
-    return InsertNode(Iterator(lb), p).m_node->value.value;
+    return (*InsertNode(Iterator(lb), p)).value;
 }
 
 // ===========================================================================
@@ -345,11 +345,12 @@ void PlayerAnalysis::SetZapPaused(bool8_t paused) {
 
 // FUNCTION: DRIVER 0x007F5540
 void PlayerAnalysis::BroadcastDiscreteScore(int32_t eventId, float amount) {
+    typedef FixedKeyedMap<int32_t, PlayerAnalysisChannel, 4>::Link Link;
     typedef FixedKeyedMap<int32_t, PlayerAnalysisChannel, 4>::Node Node;
-    Node *end = reinterpret_cast<Node *>(&m_channelsMap.prev);
-    for (Node *it = m_channelsMap.next; it != end; it = it->next) {
-        if (it->value.value.m_enabled != 0) {
-            it->value.value.AddDiscreteScore(eventId, amount);
+    Link *end = &m_channelsMap.sentinel;
+    for (Link *it = m_channelsMap.sentinel.next; it != end; it = it->next) {
+        if (static_cast<Node *>(it)->value.value.m_enabled != 0) {
+            static_cast<Node *>(it)->value.value.AddDiscreteScore(eventId, amount);
         }
     }
 }
@@ -417,14 +418,14 @@ PlayerAnalysis::PlayerAnalysis()
 // FUNCTION: DRIVER 0x007F5B30
 template <>
 void PoolListInsertGuard< KeyedMapPair<int32_t, float> >::TruncateTailNodes() {
-    typedef PoolListNode< KeyedMapPair<int32_t, float> > Node;
+    typedef KeyedMapLink< KeyedMapPair<int32_t, float> > Link;
     typedef PoolNodeStorage< KeyedMapPair<int32_t, float>, 1 > Pool;
-    Node *cur = m_sentinel->prev;
+    Link *cur = m_sentinel->prev;
     for (int32_t count = m_insertedCount; count != 0; --count) {
         Pool *pool = static_cast<Pool *>(m_pool);
-        Node *node = cur;
+        Link *node = cur;
         cur = cur->prev;
-        node->prev = static_cast<Node *>(pool->m_freeHead);
+        node->prev = static_cast<Link *>(pool->m_freeHead);
         ++pool->m_freeCount;
         --pool->m_count;
         pool->m_freeHead = node;
@@ -437,19 +438,19 @@ void PoolListInsertGuard< KeyedMapPair<int32_t, float> >::TruncateTailNodes() {
 template <>
 FixedKeyedMap<int32_t, float, 3>::FixedKeyedMap(const FixedKeyedMap<int32_t, float, 3> &rhs)
     : PoolListSentinelBase< KeyedMapPair<int32_t, float> >(rhs) {
-    Node *end = reinterpret_cast<Node *>(&this->prev);
-    this->next = end;
-    this->prev = end;
-    Node *tail = end;
-    for (const Node *it = rhs.next; it != reinterpret_cast<const Node *>(&rhs.prev); it = it->next) {
+    Link *end = &this->sentinel;
+    this->sentinel.next = end;
+    this->sentinel.prev = end;
+    Link *tail = end;
+    for (const Link *it = rhs.sentinel.next; it != &rhs.sentinel; it = it->next) {
         Node *node = static_cast<Node *>(this->m_freeHead);
         if (this->m_freeCount != 0) {
             void *nextFree = node->prev;
-            new (&node->value) Pair(it->value);
+            new (&node->value) Pair(static_cast<const Node *>(it)->value);
             --this->m_freeCount;
             this->m_freeHead = nextFree;
         } else {
-            new (&node->value) Pair(it->value);
+            new (&node->value) Pair(static_cast<const Node *>(it)->value);
             this->m_freeHead = static_cast<uint8_t *>(this->m_freeHead) + sizeof(Node);
         }
         ++this->m_count;
@@ -465,19 +466,19 @@ FixedKeyedMap<int32_t, float, 3>::FixedKeyedMap(const FixedKeyedMap<int32_t, flo
 template <>
 FixedKeyedMap<int32_t, float, 6>::FixedKeyedMap(const FixedKeyedMap<int32_t, float, 6> &rhs)
     : PoolListSentinelBase< KeyedMapPair<int32_t, float> >(rhs) {
-    Node *end = reinterpret_cast<Node *>(&this->prev);
-    this->next = end;
-    this->prev = end;
-    Node *tail = end;
-    for (const Node *it = rhs.next; it != reinterpret_cast<const Node *>(&rhs.prev); it = it->next) {
+    Link *end = &this->sentinel;
+    this->sentinel.next = end;
+    this->sentinel.prev = end;
+    Link *tail = end;
+    for (const Link *it = rhs.sentinel.next; it != &rhs.sentinel; it = it->next) {
         Node *node = static_cast<Node *>(this->m_freeHead);
         if (this->m_freeCount != 0) {
             void *nextFree = node->prev;
-            new (&node->value) Pair(it->value);
+            new (&node->value) Pair(static_cast<const Node *>(it)->value);
             --this->m_freeCount;
             this->m_freeHead = nextFree;
         } else {
-            new (&node->value) Pair(it->value);
+            new (&node->value) Pair(static_cast<const Node *>(it)->value);
             this->m_freeHead = static_cast<uint8_t *>(this->m_freeHead) + sizeof(Node);
         }
         ++this->m_count;
@@ -508,7 +509,7 @@ void FixedKeyedMap<int32_t, float, 3>::AssignRange(Node *pos, Iterator first, It
             this->m_freeHead = static_cast<uint8_t *>(this->m_freeHead) + sizeof(Node);
         }
         ++this->m_count;
-        Node *prev = pos->prev;
+        Link *prev = pos->prev;
         node->next = pos;
         node->prev = prev;
         prev->next = node;

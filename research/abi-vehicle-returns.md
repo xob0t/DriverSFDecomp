@@ -1,6 +1,6 @@
 # Vehicle return types at `2e99a55`
 
-The [five GameVehicle findings](../docs/ABI_SIGNATURE_AUDIT.md#L132) and [one PlayerVehicleMgr finding](../docs/ABI_SIGNATURE_AUDIT.md#L147) confirm conflicting source declarations. **The two locks and the matrix getter have landed definitions. The other three targets have no provider in this CI report.** A verified call target alone cannot settle a return type. The compiler names below come from the reconstructed VC9 x86 objects.
+The [five GameVehicle findings](../docs/ABI_SIGNATURE_AUDIT_93TU.md#L132) and [one PlayerVehicleMgr finding](../docs/ABI_SIGNATURE_AUDIT_93TU.md#L147) confirm conflicting source declarations. **The two locks and the matrix getter have landed definitions. The other three targets have no provider in this CI report.** A verified call target alone cannot settle a return type. The compiler names below come from the reconstructed VC9 x86 objects.
 
 ## Compiler identities and call sites
 

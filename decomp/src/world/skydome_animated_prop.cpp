@@ -322,8 +322,8 @@ void SkyDomeManager::ResolveAndBindModel() {
 }
 
 // FUNCTION: DRIVER 0x00595B60
-void SkyDomeManager::EnsureBound(float dt) {
-    (void)dt;
+void SkyDomeManager::EnsureBound(MoodState *activeMood) {
+    (void)activeMood;
     if (m_isBound == 0) {
         ResolveAndBindModel();
     }

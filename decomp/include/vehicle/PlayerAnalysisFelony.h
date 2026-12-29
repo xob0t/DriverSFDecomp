@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_PLAYER_ANALYSIS_FELONY_H
 #define DSF_SPIKE_PLAYER_ANALYSIS_FELONY_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "ai/AIManagerService.h"
 #include "common/LaggedFibRng.h"
 #include "common/VehicleDeletionListener.h"
@@ -26,11 +26,7 @@ class PlayerAnalysis;
 // ---------------------------------------------------------------------------
 // Engine directory
 // ---------------------------------------------------------------------------
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 struct EngineDirectory {
     uint8_t                            m_pad_000[0x138];
@@ -102,6 +98,7 @@ public:
 
 class GameVehicleManager {
 public:
+    void *m_vtables[3]; // +0x00
     void RegisterRoleOwner(int32_t role, PointerArgHandle owner);
     void UnregisterRoleOwner(int32_t role);
 };
@@ -244,14 +241,39 @@ struct KeyedMapPair {
     KeyedMapPair(const K &k, const V &v) : key(k), value(v) {}
 };
 
+template <typename T>
+struct KeyedMapLink {
+    KeyedMapLink<T> *prev;
+    KeyedMapLink<T> *next;
+};
+
+template <typename K, typename V>
+struct PoolListNode< KeyedMapPair<K, V> > : public KeyedMapLink< KeyedMapPair<K, V> > {
+    KeyedMapPair<K, V> value;
+};
+
+template <typename K, typename V>
+struct PoolListSentinelBase< KeyedMapPair<K, V> > {
+    KeyedMapLink< KeyedMapPair<K, V> > sentinel;
+};
+
+template <typename K, typename V>
+struct PoolListInsertGuard< KeyedMapPair<K, V> > {
+    void                               *m_pool;
+    KeyedMapLink< KeyedMapPair<K, V> > *m_sentinel;
+    int32_t                             m_insertedCount;
+
+    __declspec(noinline) void TruncateTailNodes();
+};
+
 template <typename K, typename V>
 struct KeyedMapIterator {
-    PoolListNode< KeyedMapPair<K, V> > *m_node;
+    KeyedMapLink< KeyedMapPair<K, V> > *m_node;
 
     KeyedMapIterator() {}
-    explicit KeyedMapIterator(PoolListNode< KeyedMapPair<K, V> > *n) : m_node(n) {}
+    explicit KeyedMapIterator(KeyedMapLink< KeyedMapPair<K, V> > *n) : m_node(n) {}
 
-    KeyedMapPair<K, V> &operator*() const { return m_node->value; }
+    KeyedMapPair<K, V> &operator*() const { return static_cast<PoolListNode< KeyedMapPair<K, V> > *>(m_node)->value; }
     KeyedMapIterator &operator++() { m_node = m_node->next; return *this; }
     bool operator!=(const KeyedMapIterator &rhs) const { return m_node != rhs.m_node; }
 };
@@ -261,15 +283,16 @@ class FixedKeyedMap : public PoolNodeStorage< KeyedMapPair<K, V>, Capacity >,
                       public PoolListSentinelBase< KeyedMapPair<K, V> > {
 public:
     typedef KeyedMapPair<K, V> Pair;
+    typedef KeyedMapLink<Pair> Link;
     typedef PoolListNode<Pair> Node;
     typedef KeyedMapIterator<K, V> Iterator;
 
     uint32_t m_pad;
 
     FixedKeyedMap() {
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        this->next = end;
-        this->prev = end;
+        Link *end = &this->sentinel;
+        this->sentinel.next = end;
+        this->sentinel.prev = end;
     }
 
     __declspec(noinline) FixedKeyedMap(const FixedKeyedMap<K, V, Capacity> &rhs);
@@ -323,7 +346,6 @@ public:
     float   m_defaultCooldown; // +0x5AC
 
     bool IsEventTypeEnabled(int32_t eventType);
-    void AddActiveEvent(TrafficEvent *evt);
 };
 
 DSF_STATIC_ASSERT(offsetof(TrafficEventsManager, m_defaultCooldown) == 0x5AC, tem_cd);

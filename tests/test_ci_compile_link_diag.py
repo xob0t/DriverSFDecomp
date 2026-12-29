@@ -801,6 +801,43 @@ class PipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stale snapshot"):
                 ci.snapshot(self.root, 1, self.capture)
 
+    def test_proven_crt_operators_and_confirmed_middleware_targets(self):
+        kb = ci.Knowledge(self.root)
+        kb.bands.extend([
+            dict(start_va="0x00C24000", end_va="0x00C54000", band_id="TU-37", category="runtime-crt"),
+            dict(start_va="0x00AA4000", end_va="0x00B60000", band_id="TU-32", category="middleware"),
+            dict(start_va="0x00BC8800", end_va="0x00C24000", band_id="TU-36", category="middleware"),
+        ])
+        for va in ("0x00C28780", "0x00C2875A", "0x00C27A03", "0x00C296F2"):
+            with self.subTest(crt_va=va):
+                rec = kb.unresolved("_GameAllocator_Free", {self.tu: [dict(target=va)]}, {})
+                self.assertEqual((rec["estimated_owner"], rec["ownership_reason"]), ("external", "crt_symbol"))
+        # Mixed proven + unproven TU-37 target stays unknown.
+        mixed = kb.unresolved("?GameAllocator_Free@@YAXPAX@Z",
+                              {self.tu: [dict(target="0x00C2875A"), dict(target="0x00C21000")]}, {})
+        self.assertEqual((mixed["estimated_owner"], mixed["ownership_reason"]), ("unknown", "unconfirmed_import"))
+        # Name-only / unique_name_candidate evidence never triggers proven CRT operator ownership.
+        self.assertEqual(
+            ci.estimate_ownership("_GameAllocator_Free", "import", "unique_name_candidate",
+                                  [dict(va="0x00C2875A", band="TU-37")]),
+            ("unknown", "unique_name_candidate"),
+        )
+        # Confirmed middleware DB name, subsystem, or alias upgrades import -> external; unconfirmed stays unknown.
+        kb.by_va["0x00ADA7F0"] = dict(kind="function", name="MmDk_CResSprite_GetTextureSlot")
+        kb.by_va_meta["0x00ADA7F0"] = dict(subsystem="ui", aliases=())
+        kb.by_va["0x00ABEBF0"] = dict(kind="function", name="MenuPage_SetElementVisible")
+        kb.by_va_meta["0x00ABEBF0"] = dict(subsystem="TU-32:MmDk", aliases=())
+        kb.by_va["0x00BC8850"] = dict(kind="function", name="AsyncTaskGroup_Destroy")
+        kb.by_va_meta["0x00BC8850"] = dict(subsystem="TU-36:AsyncTaskSystem", aliases=())
+        for name, va, expected in [
+            ("?GetTextureSlot@SpriteRes@@QAEPAXXZ", "0x00ADA7F0", ("external", "middleware_symbol")),
+            ("?SetElementVisible@MenuPage@@QAEXPBDH@Z", "0x00ABEBF0", ("external", "middleware_symbol")),
+            ("?Destroy@AsyncTaskGroup@@QAEXXZ", "0x00BC8850", ("unknown", "unconfirmed_import")),
+        ]:
+            with self.subTest(name=name, va=va):
+                rec = kb.unresolved(name, {self.tu: [dict(target=va)]}, {})
+                self.assertEqual((rec["estimated_owner"], rec["ownership_reason"]), expected)
+
     def test_compact_dashboard_baseline_is_actionable_before_ssh(self):
         compact = dict(collisions={}, unresolved={}, tus={}, headers={})
         with self.assertRaisesRegex(ValueError, "full CI report.json"):

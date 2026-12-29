@@ -453,7 +453,7 @@ public:
     void SetGlobalEnvironments(AkEnvironmentValue *envs, uint32_t count);
     void SetActiveListenerMask(uint32_t mask);
     void SetListenerCount(uint32_t count);
-    void RemoveStreamedBank(ChunkSoundBank *bank);
+    void RemoveStreamedBank(ChunkSoundBankPtr bank);
     void ReleaseEmitter(AudioEmitter **emitterPtr);
     void AppendBank(ChunkSoundBankPtr bank);
     void RegisterAsyncSpoolCallbacks();
@@ -471,5 +471,26 @@ struct AudioEmitterPoolRef {
     AudioPoolList<AudioEmitter, 90> *m_pool;
     void DestroyEmitter(AudioEmitter *emitter);
 };
+
+#define DSF_AUDIO_MANAGER_STATIC_ASSERT(cond, name) typedef char dsf_audio_manager_sa_##name[(cond) ? 1 : -1]
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AkListenerPosition) == 0x24, AkListenerPosition_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkListenerPosition, orientationFront) == 0, AkListenerPosition_orientationFront);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkListenerPosition, orientationTop) == 12, AkListenerPosition_orientationTop);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkListenerPosition, position) == 0x18, AkListenerPosition_position);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AudioPlayingEvent) == 0x14, AudioPlayingEvent_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEvent, m_eventId) == 0, AudioPlayingEvent_m_eventId);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEvent, m_playingId) == 4, AudioPlayingEvent_m_playingId);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEvent, m_state) == 0x10, AudioPlayingEvent_m_state);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AudioPlayingEventArray) == 0x144, AudioPlayingEventArray_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEventArray, m_data) == 0, AudioPlayingEventArray_m_data);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEventArray, m_count) == 0x140, AudioPlayingEventArray_m_count);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AudioEmitter) == 0x170, AudioEmitter_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEmitter, m_gameObjId) == 0, AudioEmitter_m_gameObjId);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEmitter, m_position) == 0x18, AudioEmitter_m_position);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEmitter, m_activeEvents) == 0x2C, AudioEmitter_m_activeEvents);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFileLocationBase) == 0x824, CAkFileLocationBase_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkDefaultIOHookBlocking) == 0x838, CAkDefaultIOHookBlocking_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFilePackageLowLevelIO) == 0x83C, CAkFilePackageLowLevelIO_size);
+#undef DSF_AUDIO_MANAGER_STATIC_ASSERT
 
 #endif // DSF_SPIKE_AUDIO_MANAGER_H

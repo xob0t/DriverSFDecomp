@@ -1,12 +1,17 @@
 #ifndef GRAPHICS_MANAGER_CORE_H
 #define GRAPHICS_MANAGER_CORE_H
 
+#include "common/WaitForSingleObject.h"
+#include "common/HashCrc32.h"
+#include "render/GraphicsGlobals.h"
+#include "render/RenderFrameCounter.h"
+#include "render/ResourcePendingRefCount.h"
 #include "common/dsf_base.h"
 #include "render/MdxnWrapper.h"
 #include "render/ResourceManagerService.h"
 #include "render/ShaderParamBlock.h"
+#include "render/DynamicMeshFillCallbackRef.h"
 
-typedef void *HANDLE;
 typedef unsigned long DWORD;
 typedef long LONG;
 typedef LONG *LPLONG;
@@ -15,11 +20,9 @@ extern "C" {
     void __cdecl GameAllocator_Free(void *ptr);
     uint32_t __cdecl RenderQueue_FilterRange(const void *range, void *queue);
     uint32_t __cdecl D3D9_MapPrimitiveType(uint32_t engine_prim_type);
-    __declspec(dllimport) DWORD __stdcall WaitForSingleObject(HANDLE hHandle, DWORD dwMilliseconds);
     __declspec(dllimport) int __stdcall ReleaseSemaphore(HANDLE hSemaphore, LONG lReleaseCount, LPLONG lpPreviousCount);
 }
 
-extern uint32_t __cdecl Hash_ComputeCrc32(const uint8_t *data, uint32_t len, uint32_t crc);
 extern void __cdecl GraphicsManager_TouchResourceFrameStamp(uint64_t uid);
 extern uint64_t __cdecl GraphicsManager_GetSubMeshMaterialUidImpl(uint64_t uid);
 
@@ -332,14 +335,13 @@ struct GraphicsManager {
     void     DestroyRenderTarget(RenderTarget **rt_ptr);
     void     GetBackbufferRenderTarget(RenderTarget **out_rt);
     uint64_t GetSubMeshMaterialUid(uint64_t uid);
-    void     UpdateDynamicMeshBuffers(const uint64_t *mesh_uid, uint32_t vertex_count, uint32_t index_count, DynamicMeshFillCallback *cb);
+    void     UpdateDynamicMeshBuffers(const uint64_t *mesh_uid, uint32_t vertex_count, uint32_t index_count, DynamicMeshFillCallbackRef cb);
 };
 
 // External globals
 extern ResourceManager        g_ResourceManager;
 extern PendingUidPair         g_ResourceManager_PendingUids[];
 extern void                  *g_ResourceManager_PendingPtrs[];
-extern uint32_t               g_ResourceManager_PendingRefCount;
 extern SamplerStateHashTable *g_Graphics_SamplerStateLut;
 extern ResourceObjectPool     g_ResourceObjectPool;
 extern RenderStateHashTable  *g_RenderStateHashTable;
@@ -347,23 +349,16 @@ extern void                  *g_Graphics_MainHwnd;
 extern D3D9Device             g_D3D9Device;
 extern volatile long          g_RenderDrawJobAtomicSeq;
 extern uint8_t                g_Graphics_ResolutionChangedFlag;
-extern uint8_t                g_Graphics_DeviceSuspendedOrShutdown;
 extern uint8_t                g_Graphics_ImmediateReleaseMode;
 extern DrspStreamer          *g_DrspStreamer;
 extern volatile bool          g_DrawListThread_IsIdle;
-extern bool                   g_DrawListThread_WorkDispatched;
-extern HANDLE                 g_DrawListThread_DoneSemaphore;
 extern RenderQueueManager    *g_ShiftRenderQueueHolder;
 extern RenderQueueFacade      g_RenderQueueFacade;
 extern volatile int32_t       g_RenderQueue_DeferredResetPending;
 extern uint8_t                g_RenderQueue_SkipFilterConsume;
 extern uint32_t               g_FrameSyncObj;
-extern int32_t                g_BackbufferWidth;
-extern int32_t                g_BackbufferHeight;
 extern uint32_t               g_Graphics_ViewportLayerFlags[128];
-extern uint64_t               g_RenderFrameCounter64;
 extern uint8_t                g_DrawListThread_IsExecuting;
-extern uint8_t                g_Graphics_ResourceMutationBusy;
 
 DSF_LAYOUT_ASSERT(sizeof(SubmodelGeometry) == 0x20, submodel_geometry_prefix_size);
 DSF_LAYOUT_ASSERT(offsetof(SubmodelGeometry, vertex_buffers) == 0x14, submodel_vertex_buffers_offset);

@@ -1,18 +1,18 @@
 {
-  "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
+  "snapshot_commit": "48375147ed09c6df60e80554267cc996ba7b264a",
   "pe_sha256": "847224A7DF8536E653A6D39C65D9A242E7A42F4E9D87F14A3D02DCABCF5DC34B",
-  "context_sha256": "2fb06d118a37289a721411cd96f5cf9aa2d7cc900122b792b869e09c64af50a6",
+  "context_sha256": "cb2d983e4f88e488528b1b7d8c4268e65b12e665ea280c3c3c0c57c6dd1338ee",
   "tu_sha256": {
     "decomp/src/ai/ai_path_manager_stuck.cpp": "748bb458d747d041c9a1cd51c9163da282250d83b78d69b7a5de3668d714d4b3",
     "decomp/src/ai/ai_vehicle_pathfinder.cpp": "e0f56bd4913f76617f32ae1616f0de0d990a2278f10242563b88df0851495993",
-    "decomp/src/audio/audio_manager.cpp": "cc185f49b46794d8e5d252530a06508689bc1a77386a4ded07915794bafe4f75",
-    "decomp/src/audio/audio_subsystems.cpp": "852f06446dced1380d2cb3dac6f263114f282e164215b4da7c66f77f31b95923",
+    "decomp/src/audio/audio_manager.cpp": "ad1f607643fdc4038ed8dfef9e917a2991622831302d721a776873a511bf728f",
+    "decomp/src/audio/audio_subsystems.cpp": "02fe247006dba07d01462be887309721119e58fcf68a595b3d906e442ba9f3f0",
     "decomp/src/audio/commentary_event_accessors.cpp": "a9d77198f822e9fceb8848377e9881d2c49e97d0af1eab4fdf6b3f19d49e5978",
     "decomp/src/audio/commentary_manager_core.cpp": "7204ca6423739b41d27cd397d5e7b0038cd4c93c4946c0b03bc8564576d696bb",
     "decomp/src/audio/dialogs_leaderboard_oneshot.cpp": "6154c4d88b907455e7fe3efc4ae9f9aee03c70896752d6db53dc4ce9c87b50dc",
-    "decomp/src/audio/sim120hz_audio_bridge.cpp": "8cc32811b75055c773638eb1b80ac7191d5ca7f59b1ce0ffe134fd9c506f53dc",
+    "decomp/src/audio/sim120hz_audio_bridge.cpp": "789d51d7459aa1e70e3537417b4acdbf9dfc8bec441a539d8a4675332913b982",
     "decomp/src/audio/speech_particle_commentary.cpp": "99b0261588082ea05bc264088f789132b569ccce013190bef5522846b4008a3a",
-    "decomp/src/camera/camera.cpp": "d8411fd9582311a0cab7de3102d69b1d2fbfad4516872942917583296f2342ac",
+    "decomp/src/camera/camera.cpp": "76ba78af8e8e8d6273bae5fe0b9c2e9bf1b36a5ebadc19c129d2dbabec46fd58",
     "decomp/src/camera/camera_controller_scene.cpp": "9ad8895119c8a08133d6f60707f1a3b64b240c5823b8cb75c66f2e03346f09fe",
     "decomp/src/camera/camera_scene_cross_tu.cpp": "2344df2928265efd3c91ace946eb52c6a5b7fd79ab22807ded523751b773b626",
     "decomp/src/camera/camera_system.cpp": "5476aaf44c3d491ef7377aa732607c394fccd4278ead37a1fa3da64cf5271f3e",
@@ -21,81 +21,81 @@
     "decomp/src/citylock/citylock_barriers.cpp": "75faa7c6690c80ee6869e2bdde14ab56da574c54f7be3d3415d044e8d974a4cc",
     "decomp/src/citylock/route_arrow_array.cpp": "8f61bf686078a238d65ad7223aaaac3cc74c0c9b428d953d7daff017cd1bac10",
     "decomp/src/citylock/route_arrows_tracking.cpp": "1e1695b4576a6c1921183c9ef6290970d79f43cc132ef7c691f9889d04a77972",
-    "decomp/src/cockpit/cockpit_occupant.cpp": "50406514fff860e39d006f699de267cb8b377bd8f5a845564b7015c3f1da2059",
+    "decomp/src/cockpit/cockpit_occupant.cpp": "8ae46ddb639e798de7a0ce3d8194bbf6f02fd1dbea1da2df2e357a5fd2b59ccd",
     "decomp/src/cockpit/pedestrian_accessories.cpp": "bb83228b92003bcfe54df26c7fe1d2cf0c07ec7f53c3ac1b439e8f6cfb0c8bbe",
     "decomp/src/core/calibration_core.cpp": "303a2e977e6676b00774d710ba860ce2d411e3dc3ae678e06f8f5c1315c00156",
     "decomp/src/core/gear_core.cpp": "33af078d60d18d2649260f73bc5b199496c18a6adf463dc332a69a5c124d8dd3",
-    "decomp/src/core/vehicle_shadow_engine_slots.cpp": "78be5ea432b9eff0e486319437b319b06b7c8ed8502142b82e100f823cb40ec3",
-    "decomp/src/cutscene/cutscene_director_audio.cpp": "a94aa29e625f1c2368fcbdee26d86a2bbfe673fc7626b9d76123bf8d304d03c3",
-    "decomp/src/cutscene/cutscene_track_core.cpp": "00adf30253ee7a35df0a6a2483ac8d153bce40617dad3b858a3f5b795f1aff9f",
-    "decomp/src/cutscene/cutscene_track_types.cpp": "11402e8e3267c173bb23ac12145851129cccaffe71dd0707bd74b834648c3695",
-    "decomp/src/fx/dynamic_light_pool.cpp": "6eec5d1be571fc43acf31cc2ee4c760a9edd874a7f9b4de7baa0fbeec532a8ea",
-    "decomp/src/fx/particle_explosions.cpp": "37d8cc7f7dd7e1696a462e1300235f5e39de042e95e24a2fe1ef510d9737a433",
-    "decomp/src/lua/lua_host.cpp": "597f361b9cba9305f6953c1dab0120285f196db79cdc52d7e3bf708a0da81c16",
+    "decomp/src/core/vehicle_shadow_engine_slots.cpp": "c6cf8400d8a0b284bd365c51e02fa04b8640929b59704f3fcd9946ae56be8ba0",
+    "decomp/src/cutscene/cutscene_director_audio.cpp": "3e4a5b6f7382462b95d4011bad6387a50a70e0b0fde38ff3c4f772bce4eb2502",
+    "decomp/src/cutscene/cutscene_track_core.cpp": "c9a87627fbcfbf83d4f11216be1e0e8167fd17f2098a4d6d4e9abbb94bbfc6b5",
+    "decomp/src/cutscene/cutscene_track_types.cpp": "318657a0a6efe59a7328a2a6e00e081ef61fd0202738bb9cda0c6d26463919ba",
+    "decomp/src/fx/dynamic_light_pool.cpp": "6d02924ace728278d128fe9fd3c7c7f0f1deaa8efe1c02736df381ee4b6d7cb8",
+    "decomp/src/fx/particle_explosions.cpp": "7a5fb5a770ba5d015cf003308402a8301314bbaf654d6d00461506df535bed6e",
+    "decomp/src/lua/lua_host.cpp": "24c0ff72f2e5119fc604a76bde9d2487d3d749143d20a626a112ec81fc878d19",
     "decomp/src/lua/lua_markers_props.cpp": "1838ac9a015e4ee978bba046af65f152140f95a7a34edfea8bad9cd1a9d52261",
     "decomp/src/lua/lua_modules_felony_shop.cpp": "87bb979129f7ff183b413f3c4679be44f71e300bda1b42f3f647cba2f62ca895",
     "decomp/src/lua/lua_race_atlas_modules.cpp": "65f4bfac8d9ca47ef9c1eb5742dd7ca53d9dee7e10da72e34e90c91190f0f769",
     "decomp/src/lua/lua_spawn_routes_modules.cpp": "d90db0e349cc278a625aa4f29152efd5ad2ed5a35876a89294fd598cddf13c95",
-    "decomp/src/lua/lua_spool_props_modules.cpp": "9c373bfd5f6298c8b2d8ac69970f2f71a8432a44f0456472711848c6844b10bb",
-    "decomp/src/minimap/minimap_mspace.cpp": "24f92006e2a0ece93a462c162fff2203754510b5acff94384bb1c4ec1cc8f5d6",
-    "decomp/src/minimap/pip_civilian_traffic.cpp": "0a30255a68288a4b1cc4b8e4ae9ac1fd642a73a69fcd1982d00f58f380daf5e0",
-    "decomp/src/minimap/traffic_lane_movie.cpp": "d221a6c60b71cc5001642d184c82f0b73b1d499e25a769b4cd1eab59c681b57b",
-    "decomp/src/minimap/traffic_road_selector.cpp": "75d2be81ca292cd2e27f022663a9b51f8fa033cc48e96738abe2b8bb4cd275a2",
-    "decomp/src/network/mood_loading_online_error.cpp": "920611d3a71e38deb169a64aef0b108192992cc23e2bd9a42365fd0f72649fdd",
-    "decomp/src/network/network_event_sno.cpp": "df0ebd77eeae1622a9e3dd59e705a331f16bb5502d1eb09ed532cdbdbde91b9a",
-    "decomp/src/network/online_session_base.cpp": "63668fceeff1994cb4f728ac4aca6ee20add1cc492c3fc61c10eb63e670fc8b4",
-    "decomp/src/network/orbit_string_online_access.cpp": "db52d8dce749c0d56f89b64ac74caba12a7e20086fb4136e407d91139dce6a8c",
-    "decomp/src/network/sno_snv_managers.cpp": "43768e135e69420ec2f4b2ebe59c2a86652861d8a70eb3875a72738af6d9f234",
+    "decomp/src/lua/lua_spool_props_modules.cpp": "8c5415a2d98bd02cc88b062d1c531037cda1cd2a956356a37decd3e0a869568b",
+    "decomp/src/minimap/minimap_mspace.cpp": "49c06983bba010d0775bf1cf2f59b675182522fd88cee58e32a25072a2143ea9",
+    "decomp/src/minimap/pip_civilian_traffic.cpp": "36adf111d4f8a89bda2cea95f6e4b04c834bd7fc2751cf835fc3354529f5dd70",
+    "decomp/src/minimap/traffic_lane_movie.cpp": "ddd1846e864f2b21a81858b5ec76a6728e9e3afb1bed4129f1466744397a2c14",
+    "decomp/src/minimap/traffic_road_selector.cpp": "7b407070234225f3d5b8a5ee83f045816fa07070769d0ee2fe13c251d6979f86",
+    "decomp/src/network/mood_loading_online_error.cpp": "397350aa1e863ad87ebe72f6f31bf492ae90a9381ab7e0c8c2cec679a2d30a55",
+    "decomp/src/network/network_event_sno.cpp": "bbcf7cfd3b107e046c66327ecc9505976c9ab9f590764d498fa4e2bb4b3c2f43",
+    "decomp/src/network/online_session_base.cpp": "0412f9c3485ceb99efcf61a5c73d8d53aa33bed764d9a5eba02791cde7520903",
+    "decomp/src/network/orbit_string_online_access.cpp": "f802331b9197a9b3919778bf5542f3ad31142dc80fbd76a880550618674b3110",
+    "decomp/src/network/sno_snv_managers.cpp": "46e9fb35fe466abf89ec4355f4ad85ddd470e32308838d577574fb983d9d0267",
     "decomp/src/network/snv_vehicle.cpp": "30f707f45255eb0bcf6c45efa319f392489fc900d1f3b955492a5bca70f416e2",
     "decomp/src/network/traffic_event_ids.cpp": "277eb1433164cf4d758ed174bdd1724dfe845d937dda2c2d263723858361fc94",
     "decomp/src/profile/input_control_sets.cpp": "72c487e29ec1f6efa688a743e580880cd538c3531bf35ae21be2e659c58b94cf",
     "decomp/src/profile/profile_ext.cpp": "956310719a995724dba5939ee4ce9bd77f6ca127645e90666577b35911ed347c",
-    "decomp/src/profile/profile_manager.cpp": "c97ecc5f5f8a9de0ee09dfc2ed8791f18ccf644fea84f57e98c4ca53233caac3",
-    "decomp/src/render/graphics_manager_core.cpp": "761b34d3f42046008c0ea9f05cef7d9b435cdf4ec297901788fb2aa70fa12805",
-    "decomp/src/render/graphics_resource_mgr.cpp": "8f5888f79eab92a92565ec688d09111fa607f10001bb5e173a6e40ff8a914541",
+    "decomp/src/profile/profile_manager.cpp": "fc64323f5ffbca1ad11d6463697487306de47fdb72dd8b61ff9b7b174840d634",
+    "decomp/src/render/graphics_manager_core.cpp": "df5213d1509da8976e9b79279c65c1f14d6f43f8d86df2f2a109ba1f391b241e",
+    "decomp/src/render/graphics_resource_mgr.cpp": "4d4dea13183927a496ec075483a6a50c9296fba0ca0a7f3405ac8632b6b28004",
     "decomp/src/render/renderer_math_params.cpp": "cf6a890aad19e7609494e3ac675b53bcf0f2ecc66df904437db40b6ffbd8d221",
-    "decomp/src/render/scene_render_view.cpp": "d4bc1bc2c92f64a6f9ceb3bd5412a8923ace5c436db115bf44fb0902a729ac9a",
-    "decomp/src/replay/film_director_ui.cpp": "6c6930ff96e2fcb28c08edcf34284ab7fcb6d4f1dcf1ad68d5d0dc8c59bb39b2",
+    "decomp/src/render/scene_render_view.cpp": "4745b4b8a10e6aa65b1b60dedf2117d11ba277f6381aadb8bfee997a927be8b1",
+    "decomp/src/replay/film_director_ui.cpp": "53202f3e9526ded567cdecc46afa52ce808d747d8331d3f6ecd6b324277293ab",
     "decomp/src/replay/replay_core.cpp": "8eabbb414a6da5f921d88468c5e37ecc4c05c8d3b2c132508c07041306e76f06",
     "decomp/src/replay/replay_game_state.cpp": "62c3ebdf3ad735263cd5c528bfb76a22eeaa860b41e6ce68baf0b2960b894814",
     "decomp/src/replay/replay_spooler_snap.cpp": "ad2dc2e8d96ecf02ecd665f6c7f5dbfe73f1a49631336f1346772ad8d1c8a621",
-    "decomp/src/replay/replay_stream.cpp": "aeb437eeb9ba148350c5e4f7d087b16a0eaa7501348fc0b877ce3db92c10a35b",
-    "decomp/src/replay/replay_system.cpp": "423bd0a79f159ae1e630f5b1db1ab3af6e8e9812486c66db072f88cb36a1262f",
-    "decomp/src/replay/replay_vehicle.cpp": "ed447c1daee2636adce7b159fcae5f557263c0ae65098761c6b48afb12368c47",
-    "decomp/src/scoring/flow_states_scoring.cpp": "51152aa54b49259b50233ed53c8906525bd83f2fafda6809751ad4b922439195",
-    "decomp/src/scoring/flow_states_tail.cpp": "ef2bb25a54d48237dd095be076f5ea10198175b0f3e0809300cdaa6af593e032",
-    "decomp/src/scoring/player_gameplay.cpp": "6378f5750299570250bd580e078fce0000170b266addbfb3e692c0ae2742e4cd",
-    "decomp/src/ui/frontend_singleplayer_hud.cpp": "431158498d1afd2ce8576cdffd556a4062348e00f96387d22ae220f305eb9f45",
-    "decomp/src/ui/garage_frontend.cpp": "0da2c8bf72022ed666fb0517bba0783b2c32bb13119ceb5a103ba196f0ff540a",
-    "decomp/src/ui/menu_controller_ops.cpp": "2f06aca8d295b1b90dbb9fe385c7daa7918f672a3b261cd13cafd5f40676dabe",
-    "decomp/src/ui/mmdk_menu_controller.cpp": "4454c1d254f5bf8c5f52445dbbd4bb47d39e64da692cadd378cbcab8144103d4",
-    "decomp/src/ui/multiplayer_online_hud.cpp": "a45758f17a9db8a3aec551561e17dc4288e1a222bc57f298174b5be8663b9265",
-    "decomp/src/ui/singleplayer_hud_online.cpp": "9cf4a5fb0c4492339e449d430aefbcb4e3cb3461d59fe0c367182e91e13e3184",
-    "decomp/src/ui/ui_font_dialog.cpp": "83b278686c2fff2c13ba15b922314ecd79ed1435293c8af18b28ea6726d77ce0",
-    "decomp/src/vehicle/felony_events_lists.cpp": "0e9ee51bf1474370c193a07902ce3fe55068308e355077374dac0cf8a8aa428a",
+    "decomp/src/replay/replay_stream.cpp": "041f95b8229f3ab45b64a576bd2629cd8e3ab44240b3606689f81ae87e82543c",
+    "decomp/src/replay/replay_system.cpp": "64979a0f5f3211c655ba2eb6bbbbea8014f01e39f0354d877c559322282c1a94",
+    "decomp/src/replay/replay_vehicle.cpp": "c12aea56edfa6a6574b7236e8312ab6363683f2e77efc0c887764515e3db1075",
+    "decomp/src/scoring/flow_states_scoring.cpp": "6260d699273db4cb5df3f4b05466fb1da7bc048dcab0b3d560f83a3383f3aa0b",
+    "decomp/src/scoring/flow_states_tail.cpp": "99c814c56f224c693541c06a3e5aab89b1b110ce3623dab3d19eea82973dd19f",
+    "decomp/src/scoring/player_gameplay.cpp": "f15c783ac2afbed2269c14ae3ec276d6b852b81e9578f5311dc57bf106241384",
+    "decomp/src/ui/frontend_singleplayer_hud.cpp": "a84a9ddfb9e5c702bdd082d4e6c06361a7eac8ec8eb5ab15d2efde28d1b54a47",
+    "decomp/src/ui/garage_frontend.cpp": "c21cc5b92cf9869c5455e49958d7072b26a55972477e437956b904a88c43e164",
+    "decomp/src/ui/menu_controller_ops.cpp": "2053b4f75383bba973fc17f9e0296556199d6043308361565f0c11a70870cade",
+    "decomp/src/ui/mmdk_menu_controller.cpp": "0e78454b7423e3091e2c1742287fe4151fef6a5d19e9fc178550adbb1b6ec197",
+    "decomp/src/ui/multiplayer_online_hud.cpp": "16c987bdf3d60f17d47792f44a298141b3f699c1254788c1fc342d4d4d78e640",
+    "decomp/src/ui/singleplayer_hud_online.cpp": "3ed0609d8004476f9d0710bfe83f77be86c2932ce909809fd86fa7b077c51c44",
+    "decomp/src/ui/ui_font_dialog.cpp": "66523bc3b69ed5c28af86900bce84cbd0848f282612d2a8cb0d1b85a59c6435a",
+    "decomp/src/vehicle/felony_events_lists.cpp": "b662e8d0478387a8b0585deba8b2510ef597536a0f6a9fedb767f0794cbbe8f4",
     "decomp/src/vehicle/felony_vehicle_core.cpp": "25a884623b18a8213144951af4d171fdb39522a28a280821e2216f549922a780",
     "decomp/src/vehicle/game_vehicle_core.cpp": "6c86eff507e960a9c49bba418623085f323121c537d85cf8bec73a87af81d4f5",
     "decomp/src/vehicle/game_vehicle_ext.cpp": "72f031f0e0fedb43c36292766603e32f134272be00c071d3886a2a2671e981ed",
-    "decomp/src/vehicle/game_vehicle_kinematics.cpp": "3295a596b5d360dcbdf39982a8845fb37adabf7c3411e18f489bbba30096893a",
+    "decomp/src/vehicle/game_vehicle_kinematics.cpp": "44f2dbf839f7f7be70df443634be5d75f0b7519b3f39daf74e24da93bbaf76c6",
     "decomp/src/vehicle/lane_track_trajectory.cpp": "a760036edd696b1690bb2b5d6c0a3fabc97f14abe7f132fcae61087da6273eef",
     "decomp/src/vehicle/lane_track_trajectory_entries.cpp": "bf7fc8796e0dab554e803ffcb06a3e012f25310b10e60b46163cff800c5744ff",
-    "decomp/src/vehicle/player_analysis_felony.cpp": "9321cd5057389765cdf856c16deb462df8428376d8e7fa3a5cb59c27104365a9",
+    "decomp/src/vehicle/player_analysis_felony.cpp": "afc67a9d35884b67ecdfa1ea635bf260767347f12a91316653e5463db88357aa",
     "decomp/src/vehicle/vehicle_sim_anchor_getters.cpp": "050633d196072f73d15cd9a37add493550f43c46ebe1342ad09305bf4c8606ae",
-    "decomp/src/vehicle/vehicle_sim_arbiter.cpp": "5514e57a75e6e07e6bf16ff1267fcf395a0f2f8ad24c4ecce211939ec867224b",
-    "decomp/src/vehicle/vehicle_spec_vsct.cpp": "a8a53c8e8b40f8a335ad535ed23c9ce46021be129f12a952fe72131b38938a0c",
+    "decomp/src/vehicle/vehicle_sim_arbiter.cpp": "c16d17073f2ed99245cd95ebe33d294f005baa07db6183aa5ec0458a5aacbc2f",
+    "decomp/src/vehicle/vehicle_spec_vsct.cpp": "3ef8720bc3bfa48374fe4a937c9720b6e2555473cf43fdce5ec81c002b27a16c",
     "decomp/src/world/assist_manager_ctor.cpp": "1cf74226d16263bd126d31f519fdd84cec2e72906c414eb182bfab1bcad547cc",
     "decomp/src/world/atrd_record.cpp": "73f7d4c3364b7eabd1904fc5644de91078be5f1bb8c165814f2bfcfd18043e6a",
-    "decomp/src/world/chunk_providers_async.cpp": "6261c17e46e96c36b7a67b274c22bd2f617bc6a0e676a1ec290fde874b1d09f4",
+    "decomp/src/world/chunk_providers_async.cpp": "5602704e7715f46cc38d186036b10a16817deccd9cd37506b424a863efe392ec",
     "decomp/src/world/chunk_providers_audio.cpp": "a6f1b3172717d6c597cf5e62dcb85e7b28889767bafb619d6e696f8c4e3a593d",
     "decomp/src/world/chunk_providers_prop_bill.cpp": "c373467ab04f55220dc17ba72c67cf1e33fd81ffa4861a1cdc49f3e4b591b723",
-    "decomp/src/world/hinf_prop_system.cpp": "a6e3a57fe46cf9a4c1c2cf1209b0132f0460f252402b05f9e14e634327f14adb",
-    "decomp/src/world/orphanage_assist.cpp": "b462b92c0801bc166d70a970136bdc0f4472b36782888285000b86af8be96c36",
+    "decomp/src/world/hinf_prop_system.cpp": "f3c6499079fbda5947e1fd37bc0cdaa0d8bf14f55269ea997938c0ce1497a46a",
+    "decomp/src/world/orphanage_assist.cpp": "f006587df7bd7f20da45312133dc88128fb607e207f93f213f930e4d52cf3717",
     "decomp/src/world/runtime_prop_fragments.cpp": "9c27184b336e6da22586ccadb5f8e0444eede0768124283c97dddbe57afdb966",
-    "decomp/src/world/skydome_animated_prop.cpp": "92c410b45fb840c5c95a9e24c64ec789b6fabdc4e6cf0a494bea8f8198e7e075",
+    "decomp/src/world/skydome_animated_prop.cpp": "7d9954e8f6fa2cebb589168c74bee86395201514a3d14158e0809ace842ea296",
     "decomp/src/world/speech_chunk_data.cpp": "aa7d6d475c9f1b3e4ee5fb634b37b8376f08f51aaf8ed9cc3d75b5f2cc72c81e",
     "decomp/src/world/world_streaming.cpp": "db76d98473539ee5f0f22a11e6a4978f8caffde5b35d078ed43b900c6ec228b6",
     "decomp/src/zap/citylock_autopilot.cpp": "7775e78dda18df4e1509a27696bff73a99cbc851c1274a7bb20fb2b2e604b86e",
-    "decomp/src/zap/player_zap_controller.cpp": "e7a1c23f9ca1123f2b96d97eed11f6e711f0128c8c5a12e2cb55378394f73730",
+    "decomp/src/zap/player_zap_controller.cpp": "52dcd29428d7f804cbb129f64b3a1c01c5a23bef08cc91b97ef4b8bf96fc48aa",
     "decomp/src/zap/zap_attack_shield.cpp": "43eef620c2a70335147a509bf5fd12dc2a7299f8aa676af7841a05d205f4fcdc",
     "decomp/src/zap/zap_camera_ctrls.cpp": "4fffa7f6e2ac167e04999a5315b6353d4955dc31edff24628be873a5ec696542",
     "decomp/src/zap/zap_core.cpp": "a3bb3e820bf72100d605d9905d8269416e9b67f25596f7d9ef3e1f7d5425de51",
@@ -109,14 +109,14 @@
     "decomp/src/zap/zap_transition_tasks_l5.cpp": "8002365edf41d1620c8e6d332ce667d5d11b6dd7c751fb72e0ad9b1abbb2138f",
     "decomp/src/zap/zap_visual_controller.cpp": "87103884c890c483b6172c9032bdbecbb1bef08ed302774cc300d049b98e70e4"
   },
-  "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
-  "input_sha256": "957878dfe42cb443a237355081edbda10c22a95dd6a69df5584820a47bf07c03",
+  "audit_sha256": "02b962277b1495219cce47f93d57fb79d5689fbea1d30f9a8d7f7178ee301d0c",
+  "input_sha256": "cd9d3eb5aa00c488475cedf97b021af2ef1a3e1c24b26785b3b336e48a37925c",
   "analysis_sha256": {
     "builds/tu-atlas.jsonl": "91502e21293ae6c2f48c9835bab61bd8e5a1f47b315c1a8bc87b3162fd8e7c8c",
-    "progress/matches.json": "d04b2586a84ed85ff8ece398fc1641ec08f86dc15d9a30780568040c060d247a",
-    "symbols/functions.jsonl": "ac3eea8dcc1d7d8931653e9d2b203e2ce296c4e61e004edb7edbf4b25f3c5b38",
-    "symbols/globals.jsonl": "84162e8c89333a5d23353416e8c7fd4aadc979506663627ab3688f65caed028a",
-    "symbols/vtables.jsonl": "c9358291c9c407f1774c57b8535b1d43ac10077a17686ccd5ba23e7e94e503bb"
+    "progress/matches.json": "d64496d7a01cec6b94832c46a66badeffadea17bdf4ac7098b94dd505986c3de",
+    "symbols/functions.jsonl": "672027835d790d69ea24696e63d42dcdf9e49a1826e2a00272f5156eaba93775",
+    "symbols/globals.jsonl": "d0010cc7fb83971d89962ac42f3c4b580cf6db3260a901d93072028333645fba",
+    "symbols/vtables.jsonl": "79db20c9da9a09fe2c0b12873c6a797fe16a08323567fcab6d387ec367dcaaba"
   },
   "headers": {
     "decomp/include/ai/AIDrivingParams.h": {
@@ -275,6 +275,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/citylock/CityLockMask.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/citylock/GameplayTracking.h": {
       "compiled": true,
       "warning_count": 0
@@ -299,7 +303,23 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/common/EngineServiceSlot.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/FastRand.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/FileLayer.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/common/GameWorldCoordinator.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/HashCrc32.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -312,6 +332,10 @@
       "warning_count": 0
     },
     "decomp/include/common/LaggedFibRng.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/LoadingPump.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -343,6 +367,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/common/ReadWriteBarrier.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/common/RoadSegment.h": {
       "compiled": true,
       "warning_count": 0
@@ -351,7 +379,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/common/ServiceSlotRef.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/SimulationSpeed.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/common/VehicleDeletionListener.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/WaitForSingleObject.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -611,6 +651,18 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/profile/ProfilePath.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/render/DynamicMeshFillCallbackRef.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/render/GraphicsGlobals.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/render/GraphicsManagerCore.h": {
       "compiled": true,
       "warning_count": 0
@@ -627,11 +679,23 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/render/RenderFrameCounter.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/render/RenderStateStack.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/render/RendererMathParams.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/render/ResourceManagerService.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/render/ResourcePendingRefCount.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -751,6 +815,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/ui/PauseMenuState.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/ui/SingleplayerHudOnline.h": {
       "compiled": true,
       "warning_count": 0
@@ -760,6 +828,14 @@
       "warning_count": 0
     },
     "decomp/include/ui/UiFontDialog.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ui/UiTextCopy.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ui/UiTextFormat.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -923,6 +999,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/world/PhysicsWorld.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/PropFragmentManager.h": {
       "compiled": true,
       "warning_count": 0
@@ -984,6 +1064,10 @@
       "warning_count": 0
     },
     "decomp/include/world/SkyDomeAnimatedProp.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/WorldLightmap.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -1114,7 +1198,7 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 43,
+      "unresolved_total": 42,
       "readiness": "unresolved"
     },
     "decomp/src/audio/commentary_event_accessors.cpp": {
@@ -1142,7 +1226,7 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 34,
+      "unresolved_total": 32,
       "readiness": "unresolved"
     },
     "decomp/src/audio/speech_particle_commentary.cpp": {
@@ -1247,7 +1331,7 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 47,
+      "unresolved_total": 46,
       "readiness": "unresolved"
     },
     "decomp/src/cutscene/cutscene_director_audio.cpp": {
@@ -1275,21 +1359,21 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 26,
+      "unresolved_total": 25,
       "readiness": "unresolved"
     },
     "decomp/src/fx/particle_explosions.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 31,
+      "unresolved_total": 30,
       "readiness": "unresolved"
     },
     "decomp/src/lua/lua_host.cpp": {
       "compiled": true,
       "warning_count": 3,
       "lnk2005_count": 0,
-      "unresolved_total": 69,
+      "unresolved_total": 67,
       "readiness": "unresolved"
     },
     "decomp/src/lua/lua_markers_props.cpp": {
@@ -1324,7 +1408,7 @@
       "compiled": true,
       "warning_count": 1,
       "lnk2005_count": 0,
-      "unresolved_total": 89,
+      "unresolved_total": 88,
       "readiness": "unresolved"
     },
     "decomp/src/minimap/minimap_mspace.cpp": {
@@ -1359,35 +1443,35 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 38,
+      "unresolved_total": 37,
       "readiness": "unresolved"
     },
     "decomp/src/network/network_event_sno.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 25,
+      "unresolved_total": 24,
       "readiness": "unresolved"
     },
     "decomp/src/network/online_session_base.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 53,
+      "unresolved_total": 51,
       "readiness": "unresolved"
     },
     "decomp/src/network/orbit_string_online_access.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 49,
+      "unresolved_total": 48,
       "readiness": "unresolved"
     },
     "decomp/src/network/sno_snv_managers.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 43,
+      "unresolved_total": 42,
       "readiness": "unresolved"
     },
     "decomp/src/network/snv_vehicle.cpp": {
@@ -1450,14 +1534,14 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 43,
+      "unresolved_total": 42,
       "readiness": "unresolved"
     },
     "decomp/src/replay/film_director_ui.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 70,
+      "unresolved_total": 69,
       "readiness": "unresolved"
     },
     "decomp/src/replay/replay_core.cpp": {
@@ -1492,42 +1576,42 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 26,
+      "unresolved_total": 24,
       "readiness": "unresolved"
     },
     "decomp/src/replay/replay_vehicle.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 12,
+      "unresolved_total": 11,
       "readiness": "unresolved"
     },
     "decomp/src/scoring/flow_states_scoring.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 53,
+      "unresolved_total": 52,
       "readiness": "unresolved"
     },
     "decomp/src/scoring/flow_states_tail.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 56,
+      "unresolved_total": 55,
       "readiness": "unresolved"
     },
     "decomp/src/scoring/player_gameplay.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 36,
+      "unresolved_total": 35,
       "readiness": "unresolved"
     },
     "decomp/src/ui/frontend_singleplayer_hud.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 63,
+      "unresolved_total": 60,
       "readiness": "unresolved"
     },
     "decomp/src/ui/garage_frontend.cpp": {
@@ -1541,35 +1625,35 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 51,
+      "unresolved_total": 45,
       "readiness": "unresolved"
     },
     "decomp/src/ui/mmdk_menu_controller.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 105,
+      "unresolved_total": 91,
       "readiness": "unresolved"
     },
     "decomp/src/ui/multiplayer_online_hud.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 38,
+      "unresolved_total": 37,
       "readiness": "unresolved"
     },
     "decomp/src/ui/singleplayer_hud_online.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 42,
+      "unresolved_total": 41,
       "readiness": "unresolved"
     },
     "decomp/src/ui/ui_font_dialog.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 29,
+      "unresolved_total": 26,
       "readiness": "unresolved"
     },
     "decomp/src/vehicle/felony_events_lists.cpp": {
@@ -1702,14 +1786,14 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 27,
+      "unresolved_total": 26,
       "readiness": "unresolved"
     },
     "decomp/src/world/skydome_animated_prop.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 40,
+      "unresolved_total": 39,
       "readiness": "unresolved"
     },
     "decomp/src/world/speech_chunk_data.cpp": {
@@ -1772,7 +1856,7 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 31,
+      "unresolved_total": 30,
       "readiness": "unresolved"
     },
     "decomp/src/zap/zap_input_controller.cpp": {
@@ -1807,14 +1891,14 @@
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 61,
+      "unresolved_total": 59,
       "readiness": "unresolved"
     },
     "decomp/src/zap/zap_transition_tasks_l5.cpp": {
       "compiled": true,
       "warning_count": 0,
       "lnk2005_count": 0,
-      "unresolved_total": 10,
+      "unresolved_total": 9,
       "readiness": "unresolved"
     },
     "decomp/src/zap/zap_visual_controller.cpp": {
@@ -1831,18 +1915,14 @@
       "??0CutsceneChannelBaseExtern@@QAE@XZ": [24],
       "??0ZapTransitionTask_EnterLevel0BaseExtern@@QAE@XZ": [102],
       "??1CutsceneChannelBaseExtern@@UAE@XZ": [24],
-      "??1LevelChunkLoader@@QAE@XZ": [59],
       "??1MenuController@@QAE@XZ": [62],
       "??1ZapInputComponentBase@@UAE@XZ": [98],
-      "?CreateRequest@AsyncFChunkLoader@@QAE?AUFChunkRequestHandle@@UFChunkRequestFlags@@@Z": [68],
       "?DetachRuntimePropWithImpulse@PropSystem@@QAEXPBURuntimePropHandle@@PBULuaVec4f@@@Z": [33],
-      "?FindAttachedProps@PropSystem@@QAEXPAXPAVIPropSearchVisitor@@@Z": [33],
       "?FindSlotByTrafficVehicle@TrafficRoad@@QAE?AUTrafficSlotHandle@@PAUTrafficVehicle@@@Z": [35],
       "?FreeBuffer@VehicleTrajectoryPoolMgr@@QAEXPAPAUVehicleTrajectoryBuffer@@@Z": [1],
       "?GetController@MenuDescriptor@@UAEPAVMenuController@@XZ": [65],
       "?GetCurrentLevel@PlayerZapState@@QBE?AVZapLevel@@XZ": [102],
       "?GetLevelSettings@PlayerZapController@@QAEPAUZapLevelSettings@@VZapLevel@@@Z": [102],
-      "?GetName@ProfileManager@@QAEPAUProfileNameBuffer@@XZ": [57],
       "?GetRequestedLevel@PlayerZapState@@QBE?AVZapLevel@@XZ": [102],
       "?Insert@?$KeyedMap16@HH$0EA@@@QAE?AU?$KeyedMapIter@HH@@PAU?$KeyedMapNode@HH@@ABU?$KeyedMapPair@HH@@@Z": [23],
       "?Insert@KeyedMap16@@QAE?AUKeyedMap16Iter@@PAUKeyedMap16Node@@ABUKeyedMap16Entry@@@Z": [37],
@@ -1850,26 +1930,15 @@
       "?InsertNode@?$FixedKeyedMap@HM$02@@QAE?AU?$KeyedMapIterator@HM@@U2@ABU?$KeyedMapPair@HM@@@Z": [76],
       "?InsertNode@CStrKeyedMap16@@QAEPAPAUCStrMapNode@@PAPAU2@PAU2@PBUCStrIntPair@@@Z": [30],
       "?InsertOut@KeyedMap16SceneExtern@@QAEPAUKeyedMapSceneIterPod@@PAU2@PAU?$KeyedMapNode@HU?$PtrHandle@VCutsceneScene@@@@@@ABUKeyedMapScenePairPod@@@Z": [23],
-      "?OpenConnecting@ErrorMessageManager@@QAEIIABUOnlineDialogCallbackHandle@@PBG1E@Z": [40],
       "?OpenSimple@DialogHost@@QAEHIPAXPAVOnlineErrorManager@@0PB_W22@Z": [38],
       "?PostEvent@AudioEmitter@@QAEIIPAX0I@Z": [8],
-      "?RegisterCallbacks@MenuController@@UAEXXZ": [64],
-      "?RemoveStreamedBank@AudioManager@@QAEXUChunkSoundBankPtr@@@Z": [3],
-      "?SetSlotThreadSafe@MspaceTable@@QAEXHH@Z": [41],
       "?SetTarget@ZapTargetSelector@@QAEXUGameVehicleHandleCopy@@_N@Z": [102],
       "?SetWFromSelectMask@Vec4fInit@@QAEXXZ": [18],
       "?SetWFromSelectMask@Vec4fOps@@QAEXXZ": [79],
       "?ShowSelectionDialog@SystemDialogClient@@QAEEHPBD0000H0@Z": [41],
-      "?SubmitRequest@AsyncFChunkLoader@@QAEXPAVFChunkRequest@@@Z": [68],
       "?TrafficLaneTrackPool_Get_Extern@@YAPAUTrafficLaneTrackPool@@XZ": [36],
-      "?TransformByMatrix@RenderBoundsBox@@QAEXPBUMat44fEx@@@Z": [87, 88],
       "?UnpackUpdate@SNO@@UAEXPAVNetBitStream@@@Z": [42],
-      "?UnregisterCallbacks@MenuController@@UAEXXZ": [64],
-      "?UnregisterCollidedVehicleListener@GameplayDrivingTracker@@QAEXXZ": [17],
-      "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KHHU?$PtrHandle@UDynamicLightGeometryBuilder@@@@@Z": [26],
-      "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KHHUDynamicMeshOwnerRef@@@Z": [51],
-      "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KIIU?$PtrArg@VVehicleShadowMeshDesc@@@@@Z": [22],
-      "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPA_KIIUMeshGenRef@@@Z": [27]
+      "?UnregisterCollidedVehicleListener@GameplayDrivingTracker@@QAEXXZ": [17]
     },
     "unmatched_native": {
       "??0?$CommentaryBankPool@$0BE@@@QAE@XZ": [5],
@@ -2265,7 +2334,6 @@
       "?DespawnCutsceneCharacter@CharacterManager@@QAEXPAPAVCutsceneCharacter@@@Z": [25],
       "?Destroy@CAkFilePackage@@QAEXXZ": [2],
       "?DestroyAnchorAndDecrementTier@VehicleSimulationArbiter@@QAEXPAVVehicleSimAnchor@@@Z": [78],
-      "?DestroyMenu@MenuController@@UAEXXZ": [64],
       "?DestroyObjectImmediate@NetworkController@@QAEXPAVNetReplicatedObject@@@Z": [39],
       "?DestroyObjectQueued@NetworkController@@QAEXPAVNetReplicatedObject@@@Z": [39, 42],
       "?DestroyOrphanVehicle@Orphanage@@QAEXPAUOrphanEntry@@@Z": [86],
@@ -2619,8 +2687,6 @@
       "?InitExtended@ZapTransitionTask_EnterLevel0Base@@UAEXPAVPlayerZapController@@UGameVehicleHandleCopy@@EEEEPBUVec4f@@M@Z": [102],
       "?InitExtended@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXPAVPlayerZapController@@UGameVehicleHandle@@EEEEPBUVec4f@@M@Z": [102],
       "?InitFlowWaveToTime@TrafficLaneTrack@@QAEXMEM@Z": [37],
-      "?InitLeaveLevel0@IZapTransitionTask@@UAEXPAVPlayerZapController@@M@Z": [97, 103],
-      "?InitMenu@MenuController@@UAEXXZ": [64],
       "?InitMetadata@AtlasLuaModuleBaseForDerived@@UAEXPAUlua_State@@@Z": [31],
       "?InitMetadata@LuaModule_Garages@@UAEXPAUlua_State@@@Z": [30],
       "?InitMetadata@SpawnLuaModuleBase@@UAEXPAUlua_State@@@Z": [32],
@@ -2785,7 +2851,6 @@
       "?OnArriveLevel0@ZapEventDispatcher@@QAEXABVZapLevel@@UGameVehicleHandle@@EEE@Z": [102],
       "?OnAttach@VehicleTrailComponent@@QAEXUVehicleHandle@@@Z": [73],
       "?OnBackEvent@MenuScreen@@UAEXIIPAUWidgetEventInfo@@I@Z": [67],
-      "?OnComplete@ZapTransitionTask_EnterLevel0Base@@UAEXXZ": [102],
       "?OnComplete@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXXZ": [102],
       "?OnConfigLoaded@PartyBusManager@@QAEXXZ": [40],
       "?OnConnectingOverlayCb@OnlineAccessManager@@QAEXH@Z": [41],
@@ -3499,8 +3564,6 @@
       "?g_AIRouteDifficultyWeight1Lut@@3PAMA": [1],
       "?g_AIRouteDifficultyWeight2Lut@@3PAMA": [1],
       "?g_AIRouteDifficultyWeight3Lut@@3PAMA": [1],
-      "?g_AbilityName_Type0@@3QBDB": [7],
-      "?g_AbilityName_Type1@@3QBDB": [7],
       "?g_ActionsCtrlFilename@@3PBDB": [47],
       "?g_AiEvadeTypeTable@@3PAIA": [79],
       "?g_AsyncTaskManager@@3PAVAsyncTaskManager@@A": [27],
@@ -3567,8 +3630,6 @@
       "?g_DrspStreamer@@3PAUDrspStreamer@@A": [48],
       "?g_EBoardLuaRegs@@3QBUluaL_Reg@@B": [30],
       "?g_EmergencyTypeToSirenVariant@@3PAIA": [72],
-      "?g_EmptyString@@3PADA": [61],
-      "?g_EmptyString@@3QBDB": [28, 38, 40, 52, 57, 58, 60],
       "?g_Engine@@3PAUAudioEngineDirectory@@A": [2],
       "?g_Engine@@3PAUCameraEngineDirectory@@A": [10, 11, 12],
       "?g_Engine@@3PAUCityLockEngine@@A": [15],
@@ -3662,9 +3723,6 @@
       "?g_LateralSwayMinSpeed@@3MA": [37],
       "?g_LuaCallbackOnZapLevelReachedName@@3PBDB": [97],
       "?g_LuaErrorFormatBuffer@@3PADA": [28],
-      "?g_LuaFmt_RegisterLocalPlayer@@3QBDB": [39],
-      "?g_LuaFmt_RegisterRemotePlayer@@3QBDB": [42],
-      "?g_LuaMediaPathDefault@@3QBDB": [28],
       "?g_LuaModule_Atlas_RoadNetworkPtr@@3PAVRoadAtlas@@A": [31],
       "?g_LuaModule_Spawn_CachedPtr@@3PAVSpawnLuaModule@@A": [32],
       "?g_LuaReflEnum_ProfileUnits@@3QBUReflectedLuaEnumEntry@@B": [31],
@@ -3861,7 +3919,6 @@
       "?g_vftable_AIStuckPropFragmentVisitor@@3PAPAXA": [0],
       "?g_vftable_AIStuckRuntimePropVisitor@@3PAPAXA": [0],
       "?g_vftable_NetMsg_ZapAttackTargetState@@3PAXA": [96],
-      "?k_FontsChunkTag@@3EB": [68],
       "?s_aliasName@AlleyChaserLuaModule@@2PBDB": [33],
       "?s_aliasName@AtlasLuaModuleBase@@2PBDB": [31],
       "?s_aliasName@BillboardManagerLuaModule@@2PBDB": [33],
@@ -4239,7 +4296,7 @@
       "__imp__WaitForSingleObject@8": [48, 49, 74],
       "__imp__closesocket@4": [21],
       "__invalid_parameter_noinfo": [38, 46, 47, 49],
-      "__purecall": [5, 10, 17, 24, 25, 29, 30, 31, 32, 33, 34, 42, 46, 56, 65, 69, 76, 82, 83, 84, 85, 88, 93, 94, 96, 97, 99, 101, 102],
+      "__purecall": [5, 10, 17, 24, 25, 29, 30, 31, 32, 33, 34, 42, 46, 56, 69, 76, 82, 83, 84, 85, 88, 93, 94, 96, 97, 99, 101, 102],
       "__stricmp": [5, 45, 63, 68],
       "__strnicmp": [35, 47],
       "__tls_array": [62],
@@ -4353,27 +4410,24 @@
       "?VSlot02@MenuScreen@@UAEXXZ": [62, 67],
       "?VSlot02@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot02@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot03@MenuController@@UAEXXZ": [62, 66],
+      "?VSlot03@MenuController@@UAEXXZ": [66],
       "?VSlot03@MenuScreen@@UAEXXZ": [62, 67],
       "?VSlot03@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot03@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot04@MenuController@@UAEXXZ": [62, 66],
+      "?VSlot04@MenuController@@UAEXXZ": [66],
       "?VSlot04@MenuScreen@@UAEXXZ": [62, 67],
       "?VSlot04@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot05@MenuController@@UAEXXZ": [62, 64, 66],
+      "?VSlot05@MenuController@@UAEXXZ": [62],
       "?VSlot05@MenuScreen@@UAEXXZ": [62, 67],
       "?VSlot05@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot06@MenuScreen@@UAEXXZ": [62, 67],
       "?VSlot06@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot06@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot07@MenuController@@UAEXXZ": [62, 64, 66],
-      "?VSlot07@MenuScreen@@UAEXXZ": [62, 67],
       "?VSlot07@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot07@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot08@MenuController@@UAEXXZ": [62, 66],
       "?VSlot08@MenuScreen@@UAEXXZ": [67],
       "?VSlot08@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot08@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot09@MenuController@@UAEXXZ": [62, 66],
       "?VSlot09@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot09@MmDkIResourceFactory@@UAEXXZ": [65],
@@ -4387,36 +4441,25 @@
       "?VSlot13@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot13@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot14@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot14@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot15@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot15@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot16@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot16@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot17@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot17@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot18@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot18@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot19@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot19@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot20@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot20@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot21@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot21@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot22@MmDkIResBase@@UAEXXZ": [65],
-      "?VSlot22@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot23@MmDkIResBase@@UAEXXZ": [65],
       "?VSlot23@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot24@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot25@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot26@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot27@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot28@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot29@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot30@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot31@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot32@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VSlot33@MmDkIResourceFactory@@UAEXXZ": [65],
-      "?VSlot34@MmDkIResourceFactory@@UAEXXZ": [65],
       "?VaListHelper_ConsumeArgs@@YAXPAGHPBX@Z": [68],
       "?mc1_0@MenuController@@UAEXXZ": [64],
       "?mc1_1@MenuController@@UAEXXZ": [64],
@@ -4424,7 +4467,6 @@
       "?mc1_3@MenuController@@UAEXXZ": [64],
       "?mc2_0@MenuController@@UAEXXZ": [64],
       "?mc2_1@MenuController@@UAEXXZ": [64],
-      "?mc2_2@MenuController@@UAEXXZ": [64],
       "?mc2_3@MenuController@@UAEXXZ": [64],
       "?vslot10@NetReplicatedObject@@UAEEPAXM@Z": [42],
       "?vslot10@SNO@@UAEEPAXM@Z": [42],
@@ -4441,7 +4483,6 @@
       "?vslot3@LuaReflectionModuleBase@@UAEXXZ": [29, 30, 31, 32, 33],
       "?vslot4@IZapTransitionTask@@UAEXXZ": [97, 103],
       "?vslot4@ZapSpawnValidator@@UAEXXZ": [100],
-      "?vslot4@ZapTransitionTask_EnterLevel0Base@@UAEXXZ": [102],
       "?vslot4@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXXZ": [102],
       "?vslot5@ZapSpawnValidator@@UAEXXZ": [100],
       "?vslot6@IZapTransitionTask@@UAEXXZ": [97, 103],
@@ -4455,10 +4496,10 @@
   },
   "referrers": "Zero-based indices in sorted TU paths",
   "link_status": "failed",
-  "link_unresolved_total": 2617,
+  "link_unresolved_total": 2574,
   "link_lnk2005_count": 0,
   "gate_findings": [],
-  "headers_compiled": 242,
+  "headers_compiled": 263,
   "headers_failed": 0,
   "tus_compiled": 105,
   "tus_failed": 0,
@@ -4466,13 +4507,13 @@
   "lnk2005_count": 0,
   "strong_duplicates": 0,
   "comdat_mismatches": 0,
-  "unresolved_total": 2617,
-  "unresolved_references": 3453,
+  "unresolved_total": 2574,
+  "unresolved_references": 3396,
   "unresolved_by_category": {
-    "matched_va_mismatch": 42,
-    "unmatched_native": 2156,
+    "matched_va_mismatch": 27,
+    "unmatched_native": 2144,
     "import": 284,
-    "synthetic": 135
+    "synthetic": 119
   },
-  "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8"
+  "ci_report_sha256": "550f16cf9dfdad960122d11fa0dabf79161c06dd954998950ded02464f43f1c9"
 }

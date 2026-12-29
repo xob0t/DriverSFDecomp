@@ -2,7 +2,7 @@
 
 typedef char assert_ReplayHeaderPage_size[sizeof(ReplayHeaderPage) == 0x8000 ? 1 : -1];
 typedef char assert_ReplaySeekTrackList_size[sizeof(ReplaySeekTrackList) == 0x414 ? 1 : -1];
-typedef char assert_ReplayClientKeyMap_size[sizeof(ReplayClientKeyMap) == 0x138 ? 1 : -1];
+typedef char assert_ReplayClientKeyMap_size[sizeof(ReplayClientKeyMap) == 0x134 ? 1 : -1];
 typedef char assert_ReplayStream_size[sizeof(ReplayStream) == 0x8598 ? 1 : -1];
 typedef char assert_ReplayMemStream_size[sizeof(ReplayMemStream) == 0x95B4 ? 1 : -1];
 

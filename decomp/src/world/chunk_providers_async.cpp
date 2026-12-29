@@ -215,7 +215,7 @@ LevelChunkLoader::LevelChunkLoader() {
 }
 
 // FUNCTION: DRIVER 0x0048AF80
-void __cdecl LevelChunkLoader_DestroyCoreServices() {
+LevelChunkLoader::~LevelChunkLoader() {
     Engine::GetSingleton()->m_worldAudioZoneService->Shutdown();
     Engine_DestroySlot_WorldAudioZoneService(0x9A);
     Engine_DestroyServiceSlot(0x68);
@@ -285,12 +285,12 @@ AsyncFChunkLoader::AsyncFChunkLoader()
 }
 
 // FUNCTION: DRIVER 0x0048B250
-ObjectHandle<ChunkBatchLoader> AsyncFChunkLoader::CreateRequest(uint32_t flags) {
+ObjectHandle<ChunkBatchLoader> AsyncFChunkLoader::CreateRequest(FChunkRequestFlags flags) {
     ChunkBatchLoader *req;
     ClassFactory_MakeObject(&req, 0x80);
     ObjectHandle<ChunkBatchLoader> handle(req);
     ClassFactory_GetClassInfo(0x80);
-    handle.ptr->SetCompletionCallback(&m_chunkReader, flags);
+    handle.ptr->SetCompletionCallback(&m_chunkReader, flags.m_flags);
     m_allRequests.PushBack(handle.ptr);
     return ObjectHandle<ChunkBatchLoader>(handle.ptr);
 }

@@ -6,6 +6,8 @@
 #include "world/PropVector.h"
 #include "replay/ReplayVehicleEffects.h"
 
+#include <stddef.h>
+
 struct Vec3f {
     float x;
     float y;
@@ -142,6 +144,7 @@ public:
 
 class RuntimeProp {
 public:
+    void *m_listLinks[2]; // +0x00
     Vec4fArr GetLinearVelocity();
 };
 

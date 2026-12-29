@@ -284,7 +284,7 @@ __declspec(noinline) VehicleSimAnchorHandle VehicleSimulationArbiter::AllocVehic
 {
     if (ObjectPool_GetFreeCount(0x49) > 0) {
         ClassFactoryHandle h = ClassFactory_MakeObject(0xFD);
-        VehicleTargetSimAnchor *anchor = static_cast<VehicleTargetSimAnchor *>(h.m_ptr);
+        VehicleTargetSimAnchor *anchor = static_cast<VehicleTargetSimAnchor *>(*const_cast<void * volatile *>(&h.m_ptr));
         ClassFactory_GetClassInfo(0xFD);
         anchor->Init(veh.m_ptr, innerRadius, outerRadius, priorityWeight, secondaryPriority, priorityTier, roleMode, isEnabled);
         return VehicleSimAnchorHandle(anchor);
@@ -303,7 +303,7 @@ __declspec(noinline) VehicleSimAnchorHandle VehicleSimulationArbiter::AllocPlaye
 {
     if (ObjectPool_GetFreeCount(0x49) > 0) {
         ClassFactoryHandle h = ClassFactory_MakeObject(0xFE);
-        PlayerSpoolSimAnchor *anchor = static_cast<PlayerSpoolSimAnchor *>(h.m_ptr);
+        PlayerSpoolSimAnchor *anchor = static_cast<PlayerSpoolSimAnchor *>(*const_cast<void * volatile *>(&h.m_ptr));
         ClassFactory_GetClassInfo(0xFE);
         anchor->Init(spoolSlot, innerRadius, outerRadius, priorityWeight, roleMode, isEnabled);
         return VehicleSimAnchorHandle(anchor);
@@ -322,7 +322,7 @@ __declspec(noinline) VehicleSimAnchorHandle VehicleSimulationArbiter::AllocPropA
 {
     if (ObjectPool_GetFreeCount(0x49) > 0) {
         ClassFactoryHandle h = ClassFactory_MakeObject(0xFF);
-        PropSimAnchor *anchor = static_cast<PropSimAnchor *>(h.m_ptr);
+        PropSimAnchor *anchor = static_cast<PropSimAnchor *>(*const_cast<void * volatile *>(&h.m_ptr));
         ClassFactory_GetClassInfo(0xFF);
         anchor->Init(propHandle, innerRadius, outerRadius, priorityWeight, roleMode, isEnabled);
         return VehicleSimAnchorHandle(anchor);

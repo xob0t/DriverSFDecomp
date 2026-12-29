@@ -1,7 +1,8 @@
 #ifndef DSF_SPIKE_RUNTIME_PROP_FRAGMENTS_H
 #define DSF_SPIKE_RUNTIME_PROP_FRAGMENTS_H
 
-#include "dsf_decomp.h"
+#include "world/PhysicsWorld.h"
+#include "common/dsf_base.h"
 #include "world/PropFragmentManager.h"
 #include "world/PropMatrix.h"
 #include "world/PropSpawnParams.h"
@@ -34,7 +35,7 @@ struct RenderBoundsBox {
     Vec4f m_axisY;  // +0x20
     Vec4f m_axisZ;  // +0x30
 
-    void TransformByMatrix(const Mat44fEx *mat);
+    void TransformByMatrix(const Mat44Ex *mat);
 };
 
 extern const RenderBoundsBox *g_ModelBoundsTable[];
@@ -43,11 +44,7 @@ extern const RenderBoundsBox *g_ModelBoundsTable[];
 // Engine Singletons & Services
 // ============================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    __forceinline T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 struct SimClock120Hz {
     uint32_t m_frameTickAccumulatorReset; // +0x00
@@ -99,7 +96,6 @@ inline ServiceSlotRef<PropProvider> GetPropProviderRef() {
 // ============================================================================
 
 extern uint8_t  __cdecl PhysicsBody_GetMotionState(void *body);
-extern void     __cdecl PhysicsBody_Destroy(void *body);
 extern Vec4fArr __cdecl PhysicsBody_GetLinearVelocity(void *body);
 extern Vec4fArr __cdecl PhysicsBody_GetAngularVelocity(void *body);
 extern Mat44fEx * __cdecl PhysicsBody_GetTransformOut(Mat44fEx *out, void *body);
@@ -134,12 +130,14 @@ struct RuntimePropRenderSubmission {
     uint32_t                m_pad48[2];
 };
 
+struct AnimatedPropInstance;
+
 class IPropSmashCallback {
 public:
     virtual void VSlot00() = 0;
     virtual void VSlot04() = 0;
     virtual void VSlot08() = 0;
-    virtual void OnDestroy(PropHandle handle, uint32_t userData) = 0; // +0x0C
+    virtual void OnDestroy(PropHandle handle, AnimatedPropInstance *userData) = 0; // +0x0C
 };
 
 struct RuntimeProp : public RuntimePropLink {
@@ -151,7 +149,7 @@ struct RuntimeProp : public RuntimePropLink {
     Vec4fEx             m_attachLocalOffset;      // +0x0B8
     PropTypeProxy       m_propTypeProxy;          // +0x0C8 (0x70 bytes -> ends at +0x138)
     IPropSmashCallback *m_smashCallbackIface;     // +0x138
-    uint32_t            m_smashCallbackUserData;  // +0x13C
+    AnimatedPropInstance *m_smashCallbackUserData; // +0x13C
     void               *m_physicsBody;            // +0x140
     int32_t             m_sectorId;               // +0x144
     uint8_t             m_flags;                  // +0x148

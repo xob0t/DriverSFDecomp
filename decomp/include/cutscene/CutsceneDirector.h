@@ -239,7 +239,7 @@ public:
     void ClearHintedNext();
     bool RequestCutscene(int32_t cutsceneId);
     bool HintNext(int32_t cutsceneId);
-    bool CanStartInCurrentFlowState();
+    static bool CanStartInCurrentFlowState();
 };
 
 DSF_CD_STATIC_ASSERT(sizeof(CutsceneDirector) == 0xB48, dir_size);

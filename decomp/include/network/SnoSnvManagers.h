@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H
 #define DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "network/NetBitStream.h"
 #include "network/ObjPtrHandle.h"
 #include <stddef.h>
@@ -46,10 +46,7 @@ struct TrafficVehicleId {
     }
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 // =========================================================================
 // Intrusive Fixed-Pool Doubly-Linked List
@@ -187,6 +184,7 @@ class PhysicsVehicle;
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     bool IsActive() const;
     ObjPtrHandle<const PhysicsVehicle> GetPhysicsVehicleConst() const;
 };
@@ -210,7 +208,7 @@ public:
 };
 
 struct OrphanageService {
-    IOrphanage * volatile m_impl; // +0x00
+    IOrphanage *m_impl; // +0x00
 };
 
 class NetZSessionManager {
@@ -305,7 +303,6 @@ public:
 };
 
 extern void __cdecl CallLuaFunction(const char *funcName, const char *fmt, ...);
-extern const char g_LuaFmt_RegisterRemotePlayer[];
 
 // =========================================================================
 // Shared Virtual Base (ICF-folded base vtable 0x00EA5C30)
@@ -558,5 +555,17 @@ typedef char assert_sizeof_SNO[(sizeof(SNO) == 0x64) ? 1 : -1];
 typedef char assert_sizeof_SNOMgr[(sizeof(SNOMgr) == 0x2A68) ? 1 : -1];
 typedef char assert_sizeof_SNV[(sizeof(SNV) == 0x138) ? 1 : -1];
 typedef char assert_offsetof_SNV_sentinel[(offsetof(SNVMgr, m_distanceMigrationEnabled) == 0x5038) ? 1 : -1];
+
+#define DSF_SNO_SNV_MGRS_STATIC_ASSERT(cond, name) typedef char dsf_sno_snv_mgrs_sa_##name[(cond) ? 1 : -1]
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(NetReplicatedObject) == 0x44, NetReplicatedObject_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNO) == 0x64, SNO_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNVPeerSyncEntry) == 12, SNVPeerSyncEntry_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(SNVPeerSyncEntry, peerId) == 0, SNVPeerSyncEntry_peerId);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(SNVPeerSyncEntry, flag) == 4, SNVPeerSyncEntry_flag);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(SNVPeerSyncEntry, value) == 8, SNVPeerSyncEntry_value);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNV) == 0x138, SNV_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(NetObjectMgrBase) == 0x24, NetObjectMgrBase_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNOMgr) == 0x2A68, SNOMgr_size);
+#undef DSF_SNO_SNV_MGRS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H

@@ -128,7 +128,34 @@ class Function:
         return f"{self.linkage}{self.result} {self.cc} {self.name}({', '.join(self.args)}){self.qualifiers}"
 
 
-def stack_bytes(cc, params, result, member):
+# Measured VC9 retail record layouts (size, alignment). The parser prelude
+# also contains incomplete models, so a positive Clang size alone is not proof.
+VC9_ITERATORS = {
+    "std::_String_const_iterator<char, std::char_traits<char>, std::allocator<char> >",
+    "std::_String_iterator<char, std::char_traits<char>, std::allocator<char> >",
+    "std::_Vector_const_iterator<FixedString68, std::allocator<FixedString68> >",
+    "std::_Vector_iterator<FixedString68, std::allocator<FixedString68> >",
+}
+
+
+def vc9_member_record(t, *, result, marked):
+    """Only admit independently measured prelude types in the observed role."""
+    if t.spelling in VC9_ITERATORS:
+        layout = (8, 4)
+    elif marked and result and t.spelling == "std::basic_string<wchar_t>":
+        layout = (28, 4)
+    elif marked and not result and t.spelling == "std::forward_iterator_tag":
+        layout = (1, 1)
+    else:
+        return False
+    if (t.get_size(), t.get_align()) != layout:
+        return False
+    decl = t.get_declaration()
+    origin = decl.location.file
+    return bool(decl.is_definition() and origin and Path(origin.name).resolve() == PRELUDE.resolve())
+
+
+def stack_bytes(cc, params, result, member, *, marked=False):
     """x86 stack bytes popped by the callee, or None for unknown lowering."""
     if cc == "__cdecl":
         return 0
@@ -140,8 +167,12 @@ def stack_bytes(cc, params, result, member):
         total += 4
     elif member and registers:
         registers -= 1
+    thiscall = member and cc == "__thiscall"
     if result.kind == ci.TypeKind.RECORD:
-        if "std" in result.spelling or result.get_size() < 0 or registers:
+        if result.get_size() < 0 or registers:
+            return None
+        if "std" in result.spelling and not (
+                thiscall and vc9_member_record(result, result=True, marked=marked)):
             return None
         # VC9 returns even small thiscall records through a hidden stack pointer.
         if member or result.get_size() not in (1, 2, 4, 8) or not result.is_pod():
@@ -152,7 +183,10 @@ def stack_bytes(cc, params, result, member):
             size = 4
         else:
             size = t.get_size()
-        if size <= 0 or (kind == "RECORD" and "std" in t.spelling):
+        if size <= 0:
+            return None
+        if kind == "RECORD" and "std" in t.spelling and not (
+                thiscall and vc9_member_record(t, result=False, marked=marked)):
             return None
         if registers and size <= 4 and kind not in {"FLOAT", "RECORD"}:
             registers -= 1
@@ -193,7 +227,7 @@ def read_function(cur, site, va):
     return Function(qualified(cur), site, va, cc, canonical(cur.result_type), tuple(args),
                     qualifiers, 'extern "C" ' if is_c else "",
                     kind == "FUNCTION_DECL" and (cur.storage_class == ci.StorageClass.EXTERN or is_c),
-                    stack_bytes(cc, params, cur.result_type.get_canonical(), member),
+                    stack_bytes(cc, params, cur.result_type.get_canonical(), member, marked=va is not None),
                     cur.linkage != ci.LinkageKind.EXTERNAL,
                     "instance" if member else "static" if method else "", template)
 
@@ -326,7 +360,8 @@ class Audit:
                                     value=match[1]))
 
     def record(self, cur, path, site):
-        name = qualified(cur)
+        # Clang includes the absolute source path in anonymous record names.
+        name = qualified(cur).replace(os.path.normpath(cur.location.file.name), path)
         align, size = cur.type.get_align(), cur.type.get_size()
         template = cur.kind == ci.CursorKind.CLASS_TEMPLATE
         fields = ([c for c in cur.get_children() if c.kind == ci.CursorKind.FIELD_DECL]
@@ -887,7 +922,10 @@ def db_type(text, parameter=False):
             if args is None:
                 return None
             attr = f" __attribute__(({cc[2:]}))" if cc and cc != "__cdecl" else ""
-            return f"{db_type(result)} ({'*' * pointers.count('*')})({', '.join(args)}){attr}"
+            # Clang attaches the callback declarator to a pointer or reference result.
+            result = db_type(result)
+            space = "" if result.endswith(("*", "&")) else " "
+            return f"{result}{space}({'*' * pointers.count('*')})({', '.join(args)}){attr}"
         array_ptr = re.fullmatch(r"([^()]+?)\s*\(\s*([*&])\s*(?:[a-zA-Z_]\w*)?\s*\)\s*((?:\[[^]]*])+)", text)
         if array_ptr:
             return f"{db_type(array_ptr[1])} ({array_ptr[2]}){array_ptr[3]}"
@@ -1141,7 +1179,12 @@ def audit_repository(root=ROOT):
             audit.add("safe", "function", name, f.signature, sites)
 
     issues = sorted(audit.issues, key=lambda i: (i["level"], i["code"], i["name"], i["sites"], i["detail"]))
-    events = sorted(audit.events, key=lambda e: (e["site"], e["kind"]))
+
+    def event_order(event):
+        path, line = event["site"].rsplit(":", 1)
+        return path, int(line), event["kind"]
+
+    events = sorted(audit.events, key=event_order)
     audit.counts.update(e["kind"] for e in events)
     audit.counts["wide_padding"] = sum(bool(e.get("padding")) for e in events)
     report = dict(input_digest=digest, counts=dict(audit.counts),
@@ -1206,7 +1249,7 @@ def markdown(report):
         "notes and explicit cleanup fields. Name-only joins remain uncertain. It never opens an executable or treats byte prefixes as epilogues.",
         f"- {c['pack']} pack directives, {confirmed['pack-push'] + confirmed['pack-pop']} unmatched "
         f"pushes or pops, {c['align']} explicit alignment requests and {c['wide']} "
-        f"wide fields. {c['wide_padding']} known gaps immediately precede a wide field. "
+        f"wide-field observations. {c['wide_padding']} have a known gap immediately before the field. "
         f"{uncertain['alignment']} repeated record names have different alignments. "
         "A partial class with no data members can measure one byte. Its size says little about live storage.",
         "", "The parser uses the i686 Microsoft ABI with C++98 and MS extensions. "
@@ -1236,8 +1279,10 @@ def markdown(report):
          "Review signed and unsigned parameter lists separately. Check the concrete return types even when another header uses void*."),
         ("CutsceneKeyframeStream::GetKeyTime", "return",
          "Inspect callers for x87 value vs EAX address use. Keep the two inline helpers separate until the return contract is verified."),
-        ("Game_Snprintf", "return",
-         "Verify whether callers consume EAX. Resolve the int/void split together with C vs C++ decoration before sharing the prototype."),
+        ("Game_Snprintf", "linkage",
+         "Check the C and C++ decorations against the provider before sharing the prototype."),
+        ("Str_CopySafe", "return",
+         "Check which callers consume EAX and verify the linkage of each declaration."),
         ("Engine::GetCityLockManager", "calling-convention",
          "Check ECX use for each Engine accessor. Separate static wrappers from instance methods before merging Engine declarations."),
         ("g_ResourceObjectPoolOwner", "global-size",
@@ -1252,8 +1297,8 @@ def markdown(report):
             if i["name"] == name and i["code"] == code:
                 lines.append(f"- [ ] `{name}` — `{i['detail']}`. {action} " + citations(i))
     lines += ["", "## Confirmed conflicts", "",
-              "Resolve the stack contract and symbol decoration first. Preserve TU-specific views "
-              "until the receiving code and storage are verified.", ""]
+              "Preserve separate declarations until callers, providers and storage agree. "
+              "Agreement on stack cleanup alone cannot establish identity or return type.", ""]
     for code in sorted(confirmed, key=lambda k: (k not in {"stack-cleanup", "calling-convention"}, k)):
         lines += [f"### {code} ({confirmed[code]})", ""]
         for i in issues:
@@ -1262,8 +1307,8 @@ def markdown(report):
         lines.append("")
     lines += ["## Safe consolidation checklist", "",
               "Each item has identical primitive or pointer declarations in separate files and no "
-              "detected disagreement. Move one existing declaration into a shared header and remove "
-              "the listed duplicates. Keep language linkage, intrinsic pragmas and typedefs intact. "
+              "detected disagreement. Confirm that the declaration is used and its scope can be shared. "
+              "Keep language linkage, intrinsic pragmas and typedefs intact. "
               "Recheck every consuming TU through the coordinator's remote matching workflow.", ""]
     for i in issues:
         if i["level"] == "safe":
@@ -1290,7 +1335,9 @@ def markdown(report):
             lines.append(f"- `{issue['name']}` has space for {a['source_slots']} slots of {a['stride']} bytes "
                          f"in the header. The ledger lists {a['ledger_slots']} slots. {boundary} "
                          f"{citations(issue)}, `{a['count_site']}`")
-    lines += ["", "### Alignment and packing sites", ""]
+    lines += ["", "### Alignment and packing sites", "",
+              "This list includes pack and align directives and wide fields with known positive padding. "
+              "JSON contains all wide-field observations.", ""]
     for e in report["alignment"]:
         if e["kind"] != "wide":
             lines.append(f"- `{e['kind']}({e['value']})` at `{e['site']}`")

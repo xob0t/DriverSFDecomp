@@ -1,6 +1,8 @@
 #ifndef DSF_SPIKE_PARTICLE_EXPLOSIONS_H
 #define DSF_SPIKE_PARTICLE_EXPLOSIONS_H
 
+#include "render/RenderStateStack.h"
+#include "render/DynamicMeshFillCallbackRef.h"
 #include "dsf_decomp.h"
 #include "replay/ReplaySystemCalls.h"
 #include "fx/ParticleRenderDesc.h"
@@ -127,14 +129,14 @@ inline TaskNodeLink::TaskNodeLink(void *cb) {
     g_TaskNodeListTail = this;
 }
 
-class IntrusiveTaskBase : public TaskNodeLink {
+class IntrusiveTaskBase {
 public:
-    IntrusiveTaskBase() {}
-    IntrusiveTaskBase(void *cb) : TaskNodeLink(cb) {}
+    // Pure polymorphic base at +0x00 (vtable 0x00DE2390, ??_G 0x00591AF0);
+    // TaskNodeLink is a separate non-polymorphic base at +0x04 on derived classes.
     virtual ~IntrusiveTaskBase() {}
 };
 
-class CollisionDebrisManager : public IntrusiveTaskBase {
+class CollisionDebrisManager : public TaskNodeLink, public IntrusiveTaskBase {
 public:
     uint8_t         m_pad_0010[0x5910];
     AsyncTaskGroup *m_asyncTaskGroup; // +0x5920 (dword 0x1648)
@@ -147,8 +149,9 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(CollisionDebrisManager, m_asyncTaskGroup) == 0
 // ---------------------------------------------------------------------------
 // VehicleExplosionManager & DynamicLightPoolManager
 // ---------------------------------------------------------------------------
-class DynamicLightPoolManager {
+class __declspec(align(8)) DynamicLightPoolManager {
 public:
+    void **m_vftable; // +0x00
     void AddPointLight(const Vec4f *pos, const Vec4f *color, int32_t lightId);
 };
 
@@ -198,8 +201,6 @@ struct DrawSortKey {
     uint32_t words[5];
 };
 
-extern void __cdecl RenderStateStack_PushLayerB(uint8_t layer);
-extern void __cdecl RenderStateStack_PopLayerB();
 extern DrawSortKey * __cdecl DrawSortKey_BuildFromCameraDepth(
     DrawSortKey *outKey,
     uint32_t layer,
@@ -209,8 +210,9 @@ extern DrawSortKey * __cdecl DrawSortKey_BuildFromCameraDepth(
     uint8_t flagA,
     uint8_t flagB);
 
-class MoviePlayer {
+class __declspec(align(8)) MoviePlayer {
 public:
+    void **m_vftable; // +0x00
     bool OpenFile(const char *path);
     void StopAndClose();
     void SetShaderUID(uint64_t shaderUid);
@@ -263,9 +265,10 @@ struct MeshGenRef {
     MeshGenRef(const MeshGenRef &o) : ptr(o.ptr) {}
 };
 
-class GraphicsManager {
+class __declspec(align(8)) GraphicsManager {
 public:
-    void UpdateDynamicMeshBuffers(uint64_t *meshHandle, uint32_t vertCount, uint32_t idxCount, MeshGenRef gen);
+    void **m_vftable; // +0x00
+    void UpdateDynamicMeshBuffers(const uint64_t *meshHandle, uint32_t vertCount, uint32_t idxCount, DynamicMeshFillCallbackRef gen);
     void ReleaseDynamicTexture(uint64_t handle);
     void ReleaseDynamicMesh(uint64_t handle);
 };
@@ -325,7 +328,7 @@ struct LitterFrameContext {
     LitterFrameBuffer *frame;
 };
 
-class LitterManager : public IntrusiveTaskBase {
+class LitterManager : public TaskNodeLink, public IntrusiveTaskBase {
 public:
     LitterSimState    m_simState;                  // +0x0010 .. +0x58FF
     uint32_t          m_litterModelUids[2];        // +0x5900
@@ -672,6 +675,7 @@ public:
 // ---------------------------------------------------------------------------
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
     const Mat44f *GetWorldMatrix();

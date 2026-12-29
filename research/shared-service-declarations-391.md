@@ -1,0 +1,7 @@
+# Service, platform and state declarations
+
+Pass 391 replaces 36 repeated declarations in 32 headers with includes. Eleven guarded headers provide twelve names, including the physics handle and body destroy function. Route arrow tracking uses the existing performance counter header. The Win32 wait import retains C linkage, dllimport, stdcall and the supplied unsigned long and void pointer types. No function body or storage was added.
+
+The performance counter header brings the existing LargeInteger union into the route array and tracking units. Both registry rows gain one union marker. The physical marker count remains 2,054 and the per-unit count is 2,993. The reviewed source from CutsceneKeyframeEntry and OrbitStringHeader onward is unchanged. The HINF source from the height grid group onward is identical, including the placement construction before the one-node advance. The advance moves from line 510 to 509. The independent pointer inventory and all existing verdicts remain unchanged, including the runtime stride debt in GetKeyPayload.
+
+The paired reports have identical symbol resolutions, unresolved references and relocation records apart from the input digest. All 47 confirmed and 658 uncertain ABI findings, 110 alignment observations, 1,477 stack checks and 1,156 UB findings carry over after mapping locations. This includes both the cast and the later dereference in the HINF list. Two safe candidates remain. The intrinsic declarations retain their pragma scopes, and the Zap position parameter lacks an emitted reference to confirm the change.

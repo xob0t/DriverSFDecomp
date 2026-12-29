@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_PROFILE_EXT_H
 #define DSF_SPIKE_PROFILE_EXT_H
 
+#include "common/EngineServiceSlot.h"
 #include "profile/ProfileManagerRecord.h"
 #include "profile/InputControlSetTypes.h"
 #include <stddef.h>
@@ -16,7 +17,6 @@
 
 // External free functions
 extern void __cdecl CallLuaFunction(const char *fn, const char *sig, ...);
-extern void __cdecl Engine_DestroyServiceSlot(int32_t slotIndex);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 struct ProfileSection1AudioDefaults {
@@ -246,7 +246,8 @@ struct PadBindingInfo {
 
 class InputManager {
 public:
-    uint8_t  m_pad_000[0x654];
+    void   **m_vftable; // +0x000
+    uint8_t  m_pad_004[0x650];
     uint16_t m_diCount; // +0x654
     uint16_t m_xiCount; // +0x656
 

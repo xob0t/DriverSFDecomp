@@ -73,9 +73,7 @@ bool __cdecl ReplaySystem::HasValidLiveReplay() {
     }
     char sanitized[1024];
     char path[1024];
-    ProfileNameBuffer *name = engine->m_profileManager->GetName();
-    name->m_chars[name->m_length] = '\0';
-    ProfilePath_SanitizeTrailingDot(sanitized, 0x400, name->m_chars);
+    ProfilePath_SanitizeTrailingDot(sanitized, 0x400, engine->m_profileManager->GetName()->c_str());
     Game_Snprintf(path, 0x400, g_ReplayLiveFileFormat, sanitized);
     int handle = FileLayer_Open(path, 0);
     if (handle != -1) {
@@ -93,9 +91,7 @@ void __cdecl ReplaySystem::InvalidateLiveReplayFile() {
     if (sys == 0 || sys->m_mode != 1) {
         char sanitized[1024];
         char path[1024];
-        ProfileNameBuffer *name = engine->m_profileManager->GetName();
-        name->m_chars[name->m_length] = '\0';
-        ProfilePath_SanitizeTrailingDot(sanitized, 0x400, name->m_chars);
+        ProfilePath_SanitizeTrailingDot(sanitized, 0x400, engine->m_profileManager->GetName()->c_str());
         Game_Snprintf(path, 0x400, g_ReplayLiveFileFormat, sanitized);
         int handle = FileLayer_Open(path, 1);
         if (handle != -1) {
@@ -109,7 +105,7 @@ float ReplaySystem::GetPrevSeekTime(float time, bool inclusive) const {
     if (m_activeStream == 0 || GetActiveSeekPointCount() < 2) {
         if (GetEngineSingleton()->m_platformHost->IsLoggingEnabled()) {
             ReplayLog_WriteError(
-                g_EmptyString,
+                "",
                 "ReplaySystem: (!m_Stream || GetActiveSeekPointCount() < 2) in System::GetPrevSeekTime(float time, bool inclusive) const"
             );
         }
@@ -131,7 +127,7 @@ float ReplaySystem::GetNextSeekTime(float time, bool inclusive) const {
     if (m_activeStream == 0 || GetActiveSeekPointCount() < 2) {
         if (GetEngineSingleton()->m_platformHost->IsLoggingEnabled()) {
             ReplayLog_WriteError(
-                g_EmptyString,
+                "",
                 "ReplaySystem: (!m_Stream || GetActiveSeekPointCount() < 2) in System::GetNextSeekTime(float time, bool inclusive) const"
             );
         }

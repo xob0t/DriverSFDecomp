@@ -633,7 +633,7 @@ void OnlineErrorManager::ResetSessionAndExitToMenu() {
     OnlineSessionBaseManager *sessionMgr = Engine::Get()->m_onlineSessionBaseManager;
     sessionMgr->m_isSessionReady = 0;
     sessionMgr->ResetInvite();
-    Engine::Get()->m_pauseMenuFlowManager->TransitionTo(11, g_EmptyString, FlowStatePtrArg(0));
+    Engine::Get()->m_pauseMenuFlowManager->TransitionTo(11, "", FlowStatePtrArg(0));
 }
 
 // FUNCTION: DRIVER 0x004A29E0

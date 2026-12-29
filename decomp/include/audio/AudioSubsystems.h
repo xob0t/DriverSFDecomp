@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_AUDIO_SUBSYSTEMS_H
 #define DSF_SPIKE_AUDIO_SUBSYSTEMS_H
 
+#include "common/LoadingPump.h"
 #include "dsf_decomp.h"
 #include "profile/ProfileManagerRecord.h"
 #include "audio/ChunkSoundBankPtr.h"
@@ -89,6 +90,7 @@ namespace SoundEngine {
     extern AKRESULT __cdecl SetAttenuationScalingFactor(AkGameObjectID in_GameObjectID, float in_fAttenuationScalingFactor);
     extern AKRESULT __cdecl SetActiveListeners(AkGameObjectID in_GameObjectID, AkUInt32 in_uListenerMask);
     extern AKRESULT __cdecl RegisterGameObj(AkGameObjectID in_gameObjectID);
+    extern AKRESULT __cdecl RegisterGameObj(AkGameObjectID in_gameObjectID, const char *in_pszObjName);
     extern AKRESULT __cdecl SetGameObjectEnvironmentsValues(AkGameObjectID in_gameObjectID, AkEnvironmentValue *in_aEnvironmentValues, AkUInt32 in_uNumEnvValues);
     extern AkPlayingID __cdecl PostEvent(
         AkUniqueID in_eventID,
@@ -110,7 +112,6 @@ namespace MotionEngine {
 // =========================================================================
 
 extern void __cdecl AsyncSpoolJobManager_Update();
-extern void __cdecl LoadingPump_TickOnce();
 
 class PlatformHost {
 public:
@@ -158,6 +159,7 @@ struct PadBinding {
 
 class InputManager {
 public:
+    void **m_vftable; // +0x00
     bool GetPadBindingForUser(uint32_t userIndex, PadBinding *outBinding);
 };
 
@@ -208,7 +210,8 @@ public:
 
 class ChunkResourceBase {
 public:
-    virtual ~ChunkResourceBase();
+    virtual void LoadFromChunk(ChunkReader *reader, int32_t entryIndex) {}
+    ~ChunkResourceBase();
 };
 
 class SoundChunkResource : public ChunkResourceBase {
@@ -217,7 +220,7 @@ public:
     uint32_t m_dataSize; // +0x08
 
     SoundChunkResource();
-    void LoadFromChunk(ChunkReader *reader, int32_t entryIndex);
+    virtual void LoadFromChunk(ChunkReader *reader, int32_t entryIndex);
 };
 
 class ChunkSoundBank : public ChunkResourceBase {
@@ -231,7 +234,7 @@ public:
     ChunkSoundBank();
     bool LoadIntoWwise();
     bool UnloadFromWwise();
-    void LoadFromChunk(ChunkReader *reader, int32_t entryIndex);
+    virtual void LoadFromChunk(ChunkReader *reader, int32_t entryIndex);
     void BeginRelease();
     bool PollRelease();
 

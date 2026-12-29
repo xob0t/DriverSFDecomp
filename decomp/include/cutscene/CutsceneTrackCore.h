@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_CUTSCENE_TRACK_CORE_H
 #define DSF_SPIKE_CUTSCENE_TRACK_CORE_H
 
+#include "common/HashCrc32.h"
 #include "dsf_decomp.h"
 #include "cutscene/CutscenePtrHandle.h"
 #include <stddef.h>
@@ -16,7 +17,6 @@
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 extern void * __cdecl ObjectPool_Alloc(int32_t poolId);
-extern uint32_t __cdecl Hash_ComputeCrc32DefaultSeed(const void *data, uint32_t length);
 
 template <typename T>
 inline void ClassFactory_Delete(T *obj) {
@@ -228,7 +228,7 @@ public:
     virtual void VSlot24() {}
     virtual void VSlot28() {}
     virtual void VSlot2C() {}
-    virtual ICutsceneStringTable *GetStringTable() = 0; // +0x30
+    virtual ICutsceneStringTable *GetStringTable() { return 0; } // +0x30
 
     void ClearTracks();
     CutsceneTrackPtr FindActiveTrackByUid(uint32_t uid);
@@ -404,28 +404,18 @@ public:
 
     CutsceneTrackBase();
     virtual ~CutsceneTrackBase();
-    virtual bool VSlot04() { return false; }
+    virtual bool IsTransformTrack() { return false; }
     virtual void VSlot08() {}
-    virtual void VSlot0C() {}
+    virtual void Deactivate() {}
     virtual void VSlot10() {}
     virtual void VSlot14() {}
-    virtual void VSlot18() {}
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual void VSlot1C() {}
-    virtual void VSlot20() {}
+    virtual void SyncAtFrameTime(const CutsceneStepTime &stepTime) {}
     virtual void VSlot24() {}
-    virtual void VSlot28() {}
-    virtual void VSlot2C() {}
+    virtual void SetPropertiesBulk(uint32_t count, const uint32_t *values);
+    virtual bool IsParentReady() { return true; }
     virtual void VSlot30() {}
-    virtual uint32_t GetParentTrackUid() { return 0; }            // +0x34
-    virtual void VSlot38() {}                                     // +0x38
-    virtual bool ShouldStepWithSubticks() const { return false; } // +0x3C
-    virtual void VSlot40() {}                                     // +0x40
-    virtual void VSlot44() {}                                     // +0x44
-    virtual void VSlot48() {}                                     // +0x48
-    virtual void EvaluateAtTime(float time) {}                    // +0x4C
-
-    void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick);
-    void SyncAtFrameTime(const CutsceneStepTime &stepTime);
 
     void Init(
         int32_t trackTypeId,
@@ -438,10 +428,8 @@ public:
     CutsceneChannelPtr GetChannel(uint32_t index);
     const char *ResolveStringId(uint32_t stringId);
     void *ResolveAnimResource(uint32_t stringId);
-    bool IsParentReady();
     void InvalidateChannels();
     void SetProperty(uint32_t index, int32_t type, const uint32_t *value);
-    void SetPropertiesBulk(uint32_t count, const uint32_t *values);
     void Activate();
 
     __forceinline CutsceneChannelBase *GetChannelAt(uint32_t index) const {
@@ -472,6 +460,10 @@ public:
     Mat44fOps m_worldMatrix; // +0x88..+0xC7
 
     CutsceneTransformTrackBase();
+    virtual bool IsTransformTrack() { return true; }
+    virtual bool IsParentReady();
+    virtual uint32_t GetParentTrackUid() { return 0; }            // +0x34
+    virtual void VSlot38() {}                                     // +0x38
     virtual Mat44fOps GetWorldMatrix() const { return m_worldMatrix; }
 };
 
@@ -482,6 +474,13 @@ public:
     uint8_t m_padCD[3];
 
     CutsceneCameraTrackBase();
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick);
+    virtual void SyncAtFrameTime(const CutsceneStepTime &stepTime);
+    virtual bool ShouldStepWithSubticks() const { return false; } // +0x3C
+    virtual void VSlot40() {}                                     // +0x40
+    virtual void VSlot44() {}                                     // +0x44
+    virtual void VSlot48() {}                                     // +0x48
+    virtual void EvaluateAtTime(float time) {}                    // +0x4C
 };
 
 // ============================================================================
@@ -530,6 +529,8 @@ float __cdecl Math_WrapAnglePi_Dup(float fromAngle, float toAngle);
 float __cdecl Ease_CubicIn(float t);
 float __cdecl Ease_CubicOut(float t);
 float __cdecl Ease_Smoothstep(float t);
-bool8_t __cdecl ICF_ReturnFalse();
+struct IcfBoolStub {
+    bool8_t ReturnFalse();
+};
 
 #endif // DSF_SPIKE_CUTSCENE_TRACK_CORE_H

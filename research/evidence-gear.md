@@ -13,7 +13,7 @@
 
 The first query finds **20 lines in 12 files**. Among the [symbol ledgers](../progress/PROGRESS.md#L426), only [function row 6](../symbols/functions.jsonl#L6) matches, with three mentions of `0x00CFB5A0`. Only the [prior report](quality-gear.md#L20) repeats that address elsewhere. [TU-39](../builds/tu-atlas.jsonl#L39) names just 1 of 508 functions, so missing entries carry little weight.
 
-[ABI](../docs/ABI_SIGNATURE_AUDIT.md#L197), [alias](../docs/UB_FALSE_POSITIVE_AUDIT.md#L225), [quality](../docs/QUALITY_AUDIT.md#L284-L285), [rematch](../docs/REMATCH.md#L233) and [match](../progress/matches.json#L62-L65) entries reuse the reconstruction.
+[ABI](../docs/ABI_SIGNATURE_AUDIT_93TU.md#L197), [alias](../docs/UB_FALSE_POSITIVE_AUDIT.md#L225), [quality](../docs/QUALITY_AUDIT.md#L284-L285), [rematch](../docs/REMATCH.md#L233) and [match](../progress/matches.json#L62-L65) entries reuse the reconstruction.
 
 The [dashboard](../progress/dashboard.json#L58-L60), [CI baseline](../progress/baselines/ci-baseline.json#L4099) and [relocation baseline](../progress/baselines/reloc-baseline.json#L12747) share one report digest.
 

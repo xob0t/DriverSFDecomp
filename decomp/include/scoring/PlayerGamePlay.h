@@ -221,7 +221,6 @@ static __forceinline Vec4f MakeVec4fXZ(const Vec4f &pos) {
     return result;
 }
 
-extern char g_EmptyString[];
 extern void __cdecl CallLuaFunction(const char *funcName, const char *arg);
 
 extern void __cdecl ScriptedBufferContainer_CopySerializedRecords(NetBitStream *src, NetBitStream *dst);
@@ -370,5 +369,13 @@ typedef char assert_OnlinePlayerManagerBase_size[sizeof(OnlinePlayerManagerBase)
 typedef char assert_PlayerCoreStats_size[sizeof(PlayerCoreStats) == 0x80 ? 1 : -1];
 typedef char assert_OnlinePlayerSlot_size[sizeof(OnlinePlayerSlot) == 0x78 ? 1 : -1];
 typedef char assert_PlayerGamePlay_size[sizeof(PlayerGamePlay) == 0x57C ? 1 : -1];
+
+#include <stddef.h>
+#define DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(cond, name) typedef char dsf_player_gameplay_sa_##name[(cond) ? 1 : -1]
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(OnlinePlayerManagerBase) == 0x18, OnlinePlayerManagerBase_size);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(OnlinePlayerSlot) == 0x78, OnlinePlayerSlot_size);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlinePlayerSlot, m_vehicleSyncState) == 0, OnlinePlayerSlot_m_vehicleSyncState);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlinePlayerSlot, m_handshakeAckFlag) == 0x77, OnlinePlayerSlot_m_handshakeAckFlag);
+#undef DSF_PLAYER_GAMEPLAY_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU19_PLAYER_GAMEPLAY_H

@@ -1,10 +1,13 @@
 #ifndef DSF_SPIKE_GARAGE_FRONTEND_H
 #define DSF_SPIKE_GARAGE_FRONTEND_H
 
+#include "common/EngineServiceSlot.h"
+#include "ui/PauseMenuState.h"
+#include "render/RenderFrameCounter.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "camera/CameraAccessors.h"
 #include "ui/FrontendOverlayManager.h"
 #include "ui/FrontendMenuManager.h"
@@ -52,7 +55,6 @@ class MmDkScriptContext;
 class UiTextRenderer;
 
 extern Engine *g_Engine;
-extern uint64_t g_RenderFrameCounter64;
 extern uint32_t g_ShaderConstId_LowResMapUv;
 extern uint32_t g_ShaderConstId_HiResMapAUv;
 extern uint32_t g_ShaderParam_HiResMapATexture;
@@ -66,12 +68,8 @@ struct lua_State;
 extern lua_State *g_lua_State;
 extern MmDkRenderContext *g_MmDkActiveRenderContext;
 extern void *g_MmDkResourceBridge;
-extern bool8_t g_PauseMenuActiveFlag;
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 struct ServiceHandle {
     void *ptr;
@@ -81,7 +79,6 @@ struct ServiceHandle {
 };
 
 extern Engine * __cdecl Engine_GetSingleton();
-extern void __cdecl Engine_DestroyServiceSlot(int32_t slotId);
 extern ServiceHandle __cdecl ClassFactory_CreateService(uint32_t classId);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
@@ -213,8 +210,9 @@ public:
     void RenderHudOverlayPass();
 };
 
-class MinimapManager {
+class __declspec(align(8)) MinimapManager {
 public:
+    void **m_vftable; // +0x00
     void RenderHUDMarkerOverlay();
 };
 
@@ -529,6 +527,7 @@ public:
 
 class ChunkReader {
 public:
+    void **m_vftable; // +0x00
     void GetName(uint32_t idx, char *outName);
     uint32_t GetSize(uint32_t idx);
     void *GetPtr(uint32_t idx);
@@ -600,5 +599,17 @@ public:
 
     void SetActiveFlag(uint32_t flag);
 };
+
+#define DSF_GARAGE_FRONTEND_STATIC_ASSERT(cond, name) typedef char dsf_garage_frontend_sa_##name[(cond) ? 1 : -1]
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(CityStateViewportSlot) == 0x2EB0, CityStateViewportSlot_size);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(CityStateViewportSlot, m_envLighting) == 4, CityStateViewportSlot_m_envLighting);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(GarageChallengeEntry) == 0x40, GarageChallengeEntry_size);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntry, m_strA) == 0, GarageChallengeEntry_m_strA);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntry, m_strB) == 0x10, GarageChallengeEntry_m_strB);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntry, m_data) == 0x20, GarageChallengeEntry_m_data);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(GarageChallengeEntryList) == 0x204, GarageChallengeEntryList_size);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntryList, m_entries) == 0, GarageChallengeEntryList_m_entries);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntryList, m_count) == 0x200, GarageChallengeEntryList_m_count);
+#undef DSF_GARAGE_FRONTEND_STATIC_ASSERT
 
 #endif // DSF_SPIKE_GARAGE_FRONTEND_H

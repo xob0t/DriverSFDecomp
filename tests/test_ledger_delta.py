@@ -20,6 +20,13 @@ class LedgerDeltaTests(unittest.TestCase):
         self.new["sites"].reverse()
         self.assertEqual(delta.check_sites(self.old, self.new, self.added), dict.fromkeys(self.added, 1))
 
+    def test_exact_decorated_alias_matches_verify_relocs_precedence(self):
+        sym = "?PrepareBank@SoundEngine@AK@@YAHHII@Z"
+        old = audit(code(symbol=sym, review=["DB label AK::SoundEngine::PrepareBank_00C53270"]))
+        new = audit(code(symbol=sym, evidence="function DB"))
+        added = {("function", vr.hx(DEST), sym)}
+        self.assertEqual(delta.check_sites(old, new, added), {("function", vr.hx(DEST), sym): 1})
+
     def test_only_expected_names_may_gain(self):
         for names in (set(), self.added | {("function", vr.hx(DEST), "extra")},
                       {("global", vr.hx(DEST), "dest")}, {("function", vr.hx(DEST + 1), "dest")}):

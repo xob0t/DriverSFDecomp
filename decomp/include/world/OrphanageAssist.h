@@ -219,7 +219,6 @@ public:
     bool EnsureSpatialProxy();
     void UnregisterTrafficAvoidance();
     bool ReleaseRoadTracker();
-    void UnregisterDeletionListener(DeletionListenerHandle listener, const char *debugName);
     VehicleHandle GetChildVehicle() const;
     uint32_t GetWheelsInContactCount() const;
     VehicleDynamicsHandle GetVehicleDynamicsConst() const;
@@ -245,12 +244,14 @@ DSF_STATIC_ASSERT(offsetof(SNV, m_snvId) == 0x10, snv_id);
 
 class AIManager {
 public:
+    void **m_vftable; // +0x00
     bool DetachVehicle(GameVehicle *veh);
     AIVehicleControllerHandle FindControllerByVehicle(VehicleHandle veh);
 };
 
 class GameVehicleManager {
 public:
+    void *m_vtables[3]; // +0x00
     bool IsOnlineSessionActive() const;
     void AddDefaultVehicleSimAnchor(GameVehicle *veh, bool flag);
     void UnregisterRoleOwner(int32_t role);
@@ -264,6 +265,7 @@ public:
 
 class PlayerZapController {
 public:
+    void **m_vftable; // +0x00
     Vec4f GetZapCameraTargetPos() const;
 };
 
@@ -335,8 +337,8 @@ public:
 
 class IAIEvictionHandler : public IActiveLifeBehaviour {
 public:
-    virtual bool EvictOneDespawnableActiveEntry() = 0;
     virtual bool EvictFarthestActiveEntry() = 0;
+    virtual bool EvictOneDespawnableActiveEntry() = 0;
 };
 
 class IOrphanage : public IActiveLifeBehaviour {
@@ -408,8 +410,8 @@ public:
     __declspec(noinline) virtual ~OnlineOrphanage();
     OnlineOrphanage *ScalarDeletingDtor(uint8_t flags);
 
-    virtual bool EvictOneDespawnableActiveEntry() { return false; }
     virtual bool EvictFarthestActiveEntry() { return false; }
+    virtual bool EvictOneDespawnableActiveEntry() { return false; }
 
     void ReleaseEntrySNV(OnlineOrphanEntry *entry);
     bool DetachAIAndReleaseSlot(OnlineOrphanEntry *entry);
@@ -571,8 +573,8 @@ public:
     void UpdateWreckedPoolDistances();
     void DetachSNVAndMarkTowed(OrphanEntry *entry);
     void DestroyOrphanVehicle(OrphanEntry *entry);
-    virtual bool EvictOneDespawnableActiveEntry();
     virtual bool EvictFarthestActiveEntry();
+    virtual bool EvictOneDespawnableActiveEntry();
     bool AddActiveEntry(OrphanEntry *entry);
 };
 DSF_STATIC_ASSERT(offsetof(Orphanage, m_crowdedMode) == 0x10, orph_crowd);
@@ -731,6 +733,11 @@ DSF_STATIC_ASSERT(sizeof(DynamicAtrdSpatialGrid) == 0x9154, dasg_size);
 
 struct StubAssignSelf {
     StubAssignSelf &operator=(const StubAssignSelf &);
+};
+
+struct IcfVtableStub {
+    uint32_t ReturnZero(uint32_t);
+    void RemoveNoOp(void *);
 };
 
 #endif // DSF_DECOMP_ORPHANAGE_ASSIST_H

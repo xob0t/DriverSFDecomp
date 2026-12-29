@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_LUA_RACE_ATLAS_MODULES_H
 #define DSF_SPIKE_LUA_RACE_ATLAS_MODULES_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
 #include "common/RoadSegment.h"
 #include "lua/ReflectedLuaEntry.h"
@@ -72,10 +72,7 @@ class ProfileManager;
 class RaceManager;
 class OnlineRaceManager;
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 struct EngineDirectory {
     uint8_t               m_pad_000[0x36C];
@@ -348,9 +345,10 @@ struct ProfileStatisticsData {
 
 DSF_STATIC_ASSERT(sizeof(ProfileStatisticsData) == 0x2C60, prof_stats_size);
 
-class ProfileManager {
+class __declspec(align(8)) ProfileManager {
 public:
-    uint8_t                m_pad_0000[0x14C];
+    void                 **m_vftable;         // +0x0000
+    uint8_t                m_pad_0004[0x148];
     ProfileProgressionData m_progression;     // +0x014C (active_blob + 0xA8)
     uint8_t                m_pad_1BA4[0x004];
     ProfileStatisticsData  m_statistics;      // +0x1BA8 (active_blob + 0x1B04)

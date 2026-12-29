@@ -246,10 +246,10 @@ void TimeMgr::SetRate(float rate) {
     bool isPaused = m_simTask.m_isPaused;
     if (!isPaused) {
         if (rate == 0.0f) {
-            Engine::GetSingleton()->m_pauseMenuFlowManager->BroadcastEvent(0xF, g_EmptyString, FlowStatePtrArg(NULL));
+            Engine::GetSingleton()->m_pauseMenuFlowManager->BroadcastEvent(0xF, "", FlowStatePtrArg(NULL));
         }
     } else if (rate != 0.0f) {
-        Engine::GetSingleton()->m_pauseMenuFlowManager->BroadcastEvent(0x10, g_EmptyString, FlowStatePtrArg(NULL));
+        Engine::GetSingleton()->m_pauseMenuFlowManager->BroadcastEvent(0x10, "", FlowStatePtrArg(NULL));
     }
     m_simTask.SetSpeedScale(rate);
     Engine::GetGameSoundManager().ptr->SetSimTimeScale(rate);
@@ -493,7 +493,7 @@ void OnlinePauseFlowState::Update() {
     if (m_pauseBtn.m_slot->IsPressed()) {
         bool wasPressed = m_pauseBtn.ReadWasPressedVolatile();
         if (!wasPressed) {
-            Engine::GetSingleton()->m_pauseMenuFlowManager->BroadcastEvent(7, g_EmptyString, FlowStatePtrArg(NULL));
+            Engine::GetSingleton()->m_pauseMenuFlowManager->BroadcastEvent(7, "", FlowStatePtrArg(NULL));
         }
     }
     m_pauseBtn.m_wasPressed = m_pauseBtn.m_slot->IsPressed();

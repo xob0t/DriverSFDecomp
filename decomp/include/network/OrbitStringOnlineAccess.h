@@ -5,6 +5,7 @@
 #define _HAS_EXCEPTIONS 0
 #endif
 
+#include "ui/PauseMenuState.h"
 #include "common/dsf_base.h"
 #include "network/NetworkEvent.h"
 #include "network/OnlineDialogOverlay.h"
@@ -27,7 +28,6 @@ extern int32_t __cdecl Orbit_StrLenWide(const uint16_t *s);
 
 extern char *g_OrbitStringEmptyBuf;
 
-extern bool8_t g_PauseMenuActiveFlag;
 extern int32_t g_InvalidPlatformUserId;
 
 extern const char *g_SignInDialogCancelBtn;   // 0x00E29158 -> "ID:219951"
@@ -222,7 +222,7 @@ public:
     void *m_mspaces[7];
 
     bool CreateSlot(uint32_t capacity, int32_t slot, bool threadSafe);
-    void SetSlotThreadSafe(int32_t slot, int32_t threadSafe);
+    void SetSlotThreadSafe(int32_t slot, bool threadSafe);
 };
 
 extern MspaceTable *g_HeapManager;
@@ -251,7 +251,7 @@ extern FreeFn  g_QuazalAllocator_FreeFn;
 class NetworkMemoryAllocator {
 public:
     NetworkMemoryAllocator();
-    void SetSlot2Param(int32_t threadSafe);
+    void SetSlot2Param(bool threadSafe);
 };
 
 // =========================================================================
@@ -373,15 +373,12 @@ public:
 
 class OnlineErrorManager {
 public:
+    int32_t m_pendingErrorCode; // +0x00
     void UnregisterListener(IOnlineErrorListener *listener);
     void RegisterListener(IOnlineErrorListener *listener);
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 class Engine {
 public:

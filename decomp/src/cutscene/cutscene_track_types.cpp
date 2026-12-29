@@ -30,8 +30,8 @@ void CutsceneCameraTrack::Activate() {
 }
 
 // FUNCTION: DRIVER 0x00828600
-bool CutsceneCameraTrack::IsReady() {
-    bool ready = IsParentReady();
+bool CutsceneCameraTrack::IsParentReady() {
+    bool ready = CutsceneTransformTrackBase::IsParentReady();
     if (m_targetTrack.m_ptr != 0) {
         ready &= (m_targetTrack->m_handleOrParentId != -1);
     }

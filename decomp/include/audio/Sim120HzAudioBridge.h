@@ -2,7 +2,7 @@
 #define DSF_DECOMP_SIM120HZ_AUDIO_BRIDGE_H
 
 #define _HAS_EXCEPTIONS 0
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "audio/AudioEmitterPtr.h"
 #include "audio/AudioManagerService.h"
 #include "audio/SoundAmbienceOverrideService.h"
@@ -27,6 +27,7 @@ class SpoolSystem;
 class VehicleAudioManager;
 class VehicleEngineSound;
 class GameSoundManager;
+class GameVehicle;
 class SoundAbilityAudioService;
 class InteractiveIconsManager;
 class RadiusCallbackManager;
@@ -48,13 +49,8 @@ extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 extern RoadSegment *g_RoadNetworkSegmentTable;
 
-extern const char g_AbilityName_Type0[];
-extern const char g_AbilityName_Type1[];
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct ServiceProxy {
@@ -107,7 +103,7 @@ public:
 // =========================================================================
 
 struct RuntimeProp {
-    uint8_t m_data[0x1B0];
+    uint32_t m_data[0x1B0 / 4];
 };
 
 struct SecondaryProp {
@@ -116,7 +112,7 @@ struct SecondaryProp {
 
 class SceneResource;
 
-class PropSystem {
+class __declspec(align(8)) PropSystem {
 public:
     uint8_t                               m_pad_00000[0x198];
     RuntimeProp                           m_runtimePropPool[70];   // +0x198..+0x77B7 (0x7620 bytes)
@@ -190,13 +186,13 @@ public:
 struct RenderTargetHandle {
     IRenderTarget *ptr;
     RenderTargetHandle() {}
-    RenderTargetHandle(IRenderTarget *p) : ptr(p) {}
     RenderTargetHandle(const RenderTargetHandle &o) : ptr(o.ptr) {}
 };
 
 class ShiftRenderOwner {
 public:
     RenderTargetHandle GetPrimaryColorTarget();
+    void PushPrimaryCameraMatrix();
 };
 
 class ShiftViewport {
@@ -277,6 +273,7 @@ struct RoadSegment {
 
 struct AudioEmitter {
 public:
+    uint32_t m_gameObjId; // +0x00
     void PostEventSimple(uint32_t eventId);
     void StopAll();
     void StopPlayingID(uint32_t playingId);
@@ -345,8 +342,8 @@ public:
     void Init();
     void Shutdown();
     void UpdateStub();
-    void OnAbilityFinished(int32_t arg0, int32_t arg1, int32_t arg2);
-    void NoopStub1(int32_t arg);
+    void OnAbilityFinished(GameVehicle *vehicle, const char *abilityName, int32_t option);
+    void NoopStub1(GameVehicle *vehicle);
     void ActivatePendingState();
     void OnAbilityButtonPressed(int32_t arg0, int32_t active, const char *abilityName, int32_t playerIdx);
     void OnCameraModeChanged(uint32_t prevMode, uint32_t nextMode);
@@ -432,5 +429,22 @@ public:
         return ref;
     }
 };
+
+#define DSF_SIM120HZ_AUDIO_STATIC_ASSERT(cond, name) typedef char dsf_sim120hz_audio_sa_##name[(cond) ? 1 : -1]
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(ScheduledTask) == 0x28, ScheduledTask_size);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(ScheduledTask, m_remainingTicks) == 0x10, ScheduledTask_m_remainingTicks);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(ScheduledTask, m_periodTicks) == 0x18, ScheduledTask_m_periodTicks);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(ScheduledTask, m_isPaused) == 0x20, ScheduledTask_m_isPaused);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(RoadSegment) == 0x34, RoadSegment_size);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(RoadSegment, m_totalLength) == 0, RoadSegment_m_totalLength);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(RoadSegment, m_firstOverlapLinkIdx) == 0x30, RoadSegment_m_firstOverlapLinkIdx);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(RoadSegment, m_overlapLinkCount) == 0x32, RoadSegment_m_overlapLinkCount);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(AmbienceZoneRecord) == 0x20, AmbienceZoneRecord_size);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneRecord, m_minX) == 0, AmbienceZoneRecord_m_minX);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneRecord, m_priority) == 0x1A, AmbienceZoneRecord_m_priority);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneRecord, m_overrideHash) == 0x1C, AmbienceZoneRecord_m_overrideHash);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(AmbienceZoneQueryHit) == 12, AmbienceZoneQueryHit_size);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneQueryHit, m_zone) == 0, AmbienceZoneQueryHit_m_zone);
+#undef DSF_SIM120HZ_AUDIO_STATIC_ASSERT
 
 #endif // DSF_DECOMP_SIM120HZ_AUDIO_BRIDGE_H

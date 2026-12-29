@@ -98,7 +98,9 @@ def check_sites(before, after, added):
                 f"{va}: unexpected verdict or evidence change")
         require(Counter(b["review"]) == Counter(r for r in a["review"] if not r.startswith("DB label ")),
                 f"{va}: unrelated review change")
-        gains[kind, b["base"], verify_relocs.identifier(b["symbol"])] += 1
+        label = (b["symbol"] if (kind, b["base"], b["symbol"]) in added
+                 else verify_relocs.identifier(b["symbol"]))
+        gains[kind, b["base"], label] += 1
     require(set(gains) == added, f"unaccounted ledger or operand changes: {sorted(set(gains) ^ added)}")
     return gains
 

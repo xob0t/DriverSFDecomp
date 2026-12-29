@@ -1,7 +1,8 @@
 #ifndef DSF_SPIKE_LUA_SPOOL_PROPS_MODULES_H
 #define DSF_SPIKE_LUA_SPOOL_PROPS_MODULES_H
 
-#include "dsf_decomp.h"
+#include "common/HashCrc32.h"
+#include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
 #include "lua/LuaRuntimeProp.h"
 #include "world/WorldSectorPool.h"
@@ -72,7 +73,6 @@ extern bool __cdecl Lua_GetVectorField(lua_State *L, const char *key, LuaVec4f *
 extern bool __cdecl Lua_GetUserdataField(lua_State *L, const char *key, void **out);
 extern void __cdecl Lua_PushVector(lua_State *L, const Vec4f &vec);
 extern void __cdecl Lua_PushMatrix(lua_State *L, const Mat44f &mat);
-extern uint32_t __cdecl Hash_ComputeCrc32DefaultSeed(const void *data, uint32_t len);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 // ---------------------------------------------------------------------------
@@ -121,10 +121,7 @@ static __forceinline EngineDirectory *GetEngine() {
     return g_Engine;
 }
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 static inline ServiceSlotRef<PropSystem> GetPropSystem() {
     ServiceSlotRef<PropSystem> ref;
@@ -306,12 +303,16 @@ struct RuntimePropHandle {
     RuntimePropHandle(RuntimeProp *p, uint32_t g) : m_prop(p), m_generation(g) {}
 };
 
-class IPropSearchVisitor {
-public:
-    virtual void OnPropFound(RuntimePropHandle handle) = 0;
+struct PropVehiclePtrArg {
+    void *m_ptr;
 };
 
-class PropSystemLuaSearchVisitor : public IPropSearchVisitor {
+class IPropVisitor {
+public:
+    virtual void OnPropFound(RuntimePropHandle) {}
+};
+
+class PropSystemLuaSearchVisitor : public IPropVisitor {
 public:
     int32_t m_luaCallbackRef; // +0x04
 
@@ -319,14 +320,14 @@ public:
     virtual void OnPropFound(RuntimePropHandle handle);
 };
 
-class PropSystem {
+class __declspec(align(8)) PropSystem {
 public:
     uint8_t     m_pad_000[0x198];
     RuntimeProp m_runtimePropPool[70]; // +0x198
 
     RuntimePropHandle GetRuntimeProp(uint32_t packedId);
     void DetachRuntimePropWithImpulse(const RuntimePropHandle *handle, const LuaVec4f *impulse);
-    void FindAttachedProps(void *vehicle, IPropSearchVisitor *visitor);
+    bool8_t FindAttachedProps(PropVehiclePtrArg vehicle, IPropVisitor *visitor);
 
     bool IsValidHandle(RuntimePropHandle h) const {
         return h.m_prop != 0 &&

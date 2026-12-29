@@ -50,10 +50,7 @@ extern lua_State  *g_lua_State;
 extern const char *g_LuaZapCallbackNamespace;
 extern const char *g_LuaCallbackOnZapLevelReachedName;
 
-class PlayerVehicleMgr {
-public:
-    Vec4f GetPlayerPosition(uint32_t localId);
-};
+class PlayerVehicleMgr;
 
 // Base for IZapTransitionTask (initializes m_owner before derived vftable and provides base vftable)
 class IZapTransitionTaskBase {
@@ -80,7 +77,6 @@ public:
     virtual void vslot6();                                                // +0x18
     virtual void RetargetPoint(const Vec4f *pt, float param);             // +0x1C
     virtual void vslot8();                                                // +0x20
-    virtual void InitLeaveLevel0(PlayerZapController *owner, float param); // +0x24
 };
 
 class ZapTransitionTask_LeaveLevel5 : public IZapTransitionTask {

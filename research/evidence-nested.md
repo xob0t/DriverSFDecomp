@@ -1,6 +1,6 @@
 # Nested field widths in the PC 1.04 ABI audit
 
-The [backlog](../docs/VERIFICATION_BACKLOG.md#L10) and [v4 checkpoint](verification-v4.md#L59) count **findings**. Of [4,266 field comparisons](../docs/ABI_SIGNATURE_AUDIT.md#L24), 61 disagree on width and none on starting offset. The [22 nested findings](../docs/ABI_SIGNATURE_AUDIT.md#L26) cover **21 distinct ledger pairs across 19 owners**. The [two array comparisons](../docs/ABI_SIGNATURE_AUDIT.md#array-storage-and-trailing-counts) concern two other owners. The remaining 37 have neither annotation. [All 61 remain uncertain](../docs/ABI_SIGNATURE_AUDIT.md#L189). None resolves a declaration conflict or identifies a [menu return type](verification-v4.md#menu-controller-return-types).
+The [backlog](../docs/VERIFICATION_BACKLOG.md#L10) and [v4 checkpoint](verification-v4.md#L59) count **findings**. Of [4,266 field comparisons](../docs/ABI_SIGNATURE_AUDIT_93TU.md#L24), 61 disagree on width and none on starting offset. The [22 nested findings](../docs/ABI_SIGNATURE_AUDIT_93TU.md#L26) cover **21 distinct ledger pairs across 19 owners**. The [two array comparisons](../docs/ABI_SIGNATURE_AUDIT_93TU.md#array-storage-and-trailing-counts) concern two other owners. The remaining 37 have neither annotation. [All 61 remain uncertain](../docs/ABI_SIGNATURE_AUDIT_93TU.md#L189). None resolves a declaration conflict or identifies a [menu return type](verification-v4.md#menu-controller-return-types).
 
 ## Exact nested boundaries
 
@@ -32,7 +32,7 @@ The [comparison](../tools/audit_abi_signatures.py#L395) measures a whole header 
 
 `AudioEmitter` contributes two sites for one pair. One header uses [16 typed events](../decomp/include/audio/AudioManager.h#L177), the other [raw bytes](../decomp/include/audio/AudioSubsystems.h#L390). `ShiftAsrdAtrdOwner` and `VehicleShadowManager` each contribute two distinct pairs. Equal boundaries alone establish neither type nor ownership. Both low-level AI managers use [24 untyped pointers](../decomp/include/ai/AIPathManagerStuck.h#L175) where the ledger names different pointees.
 
-The [backlog example](../docs/VERIFICATION_BACKLOG.md#L57) covers [tracked targets](../decomp/include/ai/AIVehiclePathfinder.h#L164) from `+0xBC0` through `+0xC8B` (200 + 4 bytes). The [next member](../decomp/include/ai/AIVehiclePathfinder.h#L601) at `+0xC8C` compares 28 bytes with [one four-byte word](../symbols/fields.jsonl#L850) and belongs to the 37. Separate [receiver evidence](abi-controller-behaviour.md#evidence-for-the-receiver-and-extent) favors an embedded object. Both mapped destructor bindings remain unproven.
+The [backlog example](../docs/VERIFICATION_BACKLOG.md#L61) covers [tracked targets](../decomp/include/ai/AIVehiclePathfinder.h#L164) from `+0xBC0` through `+0xC8B` (200 + 4 bytes). The [next member](../decomp/include/ai/AIVehiclePathfinder.h#L601) at `+0xC8C` compares 28 bytes with [one four-byte word](../symbols/fields.jsonl#L850) and belongs to the 37. Separate [receiver evidence](abi-controller-behaviour.md#evidence-for-the-receiver-and-extent) favors an embedded object. Both mapped destructor bindings remain unproven.
 
 ## Two different array discrepancies
 

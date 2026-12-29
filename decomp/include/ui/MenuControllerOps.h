@@ -1,7 +1,8 @@
 #ifndef DSF_SPIKE_MENU_CONTROLLER_OPS_H
 #define DSF_SPIKE_MENU_CONTROLLER_OPS_H
 
-#include "dsf_decomp.h"
+#include "render/ResourcePendingRefCount.h"
+#include "common/dsf_base.h"
 #include "ui/MenuScreen.h"
 #include "ui/MmDkVarTable.h"
 #include "ui/TextureSlot.h"
@@ -67,11 +68,10 @@ extern Engine          *g_Engine;
 extern ResourceManager  g_ResourceManager;
 extern PendingUidPair   g_ResourceManager_PendingUids[];
 extern void            *g_ResourceManager_PendingPtrs[];
-extern uint32_t         g_ResourceManager_PendingRefCount;
 
 extern Engine * __cdecl Engine_GetSingleton();
 extern void __cdecl GameAllocator_Free(void *ptr);
-extern void __cdecl UiText_FormatLocalized(uint16_t *outBuf, int32_t maxChars, const char *fmt, va_list args);
+#include "ui/UiTextFormat.h"
 extern void __cdecl MmDkScript_RegisterCustomFunctions(MmDkMenu *menu);
 
 struct MmDkLoadResult {
@@ -133,10 +133,7 @@ public:
     void UnregisterRef(void *uidPtr);
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 class Engine {
 public:
@@ -337,20 +334,23 @@ public:
 
     MenuController(MenuScreenListProvider *provider, int32_t menuId);
 
-    virtual ~MenuController();                                      // +0x00 (slot 0)
+    virtual void VSlot00() {}                                       // +0x00 (slot 0)
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr);// +0x04 (slot 1)
     virtual void VSlot02();                                         // +0x08 (slot 2)
     virtual void OnLoaded();                                        // +0x0C (slot 3)
     virtual void OnPreUnload();                                     // +0x10 (slot 4)
-    virtual void VSlot05();                                         // +0x14 (slot 5)
+    virtual ~MenuController();                                      // +0x14 (slot 5)
     virtual void SetMasterVar(const char *name, int32_t value);     // +0x18 (slot 6)
     virtual void VSlot07();                                         // +0x1C (slot 7)
     DSF_VSLOT_PAD_4(mc1);                                           // +0x20..+0x2C (slots 8..11)
-    DSF_VSLOT_PAD_4(mc2);                                           // +0x30..+0x3C (slots 12..15)
-    virtual void RegisterCallbacks();                               // +0x40 (slot 16)
-    virtual void UnregisterCallbacks();                             // +0x44 (slot 17)
-    virtual void InitMenu();                                        // +0x48 (slot 18)
-    virtual void DestroyMenu();                                     // +0x4C (slot 19)
+    virtual void mc2_0();                                           // +0x30 (slot 12)
+    virtual void mc2_1();                                           // +0x34 (slot 13)
+    virtual int32_t IsPageAnimationStopped(const char *pageName, const char *animName); // +0x38 (slot 14)
+    virtual void mc2_3();                                           // +0x3C (slot 15)
+    virtual void InitMenu() {}                                      // +0x40 (slot 16)
+    virtual void DestroyMenu() {}                                   // +0x44 (slot 17)
+    virtual void RegisterCallbacks();                               // +0x48 (slot 18)
+    virtual void UnregisterCallbacks();                             // +0x4C (slot 19)
     virtual void OnRegisterCallbacks();                             // +0x50 (slot 20)
     virtual void OnUnregisterCallbacks();                           // +0x54 (slot 21)
 
@@ -402,7 +402,6 @@ public:
     __declspec(noinline) void Unload();
     void SetVariable(MmDkObject *obj, int32_t propId, const void *val, const void *mode);
     void GetVariable(MmDkObject *obj, int32_t propId, void *outVal, const void *mode);
-    int32_t IsPageAnimationStopped(const char *pageName, const char *animName);
     void SetVariableSlot0(MmDkObject *obj, float val);
     void SetObjectPosX(MmDkObject *obj, float val);
     void SetObjectPosYRelative(MmDkObject *obj, float val);

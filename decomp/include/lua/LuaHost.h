@@ -1,7 +1,8 @@
 #ifndef DSF_SPIKE_LUA_HOST_H
 #define DSF_SPIKE_LUA_HOST_H
 
-#include "dsf_decomp.h"
+#include "common/EngineServiceSlot.h"
+#include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
 #include "common/MspaceTable.h"
 #include "zap/PlayerZapController.h"
@@ -29,10 +30,7 @@ enum {
 #define lua_pop(L, n)       lua_settop((L), -(n) - 1)
 #define lua_tostring(L, i)  lua_tolstring((L), (i), 0)
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 struct ServiceHandle {
     void *ptr;
@@ -132,8 +130,6 @@ extern LuaMat44f *__cdecl Mat4_ConstructFrom16Floats(
 // Engine globals
 extern LuaEngine   *g_EngineSingleton;
 extern lua_State   *g_lua_State;
-extern const char   g_EmptyString[];
-extern const char   g_LuaMediaPathDefault[];
 extern char         g_LuaErrorFormatBuffer[256];
 extern uint32_t     g_CityStateZapLevelPresets[9];
 extern uint32_t     g_CityStateModePresets[7];
@@ -144,7 +140,6 @@ extern int32_t __cdecl Game_Vsnprintf(char *buf, size_t bufSize, const char *fmt
 extern ServiceHandle __cdecl ClassFactory_CreateService(uint32_t classId);
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
-extern void __cdecl Engine_DestroyServiceSlot(int32_t slotId);
 extern void __cdecl CallLuaFunction(const char *fn, const char *sig, ...);
 extern void __cdecl LuaUpdateHook_Step();
 extern void __cdecl LuaController_Step();

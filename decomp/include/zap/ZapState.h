@@ -123,7 +123,6 @@ public:
     uint8_t              m_callbackCtx[0x20];  // +0x08, cleared by 0x007AD2E0
 
     void OnLevelChanged(const ZapLevel &oldLevel, const ZapLevel &newLevel);
-    void OnArriveLevel0(const ZapLevel &level, GameVehicleHandle veh, int32_t a, int32_t b, int32_t c);
     void OnLeaveLevel(const ZapLevel &level);
 };
 
@@ -190,7 +189,7 @@ public:
     virtual ~ZapTimeController();
     virtual void Update();
 
-    void SetTimeControlDisabled(bool disabled);
+    void SetTimeControlDisabled(bool8_t disabled);
 };
 
 class PlayerZapController {
@@ -219,5 +218,13 @@ typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE4) ? 1 : -1
 #if defined(_MSC_VER) && !defined(__clang__)
 typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
 #endif
+
+#define DSF_ZAP_STATE_STATIC_ASSERT(cond, name) typedef char dsf_zap_state_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(PlayerZapTransitionMgr) == 0x38, PlayerZapTransitionMgr_size);
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(ZapCameraHeightController) == 0x3C, ZapCameraHeightController_size);
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(ZapTimeController) == 0x2C, ZapTimeController_size);
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
+#undef DSF_ZAP_STATE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_STATE_H

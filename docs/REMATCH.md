@@ -328,15 +328,15 @@ The registry covers compiler controls, ABI helpers, suspect idioms and explicit 
 
 | Translation unit | Markers | SIZE by VA | Site digest |
 |---|---|---|---|
-| `decomp/src/ai/ai_path_manager_stuck.cpp` | `dtor=3 forceinline=14 noinline=22 stl=1 union=1 volatile=4` | `0x00415C70=0xD8 0x00416E20=0x54` | `e40c9ceee853` |
-| `decomp/src/ai/ai_vehicle_pathfinder.cpp` | `dtor=2 forceinline=1 noinline=5 rw=5 stl=1 union=2 volatile=8` | `-` | `d4dfce47de59` |
+| `decomp/src/ai/ai_path_manager_stuck.cpp` | `dtor=3 forceinline=16 noinline=22 stl=1 union=1 volatile=4` | `0x00415C70=0xD8 0x00416E20=0x54` | `7e7a93cce137` |
+| `decomp/src/ai/ai_vehicle_pathfinder.cpp` | `dtor=2 forceinline=3 noinline=13 rw=5 stl=1 union=2 volatile=9` | `-` | `fc4c69e234a5` |
 | `decomp/src/audio/audio_manager.cpp` | `dtor=4 noinline=1 union=1` | `0x00849D70=0x92` | `d8bfa4f5bd8b` |
 | `decomp/src/audio/audio_subsystems.cpp` | `dtor=1 noinline=7 stl=1 union=1 volatile=5` | `0x0084BAD0=0x8D 0x0084C330=0x3B` | `a381c4d39c29` |
 | `decomp/src/audio/commentary_event_accessors.cpp` | `dtor=3 forceinline=3 ipa=11 noinline=10 stl=1 union=3` | `-` | `e45188441cb4` |
 | `decomp/src/audio/commentary_manager_core.cpp` | `dtor=5 forceinline=3 ipa=14 noinline=10 stl=1 union=3 volatile=1` | `0x00731690=0x5C 0x00731750=0x5C 0x00732520=0x379` | `e07dd9cfaf7d` |
 | `decomp/src/audio/dialogs_leaderboard_oneshot.cpp` | `dtor=3 forceinline=3 rw=3 union=2 volatile=4` | `0x0072B800=0x69 0x0072BA20=0x85 0x0072D9B0=0x79 0x0072DC90=0x97 0x0072DD80=0x65` | `5c30d2c5e899` |
 | `decomp/src/audio/sim120hz_audio_bridge.cpp` | `dtor=4 forceinline=18 helper=2 noinline=5 stl=1 union=1 volatile=5` | `0x0053A330=0x6B 0x0053C060=0x28` | `71d445daf172` |
-| `decomp/src/audio/speech_particle_commentary.cpp` | `forceinline=1 ipa=6 noinline=7 rw=2 stl=1 union=1 volatile=1` | `0x00730480=0xD5 0x00730970=0xED` | `4bf711861500` |
+| `decomp/src/audio/speech_particle_commentary.cpp` | `forceinline=3 ipa=6 noinline=7 rw=2 stl=1 union=1 volatile=1` | `0x00730480=0xD5 0x00730970=0xED` | `19fc64bd1f6d` |
 | `decomp/src/camera/camera.cpp` | `dtor=3 noinline=5 volatile=2` | `-` | `7b3d0c6b9b63` |
 | `decomp/src/camera/camera_controller_scene.cpp` | `dtor=7 forceinline=1 noinline=7 volatile=4` | `0x005AC500=0x34` | `b48056e233df` |
 | `decomp/src/camera/camera_scene_cross_tu.cpp` | `dtor=4 forceinline=1 noinline=7 volatile=4` | `-` | `c8e41520495c` |
@@ -344,41 +344,41 @@ The registry covers compiler controls, ABI helpers, suspect idioms and explicit 
 | `decomp/src/citylock/citylock_active_barrier.cpp` | `assume=1 helper=1 noinline=11 volatile=2` | `-` | `028c9afcbb8a` |
 | `decomp/src/citylock/citylock_barrier_builder.cpp` | `assume=1 helper=1 noinline=11 volatile=2` | `-` | `028c9afcbb8a` |
 | `decomp/src/citylock/citylock_barriers.cpp` | `assume=1 helper=1 noinline=11 volatile=2` | `-` | `028c9afcbb8a` |
-| `decomp/src/citylock/route_arrow_array.cpp` | `forceinline=1 helper=1 ipa=1 stl=1 volatile=3` | `-` | `7544be42a094` |
-| `decomp/src/citylock/route_arrows_tracking.cpp` | `forceinline=1 helper=1 ipa=1 stl=1 volatile=6` | `0x007D5360=0x56 0x007D5A70=0xB4 0x007D7220=0x49` | `603f07313963` |
+| `decomp/src/citylock/route_arrow_array.cpp` | `forceinline=1 helper=1 ipa=1 stl=1 union=1 volatile=3` | `-` | `8913e789e960` |
+| `decomp/src/citylock/route_arrows_tracking.cpp` | `forceinline=1 helper=1 ipa=1 stl=1 union=1 volatile=6` | `0x007D5360=0x56 0x007D5A70=0xB4 0x007D7220=0x49` | `bc4b3e23a1f1` |
 | `decomp/src/cockpit/cockpit_occupant.cpp` | `dtor=4 float_control=2 forceinline=12 noinline=6 volatile=2` | `0x00563EC0=0x6A 0x00564330=0xAB 0x005668E0=0xAB 0x005669B0=0xB1 0x00566BE0=0xB6 0x00566CC0=0xAB 0x00566D90=0xB1 0x00567840=0x5F` | `bb034f39a885` |
 | `decomp/src/cockpit/pedestrian_accessories.cpp` | `dtor=2 forceinline=9 noinline=6 volatile=2` | `-` | `4a6ef902e214` |
 | `decomp/src/core/gear_core.cpp` | `dtor=46 forceinline=2 intrinsic=2 noinline=11 optimize=2 union=1 volatile=3` | `-` | `02ab7956aed8` |
 | `decomp/src/core/vehicle_shadow_engine_slots.cpp` | `dtor=2 forceinline=18 helper=1 noinline=15 rw=1 stl=1 union=2 volatile=5` | `0x00535ED0=0x5C 0x005361A0=0x3F 0x00536490=0x76` | `b8ced00590d4` |
 | `decomp/src/cutscene/cutscene_director_audio.cpp` | `dtor=3 forceinline=21 helper=3 ipa=3 noinline=11 read=1 rw=1 union=3 volatile=6 write=2` | `0x00822990=0x38 0x008229D0=0x40 0x00823C10=0xCC 0x008267A0=0x49` | `7e547b7bea70` |
 | `decomp/src/cutscene/cutscene_track_core.cpp` | `dtor=6 forceinline=7 ipa=8 noinline=3 write=1` | `0x00821BF0=0x6A 0x008223A0=0x7B` | `050712019af7` |
-| `decomp/src/cutscene/cutscene_track_types.cpp` | `dtor=13 forceinline=14 noinline=6 read=1 rw=3 volatile=2` | `0x00829A90=0x56` | `fbfe3267f23f` |
+| `decomp/src/cutscene/cutscene_track_types.cpp` | `dtor=13 forceinline=16 noinline=6 read=1 rw=3 volatile=2` | `0x00829A90=0x56` | `b097c38b90c2` |
 | `decomp/src/fx/dynamic_light_pool.cpp` | `forceinline=2 noinline=18 union=1 volatile=1` | `0x0050F410=0x104` | `7083f0acc65c` |
-| `decomp/src/fx/particle_explosions.cpp` | `dtor=12 forceinline=1 helper=7 noinline=1 rw=1 union=1 volatile=6` | `-` | `d50e6f740598` |
-| `decomp/src/lua/lua_host.cpp` | `dtor=2 forceinline=1 noinline=3 union=1 volatile=3` | `-` | `4f43b25a4ba1` |
-| `decomp/src/lua/lua_markers_props.cpp` | `dtor=10 forceinline=7 helper=5 noinline=11 union=2 volatile=3` | `0x006628E0=0x100 0x00663180=0x100 0x00664420=0x10C 0x00668500=0x49` | `ee6267165b4f` |
-| `decomp/src/lua/lua_modules_felony_shop.cpp` | `dtor=11 forceinline=2 helper=4 noinline=2 union=1 volatile=2` | `-` | `5418f062af3b` |
-| `decomp/src/lua/lua_race_atlas_modules.cpp` | `dtor=8 forceinline=3` | `-` | `9c59f1cab05d` |
-| `decomp/src/lua/lua_spawn_routes_modules.cpp` | `dtor=10 forceinline=9 helper=1 ipa=8 noinline=1 rw=3 union=3 volatile=1` | `-` | `dc3edea26c6a` |
-| `decomp/src/lua/lua_spool_props_modules.cpp` | `dtor=10 forceinline=24 noinline=7 union=1 volatile=1` | `-` | `0c3786e85840` |
+| `decomp/src/fx/particle_explosions.cpp` | `dtor=12 forceinline=1 helper=7 noinline=1 rw=1 union=1 volatile=6` | `-` | `5fbc6b4d477b` |
+| `decomp/src/lua/lua_host.cpp` | `dtor=2 forceinline=3 noinline=3 union=1 volatile=3` | `-` | `eaf6eff76f0b` |
+| `decomp/src/lua/lua_markers_props.cpp` | `dtor=10 forceinline=9 helper=5 noinline=11 union=2 volatile=3` | `0x006628E0=0x100 0x00663180=0x100 0x00664420=0x10C 0x00668500=0x49` | `a4f8d64c2a5b` |
+| `decomp/src/lua/lua_modules_felony_shop.cpp` | `dtor=11 forceinline=4 helper=4 noinline=2 union=1 volatile=2` | `-` | `fd24fe9ac63e` |
+| `decomp/src/lua/lua_race_atlas_modules.cpp` | `dtor=8 forceinline=5` | `-` | `32fd6a0e677c` |
+| `decomp/src/lua/lua_spawn_routes_modules.cpp` | `dtor=10 forceinline=11 helper=1 ipa=8 noinline=1 rw=3 union=3 volatile=1` | `-` | `ec462546e85e` |
+| `decomp/src/lua/lua_spool_props_modules.cpp` | `dtor=10 forceinline=26 noinline=7 union=1 volatile=1` | `-` | `ce715966b981` |
 | `decomp/src/minimap/minimap_mspace.cpp` | `dtor=7 forceinline=2 noinline=4 union=1 volatile=7` | `0x0075C9F0=0x53` | `032a63ec2d37` |
-| `decomp/src/minimap/pip_civilian_traffic.cpp` | `dtor=6 forceinline=9 helper=3 noinline=14 stl=1 trap=2 volatile=1` | `0x0076FDF0=0xC6 0x0076FFE0=0xE9 0x00770FD0=0x45 0x00771020=0xD5 0x00771100=0x49` | `d1d5403fc0f4` |
-| `decomp/src/minimap/traffic_lane_movie.cpp` | `dtor=5 forceinline=5 helper=6 intrinsic=1 ipa=2 noinline=7 rw=2 stl=1 union=1 volatile=3` | `0x00768670=0x76` | `8e64a18a5c87` |
+| `decomp/src/minimap/pip_civilian_traffic.cpp` | `dtor=6 forceinline=11 helper=3 noinline=14 stl=1 trap=2 volatile=1` | `0x0076FDF0=0xC6 0x0076FFE0=0xE9 0x00770FD0=0x45 0x00771020=0xD5 0x00771100=0x49` | `98c463ccd361` |
+| `decomp/src/minimap/traffic_lane_movie.cpp` | `dtor=5 forceinline=7 helper=6 intrinsic=1 ipa=2 noinline=7 rw=2 stl=1 union=1 volatile=3` | `0x00768670=0x76` | `0b9f340e4b89` |
 | `decomp/src/minimap/traffic_road_selector.cpp` | `assume=1 dtor=2 forceinline=7 ipa=10 noinline=13 stl=1 trap=1 union=2 write=2` | `0x00772B80=0xA7 0x00772DA0=0xD1 0x00772F30=0x4B 0x00773EC0=0x48 0x00773FC0=0x6D` | `a5ac29a23340` |
 | `decomp/src/network/mood_loading_online_error.cpp` | `dtor=4 forceinline=22 noinline=26 stl=1 union=1` | `0x004A0AC0=0xD1 0x004A0D60=0x5F 0x004A2340=0x12C 0x004A2470=0x98 0x004A2510=0x78 0x004A2B00=0xC0` | `5e957c3a3614` |
-| `decomp/src/network/network_event_sno.cpp` | `dtor=6 forceinline=19 noinline=3 union=1 volatile=8` | `0x007A1320=0x49 0x007A15F0=0x54 0x007A1760=0x68` | `82d016d43929` |
-| `decomp/src/network/online_session_base.cpp` | `dtor=4 forceinline=10 helper=4 noinline=5 rw=2 stl=1 union=1 volatile=4` | `0x004A6C10=0x25` | `140618a7f224` |
+| `decomp/src/network/network_event_sno.cpp` | `dtor=6 forceinline=21 noinline=3 union=1 volatile=8` | `0x007A1320=0x49 0x007A15F0=0x54 0x007A1760=0x68` | `6cd1487021b0` |
+| `decomp/src/network/online_session_base.cpp` | `dtor=4 forceinline=12 helper=4 noinline=5 rw=2 stl=1 union=1 volatile=4` | `0x004A6C10=0x25` | `61617dd6f960` |
 | `decomp/src/network/orbit_string_online_access.cpp` | `dtor=1 forceinline=25 helper=2 intrinsic=1 noinline=23 rw=1 stl=1 volatile=11` | `0x004A3CC0=0x50 0x004A3D10=0x50 0x004A3D60=0x50 0x004A3DB0=0x50 0x004A3E20=0x50 0x004A3E70=0x50 0x004A3EC0=0x50 0x004A3F10=0x50 0x004A3F60=0x50 0x004A3FB0=0x9C 0x004A4060=0x70 0x004A4180=0x54 0x004A4420=0x83` | `ce2b7bacd8b7` |
-| `decomp/src/network/sno_snv_managers.cpp` | `dtor=2 forceinline=19 noinline=7 volatile=2` | `0x007A3940=0x60 0x007A5630=0x5A` | `22e206ac9dc2` |
-| `decomp/src/network/snv_vehicle.cpp` | `dtor=1 forceinline=17 noinline=7 volatile=1` | `-` | `9548a6591884` |
-| `decomp/src/network/traffic_event_ids.cpp` | `dtor=3 forceinline=19 noinline=3 union=1 volatile=5` | `-` | `ee86b6fd3143` |
+| `decomp/src/network/sno_snv_managers.cpp` | `dtor=2 forceinline=21 noinline=7 volatile=2` | `0x007A3940=0x60 0x007A5630=0x5A` | `d2b418734f23` |
+| `decomp/src/network/snv_vehicle.cpp` | `dtor=1 forceinline=19 noinline=7` | `-` | `6cf125a0e556` |
+| `decomp/src/network/traffic_event_ids.cpp` | `dtor=3 forceinline=21 noinline=3 union=1 volatile=5` | `-` | `7c8ca7a301af` |
 | `decomp/src/profile/input_control_sets.cpp` | `union=1` | `0x00500E00=0x142 0x00500F50=0xDE 0x00501030=0x102 0x00501140=0xCE 0x00501210=0xDE 0x005012F0=0xDE 0x005013D0=0xDE 0x005014B0=0xDE 0x00501590=0xCE 0x00501660=0xCE 0x00501D80=0xD4 0x00501EF0=0xB8 0x005028D0=0x134` | `e992fd5f2299` |
 | `decomp/src/profile/profile_ext.cpp` | `dtor=3 forceinline=3 intrinsic=1 noinline=3 stl=1 union=1 volatile=9` | `-` | `772cfe093a15` |
 | `decomp/src/profile/profile_manager.cpp` | `stl=1 union=1` | `-` | `6c0d723342d9` |
-| `decomp/src/render/graphics_manager_core.cpp` | `dtor=6 forceinline=2 intrinsic=2 rw=4 union=1 volatile=9` | `0x00BA9D90=0xF2 0x00BA9EC0=0x103 0x00BAACB0=0xE8 0x00BAB020=0xA` | `983e0a285749` |
-| `decomp/src/render/graphics_resource_mgr.cpp` | `dtor=4 forceinline=9 intrinsic=3 noinline=36 rw=3 stl=1 trap=4 union=1 volatile=13` | `0x00BAC3A0=0xDF 0x00BAC530=0xE2 0x00BAD410=0xF8 0x00BAD8A0=0xBC 0x00BAE930=0x7D` | `890f68917c21` |
+| `decomp/src/render/graphics_manager_core.cpp` | `dtor=6 forceinline=2 intrinsic=2 rw=4 union=1 volatile=9` | `0x00BA9D90=0xF2 0x00BA9EC0=0x103 0x00BAACB0=0xE8 0x00BAB020=0xA` | `0fa30af2475c` |
+| `decomp/src/render/graphics_resource_mgr.cpp` | `dtor=4 forceinline=9 intrinsic=3 noinline=36 rw=3 stl=1 trap=4 union=1 volatile=13` | `0x00BAC3A0=0xDF 0x00BAC530=0xE2 0x00BAD410=0xF8 0x00BAD8A0=0xBC 0x00BAE930=0x7D` | `30dfed6d694a` |
 | `decomp/src/render/renderer_math_params.cpp` | `forceinline=2 noinline=1 union=1 variadic_ctor=1 volatile=6` | `0x00BA9A90=0xCF` | `9350455caae1` |
-| `decomp/src/render/scene_render_view.cpp` | `dtor=4 forceinline=4 intrinsic=1 ipa=4 noinline=2 rw=2 union=2 volatile=1` | `-` | `3c55963643a4` |
+| `decomp/src/render/scene_render_view.cpp` | `dtor=4 forceinline=4 intrinsic=1 ipa=4 noinline=2 rw=2 union=2 volatile=1` | `-` | `692d716e1e3a` |
 | `decomp/src/replay/film_director_ui.cpp` | `noinline=3 union=1 volatile=5` | `0x00741B80=0x76` | `1e1291d6f591` |
 | `decomp/src/replay/replay_game_state.cpp` | `forceinline=5 noinline=2 optimize=2 union=2` | `-` | `a0455571f51c` |
 | `decomp/src/replay/replay_spooler_snap.cpp` | `dtor=2 forceinline=3 union=2` | `-` | `a6289ac03c10` |
@@ -386,34 +386,34 @@ The registry covers compiler controls, ABI helpers, suspect idioms and explicit 
 | `decomp/src/replay/replay_system.cpp` | `volatile=1` | `-` | `5e262daa5b5d` |
 | `decomp/src/replay/replay_vehicle.cpp` | `noinline=3 union=2` | `0x0074A4F0=0x2F` | `74c3ff2eef16` |
 | `decomp/src/scoring/flow_states_scoring.cpp` | `dtor=9 forceinline=8 noinline=4 stl=1 union=1 volatile=3` | `-` | `b9cc1569c77d` |
-| `decomp/src/scoring/flow_states_tail.cpp` | `dtor=10 forceinline=21 helper=11 ipa=2 noinline=8 union=4 volatile=6` | `-` | `d187b4fcc260` |
+| `decomp/src/scoring/flow_states_tail.cpp` | `dtor=10 forceinline=23 helper=11 ipa=2 noinline=8 union=4 volatile=6` | `-` | `b5542aaad62f` |
 | `decomp/src/scoring/player_gameplay.cpp` | `forceinline=3 intrinsic=1 volatile=6` | `0x00781CC0=0x5C 0x00781DA0=0x54 0x00782540=0x40` | `ea0744c4365e` |
 | `decomp/src/ui/frontend_singleplayer_hud.cpp` | `dtor=2 forceinline=11 noinline=2 rw=1 volatile=2` | `0x006CC860=0x8C 0x006CF070=0x45` | `c9348b7e5871` |
-| `decomp/src/ui/garage_frontend.cpp` | `assume=1 dtor=4 forceinline=14 helper=6 noinline=2 rw=3 union=1 volatile=6` | `0x006C81D0=0x3F 0x006C8460=0x68` | `c99247638b51` |
-| `decomp/src/ui/menu_controller_ops.cpp` | `dtor=2 forceinline=7 noinline=11 rw=3` | `0x006CC4F0=0xD2 0x006CC7C0=0x9C` | `bd4838bff578` |
+| `decomp/src/ui/garage_frontend.cpp` | `dtor=4 forceinline=14 helper=6 noinline=2 rw=3 union=1 volatile=6` | `0x006C81D0=0x3F 0x006C8460=0x68` | `5a3d375e8f75` |
+| `decomp/src/ui/menu_controller_ops.cpp` | `dtor=2 forceinline=9 noinline=11 rw=3` | `0x006CC4F0=0xD2 0x006CC7C0=0x9C` | `46cf5811b5c9` |
 | `decomp/src/ui/mmdk_menu_controller.cpp` | `dtor=2 forceinline=3 intrinsic=1 noinline=1 rw=2 volatile=8` | `0x006C9D40=0x5E` | `1c60a538012f` |
-| `decomp/src/ui/multiplayer_online_hud.cpp` | `forceinline=6 helper=9 intrinsic=1 noinline=7 volatile=12` | `0x006D60F0=0x86` | `9370e3335677` |
-| `decomp/src/ui/singleplayer_hud_online.cpp` | `dtor=2 forceinline=39 helper=5 intrinsic=1 noinline=11 rw=1 stl=1 union=1 volatile=6` | `0x006D0450=0xE4 0x006D2890=0xAC` | `c4a6ad5a46d2` |
-| `decomp/src/ui/ui_font_dialog.cpp` | `dtor=7 forceinline=3 helper=2 intrinsic=1 noinline=4 rw=1 union=1 volatile=11` | `0x00729130=0xB8` | `c9f6927cd174` |
+| `decomp/src/ui/multiplayer_online_hud.cpp` | `forceinline=8 helper=9 intrinsic=1 noinline=7 volatile=12` | `0x006D60F0=0x86` | `03bd4668c0a9` |
+| `decomp/src/ui/singleplayer_hud_online.cpp` | `dtor=2 forceinline=41 helper=5 intrinsic=1 noinline=11 rw=1 stl=1 union=1 volatile=6` | `0x006D0450=0xE4 0x006D2890=0xAC` | `8b2687673650` |
+| `decomp/src/ui/ui_font_dialog.cpp` | `dtor=7 forceinline=3 helper=2 intrinsic=1 noinline=4 rw=1 union=1 volatile=11` | `0x00729130=0xB8` | `4e872546043a` |
 | `decomp/src/vehicle/felony_events_lists.cpp` | `dtor=6 forceinline=1` | `0x007F1DA0=0xA6` | `1123b06eda48` |
 | `decomp/src/vehicle/game_vehicle_core.cpp` | `dtor=1 forceinline=2 noinline=4` | `-` | `d5d27c2adf0a` |
 | `decomp/src/vehicle/game_vehicle_ext.cpp` | `dtor=1 forceinline=3 noinline=10 volatile=3` | `0x008D3700=0x39` | `5c9962a5289a` |
 | `decomp/src/vehicle/game_vehicle_kinematics.cpp` | `forceinline=1 noinline=13 rw=1 stl=2 volatile=3` | `-` | `6332c0b5b4da` |
 | `decomp/src/vehicle/lane_track_trajectory.cpp` | `forceinline=9 noinline=13 rw=1 stl=2 union=1 volatile=1` | `0x008F0870=0x3C 0x008F4420=0x61` | `5dc71676ac97` |
 | `decomp/src/vehicle/lane_track_trajectory_entries.cpp` | `forceinline=9 noinline=13 stl=2 union=1 volatile=1` | `-` | `3b086de7c064` |
-| `decomp/src/vehicle/player_analysis_felony.cpp` | `dtor=2 forceinline=1 noinline=15 union=1` | `0x007F2F80=0x5A 0x007F5330=0x5B` | `9e424aff5696` |
-| `decomp/src/vehicle/vehicle_sim_anchor_getters.cpp` | `forceinline=24 ipa=55 noinline=27 stl=1 volatile=2` | `-` | `ff3c19906972` |
-| `decomp/src/vehicle/vehicle_sim_arbiter.cpp` | `forceinline=25 ipa=117 noinline=43 stl=1 volatile=4` | `0x008F6A10=0x49 0x008F7B50=0x76 0x008F7BD0=0xC3 0x008F7CA0=0x87 0x008F7D30=0xC3 0x008F7E90=0xC3` | `41354154106d` |
+| `decomp/src/vehicle/player_analysis_felony.cpp` | `dtor=2 forceinline=3 noinline=16 union=1` | `0x007F2F80=0x5A 0x007F5330=0x5B` | `c2ad74a08b35` |
+| `decomp/src/vehicle/vehicle_sim_anchor_getters.cpp` | `forceinline=24 ipa=55 noinline=27 stl=1 volatile=1` | `-` | `9a1d6ba3f21e` |
+| `decomp/src/vehicle/vehicle_sim_arbiter.cpp` | `forceinline=25 ipa=117 noinline=43 stl=1 volatile=6` | `0x008F6A10=0x49 0x008F7B50=0x76 0x008F7BD0=0xC3 0x008F7CA0=0x87 0x008F7D30=0xC3 0x008F7E90=0xC3` | `9c957ec9308b` |
 | `decomp/src/vehicle/vehicle_spec_vsct.cpp` | `dtor=2 forceinline=6 noinline=5` | `0x0086C500=0x6 0x0086C540=0xD 0x0086C600=0x21 0x0086C670=0x2D 0x0088CFB0=0x12 0x0088D3B0=0x83 0x0088D930=0x62` | `356b11af965b` |
 | `decomp/src/world/assist_manager_ctor.cpp` | `dtor=4 forceinline=2 helper=2 ipa=1 noinline=8 stl=1 union=2 volatile=6` | `-` | `3d2d207bfbfe` |
-| `decomp/src/world/atrd_record.cpp` | `dtor=1 forceinline=23 noinline=1 stl=1 union=2` | `-` | `00c640fbff7e` |
-| `decomp/src/world/chunk_providers_async.cpp` | `dtor=2 forceinline=24 noinline=9 stl=1 union=2` | `0x00488F00=0x1E 0x00488F90=0x1E 0x00489B00=0xD4 0x00489BE0=0xD4` | `bf6d3930515b` |
+| `decomp/src/world/atrd_record.cpp` | `dtor=1 forceinline=25 noinline=1 stl=1 union=2` | `-` | `e7394e3125de` |
+| `decomp/src/world/chunk_providers_async.cpp` | `dtor=2 forceinline=26 noinline=9 stl=1 union=2` | `0x00488F00=0x1E 0x00488F90=0x1E 0x00489B00=0xD4 0x00489BE0=0xD4` | `87f426658a7b` |
 | `decomp/src/world/chunk_providers_audio.cpp` | `dtor=2 forceinline=26 noinline=5 stl=1 union=4 volatile=1` | `0x0048E440=0x1E` | `caaef0330cf4` |
-| `decomp/src/world/chunk_providers_prop_bill.cpp` | `dtor=2 forceinline=48 noinline=13 stl=1 union=9` | `0x0048C630=0x75 0x0048D060=0xB4` | `ad422d20003b` |
-| `decomp/src/world/hinf_prop_system.cpp` | `dtor=2 forceinline=15 noinline=2 rw=4 union=3 volatile=8` | `0x00588550=0x74 0x005892E0=0x61` | `63d34799a1b3` |
+| `decomp/src/world/chunk_providers_prop_bill.cpp` | `dtor=2 forceinline=50 noinline=13 stl=1 union=9` | `0x0048C630=0x75 0x0048D060=0xB4` | `3e1f52727f40` |
+| `decomp/src/world/hinf_prop_system.cpp` | `dtor=2 forceinline=16 noinline=2 rw=4 union=3 volatile=8` | `0x00588550=0x74 0x005892E0=0x61` | `4f039ef79398` |
 | `decomp/src/world/orphanage_assist.cpp` | `dtor=6 forceinline=2 helper=2 ipa=1 noinline=8 stl=1 union=2 volatile=7` | `0x00487540=0xCE 0x00488990=0x98` | `3950a4d2c4a8` |
-| `decomp/src/world/runtime_prop_fragments.cpp` | `dtor=3 forceinline=37 noinline=17 rw=4 union=2 volatile=3` | `0x00592080=0x74 0x00592100=0x61` | `9810363f7785` |
-| `decomp/src/world/skydome_animated_prop.cpp` | `dtor=4 forceinline=29 noinline=5 rw=2 union=1 volatile=7` | `0x00592400=0x4C 0x00596060=0x50 0x00596130=0x8C` | `d523c5d85080` |
+| `decomp/src/world/runtime_prop_fragments.cpp` | `dtor=3 forceinline=38 noinline=17 rw=4 union=2 volatile=3` | `0x00592080=0x74 0x00592100=0x61` | `00758e009241` |
+| `decomp/src/world/skydome_animated_prop.cpp` | `dtor=4 forceinline=30 noinline=5 rw=2 union=1 volatile=7` | `0x00592400=0x4C 0x00596060=0x50 0x00596130=0x8C` | `209b782c5a82` |
 | `decomp/src/world/speech_chunk_data.cpp` | `dtor=1 forceinline=25 noinline=2 stl=1 union=4 volatile=1` | `-` | `0ccbd1afa0df` |
 | `decomp/src/world/world_streaming.cpp` | `dtor=5 forceinline=16 noinline=11 rw=3 union=2 volatile=6` | `0x005805F0=0x55 0x00583E70=0xB7 0x00583F30=0x4C` | `805b46df84df` |
 | `decomp/src/zap/citylock_autopilot.cpp` | `assume=1 noinline=8 union=1 volatile=1` | `-` | `fc3b43b8ea29` |
@@ -437,17 +437,17 @@ Each row records a reviewed layout operation or unresolved debt. Its 16-digit di
 
 | File | Lines | Decision | Review digest | Reason |
 |---|---|---|---|---|
-| `decomp/include/cutscene/CutsceneDirectorAudio.h` | 426 | debt | `802507f336ec3977` | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
-| `decomp/include/network/OrbitStringOnlineAccess.h` | 49 56 | layout | `527cfa30478b7599` | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
+| `decomp/include/cutscene/CutsceneDirectorAudio.h` | 424 | debt | `b030d07267a2ca99` | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
+| `decomp/include/network/OrbitStringOnlineAccess.h` | 49 56 | layout | `7fad1e05d6d6aef0` | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
 | `decomp/include/world/ChunkProvidersAudio.h` | 240 251 | layout | `b618df69614c75b4` | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
-| `decomp/include/world/HinfPropSystem.h` | 510 | layout | `e88c35fd4f003fef` | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
-| `decomp/src/cockpit/cockpit_occupant.cpp` | 338 | layout | `7348ebd8b88d6f6d` | GetEntryPtr adds a signed byte offset to the animation table base and returns null for zero. |
+| `decomp/include/world/HinfPropSystem.h` | 507 | layout | `4e79eeff704c97d5` | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
+| `decomp/src/cockpit/cockpit_occupant.cpp` | 338 | layout | `93078fbf6601d47f` | GetEntryPtr adds a signed byte offset to the animation table base and returns null for zero. |
 | `decomp/src/core/gear_core.cpp` | 23 24 | debt | `4a510ef0ca1715cf` | Unannotated GearHashDevice_DtorInternal passes two raw words to Gear_OpaqueExternal. The x86 model implies a vptr at +0 and declares no storage at +4. |
 | `decomp/src/cutscene/cutscene_director_audio.cpp` | 197 | layout | `cd4f3e60f43acf6d` | Skip the preloaded file's 32-bit count word to reach the first offset. |
 | `decomp/src/cutscene/cutscene_director_audio.cpp` | 334 | layout | `dcaba05b7d17fc4a` | Add the selected byte offset to the preloaded file base. The following offset supplies the exclusive end. |
-| `decomp/src/network/mood_loading_online_error.cpp` | 732 | debt | `775f2ad336ac7eb1` | GetCapacity at 0x004A3420 returns zero for the sentinel and otherwise duplicates the four-byte prefix read outside the typed header. |
+| `decomp/src/network/mood_loading_online_error.cpp` | 732 | debt | `b0ca569437ac181c` | GetCapacity at 0x004A3420 returns zero for the sentinel and otherwise duplicates the four-byte prefix read outside the typed header. |
 | `decomp/src/render/renderer_math_params.cpp` | 354 | layout | `b463062a8c6f51d7` | Advance one checked 0x24-byte ShaderParamBlock and align the value array to 16 bytes in the frame arena. |
-| `decomp/src/render/scene_render_view.cpp` | 205 | layout | `bba66f6b586b9653` | PatchOffsets adds the head offset to the list base and saves the next link before overwriting the current record. |
-| `decomp/src/scoring/player_gameplay.cpp` | 203 | layout | `ab80b5cb8aa8181f` | Pack copies bytes 1 through 3 of the local high word into payload bytes 4 through 6 on little-endian x86. |
+| `decomp/src/render/scene_render_view.cpp` | 205 | layout | `b0141b93356eb5ca` | PatchOffsets adds the head offset to the list base and saves the next link before overwriting the current record. |
+| `decomp/src/scoring/player_gameplay.cpp` | 203 | layout | `3ebd65e4b4c73117` | Pack copies bytes 1 through 3 of the local high word into payload bytes 4 through 6 on little-endian x86. |
 | `decomp/src/world/chunk_providers_audio.cpp` | 158 160 | layout | `f3a45e64c2e6bda0` | FindRangeByUid adds each ASRD offset to its own entry. The exclusive end requires a readable successor. |
 | `decomp/src/world/runtime_prop_fragments.cpp` | 165 | layout | `541a86cdc4311937` | AttachedPropList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |

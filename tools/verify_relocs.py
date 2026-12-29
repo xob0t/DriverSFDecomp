@@ -463,11 +463,17 @@ def identifier(name: str) -> str:
         name = name[6:]
     if name.startswith("??_7"):
         cls, _, base = name[4:].partition("@@6B")
-        return (cls + "_" + base.rstrip("@")).rstrip("_")
-    if name.startswith("??") or "?$" in name:
+        if "?$" not in cls:
+            cls = "_".join(reversed(cls.split("@")))
+        base = base.rstrip("@")
+        if base and "?$" not in base:
+            base = "_".join(reversed(base.split("@")))
+        return (cls + "_" + base).rstrip("_")
+    head = name.split("@@", 1)[0]
+    if name.startswith("??") or "?$" in head:
         return name
     if name.startswith("?"):
-        return "_".join(reversed(name[1:].split("@@")[0].split("@")))
+        return "_".join(reversed(head[1:].split("@")))
     return re.sub(r"@\d+$", "", name.removeprefix("_").removeprefix("@"))
 
 
@@ -1119,8 +1125,9 @@ class Audit:
             site.review.append(f"ambiguous {evidence} binding")
 
     def check_name(self, site, kind):
-        name = identifier(site.symbol)
-        targets = self.index.names.get((kind, name), set())
+        targets = self.index.names.get((kind, site.symbol), set())
+        if not targets:
+            targets = self.index.names.get((kind, identifier(site.symbol)), set())
         if targets:
             self.expect(site, targets, f"{kind} DB")
         elif site.base in self.index.records:

@@ -282,11 +282,11 @@ void PlayerGamePlay::SetPlayerSecondaryPos(uint8_t playerId, Vec4f pos) {
 void PlayerGamePlay::SetLocalZapOutLockState(int32_t state) {
     switch (m_pendingZapOutLockAction) {
     case 0:
-        CallLuaFunction("UnlockLocalPlayerZapOut", g_EmptyString);
+        CallLuaFunction("UnlockLocalPlayerZapOut", "");
         break;
     case 2:
         if (state == 0) {
-            CallLuaFunction("LockLocalPlayerZapOut", g_EmptyString);
+            CallLuaFunction("LockLocalPlayerZapOut", "");
         }
         break;
     }

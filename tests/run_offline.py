@@ -40,6 +40,7 @@ SECTIONS = (
         "test_compare_v4_replays.py",
         "test_ledger_delta.py",
         "test_vtable_delta.py",
+        "test_weak_delta.py",
         "test_device_field.py",
         "test_filter_worker.py",
     )),
@@ -63,6 +64,7 @@ SECTIONS = (
     )),
     ("=== 8. Cross-TU ABI, Signature & Packing Audit ===", (
         "test_audit_abi_signatures.py",
+        "test_abi_returns.py",
         "test_abi_array_compatibility.py",
         "test_abi_parameter_cv.py",
         "test_abi_markers.py",

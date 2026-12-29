@@ -11,6 +11,7 @@ class VehicleTrailComponent;
 // Core and kinematics only call through pointers. Each keeps its own handle definitions.
 class PhysicsVehicle {
 public:
+    void **m_vftable; // +0x00
     void SetTrailComponent(TrailComponentHandle trail);
     void SetTrailComponent(VehicleTrailComponent *trail);
     void SetCollisionFilterTier(uint32_t tier);

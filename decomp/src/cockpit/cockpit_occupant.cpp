@@ -497,7 +497,7 @@ void InCarArms::DetachAndClear() {
 }
 
 // FUNCTION: DRIVER 0x00567840 SIZE 0x5F
-int32_t __stdcall InCarArms_RenderBatchCallback(InCarArmsRenderBatch *batch, void *p2, void *p3, void *p4, void *p5) {
+int32_t InCarArmsBatchRenderer::RenderBatchCallback(const InCarArmsRenderBatch *batch, void *p2, void *p3, void *p4, void *p5) {
     (void)p3;
     RenderStateStack_PushLayerB(5);
     for (uint32_t i = 0; i < batch->m_count; ++i) {

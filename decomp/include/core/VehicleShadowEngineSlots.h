@@ -10,11 +10,14 @@
 #include "zap/ZapAutoPilot.h"
 #include "zap/ZapShieldZoneMgr.h"
 #include "fx/ProjectedQuadPool.h"
+#include "render/DynamicMeshFillCallbackRef.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <intrin.h>
 #include <new>
 #include <algorithm>
+
+#include <stddef.h>
 
 // Forward declarations
 class Engine;
@@ -140,9 +143,10 @@ public:
     uint32_t GetIndexCount() const;
 };
 
-class GraphicsManager {
+class __declspec(align(8)) GraphicsManager {
 public:
-    void UpdateDynamicMeshBuffers(uint64_t *meshHandle, uint32_t vertexCount, uint32_t indexCount, PtrArg<VehicleShadowMeshDesc> desc);
+    void **m_vftable; // +0x00
+    void UpdateDynamicMeshBuffers(const uint64_t *meshHandle, uint32_t vertexCount, uint32_t indexCount, DynamicMeshFillCallbackRef desc);
     void ReleaseDynamicMesh(uint64_t uid);
 };
 
@@ -236,12 +240,12 @@ public:
     }
 };
 
-class RenderListNodeBase : public RenderListLinkBase {
-public:
+class RenderListNodeVBase { public: virtual ~RenderListNodeVBase() {} };
+class RenderListNodeBase : public RenderListLinkBase, public RenderListNodeVBase { public:
     __forceinline RenderListNodeBase(void (*callback)())
         : RenderListLinkBase(callback) {}
 
-    virtual ~RenderListNodeBase() {}
+    // Pure polymorphic base at +0x00 is RenderListNodeVBase (0x00DE2390 / 0x00591AF0).
 };
 
 class VehicleShadowManager : public RenderListNodeBase {
@@ -349,7 +353,16 @@ DECLARE_DTOR_SERVICE(OutdoorAtrdSpawner);
 DECLARE_DTOR_SERVICE(BillboardManager);
 DECLARE_DTOR_SERVICE(GameMusicManager);
 DECLARE_DTOR_SERVICE(SoundEnvironmentOverrideService);
-DECLARE_DTOR_SERVICE(VoiceAudioStream);
+class VoiceAudioStream {
+public:
+    bool8_t  m_initialized; // +0x00
+    uint8_t  m_pad01[3];    // +0x01
+    uint32_t m_gameObjId;   // +0x04
+    ~VoiceAudioStream();
+};
+#define DSF_VSE_STATIC_ASSERT(cond, name) typedef char dsf_vse_sa_##name[(cond) ? 1 : -1]
+DSF_VSE_STATIC_ASSERT(offsetof(VoiceAudioStream, m_gameObjId) == 0x04, voice_audio_stream_game_obj_id);
+#undef DSF_VSE_STATIC_ASSERT
 DECLARE_DTOR_SERVICE(ZapController);
 DECLARE_DTOR_SERVICE(PlayerVehicleMgr);
 

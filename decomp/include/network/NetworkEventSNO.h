@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_TU20_NETWORK_EVENT_SNO_H
 #define DSF_SPIKE_TU20_NETWORK_EVENT_SNO_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "network/NetBitStream.h"
 #include "network/MakeVec4f.h"
 #include "network/SNVMgrCalls.h"
@@ -66,11 +66,11 @@ struct PoolNode {
 };
 
 template <typename T>
-struct PoolIter {
+struct SnoPoolIter {
     PoolNode<T> *node;
 
-    PoolIter() : node(0) {}
-    PoolIter(PoolNode<T> *n) : node(n) {}
+    SnoPoolIter() : node(0) {}
+    SnoPoolIter(PoolNode<T> *n) : node(n) {}
 };
 
 template <typename T>
@@ -99,7 +99,7 @@ struct PoolStorageBase {
 template <typename T, int Capacity>
 struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListBase<T> {
     typedef PoolNode<T> Node;
-    typedef PoolIter<T> Iter;
+    typedef SnoPoolIter<T> Iter;
 
     __forceinline FixedPoolListTU20() : PoolStorageBase<T, Capacity>() {
         this->next = End();
@@ -245,10 +245,7 @@ public:
     void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 class Engine {
 public:
@@ -303,7 +300,6 @@ public:
 };
 
 extern void __cdecl CallLuaFunction(const char *funcName, const char *fmt, ...);
-extern const char g_LuaFmt_RegisterLocalPlayer[];
 
 // =========================================================================
 // TrafficPromotionArbiter (0x007A0050 .. 0x007A0D40)
@@ -538,5 +534,16 @@ public:
         bool8_t isNoMansLand);
     void DespawnAndPromotePendingEvent(const TrafficVehicleId &ids);
 };
+
+#define DSF_NET_EVENT_SNO_STATIC_ASSERT(cond, name) typedef char dsf_net_event_sno_sa_##name[(cond) ? 1 : -1]
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(OnlinePlayerManagerBase) == 0x18, OnlinePlayerManagerBase_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(LoopbackMsgEntry) == 0xA4, LoopbackMsgEntry_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(LoopbackMsgEntry, payload) == 0, LoopbackMsgEntry_payload);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(LoopbackMsgEntry, timestamp_ms) == 0xA0, LoopbackMsgEntry_timestamp_ms);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetReplicatedObject) == 0x44, NetReplicatedObject_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(TrafficEventNetObj) == 0x68, TrafficEventNetObj_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(SNO) == 0x64, SNO_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetObjectMgrBase) == 0x24, NetObjectMgrBase_size);
+#undef DSF_NET_EVENT_SNO_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU20_NETWORK_EVENT_SNO_H

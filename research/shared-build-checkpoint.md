@@ -690,3 +690,477 @@ Focused matching passed for 95 functions and 10,903 bytes across 2 units. All 3,
 Commit `7c5b6d8` resolves thirteen uncertain [Lua, property and traffic signature findings](lua-prop-traffic-signatures.md) using direct call and project COFF evidence. The iterator result remains open. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
 
 Focused matching passed for 284 functions and 26,940 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,273 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration277` and `build/s277-final.log`.
+
+## Pass 279
+
+Commit `cddbace` corrects [twenty-two project signatures](aggregate-returns-and-material-uids.md) and removes twenty-three uncertain findings. The packed color result remains open because no direct caller was found. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 391 functions and 34,900 bytes across 9 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,250 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration279` and `build/s279-final.log`.
+
+## Pass 285
+
+Commit `fb98610` aligns the unused [minimap declaration](minimap-result-and-caller-trials.md) with its HUD consumers. Pass 281 failed at 007C2140 and pass 283 introduced three unresolved file and name pairs. Both trials remain excluded. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 141 functions and 11,106 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,249 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration285` and `build/s285-final.log`.
+
+## Pass 287
+
+Commit `481e833` records [two W setter caller labels](w-component-calls.md), adding 251 verified bytes across two functions. The ledger replay retained both competing-name reviews and the linker still reports both external names. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 127 functions and 11,861 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,249 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration287` and `build/s287-final.log`.
+
+## Pass 289
+
+Commit `83726b9` corrects [fifteen aggregate returns](aggregate-result-callers.md) in the signature ledger. All six calls at issue for `004175A0` discard the result, so its earlier signature remains. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 264 functions and 24,836 bytes across 7 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,234 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration289` and `build/s289-final.log`.
+
+## Pass 291
+
+Commit `2cc02a6` corrects [nineteen argument lists and results](aggregate-argument-boundaries.md), including two graphics member conventions. The recursive ATRD call is supported by a reference only. The separate teleport facade still needs review. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 450 functions and 43,535 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,213 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration291` and `build/s291-final.log`.
+
+## Pass 293
+
+Commit `b84c933` corrects [twenty signatures](return-storage-cleanup.md), including two convention discrepancies. The ABI audit now checks 80 documented cleanup values. The separate result of `00412BB0` remains unused by its caller, so that proposal is held. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 474 functions and 42,984 bytes across 11 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,191 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration293` and `build/s293-final.log`.
+
+## Pass 295
+
+Commit `8d363a7` corrects [thirty-two signatures](factory-dispatch-arguments.md), including three graphics calling conventions. Thirty-one new stack checks bring the total to 111. The facade entry has no linked source declaration. Virtual layout and allocator conflicts remain. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 266 functions and 25,239 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,157 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration295` and `build/s295-final.log`.
+
+## Pass 297
+
+Commit `6bec9e6` adds a [reachable return checker](reachable-return-operands.md) and six offline tests. Three scans agreed. The strict run exits 1 with five model discrepancies, two unknown predictions and 257 incomplete paths. It confirms agreement at 3,243 addresses. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 209 functions and 19,825 bytes across 5 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,157 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration297` and `build/s297-final.log`.
+
+## Pass 299
+
+Commit `3ab41ee` adds [bounded switch checks](bounded-switch-paths.md) using the paired relocation report. The expanded scan has 3,290 agreements and 229 additional return sites. The strict result remains 1 for five mismatches, two unknowns and 210 incomplete paths. The original direct-flow result reproduced byte for byte. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 936 functions and 85,463 bytes across 21 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,157 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration299` and `build/s299-final.log`.
+
+## Pass 301
+
+Commit `2ffe671` aligns [the minimap tile arguments](minimap-road-tile-arguments.md) with three caller sequences. The new name changes the owner spelling of ten relocation sites, with identical targets and results. The observed 28 bytes of cleanup agree with the declaration. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 48 functions and 3,148 bytes across 1 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,156 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration301` and `build/s301-final.log`.
+
+## Pass 303
+
+Commit `d70be25` corrects [twenty-seven traffic, replay and service signatures](traffic-replay-service-arguments.md), including three convention discrepancies. The audit checks 138 documented cleanup values. The seek wrapper jumps to a separate method whose exit is excluded from the local count. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 453 functions and 42,797 bytes across 11 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,126 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration303` and `build/s303-final.log`.
+
+## Pass 305
+
+Commit `c60b928` aligns [two supplied ability audio declarations and definitions](ability-audio-arguments.md) with the observed vehicle and string pointers. The two decorated names changed without changing any unresolved reference. The ledger now checks 140 cleanup values. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 47 functions and 3,663 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,124 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration305` and `build/s305-final.log`.
+
+## Pass 307
+
+Commit `87ebc99` records [27 prop, camera and HUD signatures](prop-camera-hud-arguments.md) including one convention correction. All 167 documented cleanup values agree. The shared list entry retains its broader runtime evidence. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 395 functions and 33,024 bytes across 9 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,096 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration307` and `build/s307-final.log`.
+
+## Pass 309
+
+Commit `aff697f` models the [active mood address](sky-binding-argument.md) passed by all three sky binding callers. The owner name of one verified resolver call changed. Its target and status are unchanged. The audit checks 168 cleanup values. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 44 functions and 2,965 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,095 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration309` and `build/s309-final.log`.
+
+## Pass 311
+
+Commit `b1cf536` corrects [32 iterator, grid and traffic signatures](iterator-grid-arguments.md) and the convention of the replay end iterator. The 200 cleanup checks include a name-based check of an external median declaration. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 468 functions and 37,111 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,062 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration311` and `build/s311-final.log`.
+
+## Pass 315
+
+Commit `a97402d` accounts for the [two trailing grid heap arguments](grid-heap-type-arguments.md). Pass 313 retained a pointer alias disagreement. Pass 315 spells out both corresponding ledger types and checks 201 cleanup values. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 48 functions and 5,385 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,061 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration315` and `build/s315-final.log`.
+
+## Pass 317
+
+Commit `53181fb` corrects [27 network, vehicle and related call signatures](network-vehicle-arguments.md). The 228 cleanup checks include the external road callback. The strict return scan still records both mixed local and external paths as incomplete. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 415 functions and 37,924 bytes across 13 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,034 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration317` and `build/s317-final.log`.
+
+## Pass 319
+
+Commit `67e0141` corrects [27 profile, lighting and world signatures](profile-lighting-arguments.md) including the serialized stream helper convention. The 254 cleanup checks exclude the exit of a separate session tail target. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 565 functions and 51,042 bytes across 13 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,006 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration319` and `build/s319-final.log`.
+
+## Pass 321
+
+Commit `4ffd10e` corrects [23 calling conventions and 20 related signature discrepancies](scheduler-service-conventions.md). The audit checks 277 cleanup values. The arms callback still lacks a verified dispatch site. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 339 functions and 33,095 bytes across 8 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,963 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration321` and `build/s321-final.log`.
+
+## Pass 323
+
+Commit `265d0a0` corrects [VC9 iterator and member record predictions](vc9-iterator-cleanup.md) for five profile methods. Expanded traversal has 3,295 agreements and 210 incomplete functions. Two Gear stack mismatches remain. No original exit or coverage change. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 42 functions and 4,519 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,963 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration323` and `build/s323-final.log`.
+
+## Pass 325
+
+Commit `63f848e` records [five profile method signatures](profile-method-signatures.md) and their measured cleanups. All 282 documented checks agree, with the two separate Gear mismatches still open. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 42 functions and 4,519 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,958 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration325` and `build/s325-final.log`.
+
+## Pass 327
+
+Commit `f6322c8` records [46 member call signatures](member-calls-and-tail-transfers.md) and removes 72 uncertain findings. There are 322 documented checks. All 20 partial or tail-only paths in this batch remain incomplete in the return scan. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 711 functions and 58,547 bytes across 16 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,886 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration327` and `build/s327-final.log`.
+
+## Pass 329
+
+Commit `f325b64` records [29 caller-supported results](result-uses-replay-ui.md). The 350 documented cleanups exclude the tail-only random float wrapper. The strict scan still has two mismatches and 210 incomplete functions. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 656 functions and 51,035 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,857 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration329` and `build/s329-final.log`.
+
+## Pass 331
+
+Commit `fcb7a10` records [46 result types](result-widths-and-constructors.md) and brings the documented cleanup total to 396. The strict scan retains two Gear disagreements and 210 incomplete functions. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 1003 functions and 83,781 bytes across 26 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,811 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration331` and `build/s331-final.log`.
+
+## Pass 335
+
+Commit `46cfa09` records [33 result corrections](vehicle-cutscene-render-results.md) after rejecting seven malformed proposals in scratch pass 333. All 429 documented checks agree. Two strict mismatches and 210 incomplete functions remain. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 666 functions and 58,142 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,778 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration335` and `build/s335-final.log`.
+
+## Pass 337
+
+Commit `e522c01` records [47 argument signatures](route-resource-render-parameters.md), including the viewport and camera argument order. There are 475 documented cleanup checks. The road history tail transfer remains incomplete. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 606 functions and 56,719 bytes across 14 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,731 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration337` and `build/s337-final.log`.
+
+## Pass 339
+
+Commit `be417f3` records [the sector, camera and render argument checks](sector-camera-argument-checks.md) with 535 documented cleanups and unchanged coverage. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 525 functions and 47,474 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,671 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration339` and `build/s339-final.log`.
+
+## Pass 341
+
+Commit `3a5260f` records [nine ABI corrections](uncertain-identity-abi.md) with all eight hypothesis findings retained. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 235 functions and 19,887 bytes across 7 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,660 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration341` and `build/s341-final.log`.
+
+## Pass 343
+
+Commit `a9e58ec` records [61 parameter corrections](menu-audio-replay-arguments.md) with one retained hypothesis and 605 documented checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 577 functions and 49,570 bytes across 15 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,599 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration343` and `build/s343-final.log`.
+
+## Pass 345
+
+Commit `a8c686f` records [71 parameter corrections](traffic-replay-allocation-abi.md) and retains all disputed traffic entries. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 521 functions and 39,990 bytes across 13 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,528 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration345` and `build/s345-final.log`.
+
+## Pass 349
+
+Commit `4c21421` records [76 signature corrections](camera-track-vehicle-signatures.md) with three retained hypotheses, 750 documented checks and one newly consistent scalar declaration. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 722 functions and 59,378 bytes across 23 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,452 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration349` and `build/s349-final.log`.
+
+## Pass 351
+
+Commit `e7b60f1` records [63 corrections to parameters and results](vehicle-vector-result-arguments.md) and retains five conflicting signatures. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 717 functions and 65,843 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,389 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration351` and `build/s351-final.log`.
+
+## Pass 353
+
+Commit `7c188f3` records [61 result corrections](prop-deleting-helper-results.md) and 874 documented stack checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 1026 functions and 91,825 bytes across 24 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,328 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration353` and `build/s353-final.log`.
+
+## Pass 355
+
+Commit `1116734` records [58 result changes](road-identifiers-result-widths.md) with 57 fewer uncertain findings and 932 documented checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 996 functions and 86,830 bytes across 26 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,271 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration355` and `build/s355-final.log`.
+
+## Pass 357
+
+Commit `e7c0c31` records [seven completed calling signatures](native-convention-completion.md), six additional stack checks and the remaining tail transfer. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 250 functions and 20,959 bytes across 7 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,263 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration357` and `build/s357-final.log`.
+
+## Pass 359
+
+Commit `359c348` records [88 signature changes](device-resource-timer-signatures.md) with 1,022 documented stack checks and 15 retained hypotheses. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 492 functions and 44,211 bytes across 11 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,173 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration359` and `build/s359-final.log`.
+
+## Pass 361
+
+Commit `62fbca6` records [78 signature corrections](input-prop-lua-signatures.md) with 1,100 documented stack checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 785 functions and 78,003 bytes across 18 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,083 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration361` and `build/s361-final.log`.
+
+## Pass 363
+
+Commit `16f3c06` records the [platform user scalar fallback](platform-user-deleting-destructor.md). The slot verifies two additional functions and 78 bytes. The dashboard reports 2,474 verified functions and 196,822 bytes with 629 unproven and 404 failed. The verifier retains 646 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 86 functions and 8,616 bytes across 2 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,083 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration363` and `build/s363-final.log`.
+
+## Pass 365
+
+Commit `68605d4` records [77 calling signatures](menu-commentary-replay-signatures.md) with 1,177 documented cleanup checks. The dashboard reports 2,474 verified functions and 196,822 bytes with 629 unproven and 404 failed. The verifier retains 646 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 734 functions and 63,362 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,003 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration365` and `build/s365-final.log`.
+
+## Pass 367
+
+Commit `7631ad5` records [three scalar fallback identities](replay-grid-font-destructors.md), verifying four more functions and 243 bytes. The dashboard reports 2,478 verified functions and 197,065 bytes with 625 unproven and 404 failed. The verifier retains 642 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 137 functions and 9,238 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,003 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration367` and `build/s367-final.log`.
+
+## Pass 369
+
+Commit `95eedb3` records [three slot-zero identities](scene-graphics-route-destructors.md) and verifies two additional functions and 61 bytes. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 134 functions and 10,447 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,003 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration369` and `build/s369-final.log`.
+
+## Pass 371
+
+Commit `5b1aaeb` records [103 signatures](traffic-flow-player-cutscene-signatures.md) and 1,280 cumulative documented stack checks. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 850 functions and 69,740 bytes across 25 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 898 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration371` and `build/s371-final.log`.
+
+## Pass 373
+
+Commit `0bdb00f` records [54 audio, graphics, vehicle and track declarations](audio-graphics-vehicle-abi-373.md) and retains conflicting exports and specific callback types. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 533 functions and 49,060 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 837 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration373` and `build/s373-final.log`.
+
+## Pass 375
+
+Commit `a886b73` records [six scalar destructor references](scalar-destructor-references-375.md) without promoting whole functions. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 259 functions and 21,339 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 837 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration375` and `build/s375-final.log`.
+
+## Pass 377
+
+Commit `908e037` records [66 corrected declarations](receiver-and-result-checks-377.md) and retains the original hypothesis and incomplete control flow. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 902 functions and 79,780 bytes across 22 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 765 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration377` and `build/s377-final.log`.
+
+## Pass 379
+
+Commit `dd18e3f` records [41 supported ABI corrections](transform-handle-dispatch-379.md), including the replay checked iterator forms. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 1019 functions and 94,502 bytes across 24 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 721 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration379` and `build/s379-final.log`.
+
+## Pass 381
+
+Commit `ad77e2d` records the [engine slot registry layout and global](engine-slot-registry-381.md), fully verifying two replay functions and 234 bytes. The dashboard reports 2,482 verified functions and 197,360 bytes with 621 unproven and 404 failed. The verifier retains 638 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 41 functions and 2,334 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 721 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration381` and `build/s381-final.log`.
+
+## Pass 383
+
+Commit `4d2401b` records [62 ABI corrections](camera-replay-dispatch-383.md) and retains all conflicting declarations. The dashboard reports 2,482 verified functions and 197,360 bytes with 621 unproven and 404 failed. The verifier retains 638 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 1670 functions and 146,230 bytes across 43 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 30 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration383` and `build/s383-final.log`.
+
+## Pass 385
+
+Commit `9b80fad` corrects [callback result spelling in the ABI audit](callback-result-spelling-385.md) and adds negative controls. The dashboard reports 2,482 verified functions and 197,360 bytes with 621 unproven and 404 failed. The verifier retains 638 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 47 functions and 4,398 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 30 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration385` and `build/s385-final.log`.
+
+## Pass 387
+
+Commit `b40fbe2` records the [Evidence Board pointer and alias](evidence-board-storage-387.md) and adds one fully verified function covering 72 bytes. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 48 functions and 4,325 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 30 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration387` and `build/s387-final.log`.
+
+## Pass 389
+
+Commit `2f5bbf2` consolidates [41 repeated declarations into 15 shared declarations](shared-file-render-hash-389.md). The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 840 functions and 77,793 bytes across 20 units. All 3,507 masked matches and 303,165 bytes reproduced. All 248 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 15 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration389` and `build/s389-final.log`.
+
+## Pass 391
+
+Commit `0461f6e` records [the shared declarations](shared-service-declarations-391.md) and retains two consolidation candidates. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 1464 functions and 126,839 bytes across 44 units. All 3,507 masked matches and 303,165 bytes reproduced. All 259 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration391` and `build/s391-final.log`.
+
+## Pass 393
+
+Commit `a40e7c0` adds [the offline weak alias comparison](weak-alias-replay-393.md) and ten regression tests. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 644 functions and 51,000 bytes across 15 units. All 3,507 masked matches and 303,165 bytes reproduced. All 259 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration393` and `build/s393-final.log`.
+
+## Pass 395
+
+Commit `8029259` refreshes [the current ABI report](abi-report-395.md) and preserves the 93-unit snapshot. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 371 functions and 35,803 bytes across 9 units. All 3,507 masked matches and 303,165 bytes reproduced. All 259 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration395` and `build/s395-final.log`.
+
+## Pass 398
+
+Commit `5ac523f` fixes [verify_relocs identifier demangling](verify-relocs-identifier-398.md) for template parameter/return types and namespaced vtable symbols, with exact-alias precedence before demangling. Twenty-four call sites verify against existing confirmed `Class_Method` records, promoting 17 functions and 2,062 bytes. The dashboard reports 2,500 verified functions and 199,494 bytes with 603 unproven and 404 failed. The verifier reports 620 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+All 3,507 masked matches and 303,165 bytes remain unchanged. All 259 headers and 105 units compile with nine warnings, zero duplicates and 2,617 unresolved names across 10,897 references. The ABI audit retains 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration398`.
+
+## Pass 399
+
+Commit `6d48453` records [28 independently proven global storage and Lua metadata identities](global-storage-identities-399.md) in `symbols/globals.jsonl` (16 new rows and 12 alias updates, preserving the Pass 360 hold on `g_RenderFrameCounter64`). `check_ledger_delta.py` verifies all 77 newly verified `.text` global operands and 11 promoted functions (+1,710 bytes). The dashboard reports 2,511 verified functions and 201,204 bytes with 592 unproven and 404 failed. The verifier reports 609 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration399` and `build/s399-final.log`.
+
+## Pass 400
+
+Commit `b0f7c1f` generalizes `check_weak_delta.py` and binds [105 verified weak scalar-deleting destructor aliases](scalar-deleting-destructors-400.md) in `symbols/functions.jsonl`, verifying 105 slot addresses, upgrading 110 `.text` provider references, and promoting 32 functions (+1,815 bytes). The dashboard reports 2,543 verified functions and 203,019 bytes with 560 unproven and 404 failed. The verifier reports 577 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration400` and `build/s400-final.log`.
+
+## Pass 401
+
+Commit `6006977` records [21 verified non-destructor vtable slot identities](vtable-slot-identities-401.md) in `symbols/functions.jsonl` (17 new rows and 4 alias updates), verifying 23 vtable slot observations and completing `??_7PlayerZapTransitionMgr@@6B@` (`0x00E2E380`) to promote two synergy functions (`0x007C18C0`, `0x007C2110`, +121 bytes). The dashboard reports 2,545 verified functions and 203,140 bytes with 558 unproven and 404 failed. The verifier reports 575 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration401` and `build/s401-final.log`.
+
+## Pass 402
+
+Commit `2174f45` fixes [two mis-anchored code-relocation DB records](failed-text-db-fixes-402.md) (`g_SplitScreenViewportRects` paired with `SplitScreenManager_IsSplitScreenActive`, and `GameplayZapTracker_Reset`), reducing failed observations from 908 to 905 and promoting three failed functions directly to full verification (+319 bytes). The dashboard reports 2,548 verified functions and 203,459 bytes with 558 unproven and 401 failed. The verifier reports 575 unproven and 384 failed.
+
+All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration402` and `build/s402-final.log`.
+
+## Pass 403
+
+Commit `e9c82f5` replaces `g_EmptyString` and six `.rdata` string-literal externs with inline VC9 `/GF` literals, fixes `ChunkResourceBase::LoadFromChunk` at vtable slot 0, and completes the last two safe consolidations (`_ReadWriteBarrier`, `g_ZapLeaveLevel0PlayerPosParam`) ([details](string-literals-audio-vtable-403.md)). Verified coverage rises by three functions (+245 bytes) to 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed).
+
+All 3,507 masked matches and 303,165 bytes reproduced. All 260 headers and 105 units compile with nine warnings and zero duplicates. Unresolved external names drop from 2,617 to 2,609 (-8) across 10,876 references (-21). ABI findings drop to 46 confirmed (-1), 0 safe (-2) and 658 uncertain, with 1,483 stack checks. UB findings, pointer verdicts and the 905 failed observations are unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration403` and `build/s403-final.log`.
+
+## Pass 404
+
+Commit `04b24cb` lands cast-free provider bindings (`GraphicsManager::UpdateDynamicMeshBuffers` via shared `DynamicMeshFillCallbackRef.h`, `AudioManager::RemoveStreamedBank`, `MspaceTable::SetSlotThreadSafe`, `PlayerZapController::GetLevelSettings`) alongside dead-declaration and inline/template ABI cleanups ([details](landed-provider-bindings-404.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage holds at 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed; 905 failed observations), with call review notes down by 7 (2,822 -> 2,815) and aliases down by 1 (253 -> 252). All 261 headers and 105 units compile with nine warnings and zero duplicates. Unresolved external names drop from 2,609 to 2,603 (-6). ABI uncertain findings drop from 658 to 630 (-28), with 46 confirmed and 0 safe. UB findings (1,156), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration404`.
+
+## Pass 405
+
+Commit `1b8080f` unifies cross-TU `alignment` layouts across 20 headers and `vehicle_spec_vsct.cpp` (including `UidTable::m_entries[1]`, `CityLockManager`, `FrontendOverlayManager`, `MmDkPage`, `PauseMapFlowState`, `PlayerGamePlay`, `PropFragmentManager`, and 15 partial-layout/stub upgrades) ([details](alignment-cleanups-405.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage holds at 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed; 905 failed observations). All 261 headers and 105 units compile with nine warnings, zero duplicates and 2,603 unresolved external names. ABI confirmed conflicts drop from 46 to 45 (-1, resolving `g_UidTable` `global-size`), safe stays 0, and uncertain drops from 630 to 622 (-8 `alignment`). UB findings drop from 1,156 to 1,155 (-1 `LOW unchecked-layout` on `FrontendOverlayManager`), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration405`.
+
+## Pass 406
+
+Commit `dfe6f28` lands the zero-regression subset (`B1`, `D`, `E`, `F`, `H`, `I`) of non-ICF failed vtable slot fixes across `OrphanageAssist.h`, `CutsceneTrackCore.h`, `CutsceneTrackTypes.h`, `FrontendSingleplayerHud.h`, `CameraSystem.h`, `CameraControllerScene.h`, and `ZapEventsTasks.h` ([details](vtable-slot-fixes-406.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Failed relocation observations drop from 905 to 874 (-31; vtable slots 619 -> 588 failed, 347 -> 364 verified, 581 -> 578 unproven, 910 -> 890 review), while verified function coverage holds at 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed). All 261 headers and 105 units compile with nine warnings and zero duplicates. Resolved external names rise from 966 to 968 (+2) and unresolved names drop from 2,603 to 2,602 (-1). ABI findings (45 confirmed, 0 safe, 622 uncertain), UB findings (1,155), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration406`.
+
+## Pass 407
+
+Commit `988be5a` refactors 15 calling-convention ABI disagreements across landed functions and unused headers (7 Sub-bucket B source fixes and 8 Sub-bucket C paired `__thiscall` + `symbols/functions.jsonl` updates, keeping unmatched `0x004A27B0` held on the per-TU CI baseline gate) ([details](calling-convention-refactors-407.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,551 verified functions, 203,704 verified bytes, 555 unproven, 401 failed, 874 failed observations), CI counts (261 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved), UB findings (1,155), and return-scan results have zero regressions. ABI `symbol-convention` disagreements drop from 33 to 18 (-15), and total uncertain findings drop from 622 to 601 (-21), with 45 confirmed and 0 safe. Pointer verdicts and steering checks pass (`docs/REMATCH.md` digest refreshed for `cockpit_occupant.cpp` with line 338 unshifted), and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration407`.
+
+## Pass 408
+
+Commit `a8c7dfb` reconciles 112 binary-verified `symbols/functions.jsonl` rows (12 calling-convention updates, 22 concrete-type `symbol-placeholder` updates, 75 VA-joined `symbol-incomplete`/`symbol-signature` updates, 3 name-joined `symbol-signature` updates) and 19 `symbols/fields.jsonl` width/offset rows (including `dsf_HighLevelAIRouteManager.active_count` `+0x64 -> +0x68`, preserving prior holds on `AIVehicleController.m_behaviourSubcontroller` and `GraphicsManager.backbuffer_target`) ([details](abi-ledger-reconciliation-408.md)).
+
+All 3,507 masked matches, relocation counts (2,551 verified functions, 203,704 verified bytes, 555 unproven, 401 failed, 874 failed observations), CI counts (261 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved), and return-scan counts (3,295 agree, 210 incomplete, 2 mismatch) are unchanged. ABI uncertain findings drop from 601 to 470 (-131), `symbol-convention` drops from 18 to 6 (-12), verified `stack_checks` rise from 1,485 to 1,578 (+93), and `UiText_FormatLocalized` becomes a new `safe` consolidation candidate (45 confirmed, 1 safe). UB findings drop from 1,155 to 1,140 (-15 MEDIUM `field-conflict` findings), no dashboard regression or quality issue appears, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration408`.
+
+## Pass 409
+
+Commit `fd098a3` consolidates `UiText_FormatLocalized` into `decomp/include/ui/UiTextFormat.h` and aligns four proven header `field-layout` definitions (`SingleplayerHudOnline.h` `HudMenuVars`, `UiFontDialog.h` `ErrorMessageManager.m_activePriorityQueue`, `types/include/CameraAndScheduler.h` `dsf_SimTask120Hz`, and `CommentaryManagerCore.h` `CommentaryLIABDebugState`) ([details](safe-and-field-headers-409.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,551 verified functions, 203,704 verified bytes, 555 unproven, 401 failed, 874 failed observations) and CI counts (262 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved) have zero regressions. ABI `safe` findings drop from 1 to 0 (-1) and `uncertain` drops from 470 to 466 (-4 `field-layout`), with 45 confirmed. UB findings drop from 1,140 to 1,137 (-3 MEDIUM `field-conflict`), no dashboard regression or quality issue appears, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration409`.
+
+## Pass 410
+
+Commit `7d7405c` records 49 newly confirmed PC 1.04 function entries and 101 verified call aliases across 96 confirmed entries from the Wave 2 function-identity and callback audits (`000F0770`, `000F0771`, `000F0772`, `000F0773`, `000F0774`, `000F0778`), while holding `0x00BCFC90`, six TU-private synthetic `static` LTCG stubs, and all ICF/ABI-conflicting targets ([details](wave2-function-identities-410.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. `check_ledger_delta.py` passes with +251 verified `.text` operands, lifting verified coverage by 140 functions (+16,251 bytes) to 2,691 verified functions and 219,955 bytes (415 unproven, 401 failed; verifier 432 unproven, 384 failed; 874 failed observations unchanged). All 262 headers and 105 units compile with nine warnings, zero duplicates, 968 resolved and 2,602 unresolved external names. ABI findings hold at 45 confirmed, 0 safe and 466 uncertain while documented stack checks rise from 1,578 to 1,598 (+20). UB findings (1,137), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration410`.
+
+## Pass 411
+
+Commit `7212f77` records 36 verified PC 1.04 code-side vtable identities and exact slot extents in `symbols/vtables.jsonl` (`12` new `confirmed-static` rows and `24` confirmed rows upgraded with verified `slot_count`, `slots`, aliases, and static evidence), while holding 101 truncated, overextended, competing, shared-ICF, hypothesis, no-provider, synthetic-duplicate, and existing-RTTI entries ([details](code-vtable-identities-411.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Code-side `.text` vtable sites improve from 258 to 321 verified (+63), 345 to 282 unproven (-63), and 308 to 271 review (-37), with all 1,530 `vtable_slot` observations and 874 failed observations unchanged. Verified coverage rises by 2 functions (+45 bytes, via `0x00E2E428` `ZapEvent_OnLeaveLevel`) to 2,693 verified functions and 220,000 bytes (413 unproven, 401 failed; verifier 430 unproven, 384 failed). All 262 headers and 105 units compile with nine warnings, zero duplicates, 968 resolved and 2,602 unresolved external names. ABI findings (45 confirmed, 0 safe, 466 uncertain, 1,598 stack checks), UB findings (1,137), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration411`.
+
+## Pass 412
+
+Commit `ed031c3` reconciles 12 newly unblocked PC 1.04 ABI signatures (`000F0777`) and promotes 20 independently binary-verified `hypothesis` function rows to `confirmed-static` (`000F077A`) in `symbols/functions.jsonl`, while holding all remaining unconfirmed Gear/Orbit/Hermes/MmDk hypotheses, incomplete return paths, and binary return-type contradictions ([details](wave2-abi-hypotheses-412.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,693 verified functions, 220,000 verified bytes, 413 unproven, 401 failed; verifier 430 unproven, 384 failed; 874 failed observations) and CI counts (262 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved) are unchanged. ABI uncertain findings drop from 466 to 433 (-33: -20 `symbol-incomplete`, -8 `symbol-signature`, -5 `symbol-placeholder`), confirmed stays 45, safe stays 0, and documented stack checks rise from 1,598 to 1,621 (+23). UB findings (1,137), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration412`.
+
+## Pass 413
+
+Commit `f83988a` binds 7 cast-free landed providers (`AsyncFChunkLoader::CreateRequest`, `AsyncFChunkLoader::SubmitRequest`, `ErrorMessageManager::OpenConnecting`, `PropSystem::FindAttachedProps`, `RenderBoundsBox::TransformByMatrix`, `ProfileManager::GetName`, `LevelChunkLoader::~LevelChunkLoader`) alongside 3 paired `symbols/functions.jsonl` signature updates, while holding `MenuController::~MenuController` (CI baseline on synthesized `FrontEndMenuController` dtor externals), `SNO::UnpackUpdate` (vtable slot offset mismatch), and `GameplayDrivingTracker::UnregisterCollidedVehicleListener` (dashboard `unmatched_native` monotonicity) ([details](castfree-provider-bindings-413.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 2 functions (+366 bytes: `0x007389B0`, `0x00738A90`) to 2,695 verified functions and 220,366 bytes (411 unproven, 401 failed; verifier 428 unproven, 384 failed; 874 failed observations unchanged), with call review notes down by 12 (2,716 -> 2,704). All 262 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 968 to 975 (+7) and unresolved external names drop from 2,602 to 2,595 (-7). ABI uncertain findings drop from 433 to 427 (-6, 0 added) while documented stack checks rise from 1,621 to 1,623 (+2). UB findings drop from 1,137 to 1,136 (-1 `MEDIUM alignment`, removing the repository's only alignment UB finding). Pointer verdicts (`docs/REMATCH.md` digest refreshed for `HinfPropSystem.h:509` with unchanged `layout` verdict) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration413`.
+
+## Pass 414
+
+Commit `c604f4b` eliminates 53 `MEDIUM` UB findings across 36 headers (including shared global-namespace `decomp/include/common/ServiceSlotRef.h` preserving VC9 COMDAT return-type mangling) and 8 `.cpp` files (`-27 wrapper`, `-11 assume`, `-8 null-contract`, `-4 cast-view` [100% eliminated], `-2 alias`, `-1 field-conflict`), while holding `ui_font_dialog.cpp`'s `VaListHelper` stub edit on the CI `--baseline` per-COMDAT offset gate ([details](medium-ub-cleanups-414.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,695 verified functions, 220,366 verified bytes, 411 unproven, 401 failed; verifier 428 unproven, 384 failed; 874 failed observations) and ABI counts (45 confirmed, 0 safe, 427 uncertain, 1,623 stack checks) have zero regressions. All 263 headers and 105 units compile with nine warnings, zero duplicates, 975 resolved and 2,595 unresolved external names (`Gate findings: 0`). UB findings drop from 1,136 to 1,083 (-53 `MEDIUM`: 184 -> 131, 952 `LOW`, 0 `HIGH`, 0 `CRITICAL`, 0 added). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration414`.
+
+## Pass 415
+
+Commit `169f89a` records Wave 3 verified PC 1.04 relocation identities across `symbols/functions.jsonl` (+45 new `confirmed-static` rows, 61 rows updated with +64 aliases across Wwise `AK::*` PE exports `000F0780`, ctor/dtor/template calls `000F0782`, remaining calls `000F0783`, weak dtors & `@@W` adjustor thunks `000F0781`/`000F078B`, and Pass-406-unlocked non-dtor slots `000F0786`) and `symbols/globals.jsonl` (`g_UidTable` alias on `0x00FEE178` from `000F0784`), paired with the 2-line exact-symbol precedence sync in `tools/check_ledger_delta.py` ([details](wave3-relocation-identities-415.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 70 functions (+6,753 bytes) to 2,765 verified functions and 227,119 bytes (341 unproven, 401 failed; verifier 358 unproven, 384 failed; 874 failed observations unchanged), with +119 verified `.text` call sites, +7 verified global sites, +39 verified `vtable_slot` sites, and -74 call review notes (2,704 -> 2,630). All 263 headers and 105 units compile with nine warnings, zero duplicates, 975 resolved and 2,595 unresolved external names. ABI findings hold at 45 confirmed, 0 safe and 427 uncertain while documented stack checks rise from 1,623 to 1,633 (+10). UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration415`.
+
+## Pass 416
+
+Commit `42a835d` extends `tools/check_abi_returns.py` with bounded matched-range tail-jump BFS and call-free unlanded leaf CFG traversal (`000F078A`, +3 unit tests) and reconciles 8 newly unlocked PC 1.04 ABI signatures in `symbols/functions.jsonl` (`000F078D`: `0x005892E0`, `0x00593350`, `0x006C0C70`, `0x0076F490`, `0x007B12E0`, `0x007CC3C0`, `0x008D0CF0`, `0x00BA13B0`) ([details](return-scan-and-abi-416.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. `check_abi_returns.py` agreements rise from 3,295 to 3,384 (+89) and incomplete paths drop from 210 to 121 (-89, -42.4%), with 2 mismatches unchanged and 12/12 offline tests passing. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 874 failed observations) and CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 975 resolved, 2,595 unresolved) are unchanged. ABI uncertain findings drop from 427 to 419 (-8: -5 `symbol-signature`, -1 `symbol-placeholder`, -2 `symbol-incomplete`), confirmed stays 45, safe stays 0, and documented stack checks rise from 1,633 to 1,641 (+8). UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration416`.
+
+## Pass 417
+
+Commit `cd03ebe` fixes 135 non-ICF failed `vtable_slot` observations across five clean families (`000F0787` Families G, J, K, L, M: `IActiveLifeBehaviour`/`FlowStateBase`, `CutsceneTrackBase`, `MenuController`, `ZapTransitionTask_EnterLevel0Base`, `LoadingHintScreenBase`) with 12 genuine non-ICF `symbols/functions.jsonl` entries, 2 scalar-deleting dtor aliases, and 8 exact-extent `symbols/vtables.jsonl` entries, explicitly excluding Families A & C and all synthetic `VSlotNN` / shared-ICF stub aliases ([details](failed-vtable-slot-fixes-417.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Failed relocation observations drop from 874 to 739 (-135: `vtable_slot` 588 -> 453, `vtable_slot` review 890 -> 838 [-52]), verified fields rise by 73 (`vtable` 321 -> 337, `vtable_slot` 403 -> 460), and unproven fields drop by 4 net, while verified function coverage holds at 2,765 verified functions and 227,119 bytes (341 unproven, 401 failed; verifier 358 unproven, 384 failed). All 263 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 975 to 982 (+7) and unresolved external names drop from 2,595 to 2,588 (-7). ABI findings (45 confirmed, 0 safe, 419 uncertain, 1,641 stack checks), UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration417`.
+
+## Pass 418
+
+Commit `f6bbdcb` resolves 8 zero-CI-gate cross-TU ABI findings across 8 headers with 0 `.cpp` edits (`000F0789`: `AK::SoundEngine::RegisterGameObj` overload co-declaration, `PtrHandle<T>` and `RenderTargetHandle` default constructors / private `MinimapRenderTargetHandle` rename, `DynamicLightPodIter::operator-`, `ErrorMessageManager::OpenConnectingAscii` `0x00744FC0` overload co-declaration, `IPropSmashCallback::OnDestroy` `AnimatedPropInstance *`, and `FragmentPoolList::m_storage` `__declspec(align(8))`) ([details](cross-tu-abi-cleanups-418.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 739 failed observations) and CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 982 resolved, 2,588 unresolved) are unchanged. ABI uncertain findings drop from 419 to 411 (-8: -4 `parameter-count`, -2 `placeholder`, -1 `parameter-type`, -1 `wide-dependent` [1 -> 0]), confirmed stays 45, safe stays 0, and documented stack checks hold at 1,641. UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration418`.
+
+## Pass 419
+
+Commit `3901084` adds 168 PC 1.04-proven `sizeof` and 282 `offsetof` compile-time layout assertions across 30 non-PV headers (`000F078C`, strictly holding all partial/truncated stub views and pointer-review files) ([details](proven-layout-asserts-419.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 739 failed observations), CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 982 resolved, 2,588 unresolved), and ABI counts (45 confirmed, 0 safe, 411 uncertain, 1,641 stack checks) are unchanged. UB findings drop from 1,083 to 915 (-168 `LOW unchecked-layout`: 794 -> 626; 131 `MEDIUM`, 784 `LOW`, 0 added). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration419`.
+
+## Pass 420
+
+Commit `642dd1c` lands the non-stub structural cleanups from Wave 3 audit `000F0788` across 56 headers and 2 translation units (`sno_snv_managers.cpp`, `vehicle_sim_arbiter.cpp`), unifying 29 cross-TU alignment mismatches (23 `align=4` and 6 `__declspec(align(8))` records, plus a proven `offsetof(VoiceAudioStream, m_gameObjId) == 0x04` assert in `VehicleShadowEngineSlots.h`), eliminating 4 remaining `layout`-PV `MEDIUM` UB findings (`HinfPropSystem.h` alias/wrapper and paired `OrbitStringOnlineAccess.h`/`MoodLoadingOnlineError.h` wrappers via `common/ServiceSlotRef.h`), and eliminating all 3 `LOW wrapper` findings (strictly omitting all blanket stub layout assertions) ([details](alignment-and-ub-cleanups-420.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 739 failed observations) and CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 982 resolved, 2,588 unresolved) are unchanged. ABI uncertain findings drop from 411 to 382 (-29 `alignment`: 31 -> 2; 0 added), confirmed stays 45, safe stays 0, and documented stack checks hold at 1,641. UB findings drop from 915 to 908 (-4 `MEDIUM`: 131 -> 127 [-1 `alias`, -3 `wrapper`]; -3 `LOW wrapper`: 3 -> 0; `LOW unchecked-layout` steady at 626; 0 added). Pointer verdicts (`OrbitStringOnlineAccess.h` and `HinfPropSystem.h` digests refreshed with unchanged `layout` verdicts) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration420`.
+
+## Pass 421
+
+Commit `7189081` combines two disjoint Wave 4 audits (`000F079B-A1` and `000F0797`): disambiguates `AsyncTaskGroup::Release` (`0x00BC8850` 32-group pool vs `0x00BC7D20` `AsyncTaskSystem4Group_Release`), splits the genuine MSVC9 multiple-inheritance polymorphic base `0x00DE2390` (`IntrusiveRenderNode_Base_ScalarDeletingDtor` `0x00591AF0`) across `ParticleExplosions.h`, `VehicleShadowEngineSlots.h`, and `CockpitOccupant.h` (with `CollisionDebrisManager` alias on `0x00DE245C`), and binds 14 already-landed non-ICF virtual methods (`MenuController::IsPageAnimationStopped` in `MenuControllerOps.h` + 13 `MmDkResourceFactory::CreateCRes*` overrides under `__declspec(novtable) MmDkIResourceFactory` in `MmDkMenuController.h`, zero synthetic aliases) ([details](wave4-relocs-and-vtable-slots-421.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 5 functions (+439 bytes) to 2,770 verified functions and 227,558 bytes (339 unproven [-2], 398 failed [-3]; verifier 356 unproven [-2], 381 failed [-3]), failed relocation observations drop from 739 to 736 (-3 `.text` `call`), verified fields rise by 26 (`call` +3, `vtable` +6, `vtable_slot` +17), unproven fields drop by 23 (`vtable` -6, `vtable_slot` -17), and `vtable_slot` review notes drop by 14 (838 -> 824). All 263 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 982 to 984 (+2) and unresolved external names drop from 2,588 to 2,574 (-14 `synthetic`: 133 -> 119, -50 unresolved sites). ABI findings (45 confirmed, 0 safe, 382 uncertain, 1,641 stack checks), UB findings (908), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration421`.
+
+## Pass 422
+
+Commit `e3c0ae9` combines three Wave 4 pipeline and ledger upgrades (`000F0795`, `000F0798`, `000F079A`): adds Tier 3 `walk_unlanded()` abstract interpretation to `tools/check_abi_returns.py` (+5 positive/negative test suites in `tests/test_abi_returns.py`), appends independently CFG-verified static exit-cleanup evidence to 76 Pass-416-unlocked `confirmed-static` rows in `symbols/functions.jsonl`, and upgrades `tools/ci_compile_link_diag.py` (+ unit test) with VC9 SP1 `libcmt.lib`-proven CRT operator VAs (`0x00C28780`, `0x00C2875A`, `0x00C27A03`, `0x00C296F2`) and confirmed middleware-band DB checks paired with 12 `confirmed-static` `TU-37:CRT`/`TU-34:OrbitMg`/`TU-39:UbisoftGear` rows and 3 `TU-34:OrbitMg` subsystem metadata updates ([details](wave4-returns-stackchecks-ownership-422.md)).
+
+All 3,507 masked matches and 303,165 bytes reproduced. `check_abi_returns.py` agreements rise from 3,384 to 3,429 (+45) and incomplete paths drop from 121 to 76 (-45, -37.2%; 2 mismatches unchanged, 17/17 tests pass). Verified coverage rises by 1 function (+46 bytes, `0x004A3440` via `Orbit_ThrowOutOfRange` at `0x00B89C80`) to 2,771 verified functions and 227,604 bytes (338 unproven [-1], 398 failed; verifier 355 unproven [-1], 381 failed; 736 failed observations; `.text` `call` verified 6,351 -> 6,353 [+2]). All 263 headers and 105 units compile with nine warnings, zero duplicates, 984 resolved and 2,574 unresolved external names; CI `unknown_reasons.unconfirmed_import` drops from 66 to 39 (-27 names, -73 pairs, -193 sites / 70.4%) as external ownership rises from 217 to 244 (+27 names, 1,304 -> 1,497 sites) and unknown drops from 414 to 387 (982 -> 789 sites; 49/49 tests pass). ABI documented stack checks rise from 1,641 to 1,717 (+76) with 0 new findings (45 confirmed, 0 safe, 382 uncertain). UB findings (908), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration422`.

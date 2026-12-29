@@ -1,0 +1,6 @@
+#ifndef DSF_DECOMP_COMMON_SIMULATIONSPEED_H
+#define DSF_DECOMP_COMMON_SIMULATIONSPEED_H
+
+extern void __cdecl Sim_SetSpeed(float speed);
+
+#endif // DSF_DECOMP_COMMON_SIMULATIONSPEED_H

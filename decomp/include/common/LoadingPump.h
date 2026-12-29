@@ -1,0 +1,6 @@
+#ifndef DSF_DECOMP_COMMON_LOADINGPUMP_H
+#define DSF_DECOMP_COMMON_LOADINGPUMP_H
+
+extern void __cdecl LoadingPump_TickOnce();
+
+#endif // DSF_DECOMP_COMMON_LOADINGPUMP_H

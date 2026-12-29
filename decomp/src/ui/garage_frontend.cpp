@@ -158,7 +158,6 @@ float __cdecl EnvironmentClouds_GetScrollTimeSeconds(bool useRealtime) {
         res = ((float)(t.second + (t.minute + t.hour * 60) * 60) + (float)t.millisecond * 0.001f) * 0.2f;
     } else {
         SimClock120Hz *clk = Engine::Get()->m_simClock120Hz;
-        __assume(clk != 0);
         res = (float)clk->m_tickCount120Hz * (1.0f / 120.0f);
     }
     return res;

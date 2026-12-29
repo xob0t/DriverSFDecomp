@@ -12,8 +12,8 @@ void MinimapPlayerMarker::SetColour(const uint32_t *colour) {
 
 // FUNCTION: DRIVER 0x007652D0
 int32_t RoadJunctionCluster::FindSegmentIndex(const RoadSegment *seg) const {
-    const RoadEndpointList::Link *it = m_endpoints.sentinel.next;
-    const RoadEndpointList::Link *end = &m_endpoints.sentinel;
+    const RoadEndpointList::Link *it = m_endpoints.next;
+    const RoadEndpointList::Link *end = &m_endpoints;
     int32_t index = 0;
     while (it != end) {
         if (static_cast<const RoadEndpointList::Node *>(it)->value.m_segment == seg) {
@@ -62,23 +62,21 @@ void MinimapRoadTile::ReleaseMeshes() {
 }
 
 // FUNCTION: DRIVER 0x00766130
-FixedPoolListEx<RoadJunctionEndpoint, 8>::FixedPoolListEx(const FixedPoolListEx<RoadJunctionEndpoint, 8> &other) {
-    pool_free_head = &nodes[0];
-    free_count = 0;
-    active_count = 0;
-    const Link *otherSentinel = (&other != 0) ? &other.sentinel : 0;
-    sentinel = *otherSentinel;
-    sentinel.next = &sentinel;
-    sentinel.prev = &sentinel;
-    Link *tail = &sentinel;
-    const Link *it = other.sentinel.next;
-    const Link *otherEnd = &other.sentinel;
+FixedPoolListEx<RoadJunctionEndpoint, 8>::FixedPoolListEx(const FixedPoolListEx<RoadJunctionEndpoint, 8> &other)
+    : RoadEndpointPoolNodes()
+    , dsf::PoolListLink<RoadJunctionEndpoint>(other) {
+    Link *end = this;
+    this->next = end;
+    this->prev = end;
+    Link *tail = end;
+    const Link *it = other.next;
+    const Link *otherEnd = &other;
     for (; it != otherEnd; it = it->next) {
         Node *node = AllocAndCopy(static_cast<const Node *>(it)->value);
         node->prev = tail;
-        node->next = &sentinel;
+        node->next = end;
         tail->next = node;
-        sentinel.prev = node;
+        this->prev = node;
         tail = node;
     }
 }
@@ -154,7 +152,7 @@ MinimapRoadTileGrid::~MinimapRoadTileGrid() {
 }
 
 // FUNCTION: DRIVER 0x007689C0
-void MinimapRoadTileGrid::LoadTileHashes(uint32_t, float, bool, uint32_t, bool, uint32_t, uint32_t) {
+void MinimapRoadTileGrid::LoadTileHashes(void *, float, bool, uint32_t, bool, uint32_t, float) {
     Reset();
     for (int32_t i = 0; i < kGridSide; ++i) {
         for (int32_t j = 0; j < kGridSide; ++j) {

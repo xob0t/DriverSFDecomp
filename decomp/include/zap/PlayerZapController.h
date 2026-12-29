@@ -138,7 +138,7 @@ public:
     void                 SetZapActionTeleport(const Vec4f &pos, float speed, float time);
     bool                 IsInZapOrTransitioning() const;
     Vec4f                GetZapCameraTargetPos() const;
-    ZapLevelSettings    *GetLevelSettings(int32_t level);
+    ZapLevelSettings    *GetLevelSettings(ZapLevel level);
     void                 ClearVisualFlashEffect();
     bool                 IsZapSpawnActive() const;
     bool                 IsInputEnabled() const;

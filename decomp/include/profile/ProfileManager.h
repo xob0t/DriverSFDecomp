@@ -5,6 +5,7 @@
 #define _HAS_EXCEPTIONS 0
 #endif
 
+#include "profile/ProfilePath.h"
 #include "dsf_decomp.h"
 #include "profile/ProfileBlob.h"
 #include "profile/InputControlSetManager.h"
@@ -16,6 +17,8 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
+
+#include <stddef.h>
 
 // Forward declarations & external helpers
 extern int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstCap, const char *src);
@@ -105,7 +108,8 @@ public:
 
 class InputManager {
 public:
-    uint8_t  m_pad_000[0x654];
+    void   **m_vftable; // +0x000
+    uint8_t  m_pad_004[0x650];
     uint16_t m_diCount; // +0x654
     uint16_t m_xiCount; // +0x656
 
@@ -157,7 +161,6 @@ inline Engine *Engine::GetSingleton() {
 }
 
 extern bool __cdecl ProfileManager_LoadInputControlSet_unused(int32_t);
-extern void __cdecl ProfilePath_SanitizeTrailingDot(char *dst, uint32_t dstCap, const char *src);
 
 class DirectoryDeleter {
 public:
@@ -202,7 +205,7 @@ public:
 
     // Target methods
     int32_t GetIOStateOrStatus() const;
-    const char *GetName() const;
+    FixedString68 *GetName();
     int32_t GetProfileCount() const;
     void SaveControlsAndQueueProfileWrite();
     bool CreateProfileDirectory(const char *profileName);

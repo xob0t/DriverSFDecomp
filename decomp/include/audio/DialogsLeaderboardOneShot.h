@@ -36,6 +36,7 @@ extern uint32_t g_NextSystemDialogId;
 
 class MmDkMenu {
 public:
+    void **m_vftable; // +0x00
     void PopScreen(int32_t a, int32_t b, int32_t c);
 };
 
@@ -86,16 +87,8 @@ public:
     uint32_t m_localUserId;   // +0x90
 };
 
-class OnlineAccessManager {
-public:
-    void CancelRequestsByType(uint32_t requestType);
-    void EnqueueRequest(uint32_t requestType, void *callbackFn, uint32_t userId);
-};
-
-class OnlineErrorManager {
-public:
-    void UnregisterListener(class IOnlineErrorListener *listener);
-};
+class OnlineAccessManager;
+class OnlineErrorManager;
 
 class PresenceService {
 public:
@@ -104,11 +97,7 @@ public:
 
 class ChallengeLeaderboardController;
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct ServiceProxy {

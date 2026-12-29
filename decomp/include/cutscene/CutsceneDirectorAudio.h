@@ -1,6 +1,8 @@
 #ifndef DSF_DECOMP_CUTSCENE_DIRECTOR_AUDIO_H
 #define DSF_DECOMP_CUTSCENE_DIRECTOR_AUDIO_H
 
+#include "common/SimulationSpeed.h"
+#include "common/FileLayer.h"
 #include "dsf_decomp.h"
 #include "ai/AIManagerService.h"
 #include "cutscene/CutsceneDirector.h"
@@ -130,13 +132,9 @@ inline void ClassFactory_Delete(T *obj) {
     }
 }
 
-extern int32_t __cdecl FileLayer_Open(const char *path, int32_t mode);
-extern uint32_t __cdecl FileLayer_GetSize(int32_t handle);
 extern void __cdecl FileLayer_Read(int32_t handle, void *dst, uint32_t size);
 extern bool8_t __cdecl FileLayer_IsBusy(int32_t handle);
-extern void __cdecl FileLayer_Close(int32_t handle);
 
-extern void __cdecl Sim_SetSpeed(float speed);
 extern void __cdecl Euler_WrapAnglesPi(Vec3f *euler);
 extern CutsceneScenePtr __cdecl CutsceneScene_DeserializeCtsn(const void *data, uint32_t size);
 

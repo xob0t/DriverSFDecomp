@@ -1,6 +1,8 @@
 #ifndef DSF_DECOMP_FLOW_STATES_SCORING_H
 #define DSF_DECOMP_FLOW_STATES_SCORING_H
 
+#include "common/LoadingPump.h"
+#include "ui/PauseMenuState.h"
 #include "dsf_decomp.h"
 #include "replay/ReplaySystemCalls.h"
 #include "audio/GameSoundManager.h"
@@ -9,6 +11,8 @@
 #include "world/LevelChunkLoader.h"
 #include <stdlib.h>
 #include <new>
+
+#include <stddef.h>
 
 // Forward declarations
 class GameVehicle;
@@ -23,7 +27,6 @@ extern Engine *g_Engine;
 struct lua_State;
 extern lua_State *g_lua_State;
 extern bool8_t g_TitleScreenEnteredFlag;
-extern bool8_t g_PauseMenuActiveFlag;
 extern uint8_t *g_BootSyncFlagPtr;
 extern uint8_t g_BootSyncFlagInstance;
 struct UserId {
@@ -41,7 +44,6 @@ extern void __cdecl GraphicsPoolStack_Pop();
 extern void __cdecl DeleteLuaState();
 extern void __cdecl AsyncSpoolJobManager_CancelAll();
 extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
-extern void __cdecl LoadingPump_TickOnce();
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl InputControllers_FlushState();
@@ -88,6 +90,7 @@ struct AsyncTaskHandle {
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     VehicleDynamics **GetVehicleDynamicsConst(VehicleDynamics **outDyn) const;
 };
 
@@ -371,8 +374,9 @@ public:
 
 class AsyncFChunkLoader {
 public:
-    uint8_t m_pad_0000[0x568C];
-    bool8_t m_isBusy; // +0x568C
+    void  **m_vftable;          // +0x0000
+    uint8_t m_pad_0004[0x5688];
+    bool8_t m_isBusy;           // +0x568C
 
     void ReleaseRequest(void **requestInOut);
 };
@@ -442,11 +446,7 @@ public:
     bool8_t m_eboardActiveFlag; // +0x1C3DC
 };
 
-class PauseMapFlowState {
-public:
-    void PrepareEnter(int32_t initialMode);
-    void RequestExit();
-};
+class PauseMapFlowState;
 
 class SpoolCentreManager {
 public:
@@ -544,19 +544,17 @@ public:
 
     virtual ~IActiveLifeBehaviour() {} // +0x00
     virtual void vslot04() {}
-    virtual void vslot08() {}
+    virtual void Update() {}
     virtual void vslot0C() {}
     virtual void vslot10() {}
     virtual void vslot14() {}
     virtual void vslot18() {}
-    virtual void vslot1C() {}
-    virtual void vslot20() {}
-    virtual void vslot24() {}
-    virtual void vslot28() {}
-    virtual void ChangeSubState(int32_t subStateId) {} // +0x2C
-    virtual void vslot30() {}
-    virtual void vslot34() {}
-    virtual void UnregisterMenuEvent(int32_t eventId) {} // +0x38
+};
+
+class PauseMapFlowState : public IActiveLifeBehaviour {
+public:
+    void PrepareEnter(int32_t initialMode);
+    void RequestExit();
 };
 
 class ICreditsSecondaryBase {
@@ -599,6 +597,15 @@ public:
 class FlowStateBase : public IActiveLifeBehaviour {
 public:
     FlowStateMachine m_fsm; // +0x08
+
+    virtual int32_t GetCurrentStateId() { return 0; }             // +0x1C
+    virtual bool HasActiveState() { return false; }               // +0x20
+    virtual void RequestNextState() {}                            // +0x24
+    virtual void RequestPreviousState() {}                        // +0x28
+    virtual void ChangeSubState(int32_t subStateId) {}            // +0x2C
+    virtual void SetWrapFallbackStateById(int32_t stateId) {}     // +0x30
+    virtual void **RegisterEvent(void **outHandle, int32_t eventId); // +0x34
+    virtual void UnregisterMenuEvent(int32_t eventId) {}          // +0x38
 };
 
 class FrontEndFlowState : public FlowStateBase {
@@ -612,8 +619,8 @@ public:
     __forceinline bool IsSpoolReadyInner();
     bool IsSpoolReady();
     void UnloadGuiFrontEndChunk();
-    void **RegisterEvent(void **outHandle, int32_t eventId);
     FrontEndFlowState *ScalarDeletingDtor(uint8_t flags);
+    void NoOp();
 };
 
 class LuaSessionFlowState : public IActiveLifeBehaviour {

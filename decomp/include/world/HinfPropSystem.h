@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_HINF_PROP_SYSTEM_H
 #define DSF_SPIKE_HINF_PROP_SYSTEM_H
 
+#include "world/PhysicsWorld.h"
 #include "dsf_decomp.h"
 #include "audio/WwiseMotionManager.h"
 #include "common/InputActionMap.h"
@@ -61,11 +62,8 @@ __forceinline const T &DsfMin(const T &a, const T &b) {
     return (a < b) ? a : b;
 }
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    __forceinline T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
+
 
 template <typename T>
 struct ServiceHandle {
@@ -90,8 +88,9 @@ struct ProfileBlobData {
     uint8_t m_pad29[0x17];      // total 0x40
 };
 
-struct ProfileManager {
-    uint8_t         m_pad00[0xA4];
+struct __declspec(align(8)) ProfileManager {
+    void          **m_vftable;    // +0x00
+    uint8_t         m_pad04[0xA0];
     ProfileBlobData m_players[2]; // +0xA4
 };
 
@@ -155,8 +154,6 @@ inline ServiceSlotRef<ShiftRenderOwner> GetShiftRenderOwnerRef() {
     ref.ptr = GetEngineSingleton()->m_shiftRenderOwner;
     return ref;
 }
-
-extern void *g_PhysicsWorldHandle;
 
 // ============================================================================
 // Group 1: HinfProvider & HinfHeightGrid (0x00586140..0x00586A30)
@@ -509,13 +506,12 @@ struct RuntimePropPoolList : public FixedPoolList<RuntimeProp *, 70> {
             new (&slot->value) RuntimeProp *(val);
             pool_free_head = static_cast<IntrusiveNode<RuntimeProp *> *>(pool_free_head) + 1;
         }
-        IntrusiveNode<RuntimeProp *> *sent = reinterpret_cast<IntrusiveNode<RuntimeProp *> *>(&sentinel);
-        IntrusiveNode<RuntimeProp *> *prev = sent->prev;
+        IntrusiveNode<RuntimeProp *> *prev = sentinel.prev;
         ++active_count;
         slot->prev = prev;
-        slot->next = sent;
-        sent->prev->next = slot;
-        sent->prev = slot;
+        slot->next = reinterpret_cast<IntrusiveNode<RuntimeProp *> *>(&sentinel);
+        sentinel.prev->next = slot;
+        sentinel.prev = slot;
     }
 };
 
@@ -553,7 +549,7 @@ struct RuntimeProp : public RuntimePropLink {
     uint8_t        m_pad1AD[3];              // +0x1AD (total 0x1B0)
 
     void SnapshotTransform();
-    void Destroy(uint32_t arg);
+    void Destroy(bool8_t arg);
     Mat44fEx GetTransformReturnOut();
     void BuildRenderSubmission(RuntimePropRenderSubmission *outSub);
 };
@@ -607,6 +603,7 @@ public:
 
 class SceneResource {
 public:
+    void *m_pvsrVisOwner; // +0x00
     void SetPropTypeDisabledMask(uint64_t propTypeHash, bool8_t enabled);
 };
 
@@ -619,6 +616,10 @@ struct AttachedPropNode {
 struct AttachedPropListSentinel {
     AttachedPropNode *m_prev; // +0x00
     AttachedPropNode *m_next; // +0x04
+};
+
+struct PropVehiclePtrArg {
+    void *m_ptr;
 };
 
 class PropSystem {
@@ -644,7 +645,7 @@ public:
     void SetPropSmashByPlayerOnly(PropHandle *handle, uint32_t value);
     void SetPropBreakThreshold(PropHandle *handle, int32_t tier);
     void SetRuntimePropUserData(PropHandle handle, float userData);
-    bool8_t FindAttachedProps(NonTrivialPtrArg<void> vehicle, IPropVisitor *visitor);
+    bool8_t FindAttachedProps(PropVehiclePtrArg vehicle, IPropVisitor *visitor);
     void ApplyDisabledTypesToSector(NonTrivialPtrArg<SceneResource> sector);
     void DestroyRuntimePropInternal(RuntimeProp *prop, uint32_t arg);
     void UpdateActivePropVisuals();

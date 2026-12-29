@@ -329,23 +329,21 @@ __declspec(noinline) FixedVector<GameVehicle *, 64>::Iterator FixedVector<GameVe
 }
 
 // FUNCTION: DRIVER 0x00760F50
-FixedPoolListEx<UnderTrailerArrowEntry, 32>::FixedPoolListEx(const FixedPoolListEx<UnderTrailerArrowEntry, 32> &other) {
-    pool_free_head = &nodes[0];
-    free_count = 0;
-    active_count = 0;
-    const Link *otherSentinel = (&other != 0) ? &other.sentinel : 0;
-    sentinel = *otherSentinel;
-    sentinel.next = &sentinel;
-    sentinel.prev = &sentinel;
-    Link *tail = &sentinel;
-    const Link *it = other.sentinel.next;
-    const Link *otherEnd = &other.sentinel;
+FixedPoolListEx<UnderTrailerArrowEntry, 32>::FixedPoolListEx(const FixedPoolListEx<UnderTrailerArrowEntry, 32> &other)
+    : MinimapPoolNodes<UnderTrailerArrowEntry, 32, IntrusiveNode<UnderTrailerArrowEntry> >()
+    , dsf::PoolListLink<UnderTrailerArrowEntry>(other) {
+    Link *end = this;
+    this->next = end;
+    this->prev = end;
+    Link *tail = end;
+    const Link *it = other.next;
+    const Link *otherEnd = &other;
     for (; it != otherEnd; it = it->next) {
         Node *node = AllocAndCopy(static_cast<const Node *>(it)->value);
         node->prev = tail;
-        node->next = &sentinel;
+        node->next = end;
         tail->next = node;
-        sentinel.prev = node;
+        this->prev = node;
         tail = node;
     }
 }

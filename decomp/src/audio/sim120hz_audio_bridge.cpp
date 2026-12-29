@@ -157,7 +157,7 @@ void ShiftViewport::InitDimensions(int32_t width, int32_t height) {
 }
 
 // FUNCTION: DRIVER 0x0053AC90
-void __cdecl SimRender_PushPrimaryCameraMatrix() {
+void ShiftRenderOwner::PushPrimaryCameraMatrix() {
     Mat44fOps camMat;
     camMat.SetIdentity();
     CameraPtr cam = ServiceProxy<CameraSystem>(Engine::GetSingleton()->m_cameraSystem)->GetCameraByViewport(0);
@@ -404,15 +404,15 @@ void SoundAbilityAudioService::UpdateStub() {
 }
 
 // FUNCTION: DRIVER 0x0053C0B0
-void SoundAbilityAudioService::OnAbilityFinished(int32_t arg0, int32_t arg1, int32_t arg2) {
-    (void)arg0;
-    (void)arg1;
-    (void)arg2;
+void SoundAbilityAudioService::OnAbilityFinished(GameVehicle *vehicle, const char *abilityName, int32_t option) {
+    (void)vehicle;
+    (void)abilityName;
+    (void)option;
 }
 
 // FUNCTION: DRIVER 0x0053C0C0
-void SoundAbilityAudioService::NoopStub1(int32_t arg) {
-    (void)arg;
+void SoundAbilityAudioService::NoopStub1(GameVehicle *vehicle) {
+    (void)vehicle;
 }
 
 // FUNCTION: DRIVER 0x0053CA50
@@ -420,9 +420,9 @@ void SoundAbilityAudioService::OnAbilityButtonPressed(
     int32_t arg0, int32_t active, const char *abilityName, int32_t playerIdx) {
     (void)arg0;
     if (abilityName != NULL && active != 0) {
-        if (strcmp(abilityName, g_AbilityName_Type0) == 0) {
+        if (strcmp(abilityName, "Ram") == 0) {
             m_playerAbilityType[playerIdx] = 0;
-        } else if (strcmp(abilityName, g_AbilityName_Type1) == 0) {
+        } else if (strcmp(abilityName, "Nitro") == 0) {
             m_playerAbilityType[playerIdx] = 1;
         }
         ActivatePendingState();

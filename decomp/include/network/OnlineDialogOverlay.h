@@ -3,21 +3,26 @@
 
 #include "common/dsf_integer_types.h"
 
+#include <stddef.h>
+
 struct CallbackHandle;
 class CallbackTrackerList;
 struct OnlineDialogCallbackHandle;
 class __multiple_inheritance OnlineAccessManager;
+class SystemMessageDialog;
 
 typedef void (OnlineAccessManager::*OnlineAccessOverlayCbFn)(int32_t);
 
 // Network callers only use the address of the manager at overlay +0x04.
 class ErrorMessageManager {
 public:
+    uint32_t m_firstPrioritySlotWord; // +0x00
+
     bool HasPriority4Active();
 
     uint32_t OpenConnecting(
         uint32_t priority,
-        const OnlineDialogCallbackHandle &cb,
+        const CallbackHandle &cb,
         const uint16_t *title,
         const uint16_t *body,
         bool8_t allowCancel);
@@ -30,6 +35,15 @@ public:
         const char *title,
         const char *body,
         bool8_t allowCancel);
+
+    uint32_t OpenConnectingAscii(
+        int32_t priority,
+        void *trackerList,
+        void *cbTarget,
+        void (__cdecl *cbFn)(void *, void *, int32_t, SystemMessageDialog *),
+        const char *title,
+        const char *body,
+        uint32_t allowCancel);
 
     uint32_t OpenSimple(
         uint32_t priority,
@@ -63,6 +77,7 @@ class FrontendOverlayManager {
 public:
     uint32_t            m_pad_00;      // +0x00
     ErrorMessageManager m_errorMsgMgr; // +0x04
+    ErrorMessageManager *GetErrorMessageManager() { return &m_errorMsgMgr; }
 };
 
 #endif

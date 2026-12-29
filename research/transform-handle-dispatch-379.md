@@ -1,0 +1,7 @@
+# Transform, handle and dispatch signatures
+
+Pass 379 records 41 supported declarations from pass 352 reviews 691 through 697. The three convention changes also resolve separate signature findings. The ABI audit gains 40 address checks and one name check, bringing the total to 1,420. It retains 721 uncertain findings. The secondary pointer adjustment at 00820160 remains a hypothesis.
+
+The replay pack and unpack loops receive two iterator tag arguments. The checked forms return iterator state through hidden storage. The two outer wrappers use array references with bound 20. At 004A0DF0 and 004A14B0 the supplied Vec4f pointer result is also the destination type. The Mat34f unpack declaration at 00564700 joins by name. Both callers forward its output pointer. The operator at 00412DA0 returns a reference. At 0048D780 the VC9 definition and body support the record, with no independent direct caller located.
+
+The competing vector helpers at 00412470 and 00415430, ambiguous Lua unwrap at 0064FB00, buffer argument at 008F1830 and texture setter arity at 006CC6F0 remain open. A caller uses EAX at 00BA7080 despite the supplied void declaration. Keep that result. All relocation and unresolved reference counts remain unchanged.

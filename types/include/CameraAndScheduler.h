@@ -64,11 +64,15 @@ typedef struct dsf_Win32Application {
 } dsf_Win32Application;
 
 /* Engine+0xCC: TimeMgr embedding scaled 120 Hz simulation task at +0x168 */
+typedef struct dsf_SimTask120Hz {
+    dsf_ScheduledTask base;         /* +0x00..+0x27 (is_paused == +0x20) */
+    float             speed_scale;  /* +0x28 written by 0x0053A910 */
+    float             base_rate_hz; /* +0x2C 120.0f */
+} dsf_SimTask120Hz;
+
 typedef struct dsf_TimeMgr {
-    uint8_t           _pad_000[0x168];
-    dsf_ScheduledTask sim_task;     /* +0x168..+0x18F (sim_task.is_paused == +0x188) */
-    float             speed_scale;  /* +0x190 written by 0x0053A910 */
-    float             base_rate_hz; /* +0x194 120.0f */
+    uint8_t          _pad_000[0x168];
+    dsf_SimTask120Hz sim_task;     /* +0x168..+0x197 (sim_task.base.is_paused == +0x188) */
 } dsf_TimeMgr;
 
 /* Complete Camera Behaviour Taxonomy (dsf_Camera+0x1F0, Band 1B 0x005AA4C0..0x005AAA50) */
@@ -144,8 +148,8 @@ DSF_STATIC_ASSERT(offsetof(dsf_Win32Application, message_pump_task) == 0x18, "Wi
 DSF_STATIC_ASSERT(offsetof(dsf_Win32Application, quit_requested) == 0x44, "Win32App::quit_requested");
 DSF_STATIC_ASSERT(offsetof(dsf_Win32Application, force_quit_flag) == 0x48, "Win32App::force_quit_flag");
 DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, sim_task) == 0x168, "TimeMgr::sim_task");
-DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, speed_scale) == 0x190, "TimeMgr::speed_scale");
-DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, base_rate_hz) == 0x194, "TimeMgr::base_rate_hz");
+DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, sim_task.speed_scale) == 0x190, "TimeMgr::speed_scale");
+DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, sim_task.base_rate_hz) == 0x194, "TimeMgr::base_rate_hz");
 DSF_STATIC_ASSERT(sizeof(dsf_CameraEffectParams) == 0x20, "dsf_CameraEffectParams size");
 DSF_STATIC_ASSERT(offsetof(dsf_CameraEffectParams, effect_type) == 0x1C, "CameraEffectParams::effect_type @ +0x1C (C1-01)");
 DSF_STATIC_ASSERT(offsetof(dsf_Camera, view_matrix) == 0x008, "Camera::view_matrix");

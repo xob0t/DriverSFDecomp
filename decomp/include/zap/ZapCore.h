@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_ZAP_CORE_H
 #define DSF_DECOMP_ZAP_CORE_H
 
+#include "common/SimulationSpeed.h"
 #include "dsf_decomp.h"
 #include "zap/ZapShieldZoneMgr.h"
 #include "zap/ZapComponentBase.h"
@@ -140,7 +141,5 @@ public:
     void              SetTarget(GameVehicle *veh, bool isOverride);
     GameVehicleHandle GetTarget() const;
 };
-
-extern void __cdecl Sim_SetSpeed(float speed);
 
 #endif // DSF_DECOMP_ZAP_CORE_H

@@ -107,7 +107,7 @@ void FilmDirectorUI::EnterState1_Preview() {
 // FUNCTION: DRIVER 0x007418F0
 void FilmDirectorUI::UpdateState3_ErrorExit() {
     if (!m_dialogActive) {
-        GetEngineSingleton()->m_pauseMenuFlowManager->RequestState(10, g_EmptyString, FlowArgZero());
+        GetEngineSingleton()->m_pauseMenuFlowManager->RequestState(10, "", FlowArgZero());
         m_nextState = 0;
     }
 }
@@ -334,7 +334,7 @@ void FilmDirectorUI::PlayErrorSound() {
 // FUNCTION: DRIVER 0x00742950
 void FilmDirectorUI::ShowOkDialog(int32_t msgId, void *callback) {
     FrontendOverlayManager *ovl = GetEngineSingleton()->m_frontendOverlayManager;
-    if (ovl != 0 && &ovl->m_errorMessageManager != 0) {
+    if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         m_okDialogCallback = callback;
         ovl->m_errorMessageManager.ShowWideDialog3(
             7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnOkDialogClosed,
@@ -349,7 +349,7 @@ void FilmDirectorUI::ShowOkDialog(int32_t msgId, void *callback) {
 // FUNCTION: DRIVER 0x007429F0
 void FilmDirectorUI::ShowConfirmDialog(void *callback, int32_t msgId, int32_t btn1Idx, int32_t btn2Idx) {
     FrontendOverlayManager *ovl = GetEngineSingleton()->m_frontendOverlayManager;
-    if (ovl != 0 && &ovl->m_errorMessageManager != 0) {
+    if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         m_confirmDialogCallback = callback;
         ovl->m_errorMessageManager.OpenSelectionAscii(
             7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnConfirmDialogClosed,
@@ -366,7 +366,7 @@ void FilmDirectorUI::ShowConfirmDialog(void *callback, int32_t msgId, int32_t bt
 // FUNCTION: DRIVER 0x00742AB0
 void FilmDirectorUI::ShowProgressDialog(int32_t msgId) {
     FrontendOverlayManager *ovl = GetEngineSingleton()->m_frontendOverlayManager;
-    if (ovl != 0 && &ovl->m_errorMessageManager != 0) {
+    if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         ovl->m_errorMessageManager.ShowWideDialog2(
             7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnOkDialogClosed,
             g_FilmDirectorDialogTitleIds[msgId], g_FilmDirectorDialogBodyIds[msgId], 0
@@ -550,7 +550,7 @@ void FilmDirectorUI::UpdateStateUploadFinish() {
 // FUNCTION: DRIVER 0x007435F0
 void FilmDirectorUI::ShowConfirmDialog(void *callback, int32_t msgId) {
     FrontendOverlayManager *ovl = GetEngineSingleton()->m_frontendOverlayManager;
-    if (ovl != 0 && &ovl->m_errorMessageManager != 0) {
+    if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         m_confirmDialogCallback = callback;
         ovl->m_errorMessageManager.OpenSelectionAscii(
             7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnConfirmDialogClosed,

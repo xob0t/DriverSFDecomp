@@ -2,7 +2,9 @@
 #define DSF_SPIKE_CHUNK_PROVIDERS_ASYNC_H
 
 #define _HAS_EXCEPTIONS 0
-#include "dsf_decomp.h"
+#include "common/EngineServiceSlot.h"
+#include "world/PhysicsWorld.h"
+#include "common/dsf_base.h"
 #include "fx/ExplosionManager.h"
 #include "world/DynamicAtrdSpatialGrid.h"
 #include "vehicle/VehicleProvider.h"
@@ -31,7 +33,6 @@ class WorldAudioZoneService;
 
 // External globals
 extern Engine *g_Engine;
-extern void *g_PhysicsWorldHandle;
 
 // External engine / runtime functions
 extern Engine * __cdecl Engine_GetSingleton();
@@ -42,7 +43,6 @@ extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl LoadingPump_WaitForAsyncSpoolQueue();
 extern int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstSize, const char *src);
 extern void __cdecl Quat_UnpackSmallestThree32(Vec4f *outQuat, uint32_t packed);
-extern void __cdecl Engine_DestroyServiceSlot(int32_t slotIndex);
 extern void __cdecl Engine_DestroyIntrusiveListServiceSlot(int32_t slotIndex);
 extern void __cdecl Engine_DestroyTrivialServiceSlot(int32_t slotIndex);
 extern void * __cdecl Jnr_ParsePayload(void *data);
@@ -57,11 +57,7 @@ struct ServiceProxy {
     __forceinline T *operator->() { return ptr; }
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 // POD pointer handle (4-byte struct with operator==, passed by value in std::remove)
 template <typename T>
@@ -323,6 +319,12 @@ public:
     void EnqueueTask(ObjectHandle<IAsyncSpoolTask> task);
 };
 
+struct FChunkRequestFlags {
+    uint32_t m_flags;
+    FChunkRequestFlags() : m_flags(0) {}
+    FChunkRequestFlags(const FChunkRequestFlags &other) : m_flags(other.m_flags) {}
+};
+
 class AsyncFChunkLoader : public IAsyncSpoolTask {
 public:
     FixedArray<ChunkBatchLoader *, 8> m_allRequests;        // +0x0004 (count +0x0024)
@@ -338,7 +340,7 @@ public:
     virtual void PureSlot() {}
 
     AsyncFChunkLoader *ScalarDeletingDtor(uint8_t flags);
-    ObjectHandle<ChunkBatchLoader> CreateRequest(uint32_t flags);
+    ObjectHandle<ChunkBatchLoader> CreateRequest(FChunkRequestFlags flags);
     bool IsRequestLoaded(const ChunkBatchLoader *request) const;
     void SubmitRequest(ChunkBatchLoader *request);
     void ReleaseRequest(ChunkBatchLoader **requestInOut);

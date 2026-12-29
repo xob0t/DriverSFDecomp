@@ -146,7 +146,7 @@ void *PIPMirror::ScalarDeletingDtor(uint8_t flags) {
 // =========================================================================
 
 // FUNCTION: DRIVER 0x0076EEA0
-uint32_t __stdcall TrafficRoadOverlay_GetStateForDirection(const RoadSegment *seg, int32_t dir) {
+uint32_t CivilianTrafficManager::GetRoadOverlayStateForDirection(const RoadSegment *seg, int32_t dir) {
     return TrafficRoadOverlay_GetEntry(seg)->m_overlayState[dir];
 }
 

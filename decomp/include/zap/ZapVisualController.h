@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_ZAP_VISUAL_CONTROLLER_H
 #define DSF_DECOMP_ZAP_VISUAL_CONTROLLER_H
 
+#include "world/WorldLightmap.h"
 #include "dsf_decomp.h"
 #include "zap/ZapCameraHandle.h"
 #include "zap/ZapComponentBase.h"
@@ -23,7 +24,6 @@ extern const ZapLevel g_ZapLevel_Three;
 extern const ZapLevel g_ZapLevel_Four;
 extern const ZapLevel g_ZapLevel_Five;
 
-extern void __cdecl WorldLightmap_SetChannelEnabled(bool8_t terrainEnabled, bool8_t buildingEnabled);
 extern float __cdecl CameraClipPreset_GetNearPlane(int32_t level);
 
 extern void *__cdecl ClassFactory_MakeObject(void **outObj, int32_t classId);
@@ -33,6 +33,8 @@ extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 #include "zap/ZapVisualComponent.h"
+
+#include <stddef.h>
 
 class ShiftCoronaRenderer {
 public:
@@ -82,10 +84,7 @@ public:
     void PlayZapZoomDeniedSound(bool isZoomOut);
 };
 
-class OneShotSoundManager {
-public:
-    uint32_t PlayUIOrCountdownByEventId(uint32_t eventId, bool flag);
-};
+class OneShotSoundManager;
 
 class Engine {
 public:
@@ -111,6 +110,7 @@ public:
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     void ClearPlayerFlashEffect(int32_t localPlayerId);
 };
 

@@ -1,0 +1,9 @@
+# Shared hash, file and rendering declarations
+
+Pass 389 moves 41 declarations of 15 names from 17 headers to six guarded headers. The file layer uses its existing int32_t spelling. The integer header defines that type as int. The two render clients now share their identical HANDLE typedef alongside the backbuffer, device and worker globals. The layer B functions, frame counter and pending reference count remain in separate headers. No definition, storage, synchronization or calling behavior was added.
+
+The paired builds have identical relocation data except for the source digest, with identical resolved and unresolved symbol records. Of 30 prior safe consolidation candidates, 15 remain. Every one of the 47 confirmed findings, 658 uncertain findings, 110 alignment observations, 1,477 stack checks and 1,156 UB findings survives after mapping the moved source locations. FileLayer_GetSize now joins through the common header.
+
+The four-byte and eight-byte frame counter views remain an open storage question. Seven draw-list references still lack mapped targets. The pending reference count gains no new ledger identity. IsIdle, IsExecuting and StartSemaphore stay local. The two map texture declarations and HINF resource type descriptor remain on hold.
+
+Moving file declarations shifted GetKeyPayload in CutsceneDirectorAudio.h from line 426 to 424. The source from CutsceneKeyframeEntry onward is identical. Its runtime stride and +8 access still exceed what a single nominal value can describe. Only the review location and digest change. The verdict stays debt, and the independent pointer inventory is unchanged.

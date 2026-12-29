@@ -389,9 +389,9 @@ void SNV::SetIsLocal(bool8_t isLocal) {
     SetIsLocalInline(isLocal);
     if (m_isInitialised != 0) {
         if (m_isScripted != 0) {
-            CallLuaFunction("setIsLocal", g_LuaFmt_RegisterRemotePlayer, m_netId, isLocal);
+            CallLuaFunction("setIsLocal", "ii", m_netId, isLocal);
         } else {
-            IOrphanage *orph = Engine::Get()->m_orphanageManager->m_impl;
+            IOrphanage *orph = *const_cast<IOrphanage * volatile *>(&Engine::Get()->m_orphanageManager->m_impl);
             GameVehicle *gv = *const_cast<GameVehicle * volatile *>(&m_gameVehicle);
             orph->OnVehicleLocalityChanged(gv, isLocal);
         }

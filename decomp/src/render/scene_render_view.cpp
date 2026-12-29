@@ -113,7 +113,7 @@ void ScreenQuadRenderer::RecreateGeometry() {
     VertexDeclPosOnly decl;
     GraphicsManager *gm = GetEngine()->m_graphicsManager;
     VertexDecl_GetPosOnly(&decl);
-    gm->UpdateDynamicMeshBuffers(&m_meshHandle, 4, 6, DynamicMeshOwnerRef(this));
+    gm->UpdateDynamicMeshBuffers(&m_meshHandle, 4, 6, DynamicMeshFillCallbackRef(this));
 }
 
 // FUNCTION: DRIVER 0x006C12A0

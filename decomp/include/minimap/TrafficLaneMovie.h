@@ -2,21 +2,19 @@
 #define DSF_SPIKE_TRAFFIC_LANE_MOVIE_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/HashCrc32.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
 #include <algorithm>
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "common/RoadSegment.h"
 #include "common/PoolListLink.h"
 #include "minimap/TrafficSplineLaneTrack.h"
 #include "minimap/MoviePlayer.h"
 #include "render/GraphicsManagerService.h"
 
-extern "C" {
-    void __cdecl _ReadWriteBarrier(void);
-}
-#pragma intrinsic(_ReadWriteBarrier)
+#include "common/ReadWriteBarrier.h"
 
 template <typename T>
 static __forceinline T ReadVolatile(const T &v) {
@@ -33,17 +31,11 @@ extern "C" {
     int __cdecl Game_Snprintf(char *buf, size_t size, const char *fmt, ...);
 }
 
-extern uint32_t __cdecl Hash_ComputeCrc32DefaultSeed(const void *data, uint32_t length);
-
 // =========================================================================
 // Engine & External Services
 // =========================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 class BinkManager {
 public:
@@ -198,17 +190,24 @@ struct RoadJunctionEndpoint {
 template <typename T, int Capacity>
 struct FixedPoolListEx;
 
+struct RoadEndpointPoolNodes {
+    typedef dsf::PoolListNode<RoadJunctionEndpoint> Node;
+    Node     *pool_free_head;
+    uint32_t  free_count;
+    uint32_t  active_count;
+    Node      nodes[8];
+
+    RoadEndpointPoolNodes()
+        : pool_free_head(&nodes[0]), free_count(0), active_count(0) {}
+};
+
 template <>
-struct FixedPoolListEx<RoadJunctionEndpoint, 8> {
+struct FixedPoolListEx<RoadJunctionEndpoint, 8>
+    : RoadEndpointPoolNodes
+    , dsf::PoolListLink<RoadJunctionEndpoint> {
     typedef RoadJunctionEndpoint T;
     typedef dsf::PoolListLink<T> Link;
     typedef dsf::PoolListNode<T> Node;
-
-    Node                     *pool_free_head;
-    uint32_t                  free_count;
-    uint32_t                  active_count;
-    Node                      nodes[8];
-    Link                      sentinel;
 
     Node *AllocAndCopy(const T &val) {
         Node *node = pool_free_head;
@@ -238,7 +237,7 @@ typedef FixedPoolListEx<RoadJunctionEndpoint, 8> RoadEndpointList;
 #define ROAD_STATIC_ASSERT(expr, name) typedef char name[(expr) ? 1 : -1]
 ROAD_STATIC_ASSERT(sizeof(RoadEndpointList) == 0x134, assert_road_endpoints_size);
 ROAD_STATIC_ASSERT(offsetof(RoadEndpointList, nodes) == 0x0C, assert_road_endpoints_nodes);
-ROAD_STATIC_ASSERT(offsetof(RoadEndpointList, sentinel) == 0x12C, assert_road_endpoints_sentinel);
+ROAD_STATIC_ASSERT(sizeof(RoadEndpointPoolNodes) == 0x12C, assert_road_endpoints_sentinel);
 #undef ROAD_STATIC_ASSERT
 
 class RoadJunctionCluster {
@@ -330,7 +329,8 @@ public:
     virtual ~MinimapRoadTileGrid();
 
     __declspec(noinline) void Reset();
-    void LoadTileHashes(uint32_t p1, float p2, bool p3, uint32_t p4, bool p5, uint32_t p6, uint32_t p7);
+    void LoadTileHashes(void *trafficTable, float width, bool flag1, uint32_t colour,
+                        bool flag2, uint32_t outlineColour, float outlineWidth);
 };
 
 // =========================================================================
@@ -420,5 +420,26 @@ public:
 };
 
 void __cdecl MoviePlayer_InitStub();
+
+#define DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(cond, name) typedef char dsf_traffic_lane_movie_sa_##name[(cond) ? 1 : -1]
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(RoadJunctionEndpoint) == 0x1C, RoadJunctionEndpoint_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(RoadJunctionEndpoint, m_segment) == 0, RoadJunctionEndpoint_m_segment);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(RoadJunctionEndpoint, m_pos) == 8, RoadJunctionEndpoint_m_pos);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(RoadJunctionEndpoint, m_angle) == 0x18, RoadJunctionEndpoint_m_angle);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadVertex) == 0x14, MinimapRoadVertex_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapRoadVertex, pos) == 0, MinimapRoadVertex_pos);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapRoadVertex, colour) == 0x10, MinimapRoadVertex_colour);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadTile) == 0x20, MinimapRoadTile_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadTileList) == 0x8004, MinimapRoadTileList_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapRoadTileList, m_storage) == 0, MinimapRoadTileList_m_storage);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapRoadTileList, m_count) == 0x8000, MinimapRoadTileList_m_count);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(TrafficLaneTrackPool) == 0x238C4, TrafficLaneTrackPool_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficLaneTrackPool, m_tracks) == 0, TrafficLaneTrackPool_m_tracks);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficLaneTrackPool, m_count) == 0x238C0, TrafficLaneTrackPool_m_count);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(TrafficRoadOverlay) == 0x1C, TrafficRoadOverlay_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_isInitialized) == 0, TrafficRoadOverlay_m_isInitialized);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionNodes) == 4, TrafficRoadOverlay_m_directionNodes);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionParams) == 0x14, TrafficRoadOverlay_m_directionParams);
+#undef DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TRAFFIC_LANE_MOVIE_H

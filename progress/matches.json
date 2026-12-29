@@ -1642,7 +1642,7 @@
     "0x00488A30": {
       "va": "0x00488A30",
       "file": "decomp/src/world/orphanage_assist.cpp",
-      "symbol": "?VtableStub_ReturnZero@@YGII@Z",
+      "symbol": "?ReturnZero@IcfVtableStub@@QAEII@Z",
       "orig_size": 5,
       "compiled_size": 5,
       "exact": true,
@@ -1652,7 +1652,7 @@
     "0x00488A40": {
       "va": "0x00488A40",
       "file": "decomp/src/world/orphanage_assist.cpp",
-      "symbol": "?SharedEmbeddedProvider_RemoveNoOp@@YGXI@Z",
+      "symbol": "?RemoveNoOp@IcfVtableStub@@QAEXPAX@Z",
       "orig_size": 3,
       "compiled_size": 3,
       "exact": true,
@@ -1912,7 +1912,7 @@
     "0x0048AF80": {
       "va": "0x0048AF80",
       "file": "decomp/src/world/chunk_providers_async.cpp",
-      "symbol": "?LevelChunkLoader_DestroyCoreServices@@YAXXZ",
+      "symbol": "??1LevelChunkLoader@@QAE@XZ",
       "orig_size": 209,
       "compiled_size": 209,
       "exact": true,
@@ -1972,7 +1972,7 @@
     "0x0048B250": {
       "va": "0x0048B250",
       "file": "decomp/src/world/chunk_providers_async.cpp",
-      "symbol": "?CreateRequest@AsyncFChunkLoader@@QAE?AU?$ObjectHandle@VChunkBatchLoader@@@@I@Z",
+      "symbol": "?CreateRequest@AsyncFChunkLoader@@QAE?AU?$ObjectHandle@VChunkBatchLoader@@@@UFChunkRequestFlags@@@Z",
       "orig_size": 81,
       "compiled_size": 81,
       "exact": true,
@@ -3672,7 +3672,7 @@
     "0x004A3B40": {
       "va": "0x004A3B40",
       "file": "decomp/src/network/orbit_string_online_access.cpp",
-      "symbol": "?SetSlot2Param@NetworkMemoryAllocator@@QAEXH@Z",
+      "symbol": "?SetSlot2Param@NetworkMemoryAllocator@@QAEX_N@Z",
       "orig_size": 21,
       "compiled_size": 21,
       "exact": true,
@@ -4842,7 +4842,7 @@
     "0x00503C60": {
       "va": "0x00503C60",
       "file": "decomp/src/profile/profile_manager.cpp",
-      "symbol": "?GetName@ProfileManager@@QBEPBDXZ",
+      "symbol": "?GetName@ProfileManager@@QAEPAUFixedString68@@XZ",
       "orig_size": 4,
       "compiled_size": 4,
       "exact": true,
@@ -6982,7 +6982,7 @@
     "0x0053AC90": {
       "va": "0x0053AC90",
       "file": "decomp/src/audio/sim120hz_audio_bridge.cpp",
-      "symbol": "?SimRender_PushPrimaryCameraMatrix@@YAXXZ",
+      "symbol": "?PushPrimaryCameraMatrix@ShiftRenderOwner@@QAEXXZ",
       "orig_size": 102,
       "compiled_size": 102,
       "exact": true,
@@ -7172,7 +7172,7 @@
     "0x0053C0B0": {
       "va": "0x0053C0B0",
       "file": "decomp/src/audio/sim120hz_audio_bridge.cpp",
-      "symbol": "?OnAbilityFinished@SoundAbilityAudioService@@QAEXHHH@Z",
+      "symbol": "?OnAbilityFinished@SoundAbilityAudioService@@QAEXPAVGameVehicle@@PBDH@Z",
       "orig_size": 3,
       "compiled_size": 3,
       "exact": true,
@@ -7182,7 +7182,7 @@
     "0x0053C0C0": {
       "va": "0x0053C0C0",
       "file": "decomp/src/audio/sim120hz_audio_bridge.cpp",
-      "symbol": "?NoopStub1@SoundAbilityAudioService@@QAEXH@Z",
+      "symbol": "?NoopStub1@SoundAbilityAudioService@@QAEXPAVGameVehicle@@@Z",
       "orig_size": 3,
       "compiled_size": 3,
       "exact": true,
@@ -7692,7 +7692,7 @@
     "0x00567840": {
       "va": "0x00567840",
       "file": "decomp/src/cockpit/cockpit_occupant.cpp",
-      "symbol": "?InCarArms_RenderBatchCallback@@YGHPAUInCarArmsRenderBatch@@PAX111@Z",
+      "symbol": "?RenderBatchCallback@InCarArmsBatchRenderer@@QAEHPBUInCarArmsRenderBatch@@PAX111@Z",
       "orig_size": 95,
       "compiled_size": 95,
       "exact": true,
@@ -8592,7 +8592,7 @@
     "0x005892E0": {
       "va": "0x005892E0",
       "file": "decomp/src/world/hinf_prop_system.cpp",
-      "symbol": "?FindAttachedProps@PropSystem@@QAEEU?$NonTrivialPtrArg@X@@PAVIPropVisitor@@@Z",
+      "symbol": "?FindAttachedProps@PropSystem@@QAEEUPropVehiclePtrArg@@PAVIPropVisitor@@@Z",
       "orig_size": 97,
       "compiled_size": 97,
       "exact": true,
@@ -9462,7 +9462,7 @@
     "0x00595B60": {
       "va": "0x00595B60",
       "file": "decomp/src/world/skydome_animated_prop.cpp",
-      "symbol": "?EnsureBound@SkyDomeManager@@QAEXM@Z",
+      "symbol": "?EnsureBound@SkyDomeManager@@QAEXPAUMoodState@@@Z",
       "orig_size": 14,
       "compiled_size": 14,
       "exact": true,
@@ -9792,7 +9792,7 @@
     "0x005AB500": {
       "va": "0x005AB500",
       "file": "decomp/src/camera/camera.cpp",
-      "symbol": "?SnapshotPreviousState@Camera@@QAEXXZ",
+      "symbol": "?SnapshotPreviousState@Camera@@UAEXXZ",
       "orig_size": 45,
       "compiled_size": 45,
       "exact": true,
@@ -14232,7 +14232,7 @@
     "0x006C93D0": {
       "va": "0x006C93D0",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResText@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResText@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14242,7 +14242,7 @@
     "0x006C93F0": {
       "va": "0x006C93F0",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCLocalize@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCLocalize@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14272,7 +14272,7 @@
     "0x006C9450": {
       "va": "0x006C9450",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResSound@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResSound@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14282,7 +14282,7 @@
     "0x006C9470": {
       "va": "0x006C9470",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResLines@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResLines@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 29,
       "compiled_size": 29,
       "exact": true,
@@ -14292,7 +14292,7 @@
     "0x006C9490": {
       "va": "0x006C9490",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResStillImage@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResStillImage@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14302,7 +14302,7 @@
     "0x006C94B0": {
       "va": "0x006C94B0",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResSpecialTexture@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResSpecialTexture@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14312,7 +14312,7 @@
     "0x006C94D0": {
       "va": "0x006C94D0",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResVideo@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResVideo@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14322,7 +14322,7 @@
     "0x006C94F0": {
       "va": "0x006C94F0",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResCamera@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResCamera@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14332,7 +14332,7 @@
     "0x006C9510": {
       "va": "0x006C9510",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResRenderTarget@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResRenderTarget@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14342,7 +14342,7 @@
     "0x006C9530": {
       "va": "0x006C9530",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResLight3D@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResLight3D@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14352,7 +14352,7 @@
     "0x006C9550": {
       "va": "0x006C9550",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResCamera3D@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResCamera3D@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14362,7 +14362,7 @@
     "0x006C9570": {
       "va": "0x006C9570",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResMaterial@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResMaterial@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14372,7 +14372,7 @@
     "0x006C9590": {
       "va": "0x006C9590",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?CreateCResData@MmDkResourceFactory@@QAEPAVMmDkIResBase@@PAX@Z",
+      "symbol": "?CreateCResData@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAX@Z",
       "orig_size": 26,
       "compiled_size": 26,
       "exact": true,
@@ -14502,7 +14502,7 @@
     "0x006CA230": {
       "va": "0x006CA230",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?RegisterCallbacks@MenuController@@QAEXXZ",
+      "symbol": "?RegisterCallbacks@MenuController@@UAEXXZ",
       "orig_size": 79,
       "compiled_size": 79,
       "exact": true,
@@ -14512,7 +14512,7 @@
     "0x006CA280": {
       "va": "0x006CA280",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?UnregisterCallbacks@MenuController@@QAEXXZ",
+      "symbol": "?UnregisterCallbacks@MenuController@@UAEXXZ",
       "orig_size": 24,
       "compiled_size": 24,
       "exact": true,
@@ -14762,7 +14762,7 @@
     "0x006CB6E0": {
       "va": "0x006CB6E0",
       "file": "decomp/src/ui/menu_controller_ops.cpp",
-      "symbol": "?IsPageAnimationStopped@MenuController@@QAEHPBD0@Z",
+      "symbol": "?IsPageAnimationStopped@MenuController@@UAEHPBD0@Z",
       "orig_size": 59,
       "compiled_size": 59,
       "exact": true,
@@ -15232,7 +15232,7 @@
     "0x006CD060": {
       "va": "0x006CD060",
       "file": "decomp/src/ui/frontend_singleplayer_hud.cpp",
-      "symbol": "?OnMenuLoaded@FrontEndMenuController@@QAEXXZ",
+      "symbol": "?OnMenuLoaded@FrontEndMenuController@@UAEXXZ",
       "orig_size": 260,
       "compiled_size": 260,
       "exact": true,
@@ -15262,7 +15262,7 @@
     "0x006CDD80": {
       "va": "0x006CDD80",
       "file": "decomp/src/ui/frontend_singleplayer_hud.cpp",
-      "symbol": "?OnEnterGameplay@FrontEndMenuController@@QAEXXZ",
+      "symbol": "?OnEnterGameplay@FrontEndMenuController@@UAEXXZ",
       "orig_size": 36,
       "compiled_size": 36,
       "exact": true,
@@ -15352,7 +15352,7 @@
     "0x006CE5A0": {
       "va": "0x006CE5A0",
       "file": "decomp/src/ui/frontend_singleplayer_hud.cpp",
-      "symbol": "?OnMenuLoaded@SingleplayerHUD@@QAEXXZ",
+      "symbol": "?OnMenuLoaded@SingleplayerHUD@@UAEXXZ",
       "orig_size": 72,
       "compiled_size": 72,
       "exact": true,
@@ -15952,7 +15952,7 @@
     "0x006D2FA0": {
       "va": "0x006D2FA0",
       "file": "decomp/src/ui/singleplayer_hud_online.cpp",
-      "symbol": "?Update@LoadingHintScreenRotating@@QAEXXZ",
+      "symbol": "?Update@LoadingHintScreenRotating@@UAEXXZ",
       "orig_size": 129,
       "compiled_size": 129,
       "exact": true,
@@ -16432,7 +16432,7 @@
     "0x006D48B0": {
       "va": "0x006D48B0",
       "file": "decomp/src/ui/multiplayer_online_hud.cpp",
-      "symbol": "?MmDk_Object_SyncParentTransform@@YGXPAVMmDkObject@@@Z",
+      "symbol": "?SyncParentTransform@MultiplayerHUD@@QAEXPAVMmDkObject@@@Z",
       "orig_size": 181,
       "compiled_size": 181,
       "exact": true,
@@ -16942,7 +16942,7 @@
     "0x0072A780": {
       "va": "0x0072A780",
       "file": "decomp/src/ui/ui_font_dialog.cpp",
-      "symbol": "?MmDkHost_PushOrJumpScreen@@YGXPAVMenuController@@PBDE@Z",
+      "symbol": "?PushOrJumpScreen@ConnectingDialog@@QAEXPAVMenuController@@PBDE@Z",
       "orig_size": 54,
       "compiled_size": 54,
       "exact": true,
@@ -20872,7 +20872,7 @@
     "0x007689C0": {
       "va": "0x007689C0",
       "file": "decomp/src/minimap/traffic_lane_movie.cpp",
-      "symbol": "?LoadTileHashes@MinimapRoadTileGrid@@QAEXIM_NI0II@Z",
+      "symbol": "?LoadTileHashes@MinimapRoadTileGrid@@QAEXPAXM_NI1IM@Z",
       "orig_size": 172,
       "compiled_size": 172,
       "exact": true,
@@ -21372,7 +21372,7 @@
     "0x0076EEA0": {
       "va": "0x0076EEA0",
       "file": "decomp/src/minimap/pip_civilian_traffic.cpp",
-      "symbol": "?TrafficRoadOverlay_GetStateForDirection@@YGIPBVRoadSegment@@H@Z",
+      "symbol": "?GetRoadOverlayStateForDirection@CivilianTrafficManager@@QAEIPBVRoadSegment@@H@Z",
       "orig_size": 24,
       "compiled_size": 24,
       "exact": true,
@@ -21952,7 +21952,7 @@
     "0x00772F30": {
       "va": "0x00772F30",
       "file": "decomp/src/minimap/traffic_road_selector.cpp",
-      "symbol": "?GridCellPair_MakeHeapByDistSq@@YAXUGridCellStdPairIter@@0UGridCellStdDistSqPred@@@Z",
+      "symbol": "?GridCellPair_MakeHeapByDistSq@@YAXUGridCellStdPairIter@@0UGridCellStdDistSqPred@@PAHPAU?$pair@HH@std@@@Z",
       "orig_size": 75,
       "compiled_size": 75,
       "exact": true,
@@ -22072,7 +22072,7 @@
     "0x00774030": {
       "va": "0x00774030",
       "file": "decomp/src/minimap/traffic_road_selector.cpp",
-      "symbol": "?TrafficRoad_IsOneWayOrDivided@@YGEPBVRoadSegment@@@Z",
+      "symbol": "?IsOneWayOrDivided@TrafficRoad@@QAEEPBVRoadSegment@@@Z",
       "orig_size": 241,
       "compiled_size": 241,
       "exact": true,
@@ -22722,7 +22722,7 @@
     "0x0078E2F0": {
       "va": "0x0078E2F0",
       "file": "decomp/src/scoring/flow_states_scoring.cpp",
-      "symbol": "?FlowState_NoOp@@YAXXZ",
+      "symbol": "?NoOp@FrontEndFlowState@@QAEXXZ",
       "orig_size": 1,
       "compiled_size": 1,
       "exact": true,
@@ -22772,7 +22772,7 @@
     "0x0078E7E0": {
       "va": "0x0078E7E0",
       "file": "decomp/src/scoring/flow_states_scoring.cpp",
-      "symbol": "?RegisterEvent@FrontEndFlowState@@QAEPAPAXPAPAXH@Z",
+      "symbol": "?RegisterEvent@FlowStateBase@@UAEPAPAXPAPAXH@Z",
       "orig_size": 30,
       "compiled_size": 30,
       "exact": true,
@@ -23452,7 +23452,7 @@
     "0x00797DC0": {
       "va": "0x00797DC0",
       "file": "decomp/src/scoring/flow_states_tail.cpp",
-      "symbol": "?Update@FmvFlowState@@QAEXXZ",
+      "symbol": "?Update@FmvFlowState@@UAEXXZ",
       "orig_size": 161,
       "compiled_size": 161,
       "exact": true,
@@ -23522,7 +23522,7 @@
     "0x00798950": {
       "va": "0x00798950",
       "file": "decomp/src/scoring/flow_states_tail.cpp",
-      "symbol": "?Update@OnlinePauseFlowState@@QAEXXZ",
+      "symbol": "?Update@OnlinePauseFlowState@@UAEXXZ",
       "orig_size": 80,
       "compiled_size": 80,
       "exact": true,
@@ -23952,7 +23952,7 @@
     "0x007A2D30": {
       "va": "0x007A2D30",
       "file": "decomp/src/network/network_event_sno.cpp",
-      "symbol": "?SpliceNode@?$FixedPoolListTU20@VTrafficEventNetObj@@$0FA@@@QAEXU?$PoolIter@VTrafficEventNetObj@@@@AAU1@0@Z",
+      "symbol": "?SpliceNode@?$FixedPoolListTU20@VTrafficEventNetObj@@$0FA@@@QAEXU?$SnoPoolIter@VTrafficEventNetObj@@@@AAU1@0@Z",
       "orig_size": 153,
       "compiled_size": 153,
       "exact": true,
@@ -26842,7 +26842,7 @@
     "0x007CC2F0": {
       "va": "0x007CC2F0",
       "file": "decomp/src/zap/player_zap_controller.cpp",
-      "symbol": "?GetLevelSettings@PlayerZapController@@QAEPAUZapLevelSettings@@H@Z",
+      "symbol": "?GetLevelSettings@PlayerZapController@@QAEPAUZapLevelSettings@@UZapLevel@@@Z",
       "orig_size": 17,
       "compiled_size": 17,
       "exact": true,
@@ -28492,7 +28492,7 @@
     "0x007F3B50": {
       "va": "0x007F3B50",
       "file": "decomp/src/vehicle/felony_events_lists.cpp",
-      "symbol": "?GetRouteEndDistance@RaceCheckpointEntry@@SGMPBU1@@Z",
+      "symbol": "?GetRouteEndDistance@RaceCheckpointList@@QAEMPBURaceCheckpointEntry@@@Z",
       "orig_size": 10,
       "compiled_size": 10,
       "exact": true,
@@ -28952,7 +28952,7 @@
     "0x008202C0": {
       "va": "0x008202C0",
       "file": "decomp/src/cutscene/cutscene_track_core.cpp",
-      "symbol": "?StepEvaluate@CutsceneTrackBase@@QAEXABUCutsceneStepTime@@H@Z",
+      "symbol": "?StepEvaluate@CutsceneCameraTrackBase@@UAEXABUCutsceneStepTime@@H@Z",
       "orig_size": 98,
       "compiled_size": 98,
       "exact": true,
@@ -28962,7 +28962,7 @@
     "0x00820330": {
       "va": "0x00820330",
       "file": "decomp/src/cutscene/cutscene_track_core.cpp",
-      "symbol": "?SyncAtFrameTime@CutsceneTrackBase@@QAEXABUCutsceneStepTime@@@Z",
+      "symbol": "?SyncAtFrameTime@CutsceneCameraTrackBase@@UAEXABUCutsceneStepTime@@@Z",
       "orig_size": 38,
       "compiled_size": 38,
       "exact": true,
@@ -28982,7 +28982,7 @@
     "0x008203B0": {
       "va": "0x008203B0",
       "file": "decomp/src/cutscene/cutscene_track_core.cpp",
-      "symbol": "?ICF_ReturnFalse@@YAEXZ",
+      "symbol": "?ReturnFalse@IcfBoolStub@@QAEEXZ",
       "orig_size": 3,
       "compiled_size": 3,
       "exact": true,
@@ -29192,7 +29192,7 @@
     "0x00821EE0": {
       "va": "0x00821EE0",
       "file": "decomp/src/cutscene/cutscene_track_core.cpp",
-      "symbol": "?IsParentReady@CutsceneTrackBase@@QAE_NXZ",
+      "symbol": "?IsParentReady@CutsceneTransformTrackBase@@UAE_NXZ",
       "orig_size": 75,
       "compiled_size": 75,
       "exact": true,
@@ -29222,7 +29222,7 @@
     "0x008222B0": {
       "va": "0x008222B0",
       "file": "decomp/src/cutscene/cutscene_track_core.cpp",
-      "symbol": "?SetPropertiesBulk@CutsceneTrackBase@@QAEXIPBI@Z",
+      "symbol": "?SetPropertiesBulk@CutsceneTrackBase@@UAEXIPBI@Z",
       "orig_size": 132,
       "compiled_size": 132,
       "exact": true,
@@ -29652,7 +29652,7 @@
     "0x00826850": {
       "va": "0x00826850",
       "file": "decomp/src/cutscene/cutscene_director_audio.cpp",
-      "symbol": "?CanStartInCurrentFlowState@CutsceneDirector@@QAE_NXZ",
+      "symbol": "?CanStartInCurrentFlowState@CutsceneDirector@@SA_NXZ",
       "orig_size": 78,
       "compiled_size": 78,
       "exact": true,
@@ -29812,7 +29812,7 @@
     "0x00828600": {
       "va": "0x00828600",
       "file": "decomp/src/cutscene/cutscene_track_types.cpp",
-      "symbol": "?IsReady@CutsceneCameraTrack@@QAE_NXZ",
+      "symbol": "?IsParentReady@CutsceneCameraTrack@@UAE_NXZ",
       "orig_size": 29,
       "compiled_size": 29,
       "exact": true,
@@ -30502,7 +30502,7 @@
     "0x008497D0": {
       "va": "0x008497D0",
       "file": "decomp/src/audio/audio_manager.cpp",
-      "symbol": "?RemoveStreamedBank@AudioManager@@QAEXPAVChunkSoundBank@@@Z",
+      "symbol": "?RemoveStreamedBank@AudioManager@@QAEXUChunkSoundBankPtr@@@Z",
       "orig_size": 77,
       "compiled_size": 77,
       "exact": true,
@@ -30772,7 +30772,7 @@
     "0x0084B5A0": {
       "va": "0x0084B5A0",
       "file": "decomp/src/audio/audio_subsystems.cpp",
-      "symbol": "?LoadFromChunk@SoundChunkResource@@QAEXPAVChunkReader@@H@Z",
+      "symbol": "?LoadFromChunk@SoundChunkResource@@UAEXPAVChunkReader@@H@Z",
       "orig_size": 41,
       "compiled_size": 41,
       "exact": true,
@@ -30902,7 +30902,7 @@
     "0x0084BE40": {
       "va": "0x0084BE40",
       "file": "decomp/src/audio/audio_subsystems.cpp",
-      "symbol": "??1ChunkResourceBase@@UAE@XZ",
+      "symbol": "??1ChunkResourceBase@@QAE@XZ",
       "orig_size": 7,
       "compiled_size": 7,
       "exact": true,
@@ -30942,7 +30942,7 @@
     "0x0084BF30": {
       "va": "0x0084BF30",
       "file": "decomp/src/audio/audio_subsystems.cpp",
-      "symbol": "?LoadFromChunk@ChunkSoundBank@@QAEXPAVChunkReader@@H@Z",
+      "symbol": "?LoadFromChunk@ChunkSoundBank@@UAEXPAVChunkReader@@H@Z",
       "orig_size": 185,
       "compiled_size": 185,
       "exact": true,
@@ -32862,7 +32862,7 @@
     "0x008D9D10": {
       "va": "0x008D9D10",
       "file": "decomp/src/vehicle/game_vehicle_kinematics.cpp",
-      "symbol": "?VehicleSwapMgr_ShouldCancelSwapLua@@YGHUVehicleHandle@@@Z",
+      "symbol": "?ShouldCancelSwapLua@VehicleSwapMgr@@QAEHUVehicleHandle@@@Z",
       "orig_size": 101,
       "compiled_size": 101,
       "exact": true,
@@ -34662,7 +34662,7 @@
     "0x00BAB930": {
       "va": "0x00BAB930",
       "file": "decomp/src/render/graphics_manager_core.cpp",
-      "symbol": "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPB_KIIPAUDynamicMeshFillCallback@@@Z",
+      "symbol": "?UpdateDynamicMeshBuffers@GraphicsManager@@QAEXPB_KIIUDynamicMeshFillCallbackRef@@@Z",
       "orig_size": 175,
       "compiled_size": 175,
       "exact": true,

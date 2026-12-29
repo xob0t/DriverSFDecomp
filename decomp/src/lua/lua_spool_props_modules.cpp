@@ -72,7 +72,8 @@ int32_t __cdecl LuaWrap_PropSystem_FindAttachedProps(lua_State *L) {
         return 0;
     }
     PropSystemLuaSearchVisitor visitor(cbRef);
-    GetPropSystem().ptr->FindAttachedProps(veh, &visitor);
+    PropVehiclePtrArg vehArg = { veh };
+    GetPropSystem().ptr->FindAttachedProps(vehArg, &visitor);
     luaL_unref(L, LUA_REGISTRYINDEX, cbRef);
     lua_pushboolean(L, 1);
     return 0;

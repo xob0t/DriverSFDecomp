@@ -2,6 +2,7 @@
 #define DSF_SPIKE_COMMENTARY_MANAGER_CORE_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/FastRand.h"
 #include "dsf_decomp.h"
 #include "common/LaggedFibRng.h"
 #include "audio/CommentaryEvent.h"
@@ -23,8 +24,6 @@ extern "C" {
     char * __cdecl _strlwr(char *s);
     int32_t __cdecl Str_CopySafe(char *dst, size_t dstSize, const char *src);
 }
-
-extern float __cdecl FastRand_NextFloat01();
 
 
 // =========================================================================
@@ -250,7 +249,6 @@ struct CommentaryLuaCallback {
 struct CommentaryLIABDebugState {
     char    m_characterName[17]; // +0x00..+0x10
     bool8_t m_enabled;           // +0x11
-    uint8_t m_pad12[2];          // +0x12..+0x13
 };
 
 struct CommentaryLIABAutoCycleState {
@@ -332,7 +330,8 @@ public:
     bool8_t                           m_playerVehicleOverridden;     // +0x1C3E0
     uint8_t                           m_pad1C3E1[3];                 // +0x1C3E1..+0x1C3E3
     CommentaryVehicleDeletionListener m_vehicleDeletionListener;     // +0x1C3E4..+0x1C3E7
-    CommentaryLIABDebugState          m_liabDebugState;              // +0x1C3E8..+0x1C3FB
+    CommentaryLIABDebugState          m_liabDebugState;              // +0x1C3E8..+0x1C3F9
+    uint8_t                           m_pad1C3FA[2];                 // +0x1C3FA..+0x1C3FB
     int32_t                           m_liabDebugMode;               // +0x1C3FC
     CommentaryLIABAutoCycleState      m_liabAutoCycleState;          // +0x1C400..+0x1C463
     CommentaryLIABDebugger            m_liabDebugger;                // +0x1C464..+0x1C527
@@ -402,5 +401,26 @@ DSF_CHECK_OFF(CommentaryManager, m_liabDebugger, 0x1C464);
 DSF_CHECK_OFF(CommentaryManager, m_tannerInMission, 0x1C528);
 DSF_CHECK_OFF(CommentaryManager, m_deferredSlot, 0x1C534);
 DSF_CHECK_SIZE(CommentaryManager, 0x1C588);
+
+#define DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(cond, name) typedef char dsf_commentary_mgr_core_sa_##name[(cond) ? 1 : -1]
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(PendingLoadRequestPool) == 0xB4, PendingLoadRequestPool_size);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(PendingLoadRequestPool, m_nodes) == 12, PendingLoadRequestPool_m_nodes);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(PendingLoadRequestPool, m_sentinel) == 0xAC, PendingLoadRequestPool_m_sentinel);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryEventData) == 0x90, CommentaryEventData_size);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEventData, m_eventName) == 0, CommentaryEventData_m_eventName);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEventData, m_basePriority) == 0x84, CommentaryEventData_m_basePriority);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEventData, m_lastVariationIdx) == 0x8E, CommentaryEventData_m_lastVariationIdx);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryQueueEntry) == 0x54, CommentaryQueueEntry_size);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryQueueEntry, m_name) == 0, CommentaryQueueEntry_m_name);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryQueueEntry, m_timestamp) == 0x40, CommentaryQueueEntry_m_timestamp);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryQueueEntry, m_luaCbArg) == 0x50, CommentaryQueueEntry_m_luaCbArg);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryLIABDebugState) == 0x12, CommentaryLIABDebugState_size);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABDebugState, m_characterName) == 0, CommentaryLIABDebugState_m_characterName);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABDebugState, m_enabled) == 0x11, CommentaryLIABDebugState_m_enabled);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryLIABAutoCycleState) == 0x64, CommentaryLIABAutoCycleState_size);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_bankIdx) == 0, CommentaryLIABAutoCycleState_m_bankIdx);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_seenCount) == 0x5C, CommentaryLIABAutoCycleState_m_seenCount);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_waitTimer) == 0x60, CommentaryLIABAutoCycleState_m_waitTimer);
+#undef DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_COMMENTARY_MANAGER_CORE_H

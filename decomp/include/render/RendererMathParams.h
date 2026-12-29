@@ -125,4 +125,18 @@ extern FrameArena *g_FrameArenaCurrent;
 extern ShaderParamAllocator g_FrameArenaAllocatorSingleton;
 extern RenderViewTable g_RenderViewTable;
 
+#define DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(cond, name) typedef char dsf_renderer_math_params_sa_##name[(cond) ? 1 : -1]
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(sizeof(Mat44Ex) == 0x40, Mat44Ex_size);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(Mat44Ex, row0) == 0, Mat44Ex_row0);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(Mat44Ex, row1) == 0x10, Mat44Ex_row1);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(Mat44Ex, row2) == 0x20, Mat44Ex_row2);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(Mat44Ex, row3) == 0x30, Mat44Ex_row3);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(RenderBoundsBox, origin) == 0, RenderBoundsBox_origin);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(RenderBoundsBox, axis_extents) == 0x10, RenderBoundsBox_axis_extents);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(sizeof(AABB) == 0x20, AABB_size);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(AABB, min) == 0, AABB_min);
+DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(offsetof(AABB, max) == 0x10, AABB_max);
+#undef DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT
+
 #endif // RENDERER_MATH_PARAMS_H

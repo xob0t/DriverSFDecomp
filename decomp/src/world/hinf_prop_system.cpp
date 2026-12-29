@@ -450,7 +450,7 @@ PropPhysicsShapeDesc __stdcall PropFragmentProxy::BuildPhysicsShapeDesc(const Pr
 }
 
 // FUNCTION: DRIVER 0x005892E0 SIZE 0x61
-bool8_t PropSystem::FindAttachedProps(NonTrivialPtrArg<void> vehicle, IPropVisitor *visitor) {
+bool8_t PropSystem::FindAttachedProps(PropVehiclePtrArg vehicle, IPropVisitor *visitor) {
     AttachedPropNode *node = m_attachedPropListSentinel.m_next;
     AttachedPropNode *end = reinterpret_cast<AttachedPropNode *>(&m_attachedPropListSentinel);
     for (; node != end; node = node->m_next) {

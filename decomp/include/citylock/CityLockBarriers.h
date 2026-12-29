@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_CITYLOCK_BARRIERS_H
 #define DSF_DECOMP_CITYLOCK_BARRIERS_H
 
+#include "citylock/CityLockMask.h"
 #include "dsf_decomp.h"
 #include "citylock/RouteArrowsManager.h"
 #include "common/RoadSplineSpan.h"
@@ -166,7 +167,6 @@ extern Vec4f    g_CityLockWorldOverlayParams;
 extern Vec4f    g_CityLockMinimapOverlayParams;
 extern uint32_t g_ShaderConstId_CityLockOverlayStyle;
 extern uint32_t g_ShaderParam_CityLockMaskTexture;
-extern uint64_t g_CityLockDefaultMaskTextureId;
 
 #include "citylock/CityLockManager.h"
 
@@ -233,5 +233,24 @@ public:
     void TestRoadChunkCrossing(RoadChunk *chunk);
     void GenerateFromRoadNetwork();
 };
+
+#define DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(cond, name) typedef char dsf_city_lock_barriers_sa_##name[(cond) ? 1 : -1]
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(Mat44fInit) == 0x40, Mat44fInit_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Mat44fInit, row0) == 0, Mat44fInit_row0);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Mat44fInit, row3) == 0x30, Mat44fInit_row3);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(CityLockBarrierSegment) == 0x24, CityLockBarrierSegment_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierSegment, m_pos) == 0, CityLockBarrierSegment_m_pos);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierSegment, m_dir) == 0x10, CityLockBarrierSegment_m_dir);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierSegment, m_width) == 0x20, CityLockBarrierSegment_m_width);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LineSegmentQuery) == 0x74, LineSegmentQuery_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQuery, m_clampedT) == 0x40, LineSegmentQuery_m_clampedT);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQuery, m_closestPoint) == 0x60, LineSegmentQuery_m_closestPoint);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQuery, m_distSq) == 0x70, LineSegmentQuery_m_distSq);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(CityLockBarrierDesc) == 0x24, CityLockBarrierDesc_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierDesc, m_pos) == 0, CityLockBarrierDesc_m_pos);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierDesc, m_dir) == 0x10, CityLockBarrierDesc_m_dir);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierDesc, m_width) == 0x20, CityLockBarrierDesc_m_width);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadChunk) == 0x34, RoadChunk_size);
+#undef DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_CITYLOCK_BARRIERS_H

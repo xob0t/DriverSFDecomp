@@ -2,10 +2,11 @@
 #define DSF_SPIKE_PIP_CIVILIAN_TRAFFIC_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/HashCrc32.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "minimap/KeyedMap16Entry.h"
 #include "minimap/MoviePlayer.h"
 #include "minimap/PIPManager.h"
@@ -19,8 +20,6 @@ extern "C" {
     int __cdecl _strnicmp(const char *s1, const char *s2, size_t n);
     int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstSize, const char *src);
 }
-
-extern uint32_t __cdecl Hash_ComputeCrc32(const uint8_t *data, uint32_t len, uint32_t crc);
 
 template <typename T>
 static __forceinline T ReadVolatile(const T &v) {
@@ -74,11 +73,7 @@ class CivilianTrafficManager;
 // Engine & External Services
 // =========================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 struct RenderTarget {
 public:
@@ -111,6 +106,7 @@ struct RoleOwnerArg {
 
 class GameVehicleManager {
 public:
+    void *m_vtables[3]; // +0x00
     void RegisterRoleOwner(int32_t roleId, RoleOwnerArg owner);
     void UnregisterRoleOwner(int32_t roleId);
 };
@@ -209,6 +205,7 @@ struct OccupantActorRef {
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     OccupantActorRef GetOccupantActor(uint32_t seatIndex);
 };
 
@@ -253,7 +250,7 @@ struct TrafficRoadOverlay {
 };
 
 extern TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntry(const RoadSegment *seg);
-uint32_t __stdcall TrafficRoadOverlay_GetStateForDirection(const RoadSegment *seg, int32_t dir);
+// 0x0076EEA0 is CivilianTrafficManager::GetRoadOverlayStateForDirection (__thiscall)
 
 struct RoadSplineSpanCache {
     uint32_t m_a;
@@ -611,6 +608,7 @@ public:
     void UnregisterCarrierCallback(int32_t roleId);
     void Init();
     Vec4fWords GetSlotPosition(const TrafficSlotHandle *handle);
+    uint32_t GetRoadOverlayStateForDirection(const RoadSegment *seg, int32_t dir);
 };
 
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_activeRoadPool.sentinel) == 0x501810, ctm_ars);

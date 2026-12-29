@@ -200,7 +200,7 @@ DamageFakerVehicleList *DamageFakerVehicleList::ScalarDeletingDtor(uint32_t flag
 }
 
 // FUNCTION: DRIVER 0x007F3B50
-float __stdcall RaceCheckpointEntry::GetRouteEndDistance(const RaceCheckpointEntry *entry) {
+float RaceCheckpointList::GetRouteEndDistance(const RaceCheckpointEntry *entry) {
     return entry->m_routeSMax;
 }
 

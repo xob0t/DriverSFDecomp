@@ -10,6 +10,7 @@ struct ReplaySaveBufferPtr;
 // Keep this declaration separate from the storage layouts used by replay.
 class ReplaySystem {
 public:
+    void **m_vftable; // +0x00
     ~ReplaySystem();
     void SetPlaybackSourceData(int32_t sourceType, ReplaySaveBufferPtr *bufInOut, const char *fileFormat);
     void SetLoadedFileSource();

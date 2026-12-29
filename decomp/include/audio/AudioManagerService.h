@@ -13,6 +13,7 @@ struct ChunkSoundBankPtr;
 // The subsystem passes a bank handle by value. AudioManager.h takes a raw pointer.
 class AudioManager {
 public:
+    void **m_vftable; // +0x00
     void *AlignedAlloc16(size_t size);
     void AlignedFree(void *ptr);
     AkListenerPosition *GetListenerPosition(int32_t index);

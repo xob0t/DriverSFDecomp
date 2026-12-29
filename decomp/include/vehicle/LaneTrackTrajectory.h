@@ -5,6 +5,7 @@
 #define _HAS_EXCEPTIONS 0
 #endif
 
+#include "common/WaitForSingleObject.h"
 #include "dsf_decomp.h"
 #include "vehicle/LaneTrackDataService.h"
 #include "vehicle/VehicleTrajectoryBuffer.h"
@@ -16,10 +17,6 @@
 #include <new>
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
-
-extern "C" {
-    __declspec(dllimport) unsigned long __stdcall WaitForSingleObject(void *hHandle, unsigned long dwMilliseconds);
-}
 
 // ============================================================================
 // Math types with VC9 Sony vectormath / FloatInVec semantics

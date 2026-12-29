@@ -1,7 +1,8 @@
 #ifndef DSF_SPIKE_CUTSCENE_TRACK_TYPES_H
 #define DSF_SPIKE_CUTSCENE_TRACK_TYPES_H
 
-#include "dsf_decomp.h"
+#include "common/FastRand.h"
+#include "common/dsf_base.h"
 #include "common/LocalPlayerCountService.h"
 #include "common/MoodManager.h"
 #include "cutscene/CutscenePtrHandle.h"
@@ -17,6 +18,8 @@
 // ============================================================================
 // Basic math types
 // ============================================================================
+
+struct FloatInVec;
 
 struct Vec3f {
     float x;
@@ -35,6 +38,8 @@ struct Vec3f {
         y = vy;
         x = vx;
     }
+
+    void Set(FloatInVec vx, FloatInVec vy, FloatInVec vz);
 };
 
 struct Vec4fOps {
@@ -59,12 +64,7 @@ struct Mat44fOps {
 // Smart handle & service wrappers
 // ============================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct CopyPtrHandle {
@@ -99,6 +99,7 @@ struct ZeroU32 {
 
 class CutsceneKeyframeStream;
 class CutsceneChannelBase;
+struct CutsceneStepTime;
 class CutsceneTrackBase;
 class CutsceneTransformTrackBase;
 class CutsceneScene;
@@ -137,7 +138,6 @@ __forceinline PtrHandle<T> ClassFactory_Create(int32_t classId) {
     return res;
 }
 
-extern float __cdecl FastRand_NextFloat01();
 extern int32_t __cdecl Game_Snprintf(char *dst, size_t dstSize, const char *fmt, ...);
 extern int32_t __cdecl Game_StrncpySafe(char *dst, size_t dstSize, const char *src, size_t maxCount);
 struct Vec3fXYZ {
@@ -184,8 +184,9 @@ public:
     void RemoveOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
 };
 
-class MoviePlayer {
+class __declspec(align(8)) MoviePlayer {
 public:
+    void **m_vftable; // +0x00
     void StopAndClose();
     bool8_t OpenFile(const char *path);
     void SetVideoEnabled(bool8_t enabled);
@@ -406,20 +407,18 @@ public:
 
     CutsceneTrackBase();
     virtual ~CutsceneTrackBase();
-    virtual bool VSlot04() { return false; }
+    virtual bool IsTransformTrack() { return false; }
     virtual void VSlot08() {}
-    virtual void VSlot0C() {}
+    virtual void Deactivate() {}
     virtual void VSlot10() {}
     virtual void VSlot14() {}
-    virtual void VSlot18() {}
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual void VSlot1C() {}
-    virtual void VSlot20() {}
+    virtual void SyncAtFrameTime(const CutsceneStepTime &stepTime) {}
     virtual void VSlot24() {}
-    virtual void VSlot28() {}
-    virtual void VSlot2C() {}
+    virtual void SetPropertiesBulk(uint32_t count, const uint32_t *values);
+    virtual bool IsParentReady() { return true; }
     virtual void VSlot30() {}
-    virtual bool HasValidPreloadCondition() { return false; } // +0x34
-    virtual void Deactivate() {}
 
     void Init(
         int32_t trackTypeId,
@@ -430,7 +429,6 @@ public:
     );
     void AddChannel(CutsceneChannelBase *channel);
     CutsceneChannelPtr GetChannel(uint32_t index);
-    bool IsParentReady();
     void Activate();
     void *EvaluateChannelValuePtr(uint32_t channelIndex, float time);
 
@@ -460,6 +458,8 @@ public:
 
     CutsceneTransformTrackBase();
     virtual ~CutsceneTransformTrackBase() {}
+    virtual bool IsTransformTrack() { return true; }
+    virtual bool IsParentReady();
     virtual Vec4fOps GetPosition() const { return m_worldMatrix.row[3]; }
     virtual Mat44fOps GetWorldMatrix() const { return m_worldMatrix; }
 };
@@ -473,6 +473,8 @@ public:
     uint8_t m_padCD[3];
 
     CutsceneCameraTrackBase();
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick);
+    virtual void SyncAtFrameTime(const CutsceneStepTime &stepTime);
 };
 
 DSF_STATIC_ASSERT(sizeof(CutsceneCameraTrackBase) == 0xD0, cam_base_sz);
@@ -521,7 +523,7 @@ public:
     CutsceneCameraTrack();
     void ResetShake();
     void Activate();
-    bool IsReady();
+    virtual bool IsParentReady();
     void StepShakeLayer(CameraShakeLayer *layer, CutsceneChannelPtr channel, int32_t valueOffset);
 };
 
@@ -663,7 +665,7 @@ public:
     void DeactivateMood();
     void ActivateMood();
     void Activate();
-    void Deactivate();
+    virtual void Deactivate();
 
     CutsceneMoodTrack *ScalarDeletingDtor(uint32_t flags);
 };
@@ -723,6 +725,7 @@ extern const CutsceneChannelDesc g_CutsceneCharacterPreloadTrack_ChannelDesc;
 
 class CutsceneCharacterPreloadTrack : public CutsceneTrackBase {
 public:
+    virtual bool HasValidPreloadCondition() { return false; } // +0x34
     uint32_t m_properties[1]; // +0x84
 
     bool IsPreloaded();
@@ -749,6 +752,7 @@ class CutsceneEffectTrack : public CutsceneTrackBase {
 public:
     CutsceneEffectTrack();
     virtual ~CutsceneEffectTrack() {}
+    virtual void Deactivate() {}
 
     CutsceneTrackBase *BuildEventMatrix(Mat44fOps *outMat, const CutsceneEffectEvent *evt);
     CutsceneEffectTrack *ScalarDeletingDtor(uint32_t flags);

@@ -1,6 +1,8 @@
 #ifndef DSF_SPIKE_ZAP_REM_A_H
 #define DSF_SPIKE_ZAP_REM_A_H
 
+#include "common/SimulationSpeed.h"
+#include "world/WorldLightmap.h"
 #include "dsf_decomp.h"
 #include "citylock/CityLockManager.h"
 #include "zap/ZapAutoPilot.h"
@@ -107,6 +109,7 @@ struct SpatialRoadProxy {
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     WeakHandle<SpatialRoadProxy> GetSpatialRoadProxy() const;
     bool IsActive() const;
     const Mat44f *GetWorldMatrix();
@@ -206,7 +209,7 @@ public:
 
 class PlayerGamePlay {
 public:
-    uint8_t m_pad_00[4];
+    void   *m_vftable;           // +0x00
     uint8_t m_localPlayerIds[2]; // +0x04
     uint8_t m_pad_06[6];         // +0x06..+0x0B, Zap's view ends partway through the active flags
 
@@ -267,7 +270,6 @@ public:
 
     MenuSceneNode *GetSceneNode() const {
         MenuSceneNode *p = m_sceneNode;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -318,7 +320,6 @@ public:
 
     SoundTransitionAmbienceService *GetSoundTransitionAmbienceService() const {
         SoundTransitionAmbienceService *p = m_soundTransitionAmbienceService;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -336,7 +337,6 @@ public:
 
     OnlineIconManager *GetOnlineIconManager() const {
         OnlineIconManager *p = m_onlineIconManager;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -348,13 +348,11 @@ public:
 
     SNVMgr *GetSNVManager() const {
         SNVMgr *p = m_snvManager;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
     CityLockManager *GetCityLockManager() const {
         CityLockManager *p = m_cityLockManager;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -370,7 +368,6 @@ public:
 
     PlayerGamePlay *GetPlayerGamePlayManager() const {
         PlayerGamePlay *p = m_playerGamePlayManager;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -380,7 +377,6 @@ public:
 
     MinimapMarkerManager *GetMinimapMarkerManager() const {
         MinimapMarkerManager *p = m_minimapMarkerManager;
-        DSF_ASSERT(p != 0);
         return p;
     }
 
@@ -425,7 +421,6 @@ struct RoadNavProbeResult {
     __declspec(noinline) RoadNavProbeResult();
     const Vec4f *GetClosestPointPtr() const {
         const Vec4f *p = &m_closestPoint;
-        DSF_ASSERT(p != 0);
         return p;
     }
     const Vec4f &GetClosestPoint() const { return m_closestPoint; }
@@ -921,9 +916,7 @@ extern float g_ZapSettings_BoostDotMin;
 extern float g_ZapSettings_BoostDotGain;
 extern lua_State *g_luaState;
 
-extern void __cdecl WorldLightmap_SetChannelEnabled(bool8_t terrainEnabled, bool8_t buildingEnabled);
 extern void __cdecl GameAllocator_Free(void *ptr);
-extern void __cdecl Sim_SetSpeed(float speed);
 
 extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 extern void __cdecl lua_gettable(lua_State *L, int32_t idx);

@@ -33,46 +33,46 @@ Unindexed entries · `0x0086C500` `0x0086C540` `0x0086C600` `0x0086C670` `0x0088
 
 ## Relocation verification
 
-measured · `7c5b6d8d` · verifier v4
+measured · `48375147` · verifier v4
 
 A failed field takes precedence over an unproven one. Verified functions have neither. The verifier follows each named vtable at its PE address. The dashboard also counts failures from other table names at that address. Shared vtable slots count once. The code-only columns exclude table slots. Review flags can overlap any outcome.
 
 | Outcome | Dashboard functions | Dashboard bytes | Verifier functions | Verifier bytes | Code-only functions | Code-only bytes |
 |---|---:|---:|---:|---:|---:|---:|
-| verified | 2,470 | 196,493 | 2,470 | 196,493 | 2,579 | 204,131 |
-| unproven | 633 | 73,721 | 650 | 75,542 | 692 | 78,871 |
-| failed | 404 | 32,951 | 387 | 31,130 | 236 | 20,163 |
+| verified | 2,771 | 227,604 | 2,771 | 227,604 | 2,865 | 236,067 |
+| unproven | 338 | 43,170 | 355 | 44,991 | 412 | 47,495 |
+| failed | 398 | 32,391 | 381 | 30,570 | 230 | 19,603 |
 | unknown | 0 | 0 | 0 | 0 | 0 | 0 |
 
-**Relocation-verified coverage** · 13.5402% of native functions and 4.7725% by matched span. 820 verified functions have no relocation fields. 140 symbols have contradictory bindings (38 in code). 0 failed literal or constant checks.
+**Relocation-verified coverage** · 15.1902% of native functions and 5.5282% by matched span. 820 verified functions have no relocation fields. 115 symbols have contradictory bindings (38 in code). 0 failed literal or constant checks.
 
-13,978 observations cover 13,948 COFF fields at 13,735 distinct PE addresses. Several providers can share an address, and one COFF field can appear at several addresses.
+13,895 observations cover 13,865 COFF fields at 13,657 distinct PE addresses. Several providers can share an address, and one COFF field can appear at several addresses.
 
 | Observations | Verified | Unproven | Failed |
 |---|---:|---:|---:|
-| Annotated code | 10,290 | 1,852 | 289 |
-| Additional slots | 199 | 729 | 619 |
-| Total | 10,489 | 2,581 | 908 |
+| Annotated code | 10,879 | 1,269 | 283 |
+| Additional slots | 477 | 534 | 453 |
+| Total | 11,356 | 1,803 | 736 |
 
 ## CI and link readiness
 
-measured · `7c5b6d8d`
+measured · `48375147`
 
-**105 / 105 TUs compiled (100.00%)** · 242 / 242 standalone headers · 9 `/W3` warnings (0 in headers).
+**105 / 105 TUs compiled (100.00%)** · 263 / 263 standalone headers · 9 `/W3` warnings (0 in headers).
 
-**Link probe failed** · 0 LNK2005 symbols (0 strong duplicates, 0 COMDAT mismatches). The probe omits libraries and an entry point. The linker reported 2,617 unresolved externals. COFF identified 2,617 distinct names across 3,453 file/name pairs.
+**Link probe failed** · 0 LNK2005 symbols (0 strong duplicates, 0 COMDAT mismatches). The probe omits libraries and an entry point. The linker reported 2,574 unresolved externals. COFF identified 2,574 distinct names across 3,396 file/name pairs.
 
 | Unresolved COFF names | Count |
 |---|---:|
-| Landed VA mismatch | 42 |
-| Unmatched native | 2,156 |
+| Landed VA mismatch | 27 |
+| Unmatched native | 2,144 |
 | Expected CRT / Win32 / middleware | 284 |
-| Synthetic | 135 |
+| Synthetic | 119 |
 
 
 ## Regressions
 
-**Unknown** · Supply `--prev-dashboard previous/dashboard.json` to compare snapshots.
+0 regressions in comparable metrics.
 
 ## Native bands
 
@@ -231,21 +231,21 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `pip_civilian_traffic.cpp` | 48 | 4,399 | 5 | 0 | 0 | 0 | [87](../docs/REMATCH.md#L87), [192](../docs/REMATCH.md#L192), [214](../docs/REMATCH.md#L214), [234](../docs/REMATCH.md#L234), [266](../docs/REMATCH.md#L266), [282](../docs/REMATCH.md#L282), [295](../docs/REMATCH.md#L295) |
 | `traffic_lane_movie.cpp` | 48 | 3,148 | 1 | 1 | 1 | 0 | [75](../docs/REMATCH.md#L75), [235](../docs/REMATCH.md#L235), [238](../docs/REMATCH.md#L238), [266](../docs/REMATCH.md#L266), [287](../docs/REMATCH.md#L287), [300](../docs/REMATCH.md#L300) |
 | `traffic_road_selector.cpp` | 48 | 5,385 | 5 | 0 | 0 | 12 | [95](../docs/REMATCH.md#L95), [206](../docs/REMATCH.md#L206), [231](../docs/REMATCH.md#L231), [236](../docs/REMATCH.md#L236), [250](../docs/REMATCH.md#L250), [253](../docs/REMATCH.md#L253), [259](../docs/REMATCH.md#L259), [261](../docs/REMATCH.md#L261), [282](../docs/REMATCH.md#L282) |
-| **network** | 240 | 20,297 | 25 | 7 | 3 | 11 |  |
+| **network** | 240 | 20,297 | 25 | 8 | 3 | 11 |  |
 | `mood_loading_online_error.cpp` | 48 | 4,898 | 6 | 0 | 0 | 11 | [73](../docs/REMATCH.md#L73), [108](../docs/REMATCH.md#L108), [197](../docs/REMATCH.md#L197), [219](../docs/REMATCH.md#L219), [237](../docs/REMATCH.md#L237), [247](../docs/REMATCH.md#L247), [322](../docs/REMATCH.md#L322) |
 | `network_event_sno.cpp` | 42 | 3,853 | 3 | 3 | 0 | 0 | [57](../docs/REMATCH.md#L57), [160](../docs/REMATCH.md#L160) |
 | `online_session_base.cpp` | 48 | 3,372 | 1 | 2 | 2 | 0 | [99](../docs/REMATCH.md#L99), [260](../docs/REMATCH.md#L260), [269](../docs/REMATCH.md#L269), [281](../docs/REMATCH.md#L281), [320](../docs/REMATCH.md#L320) |
 | `orbit_string_online_access.cpp` | 48 | 4,566 | 13 | 1 | 1 | 0 | [86](../docs/REMATCH.md#L86), [130](../docs/REMATCH.md#L130), [152](../docs/REMATCH.md#L152), [163](../docs/REMATCH.md#L163), [186](../docs/REMATCH.md#L186), [313](../docs/REMATCH.md#L313), [320](../docs/REMATCH.md#L320) |
-| `sno_snv_managers.cpp` | 50 | 3,531 | 2 | 1 | 0 | 0 | [66](../docs/REMATCH.md#L66), [288](../docs/REMATCH.md#L288), [294](../docs/REMATCH.md#L294) |
+| `sno_snv_managers.cpp` | 50 | 3,531 | 2 | 2 | 0 | 0 | [66](../docs/REMATCH.md#L66), [288](../docs/REMATCH.md#L288), [294](../docs/REMATCH.md#L294) |
 | `snv_vehicle.cpp` | 1 | 12 | 0 | 0 | 0 | 0 | [144](../docs/REMATCH.md#L144) |
 | `traffic_event_ids.cpp` | 3 | 65 | 0 | 0 | 0 | 0 | [143](../docs/REMATCH.md#L143) |
 | **profile** | 99 | 11,705 | 13 | 0 | 0 | 0 |  |
 | `input_control_sets.cpp` | 33 | 4,830 | 13 | 0 | 0 | 0 | [103](../docs/REMATCH.md#L103), [106](../docs/REMATCH.md#L106), [246](../docs/REMATCH.md#L246), [256](../docs/REMATCH.md#L256), [296](../docs/REMATCH.md#L296) |
 | `profile_ext.cpp` | 42 | 4,519 | 0 | 0 | 0 | 0 | [35](../docs/REMATCH.md#L35), [38](../docs/REMATCH.md#L38), [151](../docs/REMATCH.md#L151), [187](../docs/REMATCH.md#L187), [200](../docs/REMATCH.md#L200), [203](../docs/REMATCH.md#L203), [208](../docs/REMATCH.md#L208), [209](../docs/REMATCH.md#L209), [228](../docs/REMATCH.md#L228), [299](../docs/REMATCH.md#L299) |
 | `profile_manager.cpp` | 24 | 2,356 | 0 | 0 | 0 | 0 | [239](../docs/REMATCH.md#L239), [285](../docs/REMATCH.md#L285) |
-| **render** | 175 | 16,277 | 10 | 13 | 10 | 21 |  |
-| `graphics_manager_core.cpp` | 48 | 3,827 | 4 | 5 | 5 | 0 | [77](../docs/REMATCH.md#L77), [131](../docs/REMATCH.md#L131), [263](../docs/REMATCH.md#L263) |
-| `graphics_resource_mgr.cpp` | 41 | 5,302 | 5 | 2 | 4 | 20 | [92](../docs/REMATCH.md#L92), [134](../docs/REMATCH.md#L134), [204](../docs/REMATCH.md#L204), [224](../docs/REMATCH.md#L224), [243](../docs/REMATCH.md#L243) |
+| **render** | 175 | 16,277 | 10 | 13 | 6 | 21 |  |
+| `graphics_manager_core.cpp` | 48 | 3,827 | 4 | 5 | 3 | 0 | [77](../docs/REMATCH.md#L77), [131](../docs/REMATCH.md#L131), [263](../docs/REMATCH.md#L263) |
+| `graphics_resource_mgr.cpp` | 41 | 5,302 | 5 | 2 | 2 | 20 | [92](../docs/REMATCH.md#L92), [134](../docs/REMATCH.md#L134), [204](../docs/REMATCH.md#L204), [224](../docs/REMATCH.md#L224), [243](../docs/REMATCH.md#L243) |
 | `renderer_math_params.cpp` | 43 | 4,146 | 1 | 6 | 0 | 1 | [68](../docs/REMATCH.md#L68), [131](../docs/REMATCH.md#L131), [316](../docs/REMATCH.md#L316) |
 | `scene_render_view.cpp` | 43 | 3,002 | 0 | 0 | 1 | 0 | [76](../docs/REMATCH.md#L76), [126](../docs/REMATCH.md#L126), [251](../docs/REMATCH.md#L251), [271](../docs/REMATCH.md#L271) |
 | **replay** | 190 | 15,222 | 2 | 1 | 0 | 1 |  |
@@ -268,7 +268,7 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `multiplayer_online_hud.cpp` | 48 | 3,102 | 1 | 9 | 0 | 0 | [96](../docs/REMATCH.md#L96), [264](../docs/REMATCH.md#L264), [281](../docs/REMATCH.md#L281), [302](../docs/REMATCH.md#L302) |
 | `singleplayer_hud_online.cpp` | 48 | 4,819 | 2 | 1 | 1 | 0 | [101](../docs/REMATCH.md#L101), [132](../docs/REMATCH.md#L132), [207](../docs/REMATCH.md#L207), [267](../docs/REMATCH.md#L267), [289](../docs/REMATCH.md#L289), [302](../docs/REMATCH.md#L302) |
 | `ui_font_dialog.cpp` | 48 | 3,756 | 1 | 0 | 1 | 3 | [60](../docs/REMATCH.md#L60), [129](../docs/REMATCH.md#L129), [233](../docs/REMATCH.md#L233), [254](../docs/REMATCH.md#L254) |
-| **vehicle** | 331 | 26,921 | 19 | 2 | 2 | 24 |  |
+| **vehicle** | 331 | 26,921 | 19 | 5 | 2 | 24 |  |
 | `felony_events_lists.cpp` | 27 | 1,160 | 1 | 0 | 0 | 0 | [107](../docs/REMATCH.md#L107), [119](../docs/REMATCH.md#L119), [272](../docs/REMATCH.md#L272) |
 | `felony_vehicle_core.cpp` | 5 | 120 | 0 | 0 | 0 | 0 | [272](../docs/REMATCH.md#L272) |
 | `game_vehicle_core.cpp` | 34 | 932 | 0 | 0 | 0 | 0 | [117](../docs/REMATCH.md#L117), [161](../docs/REMATCH.md#L161) |
@@ -278,7 +278,7 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `lane_track_trajectory_entries.cpp` | 2 | 4 | 0 | 0 | 0 | 0 | [179](../docs/REMATCH.md#L179) |
 | `player_analysis_felony.cpp` | 45 | 4,297 | 2 | 0 | 0 | 0 | [47](../docs/REMATCH.md#L47), [139](../docs/REMATCH.md#L139), [142](../docs/REMATCH.md#L142), [216](../docs/REMATCH.md#L216), [255](../docs/REMATCH.md#L255) |
 | `vehicle_sim_anchor_getters.cpp` | 3 | 34 | 0 | 0 | 0 | 3 | [147](../docs/REMATCH.md#L147) |
-| `vehicle_sim_arbiter.cpp` | 41 | 4,281 | 6 | 2 | 0 | 19 | [94](../docs/REMATCH.md#L94), [220](../docs/REMATCH.md#L220) |
+| `vehicle_sim_arbiter.cpp` | 41 | 4,281 | 6 | 5 | 0 | 19 | [94](../docs/REMATCH.md#L94), [220](../docs/REMATCH.md#L220) |
 | `vehicle_spec_vsct.cpp` | 41 | 3,139 | 7 | 0 | 0 | 1 | [58](../docs/REMATCH.md#L58), [116](../docs/REMATCH.md#L116), [213](../docs/REMATCH.md#L213), [307](../docs/REMATCH.md#L307) |
 | **world** | 362 | 30,063 | 19 | 10 | 10 | 27 |  |
 | `assist_manager_ctor.cpp` | 1 | 75 | 0 | 0 | 0 | 0 | [149](../docs/REMATCH.md#L149) |
@@ -315,109 +315,109 @@ Outcome counts cover masked-exact functions. External names and collisions may a
 | Source | Verified | Unproven | Failed | Unknown | CI | /W3 | LNK2005 | Unresolved |
 |---|---:|---:|---:|---:|---|---:|---:|---:|
 | `ai/ai_path_manager_stuck.cpp` | 36 | 3 | 2 | 0 | unresolved | 0 | 0 | 21 |
-| `ai/ai_vehicle_pathfinder.cpp` | 34 | 7 | 5 | 0 | unresolved | 0 | 0 | 47 |
-| `audio/audio_manager.cpp` | 27 | 14 | 4 | 0 | unresolved | 0 | 0 | 29 |
-| `audio/audio_subsystems.cpp` | 21 | 27 | 1 | 0 | unresolved | 0 | 0 | 43 |
+| `ai/ai_vehicle_pathfinder.cpp` | 41 | 0 | 5 | 0 | unresolved | 0 | 0 | 47 |
+| `audio/audio_manager.cpp` | 41 | 0 | 4 | 0 | unresolved | 0 | 0 | 29 |
+| `audio/audio_subsystems.cpp` | 48 | 0 | 1 | 0 | unresolved | 0 | 0 | 42 |
 | `audio/commentary_event_accessors.cpp` | 5 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `audio/commentary_manager_core.cpp` | 38 | 1 | 3 | 0 | unresolved | 0 | 0 | 28 |
-| `audio/dialogs_leaderboard_oneshot.cpp` | 34 | 9 | 2 | 0 | unresolved | 0 | 0 | 27 |
-| `audio/sim120hz_audio_bridge.cpp` | 39 | 3 | 5 | 0 | unresolved | 0 | 0 | 34 |
-| `audio/speech_particle_commentary.cpp` | 26 | 19 | 0 | 0 | unresolved | 1 | 0 | 41 |
+| `audio/dialogs_leaderboard_oneshot.cpp` | 38 | 5 | 2 | 0 | unresolved | 0 | 0 | 27 |
+| `audio/sim120hz_audio_bridge.cpp` | 41 | 1 | 5 | 0 | unresolved | 0 | 0 | 32 |
+| `audio/speech_particle_commentary.cpp` | 39 | 6 | 0 | 0 | unresolved | 1 | 0 | 41 |
 | `camera/camera.cpp` | 14 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `camera/camera_controller_scene.cpp` | 33 | 4 | 5 | 0 | unresolved | 0 | 0 | 20 |
+| `camera/camera_controller_scene.cpp` | 36 | 1 | 5 | 0 | unresolved | 0 | 0 | 20 |
 | `camera/camera_scene_cross_tu.cpp` | 2 | 0 | 0 | 0 | unresolved | 0 | 0 | 3 |
 | `camera/camera_system.cpp` | 18 | 0 | 1 | 0 | unresolved | 0 | 0 | 18 |
 | `citylock/citylock_active_barrier.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `citylock/citylock_barrier_builder.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `citylock/citylock_barriers.cpp` | 39 | 4 | 0 | 0 | unresolved | 0 | 0 | 34 |
+| `citylock/citylock_barriers.cpp` | 43 | 0 | 0 | 0 | unresolved | 0 | 0 | 34 |
 | `citylock/route_arrow_array.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `citylock/route_arrows_tracking.cpp` | 40 | 2 | 3 | 0 | unresolved | 0 | 0 | 51 |
-| `cockpit/cockpit_occupant.cpp` | 39 | 4 | 2 | 0 | unresolved | 0 | 0 | 29 |
+| `citylock/route_arrows_tracking.cpp` | 43 | 0 | 2 | 0 | unresolved | 0 | 0 | 51 |
+| `cockpit/cockpit_occupant.cpp` | 42 | 1 | 2 | 0 | unresolved | 0 | 0 | 29 |
 | `cockpit/pedestrian_accessories.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `core/calibration_core.cpp` | 4 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `core/gear_core.cpp` | 12 | 2 | 23 | 0 | unresolved | 0 | 0 | 42 |
-| `core/vehicle_shadow_engine_slots.cpp` | 10 | 4 | 34 | 0 | unresolved | 0 | 0 | 47 |
-| `cutscene/cutscene_director_audio.cpp` | 35 | 9 | 0 | 0 | unresolved | 0 | 0 | 47 |
-| `cutscene/cutscene_track_core.cpp` | 30 | 4 | 10 | 0 | unresolved | 0 | 0 | 14 |
-| `cutscene/cutscene_track_types.cpp` | 31 | 4 | 12 | 0 | unresolved | 0 | 0 | 54 |
-| `fx/dynamic_light_pool.cpp` | 34 | 7 | 0 | 0 | unresolved | 0 | 0 | 26 |
-| `fx/particle_explosions.cpp` | 31 | 9 | 6 | 0 | unresolved | 0 | 0 | 31 |
-| `lua/lua_host.cpp` | 39 | 8 | 0 | 0 | unresolved | 3 | 0 | 69 |
-| `lua/lua_markers_props.cpp` | 26 | 11 | 11 | 0 | unresolved | 0 | 0 | 104 |
-| `lua/lua_modules_felony_shop.cpp` | 19 | 13 | 16 | 0 | unresolved | 0 | 0 | 76 |
+| `core/vehicle_shadow_engine_slots.cpp` | 13 | 1 | 34 | 0 | unresolved | 0 | 0 | 46 |
+| `cutscene/cutscene_director_audio.cpp` | 41 | 3 | 0 | 0 | unresolved | 0 | 0 | 47 |
+| `cutscene/cutscene_track_core.cpp` | 33 | 1 | 10 | 0 | unresolved | 0 | 0 | 14 |
+| `cutscene/cutscene_track_types.cpp` | 33 | 2 | 12 | 0 | unresolved | 0 | 0 | 54 |
+| `fx/dynamic_light_pool.cpp` | 39 | 2 | 0 | 0 | unresolved | 0 | 0 | 25 |
+| `fx/particle_explosions.cpp` | 41 | 2 | 3 | 0 | unresolved | 0 | 0 | 30 |
+| `lua/lua_host.cpp` | 43 | 4 | 0 | 0 | unresolved | 3 | 0 | 67 |
+| `lua/lua_markers_props.cpp` | 28 | 9 | 11 | 0 | unresolved | 0 | 0 | 104 |
+| `lua/lua_modules_felony_shop.cpp` | 20 | 12 | 16 | 0 | unresolved | 0 | 0 | 76 |
 | `lua/lua_race_atlas_modules.cpp` | 31 | 0 | 17 | 0 | unresolved | 0 | 0 | 108 |
-| `lua/lua_spawn_routes_modules.cpp` | 24 | 3 | 21 | 0 | unresolved | 0 | 0 | 90 |
-| `lua/lua_spool_props_modules.cpp` | 21 | 11 | 15 | 0 | unresolved | 1 | 0 | 89 |
+| `lua/lua_spawn_routes_modules.cpp` | 26 | 1 | 21 | 0 | unresolved | 0 | 0 | 90 |
+| `lua/lua_spool_props_modules.cpp` | 23 | 9 | 15 | 0 | unresolved | 1 | 0 | 88 |
 | `minimap/minimap_mspace.cpp` | 30 | 12 | 3 | 0 | unresolved | 0 | 0 | 34 |
-| `minimap/pip_civilian_traffic.cpp` | 33 | 13 | 2 | 0 | unresolved | 0 | 0 | 35 |
-| `minimap/traffic_lane_movie.cpp` | 36 | 10 | 2 | 0 | unresolved | 0 | 0 | 38 |
-| `minimap/traffic_road_selector.cpp` | 35 | 11 | 2 | 0 | unresolved | 0 | 0 | 39 |
-| `network/mood_loading_online_error.cpp` | 28 | 19 | 1 | 0 | unresolved | 0 | 0 | 38 |
-| `network/network_event_sno.cpp` | 24 | 10 | 8 | 0 | unresolved | 0 | 0 | 25 |
-| `network/online_session_base.cpp` | 16 | 30 | 2 | 0 | unresolved | 0 | 0 | 53 |
-| `network/orbit_string_online_access.cpp` | 22 | 24 | 2 | 0 | unresolved | 0 | 0 | 49 |
-| `network/sno_snv_managers.cpp` | 34 | 11 | 5 | 0 | unresolved | 0 | 0 | 43 |
+| `minimap/pip_civilian_traffic.cpp` | 36 | 10 | 2 | 0 | unresolved | 0 | 0 | 35 |
+| `minimap/traffic_lane_movie.cpp` | 39 | 7 | 2 | 0 | unresolved | 0 | 0 | 38 |
+| `minimap/traffic_road_selector.cpp` | 38 | 8 | 2 | 0 | unresolved | 0 | 0 | 39 |
+| `network/mood_loading_online_error.cpp` | 30 | 17 | 1 | 0 | unresolved | 0 | 0 | 37 |
+| `network/network_event_sno.cpp` | 24 | 10 | 8 | 0 | unresolved | 0 | 0 | 24 |
+| `network/online_session_base.cpp` | 17 | 29 | 2 | 0 | unresolved | 0 | 0 | 51 |
+| `network/orbit_string_online_access.cpp` | 26 | 20 | 2 | 0 | unresolved | 0 | 0 | 48 |
+| `network/sno_snv_managers.cpp` | 36 | 9 | 5 | 0 | unresolved | 0 | 0 | 42 |
 | `network/snv_vehicle.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `network/traffic_event_ids.cpp` | 3 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `profile/input_control_sets.cpp` | 29 | 2 | 2 | 0 | unresolved | 2 | 0 | 28 |
-| `profile/profile_ext.cpp` | 30 | 7 | 5 | 0 | unresolved | 2 | 0 | 34 |
+| `profile/profile_ext.cpp` | 37 | 0 | 5 | 0 | unresolved | 2 | 0 | 34 |
 | `profile/profile_manager.cpp` | 23 | 0 | 1 | 0 | unresolved | 0 | 0 | 25 |
-| `render/graphics_manager_core.cpp` | 39 | 9 | 0 | 0 | unresolved | 0 | 0 | 68 |
-| `render/graphics_resource_mgr.cpp` | 27 | 13 | 1 | 0 | unresolved | 0 | 0 | 91 |
-| `render/renderer_math_params.cpp` | 37 | 6 | 0 | 0 | unresolved | 0 | 0 | 30 |
-| `render/scene_render_view.cpp` | 29 | 3 | 11 | 0 | unresolved | 0 | 0 | 43 |
-| `replay/film_director_ui.cpp` | 23 | 17 | 2 | 0 | unresolved | 0 | 0 | 70 |
+| `render/graphics_manager_core.cpp` | 46 | 2 | 0 | 0 | unresolved | 0 | 0 | 68 |
+| `render/graphics_resource_mgr.cpp` | 32 | 8 | 1 | 0 | unresolved | 0 | 0 | 91 |
+| `render/renderer_math_params.cpp` | 42 | 1 | 0 | 0 | unresolved | 0 | 0 | 30 |
+| `render/scene_render_view.cpp` | 34 | 0 | 9 | 0 | unresolved | 0 | 0 | 42 |
+| `replay/film_director_ui.cpp` | 32 | 8 | 2 | 0 | unresolved | 0 | 0 | 69 |
 | `replay/replay_core.cpp` | 5 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `replay/replay_game_state.cpp` | 33 | 8 | 0 | 0 | unresolved | 0 | 0 | 15 |
-| `replay/replay_spooler_snap.cpp` | 31 | 2 | 2 | 0 | unresolved | 0 | 0 | 12 |
+| `replay/replay_game_state.cpp` | 39 | 2 | 0 | 0 | unresolved | 0 | 0 | 15 |
+| `replay/replay_spooler_snap.cpp` | 33 | 0 | 2 | 0 | unresolved | 0 | 0 | 12 |
 | `replay/replay_stream.cpp` | 23 | 0 | 2 | 0 | unresolved | 0 | 0 | 13 |
-| `replay/replay_system.cpp` | 17 | 2 | 0 | 0 | unresolved | 0 | 0 | 26 |
-| `replay/replay_vehicle.cpp` | 22 | 1 | 0 | 0 | unresolved | 0 | 0 | 12 |
-| `scoring/flow_states_scoring.cpp` | 23 | 4 | 18 | 0 | unresolved | 0 | 0 | 53 |
-| `scoring/flow_states_tail.cpp` | 24 | 7 | 17 | 0 | unresolved | 0 | 0 | 56 |
-| `scoring/player_gameplay.cpp` | 37 | 8 | 0 | 0 | unresolved | 0 | 0 | 36 |
-| `ui/frontend_singleplayer_hud.cpp` | 41 | 5 | 2 | 0 | unresolved | 0 | 0 | 63 |
-| `ui/garage_frontend.cpp` | 35 | 10 | 3 | 0 | unresolved | 0 | 0 | 56 |
-| `ui/menu_controller_ops.cpp` | 25 | 20 | 3 | 0 | unresolved | 0 | 0 | 51 |
-| `ui/mmdk_menu_controller.cpp` | 22 | 5 | 21 | 0 | unresolved | 0 | 0 | 105 |
-| `ui/multiplayer_online_hud.cpp` | 43 | 3 | 2 | 0 | unresolved | 0 | 0 | 38 |
-| `ui/singleplayer_hud_online.cpp` | 37 | 8 | 3 | 0 | unresolved | 0 | 0 | 42 |
-| `ui/ui_font_dialog.cpp` | 34 | 13 | 1 | 0 | unresolved | 0 | 0 | 29 |
+| `replay/replay_system.cpp` | 19 | 0 | 0 | 0 | unresolved | 0 | 0 | 24 |
+| `replay/replay_vehicle.cpp` | 22 | 1 | 0 | 0 | unresolved | 0 | 0 | 11 |
+| `scoring/flow_states_scoring.cpp` | 25 | 2 | 18 | 0 | unresolved | 0 | 0 | 52 |
+| `scoring/flow_states_tail.cpp` | 27 | 4 | 17 | 0 | unresolved | 0 | 0 | 55 |
+| `scoring/player_gameplay.cpp` | 41 | 4 | 0 | 0 | unresolved | 0 | 0 | 35 |
+| `ui/frontend_singleplayer_hud.cpp` | 44 | 2 | 2 | 0 | unresolved | 0 | 0 | 60 |
+| `ui/garage_frontend.cpp` | 40 | 5 | 3 | 0 | unresolved | 0 | 0 | 56 |
+| `ui/menu_controller_ops.cpp` | 44 | 1 | 3 | 0 | unresolved | 0 | 0 | 45 |
+| `ui/mmdk_menu_controller.cpp` | 25 | 2 | 21 | 0 | unresolved | 0 | 0 | 91 |
+| `ui/multiplayer_online_hud.cpp` | 46 | 0 | 2 | 0 | unresolved | 0 | 0 | 37 |
+| `ui/singleplayer_hud_online.cpp` | 42 | 3 | 3 | 0 | unresolved | 0 | 0 | 41 |
+| `ui/ui_font_dialog.cpp` | 42 | 5 | 1 | 0 | unresolved | 0 | 0 | 26 |
 | `vehicle/felony_events_lists.cpp` | 20 | 0 | 7 | 0 | unresolved | 0 | 0 | 24 |
-| `vehicle/felony_vehicle_core.cpp` | 2 | 1 | 2 | 0 | unresolved | 0 | 0 | 8 |
-| `vehicle/game_vehicle_core.cpp` | 33 | 1 | 0 | 0 | unresolved | 0 | 0 | 18 |
-| `vehicle/game_vehicle_ext.cpp` | 41 | 1 | 0 | 0 | unresolved | 0 | 0 | 44 |
-| `vehicle/game_vehicle_kinematics.cpp` | 46 | 2 | 0 | 0 | unresolved | 0 | 0 | 63 |
-| `vehicle/lane_track_trajectory.cpp` | 34 | 5 | 4 | 0 | unresolved | 0 | 0 | 47 |
+| `vehicle/felony_vehicle_core.cpp` | 3 | 0 | 2 | 0 | unresolved | 0 | 0 | 8 |
+| `vehicle/game_vehicle_core.cpp` | 34 | 0 | 0 | 0 | unresolved | 0 | 0 | 18 |
+| `vehicle/game_vehicle_ext.cpp` | 42 | 0 | 0 | 0 | unresolved | 0 | 0 | 44 |
+| `vehicle/game_vehicle_kinematics.cpp` | 47 | 1 | 0 | 0 | unresolved | 0 | 0 | 63 |
+| `vehicle/lane_track_trajectory.cpp` | 38 | 1 | 4 | 0 | unresolved | 0 | 0 | 47 |
 | `vehicle/lane_track_trajectory_entries.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `vehicle/player_analysis_felony.cpp` | 38 | 4 | 3 | 0 | unresolved | 0 | 0 | 30 |
 | `vehicle/vehicle_sim_anchor_getters.cpp` | 3 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `vehicle/vehicle_sim_arbiter.cpp` | 33 | 7 | 1 | 0 | unresolved | 0 | 0 | 35 |
-| `vehicle/vehicle_spec_vsct.cpp` | 37 | 3 | 1 | 0 | unresolved | 0 | 0 | 24 |
+| `vehicle/vehicle_sim_arbiter.cpp` | 36 | 4 | 1 | 0 | unresolved | 0 | 0 | 35 |
+| `vehicle/vehicle_spec_vsct.cpp` | 38 | 2 | 1 | 0 | unresolved | 0 | 0 | 24 |
 | `world/assist_manager_ctor.cpp` | 0 | 1 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `world/atrd_record.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `world/chunk_providers_async.cpp` | 31 | 6 | 10 | 0 | unresolved | 0 | 0 | 30 |
-| `world/chunk_providers_audio.cpp` | 31 | 4 | 7 | 0 | unresolved | 0 | 0 | 31 |
-| `world/chunk_providers_prop_bill.cpp` | 34 | 6 | 5 | 0 | unresolved | 0 | 0 | 24 |
+| `world/chunk_providers_async.cpp` | 36 | 1 | 10 | 0 | unresolved | 0 | 0 | 30 |
+| `world/chunk_providers_audio.cpp` | 35 | 0 | 7 | 0 | unresolved | 0 | 0 | 31 |
+| `world/chunk_providers_prop_bill.cpp` | 35 | 5 | 5 | 0 | unresolved | 0 | 0 | 24 |
 | `world/hinf_prop_system.cpp` | 38 | 4 | 2 | 0 | unresolved | 0 | 0 | 27 |
-| `world/orphanage_assist.cpp` | 37 | 2 | 3 | 0 | unresolved | 0 | 0 | 31 |
-| `world/runtime_prop_fragments.cpp` | 35 | 12 | 1 | 0 | unresolved | 0 | 0 | 27 |
-| `world/skydome_animated_prop.cpp` | 28 | 15 | 1 | 0 | unresolved | 0 | 0 | 40 |
+| `world/orphanage_assist.cpp` | 39 | 0 | 3 | 0 | unresolved | 0 | 0 | 31 |
+| `world/runtime_prop_fragments.cpp` | 37 | 10 | 1 | 0 | unresolved | 0 | 0 | 26 |
+| `world/skydome_animated_prop.cpp` | 30 | 13 | 1 | 0 | unresolved | 0 | 0 | 39 |
 | `world/speech_chunk_data.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `world/world_streaming.cpp` | 36 | 10 | 0 | 0 | unresolved | 0 | 0 | 45 |
-| `zap/citylock_autopilot.cpp` | 22 | 3 | 0 | 0 | unresolved | 0 | 0 | 35 |
-| `zap/player_zap_controller.cpp` | 28 | 2 | 0 | 0 | unresolved | 0 | 0 | 5 |
+| `world/world_streaming.cpp` | 38 | 8 | 0 | 0 | unresolved | 0 | 0 | 45 |
+| `zap/citylock_autopilot.cpp` | 25 | 0 | 0 | 0 | unresolved | 0 | 0 | 35 |
+| `zap/player_zap_controller.cpp` | 30 | 0 | 0 | 0 | unresolved | 0 | 0 | 5 |
 | `zap/zap_attack_shield.cpp` | 10 | 10 | 2 | 0 | unresolved | 0 | 0 | 16 |
-| `zap/zap_camera_ctrls.cpp` | 2 | 9 | 9 | 0 | unresolved | 0 | 0 | 19 |
+| `zap/zap_camera_ctrls.cpp` | 8 | 3 | 9 | 0 | unresolved | 0 | 0 | 19 |
 | `zap/zap_core.cpp` | 12 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `zap/zap_core_extended.cpp` | 9 | 23 | 1 | 0 | unresolved | 0 | 0 | 69 |
-| `zap/zap_events_tasks.cpp` | 7 | 10 | 8 | 0 | unresolved | 0 | 0 | 31 |
+| `zap/zap_core_extended.cpp` | 11 | 21 | 1 | 0 | unresolved | 0 | 0 | 69 |
+| `zap/zap_events_tasks.cpp` | 17 | 0 | 8 | 0 | unresolved | 0 | 0 | 30 |
 | `zap/zap_input_controller.cpp` | 16 | 2 | 2 | 0 | unresolved | 0 | 0 | 15 |
 | `zap/zap_lists_settings.cpp` | 14 | 1 | 2 | 0 | unresolved | 0 | 0 | 11 |
-| `zap/zap_selector_spawn.cpp` | 9 | 2 | 3 | 0 | unresolved | 0 | 0 | 20 |
-| `zap/zap_state.cpp` | 2 | 8 | 0 | 0 | unresolved | 0 | 0 | 17 |
-| `zap/zap_transition_enter_l0.cpp` | 18 | 2 | 5 | 0 | unresolved | 0 | 0 | 61 |
-| `zap/zap_transition_tasks_l5.cpp` | 0 | 0 | 4 | 0 | unresolved | 0 | 0 | 10 |
+| `zap/zap_selector_spawn.cpp` | 10 | 1 | 3 | 0 | unresolved | 0 | 0 | 20 |
+| `zap/zap_state.cpp` | 6 | 4 | 0 | 0 | unresolved | 0 | 0 | 17 |
+| `zap/zap_transition_enter_l0.cpp` | 20 | 0 | 5 | 0 | unresolved | 0 | 0 | 59 |
+| `zap/zap_transition_tasks_l5.cpp` | 0 | 0 | 4 | 0 | unresolved | 0 | 0 | 9 |
 | `zap/zap_visual_controller.cpp` | 10 | 2 | 0 | 0 | unresolved | 0 | 0 | 17 |
 
 ## Progress by commit
@@ -453,4 +453,4 @@ Outcome counts cover masked-exact functions. External names and collisions may a
 
 ## Knowledge base
 
-19,191 functions · 9,582 fields · 2,077 globals · 1,661 vtables · 2,597 lua records
+19,334 functions · 9,582 fields · 2,094 globals · 1,678 vtables · 2,597 lua records

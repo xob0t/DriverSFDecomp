@@ -373,7 +373,9 @@ void FontManager::UnregisterFont(Font *font) {
         ++it;
     }
     if (it != m_fonts.End()) {
-        m_fonts.Erase(it);
+        FixedVector<Font *, 10>::Iterator pos;
+        pos.m_ptr = it;
+        m_fonts.Erase(pos);
     }
 }
 
@@ -382,13 +384,13 @@ void FontManager::LoadFontsChunk() {
     FixedVector<void *, 8> deps;
     deps.m_count = 0;
 
-    m_fontsChunkHandle = LoadVolatilePtr(GetUiEngine()->m_asyncFChunkLoader)->CreateRequest(FChunkRequestFlags()).m_ptr;
+    m_fontsChunkHandle = LoadVolatilePtr(GetUiEngine()->m_asyncFChunkLoader)->CreateRequest(FChunkRequestFlags()).ptr;
 
     deps.PushBack(GetUiEngine()->m_graphicsManager);
     deps.PushBack(this);
 
-    m_fontsChunkHandle->Init(deps.BeginIter(), deps.EndIter(), 1, "Media\\fonts.fchunk", &k_FontsChunkTag, 0);
-    GetAsyncFChunkLoader()->SubmitRequest(m_fontsChunkHandle);
+    m_fontsChunkHandle->Init(deps.BeginIter(), deps.EndIter(), 1, "Media\\fonts.fchunk", "GUI", 0);
+    GetAsyncFChunkLoader()->SubmitRequest(static_cast<ChunkBatchLoader *>(m_fontsChunkHandle));
 }
 
 // FUNCTION: DRIVER 0x00729A50
@@ -562,7 +564,7 @@ void SystemMessageDialog::SetResponseAndDismiss(int32_t responseCode) {
 }
 
 // FUNCTION: DRIVER 0x0072A780
-void __stdcall MmDkHost_PushOrJumpScreen(MenuController *menuHost, const char *screenName, bool8_t replaceTop) {
+void ConnectingDialog::PushOrJumpScreen(MenuController *menuHost, const char *screenName, bool8_t replaceTop) {
     if (replaceTop != 0) {
         if (menuHost->m_mmdkMenu != 0) {
             menuHost->m_mmdkMenu->JumpToScreen(screenName);

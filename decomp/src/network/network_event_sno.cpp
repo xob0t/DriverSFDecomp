@@ -476,7 +476,7 @@ void SNO::UnpackUpdate(NetBitStream *stream) {
 void SNO::SetIsLocal(bool8_t isLocal) {
     SetIsLocalInline(isLocal);
     if (m_isInitialised != 0) {
-        CallLuaFunction("SNOSetIsLocal", g_LuaFmt_RegisterLocalPlayer, m_netId, m_snoType, isLocal);
+        CallLuaFunction("SNOSetIsLocal", "iii", m_netId, m_snoType, isLocal);
     }
 }
 

@@ -198,7 +198,7 @@ public:
 // MmDk ResourceFactory
 // =========================================================================
 
-class MmDkIResourceFactory {
+class __declspec(novtable) MmDkIResourceFactory {
 public:
     void *m_owner; // +0x04
 
@@ -210,35 +210,35 @@ public:
     virtual void VSlot03();          // +0x0C
     virtual void VSlot04();          // +0x10
     virtual void VSlot05();          // +0x14
-    virtual void VSlot06();          // +0x18
+    virtual MmDkIResBase *CreateCResText(void *owner) = 0; // +0x18
     virtual void VSlot07();          // +0x1C
-    virtual void VSlot08();          // +0x20
+    virtual MmDkIResBase *CreateCLocalize(void *owner) = 0; // +0x20
     virtual void VSlot09();          // +0x24
     virtual void VSlot10();          // +0x28
     virtual void VSlot11();          // +0x2C
     virtual void VSlot12();          // +0x30
     virtual void VSlot13();          // +0x34
-    virtual void VSlot14();          // +0x38
+    virtual MmDkIResBase *CreateCResSound(void *owner) = 0; // +0x38
     virtual void VSlot15();          // +0x3C
-    virtual void VSlot16();          // +0x40
+    virtual MmDkIResBase *CreateCResLines(void *owner) = 0; // +0x40
     virtual void VSlot17();          // +0x44
-    virtual void VSlot18();          // +0x48
+    virtual MmDkIResBase *CreateCResStillImage(void *owner) = 0; // +0x48
     virtual void VSlot19();          // +0x4C
-    virtual void VSlot20();          // +0x50
+    virtual MmDkIResBase *CreateCResSpecialTexture(void *owner) = 0; // +0x50
     virtual void VSlot21();          // +0x54
-    virtual void VSlot22();          // +0x58
+    virtual MmDkIResBase *CreateCResVideo(void *owner) = 0; // +0x58
     virtual void VSlot23();          // +0x5C
-    virtual void VSlot24();          // +0x60
+    virtual MmDkIResBase *CreateCResCamera(void *owner) = 0; // +0x60
     virtual void VSlot25();          // +0x64
-    virtual void VSlot26();          // +0x68
+    virtual MmDkIResBase *CreateCResRenderTarget(void *owner) = 0; // +0x68
     virtual void VSlot27();          // +0x6C
-    virtual void VSlot28();          // +0x70
+    virtual MmDkIResBase *CreateCResLight3D(void *owner) = 0; // +0x70
     virtual void VSlot29();          // +0x74
-    virtual void VSlot30();          // +0x78
+    virtual MmDkIResBase *CreateCResCamera3D(void *owner) = 0; // +0x78
     virtual void VSlot31();          // +0x7C
-    virtual void VSlot32();          // +0x80
+    virtual MmDkIResBase *CreateCResMaterial(void *owner) = 0; // +0x80
     virtual void VSlot33();          // +0x84
-    virtual void VSlot34();          // +0x88
+    virtual MmDkIResBase *CreateCResData(void *owner) = 0; // +0x88
     virtual MmDkIResBase *CreateResourceByType(void *owner, int32_t typeIndex, int32_t flags) = 0; // +0x8C (slot 35)
 };
 
@@ -256,21 +256,21 @@ public:
 
     MmDkIResBase *CreateCResFont(void *owner);
     MmDkIResBase *CreateCResSprite(void *owner);
-    MmDkIResBase *CreateCResText(void *owner);
-    MmDkIResBase *CreateCLocalize(void *owner);
+    virtual MmDkIResBase *CreateCResText(void *owner);
+    virtual MmDkIResBase *CreateCLocalize(void *owner);
     MmDkIResBase *CreateCResMesh3D(void *owner);
     MmDkIResBase *CreateCResMesh2D(void *owner);
-    MmDkIResBase *CreateCResSound(void *owner);
-    MmDkIResBase *CreateCResLines(void *owner);
-    MmDkIResBase *CreateCResStillImage(void *owner);
-    MmDkIResBase *CreateCResSpecialTexture(void *owner);
-    MmDkIResBase *CreateCResVideo(void *owner);
-    MmDkIResBase *CreateCResCamera(void *owner);
-    MmDkIResBase *CreateCResRenderTarget(void *owner);
-    MmDkIResBase *CreateCResLight3D(void *owner);
-    MmDkIResBase *CreateCResCamera3D(void *owner);
-    MmDkIResBase *CreateCResMaterial(void *owner);
-    MmDkIResBase *CreateCResData(void *owner);
+    virtual MmDkIResBase *CreateCResSound(void *owner);
+    virtual MmDkIResBase *CreateCResLines(void *owner);
+    virtual MmDkIResBase *CreateCResStillImage(void *owner);
+    virtual MmDkIResBase *CreateCResSpecialTexture(void *owner);
+    virtual MmDkIResBase *CreateCResVideo(void *owner);
+    virtual MmDkIResBase *CreateCResCamera(void *owner);
+    virtual MmDkIResBase *CreateCResRenderTarget(void *owner);
+    virtual MmDkIResBase *CreateCResLight3D(void *owner);
+    virtual MmDkIResBase *CreateCResCamera3D(void *owner);
+    virtual MmDkIResBase *CreateCResMaterial(void *owner);
+    virtual MmDkIResBase *CreateCResData(void *owner);
     void DestroyResource(MmDkIResBase *res);
 };
 
@@ -411,7 +411,7 @@ public:
     int32_t                 m_screenCount;        // +0x20
 
     virtual void VSlot00();                                  // +0x00
-    virtual void UpdateImpl(uint32_t timeMs, int32_t flags); // +0x04 (slot 1)
+    virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr); // +0x04 (slot 1)
     virtual void VSlot02(); // +0x08
     virtual void VSlot03(); // +0x0C
     virtual void VSlot04(); // +0x10
@@ -428,16 +428,14 @@ public:
     virtual void VSlot15(); // +0x3C
     virtual void VSlot16(); // +0x40
     virtual void VSlot17(); // +0x44
-    virtual void VSlot18(); // +0x48
-    virtual void VSlot19(); // +0x4C
+    virtual void RegisterCallbacks();   // +0x48 (slot 18)
+    virtual void UnregisterCallbacks(); // +0x4C (slot 19)
     virtual void OnRegisterCallbacks();   // +0x50 (slot 20)
     virtual void OnUnregisterCallbacks(); // +0x54 (slot 21)
 
     MenuScreen *FindScreen(const char *name);
     MmDkPage *FindPage(const char *pageName);
     void Update(uint32_t timeMs);
-    void RegisterCallbacks();
-    void UnregisterCallbacks();
     MmDkPage *GetCurrentPage() const;
     void *FindObject(const char *objectName, MmDkPage *page);
     void *FindTimeline(const char *timelineName, MmDkPage *page);

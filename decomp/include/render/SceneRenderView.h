@@ -11,8 +11,7 @@
 // Math extensions
 // ============================================================================
 
-extern "C" void _ReadWriteBarrier(void);
-#pragma intrinsic(_ReadWriteBarrier)
+#include "common/ReadWriteBarrier.h"
 
 struct Vec4fInit : public Vec4f {
     Vec4fInit() {}
@@ -559,5 +558,19 @@ struct CityRenderViewPair {
 
     CityRenderViewPair();
 };
+
+#define DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(cond, name) typedef char dsf_scene_render_view_sa_##name[(cond) ? 1 : -1]
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(PrimaryRenderViewBase) == 0x12C, PrimaryRenderViewBase_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(SharedParamSlotBankEntry) == 0x54, SharedParamSlotBankEntry_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SharedParamSlotBankEntry, m_slots) == 0, SharedParamSlotBankEntry_m_slots);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(RenderDrawRecord) == 0xB8, RenderDrawRecord_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_body) == 0, RenderDrawRecord_m_body);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_paramBlock) == 0xB0, RenderDrawRecord_m_paramBlock);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_fieldB4) == 0xB4, RenderDrawRecord_m_fieldB4);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(CityRenderView) == 0x2EB0, CityRenderView_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_viewportIndex) == 0, CityRenderView_m_viewportIndex);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_playerRenderParams) == 0x2E60, CityRenderView_m_playerRenderParams);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_flag2EA8) == 0x2EA8, CityRenderView_m_flag2EA8);
+#undef DSF_SCENE_RENDER_VIEW_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SCENE_RENDER_VIEW_H

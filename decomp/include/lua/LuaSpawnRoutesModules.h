@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_LUA_SPAWN_ROUTES_MODULES_H
 #define DSF_SPIKE_LUA_SPAWN_ROUTES_MODULES_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
 #include "citylock/RouteArrowsManager.h"
 #include "cutscene/CutsceneDirector.h"
@@ -126,10 +126,7 @@ static __forceinline EngineDirectory *GetEngine() {
     return g_Engine;
 }
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 static inline ServiceSlotRef<SpoolSystem> GetSpoolSystem() {
     ServiceSlotRef<SpoolSystem> ref;
@@ -426,6 +423,7 @@ public:
 
 class GameVehicleManager {
 public:
+    void *m_vtables[3]; // +0x00
     GameVehicleHandle FindNearestVehicleInRadius(
         Vec4f pos,
         float radius,

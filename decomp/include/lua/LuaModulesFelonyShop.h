@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_LUA_MODULES_FELONY_SHOP_H
 #define DSF_SPIKE_LUA_MODULES_FELONY_SHOP_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "lua/LuaFunctionTable.h"
 #include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
@@ -55,10 +55,7 @@ __declspec(noinline) int32_t __cdecl StdCharTraits_Compare(const char *lhs, cons
 // ---------------------------------------------------------------------------
 // Service slot helper & engine directory
 // ---------------------------------------------------------------------------
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 class GameVehicle;
 class GaragesManager;
@@ -338,7 +335,7 @@ struct FixedArray {
     int32_t m_count;
 
     FixedArray() : m_count(0) {}
-    void PushBack(T val) {
+    void PushBack(const T &val) {
         T *slot = &m_items[m_count];
         if (slot != 0) {
             *slot = val;

@@ -98,7 +98,7 @@ ZapLevel PlayerZapControllerArray::GetRequestedLevel(int32_t playerIndex) {
 // FUNCTION: DRIVER 0x00515430
 void ParticleRibbonPool::RecreateMesh() {
     ParticleRibbonMeshGen gen(256);
-    GetGraphicsManagerVolatile()->UpdateDynamicMeshBuffers(&m_templateMeshHandle, 0x1000, 0x2A00, MeshGenRef(&gen));
+    GetGraphicsManagerVolatile()->UpdateDynamicMeshBuffers(&m_templateMeshHandle, 0x1000, 0x2A00, DynamicMeshFillCallbackRef(&gen));
 }
 
 // FUNCTION: DRIVER 0x00515540
@@ -161,7 +161,7 @@ LitterManager::~LitterManager() {
 
 // FUNCTION: DRIVER 0x005195B0
 LitterManager::LitterManager()
-    : IntrusiveTaskBase((void *)&LitterManager_TaskCallback) {
+    : TaskNodeLink((void *)&LitterManager_TaskCallback) {
     new (&m_simState) LitterSimState(0);
     m_litterModelUids[0] = 0xFFFFFFFF;
     m_litterModelUids[1] = 0xFFFFFFFF;

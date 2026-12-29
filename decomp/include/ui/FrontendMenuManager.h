@@ -316,4 +316,26 @@ DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_lastQpcCounter) == 0x12768, me
 DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_inputBlockLayerMask) == 0x12780, menu_block_mask);
 DSF_LAYOUT_ASSERT(sizeof(FrontendMenuManager) == 0x128B8, menu_manager_size);
 
+#define DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(cond, name) typedef char dsf_frontend_menu_mgr_sa_##name[(cond) ? 1 : -1]
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(CallbackTrackerList) == 0x44, CallbackTrackerList_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(CallbackTrackerList, nodes) == 12, CallbackTrackerList_nodes);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(CallbackTrackerList, sentinel) == 0x3C, CallbackTrackerList_sentinel);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(CallbackHandle) == 0x14, CallbackHandle_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(CallbackHandle, m_fn) == 12, CallbackHandle_m_fn);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(CallbackHandle, m_tracker) == 0x10, CallbackHandle_m_tracker);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(SystemDialogClient) == 0x54, SystemDialogClient_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(SystemDialogClient, m_priority) == 0x44, SystemDialogClient_m_priority);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(SystemDialogClient, m_flag50) == 0x50, SystemDialogClient_m_flag50);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(SystemMessageDialog) == 0xA28, SystemMessageDialog_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(ErrorMessageDialog) == 0xF38, ErrorMessageDialog_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(ConnectingDialog) == 0xA30, ConnectingDialog_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(ErrorMessageSlot) == 0x1968, ErrorMessageSlot_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(ErrorMessageManager) == 0x117B0, ErrorMessageManager_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(ErrorMessageManager, m_activePriorityQueue) == 0x11778, ErrorMessageManager_m_activePriorityQueue);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(ErrorMessageManager, m_menuHost) == 0x117A8, ErrorMessageManager_m_menuHost);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(VirtualKeyboardController) == 0x79C, VirtualKeyboardController_size);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_callbackTracker) == 0x2FC, VirtualKeyboardController_m_callbackTracker);
+DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_dialogClient) == 0x748, VirtualKeyboardController_m_dialogClient);
+#undef DSF_FRONTEND_MENU_MGR_STATIC_ASSERT
+
 #endif

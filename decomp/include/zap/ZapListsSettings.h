@@ -6,6 +6,8 @@
 #include "zap/ZapVehiclePool.h"
 #include "zap/ZapSettings.h"
 
+#include <stddef.h>
+
 inline void *__cdecl operator new(unsigned int, void *where) {
     return where;
 }
@@ -23,6 +25,7 @@ struct DeletionListenerPtr;
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };

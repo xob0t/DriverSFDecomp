@@ -486,7 +486,27 @@ def site_coverage(refs):
     return dict(status=status, sites=sites, sites_with_target=covered, by_target=dict(sorted(counts.items())))
 
 
-def estimate_ownership(name, category, evidence, targets):
+# Byte-exact VC9 SP1 libcmt.lib (SHA-256 bd9700d1...) full-section placements in PC 1.04
+# Driver.exe verified via tools/verify_crt.py scan (unique placements, all relocation edges):
+#   0x00C28780 = ??2@YAPAXI@Z  (operator new, 101 B, 11/11 edges)
+#   0x00C2875A = ??3@YAXPAX@Z  (operator delete, 11 B -> _free 0x00C28F7F)
+#   0x00C27A03 = ??_U@YAPAXI@Z (operator new[], 11 B -> ??2@YAPAXI@Z 0x00C28780)
+#   0x00C296F2 = ??_V@YAXPAX@Z (operator delete[], 11 B -> ??3@YAXPAX@Z 0x00C2875A)
+PROVEN_CRT_OPERATOR_VAS = frozenset({
+    "0x00C28780",
+    "0x00C2875A",
+    "0x00C27A03",
+    "0x00C296F2",
+})
+MIDDLEWARE_NAME_RE = re.compile(r"^[?_]luaL?_|MmDk|Quazal|Hermes|Havok|@AK@@|\?AK_", re.I)
+MIDDLEWARE_TARGET_RE = re.compile(
+    r"^(?:luaL?_|MmDk|Quazal|Hermes|Havok|AK::|AK_)"
+    r"|:(?:MmDk|QuazalHermes|Quazal|Hermes|Wwise|OrbitMg|UbisoftGear)",
+    re.I,
+)
+
+
+def estimate_ownership(name, category, evidence, targets, target_meta=None):
     """Apply the heuristics in research/verification-ef8d561.md independently of the gate."""
     addresses = {t["va"] for t in targets}
     if evidence == "relocation" and addresses == {"0x01224910"}:
@@ -499,11 +519,21 @@ def estimate_ownership(name, category, evidence, targets):
             return "external", "runtime_symbol"
         if name.startswith("__imp_"):
             return "external", "import_pointer"
-        if re.search(r"^[?_]luaL?_|MmDk|Quazal|Hermes|Havok|@AK@@|\?AK_", name, re.I):
+        if MIDDLEWARE_NAME_RE.search(name):
             return "external", "middleware_symbol"
-        if evidence == "relocation" and any(t.get("band") == "TU-37" for t in targets) and (
-                "@std@@" in name or name.startswith("_") and not name.startswith("_GameAllocator")):
-            return "external", "crt_symbol"
+        if evidence == "relocation" and targets:
+            if addresses <= PROVEN_CRT_OPERATOR_VAS and all(t.get("band") == "TU-37" for t in targets):
+                return "external", "crt_symbol"
+            if any(t.get("band") == "TU-37" for t in targets) and (
+                    "@std@@" in name or name.startswith("_") and not name.startswith("_GameAllocator")):
+                return "external", "crt_symbol"
+            if all(t.get("category") == "middleware" for t in targets):
+                def confirmed_middleware(target):
+                    meta = (target_meta or {}).get(target["va"], {})
+                    labels = [target.get("name", ""), meta.get("subsystem", ""), *meta.get("aliases", ())]
+                    return any(label and MIDDLEWARE_TARGET_RE.search(label) for label in labels)
+                if all(confirmed_middleware(t) for t in targets):
+                    return "external", "middleware_symbol"
         return "unknown", "unconfirmed_import" if evidence == "relocation" else evidence
     if category == "synthetic":
         return "unknown", "synthetic_name"
@@ -525,7 +555,7 @@ class Knowledge:
         self.matched = {va: record for va, record in
                         json.loads((root / "progress/matches.json").read_bytes())["functions"].items()
                         if is_exact_match(record)}
-        self.by_va, self.by_name = {}, defaultdict(set)
+        self.by_va, self.by_va_meta, self.by_name = {}, {}, defaultdict(set)
         for file in ("functions", "globals", "vtables"):
             with (root / f"symbols/{file}.jsonl").open(encoding="utf8") as stream:
                 for line in stream:
@@ -534,6 +564,8 @@ class Knowledge:
                     row = json.loads(line)
                     va = row["va"]
                     self.by_va[va] = dict(kind=row["kind"], name=row["name"])
+                    self.by_va_meta[va] = dict(subsystem=row.get("subsystem", ""),
+                                               aliases=tuple(row.get("aliases", ())))
                     for name in [row["name"], *row.get("aliases", [])]:
                         self.by_name[name].add(va)
         self.landed = {}
@@ -594,7 +626,7 @@ class Knowledge:
             # Declaration-only virtuals and globals need investigation. Do not
             # invent a VA or pretend that a candidate proves ABI compatibility.
             category = "unmatched_native"
-        owner, reason = estimate_ownership(name, category, evidence, targets)
+        owner, reason = estimate_ownership(name, category, evidence, targets, getattr(self, "by_va_meta", None))
         return dict(category=category, evidence=evidence, targets=targets, referrers=sorted(refs),
                     estimated_owner=owner, ownership_reason=reason, coverage=coverage)
 

@@ -2,7 +2,7 @@
 #define DSF_SPIKE_SINGLEPLAYER_HUD_ONLINE_H
 
 #define _HAS_EXCEPTIONS 0
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "common/GameWorldCoordinator.h"
 #include "common/LocalPlayerCountService.h"
 #include "common/PerformanceCounter.h"
@@ -101,10 +101,7 @@ static __forceinline T *ReadVolatilePtr(T * const &p) {
     return *reinterpret_cast<T * const volatile *>(&p);
 }
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct ServiceProxy {
@@ -149,7 +146,7 @@ public:
     virtual int32_t UseMetricUnits(); // +0x44 (slot 17)
 };
 
-class ProfileManager {
+class __declspec(align(8)) ProfileManager {
 public:
     uint8_t _pad_00[0x14C];
     int32_t m_activeWillpower; // +0x14C
@@ -241,8 +238,9 @@ public:
     virtual uint64_t GetTextureUid(int32_t a1, int32_t a2); // +0x0C (slot 3)
 };
 
-class MinimapManager {
+class __declspec(align(8)) MinimapManager {
 public:
+    void **m_vftable; // +0x00
     RenderTarget **GetActiveRenderTarget(RenderTarget **outRt, int32_t playerIdx);
 };
 
@@ -332,6 +330,7 @@ public:
 
 class MmDkCResSprite {
 public:
+    void **m_vftable; // +0x00
     TextureSlot *GetTextureSlot();
 };
 
@@ -342,7 +341,7 @@ public:
 
 class MmDkMenu {
 public:
-    uint8_t      _pad_00[0x50];
+    uint32_t     _pad_00[0x50 / 4];
     MmDkVarStore m_varStore; // +0x50
 
     void TriggerEvent(const char *eventName, int32_t a2, int32_t a3, int32_t a4);
@@ -428,7 +427,7 @@ public:
     virtual void VSlot04(); // +0x10
     virtual void VSlot05(); // +0x14
     virtual void VSlot06(); // +0x18
-    virtual void VSlot07(); // +0x1C
+    virtual void Update() {} // +0x1C
     virtual void VSlot08(); // +0x20
     virtual void OnBackEvent(uint32_t a1, uint32_t a2, WidgetEventInfo *info, uint32_t a4); // +0x24 (slot 9)
 
@@ -653,7 +652,9 @@ struct HudMenuVars {
     int32_t *iSS_p1_zap_cursor;      // +0x58 (HUD +0x88)
     int32_t *iSS_p2_zap_cursor;      // +0x5C (HUD +0x8C)
     int32_t *PC_OfflineMode;         // +0x60 (HUD +0x90)
-}; // size = 0x64
+    bool     m_ssZapBlockedCache[2]; // +0x64 (HUD +0x94..+0x95)
+    uint8_t  _pad_66[2];             // +0x66 (HUD +0x96..+0x97)
+}; // size = 0x68
 
 struct HudMinimapSlot {
     bool8_t         m_textureBound; // +0x00
@@ -701,9 +702,8 @@ typedef FixedPoolHashMapBase<uint32_t, CreditEntry, 10, 11, false> CreditHashMap
 
 class SingleplayerHUD : public MenuController {
 public:
-    HudMenuVars           m_menuVars;                    // +0x0030..+0x0093
-    bool                  m_ssZapBlockedCache[2];        // +0x0094..+0x0095
-    uint8_t               _pad_0096[0x066];              // +0x0096..+0x00FB
+    HudMenuVars           m_menuVars;                    // +0x0030..+0x0097
+    uint8_t               _pad_0098[0x064];              // +0x0098..+0x00FB
     HudMinimapSlot        m_minimapSlots[2];             // +0x00FC..+0x012B
     int32_t               m_boundLocalPlayerCount;       // +0x012C
     uint8_t               _pad_0130[0x008];              // +0x0130..+0x0137
@@ -769,9 +769,9 @@ public:
     __forceinline void SetSplitScreenZapReticule(bool visible, bool blocked, int32_t playerIdx) {
         if (m_menuVars.iSS_zap_blocked[playerIdx] != 0) {
             bool isBlocked = visible && blocked;
-            if (m_ssZapBlockedCache[playerIdx] != isBlocked) {
+            if (m_menuVars.m_ssZapBlockedCache[playerIdx] != isBlocked) {
                 *m_menuVars.iSS_zap_blocked[playerIdx] = isBlocked ? 1 : 0;
-                m_ssZapBlockedCache[playerIdx] = isBlocked;
+                m_menuVars.m_ssZapBlockedCache[playerIdx] = isBlocked;
             }
         }
         if (playerIdx == 0) {
@@ -846,6 +846,7 @@ public:
     uint8_t _pad_1A[6];    // +0x1A
 
     __declspec(noinline) LoadingHintScreenBase(MenuController *ctrl, const char *pageName);
+    virtual void Update() {}
 }; // sizeof = 0x20
 
 static __forceinline float GetQpcFrequencyFloat() {
@@ -882,7 +883,7 @@ public:
 
     __declspec(noinline) LoadingHintScreenRotating(MenuController *ctrl, const char *pageName);
     void RequestHint();
-    void Update();
+    virtual void Update();
 }; // sizeof = 0x20
 
 class LoadingHintScreenBaseDescriptor {
@@ -939,5 +940,28 @@ public:
     void SetJoinResult(bool8_t success);
     void HideVoiceChatSlot(int32_t slotIdx);
 };
+
+#define DSF_SP_HUD_ONLINE_STATIC_ASSERT(cond, name) typedef char dsf_sp_hud_online_sa_##name[(cond) ? 1 : -1]
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(WorldNumericMarker) == 0x44, WorldNumericMarker_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(WorldNumericMarker, m_transform) == 0, WorldNumericMarker_m_transform);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(WorldNumericMarker, m_value) == 0x40, WorldNumericMarker_m_value);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(HudMinimapSlot) == 0x18, HudMinimapSlot_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMinimapSlot, m_textureBound) == 0, HudMinimapSlot_m_textureBound);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMinimapSlot, m_sprite) == 4, HudMinimapSlot_m_sprite);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(DareEntry) == 0x34, DareEntry_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(DareEntry, m_callback) == 0x2C, DareEntry_m_callback);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(CreditEntry) == 0x28, CreditEntry_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(CreditEntry, m_slotIndex) == 0x10, CreditEntry_m_slotIndex);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(CreditEntry, m_amount) == 0x18, CreditEntry_m_amount);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(CreditLineSlot) == 0x14, CreditLineSlot_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(CreditLineSlot, m_titleTextObj) == 0, CreditLineSlot_m_titleTextObj);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(CreditLineSlot, m_amountTextObj) == 4, CreditLineSlot_m_amountTextObj);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(LoadingHintScreenBase) == 0x20, LoadingHintScreenBase_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(LoadingHintScreenRotating) == 0x20, LoadingHintScreenRotating_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(VoiceChatSlot) == 0x10, VoiceChatSlot_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(VoiceChatSlot, m_timer) == 8, VoiceChatSlot_m_timer);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(VoiceChatSlot, m_active) == 12, VoiceChatSlot_m_active);
+#undef DSF_SP_HUD_ONLINE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SINGLEPLAYER_HUD_ONLINE_H

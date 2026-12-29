@@ -5,9 +5,10 @@
 
 class Camera {
 public:
-    uint8_t m_pad_00[0x1FC];
-    bool8_t m_flag1FC; // +0x1FC
-    bool8_t m_flag1FD; // +0x1FD
+    void  **m_vftable;       // +0x00
+    uint8_t m_pad_04[0x1F8];
+    bool8_t m_flag1FC;       // +0x1FC
+    bool8_t m_flag1FD;       // +0x1FD
 };
 
 struct ReplayStreamHeader {

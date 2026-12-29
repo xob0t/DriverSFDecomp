@@ -9,6 +9,8 @@
 #include "zap/ZapLevelSettings.h"
 #include <new>
 
+#include <stddef.h>
+
 class GameVehicle;
 class PlayerZapController;
 class MinimapMarkerManager;
@@ -71,10 +73,10 @@ public:
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     bool IsActive() const;
     const Mat44f *GetWorldMatrix();
-    bool IsArtic();
-    TowingLinkHandle GetTowingLink() const;
+    bool IsArtic() const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
@@ -214,5 +216,16 @@ bool __cdecl FixedVehicleList_Contains(
     VehicleListIter begin,
     VehicleListIter end,
     GameVehicle *const &target);
+
+#include <stddef.h>
+#define DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(cond, name) typedef char dsf_zap_selector_spawn_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapInputController) == 0x44, ZapInputController_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapCameraTargetController) == 0x88, ZapCameraTargetController_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapCameraTargetController, m_targetPos) == 0x40, ZapCameraTargetController_m_targetPos);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapCameraTargetController, m_groundHeightOffset) == 0x50, ZapCameraTargetController_m_groundHeightOffset);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapSpawnValidator) == 0x2C, ZapSpawnValidator_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapTargetSelector) == 0x2C, ZapTargetSelector_size);
+#undef DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_SELECTOR_SPAWN_H

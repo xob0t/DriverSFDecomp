@@ -423,7 +423,7 @@ void __cdecl std::_Adjust_heap(GridCellStdPairIter first, ptrdiff_t hole, ptrdif
 
 // FUNCTION: DRIVER 0x00772F30 SIZE 0x4B
 __declspec(noinline)
-void __cdecl GridCellPair_MakeHeapByDistSq(GridCellStdPairIter first, GridCellStdPairIter last, GridCellStdDistSqPred pred) {
+void __cdecl GridCellPair_MakeHeapByDistSq(GridCellStdPairIter first, GridCellStdPairIter last, GridCellStdDistSqPred pred, ptrdiff_t *, GridCellStdPair *) {
     ptrdiff_t bottom = last - first;
     for (ptrdiff_t hole = bottom / 2; 0 < hole; ) {
         --hole;
@@ -614,7 +614,7 @@ void TrafficRoad::TeardownLanes(
 }
 
 // FUNCTION: DRIVER 0x00774030
-bool8_t __stdcall TrafficRoad_IsOneWayOrDivided(const RoadSegment *seg) {
+bool8_t TrafficRoad::IsOneWayOrDivided(const RoadSegment *seg) {
     bool8_t result = 0;
     if (seg->m_fwdLaneCount == 0 || seg->m_revLaneCount == 0) {
         result = 1;

@@ -9,13 +9,12 @@
 #include "citylock/RouteArrowsManager.h"
 #include "citylock/GameplayTracking.h"
 #include "common/LocalPlayerCountService.h"
+#include "common/PerformanceCounter.h"
 #include <algorithm>
 #include <new>
 #include <string.h>
 
-extern "C" {
-    __declspec(dllimport) int __stdcall QueryPerformanceCounter(uint64_t *lpPerformanceCount);
-}
+#include <stddef.h>
 
 // ============================================================================
 // External C helpers & engine globals
@@ -59,6 +58,7 @@ static __forceinline EngineDirectory *GetEngine() {
 // ============================================================================
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     int32_t GetRaceId() const;
     const Mat44f *GetWorldMatrix();
 };

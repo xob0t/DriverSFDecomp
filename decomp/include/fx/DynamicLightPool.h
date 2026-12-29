@@ -1,13 +1,19 @@
 #ifndef DSF_DECOMP_DYNAMIC_LIGHT_POOL_H
 #define DSF_DECOMP_DYNAMIC_LIGHT_POOL_H
 
+#include "common/EngineServiceSlot.h"
+#include "render/RenderFrameCounter.h"
+#include "render/RenderStateStack.h"
 #include "dsf_decomp.h"
 #include "common/VehicleDeletionListener.h"
 #include "fx/ProjectedQuadPool.h"
 #include "render/ShaderParamBlock.h"
+#include "render/DynamicMeshFillCallbackRef.h"
 #include <string.h>
 #include <utility>
 #include <iterator>
+
+#include <stddef.h>
 
 // Forward declarations
 struct Engine;
@@ -26,6 +32,7 @@ struct DebrisTransformBuffer;
 template <typename T>
 struct PtrHandle {
     T *ptr;
+    PtrHandle() {}
     PtrHandle(T *p) : ptr(p) {}
     template <typename U>
     PtrHandle(U *p) : ptr(p) {}
@@ -48,8 +55,9 @@ inline Vec4f MakeVec4(float x, float y, float z, float w) {
 }
 
 // External engine / runtime helpers
-struct GraphicsManager {
-    void UpdateDynamicMeshBuffers(uint64_t *handle, int32_t a, int32_t b, PtrHandle<DynamicLightGeometryBuilder> builder);
+struct __declspec(align(8)) GraphicsManager {
+    void **m_vftable; // +0x00
+    void UpdateDynamicMeshBuffers(const uint64_t *handle, uint32_t a, uint32_t b, DynamicMeshFillCallbackRef builder);
     void ReleaseDynamicMesh(uint64_t handle);
 };
 
@@ -75,16 +83,10 @@ inline GraphicsManager *GetGraphicsManager() {
 extern void __cdecl GameAllocator_Free(void *ptr);
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
-extern void __cdecl Engine_DestroyServiceSlot(int32_t slotId);
-
-extern void __cdecl RenderStateStack_PushLayerB(uint8_t layer);
-extern void __cdecl RenderStateStack_PopLayerB();
 
 extern ShaderParamBlock *__cdecl ShaderParamBlock_AllocFromFrameArena_00BA96B0(uint32_t capacity);
 extern uint32_t g_ProjectedQuadShaderParamA_Handle;
 extern uint32_t g_ProjectedQuadShaderParamB_Handle;
-
-extern uint64_t g_RenderFrameCounter64;
 
 extern void *vftable_DynamicLightGeometryBuilder;
 
@@ -177,12 +179,9 @@ struct DynamicLightPodIter {
     DynamicLightEntry &operator*() const { return *ptr; }
     DynamicLightPodIter &operator--() { --ptr; return *this; }
     DynamicLightPodIter operator-(int32_t n) const { return make(ptr - n); }
+    int32_t operator-(const DynamicLightPodIter &rhs) const { return static_cast<int32_t>(ptr - rhs.ptr); }
     bool operator!=(const DynamicLightPodIter &rhs) const { return ptr != rhs.ptr; }
 };
-
-inline int32_t operator-(const DynamicLightPodIter &a, const DynamicLightPodIter &b) {
-    return static_cast<int32_t>(a.ptr - b.ptr);
-}
 
 inline DynamicLightPodIter CheckedBase(DynamicLightPodIter &it) {
     return it;
@@ -221,6 +220,7 @@ public:
 
 // GameVehicle stub
 struct GameVehicle {
+    void *m_vftable; // +0x00
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 

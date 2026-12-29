@@ -1,7 +1,9 @@
 #ifndef DSF_SPIKE_SKYDOME_ANIMATED_PROP_H
 #define DSF_SPIKE_SKYDOME_ANIMATED_PROP_H
 
-#include "dsf_decomp.h"
+#include "world/PhysicsWorld.h"
+#include "common/HashCrc32.h"
+#include "common/dsf_base.h"
 #include "world/BallisticPropFragment.h"
 #include "world/PhysicsFragmentPool.h"
 #include "common/DeletionListenerPtr.h"
@@ -25,6 +27,7 @@ inline void __cdecl operator delete(void *, void *) {
 // ============================================================================
 
 struct GameVehicle;
+struct MoodState;
 
 struct VehiclePtr {
     GameVehicle *m_ptr;
@@ -38,8 +41,6 @@ struct OwnerTag {
     uint32_t m_id;
 };
 
-extern uint32_t __cdecl Hash_ComputeCrc32DefaultSeed(const void *data, uint32_t len);
-extern const char g_EmptyString[];
 
 struct NameHash {
     uint32_t m_hash;
@@ -80,7 +81,7 @@ struct RenderBoundsBox {
     Vec4f m_axisY;  // +0x20
     Vec4f m_axisZ;  // +0x30
 
-    void TransformByMatrix(const Mat44fEx *mat);
+    void TransformByMatrix(const Mat44Ex *mat);
 };
 
 extern const RenderBoundsBox *g_ModelBoundsTable[];
@@ -97,6 +98,8 @@ struct FragmentRenderSubmission {
 // ============================================================================
 
 struct UidTable {
+    uint64_t m_entries[1];
+
     int32_t Insert(uint64_t uid);
 };
 
@@ -106,11 +109,7 @@ extern UidTable g_UidTable;
 // Engine Singletons & Services
 // ============================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    __forceinline T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 struct __declspec(align(8)) SpoolCentrePos {
     float x;
@@ -229,7 +228,6 @@ __forceinline Engine *GetEngineSingleton() {
 // Physics Body & Constraint Externs
 // ============================================================================
 
-extern void     __cdecl PhysicsBody_Destroy(void *body);
 extern Mat44fEx __cdecl PhysicsBody_GetTransform(void *body);
 extern Mat44fEx * __cdecl PhysicsBody_GetTransformOut(Mat44fEx *out, void *body);
 extern void     __cdecl PhysicsConstraint_Destroy(void *constraint, uint32_t flag);
@@ -287,6 +285,7 @@ public:
 };
 
 struct GameVehicle {
+    void *m_vftable; // +0x00
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 
@@ -335,7 +334,7 @@ struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5>
     void SpliceNodeBefore(Iter pos, VehiclePartFragmentPool *src, Iter node);
 };
 
-class PropFragmentManager : public IPropSystemListenerBase, public ShiftRenderableNodeBase {
+class __declspec(align(8)) PropFragmentManager : public IPropSystemListenerBase, public ShiftRenderableNodeBase {
 public:
     virtual ~PropFragmentManager();
     PropFragmentManager *ScalarDeletingDtor(uint8_t flags);
@@ -402,7 +401,22 @@ public:
     void RenderCallback(void *renderCtx, void *unusedArg, void *arg2, void *arg3);
     __declspec(noinline) bool RequestSkyDomeByName(const NameHash *nameHash);
     __declspec(noinline) void ResolveAndBindModel();
-    void EnsureBound(float dt);
+    void EnsureBound(MoodState *activeMood);
 };
+
+#define DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(cond, name) typedef char dsf_skydome_anim_prop_sa_##name[(cond) ? 1 : -1]
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_origin) == 0, RenderBoundsBox_m_origin);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisX) == 0x10, RenderBoundsBox_m_axisX);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisZ) == 0x30, RenderBoundsBox_m_axisZ);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(CityViewportSlot) == 0x2EB0, CityViewportSlot_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(CityViewportSlot, m_envLighting) == 4, CityViewportSlot_m_envLighting);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(ListenerPairArray) == 0x14, ListenerPairArray_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(ListenerPairArray, m_entries) == 0, ListenerPairArray_m_entries);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(ListenerPairArray, m_count) == 0x10, ListenerPairArray_m_count);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(VehicleDamagePartList) == 0x13C, VehicleDamagePartList_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(VehicleDamagePartList, m_entries) == 0, VehicleDamagePartList_m_entries);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(VehicleDamagePartList, m_count) == 0x138, VehicleDamagePartList_m_count);
+#undef DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SKYDOME_ANIMATED_PROP_H

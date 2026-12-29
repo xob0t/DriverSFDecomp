@@ -2,7 +2,7 @@
 #define DSF_SPIKE_SPEECH_PARTICLE_COMMENTARY_H
 
 #define _HAS_EXCEPTIONS 0
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "audio/AudioEmitterPtr.h"
 #include "audio/CommentaryEvent.h"
 #include "audio/SpeechManager.h"
@@ -29,6 +29,7 @@ typedef void (__cdecl *AkCallbackFunc)(int32_t, void *);
 namespace AK {
 namespace SoundEngine {
     extern AkUniqueID __cdecl GetIDFromString(const char *in_pszString);
+    extern AKRESULT __cdecl RegisterGameObj(AkGameObjectID in_gameObjectID);
     extern AKRESULT __cdecl RegisterGameObj(AkGameObjectID in_gameObjectID, const char *in_pszObjName);
     extern AKRESULT __cdecl UnregisterGameObj(AkGameObjectID in_gameObjectID);
     extern void __cdecl CancelEventCallbackCookie(void *in_pCookie);
@@ -65,7 +66,8 @@ extern void __cdecl Vec4_MakeZero(Vec4f *out);
 
 class AudioManager {
 public:
-    uint8_t m_pad00[0x9C];        // +0x00..+0x9B
+    void   *m_vftable;            // +0x00
+    uint8_t m_pad04[0x98];        // +0x04..+0x9B
     bool8_t m_pipSpeechFlags[2];  // +0x9C..+0x9D
     uint8_t m_pad9E[2];
 
@@ -113,11 +115,7 @@ public:
     ParticleSystemDesc GetSystemDescHandle(ParticleHandle handle);
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 struct EngineDirectory {
     uint8_t                         m_pad00[0x2C];            // +0x000..+0x02B

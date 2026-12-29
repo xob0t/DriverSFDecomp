@@ -667,7 +667,7 @@ void GameVehicleManager::UpdateSpatialGridCell(VehicleHandle veh) {
 }
 
 // FUNCTION: DRIVER 0x008D9D10
-int32_t __stdcall VehicleSwapMgr_ShouldCancelSwapLua(VehicleHandle veh) {
+int32_t VehicleSwapMgr::ShouldCancelSwapLua(VehicleHandle veh) {
     lua_getfield(g_lua_State, -10002, "shouldCancelSwap");
     Lua_PushGameVehicle(g_lua_State, veh);
     Lua_PCall(g_lua_State, 1, 1, 1);

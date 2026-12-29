@@ -5,6 +5,8 @@
 #define _HAS_EXCEPTIONS 0
 #endif
 
+#include "ui/PauseMenuState.h"
+#include "render/ResourcePendingRefCount.h"
 #include "common/dsf_base.h"
 #include "audio/GameSoundManager.h"
 #include "audio/AudioManagerService.h"
@@ -25,16 +27,13 @@
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 
-extern bool8_t g_PauseMenuActiveFlag;
 extern int32_t g_ZapLevel_Five;
 extern int32_t g_ZapLevel_Six;
 extern int32_t g_ZapLevel_Seven;
 extern int32_t g_ZapLevel_Eight;
-extern uint32_t g_ResourceManager_PendingRefCount;
 extern const wchar_t *g_OnlineErrorButtonRetryId;
 extern const wchar_t *g_OnlineErrorButtonOkId;
 extern const int32_t g_InvalidPlatformUserId;
-extern const char g_EmptyString[];
 extern const char *g_OrbitStringEmptyBuf;
 
 // =========================================================================
@@ -95,6 +94,7 @@ extern float * __cdecl Stl_CheckedCopy_Float14(const float *first, const float *
 
 class Camera {
 public:
+    void **m_vftable; // +0x00
     int32_t GetBehaviourType() const;
 };
 
@@ -112,6 +112,7 @@ public:
 
 class AsyncFChunkLoader {
 public:
+    void **m_vftable; // +0x00
     void ReleaseRequest(void **req);
 };
 
@@ -308,7 +309,6 @@ struct OverlayPtrArg {
 
 class OverlayRenderLayer {
 public:
-    void AddOverlay(OverlayPtrArg overlay);
     void RemoveOverlay(OverlayPtrArg overlay);
 };
 
@@ -351,11 +351,7 @@ public:
     __declspec(noinline) bool IsLANMode();
 };
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct PtrHandle {
@@ -429,7 +425,7 @@ struct MmDkMenuVarTable {
 };
 
 struct MmDkMenu {
-    uint8_t          m_pad_00[0x50];
+    uint32_t         m_pad_00[0x50 / 4];
     MmDkMenuVarTable m_varTable; // +0x50
 };
 

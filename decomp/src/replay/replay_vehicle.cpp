@@ -245,7 +245,7 @@ void ReplayVehicleManager::ShutdownCheck() {
             g_EngineSingleton = Engine_GetSingleton();
         }
         if (g_EngineSingleton->m_platformHost->IsLoggingEnabled()) {
-            ReplayLog_WriteError(g_EmptyString, "VehicleManager: Not all vehicles were unregistered/destroyed.");
+            ReplayLog_WriteError("", "VehicleManager: Not all vehicles were unregistered/destroyed.");
         }
     }
 }

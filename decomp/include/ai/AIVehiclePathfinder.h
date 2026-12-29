@@ -1,7 +1,7 @@
 #ifndef DSF_DECOMP_AI_VEHICLE_PATHFINDER_H
 #define DSF_DECOMP_AI_VEHICLE_PATHFINDER_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "ai/AIRoute.h"
 #include "ai/AIDrivingParams.h"
 #include "ai/AIVec4.h"
@@ -27,12 +27,7 @@ class AIVehicleAgent;
 // ---------------------------------------------------------------------------
 // ServiceSlotRef & Handle wrappers (match VC9 ServiceSlot / smart-ptr ABI)
 // ---------------------------------------------------------------------------
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct PtrHandleArg {
@@ -220,6 +215,7 @@ typedef PtrHandleArg<AIRouteNode>         AIRouteNodeHandle;
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     GameVehicleHandle      GetParentVehicle() const;
     SpatialRoadProxyHandle GetSpatialRoadProxy() const;
     void                   DetachTrailer(bool8_t flag);
@@ -533,10 +529,7 @@ public:
     AIRoadHandle GetVehicleRoadLocationSimple(GameVehicleHandle veh, float *outDist, float *outLat) const;
 };
 
-class CityLockManager {
-public:
-    bool IsRoadAllowed(uint32_t roadIndex);
-};
+#include "citylock/CityLockManager.h"
 
 class VehicleTrajectoryPoolMgr {
 public:

@@ -73,7 +73,7 @@ CreditsFlowState *CreditsFlowState::ScalarDeletingDtor(uint8_t flags) {
 // =========================================================================
 
 // FUNCTION: DRIVER 0x0078E2F0
-void __cdecl FlowState_NoOp() {
+void FrontEndFlowState::NoOp() {
 }
 
 // FUNCTION: DRIVER 0x0078E300
@@ -118,7 +118,7 @@ void FrontEndFlowState::UnloadGuiFrontEndChunk() {
 }
 
 // FUNCTION: DRIVER 0x0078E7E0
-void **FrontEndFlowState::RegisterEvent(void **outHandle, int32_t eventId) {
+void **FlowStateBase::RegisterEvent(void **outHandle, int32_t eventId) {
     m_fsm.RegisterStateService(outHandle, eventId, this);
     return outHandle;
 }

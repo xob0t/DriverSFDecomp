@@ -1,0 +1,7 @@
+# Evidence Board database pointer
+
+Pass 387 verifies the four-byte pointer at 00F3511C and its supplied extern spelling g_EvidenceBoardDb. The image and the reset at 008401CC select 00F3B820. The earlier hypothesis attributed dynamic replacement to the allocation at 0143CE8C. The release path frees and clears that separate slot. No observed assignment connects it to the active database. Its role and any runtime replacement remain unproven.
+
+The static evidence from pass 185 review 141 identifies the built-in board records. Pass 358 review 709 found 58 direct loads and the one reset. Four calls pass the pointer in ECX to 008400F0. The prefix through +14C contains the count at +13C and a pointer to board records with stride 30 hex. This establishes a minimum extent of 150 hex for the database. It does not determine its full size. The copied replay script reproduced the evidence JSON exactly.
+
+The storage-only trial changes no verdicts. The strict ledger comparison between `build/spike/integration387/storage-only` and `build/spike/integration387` verifies precisely six operands across five functions. Only 00792E10 gains full verification, adding 72 bytes. All unresolved references and failed observations remain. Neither the built-in database nor the separate allocation slot has a new alias.

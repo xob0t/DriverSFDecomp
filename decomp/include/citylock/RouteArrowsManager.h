@@ -124,4 +124,19 @@ ROUTE_ARROWS_STATIC_ASSERT(sizeof(RouteArrowsManager) == 0x4740, assert_route_ar
 ROUTE_ARROWS_STATIC_ASSERT(__alignof(RouteArrowsManager) == 4, assert_route_arrows_align);
 #undef ROUTE_ARROWS_STATIC_ASSERT
 
+#define DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(cond, name) typedef char dsf_route_arrows_sub_sa_##name[(cond) ? 1 : -1]
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(sizeof(RaceRouteSegment) == 0x1C, RaceRouteSegment_size);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RaceRouteSegment, m_roadSegment) == 0, RaceRouteSegment_m_roadSegment);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RaceRouteSegment, m_length) == 12, RaceRouteSegment_m_length);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RaceRouteSegment, m_flags) == 0x18, RaceRouteSegment_m_flags);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(sizeof(RouteProjectionHint) == 0x14, RouteProjectionHint_size);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(sizeof(RaceRoute) == 0x1C0C, RaceRoute_size);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RaceRoute, m_segments) == 0, RaceRoute_m_segments);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RaceRoute, m_segmentCount) == 0x1C00, RaceRoute_m_segmentCount);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RaceRoute, m_isLoop) == 0x1C08, RaceRoute_m_isLoop);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(sizeof(RouteArrowMarkerSlot) == 8, RouteArrowMarkerSlot_size);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RouteArrowMarkerSlot, m_markerHandle) == 0, RouteArrowMarkerSlot_m_markerHandle);
+DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT(offsetof(RouteArrowMarkerSlot, m_visible) == 4, RouteArrowMarkerSlot_m_visible);
+#undef DSF_ROUTE_ARROWS_SUB_STATIC_ASSERT
+
 #endif // DSF_CITYLOCK_ROUTE_ARROWS_MANAGER_H

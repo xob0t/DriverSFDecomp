@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_LUA_MARKERS_PROPS_H
 #define DSF_SPIKE_LUA_MARKERS_PROPS_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
 #include "lua/LuaRuntimeProp.h"
 #include "world/PropSmashContext.h"
@@ -108,10 +108,7 @@ static __forceinline EngineDirectory *GetEngine() {
     return g_Engine;
 }
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 template <typename T>
 struct ServiceProxy {
@@ -454,7 +451,7 @@ struct RuntimePropSmashContext : public PropSmashContext {
 
 DSF_STATIC_ASSERT(sizeof(RuntimePropSmashContext) == 0x48, rpsc_size);
 
-class PropSystem {
+class __declspec(align(8)) PropSystem {
 public:
     uint8_t     m_pad_000[0x198];
     RuntimeProp m_runtimePropPool[70]; // +0x198

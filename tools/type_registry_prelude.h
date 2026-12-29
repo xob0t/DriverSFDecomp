@@ -21,20 +21,35 @@ namespace std {
     template<class T, class U> struct pair { T first; U second; };
     template<class T> void swap(T &, T &);
     template<unsigned N> struct bitset { unsigned words[N == 0 ? 1 : (N + 31) / 32]; };
+    // VC9 x86 /MT with secure iterators. The owner and element pointers
+    // are both present in by-value arguments, even in the retail build.
+    template<class T, class A> class _Vector_const_iterator {
+        const void *_Myaux;
+        T *_Myptr;
+    };
+    template<class T, class A> class _Vector_iterator
+        : public _Vector_const_iterator<T, A> {};
     template<class T> struct vector {
         typedef unsigned size_type;
-        typedef T *iterator, *pointer;
-        typedef const T *const_iterator;
+        typedef T *pointer;
+        typedef _Vector_iterator<T, allocator<T> > iterator;
+        typedef _Vector_const_iterator<T, allocator<T> > const_iterator;
         unsigned data[6];
         iterator insert(const_iterator, const T &);
     };
     template<class C> struct char_traits {};
+    template<class C, class Traits, class A> class _String_const_iterator {
+        const void *_Mycont;
+        C *_Myptr;
+    };
+    template<class C, class Traits, class A> class _String_iterator
+        : public _String_const_iterator<C, Traits, A> {};
     template<class C, class Traits = char_traits<C>, class A = allocator<C> >
     class basic_string {
     public:
         typedef unsigned size_type;
-        typedef C *iterator;
-        typedef const C *const_iterator;
+        typedef _String_iterator<C, Traits, A> iterator;
+        typedef _String_const_iterator<C, Traits, A> const_iterator;
         unsigned data[7];
         iterator erase(const_iterator, const_iterator);
         basic_string &append(size_type, C);

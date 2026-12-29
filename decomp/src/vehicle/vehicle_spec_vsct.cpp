@@ -24,6 +24,8 @@ struct Vec4fOps : public Vec4f {
 };
 
 struct UidTable {
+    uint64_t m_entries[1];
+
     void Remove(uint64_t uid);
 };
 extern UidTable g_UidTable;

@@ -8,8 +8,9 @@
 // Cutscene and player analysis access this partial view through the engine slot.
 class AIManager {
 public:
-    uint8_t m_pad_00000[0x75100];
-    bool8_t m_isPaused; // +0x75100
+    void  **m_vftable;            // +0x00000
+    uint8_t m_pad_00004[0x750FC];
+    bool8_t m_isPaused;           // +0x75100
 
     void RegisterEvictionHandler(int32_t role, PointerArgHandle handler);
 };

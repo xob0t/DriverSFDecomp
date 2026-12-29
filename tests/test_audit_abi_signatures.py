@@ -49,6 +49,27 @@ class TestABI(unittest.TestCase):
         self.uncertain = abi.counts(self.report, "uncertain")
         self.safe = abi.counts(self.report, "safe")
 
+    def test_anonymous_union_paths_and_pack_order(self):
+        self.pair("#pragma pack(push, 4)\nstruct Holder { union { double value; int word; }; };\n"
+                  + "\n" * 8 + "#pragma pack(pop)\n", "struct Other {};")
+        self.scan()
+        events = self.report["alignment"]
+        member, = [e for e in events if e["kind"] == "wide"]
+        self.assertIn("decomp/include/test/a.h:2:", member["name"])
+        self.assertNotIn(str(self.root), member["name"])
+        self.assertEqual([e["kind"] for e in events], ["pack", "wide", "pack"])
+        rendered = abi.markdown(self.report)
+        self.assertLess(rendered.index("pack(push"), rendered.index("pack(pop"))
+
+    def test_review_advice_follows_observed_conflicts(self):
+        self.pair('extern "C" int Game_Snprintf(); int Str_CopySafe();',
+                  'int Game_Snprintf(); void Str_CopySafe();')
+        self.scan()
+        focus = abi.markdown(self.report).split("## Integrator priorities")[1].split("## Confirmed")[0]
+        self.assertIn("Game_Snprintf", focus)
+        self.assertIn("Str_CopySafe", focus)
+        self.assertNotIn("int/void split", focus)
+
     def test_swap_specialization_in_standalone_header(self):
         self.write("decomp/include/Pair.h", """
             #include <utility>
@@ -641,6 +662,62 @@ struct CameraSceneManager { char pad[0x254]; Nodes m_splineNodes; };
         self.assertEqual(self.report["counts"]["marked"], 2)
         self.assertFalse(self.confirmed)
 
+    def test_vc9_member_records_use_caller_storage_and_rounded_slots(self):
+        self.write("decomp/src/a.cpp", """
+            struct FixedString68 { char bytes[68]; };
+            typedef std::vector<FixedString68> V;
+            struct Test {
+                std::string::iterator erase(std::string::const_iterator, std::string::const_iterator);
+                V::iterator remove(V::const_iterator, V::const_iterator);
+                V::iterator put(V::const_iterator, const FixedString68 &);
+                std::wstring name();
+                void construct(wchar_t *, wchar_t *, std::forward_iterator_tag);
+            };
+            // FUNCTION: DRIVER 0x00401000
+            std::string::iterator Test::erase(std::string::const_iterator, std::string::const_iterator) {}
+            // FUNCTION: DRIVER 0x00401010
+            V::iterator Test::remove(V::const_iterator, V::const_iterator) {}
+            // FUNCTION: DRIVER 0x00401020
+            V::iterator Test::put(V::const_iterator, const FixedString68 &) {}
+            // FUNCTION: DRIVER 0x00401030
+            std::wstring Test::name() {}
+            // FUNCTION: DRIVER 0x00401040
+            void Test::construct(wchar_t *, wchar_t *, std::forward_iterator_tag) {}
+        """)
+        audit = abi.Audit()
+        audit.scan(self.root)
+        self.assertFalse(audit.errors)
+        measured = {f.va: f.cleanup for f in audit.functions if f.va is not None}
+        self.assertEqual(measured, {0x401000: 20, 0x401010: 20, 0x401020: 16,
+                                    0x401030: 4, 0x401040: 12})
+        # The iterator is a record. A pointer to an element is still one word.
+        self.assertTrue(any("std::_Vector_iterator" in f.result for f in audit.functions))
+
+    def test_vc9_unverified_layouts_and_conventions_stay_unknown(self):
+        self.write("decomp/src/a.cpp", """
+            struct Test {
+                std::wstring unmarked();
+                void unused(std::forward_iterator_tag);
+                // FUNCTION: DRIVER 0x00401000
+                void other(std::random_access_iterator_tag) {}
+                // FUNCTION: DRIVER 0x00401010
+                void by_value(std::wstring) {}
+                // FUNCTION: DRIVER 0x00401020
+                void unknown(std::vector<int>::iterator) {}
+                // FUNCTION: DRIVER 0x00401030
+                static void __stdcall alternate(std::forward_iterator_tag) {}
+                // FUNCTION: DRIVER 0x00401040
+                void pointers(std::vector<int>::pointer, std::wstring &) {}
+            };
+        """)
+        audit = abi.Audit()
+        audit.scan(self.root)
+        self.assertFalse(audit.errors)
+        measured = {f.name: f.cleanup for f in audit.functions if f.name.startswith("Test::")}
+        self.assertEqual(measured, {"Test::unmarked": None, "Test::unused": None, "Test::other": None,
+                                    "Test::by_value": None, "Test::unknown": None,
+                                    "Test::alternate": None, "Test::pointers": 8})
+
     def test_documented_stack_cleanup_negative(self):
         self.write("decomp/src/a.cpp", "// FUNCTION: DRIVER 0x00400010\nvoid __cdecl a(int i) {}\n"
                    "// FUNCTION: DRIVER 0x00400020\nvoid __stdcall b(double x) {}\n"
@@ -756,6 +833,23 @@ struct CameraSceneManager { char pad[0x254]; Nodes m_splineNodes; };
                                  (params.replace("uint8_t", "bool"), 1), (params.replace("int y", "float y"), 1)]:
             with self.subTest(change=change):
                 self.data("functions", symbol(0x401000, "fetch", f"void __cdecl fetch({change})"))
+                self.scan()
+                self.assertEqual(len(self.report["findings"]), expected, self.report["findings"])
+
+    def test_pointer_result_callback_spelling(self):
+        self.write("decomp/include/api.h", """
+            typedef void *(__cdecl *Alloc)(void *, void *, unsigned int, unsigned int);
+            extern void install(Alloc, const char *(__stdcall **)(int), void (*)(int *(*)(void)));
+        """)
+        params = ("void *(__cdecl *alloc)(void *ctx, void *ptr, size_t old_size, size_t size), "
+                  "const char *(__stdcall **lookup)(int n), void (*publish)(int *(*get)(void))")
+        for signature, expected in [(params, 0), (params.replace("__cdecl", "__fastcall"), 1),
+                                    (params.replace("const char", "char"), 1),
+                                    (params.replace("**lookup", "*lookup"), 1),
+                                    (params.replace("int *(*get)", "int (*get)"), 1),
+                                    (params.replace("size_t size", "int size"), 1)]:
+            with self.subTest(signature=signature):
+                self.data("functions", symbol(0x401000, "install", f"void __cdecl install({signature})"))
                 self.scan()
                 self.assertEqual(len(self.report["findings"]), expected, self.report["findings"])
 

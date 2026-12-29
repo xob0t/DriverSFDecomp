@@ -128,7 +128,6 @@ public:
     uint32_t             m_activeCount;  // +0x008
     ReplayClientKeyNode  m_nodes[12];    // +0x00C..+0x0FB
     Index                m_index;        // +0x0FC..+0x133
-    uint32_t             m_pad_134;      // +0x134..+0x137
 
     ReplayClientKeyInsertResult Insert(const ReplayClientKeyValue &val);
 
@@ -162,8 +161,7 @@ public:
 REPLAY_MAP_STATIC_ASSERT(sizeof(ReplayClientKeyMap::Index) == 0x38, assert_key_index_size);
 REPLAY_MAP_STATIC_ASSERT(offsetof(ReplayClientKeyMap::Index, m_iterHead) == 0x34, assert_key_index_head);
 REPLAY_MAP_STATIC_ASSERT(offsetof(ReplayClientKeyMap, m_index) == 0xFC, assert_key_map_index);
-REPLAY_MAP_STATIC_ASSERT(offsetof(ReplayClientKeyMap, m_pad_134) == 0x134, assert_key_map_pad);
-REPLAY_MAP_STATIC_ASSERT(sizeof(ReplayClientKeyMap) == 0x138, assert_key_map_size);
+REPLAY_MAP_STATIC_ASSERT(sizeof(ReplayClientKeyMap) == 0x134, assert_key_map_size);
 #undef REPLAY_MAP_STATIC_ASSERT
 
 typedef void (__cdecl *ReplaySeekEvictedCallback)(uint32_t streamOffset, void *ctx);
@@ -218,7 +216,8 @@ public:
     int32_t                   m_mode;                 // +0x0004 (0=READ, 1=WRITE)
     ReplayHeaderPage          m_headerPage;           // +0x0008..+0x8007
     ReplaySeekTrackList       m_seekTracker;          // +0x8008..+0x841B
-    ReplayClientKeyMap        m_clientMap;            // +0x841C..+0x8553
+    ReplayClientKeyMap        m_clientMap;            // +0x841C..+0x854F
+    uint32_t                  m_pad_8550;             // +0x8550..+0x8553
     ReplayEventEnvelope      *m_eventKeyHead;         // +0x8554
     ReplayEventEnvelope      *m_eventKeyTail;         // +0x8558
     uint32_t                  m_ringBufSize;          // +0x855C
@@ -273,5 +272,22 @@ template <typename T>
 inline const T &MaxRef(const T &a, const T &b) {
     return (a < b) ? b : a;
 }
+
+#define DSF_REPLAY_STREAM_STATIC_ASSERT(cond, name) typedef char dsf_replay_stream_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayHeaderPage) == 0x8000, ReplayHeaderPage_size);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_seekPoints) == 0x20, ReplayHeaderPage_m_seekPoints);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_metadataPayload) == 0x220, ReplayHeaderPage_m_metadataPayload);
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplaySeekTrackEntry) == 8, ReplaySeekTrackEntry_size);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplaySeekTrackEntry, m_streamOffset) == 0, ReplaySeekTrackEntry_m_streamOffset);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplaySeekTrackEntry, m_isCommitted) == 4, ReplaySeekTrackEntry_m_isCommitted);
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplaySeekTrackList) == 0x414, ReplaySeekTrackList_size);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplaySeekTrackList, m_nodes) == 12, ReplaySeekTrackList_m_nodes);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplaySeekTrackList, m_sentinel) == 0x40C, ReplaySeekTrackList_m_sentinel);
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayClientKeyNode) == 0x14, ReplayClientKeyNode_size);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_iterNext) == 4, ReplayClientKeyNode_m_iterNext);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_clientId) == 8, ReplayClientKeyNode_m_clientId);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_tail) == 0x10, ReplayClientKeyNode_m_tail);
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayStream) == 0x8598, ReplayStream_size);
+#undef DSF_REPLAY_STREAM_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_STREAM_H

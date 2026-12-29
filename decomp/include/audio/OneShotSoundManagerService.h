@@ -9,6 +9,7 @@ struct Vec4f;
 // Keep Zap's signed category and bool for PlayAtPositionByEventId.
 class OneShotSoundManager {
 public:
+    void **m_vftable; // +0x00
     void Stop(uint32_t playingId);
     void PostStopEvent(uint32_t handle, uint32_t eventHash);
     bool IsPlaying(uint32_t handle);

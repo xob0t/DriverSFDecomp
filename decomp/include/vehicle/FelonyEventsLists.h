@@ -6,6 +6,8 @@
 #include "vehicle/TrafficEventSpawnerBase.h"
 #include <new>
 
+#include <stddef.h>
+
 class TrafficEventsManager;
 class FelonyChaseManager;
 class FelonyGetawayManager;
@@ -115,6 +117,7 @@ public:
 
 class GameVehicle {
 public:
+    void *m_vftable; // +0x00
     const Mat44f *GetWorldMatrix();
     float GetDamage() const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
@@ -142,7 +145,6 @@ public:
     float   m_defaultCooldown; // +0x5AC
 
     bool IsEventTypeEnabled(int32_t eventType);
-    void AddActiveEvent(TrafficEventHandle evt);
 };
 
 class TrafficEventSpawner : public TrafficEventSpawnerBase {
@@ -239,7 +241,7 @@ struct RaceCheckpointEntry {
     float    m_routeSMax;  // +0x30
     uint8_t  m_pad_34[0x28]; // total 0x5C
 
-    static float __stdcall GetRouteEndDistance(const RaceCheckpointEntry *entry);
+    // 0x007F3B50 is RaceCheckpointList::GetRouteEndDistance (__thiscall)
 };
 
 struct RaceCheckpointDebugDrawParams {
@@ -264,6 +266,7 @@ public:
     int32_t GetCount() const;
     RaceCheckpointEntry *GetEntry(int32_t index);
     void Clear();
+    float GetRouteEndDistance(const RaceCheckpointEntry *entry);
 };
 
 #endif // DSF_DECOMP_FELONY_EVENTS_LISTS_H

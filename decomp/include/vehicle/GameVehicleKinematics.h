@@ -86,7 +86,6 @@ struct PhysicsVehicleHandle {
 struct TrajectoryHandle {
     VehicleTrajectoryBuffer *ptr;
     TrajectoryHandle() : ptr(0) {}
-    TrajectoryHandle(VehicleTrajectoryBuffer *p) : ptr(p) {}
     VehicleTrajectoryBuffer *operator->() const { return ptr; }
 };
 
@@ -106,7 +105,7 @@ struct TrailComponentAllocHandle {
 struct GunTargetHandle {
     int32_t id;
     GunTargetHandle() : id(0) {}
-    GunTargetHandle(int32_t v) : id(v) {}
+    GunTargetHandle(uint32_t v) : id(static_cast<int32_t>(v)) {}
     bool operator==(const GunTargetHandle &rhs) const { return id == rhs.id; }
 };
 
@@ -715,6 +714,11 @@ struct FixedArray {
     uint32_t m_count;
 
     FixedArrayIter<T> EraseRange(FixedArrayIter<T> first, FixedArrayIter<T> last);
+};
+
+class VehicleSwapMgr {
+public:
+    int32_t ShouldCancelSwapLua(VehicleHandle veh);
 };
 
 #endif // DSF_DECOMP_GAME_VEHICLE_KINEMATICS_H

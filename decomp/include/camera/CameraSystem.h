@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_CAMERA_SYSTEM_H
 #define DSF_SPIKE_CAMERA_SYSTEM_H
 
+#include "common/EngineServiceSlot.h"
 #include "dsf_decomp.h"
 #include "camera/CameraController.h"
 #include "camera/CameraSceneManager.h"
@@ -25,7 +26,6 @@ struct ClassFactoryHandle {
 
 extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
-extern void __cdecl Engine_DestroyServiceSlot(int32_t slotIndex);
 extern void __cdecl LuaController_ShutdownCameraActionMaps();
 extern Mat44f * __cdecl Mat4_InterpolateBasisAndPos(
     Mat44f *out,
@@ -92,7 +92,7 @@ public:
     virtual ~Camera();
 
     void InterpolateRenderMatrix(float alpha);
-    void SnapshotPreviousState();
+    virtual void SnapshotPreviousState();
     int32_t GetViewport() const;
     void SetMatrix(const Mat44f &matrix);
     const Mat44f &GetMatrix() const;

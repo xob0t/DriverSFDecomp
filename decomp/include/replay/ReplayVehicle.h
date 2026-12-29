@@ -220,12 +220,6 @@ struct FixedVector {
     struct Iterator {
         T *m_ptr;
     };
-
-    Iterator Erase(T *pos);
-
-    void pop_back() {
-        Erase(end() - 1);
-    }
 };
 
 // 4-byte POD iterator: returned in EAX by __cdecl, returned via hidden sret by __thiscall!
@@ -284,7 +278,6 @@ struct FixedPoolEffectsList : ReplayEffectsPoolList {
     }
 };
 
-extern const char g_EmptyString[];
 extern void __cdecl ReplayLog_WriteError(const char *fileCtx, const char *fmt, ...);
 
 extern Mat34f *__cdecl Mat34_UnpackTwoAxisCompressed(Mat34f *outMat34, const Vec4f *packedRot);
@@ -363,5 +356,29 @@ REPLAY_EFFECT_STATIC_ASSERT(sizeof(FixedPoolEffectsList) == 0x0B14, assert_effli
 typedef char assert_pendmap_size[sizeof(ReplayVehicleManager::PendingMap) == 0xB418 ? 1 : -1];
 typedef char assert_destlist_size[sizeof(ReplayVehicleManager::DestroyedList) == 0x8404 ? 1 : -1];
 typedef char assert_mgr_size[sizeof(ReplayVehicleManager) == 0x30B7C ? 1 : -1];
+
+#define DSF_REPLAY_VEHICLE_STATIC_ASSERT(cond, name) typedef char dsf_replay_vehicle_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(sizeof(Mat34f) == 0x30, Mat34f_size);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(Mat34f, row0) == 0, Mat34f_row0);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(Mat34f, row1) == 0x10, Mat34f_row1);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(Mat34f, row2) == 0x20, Mat34f_row2);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(sizeof(ReplayPackedTransform) == 0x1C, ReplayPackedTransform_size);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayPackedTransform, m_rot) == 0, ReplayPackedTransform_m_rot);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayPackedTransform, m_pos) == 0x10, ReplayPackedTransform_m_pos);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(sizeof(ReplayVehicleSample) == 0x2C, ReplayVehicleSample_size);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleSample, m_replayVehicleId) == 0x1C, ReplayVehicleSample_m_replayVehicleId);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleSample, m_timestamp) == 0x20, ReplayVehicleSample_m_timestamp);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleSample, m_gearAndFlags) == 0x2B, ReplayVehicleSample_m_gearAndFlags);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(sizeof(ReplayVehicleRecord) == 0x60, ReplayVehicleRecord_size);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleRecord, m_prevSample) == 0, ReplayVehicleRecord_m_prevSample);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleRecord, m_currSample) == 0x2C, ReplayVehicleRecord_m_currSample);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleRecord, m_gameVehicle) == 0x58, ReplayVehicleRecord_m_gameVehicle);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleRecord, m_teleported) == 0x5C, ReplayVehicleRecord_m_teleported);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(sizeof(ReplayVehicleManager) == 0x30B7C, ReplayVehicleManager_size);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleManager, m_activeVehicles) == 0x7834, ReplayVehicleManager_m_activeVehicles);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleManager, m_effectsList) == 0x1C84C, ReplayVehicleManager_m_effectsList);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleManager, m_pendingSamples) == 0x1D360, ReplayVehicleManager_m_pendingSamples);
+DSF_REPLAY_VEHICLE_STATIC_ASSERT(offsetof(ReplayVehicleManager, m_destroyedSamples) == 0x28778, ReplayVehicleManager_m_destroyedSamples);
+#undef DSF_REPLAY_VEHICLE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_VEHICLE_H

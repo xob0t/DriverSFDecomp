@@ -1,7 +1,7 @@
 #ifndef DSF_COMMON_BASE_H
 #define DSF_COMMON_BASE_H
 
-#include "../dsf_decomp.h"
+#include "dsf_decomp.h"
 #include <stddef.h>
 
 // VC9 predates the static_assert keyword. Give each check a descriptive name.
@@ -19,6 +19,7 @@ template <typename T>
 struct ServiceSlotRef {
     T *ptr;
     T *operator->() const { return ptr; }
+    operator T *() const { return ptr; }
 };
 
 template <typename T>

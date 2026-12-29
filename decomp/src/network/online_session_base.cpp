@@ -13,14 +13,14 @@ OnlineDialogCallbackHandle::OnlineDialogCallbackHandle(
     m_tracker = 0;
     m_target = 0;
     m_thunk = 0;
-    memset(&m_memberFn, 0, sizeof(m_memberFn));
+    memset(m_context, 0, sizeof(m_context));
     Clear();
     if (tracker != 0) {
         tracker->RegisterHandle(this);
         m_tracker = tracker;
     }
     m_target = target;
-    m_memberFn = memberFn;
+    memcpy(m_context, &memberFn, sizeof(memberFn));
     m_thunk = &OnlineDialogCallbackHandle_InvokeThunk;
 }
 
@@ -401,7 +401,7 @@ int32_t OnlineSessionBaseManager::CanProceedFromTitleScreen() {
 
     bool8_t dialogOrProfileBusy = 0;
     FrontendOverlayManager *overlay = Engine::Get()->m_frontendOverlayManager;
-    if (overlay != 0 && &overlay->m_errorMsgMgr != 0) {
+    if (overlay != 0 && overlay->GetErrorMessageManager() != 0) {
         dialogOrProfileBusy = (overlay->m_errorMsgMgr.HasPriority4Active() != 0);
     }
     if (Engine::Get()->m_profileTaskManager != 0) {
@@ -475,7 +475,7 @@ void OnlineSessionBaseManager::FinishCancelMatchmaking() {
         m_transitionTimestampSec = static_cast<float>(Engine::GetServiceRef(&Engine::m_simClock120Hz).ptr->m_tickCount120Hz) * (1.0f / 120.0f);
         m_sessionState = 0xA;
     } else {
-        CallLuaFunction("transitionIntoMultiplayerBus", g_EmptyString);
+        CallLuaFunction("transitionIntoMultiplayerBus", "");
         m_sessionState = 0xF;
         int32_t privacy = Engine::Get()->m_partyBusManager->m_partyPrivacyType;
         Engine::GetServiceRef(&Engine::m_partySessionService).ptr->SetPartyPrivacyType(privacy, false);

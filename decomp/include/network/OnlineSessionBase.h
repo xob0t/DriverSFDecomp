@@ -5,7 +5,7 @@
 #define _HAS_EXCEPTIONS 0
 #endif
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "citylock/GameplayTracking.h"
 #include "common/PerformanceCounter.h"
 #include "network/NetworkEvent.h"
@@ -24,7 +24,6 @@
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig);
-extern const char g_EmptyString[];
 
 // =========================================================================
 // StdExtException (VC9 _HAS_EXCEPTIONS == 0 stdext::exception)
@@ -87,12 +86,16 @@ typedef void (__cdecl *CallbackInvokeThunkFn)(void *handle, int32_t arg);
 extern void __cdecl OnlineDialogCallbackHandle_InvokeThunk(void *handle, int32_t arg);
 
 #pragma pack(push, 4)
-struct OnlineDialogCallbackHandle {
-    OnlineAccessManager       *m_target;   // +0x00
-    OnlineAccessOverlayCbFn    m_memberFn; // +0x04..+0x0B (8-byte MI PMF)
-    CallbackInvokeThunkFn      m_thunk;    // +0x0C
-    CallbackTrackerList       *m_tracker;  // +0x10
+struct CallbackHandle {
+    void                  *m_target;     // +0x00
+    uint32_t               m_context[2]; // +0x04..+0x0B
+    CallbackInvokeThunkFn  m_thunk;      // +0x0C
+    CallbackTrackerList   *m_tracker;    // +0x10
+};
+typedef char assert_CallbackHandle_size[sizeof(CallbackHandle) == 0x14 ? 1 : -1];
+typedef char assert_CallbackHandle_tracker[offsetof(CallbackHandle, m_tracker) == 0x10 ? 1 : -1];
 
+struct OnlineDialogCallbackHandle : public CallbackHandle {
     __declspec(noinline) OnlineDialogCallbackHandle(
         OnlineAccessManager *target,
         OnlineAccessOverlayCbFn memberFn,
@@ -347,10 +350,7 @@ public:
 // ServiceSlotRef & Engine
 // =========================================================================
 
-template <typename T>
-struct ServiceSlotRef {
-    T *ptr;
-};
+#include "common/ServiceSlotRef.h"
 
 class Engine {
 public:

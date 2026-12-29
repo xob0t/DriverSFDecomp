@@ -1,6 +1,8 @@
 #ifndef DSF_DECOMP_REPLAY_CORE_H
 #define DSF_DECOMP_REPLAY_CORE_H
 
+#include "profile/ProfilePath.h"
+#include "common/FileLayer.h"
 #include "dsf_decomp.h"
 #include "replay/ReplaySaveBuffer.h"
 #include <stddef.h>
@@ -53,19 +55,27 @@ public:
     bool8_t m_flag1FC; // +0x1FC
     bool8_t m_flag1FD; // +0x1FD
 
-    void SetMatrix(const Mat44f *mat);
-    void SetPrevMatrix(const Mat44f *mat);
+    void SetMatrix(const Mat44f &mat);
+    void SetPrevMatrix(const Mat44f &mat);
     void SetFov(float fovRad);
 };
 
-struct ProfileNameBuffer {
-    char     m_chars[0x44]; // +0x00
-    int32_t  m_length;      // +0x44
-};
+struct FixedString68 {
+    char     m_buf[68]; // +0x00
+    uint32_t m_len;     // +0x44
 
-class ProfileManager {
+    const char *c_str() {
+        m_buf[m_len] = '\0';
+        return m_buf;
+    }
+};
+typedef char assert_FixedString68_size[sizeof(FixedString68) == 0x48 ? 1 : -1];
+typedef char assert_FixedString68_len[offsetof(FixedString68, m_len) == 0x44 ? 1 : -1];
+
+class __declspec(align(8)) ProfileManager {
 public:
-    ProfileNameBuffer *GetName();
+    void **m_vftable; // +0x00
+    FixedString68 *GetName();
 };
 
 extern Engine *g_EngineSingleton;
@@ -79,14 +89,9 @@ inline Engine *GetEngineSingleton() {
 }
 
 extern const char *g_ReplayLiveFileFormat;
-extern const char g_EmptyString[];
 extern uint8_t g_ReplayCameraNonBumperFlag;
 
-extern void __cdecl ProfilePath_SanitizeTrailingDot(char *dstBuf, uint32_t dstCap, const char *srcName);
 extern int __cdecl Game_Snprintf(char *buf, uint32_t cap, const char *fmt, ...);
-extern int __cdecl FileLayer_Open(const char *path, int flags);
-extern uint32_t __cdecl FileLayer_GetSize(int handle);
-extern void __cdecl FileLayer_Close(int handle);
 extern void __cdecl ReplayLog_WriteError(const char *fileCtx, const char *fmt, ...);
 
 struct ReplayMat44f : public Mat44f {
@@ -402,5 +407,33 @@ public:
 
 float __cdecl ReplayMath_InverseLerpClamped(float minVal, float maxVal, float value);
 int32_t __cdecl ReplayDirector_QuantizeSpeedPreset(float speed);
+
+#define DSF_REPLAY_SYSTEM_STATIC_ASSERT(cond, name) typedef char dsf_replay_system_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(FixedString68) == 0x48, FixedString68_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(FixedString68, m_buf) == 0, FixedString68_m_buf);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(FixedString68, m_len) == 0x44, FixedString68_m_len);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayStreamHeader) == 0x7FF8, ReplayStreamHeader_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStreamHeader, m_seekPoints) == 0x18, ReplayStreamHeader_m_seekPoints);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStreamHeader, m_metadataPayload) == 0x218, ReplayStreamHeader_m_metadataPayload);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayStream) == 0x8598, ReplayStream_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStream, m_header) == 0x10, ReplayStream_m_header);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStream, m_reachedEndOfStream) == 0x858C, ReplayStream_m_reachedEndOfStream);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayCameraKeyframe) == 0x28, ReplayCameraKeyframe_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCameraKeyframe, m_pos) == 0, ReplayCameraKeyframe_m_pos);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCameraKeyframe, m_rot) == 0x10, ReplayCameraKeyframe_m_rot);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCameraKeyframe, m_fov) == 0x20, ReplayCameraKeyframe_m_fov);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCameraKeyframe, m_time) == 0x24, ReplayCameraKeyframe_m_time);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayFreeCamController) == 0xCC, ReplayFreeCamController_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayFreeCamController, m_worldMatrix) == 0, ReplayFreeCamController_m_worldMatrix);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayFreeCamController, m_linearVelocity) == 0x40, ReplayFreeCamController_m_linearVelocity);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayFreeCamController, m_fov) == 0x58, ReplayFreeCamController_m_fov);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayCamera) == 0x1C4, ReplayCamera_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCamera, m_primaryKf0) == 0x10, ReplayCamera_m_primaryKf0);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCamera, m_freeCamController) == 0xF8, ReplayCamera_m_freeCamController);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(RepeatTimer) == 0x18, RepeatTimer_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(RepeatTimer, m_intervalTicks) == 0, RepeatTimer_m_intervalTicks);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(RepeatTimer, m_baselineTicks) == 8, RepeatTimer_m_baselineTicks);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(RepeatTimer, m_lastSampleTicks) == 0x10, RepeatTimer_m_lastSampleTicks);
+#undef DSF_REPLAY_SYSTEM_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_CORE_H

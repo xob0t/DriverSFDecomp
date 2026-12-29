@@ -2,7 +2,331 @@
 
 ## Current PC 1.04 source review
 
-At `7c5b6d8`, both strict reports agree on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+At `8029259`, both strict reports agree on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 259 headers, 3,507 annotations and 160 size overrides.
+
+The [ABI reporting review](../research/abi-report-395.md) changes report presentation and path handling. All UB observations are unchanged.
+
+## Earlier review at `a40e7c0`
+
+At `a40e7c0`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 259 headers, 3,507 annotations and 160 size overrides.
+
+The [weak alias comparison](../research/weak-alias-replay-393.md) changes only offline verification. The source and the UB findings are unchanged.
+
+## Earlier review at `0461f6e`
+
+At `0461f6e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 259 headers, 3,507 annotations and 160 size overrides.
+
+The [service and platform review](../research/shared-service-declarations-391.md) accounts for the two additional union markers and three refreshed pointer reviews.
+
+## Earlier review at `2f5bbf2`
+
+At `2f5bbf2`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 248 headers, 3,507 annotations and 160 size overrides.
+
+The [shared declaration review](../research/shared-file-render-hash-389.md) preserves all four pointer debt decisions, including the key payload now at line 424.
+
+## Earlier review at `b40fbe2`
+
+At `b40fbe2`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [Evidence Board review](../research/evidence-board-storage-387.md) verifies six pointer operands while leaving dynamic replacement unproven.
+
+## Earlier review at `9b80fad`
+
+At `9b80fad`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [callback audit regression](../research/callback-result-spelling-385.md) preserves all current repository findings.
+
+## Earlier review at `4d2401b`
+
+At `4d2401b`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [camera and replay review](../research/camera-replay-dispatch-383.md) adds 57 stack checks and exposes three identical CRC declarations as a consolidation candidate.
+
+## Earlier review at `ad77e2d`
+
+At `ad77e2d`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [replay storage review](../research/engine-slot-registry-381.md) establishes the four-byte registry layout. The medium wrapper observation now reports one field.
+
+## Earlier review at `dd18e3f`
+
+At `dd18e3f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [transform and dispatch review](../research/transform-handle-dispatch-379.md) adds 41 cleanup checks while retaining the ambiguous declarations.
+
+## Earlier review at `908e037`
+
+At `908e037`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [receiver and result review](../research/receiver-and-result-checks-377.md) adds 45 stack checks and preserves the existing 14 on those rows.
+
+## Earlier review at `a886b73`
+
+At `a886b73`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [destructor review](../research/scalar-destructor-references-375.md) verifies six slot references while retaining every owner blocker.
+
+## Earlier review at `0bdb00f`
+
+At `0bdb00f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [audio and graphics review](../research/audio-graphics-vehicle-abi-373.md) adds 54 stack checks and resolves 61 ABI findings.
+
+## Earlier review at `5b1aaeb`
+
+At `5b1aaeb`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [traffic, flow and cutscene review](../research/traffic-flow-player-cutscene-signatures.md) adds 103 cleanup checks with the strict return issues retained.
+
+## Earlier review at `95eedb3`
+
+At `95eedb3`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [scene, graphics and route review](../research/scene-graphics-route-destructors.md) verifies two constructors while retaining the other table and allocator conflicts.
+
+## Earlier review at `7631ad5`
+
+At `7631ad5`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [replay, grid and font review](../research/replay-grid-font-destructors.md) verifies four additional owners without changing executable source.
+
+## Earlier review at `68605d4`
+
+At `68605d4`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [menu, commentary and replay review](../research/menu-commentary-replay-signatures.md) adds 77 cleanup checks, preserving the page field hypothesis and both partial return paths.
+
+## Earlier review at `16f3c06`
+
+At `16f3c06`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [platform user alias review](../research/platform-user-deleting-destructor.md) verifies two additional owners without changing their code or layout.
+
+## Earlier review at `62fbca6`
+
+At `62fbca6`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [input, prop and Lua review](../research/input-prop-lua-signatures.md) adds 78 documented cleanup checks and preserves conflicting calls.
+
+## Earlier review at `359c348`
+
+At `359c348`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [device and timer review](../research/device-resource-timer-signatures.md) adds 84 cleanups and preserves the observed EAX results of two constructors.
+
+## Earlier review at `e7c0c31`
+
+At `e7c0c31`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [native declaration review](../research/native-convention-completion.md) distinguishes player indices at the Lua boundary from native receivers.
+
+## Earlier review at `1116734`
+
+At `1116734`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [road identifier and result review](../research/road-identifiers-result-widths.md) records 58 cleanups and retains the opaque versus typed junction pointer discrepancy.
+
+## Earlier review at `7c188f3`
+
+At `7c188f3`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [result checks](../research/prop-deleting-helper-results.md) preserve the distinction between a returned receiver and a constructor with no declared result.
+
+## Earlier review at `e7b60f1`
+
+At `e7b60f1`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [vehicle and route review](../research/vehicle-vector-result-arguments.md) covers 63 new stack checks and 23 changes to result types.
+
+## Earlier review at `4c21421`
+
+At `4c21421`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [camera and track review](../research/camera-track-vehicle-signatures.md) documents 74 more cleanups and the two matching signed handle declarations.
+
+## Earlier review at `a8c686f`
+
+At `a8c686f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [argument review](../research/traffic-replay-allocation-abi.md) adds 71 stack checks and documents three conflicting traffic declarations.
+
+## Earlier review at `a9e58ec`
+
+At `a9e58ec`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [argument checks](../research/menu-audio-replay-arguments.md) document 61 additional cleanups. The external tail of FindObject remains open in the strict scan.
+
+## Earlier review at `3a5260f`
+
+At `3a5260f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [calling convention review](../research/uncertain-identity-abi.md) checks nine more exits and retains eight uncertain identities.
+
+## Earlier review at `be417f3`
+
+At `be417f3`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [argument review](../research/sector-camera-argument-checks.md) adds 60 stack checks and retains three ambiguous signatures.
+
+## Earlier review at `e522c01`
+
+At `e522c01`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [argument review](../research/route-resource-render-parameters.md) adds 46 cleanup checks. No UB findings changed.
+
+## Earlier review at `46cfa09`
+
+At `46cfa09`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [vehicle and render review](../research/vehicle-cutscene-render-results.md) adds 33 local checks without changing UB findings. Scratch pass 333 was rejected before landing.
+
+## Earlier review at `fcb7a10`
+
+At `fcb7a10`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [result width review](../research/result-widths-and-constructors.md) adds 46 observed checks with no UB change.
+
+## Earlier review at `f325b64`
+
+At `f325b64`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [result review](../research/result-uses-replay-ui.md) adds 28 observed cleanup checks. UB findings are unchanged.
+
+## Earlier review at `f6322c8`
+
+At `f6322c8`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [member call review](../research/member-calls-and-tail-transfers.md) adds 40 local cleanup checks and preserves six tail-only wrappers. UB findings are unchanged.
+
+## Earlier review at `63f848e`
+
+At `63f848e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [profile signature review](../research/profile-method-signatures.md) records five additional cleanup checks. No UB finding changed.
+
+## Earlier review at `265d0a0`
+
+At `265d0a0`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [VC9 iterator review](../research/vc9-iterator-cleanup.md) corrects five stack predictions in the audit. Both strict return scans still flag two Gear helpers. The UB audit and its independent parser inputs are unchanged.
+
+## Earlier review at `4ffd10e`
+
+At `4ffd10e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [scheduler and service review](../research/scheduler-service-conventions.md) retains the opaque pedestrian context, UB and layout findings.
+
+## Earlier review at `67e0141`
+
+At `67e0141`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [profile and lighting review](../research/profile-lighting-arguments.md) retains all UB and layout observations. The 88-byte light record is passed by value.
+
+## Earlier review at `53181fb`
+
+At `53181fb`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [network and vehicle review](../research/network-vehicle-arguments.md) retains UB and layout findings. Neither outgoing jump is treated as a local exit.
+
+## Earlier review at `a97402d`
+
+At `a97402d`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [grid heap interface review](../research/grid-heap-type-arguments.md) preserves all UB and layout findings. Neither extra argument is accessed.
+
+## Earlier review at `b1cf536`
+
+At `b1cf536`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [iterator and grid review](../research/iterator-grid-arguments.md) leaves UB, layout and shared-entry evidence unchanged.
+
+## Earlier review at `aff697f`
+
+At `aff697f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [sky binding review](../research/sky-binding-argument.md) retains all UB and layout findings. The supplied declaration uses the existing mood type without accessing its fields.
+
+## Earlier review at `87ebc99`
+
+At `87ebc99`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [prop, camera and HUD review](../research/prop-camera-hud-arguments.md) leaves all layout and UB findings intact. The scalar float store has a separate historical field annotation.
+
+## Earlier review at `c60b928`
+
+At `c60b928`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [ability audio review](../research/ability-audio-arguments.md) preserves all UB and layout findings. Neither empty method accesses its arguments.
+
+## Earlier review at `d70be25`
+
+At `d70be25`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [traffic and replay review](../research/traffic-replay-service-arguments.md) preserves all UB and layout observations. The seat specification and two audio interfaces remain under review.
+
+## Earlier review at `2ffe671`
+
+At `2ffe671`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [minimap argument correction](../research/minimap-road-tile-arguments.md) updates the declaration and definition together. The extra header line shifts later locations without changing any UB classification.
+
+## Earlier review at `3ab41ee`
+
+At `3ab41ee`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [bounded switch audit](../research/bounded-switch-paths.md) retained the existing UB classifications and all reachable return sites.
+
+## Earlier review at `6bec9e6`
+
+At `6bec9e6`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [reachable return checker](../research/reachable-return-operands.md) adds an independent measurement. The existing ABI and UB reports stayed unchanged.
+
+## Earlier review at `8d363a7`
+
+At `8d363a7`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [factory and argument review](../research/factory-dispatch-arguments.md) preserves the incomplete virtual layouts and every UB observation. No implementation changed.
+
+## Earlier review at `b84c933`
+
+At `b84c933`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [return storage review](../research/return-storage-cleanup.md) adds twenty checked stack observations. All prior UB findings and the file reader runtime attribution are retained.
+
+## Earlier review at `2cc02a6`
+
+At `2cc02a6`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [argument boundary review](../research/aggregate-argument-boundaries.md) retained all UB and layout observations. Only the signature ledger and its supporting evidence changed.
+
+## Earlier review at `83726b9`
+
+At `83726b9`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [aggregate results review](../research/aggregate-result-callers.md) corrects fifteen ledger signatures. No UB finding or implementation changed.
+
+## Earlier review at `481e833`
+
+At `481e833`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [W setter calls](../research/w-component-calls.md) now have independent address evidence. The cockpit row downcast and the vehicle output downcast still lack derived-object lifetime proof. No UB findings were reclassified.
+
+## Earlier review at `fb98610`
+
+At `fb98610`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [minimap declaration check](../research/minimap-result-and-caller-trials.md) left all 347 COFF records and all UB findings unchanged. The rejected pointer and Lua trials are excluded.
+
+## Earlier review at `cddbace`
+
+At `cddbace`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The [aggregate and identifier audit](../research/aggregate-returns-and-material-uids.md) touched signature metadata only. The strict UB reports agreed on every finding and location.
+
+## Earlier review at `7c5b6d8`
+
+At `7c5b6d8`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
 
 The thirteen [signature corrections](../research/lua-prop-traffic-signatures.md) change only the symbol ledger. All 1,156 UB findings reproduced without any change to layout or cast classification.
 

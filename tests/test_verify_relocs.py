@@ -1283,6 +1283,25 @@ class Offline(unittest.TestCase):
             d_crlf = vr.input_digest(root, [p], "AB" * 32)
             self.assertEqual(d_lf, d_crlf)
 
+    def test_identifier_template_args_and_namespaced_vtable(self):
+        # Template arguments/returns on non-template functions still demangle to Class_Method.
+        sym = "?GetTowingLink@GameVehicle@@QAE?AU?$PtrHandle@VTowingLink@@@@XZ"
+        self.assertEqual(vr.identifier(sym), "GameVehicle_GetTowingLink")
+        # Template functions/classes themselves stay mangled.
+        tpl = "?PushBack@?$PoolList@PAVGameVehicle@@$0BE@@@QAEXABQAVGameVehicle@@@Z"
+        self.assertEqual(vr.identifier(tpl), tpl)
+        # Namespaced vtables reverse @ segments while template vtables stay intact.
+        self.assertEqual(vr.identifier("??_7bad_alloc@stdext@@6B@"), "stdext_bad_alloc")
+        self.assertEqual(vr.identifier("??_7?$CommentaryBankPool@$0BE@@@6B@"), "?$CommentaryBankPool@$0BE@")
+        # Exact decorated DB aliases take precedence over demangled identifier().
+        u = unit(bytes(4), [(0, 1, REL)], [(sym, 0, 0, 32, 2)])
+        idx = vr.Index()
+        idx.add_record(dict(name="AltAlias", aliases=[sym], kind="function",
+                            va=vr.hx(CODE + 8), status="confirmed-static"))
+        r = audit(image(dword(4) + bytes(4) + b"\xc3"), u, index=idx)
+        self.assertFalse(r.failed(True))
+        self.assertEqual(r.sites[0].evidence, "function DB")
+
     def test_no_silent_skip(self):
         for rels in ([(0, 1, 99)], [(1, 1, DIR)], [(0, 1, REL), (0, 1, REL)]):
             with self.assertRaises(ValueError):

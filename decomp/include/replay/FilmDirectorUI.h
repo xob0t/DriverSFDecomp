@@ -163,7 +163,7 @@ extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 
 class ErrorMessageManager {
 public:
-    uint8_t m_pad_00[0x117B0];
+    uint32_t m_pad_00[0x117B0 / 4];
 
     void RequestClosePrioritySlot(int32_t priority);
     uint32_t ShowWideDialog3(uint32_t priority, CallbackTrackerList *tracker, void *owner,
@@ -196,6 +196,7 @@ public:
     uint32_t                  m_vftable;             // +0x00
     ErrorMessageManager       m_errorMessageManager; // +0x04
     VirtualKeyboardController m_virtualKeyboard;     // +0x117B4
+    ErrorMessageManager *GetErrorMessageManager() { return &m_errorMessageManager; }
 };
 
 class VirtualKeyboardBuffer {
@@ -273,6 +274,7 @@ public:
 
 class OneShotSoundManager {
 public:
+    void **m_vftable; // +0x00
     uint32_t PlayUIOrCountdownByEventId(uint32_t eventId, bool8_t preventDuplicate);
 };
 
