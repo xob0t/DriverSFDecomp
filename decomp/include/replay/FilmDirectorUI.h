@@ -5,6 +5,8 @@
 #include "replay/ReplayCloudUploader.h"
 #include "common/InputActionMap.h"
 #include "common/PerformanceCounter.h"
+#include "ui/CallbackTrackerList.h"
+#include "common/LoadingScreenManager.h"
 #include <stddef.h>
 
 // Forward declarations
@@ -15,7 +17,6 @@ class ErrorMessageManager;
 class VirtualKeyboardController;
 class VirtualKeyboardBuffer;
 class TransitionsManager;
-class LoadingScreenManager;
 class OneShotSoundManager;
 class StringManager;
 
@@ -160,13 +161,6 @@ public:
 
 extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 
-class CallbackTrackerList {
-public:
-    uint32_t m_data[17]; // 0x44 bytes
-
-    ~CallbackTrackerList();
-};
-
 class ErrorMessageManager {
 public:
     uint8_t m_pad_00[0x117B0];
@@ -275,11 +269,6 @@ public:
                               int32_t param11) {
         StartTransition(slotType, &color, audioMode, fadeTime, holdTime, param7, flags, param9, viewportIdx, param11);
     }
-};
-
-class LoadingScreenManager {
-public:
-    void Deactivate();
 };
 
 class OneShotSoundManager {

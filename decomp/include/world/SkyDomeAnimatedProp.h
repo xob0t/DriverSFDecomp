@@ -2,8 +2,10 @@
 #define DSF_SPIKE_SKYDOME_ANIMATED_PROP_H
 
 #include "dsf_decomp.h"
+#include "world/BallisticPropFragment.h"
 #include "world/PhysicsFragmentPool.h"
 #include "common/DeletionListenerPtr.h"
+#include "world/AnimatedPropManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -139,12 +141,10 @@ struct CityState {
     CityViewportSlot m_viewports[2];
 };
 
-struct AnodEntry;
-
-class AnodProvider {
-public:
-    AnodEntry *FindOwnedWrapper(uint64_t uid);
-};
+// This unit supplies placement new above and has no CRT allocation dependency.
+#define DSF_WORLD_HAS_PLACEMENT_NEW
+#include "world/AnodProvider.h"
+#undef DSF_WORLD_HAS_PLACEMENT_NEW
 
 struct UidlManager {
     uint64_t LookupUidByHash(const NameHash *hash);
@@ -290,18 +290,6 @@ struct GameVehicle {
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 
-struct BallisticPropFragment {
-    Mat44fEx m_worldMat;       // +0x00 (0x40 bytes)
-    uint8_t  m_pad40[0x40];    // +0x40
-    int32_t  m_modelUidIndex;  // +0x80
-    int32_t  m_remainingTicks; // +0x84
-    uint32_t m_ownerTag;       // +0x88
-    uint8_t  m_pad8C[0x0C];    // total 0x98
-
-    void MarkExpired();
-    void BuildRenderSubmission(FragmentRenderSubmission *outSub);
-};
-
 struct StaticPropFragmentDesc {
     Mat44fEx m_worldMat; // +0x00
     uint64_t m_modelUid; // +0x40
@@ -415,102 +403,6 @@ public:
     __declspec(noinline) bool RequestSkyDomeByName(const NameHash *nameHash);
     __declspec(noinline) void ResolveAndBindModel();
     void EnsureBound(float dt);
-};
-
-// ============================================================================
-// AnimatedPropManager
-// ============================================================================
-
-struct PropHandle {
-    void    *m_prop;       // +0x00
-    int32_t  m_generation; // +0x04
-};
-
-struct AnimatedPropInstance;
-
-struct AnimatedPropHandle {
-    AnimatedPropInstance *m_instance;   // +0x00
-    int32_t               m_generation; // +0x04
-};
-
-extern AnimatedPropHandle g_InvalidAnimatedPropHandle;
-
-struct AnimatedPropListNode {
-    AnimatedPropListNode *m_next; // +0x00
-    AnimatedPropListNode *m_prev; // +0x04
-
-    __forceinline AnimatedPropListNode() {
-        m_prev = this;
-        m_next = this;
-    }
-
-    __forceinline ~AnimatedPropListNode() {
-        m_prev->m_next = m_next;
-        m_next->m_prev = m_prev;
-        m_next = this;
-        m_prev = this;
-    }
-
-    __forceinline bool IsEmpty() const {
-        return m_next == this && m_prev == this;
-    }
-
-    __forceinline void InsertBefore(AnimatedPropListNode *node) {
-        if (this != node) {
-            node->m_prev->m_next = node->m_next;
-            node->m_next->m_prev = node->m_prev;
-            node->m_next = this;
-            node->m_prev = m_prev;
-            node->m_prev->m_next = node;
-            node->m_next->m_prev = node;
-        }
-    }
-};
-
-struct AnimatedPropInstance : public AnimatedPropListNode {
-    uint8_t m_pad08[0xB8];    // +0x08..+0xBF
-    int32_t m_playbackState;  // +0xC0
-    uint8_t m_padC4[0x0C];    // +0xC4..+0xCF
-    int32_t m_generation;     // +0xD0
-    uint8_t m_padD4[0x08];    // +0xD4..+0xDB (total 0xDC)
-
-    AnimatedPropInstance();
-    ~AnimatedPropInstance();
-    void Release();
-    void Update(const SpoolCentrePos *centre, float maxDistSq);
-};
-
-class IPropSmashCallback {
-public:
-    virtual ~IPropSmashCallback() {}
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void OnDestroy(PropHandle handle, AnimatedPropInstance *userData) = 0; // +0x0C
-};
-
-class AnimatedPropManager : public IPropSmashCallback {
-public:
-    AnimatedPropInstance m_instances[30];       // +0x0004 (30 * 0xDC = 0x19C8)
-    AnimatedPropListNode m_freeListSentinel;    // +0x19CC
-    AnimatedPropListNode m_activeListSentinel;  // +0x19D4
-    float                m_halfRateAccumulator; // +0x19DC
-
-    AnimatedPropManager();
-    virtual ~AnimatedPropManager();
-    AnimatedPropManager *ScalarDeletingDtor(uint8_t flags);
-
-    virtual void VSlot04() {}
-    virtual void VSlot08() {}
-    virtual void OnDestroy(PropHandle handle, AnimatedPropInstance *userData);
-
-    void StartPlayback(AnimatedPropHandle handle);
-    AnimatedPropHandle EvictOldestIfFull(uint32_t unused1, uint32_t unused2);
-    void ReleaseInstance(AnimatedPropInstance *inst);
-    __declspec(noinline) void ClearAll();
-    void Init();
-    void DestroyByHandle(AnimatedPropHandle handle);
-    void Tick();
-    bool HasAnimationData(uint64_t uid, void **outWrapper);
 };
 
 #endif // DSF_SPIKE_SKYDOME_ANIMATED_PROP_H

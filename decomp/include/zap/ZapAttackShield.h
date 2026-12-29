@@ -4,8 +4,10 @@
 #include <stddef.h>
 #include <math.h>
 #include "dsf_decomp.h"
+#include "citylock/CityLockManager.h"
 #include "zap/ZapShieldZoneMgr.h"
 #include "zap/ZapComponentBase.h"
+#include "audio/OneShotSoundManagerService.h"
 
 #pragma intrinsic(exp)
 
@@ -43,22 +45,6 @@ public:
     void DeleteWorldMarker(uint32_t handle, bool unk);
     void SetWorldMarkerVisible(uint32_t handle, bool visible);
     void SetWorldMarkerScale(uint32_t handle, const Vec4f *scale);
-};
-
-class CityLockManager {
-public:
-    uint8_t m_pad_00[0x18];
-    Vec4f   m_maskUvTransform; // +0x18
-
-    void RestoreCameraFocusTracking();
-};
-
-class OneShotSoundManager {
-public:
-    uint32_t PlayMotionByEventId(uint32_t eventId, int32_t playerIndex, bool8_t preventDuplicate);
-    uint32_t PlayUIOrCountdownByEventId(uint32_t eventId, bool8_t preventDuplicate);
-    void PostStopEvent(uint32_t handle, uint32_t eventHash);
-    bool IsPlaying(uint32_t handle);
 };
 
 class NetworkClock {

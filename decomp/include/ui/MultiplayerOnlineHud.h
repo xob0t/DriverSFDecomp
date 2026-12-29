@@ -9,6 +9,9 @@
 #include "dsf_decomp.h"
 #include "common/LocalPlayerCountService.h"
 #include "network/PartyBusManager.h"
+#include "ui/FrontendOverlayManager.h"
+#include "ui/MenuScreen.h"
+#include "ui/TextureSlot.h"
 
 #pragma intrinsic(strlen)
 
@@ -31,7 +34,6 @@ class SplitScreenManager;
 class NetworkClock;
 class ZapController;
 class GamerTagManager;
-class FrontendOverlayManager;
 class PlayerGamePlay;
 class MinimapManager;
 class MinimapMarkerManager;
@@ -45,10 +47,8 @@ class MmDkObject;
 class MmDkAnimation;
 class MmDkPage;
 class MmDkMenu;
-class TextureSlot;
 
 class MenuDescriptor;
-class MenuScreen;
 class LobbyPlayerOptionsScreen;
 class OnlinePlayerListScreen;
 class MenuController;
@@ -120,13 +120,6 @@ public:
     virtual void VSlot03();                          // +0x0C
     virtual void VSlot04();                          // +0x10
     virtual bool8_t HasActiveVehicle();              // +0x14 (slot 5)
-};
-
-class FrontendOverlayManager {
-public:
-    DSF_VSLOT_PAD_4(f0);
-    DSF_VSLOT_PAD_4(f1);
-    virtual int32_t GetTimeMs(); // +0x20 (slot 8)
 };
 
 class PlayerGamePlay {
@@ -259,11 +252,6 @@ static inline ServiceSlotRef<PlayerGamePlay> GetPlayerGamePlayRef(Engine *eng) {
 // MmDk Types
 // =========================================================================
 
-class TextureSlot {
-public:
-    void SetUid(uint64_t newUid);
-};
-
 class MmDkIResBase {
 public:
     virtual ~MmDkIResBase();
@@ -362,13 +350,8 @@ uint32_t __cdecl MmDk_GetRuntimeContext();
 void __stdcall MmDk_Object_SyncParentTransform(MmDkObject *obj);
 
 // =========================================================================
-// MenuDescriptor, MenuScreen, MenuController
+// MenuDescriptor, player screens, MenuController
 // =========================================================================
-
-class MenuScreen {
-public:
-    virtual void VSlot00();
-};
 
 class LobbyPlayerOptionsScreen : public MenuScreen {
 public:

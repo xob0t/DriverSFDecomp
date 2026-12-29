@@ -2,13 +2,24 @@
 #define DSF_DECOMP_PROFILE_BLOB_H
 
 #include "dsf_decomp.h"
+#include <stddef.h>
 
 static const uint32_t kProfileSentinelMagic = 0x278A106Fu;
+
+// Section 3 has two 0x40-byte slots at +0x24 and +0x64 (0x00506C90).
+struct ProfileControllerConfig {
+    int32_t m_inputDeviceType;  // +0x00, passed to ResolveInputDeviceType(int32_t)
+    bool8_t m_vibrationEnabled; // +0x04
+    uint8_t m_data05[0x3B];
+};
 
 // Section 4 progression sub-blob (exact 0x1A58 bytes at ProfileBlob+0xA8)
 class ProfileProgression {
 public:
-    uint8_t m_data[0x1A58];
+    uint8_t  m_data00[0x24];
+    uint32_t m_activeMissionIndex; // +0x24, passed to SetSelectedIndex at 0x00792C70
+    uint32_t m_eboardFlags;        // +0x28, bit 0 cleared at 0x00792CF0
+    uint8_t  m_data2C[0x1A58 - 0x2C];
 
     ProfileProgression();
     void ResetStoryMode();
@@ -23,8 +34,7 @@ public:
     uint32_t m_sentinel2;       // +0x0018
     uint8_t  m_pad_001C[0x04];
     uint32_t m_sentinel3;       // +0x0020
-    int32_t  m_inputDeviceType; // +0x0024 (first controller)
-    uint8_t  m_pad_0028[0x7C];
+    ProfileControllerConfig m_playerSettings[2]; // +0x0024
     uint32_t m_sentinel4;       // +0x00A4
     ProfileProgression m_progression; // +0x00A8
     uint32_t m_sentinel5;       // +0x1B00
@@ -43,7 +53,20 @@ public:
     int32_t ValidateSentinels() const;
 };
 
-typedef char assert_profile_blob_size[sizeof(ProfileBlob) == 0x4CF8 ? 1 : -1];
-typedef char assert_profile_blob_align[__alignof(ProfileBlob) == 4 ? 1 : -1];
+#define PROFILE_STATIC_ASSERT(cond, name) typedef char assert_profile_##name[(cond) ? 1 : -1]
+PROFILE_STATIC_ASSERT(sizeof(ProfileControllerConfig) == 0x40, controller_size);
+PROFILE_STATIC_ASSERT(offsetof(ProfileControllerConfig, m_inputDeviceType) == 0, device_type);
+PROFILE_STATIC_ASSERT(offsetof(ProfileControllerConfig, m_vibrationEnabled) == 4, vibration);
+PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_playerSettings) == 0x24, controller_start);
+PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_sentinel4) == 0xA4, sentinel4);
+PROFILE_STATIC_ASSERT(sizeof(ProfileProgression) == 0x1A58, progression_size);
+PROFILE_STATIC_ASSERT(__alignof(ProfileProgression) == 4, progression_align);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, m_activeMissionIndex) == 0x24, mission);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, m_eboardFlags) == 0x28, eboard);
+PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_progression) == 0xA8, progression_start);
+PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_sentinel5) == 0x1B00, sentinel5);
+PROFILE_STATIC_ASSERT(sizeof(ProfileBlob) == 0x4CF8, blob_size);
+PROFILE_STATIC_ASSERT(__alignof(ProfileBlob) == 4, blob_align);
+#undef PROFILE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_PROFILE_BLOB_H

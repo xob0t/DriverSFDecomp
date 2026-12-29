@@ -2,6 +2,7 @@
 #define DSF_SPIKE_PLAYER_ANALYSIS_FELONY_H
 
 #include "dsf_decomp.h"
+#include "ai/AIManagerService.h"
 #include "common/LaggedFibRng.h"
 #include "common/VehicleDeletionListener.h"
 #include "vehicle/TrafficEventSpawnerBase.h"
@@ -17,7 +18,6 @@
 class GameVehicle;
 class TrafficEvent;
 class TrafficEventsManager;
-class AIManager;
 class NetworkClock;
 class VehicleSpecManager;
 class GameVehicleManager;
@@ -77,7 +77,7 @@ struct EntityHandle {
 typedef EntityHandle<GameVehicle>  VehicleHandle;
 
 // ---------------------------------------------------------------------------
-// NetworkClock, AIManager, VehicleSpecManager, GameVehicleManager
+// NetworkClock, VehicleSpecManager, GameVehicleManager
 // ---------------------------------------------------------------------------
 class NetworkClock {
 public:
@@ -88,11 +88,6 @@ public:
 };
 
 DSF_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0x0C, netclk_sim);
-
-class AIManager {
-public:
-    void RegisterEvictionHandler(int32_t role, PointerArgHandle handler);
-};
 
 class VehicleSpecManager {
 public:

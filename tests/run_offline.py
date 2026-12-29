@@ -28,6 +28,9 @@ SECTIONS = (
     )),
     ("=== 5. Relocation Target Verification (Offline Fixtures) ===", (
         "test_verify_relocs.py",
+        "test_local_bss.py",
+        "test_local_rdata.py",
+        "test_verify_crt.py",
         "test_reloc_listing.py",
         "test_listing_offsets.py",
         "test_listing_owners.py",
@@ -35,6 +38,10 @@ SECTIONS = (
         "test_provider_extents.py",
         "test_compare_reloc_audits.py",
         "test_compare_v4_replays.py",
+        "test_ledger_delta.py",
+        "test_vtable_delta.py",
+        "test_device_field.py",
+        "test_filter_worker.py",
     )),
     ("=== 6. Relocation Bypass Proof & Addend Tests (Offline) ===", (
         "test_reloc_bypass_proof.py",
@@ -52,6 +59,7 @@ SECTIONS = (
         "test_quality_registry_identity.py",
         "test_triage_layouts.py",
         "test_quality_nested_layouts.py",
+        "test_shared_layouts.py",
     )),
     ("=== 8. Cross-TU ABI, Signature & Packing Audit ===", (
         "test_audit_abi_signatures.py",

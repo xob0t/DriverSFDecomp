@@ -2,6 +2,7 @@
 #define DSF_SPIKE_VEHICLE_SPEC_VSCT_H
 
 #include "dsf_decomp.h"
+#include "vehicle/VehicleProvider.h"
 
 struct VsctRecord {
     uint16_t spoolId;      // +0x00
@@ -27,17 +28,6 @@ struct VsctTable {
 class VsctChunk {
 public:
     uint32_t GetFourCC() const;
-};
-
-class VehicleProvider {
-public:
-    uint8_t    m_pad_00[0x2C];
-    VsctTable *m_vsct; // +0x2C
-
-    uint32_t GetVsctCount() const;
-    __declspec(noinline) bool FindModelInfoIndex(uint32_t modelId, uint16_t *outIndex) const;
-    const VsctRecord *HasModelInfo(uint32_t modelId) const;
-    const VsctRecord *GetVsctRecordByIndex(uint16_t index) const;
 };
 
 class VehicleSpoolVsct {
@@ -264,10 +254,7 @@ struct VehicleLodRenderList {
     uint8_t               pad_200[0x100]; // +0x200..+0x2FF (total 0x300)
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class CVehicleSpecification : public IActiveLifeBehaviour {
 public:

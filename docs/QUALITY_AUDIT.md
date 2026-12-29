@@ -142,8 +142,8 @@ The strict command intentionally returns 1 while reviewed debt remains. The defa
 
 ## Audit results
 
-105 TUs, 276 files, 90,014 lines, 3,507 annotations, 3,507 progress records.
-160/160 SIZE boundaries verified (snapshot + AOT). 102/102 marked TUs documented, 2,054 physical markers (2,700 counted across TUs).
+105 TUs, 347 files, 90,252 lines, 3,507 annotations, 3,507 progress records.
+160/160 SIZE boundaries verified (snapshot + AOT). 102/102 marked TUs documented, 2,054 physical markers (2,991 counted across TUs).
 18 pointer candidates, 14 review rows, 14 layout, 4 debt, 0 unreviewed, 0 hardcoded addresses, 0 hygiene warnings, 0 errors.
 
 ### Physical occurrences
@@ -154,7 +154,7 @@ The strict command intentionally returns 1 while reviewed debt remains. The defa
 | dead | 0 |
 | dtor | 322 |
 | float_control | 2 |
-| forceinline | 479 |
+| forceinline | 480 |
 | helper | 72 |
 | intrinsic | 16 |
 | ipa | 177 |
@@ -163,11 +163,11 @@ The strict command intentionally returns 1 while reviewed debt remains. The defa
 | read | 2 |
 | rw | 58 |
 | size | 160 |
-| stl | 24 |
+| stl | 25 |
 | trap | 7 |
-| union | 46 |
+| union | 45 |
 | variadic_ctor | 1 |
-| volatile | 231 |
+| volatile | 230 |
 | write | 5 |
 
 ### Translation units
@@ -176,47 +176,47 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 
 | TU under `decomp/src` | Functions | Pointers | SIZE | Markers | Per 100 | REMATCH |
 |---|---:|---:|---:|---:|---:|---|
-| `ai/ai_path_manager_stuck.cpp` | 41 | 0 | 2 | 22 | 53.7 | yes |
+| `ai/ai_path_manager_stuck.cpp` | 41 | 0 | 2 | 47 | 114.6 | yes |
 | `ai/ai_vehicle_pathfinder.cpp` | 46 | 0 | 0 | 24 | 52.2 | yes |
 | `audio/audio_manager.cpp` | 45 | 0 | 1 | 7 | 15.6 | yes |
-| `audio/audio_subsystems.cpp` | 49 | 0 | 2 | 13 | 26.5 | yes |
-| `audio/commentary_event_accessors.cpp` | 5 | 0 | 0 | 29 | 580.0 | yes |
-| `audio/commentary_manager_core.cpp` | 42 | 0 | 3 | 38 | 90.5 | yes |
+| `audio/audio_subsystems.cpp` | 49 | 0 | 2 | 17 | 34.7 | yes |
+| `audio/commentary_event_accessors.cpp` | 5 | 0 | 0 | 31 | 620.0 | yes |
+| `audio/commentary_manager_core.cpp` | 42 | 0 | 3 | 40 | 95.2 | yes |
 | `audio/dialogs_leaderboard_oneshot.cpp` | 45 | 0 | 5 | 20 | 44.4 | yes |
-| `audio/sim120hz_audio_bridge.cpp` | 47 | 0 | 2 | 35 | 74.5 | yes |
+| `audio/sim120hz_audio_bridge.cpp` | 47 | 0 | 2 | 38 | 80.9 | yes |
 | `audio/speech_particle_commentary.cpp` | 45 | 0 | 2 | 21 | 46.7 | yes |
-| `camera/camera.cpp` | 14 | 0 | 0 | 2 | 14.3 | yes |
-| `camera/camera_controller_scene.cpp` | 42 | 0 | 1 | 19 | 45.2 | yes |
-| `camera/camera_scene_cross_tu.cpp` | 2 | 0 | 0 | 15 | 750.0 | yes |
-| `camera/camera_system.cpp` | 19 | 0 | 0 | 3 | 15.8 | yes |
-| `citylock/citylock_active_barrier.cpp` | 1 | 0 | 0 | 13 | 1300.0 | yes |
-| `citylock/citylock_barrier_builder.cpp` | 1 | 0 | 0 | 13 | 1300.0 | yes |
-| `citylock/citylock_barriers.cpp` | 43 | 0 | 0 | 13 | 30.2 | yes |
+| `camera/camera.cpp` | 14 | 0 | 0 | 10 | 71.4 | yes |
+| `camera/camera_controller_scene.cpp` | 42 | 0 | 1 | 20 | 47.6 | yes |
+| `camera/camera_scene_cross_tu.cpp` | 2 | 0 | 0 | 16 | 800.0 | yes |
+| `camera/camera_system.cpp` | 19 | 0 | 0 | 11 | 57.9 | yes |
+| `citylock/citylock_active_barrier.cpp` | 1 | 0 | 0 | 15 | 1500.0 | yes |
+| `citylock/citylock_barrier_builder.cpp` | 1 | 0 | 0 | 15 | 1500.0 | yes |
+| `citylock/citylock_barriers.cpp` | 43 | 0 | 0 | 15 | 34.9 | yes |
 | `citylock/route_arrow_array.cpp` | 2 | 0 | 0 | 7 | 350.0 | yes |
 | `citylock/route_arrows_tracking.cpp` | 45 | 0 | 3 | 13 | 28.9 | yes |
 | `cockpit/cockpit_occupant.cpp` | 45 | 1 | 8 | 34 | 75.6 | yes |
 | `cockpit/pedestrian_accessories.cpp` | 2 | 0 | 0 | 19 | 950.0 | yes |
 | `core/calibration_core.cpp` | 4 | 0 | 0 | 0 | 0.0 | - |
 | `core/gear_core.cpp` | 37 | 2 | 0 | 67 | 181.1 | yes |
-| `core/vehicle_shadow_engine_slots.cpp` | 48 | 0 | 3 | 37 | 77.1 | yes |
-| `cutscene/cutscene_director_audio.cpp` | 44 | 3 | 4 | 51 | 115.9 | yes |
+| `core/vehicle_shadow_engine_slots.cpp` | 48 | 0 | 3 | 48 | 100.0 | yes |
+| `cutscene/cutscene_director_audio.cpp` | 44 | 3 | 4 | 58 | 131.8 | yes |
 | `cutscene/cutscene_track_core.cpp` | 44 | 0 | 2 | 27 | 61.4 | yes |
 | `cutscene/cutscene_track_types.cpp` | 47 | 0 | 1 | 40 | 85.1 | yes |
-| `fx/dynamic_light_pool.cpp` | 41 | 0 | 1 | 20 | 48.8 | yes |
-| `fx/particle_explosions.cpp` | 46 | 0 | 0 | 28 | 60.9 | yes |
-| `lua/lua_host.cpp` | 47 | 0 | 0 | 9 | 19.1 | yes |
-| `lua/lua_markers_props.cpp` | 48 | 0 | 4 | 27 | 56.2 | yes |
+| `fx/dynamic_light_pool.cpp` | 41 | 0 | 1 | 23 | 56.1 | yes |
+| `fx/particle_explosions.cpp` | 46 | 0 | 0 | 29 | 63.0 | yes |
+| `lua/lua_host.cpp` | 47 | 0 | 0 | 10 | 21.3 | yes |
+| `lua/lua_markers_props.cpp` | 48 | 0 | 4 | 42 | 87.5 | yes |
 | `lua/lua_modules_felony_shop.cpp` | 48 | 0 | 0 | 22 | 45.8 | yes |
 | `lua/lua_race_atlas_modules.cpp` | 48 | 0 | 0 | 11 | 22.9 | yes |
-| `lua/lua_spawn_routes_modules.cpp` | 48 | 0 | 0 | 23 | 47.9 | yes |
-| `lua/lua_spool_props_modules.cpp` | 47 | 0 | 0 | 12 | 25.5 | yes |
-| `minimap/minimap_mspace.cpp` | 45 | 0 | 1 | 21 | 46.7 | yes |
-| `minimap/pip_civilian_traffic.cpp` | 48 | 0 | 5 | 40 | 83.3 | yes |
-| `minimap/traffic_lane_movie.cpp` | 48 | 0 | 1 | 33 | 68.8 | yes |
+| `lua/lua_spawn_routes_modules.cpp` | 48 | 0 | 0 | 36 | 75.0 | yes |
+| `lua/lua_spool_props_modules.cpp` | 47 | 0 | 0 | 43 | 91.5 | yes |
+| `minimap/minimap_mspace.cpp` | 45 | 0 | 1 | 22 | 48.9 | yes |
+| `minimap/pip_civilian_traffic.cpp` | 48 | 0 | 5 | 41 | 85.4 | yes |
+| `minimap/traffic_lane_movie.cpp` | 48 | 0 | 1 | 34 | 70.8 | yes |
 | `minimap/traffic_road_selector.cpp` | 48 | 0 | 5 | 44 | 91.7 | yes |
 | `network/mood_loading_online_error.cpp` | 48 | 1 | 6 | 60 | 125.0 | yes |
 | `network/network_event_sno.cpp` | 42 | 0 | 3 | 40 | 95.2 | yes |
-| `network/online_session_base.cpp` | 48 | 0 | 1 | 28 | 58.3 | yes |
+| `network/online_session_base.cpp` | 48 | 0 | 1 | 32 | 66.7 | yes |
 | `network/orbit_string_online_access.cpp` | 48 | 2 | 13 | 78 | 162.5 | yes |
 | `network/sno_snv_managers.cpp` | 50 | 0 | 2 | 32 | 64.0 | yes |
 | `network/snv_vehicle.cpp` | 1 | 0 | 0 | 26 | 2600.0 | yes |
@@ -228,70 +228,70 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 | `render/graphics_resource_mgr.cpp` | 41 | 0 | 5 | 79 | 192.7 | yes |
 | `render/renderer_math_params.cpp` | 43 | 1 | 1 | 12 | 27.9 | yes |
 | `render/scene_render_view.cpp` | 43 | 1 | 0 | 20 | 46.5 | yes |
-| `replay/film_director_ui.cpp` | 42 | 0 | 1 | 7 | 16.7 | yes |
+| `replay/film_director_ui.cpp` | 42 | 0 | 1 | 10 | 23.8 | yes |
 | `replay/replay_core.cpp` | 5 | 0 | 0 | 0 | 0.0 | - |
 | `replay/replay_game_state.cpp` | 41 | 0 | 0 | 11 | 26.8 | yes |
 | `replay/replay_spooler_snap.cpp` | 35 | 0 | 0 | 7 | 20.0 | yes |
 | `replay/replay_stream.cpp` | 25 | 0 | 0 | 4 | 16.0 | yes |
 | `replay/replay_system.cpp` | 19 | 0 | 0 | 1 | 5.3 | yes |
 | `replay/replay_vehicle.cpp` | 23 | 0 | 1 | 6 | 26.1 | yes |
-| `scoring/flow_states_scoring.cpp` | 45 | 0 | 0 | 22 | 48.9 | yes |
-| `scoring/flow_states_tail.cpp` | 48 | 0 | 0 | 48 | 100.0 | yes |
+| `scoring/flow_states_scoring.cpp` | 45 | 0 | 0 | 26 | 57.8 | yes |
+| `scoring/flow_states_tail.cpp` | 48 | 0 | 0 | 62 | 129.2 | yes |
 | `scoring/player_gameplay.cpp` | 45 | 1 | 3 | 13 | 28.9 | yes |
 | `ui/frontend_singleplayer_hud.cpp` | 48 | 0 | 2 | 20 | 41.7 | yes |
 | `ui/garage_frontend.cpp` | 48 | 0 | 2 | 39 | 81.2 | yes |
 | `ui/menu_controller_ops.cpp` | 48 | 0 | 2 | 25 | 52.1 | yes |
 | `ui/mmdk_menu_controller.cpp` | 48 | 0 | 1 | 18 | 37.5 | yes |
-| `ui/multiplayer_online_hud.cpp` | 48 | 0 | 1 | 35 | 72.9 | yes |
-| `ui/singleplayer_hud_online.cpp` | 48 | 0 | 2 | 68 | 141.7 | yes |
+| `ui/multiplayer_online_hud.cpp` | 48 | 0 | 1 | 36 | 75.0 | yes |
+| `ui/singleplayer_hud_online.cpp` | 48 | 0 | 2 | 69 | 143.8 | yes |
 | `ui/ui_font_dialog.cpp` | 48 | 0 | 1 | 31 | 64.6 | yes |
 | `vehicle/felony_events_lists.cpp` | 27 | 0 | 1 | 8 | 29.6 | yes |
 | `vehicle/felony_vehicle_core.cpp` | 5 | 0 | 0 | 0 | 0.0 | - |
 | `vehicle/game_vehicle_core.cpp` | 34 | 0 | 0 | 7 | 20.6 | yes |
-| `vehicle/game_vehicle_ext.cpp` | 42 | 0 | 1 | 11 | 26.2 | yes |
-| `vehicle/game_vehicle_kinematics.cpp` | 48 | 0 | 0 | 6 | 12.5 | yes |
-| `vehicle/lane_track_trajectory.cpp` | 43 | 0 | 2 | 28 | 65.1 | yes |
-| `vehicle/lane_track_trajectory_entries.cpp` | 2 | 0 | 0 | 25 | 1250.0 | yes |
+| `vehicle/game_vehicle_ext.cpp` | 42 | 0 | 1 | 18 | 42.9 | yes |
+| `vehicle/game_vehicle_kinematics.cpp` | 48 | 0 | 0 | 20 | 41.7 | yes |
+| `vehicle/lane_track_trajectory.cpp` | 43 | 0 | 2 | 29 | 67.4 | yes |
+| `vehicle/lane_track_trajectory_entries.cpp` | 2 | 0 | 0 | 26 | 1300.0 | yes |
 | `vehicle/player_analysis_felony.cpp` | 45 | 0 | 2 | 21 | 46.7 | yes |
 | `vehicle/vehicle_sim_anchor_getters.cpp` | 3 | 0 | 0 | 109 | 3633.3 | yes |
 | `vehicle/vehicle_sim_arbiter.cpp` | 41 | 0 | 6 | 196 | 478.0 | yes |
 | `vehicle/vehicle_spec_vsct.cpp` | 41 | 0 | 7 | 20 | 48.8 | yes |
-| `world/assist_manager_ctor.cpp` | 1 | 0 | 0 | 22 | 2200.0 | yes |
-| `world/atrd_record.cpp` | 1 | 0 | 0 | 21 | 2100.0 | yes |
-| `world/chunk_providers_async.cpp` | 47 | 0 | 4 | 35 | 74.5 | yes |
+| `world/assist_manager_ctor.cpp` | 1 | 0 | 0 | 26 | 2600.0 | yes |
+| `world/atrd_record.cpp` | 1 | 0 | 0 | 28 | 2800.0 | yes |
+| `world/chunk_providers_async.cpp` | 47 | 0 | 4 | 42 | 89.4 | yes |
 | `world/chunk_providers_audio.cpp` | 42 | 4 | 1 | 40 | 95.2 | yes |
-| `world/chunk_providers_prop_bill.cpp` | 45 | 0 | 2 | 72 | 160.0 | yes |
+| `world/chunk_providers_prop_bill.cpp` | 45 | 0 | 2 | 75 | 166.7 | yes |
 | `world/hinf_prop_system.cpp` | 44 | 1 | 2 | 36 | 81.8 | yes |
-| `world/orphanage_assist.cpp` | 42 | 0 | 2 | 27 | 64.3 | yes |
-| `world/runtime_prop_fragments.cpp` | 48 | 1 | 2 | 51 | 106.2 | yes |
-| `world/skydome_animated_prop.cpp` | 44 | 0 | 3 | 41 | 93.2 | yes |
+| `world/orphanage_assist.cpp` | 42 | 0 | 2 | 31 | 73.8 | yes |
+| `world/runtime_prop_fragments.cpp` | 48 | 1 | 2 | 68 | 141.7 | yes |
+| `world/skydome_animated_prop.cpp` | 44 | 0 | 3 | 51 | 115.9 | yes |
 | `world/speech_chunk_data.cpp` | 2 | 2 | 0 | 34 | 1700.0 | yes |
-| `world/world_streaming.cpp` | 46 | 0 | 3 | 40 | 87.0 | yes |
-| `zap/citylock_autopilot.cpp` | 25 | 0 | 0 | 2 | 8.0 | yes |
-| `zap/player_zap_controller.cpp` | 30 | 0 | 0 | 7 | 23.3 | yes |
-| `zap/zap_attack_shield.cpp` | 22 | 0 | 0 | 9 | 40.9 | yes |
+| `world/world_streaming.cpp` | 46 | 0 | 3 | 46 | 100.0 | yes |
+| `zap/citylock_autopilot.cpp` | 25 | 0 | 0 | 11 | 44.0 | yes |
+| `zap/player_zap_controller.cpp` | 30 | 0 | 0 | 8 | 26.7 | yes |
+| `zap/zap_attack_shield.cpp` | 22 | 0 | 0 | 18 | 81.8 | yes |
 | `zap/zap_camera_ctrls.cpp` | 20 | 0 | 0 | 16 | 80.0 | yes |
 | `zap/zap_core.cpp` | 12 | 0 | 0 | 5 | 41.7 | yes |
-| `zap/zap_core_extended.cpp` | 33 | 0 | 1 | 22 | 66.7 | yes |
-| `zap/zap_events_tasks.cpp` | 25 | 0 | 0 | 21 | 84.0 | yes |
+| `zap/zap_core_extended.cpp` | 33 | 0 | 1 | 33 | 100.0 | yes |
+| `zap/zap_events_tasks.cpp` | 25 | 0 | 0 | 22 | 88.0 | yes |
 | `zap/zap_input_controller.cpp` | 20 | 0 | 0 | 3 | 15.0 | yes |
 | `zap/zap_lists_settings.cpp` | 17 | 0 | 0 | 4 | 23.5 | yes |
 | `zap/zap_selector_spawn.cpp` | 14 | 0 | 0 | 11 | 78.6 | yes |
-| `zap/zap_state.cpp` | 10 | 0 | 1 | 6 | 60.0 | yes |
-| `zap/zap_transition_enter_l0.cpp` | 25 | 0 | 0 | 22 | 88.0 | yes |
-| `zap/zap_transition_tasks_l5.cpp` | 4 | 0 | 0 | 18 | 450.0 | yes |
+| `zap/zap_state.cpp` | 10 | 0 | 1 | 7 | 70.0 | yes |
+| `zap/zap_transition_enter_l0.cpp` | 25 | 0 | 0 | 27 | 108.0 | yes |
+| `zap/zap_transition_tasks_l5.cpp` | 4 | 0 | 0 | 19 | 475.0 | yes |
 | `zap/zap_visual_controller.cpp` | 12 | 0 | 0 | 6 | 50.0 | yes |
 
 ### Pointer review
 
 | File and line | Classification | Reason |
 |---|---|---|
-| `decomp/include/cutscene/CutsceneDirectorAudio.h:643` | debt | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
-| `decomp/include/network/OrbitStringOnlineAccess.h:47` | layout | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
-| `decomp/include/network/OrbitStringOnlineAccess.h:54` | layout | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
-| `decomp/include/world/ChunkProvidersAudio.h:273` | layout | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
-| `decomp/include/world/ChunkProvidersAudio.h:284` | layout | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
-| `decomp/include/world/HinfPropSystem.h:557` | layout | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
+| `decomp/include/cutscene/CutsceneDirectorAudio.h:426` | debt | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
+| `decomp/include/network/OrbitStringOnlineAccess.h:49` | layout | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
+| `decomp/include/network/OrbitStringOnlineAccess.h:56` | layout | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
+| `decomp/include/world/ChunkProvidersAudio.h:240` | layout | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
+| `decomp/include/world/ChunkProvidersAudio.h:251` | layout | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
+| `decomp/include/world/HinfPropSystem.h:510` | layout | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
 | `decomp/src/cockpit/cockpit_occupant.cpp:338` | layout | GetEntryPtr adds a signed byte offset to the animation table base and returns null for zero. |
 | `decomp/src/core/gear_core.cpp:23` | debt | Unannotated GearHashDevice_DtorInternal passes two raw words to Gear_OpaqueExternal. The x86 model implies a vptr at +0 and declares no storage at +4. |
 | `decomp/src/core/gear_core.cpp:24` | debt | Unannotated GearHashDevice_DtorInternal passes two raw words to Gear_OpaqueExternal. The x86 model implies a vptr at +0 and declares no storage at +4. |

@@ -386,12 +386,12 @@ bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, co
 
 // FUNCTION: DRIVER 0x005E8A60
 void __cdecl Lua_PushVector(lua_State *L, const Vec4f &vec) {
-    float v[4];
-    v[0] = vec.x;
-    v[1] = vec.y;
-    v[2] = vec.z;
-    v[3] = vec.w;
-    lua_pushvector(L, v);
+    LuaVec4f v;
+    v.x = vec.x;
+    v.y = vec.y;
+    v.z = vec.z;
+    v.w = vec.w;
+    lua_pushvector(L, &v);
 }
 
 // FUNCTION: DRIVER 0x005E8AB0
@@ -442,9 +442,9 @@ bool __cdecl Lua_GetVectorFieldFromStackKey(lua_State *L, LuaVec4f *out, int tab
     bool found = false;
     lua_gettable(L, tableIdx);
     if (lua_isvector(L, -1) != 0) {
-        float v[4];
-        lua_tovector(L, -1, v);
-        *out = LuaVec4f(v[0], v[1], v[2], v[3]);
+        LuaVec4f v;
+        lua_tovector(L, -1, &v);
+        *out = LuaVec4f(v.x, v.y, v.z, v.w);
         found = true;
     }
     lua_pop(L, 1);
@@ -513,9 +513,9 @@ bool __cdecl Lua_GetMatrixFieldTransposedByUpvalue(lua_State *L, int upvalueIdx,
 
 // FUNCTION: DRIVER 0x005E9110
 LuaVec4f *__cdecl Lua_ToVector(LuaVec4f *out, lua_State *L, int idx) {
-    float v[4];
-    lua_tovector(L, idx, v);
-    *out = LuaVec4f(v[0], v[1], v[2], v[3]);
+    LuaVec4f v;
+    lua_tovector(L, idx, &v);
+    *out = LuaVec4f(v.x, v.y, v.z, v.w);
     return out;
 }
 

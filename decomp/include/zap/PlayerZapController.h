@@ -4,7 +4,7 @@
 #include "dsf_decomp.h"
 #include "zap/ZapCameraHandle.h"
 #include "zap/ZapCore.h"
-#include "zap/ZapLevelSettings.h"
+#include "zap/ZapSettings.h"
 #include <stddef.h>
 
 #define DSF_DECOMP_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
@@ -49,19 +49,7 @@ public:
     uint8_t m_pad_54[0x34];
 };
 
-class ZapVisualController : public ZapComponentBaseV {
-public:
-    uint8_t m_pad_14[0x28];
-    Vec4f   m_primarySelectionColour;   // +0x3C
-    Vec4f   m_secondarySelectionColour; // +0x4C
-    uint8_t m_pad_5C[0x94];
-
-    void ClearHighlightedVehicleFlash();
-    void CreateShiftRenderEffect();
-    int32_t IsShiftRenderEffectActive() const;
-    void DestroyShiftRenderEffect();
-    void SyncClipPlanesWithCamera(WeakHandle<ZapCamera> camera);
-};
+#include "zap/ZapVisualComponent.h"
 
 class ZapCallbackMgr {
 public:
@@ -82,10 +70,6 @@ public:
     uint8_t m_pad_14[0x18];
 
     int32_t IsZapSpawnActive() const;
-};
-
-struct ZapSettings {
-    ZapLevelSettings m_levels[9]; // +0x000..+0x2F3
 };
 
 class ZapCutsceneStateSnapshot {
@@ -132,8 +116,7 @@ public:
     ZapTimeControllerFull         m_timeController;         // +0xAE0
     ZapSpawnValidator             m_spawnController;        // +0xB0C
     uint8_t                       m_pad_B38[0x020];
-    ZapSettings                   m_settings;               // +0xB58
-    uint8_t                       m_pad_E4C[0x08C];
+    ZapSettings                   m_settings;               // +0xB58..+0xED7
     int32_t                       m_localId;                // +0xED8
     ZapCamera                    *m_zapCamera;              // +0xEDC
     bool8_t                       m_enterLevel0Active;      // +0xEE0

@@ -3,8 +3,13 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "dsf_decomp.h"
+#include "citylock/CityLockManager.h"
+#include "citylock/RouteArrowsManager.h"
+#include "citylock/GameplayTracking.h"
 #include "audio/SoundAmbienceOverrideService.h"
+#include "zap/ZapAutoPilot.h"
 #include "zap/ZapShieldZoneMgr.h"
+#include "fx/ProjectedQuadPool.h"
 #include <windows.h>
 #include <stdlib.h>
 #include <intrin.h>
@@ -118,23 +123,6 @@ public:
         }
         --m_size;
     }
-};
-
-// =========================================================================
-// ProjectedQuadPool & VehicleEffectsRenderManager
-// =========================================================================
-
-class ProjectedQuadPool {
-public:
-    void AddOrientedQuad(const float *quadParams, float priority);
-};
-
-class VehicleEffectsRenderManager {
-public:
-    ProjectedQuadPool *m_quadPool0; // +0x00
-    ProjectedQuadPool *m_quadPool1; // +0x04
-
-    void AddOrientedQuadSecondary(const float *quadParams, float priority);
 };
 
 // =========================================================================
@@ -347,14 +335,10 @@ DECLARE_DTOR_SERVICE(Garages);
 class AssistManager { public: virtual ~AssistManager(); };  // See world/OrphanageAssist.h
 DECLARE_DTOR_SERVICE(FollowVehicleController);
 DECLARE_DTOR_SERVICE(FelonyVehicleSpawnManager);
-DECLARE_DTOR_SERVICE(RouteArrowsManager);
 DECLARE_DTOR_SERVICE(RaceManager);
 DECLARE_DTOR_SERVICE(OnlineRaceManager);
 DECLARE_DTOR_SERVICE(CheckpointTracker);
 DECLARE_DTOR_SERVICE(PauseMenuInputController);
-DECLARE_DTOR_SERVICE(CityLockManager);
-DECLARE_DTOR_SERVICE(ZapAutoPilot);
-DECLARE_DTOR_SERVICE(GameplayTracking);
 DECLARE_DTOR_SERVICE(AISessionService);
 DECLARE_DTOR_SERVICE(NetworkTrafficNoMansLand);
 DECLARE_DTOR_SERVICE(SNVEventSyncComponentMgr);

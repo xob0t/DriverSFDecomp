@@ -2,6 +2,7 @@
 #define DSF_DECOMP_REPLAY_SPOOLER_SNAP_H
 
 #include "dsf_decomp.h"
+#include "vehicle/TrafficSpooler.h"
 #include "world/PropVector.h"
 #include "replay/ReplayVehicleEffects.h"
 
@@ -55,32 +56,12 @@ struct SpoolCentre2D {
 // Engine & TrafficSpooler / ReplayTrafficSpoolerProxy (0x0074B6E0..0x0074BBF0)
 // ============================================================================
 
-class ReplayTrafficSpoolerProxy;
-
-class TrafficSpooler {
-public:
-    uint32_t                   m_queuedTrafficModels[50]; // +0x000
-    int32_t                    m_pendingQueueA;           // +0x0C8
-    uint8_t                    m_pad_0CC[0x8DC];          // +0x0CC..+0x9A7
-    int32_t                    m_pendingOpCount;          // +0x9A8
-    uint8_t                    m_pad_9AC[0x400];          // +0x9AC..+0xDAB
-    int32_t                    m_playerSwapState;         // +0xDAC
-    uint8_t                    m_pad_DB0[0xB8];           // +0xDB0..+0xE67
-    ReplayTrafficSpoolerProxy *m_replaySpoolerProxy;      // +0xE68
-
-    bool AllTrafficVehiclesLoaded();
-    bool IsRequestedOrLoaded(int32_t modelId);
-    bool IsMissionVehicleLoaded(int32_t modelId);
-    void RequestTrafficVehicles(const uint32_t *modelIds, int32_t count);
-    void RequestMissionVehicle(int32_t modelId);
-    void ReleaseMissionVehicle(int32_t modelId);
-    void SetAsPlayerVehicle(int32_t modelId);
-};
-
 struct ReplayEngineDirectory {
     uint8_t         m_pad_000[0x214];
     TrafficSpooler *m_trafficSpooler; // +0x214
 };
+
+typedef char assert_replay_traffic_spooler_slot[offsetof(ReplayEngineDirectory, m_trafficSpooler) == 0x214 ? 1 : -1];
 
 extern ReplayEngineDirectory *g_Engine;
 extern ReplayEngineDirectory * __cdecl Engine_GetSingleton();

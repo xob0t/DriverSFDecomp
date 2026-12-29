@@ -1,15 +1,15 @@
 {
-  "snapshot_commit": "03035c0bd7f99280904318f594623843c1483d4b",
+  "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
   "pe_sha256": "847224A7DF8536E653A6D39C65D9A242E7A42F4E9D87F14A3D02DCABCF5DC34B",
-  "context_sha256": "391e011d8d63fed8838bbcf710b01b3928ec24849b2360e9311dca6e4d52c273",
+  "context_sha256": "024583cb4438e9e952a492f5d3b8f32dd4fa8da84fc1b11e29bd428556a9f0f3",
   "tu_sha256": {
     "decomp/src/ai/ai_path_manager_stuck.cpp": "748bb458d747d041c9a1cd51c9163da282250d83b78d69b7a5de3668d714d4b3",
     "decomp/src/ai/ai_vehicle_pathfinder.cpp": "e0f56bd4913f76617f32ae1616f0de0d990a2278f10242563b88df0851495993",
     "decomp/src/audio/audio_manager.cpp": "cc185f49b46794d8e5d252530a06508689bc1a77386a4ded07915794bafe4f75",
-    "decomp/src/audio/audio_subsystems.cpp": "2c8857fe759b6106a1ee5228b0bc078ca74f1c3ade27cd3916040f5bfb6d4dbf",
+    "decomp/src/audio/audio_subsystems.cpp": "852f06446dced1380d2cb3dac6f263114f282e164215b4da7c66f77f31b95923",
     "decomp/src/audio/commentary_event_accessors.cpp": "a9d77198f822e9fceb8848377e9881d2c49e97d0af1eab4fdf6b3f19d49e5978",
-    "decomp/src/audio/commentary_manager_core.cpp": "d405d454b3decd6c7cc867837cf79b43c08c5c5f34fd61734376e1166129de83",
-    "decomp/src/audio/dialogs_leaderboard_oneshot.cpp": "d555aa93a1ccc9326aef9d71abea8cb9a95535ba4cf56f1bc249ba91c18a2b10",
+    "decomp/src/audio/commentary_manager_core.cpp": "7204ca6423739b41d27cd397d5e7b0038cd4c93c4946c0b03bc8564576d696bb",
+    "decomp/src/audio/dialogs_leaderboard_oneshot.cpp": "6154c4d88b907455e7fe3efc4ae9f9aee03c70896752d6db53dc4ce9c87b50dc",
     "decomp/src/audio/sim120hz_audio_bridge.cpp": "8cc32811b75055c773638eb1b80ac7191d5ca7f59b1ce0ffe134fd9c506f53dc",
     "decomp/src/audio/speech_particle_commentary.cpp": "99b0261588082ea05bc264088f789132b569ccce013190bef5522846b4008a3a",
     "decomp/src/camera/camera.cpp": "d8411fd9582311a0cab7de3102d69b1d2fbfad4516872942917583296f2342ac",
@@ -25,18 +25,18 @@
     "decomp/src/cockpit/pedestrian_accessories.cpp": "bb83228b92003bcfe54df26c7fe1d2cf0c07ec7f53c3ac1b439e8f6cfb0c8bbe",
     "decomp/src/core/calibration_core.cpp": "303a2e977e6676b00774d710ba860ce2d411e3dc3ae678e06f8f5c1315c00156",
     "decomp/src/core/gear_core.cpp": "33af078d60d18d2649260f73bc5b199496c18a6adf463dc332a69a5c124d8dd3",
-    "decomp/src/core/vehicle_shadow_engine_slots.cpp": "c6e66c1dcb83d49bfe872d8454b67b3ae9ba1b685ed62d77d032fcb7fb78435a",
+    "decomp/src/core/vehicle_shadow_engine_slots.cpp": "78be5ea432b9eff0e486319437b319b06b7c8ed8502142b82e100f823cb40ec3",
     "decomp/src/cutscene/cutscene_director_audio.cpp": "a94aa29e625f1c2368fcbdee26d86a2bbfe673fc7626b9d76123bf8d304d03c3",
     "decomp/src/cutscene/cutscene_track_core.cpp": "00adf30253ee7a35df0a6a2483ac8d153bce40617dad3b858a3f5b795f1aff9f",
     "decomp/src/cutscene/cutscene_track_types.cpp": "11402e8e3267c173bb23ac12145851129cccaffe71dd0707bd74b834648c3695",
     "decomp/src/fx/dynamic_light_pool.cpp": "6eec5d1be571fc43acf31cc2ee4c760a9edd874a7f9b4de7baa0fbeec532a8ea",
     "decomp/src/fx/particle_explosions.cpp": "37d8cc7f7dd7e1696a462e1300235f5e39de042e95e24a2fe1ef510d9737a433",
-    "decomp/src/lua/lua_host.cpp": "e210315cddecac6b770cb091e654584016b88d1dcc5d59a00ff9aa1eb5cabbb3",
+    "decomp/src/lua/lua_host.cpp": "597f361b9cba9305f6953c1dab0120285f196db79cdc52d7e3bf708a0da81c16",
     "decomp/src/lua/lua_markers_props.cpp": "1838ac9a015e4ee978bba046af65f152140f95a7a34edfea8bad9cd1a9d52261",
     "decomp/src/lua/lua_modules_felony_shop.cpp": "87bb979129f7ff183b413f3c4679be44f71e300bda1b42f3f647cba2f62ca895",
     "decomp/src/lua/lua_race_atlas_modules.cpp": "65f4bfac8d9ca47ef9c1eb5742dd7ca53d9dee7e10da72e34e90c91190f0f769",
     "decomp/src/lua/lua_spawn_routes_modules.cpp": "d90db0e349cc278a625aa4f29152efd5ad2ed5a35876a89294fd598cddf13c95",
-    "decomp/src/lua/lua_spool_props_modules.cpp": "f4c1b5d4e7921e6ac36f80a67758e52cc832d842e6b432709a8aca57d9a91ba5",
+    "decomp/src/lua/lua_spool_props_modules.cpp": "9c373bfd5f6298c8b2d8ac69970f2f71a8432a44f0456472711848c6844b10bb",
     "decomp/src/minimap/minimap_mspace.cpp": "24f92006e2a0ece93a462c162fff2203754510b5acff94384bb1c4ec1cc8f5d6",
     "decomp/src/minimap/pip_civilian_traffic.cpp": "0a30255a68288a4b1cc4b8e4ae9ac1fd642a73a69fcd1982d00f58f380daf5e0",
     "decomp/src/minimap/traffic_lane_movie.cpp": "d221a6c60b71cc5001642d184c82f0b73b1d499e25a769b4cd1eab59c681b57b",
@@ -44,12 +44,12 @@
     "decomp/src/network/mood_loading_online_error.cpp": "920611d3a71e38deb169a64aef0b108192992cc23e2bd9a42365fd0f72649fdd",
     "decomp/src/network/network_event_sno.cpp": "df0ebd77eeae1622a9e3dd59e705a331f16bb5502d1eb09ed532cdbdbde91b9a",
     "decomp/src/network/online_session_base.cpp": "63668fceeff1994cb4f728ac4aca6ee20add1cc492c3fc61c10eb63e670fc8b4",
-    "decomp/src/network/orbit_string_online_access.cpp": "3adc0655015a498835c78333ee7d3dc36858ed1fda9a71fc464e5d705878a27f",
+    "decomp/src/network/orbit_string_online_access.cpp": "db52d8dce749c0d56f89b64ac74caba12a7e20086fb4136e407d91139dce6a8c",
     "decomp/src/network/sno_snv_managers.cpp": "43768e135e69420ec2f4b2ebe59c2a86652861d8a70eb3875a72738af6d9f234",
     "decomp/src/network/snv_vehicle.cpp": "30f707f45255eb0bcf6c45efa319f392489fc900d1f3b955492a5bca70f416e2",
     "decomp/src/network/traffic_event_ids.cpp": "277eb1433164cf4d758ed174bdd1724dfe845d937dda2c2d263723858361fc94",
     "decomp/src/profile/input_control_sets.cpp": "72c487e29ec1f6efa688a743e580880cd538c3531bf35ae21be2e659c58b94cf",
-    "decomp/src/profile/profile_ext.cpp": "29c2b36a15be0d7fe2d11b694829dce1e4c54b8e52cd9cab04c5954fa407eed2",
+    "decomp/src/profile/profile_ext.cpp": "956310719a995724dba5939ee4ce9bd77f6ca127645e90666577b35911ed347c",
     "decomp/src/profile/profile_manager.cpp": "c97ecc5f5f8a9de0ee09dfc2ed8791f18ccf644fea84f57e98c4ca53233caac3",
     "decomp/src/render/graphics_manager_core.cpp": "761b34d3f42046008c0ea9f05cef7d9b435cdf4ec297901788fb2aa70fa12805",
     "decomp/src/render/graphics_resource_mgr.cpp": "8f5888f79eab92a92565ec688d09111fa607f10001bb5e173a6e40ff8a914541",
@@ -62,7 +62,7 @@
     "decomp/src/replay/replay_stream.cpp": "aeb437eeb9ba148350c5e4f7d087b16a0eaa7501348fc0b877ce3db92c10a35b",
     "decomp/src/replay/replay_system.cpp": "423bd0a79f159ae1e630f5b1db1ab3af6e8e9812486c66db072f88cb36a1262f",
     "decomp/src/replay/replay_vehicle.cpp": "ed447c1daee2636adce7b159fcae5f557263c0ae65098761c6b48afb12368c47",
-    "decomp/src/scoring/flow_states_scoring.cpp": "1b5541c2fec784b9c2cf7bd507ec1ccc81d79c9093be4a66ca5e0290b8badc55",
+    "decomp/src/scoring/flow_states_scoring.cpp": "51152aa54b49259b50233ed53c8906525bd83f2fafda6809751ad4b922439195",
     "decomp/src/scoring/flow_states_tail.cpp": "ef2bb25a54d48237dd095be076f5ea10198175b0f3e0809300cdaa6af593e032",
     "decomp/src/scoring/player_gameplay.cpp": "6378f5750299570250bd580e078fce0000170b266addbfb3e692c0ae2742e4cd",
     "decomp/src/ui/frontend_singleplayer_hud.cpp": "431158498d1afd2ce8576cdffd556a4062348e00f96387d22ae220f305eb9f45",
@@ -107,19 +107,23 @@
     "decomp/src/zap/zap_state.cpp": "7100be59ed9ec5007805876c6efac582314d7c0cb8ea335fbd0d6fe638de1780",
     "decomp/src/zap/zap_transition_enter_l0.cpp": "18d1a2730bfa4a83da7b454916e4cd4aeaad714f724e3c5cef6b93c3f7a7f487",
     "decomp/src/zap/zap_transition_tasks_l5.cpp": "8002365edf41d1620c8e6d332ce667d5d11b6dd7c751fb72e0ad9b1abbb2138f",
-    "decomp/src/zap/zap_visual_controller.cpp": "36f708c46efd3806620c92f5e12a39a1da6f3ac30cc36c836341e37ff25aef0b"
+    "decomp/src/zap/zap_visual_controller.cpp": "87103884c890c483b6172c9032bdbecbb1bef08ed302774cc300d049b98e70e4"
   },
-  "audit_sha256": "1017c47bc7d9e3dc3a9398f9ee6e66607b0762ff1a762caaca85dee8a70a7cf9",
-  "input_sha256": "bec32fc64a37f816c0dd8c221cd416c6c181aedf4539fe59786639ec22d4bd8f",
+  "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
+  "input_sha256": "957878dfe42cb443a237355081edbda10c22a95dd6a69df5584820a47bf07c03",
   "analysis_sha256": {
     "builds/tu-atlas.jsonl": "91502e21293ae6c2f48c9835bab61bd8e5a1f47b315c1a8bc87b3162fd8e7c8c",
     "progress/matches.json": "d04b2586a84ed85ff8ece398fc1641ec08f86dc15d9a30780568040c060d247a",
-    "symbols/functions.jsonl": "7d8f9481b88815b524e7f5f1aab220ceb02d942862a4f74001bc32168924ce7b",
-    "symbols/globals.jsonl": "ed53f13ad41dc12dbe90ad6d14f25e11aba65ba943f578777e779b65cf49d4c4",
-    "symbols/vtables.jsonl": "50d88649c7a40dff9cec39cc68ef938b3118876d7296244b4922a5e2995edd4e"
+    "symbols/functions.jsonl": "5f6b1125b5c3ecb83d090e398a0641b1b80a67095b22f04767ca5f4efab947f4",
+    "symbols/globals.jsonl": "84162e8c89333a5d23353416e8c7fd4aadc979506663627ab3688f65caed028a",
+    "symbols/vtables.jsonl": "c9358291c9c407f1774c57b8535b1d43ac10077a17686ccd5ba23e7e94e503bb"
   },
   "headers": {
     "decomp/include/ai/AIDrivingParams.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ai/AIManagerService.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -131,6 +135,18 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/ai/AIPathVehicleState.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ai/AIRoute.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ai/AITrackedTarget.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/ai/AIVec4.h": {
       "compiled": true,
       "warning_count": 0
@@ -139,7 +155,15 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/ai/AIVehicleController.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/ai/AIVehiclePathfinder.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/audio/AudioEmitter.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -147,7 +171,15 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/audio/AudioEmitterPtr.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/audio/AudioManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/audio/AudioManagerService.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -171,6 +203,14 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/audio/GameSoundManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/audio/OneShotSoundManagerService.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/audio/ParticleSoundEmitter.h": {
       "compiled": true,
       "warning_count": 0
@@ -183,11 +223,27 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/audio/SoundAudioStateService.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/audio/SpeechManager.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/audio/SpeechParticleCommentary.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/audio/WwiseMotionManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/camera/CameraAccessors.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/camera/CameraController.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -199,11 +255,31 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/camera/CameraSceneManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/camera/CameraSystem.h": {
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/camera/CameraSystemService.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/citylock/CityLockBarriers.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/citylock/CityLockManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/citylock/GameplayTracking.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/citylock/RouteArrowsManager.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -227,6 +303,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/common/IActiveLifeBehaviour.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/common/InputActionMap.h": {
       "compiled": true,
       "warning_count": 0
@@ -235,11 +315,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/common/LoadingScreenManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/common/LocalPlayerCountService.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/common/MoodManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/MspaceTable.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -252,6 +340,10 @@
       "warning_count": 0
     },
     "decomp/include/common/PoolListLink.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/common/RoadSegment.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -284,6 +376,10 @@
       "warning_count": 0
     },
     "decomp/include/core/VehicleShadowEngineSlots.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/cutscene/CutsceneDirector.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -323,6 +419,18 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/fx/ProjectedQuadPool.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/lua/LuaEnumTable.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/lua/LuaFunctionTable.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/lua/LuaHost.h": {
       "compiled": true,
       "warning_count": 0
@@ -339,6 +447,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/lua/LuaRuntimeProp.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/lua/LuaScriptBindingManager.h": {
       "compiled": true,
       "warning_count": 0
@@ -351,11 +463,23 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/lua/LuaVec4f.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/lua/ReflectedLuaEntry.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/minimap/KeyedMap16Entry.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/minimap/MinimapMspace.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/minimap/MoviePlayer.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -379,11 +503,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/minimap/TrafficRoadLaneTrack.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/minimap/TrafficRoadSelector.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/minimap/TrafficSplineEvalCache.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/minimap/TrafficSplineLaneTrack.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -395,11 +527,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/network/CallbackTrackerList.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/network/MakeVec4f.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/network/MoodLoadingOnlineError.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/network/NetBitStream.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -415,6 +555,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/network/OnlineDialogOverlay.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/network/OnlineSessionBase.h": {
       "compiled": true,
       "warning_count": 0
@@ -424,6 +568,10 @@
       "warning_count": 0
     },
     "decomp/include/network/PartyBusManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/network/SNVMgrCalls.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -459,7 +607,15 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/profile/ProfileManagerRecord.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/render/GraphicsManagerCore.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/render/GraphicsManagerService.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -475,7 +631,15 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/render/ResourceManagerService.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/render/SceneRenderView.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/render/ShaderParamBlock.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -503,6 +667,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/replay/ReplaySaveBuffer.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/replay/ReplaySpoolerSnap.h": {
       "compiled": true,
       "warning_count": 0
@@ -512,6 +680,10 @@
       "warning_count": 0
     },
     "decomp/include/replay/ReplaySystem.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/replay/ReplaySystemCalls.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -535,7 +707,15 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/ui/CallbackTrackerList.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/ui/FrontendMenuManager.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ui/FrontendOverlayManager.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -555,6 +735,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/ui/MenuScreen.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/ui/MmDkMenuController.h": {
       "compiled": true,
       "warning_count": 0
@@ -568,6 +752,10 @@
       "warning_count": 0
     },
     "decomp/include/ui/SingleplayerHudOnline.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/ui/TextureSlot.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -603,7 +791,15 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/vehicle/LaneTrackDataService.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/vehicle/LaneTrackTrajectory.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/vehicle/PhysicsVehicleCalls.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -619,6 +815,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/vehicle/TrafficSpooler.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/vehicle/TrajectoryHandles.h": {
       "compiled": true,
       "warning_count": 0
@@ -631,6 +831,10 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/vehicle/VehicleProvider.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/vehicle/VehicleSimArbiter.h": {
       "compiled": true,
       "warning_count": 0
@@ -639,7 +843,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/vehicle/VehicleTrajectoryBuffer.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/AmbienceProviders.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/AnimatedPropHandle.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/AnimatedPropManager.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -647,7 +863,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/world/AnodProvider.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/AudioResourceInterfaces.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/BallisticPropFragment.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/BillProvider.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -663,6 +891,18 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/world/ChunkReader.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/ChunkResourceInterfaces.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/DynamicAtrdSpatialGrid.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/HinfPropSystem.h": {
       "compiled": true,
       "warning_count": 0
@@ -671,11 +911,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/world/NonTrivialPtrArg.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/OrphanageAssist.h": {
       "compiled": true,
       "warning_count": 0
     },
     "decomp/include/world/PhysicsFragmentPool.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/PropFragmentManager.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -699,6 +947,18 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/world/PropTypeOverrides.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/PropTypeProxyClass.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/PropTypeProxyStruct.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/PropVector.h": {
       "compiled": true,
       "warning_count": 0
@@ -715,7 +975,19 @@
       "compiled": true,
       "warning_count": 0
     },
+    "decomp/include/world/RuntimePropLinks.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/ShiftSceneTracking.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
     "decomp/include/world/SkyDomeAnimatedProp.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/world/WorldSectorPool.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -736,6 +1008,14 @@
       "warning_count": 0
     },
     "decomp/include/zap/ZapAttackShield.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/zap/ZapAutoPilot.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/zap/ZapCamera.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -796,6 +1076,10 @@
       "warning_count": 0
     },
     "decomp/include/zap/ZapVehiclePool.h": {
+      "compiled": true,
+      "warning_count": 0
+    },
+    "decomp/include/zap/ZapVisualComponent.h": {
       "compiled": true,
       "warning_count": 0
     },
@@ -4174,7 +4458,7 @@
   "link_unresolved_total": 2617,
   "link_lnk2005_count": 0,
   "gate_findings": [],
-  "headers_compiled": 171,
+  "headers_compiled": 242,
   "headers_failed": 0,
   "tus_compiled": 105,
   "tus_failed": 0,
@@ -4190,5 +4474,5 @@
     "import": 284,
     "synthetic": 135
   },
-  "ci_report_sha256": "cec7ab06f4a7f064230a72aa968398ccae2fa22b4d1ed88254ce5e31eab58dec"
+  "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd"
 }

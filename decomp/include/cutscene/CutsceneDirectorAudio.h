@@ -2,6 +2,13 @@
 #define DSF_DECOMP_CUTSCENE_DIRECTOR_AUDIO_H
 
 #include "dsf_decomp.h"
+#include "ai/AIManagerService.h"
+#include "cutscene/CutsceneDirector.h"
+#include "audio/GameSoundManager.h"
+#include "audio/SoundAudioStateService.h"
+#include "camera/CameraSceneManager.h"
+#include "audio/WwiseMotionManager.h"
+#include "audio/OneShotSoundManagerService.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -41,15 +48,6 @@ struct Quatf {
     Quatf(float qx, float qy, float qz, float qw) : x(qx), y(qy), z(qz), w(qw) {}
 };
 
-struct Mat44fOps {
-    Vec4f row0;
-    Vec4f row1;
-    Vec4f row2;
-    Vec4f row3;
-
-    void SetIdentity();
-};
-
 // ============================================================================
 // Forward declarations & smart handle wrappers
 // ============================================================================
@@ -58,19 +56,11 @@ class CutsceneKeyframeStream;
 class CutsceneChannelBase;
 class CutsceneTrackBase;
 class CutsceneWorldTrack;
-class CutsceneScene;
-class CutsceneDirector;
 class GameVehicle;
 class TowingLink;
-class AIManager;
 class SpoolSystem;
-class CameraSceneManager;
 class PlayerVehicleMgr;
-class SoundAudioStateService;
-class WwiseMotionManager;
-class OneShotSoundManager;
 class VehicleAudioManager;
-class GameSoundManager;
 class FlowStateBase;
 class FlowStateManager;
 struct SimClock120Hz;
@@ -88,16 +78,6 @@ static __forceinline T ReadVolatile(const T &val) {
     return *const_cast<const volatile T *>(&val);
 }
 
-template <typename T>
-struct PtrHandle {
-    T *m_ptr;
-
-    PtrHandle() {}
-    PtrHandle(T *p) : m_ptr(p) {}
-
-    T *operator->() const { return m_ptr; }
-};
-
 struct GameVehicleCopyHandle {
     GameVehicle *m_ptr;
 
@@ -110,7 +90,6 @@ struct GameVehicleCopyHandle {
 
 typedef PtrHandle<CutsceneChannelBase>    CutsceneChannelPtr;
 typedef PtrHandle<CutsceneTrackBase>      CutsceneTrackPtr;
-typedef PtrHandle<CutsceneScene>          CutsceneScenePtr;
 typedef PtrHandle<CutsceneKeyframeStream> CutsceneKeyframeStreamPtr;
 typedef PtrHandle<CutsceneWorldTrack>     CutsceneWorldTrackPtr;
 typedef PtrHandle<GameVehicle>            GameVehiclePtr;
@@ -170,22 +149,6 @@ struct SimClock120Hz {
     int32_t m_tickCount120Hz; // +0x08
 };
 
-class WwiseMotionManager {
-public:
-    void Enable();
-};
-
-class SoundAudioStateService {
-public:
-    void ResumeFromCutscene();
-};
-
-class AIManager {
-public:
-    uint8_t m_pad_00000[0x75100];
-    bool8_t m_isPaused; // +0x75100
-};
-
 class SpoolSystem {
 public:
     bool8_t IsEntityPresent(int32_t packageId, int32_t entityId);
@@ -193,32 +156,14 @@ public:
     void RequestEntityChecked(int32_t packageId, int32_t entityId, int32_t arg3, int32_t arg4);
 };
 
-class CameraSceneManager {
-public:
-    void Suspend();
-    void Resume();
-};
-
 class PlayerVehicleMgr {
 public:
     GameVehiclePtr GetPlayerVehicle(int32_t playerIndex);
 };
 
-class OneShotSoundManager {
-public:
-    void Stop(uint32_t playingId);
-    uint32_t PlayUIOrCountdownByEventId(uint32_t eventId, bool8_t checkIfPlaying);
-};
-
 class VehicleAudioManager {
 public:
     void RemovePriorityOverride(GameVehicleCopyHandle vehicle, bool8_t clearAll);
-};
-
-class GameSoundManager {
-public:
-    void ClearCameraTypeOverride();
-    void SetCameraOverrideMatrix(bool8_t active, const Mat44fOps *mat, int32_t arg3, int32_t arg4);
 };
 
 class FlowStateBase {
@@ -372,7 +317,7 @@ DSF_STATIC_ASSERT(offsetof(GameVehicle, m_controlMode) == 0x554, gv_ctrl);
 DSF_STATIC_ASSERT(offsetof(GameVehicle, m_state5B8) == 0x5B8, gv_5b8);
 
 // ============================================================================
-// Fixed-capacity intrusive pool list & KeyedMap16_64
+// Fixed-capacity intrusive pool list
 // ============================================================================
 
 struct AudioSoundPair {
@@ -444,168 +389,6 @@ struct FixedPoolListEx {
 
     void PushBack(const T &val);
 };
-
-template <typename K, typename V>
-struct KeyedMapPair {
-    K key;
-    V value;
-
-    KeyedMapPair() {}
-    KeyedMapPair(const K &k, const V &v) : key(k), value(v) {}
-};
-
-// The insert routines take typed list positions, including the two-link end
-// sentinel. Only a non-end position has a key and a payload.
-struct CutsceneMapLink;
-template <typename K, typename V>
-struct KeyedMapNode {
-    CutsceneMapLink *prev;
-    CutsceneMapLink *next;
-};
-
-// Both insert APIs need a live position object, including at the sentinel.
-// The scene position adds no state to the shared two-link prefix.
-template <>
-struct KeyedMapNode<int32_t, CutsceneScenePtr> : KeyedMapNode<int32_t, int32_t> {};
-
-struct CutsceneMapLink : KeyedMapNode<int32_t, CutsceneScenePtr> {};
-
-// The sentinel is just a link. Only downcast after excluding it.
-struct CutsceneMapEntry : CutsceneMapLink {
-    int32_t key;
-    union {
-        int32_t callbackRef;
-        CutsceneScene *scenePtr;
-    };
-};
-
-typedef KeyedMapNode<int32_t, int32_t> CutsceneCallbackLinks;
-typedef KeyedMapNode<int32_t, CutsceneScenePtr> CutsceneSceneLinks;
-DSF_STATIC_ASSERT(offsetof(CutsceneCallbackLinks, next) == 4, dir_callback_next);
-DSF_STATIC_ASSERT(offsetof(CutsceneSceneLinks, next) == 4, dir_scene_next);
-DSF_STATIC_ASSERT(sizeof(CutsceneMapLink) == 8, dir_map_link);
-DSF_STATIC_ASSERT(sizeof(CutsceneMapEntry) == 16, dir_map_entry);
-DSF_STATIC_ASSERT(offsetof(CutsceneMapEntry, key) == 8, dir_map_key);
-DSF_STATIC_ASSERT(offsetof(CutsceneMapEntry, callbackRef) == 12, dir_map_ref);
-DSF_STATIC_ASSERT(offsetof(CutsceneMapEntry, scenePtr) == 12, dir_map_ptr);
-
-struct KeyedMapScenePairPod {
-    int32_t        key;
-    CutsceneScene *value;
-};
-
-template <typename K, typename V>
-struct KeyedMapRange {
-    // On a miss the insertion pair reuses the completed lookup's return slot.
-    union {
-        struct {
-            CutsceneMapLink *first;
-            CutsceneMapLink *second;
-        } bounds;
-        KeyedMapScenePairPod pair;
-    };
-
-    KeyedMapRange() {}
-    KeyedMapRange(CutsceneMapLink *f, CutsceneMapLink *s) {
-        bounds.first = f;
-        bounds.second = s;
-    }
-};
-
-template <typename K, typename V>
-struct KeyedMapIter {
-    CutsceneMapEntry *node;
-
-    KeyedMapIter() {}
-    KeyedMapIter(CutsceneMapEntry *n) : node(n) {}
-};
-
-template <typename K, typename V, int Capacity>
-struct KeyedMap16 {
-    CutsceneMapLink *pool_free_head;
-    uint32_t         free_count;
-    uint32_t         active_count;
-    CutsceneMapEntry nodes[Capacity];
-    CutsceneMapLink  sentinel;
-
-    KeyedMapRange<K, V> EqualRange(const K &key);
-    KeyedMapIter<K, V> Insert(KeyedMapNode<K, V> *pos, const KeyedMapPair<K, V> &pair);
-
-    __forceinline CutsceneMapLink *End() { return &sentinel; }
-
-    __forceinline CutsceneMapLink *Find(const K &key) {
-        KeyedMapRange<K, V> range = EqualRange(key);
-        if (range.bounds.first != range.bounds.second) {
-            return range.bounds.first;
-        }
-        return End();
-    }
-
-    __forceinline V &operator[](const K &key) {
-        KeyedMapRange<K, V> range = EqualRange(key);
-        if (range.bounds.first != range.bounds.second) {
-            return static_cast<CutsceneMapEntry *>(range.bounds.first)->callbackRef;
-        }
-        return Insert(range.bounds.first, KeyedMapPair<K, V>(key, V())).node->callbackRef;
-    }
-
-    __forceinline V &InsertOrGetByVal(K key, const V &defaultVal) {
-        K k = key;
-        KeyedMapRange<K, V> range = EqualRange(k);
-        if (range.bounds.first != range.bounds.second) {
-            return static_cast<CutsceneMapEntry *>(range.bounds.first)->callbackRef;
-        }
-        return Insert(range.bounds.first, KeyedMapPair<K, V>(key, defaultVal)).node->callbackRef;
-    }
-
-    __forceinline void EraseNode(CutsceneMapLink *node) {
-        CutsceneMapLink *prev = node->prev;
-        CutsceneMapLink *next = node->next;
-        prev->next = next;
-        next->prev = prev;
-        node->prev = pool_free_head;
-        ++free_count;
-        --active_count;
-        pool_free_head = node;
-    }
-};
-
-typedef KeyedMap16<int32_t, int32_t, 64> KeyedMap16_64_Int;
-
-template <>
-__declspec(noinline) KeyedMapRange<int32_t, int32_t>
-KeyedMap16<int32_t, int32_t, 64>::EqualRange(const int32_t &key);
-
-struct KeyedMapSceneIterPod {
-    CutsceneMapEntry *node;
-};
-
-// Both maps use the same signed-key search. Only expose lookup on the
-// scene map, since callback insertion and erasure use the integer payload.
-struct KeyedMap16SceneExtern : private KeyedMap16_64_Int {
-    using KeyedMap16_64_Int::EqualRange;
-    using KeyedMap16_64_Int::Find;
-    using KeyedMap16_64_Int::End;
-
-    KeyedMapSceneIterPod *InsertOut(KeyedMapSceneIterPod *out, KeyedMapNode<int32_t, CutsceneScenePtr> *pos, const KeyedMapScenePairPod &pair);
-};
-
-typedef KeyedMap16SceneExtern KeyedMap16_64_Scene;
-
-union KeyedMapSceneKeySlot {
-    int32_t              id;
-    KeyedMapSceneIterPod iter;
-};
-
-DSF_STATIC_ASSERT(sizeof(CutsceneScenePtr) == sizeof(CutsceneScene *), km64_handle);
-DSF_STATIC_ASSERT(offsetof(CutsceneScenePtr, m_ptr) == 0, km64_ptr);
-DSF_STATIC_ASSERT(sizeof(KeyedMapSceneKeySlot) == 4, km64_key_slot);
-DSF_STATIC_ASSERT(sizeof(KeyedMapScenePairPod) == 8, km64_pair);
-DSF_STATIC_ASSERT(offsetof(KeyedMap16_64_Int, nodes) == 0x0C, km64_nodes);
-DSF_STATIC_ASSERT(sizeof(KeyedMap16_64_Int) == 0x414, km64_size);
-DSF_STATIC_ASSERT(offsetof(KeyedMap16_64_Int, sentinel) == 0x40C, km64_sent);
-DSF_STATIC_ASSERT(sizeof(KeyedMap16_64_Scene) == 0x414, km64_scene);
-DSF_STATIC_ASSERT(sizeof(KeyedMapRange<int32_t, int32_t>) == 8, km64_range);
 
 // ============================================================================
 // CutsceneKeyframeStream, CutsceneChannel, CutsceneSpanScanner
@@ -808,7 +591,7 @@ DSF_STATIC_ASSERT(offsetof(CutsceneAudioTrack, m_activeSoundList) == 0x94, audio
 DSF_STATIC_ASSERT(offsetof(CutsceneAudioTrack, m_activeSoundList) + offsetof(AudioSoundList, sentinel) == 0x6E0, audio_sent);
 
 // ============================================================================
-// CutsceneSavedVehicleSnapshot & CutsceneDirector
+// CutsceneSavedVehicleSnapshot
 // ============================================================================
 
 struct VehicleDeformSnapshot {
@@ -852,76 +635,6 @@ DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_occupantModels) == 0x
 DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_sub20) == 0x20, snap_sub20);
 DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_deformSnapshot) == 0x4C, snap_def);
 DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_hasSavedRenderDamage) == 0xB8, snap_has);
-
-struct CutsceneHiddenVehicle {
-    GameVehicle *m_vehicle;          // +0x00
-    uint32_t     m_savedControlMode; // +0x04
-};
-
-class CutsceneDirector {
-public:
-    CutsceneScene         *m_activeScene;               // +0x000
-    uint32_t               m_state;                     // +0x004
-    int32_t                m_onCompleteLuaCbRef;        // +0x008
-    int32_t                m_onHoldEndLuaCbRef;         // +0x00C
-    int32_t                m_onDisposeLuaCbRef;         // +0x010
-    uint8_t                m_pad_014[0x1D0];            // +0x014..+0x1E3
-    uint32_t               m_hiddenVehicleCount;        // +0x1E4
-    CutsceneHiddenVehicle  m_hiddenVehicles[32];        // +0x1E8..+0x2E7
-    bool8_t                m_savedSelfRightEnabled;     // +0x2E8
-    uint8_t                m_pad_2E9[3];                // +0x2E9..+0x2EB
-    KeyedMap16_64_Int      m_preloadCallbackMap;        // +0x2EC..+0x6FF
-    uint8_t                m_pad_700[4];                // +0x700..+0x703
-    KeyedMap16_64_Scene    m_loadedCutsceneMap;         // +0x704..+0xB17
-    uint8_t                m_pad_B18[4];                // +0xB18..+0xB1B
-    void                  *m_preloadedBinBuffer;        // +0xB1C
-    uint32_t               m_preloadedBinSize;          // +0xB20
-    uint32_t              *m_preloadedOffsetTable;      // +0xB24
-    uint32_t               m_preloadedCutsceneCount;    // +0xB28
-    int32_t                m_requestedCutsceneId;       // +0xB2C
-    int32_t                m_readyCallbackCutsceneId;   // +0xB30
-    int32_t                m_hintedNextCutsceneId;      // +0xB34
-    float                  m_playbackTimeCur;           // +0xB38
-    float                  m_playbackTimeStep;          // +0xB3C
-    float                  m_playbackTimeSim;           // +0xB40
-    bool8_t                m_holdOnEndFlag;             // +0xB44
-    bool8_t                m_keepSecondaryFrameVehFlag; // +0xB45
-    bool8_t                m_isPausedForCameraScene;    // +0xB46
-    uint8_t                m_pad_B47;                   // +0xB47
-
-    void UnloadScene(CutsceneScene *scene);
-
-    bool IsPreloadedIndexValid(int32_t cutsceneId) const;
-    void LoadPreloadedBin();
-    void FreePreloadedBin();
-    void SetOnCompleteCallback(int32_t luaRef);
-    void SetOnHoldEndCallback(int32_t luaRef);
-    void SetOnDisposeCallback(int32_t luaRef);
-    bool HideAndSaveVehicle(GameVehicleCopyHandle veh);
-    void RemovePreloadCallback(int32_t cutsceneId);
-    void DispatchReadyCallback();
-    void ResumeAudioAndMotion();
-    void RegisterPreloadCallback(int32_t cutsceneId, int32_t luaRef);
-    void RegisterLoadedScene(CutsceneScenePtr scene);
-    CutsceneScenePtr FindLoadedScene(int32_t cutsceneId);
-    CutsceneScenePtr RegisterPreloaded(int32_t cutsceneId);
-    void DetachTowedPlayerVehicle();
-    void RestoreHiddenVehicles();
-    void SetPaused(bool8_t paused);
-    bool Dispose();
-    void ClearHintedNext();
-    bool RequestCutscene(int32_t cutsceneId);
-    bool HintNext(int32_t cutsceneId);
-    bool CanStartInCurrentFlowState();
-};
-
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_onCompleteLuaCbRef) == 0x008, dir_cb1);
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_hiddenVehicleCount) == 0x1E4, dir_hvc);
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_preloadCallbackMap) == 0x2EC, dir_pcm);
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_loadedCutsceneMap) == 0x704, dir_lcm);
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_preloadedBinBuffer) == 0xB1C, dir_bin);
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_requestedCutsceneId) == 0xB2C, dir_req);
-DSF_STATIC_ASSERT(offsetof(CutsceneDirector, m_isPausedForCameraScene) == 0xB46, dir_pau);
 
 // ============================================================================
 // Free functions

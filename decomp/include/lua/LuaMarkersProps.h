@@ -2,17 +2,17 @@
 #define DSF_SPIKE_LUA_MARKERS_PROPS_H
 
 #include "dsf_decomp.h"
-#include "world/PropMatrix.h"
+#include "lua/LuaVec4f.h"
+#include "lua/LuaRuntimeProp.h"
 #include "world/PropSmashContext.h"
+#include "world/WorldSectorPool.h"
+#include "lua/LuaFunctionTable.h"
+#include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
 #include <stddef.h>
 #include <string.h>
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
-
-struct lua_State;
-
-typedef int (__cdecl *lua_CFunction)(lua_State *L);
 
 enum {
     LUA_REGISTRYINDEX = -10000,
@@ -31,18 +31,6 @@ enum {
 struct luaL_Reg {
     const char   *name;
     lua_CFunction func;
-};
-
-struct ReflectedLuaEntry {
-    const char         *name;
-    lua_CFunction       func;
-    const char * const *upvalueKeys;
-    const char         *docstring;
-};
-
-struct LuaEnumEntry {
-    const char *name;
-    int32_t     value;
 };
 
 extern "C" {
@@ -69,16 +57,6 @@ extern "C" {
     void *__cdecl luaL_checkudata(lua_State *L, int ud, const char *tname);
 }
 
-struct LuaVec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    LuaVec4f() {}
-    LuaVec4f(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
-};
-
 DSF_STATIC_ASSERT(sizeof(LuaVec4f) == sizeof(Vec4f), lua_vec4f_size);
 DSF_STATIC_ASSERT(offsetof(LuaVec4f, x) == offsetof(Vec4f, x), lua_vec4f_x);
 DSF_STATIC_ASSERT(offsetof(LuaVec4f, y) == offsetof(Vec4f, y), lua_vec4f_y);
@@ -95,7 +73,6 @@ extern void __cdecl GameAllocator_Free(void *ptr);
 // Engine directory & service handles
 // ---------------------------------------------------------------------------
 class GameVehicle;
-class WorldSectorPool;
 class PropSystem;
 class GamerTagManager;
 class MinimapMarkerManager;
@@ -170,21 +147,6 @@ extern MarkerManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
 // ---------------------------------------------------------------------------
-class LuaFunctionTable {
-public:
-    int32_t m_tableRef;
-    void Register(lua_State *L, const ReflectedLuaEntry *entries);
-    int32_t Call(lua_State *L, const char *funcName, int32_t argCount);
-};
-
-class LuaEnumTable {
-public:
-    int32_t m_forwardRef;
-    int32_t m_reverseRef;
-    void Register(lua_State *L, const LuaEnumEntry *entries);
-    int32_t StringToInt(lua_State *L, const char *name);
-};
-
 struct ModuleNameBuf {
     char data[33];
 
@@ -426,18 +388,6 @@ public:
 // ---------------------------------------------------------------------------
 // PropSystem, RuntimeProp, PropModelLookupMap, PropSmashContext
 // ---------------------------------------------------------------------------
-class RuntimeProp {
-public:
-    uint8_t  m_pad_000[0x194];
-    uint32_t m_generation; // +0x194
-    uint8_t  m_pad_198[0x18];
-
-    Mat44fEx GetTransformReturnOut();
-};
-
-DSF_STATIC_ASSERT(offsetof(RuntimeProp, m_generation) == 0x194, rp_gen);
-DSF_STATIC_ASSERT(sizeof(RuntimeProp) == 0x1B0, rp_size);
-
 struct RuntimePropHandle {
     RuntimeProp *m_prop;
     uint32_t     m_generation;
@@ -497,11 +447,6 @@ public:
 DSF_STATIC_ASSERT(offsetof(PropModelLookupMap, m_nodes) == 0x10, pml_nodes);
 DSF_STATIC_ASSERT(offsetof(PropModelLookupMap, m_sentinel.prev) == 0x1810, pml_sent_prev);
 DSF_STATIC_ASSERT(offsetof(PropModelLookupMap, m_sentinel.next) == 0x1814, pml_sent_next);
-
-class WorldSectorPool {
-public:
-    SceneResource *FindSectorById(int32_t sectorId);
-};
 
 struct RuntimePropSmashContext : public PropSmashContext {
     RuntimePropHandle m_handle; // +0x40

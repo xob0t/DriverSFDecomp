@@ -3,6 +3,8 @@
 
 #include "dsf_decomp.h"
 #include "audio/ChunkSoundBankPtr.h"
+#include "audio/AudioEmitterPtr.h"
+#include "audio/WwiseMotionManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <malloc.h>
@@ -145,12 +147,6 @@ public:
     void EnqueueCallback(SystemEventListenerPtr listener, int32_t mode);
 };
 
-class WwiseMotionManager {
-public:
-    bool8_t m_isInitialized;
-    ~WwiseMotionManager();
-};
-
 struct AudioEngineDirectory {
     void                *m_services[7];          // +0x000..+0x01B
     PlatformHost        *m_platformHost;         // +0x01C
@@ -211,14 +207,6 @@ struct AudioEmitter {
     void Register(const char *debugName);
     void SetEnvironments(AkEnvironmentValue *envs, uint32_t count);
     void SetActiveListeners(uint32_t mask);
-};
-
-struct AudioEmitterPtr {
-    AudioEmitter *m_ptr;
-
-    AudioEmitterPtr() {}
-    AudioEmitterPtr(AudioEmitter *p) : m_ptr(p) {}
-    AudioEmitterPtr(const AudioEmitterPtr &other) : m_ptr(other.m_ptr) {}
 };
 
 template <typename T, int Capacity>

@@ -6,8 +6,11 @@
 #endif
 
 #include "common/dsf_base.h"
+#include "audio/GameSoundManager.h"
+#include "audio/AudioManagerService.h"
 #include "common/PoolListLink.h"
 #include "network/NetworkEvent.h"
+#include "common/LoadingScreenManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <algorithm>
@@ -309,16 +312,6 @@ public:
     void RemoveOverlay(OverlayPtrArg overlay);
 };
 
-class AudioManager {
-public:
-    void SetLoadingScreen(bool active);
-};
-
-class GameSoundManager {
-public:
-    void StopFrontendEvent();
-};
-
 class OnlineSessionBaseManager {
 public:
     uint8_t m_pad_00[0x3C];
@@ -442,26 +435,6 @@ struct MmDkMenu {
 
 class MenuController;
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
-
-class LoadingScreenManager {
-public:
-    void    *m_vtable;             // +0x00
-    int32_t  m_loadingStatus;      // +0x04
-    void    *m_fchunkRequest;      // +0x08
-    bool8_t  m_isActive;           // +0x0C
-    bool8_t  m_menuLoadingFlagSet; // +0x0D
-    uint8_t  m_pad_0E[2];
-    int32_t *m_iLoadingVarPtr;     // +0x10
-
-    void UnloadGuiPermanentChunk();
-    void MarkMenuLoadingActive(int32_t unused);
-    __declspec(noinline) void SuspendGameplaySystems();
-    __declspec(noinline) void ResumeGameplaySystems();
-    __declspec(noinline) void SetStatus(int32_t status);
-    void Begin();
-    void Deactivate();
-    void SetStatusComplete();
-};
 
 // =========================================================================
 // Hermes & OrbitString

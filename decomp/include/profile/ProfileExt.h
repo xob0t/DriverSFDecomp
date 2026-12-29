@@ -1,21 +1,13 @@
 #ifndef DSF_SPIKE_PROFILE_EXT_H
 #define DSF_SPIKE_PROFILE_EXT_H
 
-#ifndef _HAS_EXCEPTIONS
-#define _HAS_EXCEPTIONS 0
-#endif
-
-#include "dsf_decomp.h"
-#include "profile/ProfileBlob.h"
+#include "profile/ProfileManagerRecord.h"
 #include "profile/InputControlSetTypes.h"
 #include <stddef.h>
-#include <string>
-#include <vector>
 #include <fstream>
 #include <algorithm>
 #include <memory>
 #include <stdio.h>
-#include <string.h>
 
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -26,30 +18,6 @@
 extern void __cdecl CallLuaFunction(const char *fn, const char *sig, ...);
 extern void __cdecl Engine_DestroyServiceSlot(int32_t slotIndex);
 extern void __cdecl GameAllocator_Free(void *ptr);
-
-// Fixed-capacity 68-byte string used for profile names (stride 0x48)
-struct FixedString68 {
-    char     m_buf[68];
-    uint32_t m_len;
-
-    const char *c_str() {
-        m_buf[m_len] = '\0';
-        return m_buf;
-    }
-
-    FixedString68() : m_len(0) {}
-
-    FixedString68(const FixedString68 &rhs) {
-        m_len = rhs.m_len;
-        memcpy_s(m_buf, m_len, rhs.m_buf, m_len);
-    }
-
-    FixedString68 &operator=(const FixedString68 &rhs) {
-        memcpy_s(m_buf, rhs.m_len, rhs.m_buf, rhs.m_len);
-        m_len = rhs.m_len;
-        return *this;
-    }
-};
 
 struct ProfileSection1AudioDefaults {
     uint8_t m_vol0;
@@ -265,8 +233,6 @@ public:
     virtual void vslot58() = 0; // +0x58
 };
 
-class IPlatformUserListener;
-
 struct PlatformUserListenerPtr {
     IPlatformUserListener *m_ptr;
     PlatformUserListenerPtr() {}
@@ -291,12 +257,6 @@ public:
     uint16_t GetDeviceVendorId(int32_t deviceIndex);
     uint16_t GetDeviceProductId(int32_t deviceIndex);
     void ApplyDeadzonesFromProfile();
-};
-
-class IPlatformUserListener {
-public:
-    virtual ~IPlatformUserListener() {}
-    virtual void OnPlatformUserEvent(uint32_t p1, uint32_t p2, int32_t userId, uint32_t p4, uint32_t p5, bool isActiveUser) = 0;
 };
 
 struct PlatformUserEvent {
@@ -381,52 +341,6 @@ typedef char assert_input_mgr_offset[offsetof(Engine, m_inputMgr) == 0x68 ? 1 : 
 inline InputManager *Engine_GetInputMgr(const volatile Engine *engine) {
     return engine->m_inputMgr;
 }
-
-class ProfileManager : public IPlatformUserListener {
-public:
-    FixedString68              m_profileName;            // +0x0004 (0x48 bytes)
-    int32_t                    m_activeProfileIndex;     // +0x004C
-    std::string                m_saveRootDir;            // +0x0050 (0x1C bytes)
-    std::string                m_activeProfileDir;       // +0x006C (0x1C bytes)
-    std::vector<FixedString68> m_profileList;            // +0x0088 (0x18 bytes)
-    bool8_t                    m_isReady;                // +0x00A0
-    bool8_t                    m_profileListEnumerated;  // +0x00A1
-    uint8_t                    m_pad_00A2[0x02];         // +0x00A2
-    ProfileBlob                m_activeBlob;             // +0x00A4 (0x4CF8 bytes)
-    ProfileBlob                m_stagingBlob;            // +0x4D9C (0x4CF8 bytes)
-    uint8_t                    m_pad_9A94[0x04];         // +0x9A94
-    int64_t                    m_savingIconStartQpc;     // +0x9A98
-    wchar_t                    m_saveTitleWide[32];      // +0x9AA0
-    wchar_t                    m_saveSubtitleWide[32];   // +0x9AE0
-    wchar_t                    m_saveDescriptionWide[96];// +0x9B20
-    int32_t                    m_ioState;                // +0x9BE0
-    int32_t                    m_ioStatus;               // +0x9BE4
-    uint32_t                   m_lastSecondaryOpResult;  // +0x9BE8
-    bool8_t                    m_hasSaveDevice;          // +0x9BEC
-    bool8_t                    m_savingIconVisible;      // +0x9BED
-    bool8_t                    m_isLoadedFromDisk;       // +0x9BEE
-    bool8_t                    m_ioDisabledOrReadonly;   // +0x9BEF
-    bool8_t                    m_pendingFlag;            // +0x9BF0
-
-    // External methods
-    void FormatSaveMetadataStrings(const wchar_t *description);
-    void ApplySettingsToEngine();
-    void LoadOrResetControlsAndFFB();
-
-    // Target methods
-    __declspec(noinline) virtual ~ProfileManager();
-    virtual void OnPlatformUserEvent(uint32_t p1, uint32_t p2, int32_t userId, uint32_t p4, uint32_t p5, bool isActiveUser);
-
-    ProfileManager *ScalarDeletingDtor(uint8_t flags);
-    void SetSavingIconVisible(bool visible);
-    bool LoadInputControlSet(int32_t controlSetIndex);
-    __declspec(noinline) static int32_t __cdecl ResolveInputDeviceType(int32_t deviceType);
-    bool BeginSaveSecondaryData2Arg(uint32_t p1, void *p2, const wchar_t *description, bool showSavingIcon);
-    bool BeginSaveSecondaryData3Arg(uint32_t p1, uint32_t p2, void *p3, const wchar_t *description, bool showSavingIcon);
-    std::wstring GetActiveProfileNameWString();
-    bool LoadProfile();
-    void OnInputDeviceHotPlug();
-};
 
 // Clean derived adapters to anchor MSVC 2008 SP1 STL template instantiations in TU-05
 class VectorFixedString68Match : public std::vector<FixedString68> {

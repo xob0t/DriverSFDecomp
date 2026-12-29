@@ -3,6 +3,8 @@
 
 #include "dsf_decomp.h"
 #include "common/VehicleDeletionListener.h"
+#include "fx/ProjectedQuadPool.h"
+#include "render/ShaderParamBlock.h"
 #include <string.h>
 #include <utility>
 #include <iterator>
@@ -17,12 +19,6 @@ struct DynamicLightEntry;
 struct DynamicLightDesc;
 struct DynamicLightGeometryBuilder;
 struct RenderBoundsBox;
-struct ProjectedQuadPool;
-struct VehicleLightFlareRenderer;
-struct VehicleEffectsRenderManager;
-struct ShaderParamBlock;
-struct RenderView;
-struct RenderParamStack;
 struct DebrisManager;
 struct DebrisTransformBuffer;
 
@@ -34,12 +30,6 @@ struct PtrHandle {
     template <typename U>
     PtrHandle(U *p) : ptr(p) {}
     PtrHandle(const PtrHandle &o) : ptr(o.ptr) {}
-};
-
-// 4-byte POD view pointer wrapper (no copy ctor -> pushed directly by value, not enregistered on ->)
-struct RenderViewPtr {
-    RenderView *ptr;
-    RenderView *operator->() const { return ptr; }
 };
 
 // Empty iterator category / checked-iterator tag
@@ -234,11 +224,6 @@ struct GameVehicle {
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 
-// ShaderParamBlock stub
-struct ShaderParamBlock {
-    void AddScalar(const uint32_t *paramHandle, float value);
-};
-
 // RenderView virtual interface
 struct RenderView {
     virtual void vslot00();
@@ -268,12 +253,6 @@ struct RenderView {
     virtual void vslot60();
     virtual void vslot64();
     virtual uint32_t GetRenderTargetHandle(); // +0x68
-};
-
-// 40-byte render parameter stack snapshot
-struct RenderParamStack {
-    int32_t count;
-    ShaderParamBlock *blocks[9];
 };
 
 // 20-byte draw state struct used in ProjectedQuadPool::Draw
@@ -335,35 +314,6 @@ struct RenderBoundsBox {
     void InitFromMinMax(Vec4f minPt, Vec4f maxPt);
 };
 
-// QuadBatchRenderer64 base (0x2870 bytes)
-struct QuadBatchRenderer64 {
-    void    *vftable;       // +0x0000
-    uint32_t read_idx;      // +0x0004
-    uint32_t write_idx;     // +0x0008
-    int32_t  active_count;  // +0x000C
-    uint32_t flush_cap;     // +0x0010
-    uint8_t  pad_14[0x5C];  // +0x0014..+0x006F
-    uint8_t  quads[64][0xA0]; // +0x0070..+0x286F
-
-    QuadBatchRenderer64();
-    ~QuadBatchRenderer64();
-    void Reset();
-    void SubmitDraw(RenderView *view, uint64_t textureUid, uint32_t rtHandle, RenderParamStack *paramStack, QuadDrawOptions *opts, uint8_t flag);
-};
-
-// ProjectedQuadPool (0x2908 bytes)
-struct ProjectedQuadPool : public QuadBatchRenderer64 {
-    uint16_t priority_keys[64]; // +0x2870 (0x80 bytes)
-    uint64_t texture_uid;       // +0x28F0
-    uint64_t last_reset_frame;  // +0x28F8
-    float    shader_param_a;    // +0x2900
-    float    shader_param_b;    // +0x2904
-
-    ProjectedQuadPool(uint64_t texUid);
-    void Draw(RenderViewPtr view, RenderParamStack *paramStack);
-    void ResetIfNewFrame();
-};
-
 // VehicleLightFlareRenderer stub
 struct VehicleLightFlareRenderer {
     uint8_t pad[0xE8];
@@ -371,21 +321,6 @@ struct VehicleLightFlareRenderer {
     ~VehicleLightFlareRenderer();
     void FlushAndDraw(PtrHandle<RenderView> view, uint32_t param3, RenderParamStack *paramStack);
     void BeginViewportFrame(uint32_t param2, uint32_t param3);
-};
-
-// VehicleEffectsRenderManager (0x170 bytes)
-struct VehicleEffectsRenderManager {
-    ProjectedQuadPool         *quad_pool_0;             // +0x0000
-    ProjectedQuadPool         *quad_pool_1;             // +0x0004
-    VehicleLightFlareRenderer *light_flare_renderer;    // +0x0008
-    uint32_t                   pending_view_count;      // +0x000C
-    RenderViewPtr              pending_views[8];        // +0x0010
-    RenderParamStack           pending_param_stacks[8]; // +0x0030
-
-    void QueueViewAndDrawFlares(PtrHandle<RenderView> view, uint32_t param3, RenderParamStack *paramStack, uint8_t flags);
-    void FlushQueuedQuadPools();
-    void Shutdown();
-    void BeginViewportFrame(uint32_t param2, uint32_t param3, uint8_t flags);
 };
 
 // DebrisTransformBuffer (0x6820 bytes)

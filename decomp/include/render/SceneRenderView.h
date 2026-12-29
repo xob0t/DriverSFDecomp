@@ -3,6 +3,7 @@
 
 #include "common/dsf_base.h"
 #include "render/SkyCloudsRenderer.h"
+#include "render/GraphicsManagerService.h"
 #include <new>
 #include <string.h>
 
@@ -68,21 +69,12 @@ struct VertexDeclPosOnly {
 extern void __cdecl VertexDecl_GetPosOnly(VertexDeclPosOnly *outDecl);
 
 class ScreenQuadRenderer;
-struct RenderView;
 
 struct DynamicMeshOwnerRef {
     ScreenQuadRenderer *m_ptr;
 
     DynamicMeshOwnerRef(ScreenQuadRenderer *p) : m_ptr(p) {}
     DynamicMeshOwnerRef(const DynamicMeshOwnerRef &other) : m_ptr(other.m_ptr) {}
-};
-
-class GraphicsManager {
-public:
-    void DestroyRenderView(RenderView **renderTargetSlot);
-    uint64_t CreateDynamicMesh(const VertexDeclPosOnly *decl, int32_t vertCount, int32_t indexCount, int32_t flags, DynamicMeshOwnerRef owner);
-    void ReleaseDynamicMesh(uint64_t meshHandle);
-    void UpdateDynamicMeshBuffers(uint64_t *meshHandle, int32_t vertCount, int32_t indexCount, DynamicMeshOwnerRef owner);
 };
 
 class SplitScreenManager {

@@ -2,7 +2,11 @@
 #define DSF_DECOMP_FLOW_STATES_TAIL_H
 
 #include "dsf_decomp.h"
+#include "replay/ReplaySaveBuffer.h"
+#include "replay/ReplaySystemCalls.h"
+#include "cutscene/CutsceneDirector.h"
 #include "profile/InputControlSlot.h"
+#include "common/LoadingScreenManager.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,10 +19,7 @@ class MenuController;
 struct FlowStateMachine;
 struct EvidenceBoardDef;
 class EvidenceBoardDatabase;
-class ReplaySystem;
-struct ReplaySaveBuffer;
 class MoviePlayer;
-class CutsceneDirector;
 class TimeMgr;
 
 // =========================================================================
@@ -236,11 +237,6 @@ public:
     void RemoveOverlay(OverlayPtrArg overlay);
 };
 
-class LoadingScreenManager {
-public:
-    void Deactivate();
-};
-
 class PlatformUserService {
 public:
     virtual void vslot00() = 0;
@@ -453,13 +449,6 @@ public:
     }
 };
 
-class CutsceneDirector {
-public:
-    void *m_activeScene; // +0x00
-
-    ~CutsceneDirector();
-};
-
 class MenuController {
 public:
     void SetInputEnabled(bool8_t enabled);
@@ -566,6 +555,7 @@ public:
 };
 
 typedef char assert_one_shot_manager[offsetof(Engine, m_oneShotSoundManager) == 0x728 ? 1 : -1];
+typedef char assert_cutscene_director[offsetof(Engine, m_cutsceneDirector) == 0x754 ? 1 : -1];
 
 __forceinline InputButtonWatcher::InputButtonWatcher(int32_t actionId, int32_t playerIdx) {
     Engine::GetSingleton()->m_inputActionManager->GetActionSlot(&m_slot, actionId, playerIdx);
@@ -775,13 +765,8 @@ struct FlowEventListenerNode {
 };
 
 // =========================================================================
-// ReplaySystem & TimeMgr
+// ReplaySaveBufferPtr & TimeMgr
 // =========================================================================
-
-struct ReplaySaveBuffer {
-    int32_t m_refCount;
-    void Release();
-};
 
 struct ReplaySaveBufferPtr {
     ReplaySaveBuffer *m_ptr;
@@ -792,14 +777,6 @@ struct ReplaySaveBufferPtr {
             m_ptr->Release();
         }
     }
-};
-
-class ReplaySystem {
-public:
-    ~ReplaySystem();
-    void SetPlaybackSourceData(int32_t sourceType, ReplaySaveBufferPtr *bufInOut, const char *fileFormat);
-    void SetLoadedFileSource();
-    void SetDefaultMemorySource();
 };
 
 class __declspec(align(8)) SimTask120Hz {

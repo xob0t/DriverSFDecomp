@@ -4,6 +4,7 @@
 #include "dsf_decomp.h"
 #include "common/VehicleDeletionListener.h"
 #include "vehicle/DynamicVehicleActor.h"
+#include "vehicle/LaneTrackDataService.h"
 #include "vehicle/VehicleSpecVsct.h"
 #include <stddef.h>
 
@@ -16,12 +17,10 @@ class VehicleLightsComponent;
 class VehicleRenderDamageComponent;
 class VehiclePulseOverlayComponent;
 class TowingLink;
-class VehicleSpatialRoadProxy;
 struct TrafficAvoidanceTrackData;
 class CarrierTrajectory;
 class GameVehicleManager;
 class VehicleComponentMgr;
-class LaneTrackDataService;
 class TrafficAvoidanceManager;
 class PlayerVehicleMgr;
 class ScoringSystemStunts;
@@ -299,11 +298,6 @@ public:
     RenderDamageHandle AllocRenderDamageComponent();
 };
 
-class LaneTrackDataService {
-public:
-    void FreeSpatialRoadProxy(VehicleSpatialRoadProxy **proxy);
-};
-
 class TrafficAvoidanceManager {
 public:
     TrafficAvoidanceTrackHandle FindVehicleTrackData(VehicleHandle veh);
@@ -314,11 +308,6 @@ public:
 class ScoringSystemStunts {
 public:
     void OnUnderTrailerState(bool isUnder, uint32_t param2, VehicleHandle tractor, int32_t param4);
-};
-
-class CameraController {
-public:
-    void SetAllCamerasFlag1FC(bool enabled);
 };
 
 class SpoolSystem {

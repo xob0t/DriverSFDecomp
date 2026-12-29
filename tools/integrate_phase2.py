@@ -620,7 +620,7 @@ def main() -> int:
         ("0x1EF6D0", "lua_setfield", "void __cdecl lua_setfield(lua_State *L, int idx, const char *k)", "lua", "confirmed-static", "phase2:verify-anchors", "Lua 5.1.2 table field setter"),
         ("0x25A810", "OpenScriptLoader", "void __cdecl OpenScriptLoader(lua_State *L)", "lua", "confirmed-static", "phase2:verify-anchors", "Registers ScriptLoader Lua library via luaL_register"),
         ("0x1E4C70", "Lua_RegisterAllLibraries", "void __cdecl Lua_RegisterAllLibraries(lua_State *L)", "lua", "confirmed-static", "phase2:lane-b-c", "Master Lua registrar writing 85 module slots in Engine+0x3E4..0x564"),
-        ("0x23EB80", "LuaReflection_RegisterModule", "void __thiscall LuaReflection_RegisterModule(void *this, const char *name, const void *methods, const void *props)", "lua", "confirmed-static", "phase2:lane-b-d", "16-byte reflected Lua module registrar called by 92 engine modules"),
+        ("0x23EB80", "LuaReflection_RegisterModule", "void __thiscall LuaReflection_RegisterModule(dsf_LuaFunctionTable *this, lua_State *L, const dsf_ReflectedLuaEntry *entries)", "lua", "confirmed-static", "phase2:lane-b-d", "16-byte reflected Lua module registrar called by 92 engine modules"),
         ("0x136E80", "Engine_BootstrapSubsystems", "void __cdecl Engine_BootstrapSubsystems(void)", "engine", "confirmed-static", "phase2:lane-d", "5032-byte subsystem bootstrap touching 97 distinct Engine slots"),
         ("0x1E47A0", "Lua_CallFunction", "int __cdecl Lua_CallFunction(const char *name, ...)", "lua", "confirmed-static", "phase2:lane-d", "Script callback invoker with 185 native callers"),
     ]

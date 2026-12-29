@@ -2,6 +2,7 @@
 #define DSF_SPIKE_TU19_PLAYER_GAMEPLAY_H
 
 #include "dsf_decomp.h"
+#include "network/NetBitStream.h"
 
 inline void *__cdecl operator new(unsigned int, void *where) {
     return where;
@@ -223,27 +224,6 @@ static __forceinline Vec4f MakeVec4fXZ(const Vec4f &pos) {
 extern char g_EmptyString[];
 extern void __cdecl CallLuaFunction(const char *funcName, const char *arg);
 
-// ---------------------------------------------------------------------------
-// NetBitStream (0x94 bytes)
-// ---------------------------------------------------------------------------
-class NetBitStream {
-public:
-    uint32_t  m_writeBitOffset; // +0x00
-    uint32_t  m_readBitOffset;  // +0x04
-    uint32_t  m_timestampMs;    // +0x08
-    uint32_t  m_bitCount;       // +0x0C
-    uint32_t *m_cursorPtr;      // +0x10
-    uint8_t   m_data[128];      // +0x14..+0x93
-
-    NetBitStream();
-    void     LoadBuffer(const void *buf, uint32_t bitCount, uint32_t timestampMs);
-    uint16_t ReadUInt16();
-    int32_t  ReadInt32();
-    uint32_t ReadUInt32();
-    void     WriteUInt16(uint16_t val);
-    uint32_t CopyToBuffer(void *outBuf);
-};
-
 extern void __cdecl ScriptedBufferContainer_CopySerializedRecords(NetBitStream *src, NetBitStream *dst);
 
 // ---------------------------------------------------------------------------
@@ -386,7 +366,6 @@ public:
     Vec4f    GetPlayerPositionXZ(uint8_t playerId);
 };
 
-typedef char assert_NetBitStream_size[sizeof(NetBitStream) == 0x94 ? 1 : -1];
 typedef char assert_OnlinePlayerManagerBase_size[sizeof(OnlinePlayerManagerBase) == 0x18 ? 1 : -1];
 typedef char assert_PlayerCoreStats_size[sizeof(PlayerCoreStats) == 0x80 ? 1 : -1];
 typedef char assert_OnlinePlayerSlot_size[sizeof(OnlinePlayerSlot) == 0x78 ? 1 : -1];

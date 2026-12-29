@@ -5,7 +5,7 @@
 #include "dsf_decomp.h"
 #include "ai/AIDrivingParams.h"
 #include "common/PoolListLink.h"
-#include "network/ObjPtrHandle.h"
+#include "network/SNVMgrCalls.h"
 #include "vehicle/DynamicVehicleActor.h"
 #include "vehicle/VehicleSpecVsct.h"
 #include <stddef.h>
@@ -19,7 +19,6 @@
 // Forward declarations
 class GameVehicle;
 class VehicleDynamics;
-class SNVMgr;
 class SNV;
 class CivilianTrafficManager;
 class AIManager;
@@ -242,25 +241,7 @@ DSF_STATIC_ASSERT(offsetof(SNV, m_isLocal) == 0x04, snv_local);
 DSF_STATIC_ASSERT(offsetof(SNV, m_migrationType) == 0x0C, snv_mig);
 DSF_STATIC_ASSERT(offsetof(SNV, m_snvId) == 0x10, snv_id);
 
-class SNVMgr {
-public:
-    void SetMigrationTypeDirect(SNV *snv, int32_t type);
-    void DeleteSNVPtr(SNV *snv, int32_t reason);
-    ObjPtrHandle<SNV> FindByGameVehicle(ObjPtrHandle<GameVehicle> veh);
-    void SetMigrationType(uint32_t snvId, int32_t type);
-    void DeleteSNVById(uint32_t snvId, int32_t reason);
-};
-
-class CivilianTrafficManager {
-public:
-    bool ReleaseSlotReservation(uint32_t reservation);
-};
-
-class AIVehicleController {
-public:
-    void SetBehaviourAndGoal(int32_t behaviour, AIRouteGoal goal);
-    void SetTacticalAction(float duration);
-};
+#include "ai/AIVehicleController.h"
 
 class AIManager {
 public:

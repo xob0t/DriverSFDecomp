@@ -2,6 +2,7 @@
 #define DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H
 
 #include "dsf_decomp.h"
+#include "network/NetBitStream.h"
 #include "network/ObjPtrHandle.h"
 #include <stddef.h>
 #include <string.h>
@@ -155,11 +156,6 @@ struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListB
 // =========================================================================
 // External Engine / Network / Vehicle / ScriptedBuffer Services
 // =========================================================================
-
-class NetBitStream {
-public:
-    uint8_t ReadUInt8();
-};
 
 class ScriptedBuffer {
 public:

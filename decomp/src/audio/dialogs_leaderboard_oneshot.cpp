@@ -562,7 +562,7 @@ static inline AkPlayingID PlayOnEmitter(AudioEmitter *emitter, AkUniqueID eventI
     if (preventDuplicate != 0 && emitter->IsPlayingEventId(eventId)) {
         return 0;
     }
-    return emitter->PostEvent(eventId, 0, 0, 5);
+    return emitter->PostEvent(eventId, AudioEmitterUserCallback(), 0, 5);
 }
 
 // FUNCTION: DRIVER 0x0072DF50
@@ -582,7 +582,7 @@ AkPlayingID OneShotSoundManager::Play(const char *eventName, int32_t playerIndex
             if (preventDuplicate != 0 && emitter->IsPlayingEventId(eventId)) {
                 return 0;
             }
-            return emitter->PostEvent(eventId, 0, 0, 5);
+            return emitter->PostEvent(eventId, AudioEmitterUserCallback(), 0, 5);
         }
     }
     return 0;
@@ -598,7 +598,7 @@ AkPlayingID OneShotSoundManager::PlayMotionByEventId(AkUniqueID eventId, int32_t
     if (preventDuplicate != 0 && emitter->IsPlayingEventId(eventId)) {
         return 0;
     }
-    return emitter->PostEvent(eventId, 0, 0, 5);
+    return emitter->PostEvent(eventId, AudioEmitterUserCallback(), 0, 5);
 }
 
 // FUNCTION: DRIVER 0x0072E060
@@ -610,5 +610,5 @@ AkPlayingID OneShotSoundManager::PlayGUIByEventId(AkUniqueID eventId, bool8_t pr
     if (preventDuplicate != 0 && emitter->IsPlayingEventId(eventId)) {
         return 0;
     }
-    return emitter->PostEvent(eventId, 0, 0, 5);
+    return emitter->PostEvent(eventId, AudioEmitterUserCallback(), 0, 5);
 }

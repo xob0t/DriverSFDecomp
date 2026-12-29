@@ -2,6 +2,7 @@
 #define DSF_DECOMP_REPLAY_CORE_H
 
 #include "dsf_decomp.h"
+#include "replay/ReplaySaveBuffer.h"
 #include <stddef.h>
 
 class Camera;
@@ -35,11 +36,6 @@ public:
 class VehicleManager {
 public:
     void Update(bool stepSim);
-};
-
-class CameraSystem {
-public:
-    void DeleteCamera(uint32_t cameraHandle);
 };
 
 class Camera {
@@ -95,12 +91,6 @@ extern void __cdecl ReplayLog_WriteError(const char *fileCtx, const char *fmt, .
 
 struct ReplayMat44f : public Mat44f {
     void SetIdentity();
-};
-
-struct ReplaySaveBuffer {
-    int32_t m_refCount; // +0x00
-
-    void Release();
 };
 
 class ReplaySaveBufferRef {

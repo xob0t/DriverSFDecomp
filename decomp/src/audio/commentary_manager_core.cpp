@@ -491,9 +491,9 @@ bool CommentaryManager::Available(bool8_t ignoreFollowUp) {
     PIPManager *pip = GetCommentaryEngine()->m_pipManager;
     if ((pip != 0 && pip->IsActive()) ||
         (GetCommentaryEngine()->m_moviePlayer != 0 &&
-         (GetCommentaryEngine()->m_moviePlayer->m_fieldA9 != 0 ||
+         (GetCommentaryEngine()->m_moviePlayer->m_pendingPlay != 0 ||
           GetCommentaryEngine()->m_moviePlayer->m_isPlaying != 0) &&
-         (GetCommentaryEngine()->m_moviePlayer->m_flagsA4 & 1) == 0)) {
+         (GetCommentaryEngine()->m_moviePlayer->m_playParam & 1) == 0)) {
         return false;
     }
     if (GetCommentaryEngine()->m_speechManager != 0 &&

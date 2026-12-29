@@ -4,9 +4,9 @@
 #include "dsf_decomp.h"
 #include "vehicle/DynamicVehicleActor.h"
 #include "vehicle/VehicleSpecVsct.h"
+#include "vehicle/PhysicsVehicleCalls.h"
 
 class GameVehicle;
-class PhysicsVehicle;
 class CarrierTrajectory;
 
 struct VehicleHandle {
@@ -39,11 +39,6 @@ struct PhysicsVehicleHandle {
     PhysicsVehicle *ptr;
     PhysicsVehicleHandle() : ptr(0) {}
     PhysicsVehicleHandle(PhysicsVehicle *p) : ptr(p) {}
-};
-
-class PhysicsVehicle {
-public:
-    GunTargetHandle GetGunTargetId() const;
 };
 
 class VehicleTrailComponent {

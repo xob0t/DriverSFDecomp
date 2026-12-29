@@ -3,7 +3,7 @@
 
 #include "common/dsf_base.h"
 #include "common/PoolListLink.h"
-#include "audio/AudioEmitterCallback.h"
+#include "audio/AudioEmitter.h"
 #include "ui/FrontendMenuManager.h"
 #include <stddef.h>
 #include <string.h>
@@ -94,7 +94,7 @@ public:
 
 class OnlineErrorManager {
 public:
-    void UnregisterListener(void *listener);
+    void UnregisterListener(class IOnlineErrorListener *listener);
 };
 
 class PresenceService {
@@ -280,28 +280,11 @@ public:
 // OneShotSoundManager & Wwise AudioEmitter
 // =========================================================================
 
-typedef uint32_t AkUniqueID;
-typedef uint32_t AkRtpcID;
-typedef float    AkRtpcValue;
-typedef uint32_t AkPlayingID;
-typedef uint32_t AkUInt32;
-
 namespace AK {
 namespace SoundEngine {
     extern AkUniqueID __cdecl GetIDFromString(const char *in_pszString);
 }
 }
-
-struct AudioEmitter {
-    bool SetRTPC(AkRtpcID rtpcId, AkRtpcValue value);
-    void StopAll();
-    void StopPlayingID(AkPlayingID playingId);
-    void SetActiveListeners(uint32_t mask);
-    bool IsPlayingEventId(AkUniqueID eventId) const;
-    bool IsPlayingID(AkPlayingID playingId) const;
-    AkPlayingID PostEvent(AkUniqueID eventId, AudioEmitterUserCallback callback, void *cookie, AkUInt32 flags);
-    AkPlayingID PostEventSimple(AkUniqueID eventId);
-};
 
 struct OneShotSoundEntry {
     AudioEmitter *m_emitter;   // +0x00 (node +0x08)

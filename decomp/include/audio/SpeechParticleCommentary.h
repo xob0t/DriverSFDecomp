@@ -3,9 +3,10 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "dsf_decomp.h"
+#include "audio/AudioEmitterPtr.h"
 #include "audio/CommentaryEvent.h"
 #include "audio/SpeechManager.h"
-#include "audio/AudioEmitterCallback.h"
+#include "audio/AudioEmitter.h"
 #include "audio/ParticleSoundEmitter.h"
 #include "fx/ParticleRenderDesc.h"
 #include <stddef.h>
@@ -19,10 +20,7 @@
 // Wwise / AK types and externals
 // =========================================================================
 
-typedef uint32_t AkUInt32;
 typedef int32_t  AkInt32;
-typedef uint32_t AkRtpcID;
-typedef float    AkRtpcValue;
 typedef int32_t  AKRESULT;
 
 struct AkExternalSourceInfo;
@@ -64,24 +62,6 @@ extern void __cdecl Vec4_MakeZero(Vec4f *out);
 // =========================================================================
 // AudioEmitter & AudioManager & Engine Services
 // =========================================================================
-
-struct AudioEmitter {
-    bool IsPlayingEventId(AkUniqueID eventId) const;
-    void StopPlayingID(AkPlayingID playingId);
-    AkPlayingID PostEvent(AkUniqueID eventId, AudioEmitterUserCallback callback, void *cookie, AkUInt32 flags);
-    // Unresolved particle stop call. Its supplied callback has only two parameters.
-    AkPlayingID PostEvent(AkUniqueID eventId, void *callback, void *cookie, AkUInt32 flags);
-    AkPlayingID PostEventSimple(AkUniqueID eventId);
-    void SetTransform(const Vec4f *pos, const Vec4f *front, const Vec4f *vel, uint32_t mask);
-};
-
-struct AudioEmitterPtr {
-    AudioEmitter *m_ptr;
-
-    AudioEmitterPtr() {}
-    AudioEmitterPtr(AudioEmitter *p) : m_ptr(p) {}
-    AudioEmitterPtr(const AudioEmitterPtr &other) : m_ptr(other.m_ptr) {}
-};
 
 class AudioManager {
 public:

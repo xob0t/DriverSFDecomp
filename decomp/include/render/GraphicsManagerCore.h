@@ -3,6 +3,8 @@
 
 #include "common/dsf_base.h"
 #include "render/MdxnWrapper.h"
+#include "render/ResourceManagerService.h"
+#include "render/ShaderParamBlock.h"
 
 typedef void *HANDLE;
 typedef unsigned long DWORD;
@@ -27,61 +29,6 @@ struct Vec4Ex {
     float z;
     float w;
 };
-
-struct ShaderParamAllocator {
-    virtual void Free(void *ptr);
-    virtual void *Alloc(uint32_t size, uint32_t align);
-};
-
-struct ShaderParamKey {
-    uint32_t type;
-    uint32_t id;
-};
-
-struct ShaderParamValue {
-    union {
-        struct {
-            uint32_t d0;
-            uint32_t d1;
-        };
-        float    scalar;      // type 2
-        uint64_t texture_uid; // type 5
-    };
-    uint32_t d2;
-    uint32_t d3;
-};
-DSF_LAYOUT_ASSERT(sizeof(ShaderParamValue) == 0x10, shader_param_value_size);
-
-struct ShaderParamBlock {
-    uint32_t              capacity;     // +0x00
-    uint32_t              count;        // +0x04
-    ShaderParamValue     *values_array; // +0x08
-    ShaderParamKey       *keys_array;   // +0x0C
-    void                 *aux_array;    // +0x10
-    uint32_t              field_14;     // +0x14
-    uint32_t              field_18;     // +0x18
-    uint8_t               field_1c;     // +0x1C
-    uint8_t               pad_1d[3];    // +0x1D
-    ShaderParamAllocator *allocator;    // +0x20
-
-    void     AddVec4ArrayCopy(const uint32_t *param_id, const Vec4Ex *vecs, int32_t vec_count);
-    void     AddFloatArrayCopy(const uint32_t *param_id, const float *values, int32_t val_count);
-    uint32_t FindParamIndex(const uint32_t *param_id) const;
-    void     DeepCopy(const ShaderParamBlock *src);
-    void     AddTextureRef(const uint32_t *param_id, const uint64_t *tex_uid);
-    void     AddSamplerState(const uint32_t *state_key, const uint32_t *stage_or_hash, uint32_t value);
-    void     AddRenderState(const uint32_t *state_hash, uint32_t value);
-};
-DSF_LAYOUT_ASSERT(sizeof(ShaderParamBlock) == 0x24, shader_param_block_size);
-
-static inline uint32_t AlignShaderSize(uint32_t bytes) {
-    return (bytes + 15u) & ~15u;
-}
-
-template <typename T>
-static inline T *AlignShaderArray(void *start) {
-    return reinterpret_cast<T *>(AlignShaderSize(reinterpret_cast<uint32_t>(start)));
-}
 
 struct ShaderParamPoolEntry {
     ShaderParamBlock *block;
@@ -116,15 +63,6 @@ struct SamplerStateHashTable {
 
 struct ResourceSlotNode {
     void **holder;
-};
-
-struct ResourceManager {
-    uint8_t pad[0x10];
-
-    uint64_t          AllocTransientId();
-    ResourceSlotNode *FindTyped(uint64_t uid, uint32_t fourcc_tag);
-    void              UnregisterRef(void *ref_ptr);
-    void              ResolveInPlaceAny(void *handle_pair);
 };
 
 struct MaterialTextureSlot {

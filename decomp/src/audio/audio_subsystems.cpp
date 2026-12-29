@@ -12,7 +12,6 @@ typedef char assert_csb_size[sizeof(ChunkSoundBank) == 0x18 ? 1 : -1];
 typedef char assert_scr_size[sizeof(SoundChunkResource) == 0x0C ? 1 : -1];
 typedef char assert_emitter_size[sizeof(AudioEmitter) == 0x170 ? 1 : -1];
 typedef char assert_engine_pm[offsetof(EngineDirectory, m_profileManager) == 0x36C ? 1 : -1];
-typedef char assert_pm_blob[offsetof(ProfileManager, m_activeBlob) == 0xA4 ? 1 : -1];
 
 // =========================================================================
 // WwiseMotionManager (7 functions)

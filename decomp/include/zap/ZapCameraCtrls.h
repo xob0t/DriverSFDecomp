@@ -2,6 +2,7 @@
 #define DSF_DECOMP_ZAP_CAMERA_CTRLS_H
 
 #include "dsf_decomp.h"
+#include "zap/ZapCamera.h"
 #include "zap/ZapComponentBase.h"
 
 class GameVehicle;
@@ -169,31 +170,6 @@ public:
     bool8_t               m_selectionEnabled;        // +0x85
     bool8_t               m_allowWallSlide;          // +0x86
     bool8_t               m_breakTrackOnInput;       // +0x87
-};
-
-class ZapCamera {
-public:
-    void ComputeClampedOrbitPosition(
-        float orbitRadius,
-        float yawRad,
-        float height,
-        bool lowLevelFlagA,
-        bool lowLevelFlagB,
-        bool preserveSlantDist,
-        Vec4f *outPos,
-        float *outParam9,
-        float *outParam10);
-
-    void EvaluateOrbitPositionAtYaw(float yawRad, Vec4f *outPos);
-
-    uint8_t m_pad_00[0x4BC];
-    float   m_orbitRadius;       // +0x4BC
-    float   m_orbitYawRad;       // +0x4C0
-    float   m_height;            // +0x4C4
-    uint8_t m_pad_4C8[0x1D];     // +0x4C8..+0x4E4
-    bool    m_lowLevelFlagA;     // +0x4E5
-    bool    m_lowLevelFlagB;     // +0x4E6
-    bool    m_preserveSlantDist; // +0x4E7
 };
 
 inline void * __cdecl operator new(unsigned int, void *p) {

@@ -1,0 +1,9 @@
+# Shared Lua vector layout
+
+Pass 269 replaces five competing definitions with the existing four-float layout from LuaRaceAtlasModules.h. The shared header keeps the empty constructor and four-argument constructor. The x86 layout test parses all five consumers, checks that the definition comes from that header and verifies size 16, alignment 4 and offsets 0, 4, 8 and 12.
+
+The host now uses typed locals at the vector input and output calls. The raw and host declarations keep separate C names. No pointer cast or float-array traversal across struct members is needed. The independent dsf-build checks in 000F0353/pass256 and 000F0366/pass266 support the four-lane contract. The output-first Lua_ToVector wrapper remains a different function.
+
+The first shared definition in integration264 had a component assignment operator. VC9 then shortened two host frames by 16 bytes and substituted floating moves for word copies in the optional field helper. See the three diagnose logs. The revised trial in integration266 keeps implicit assignment and copies each component explicitly only in the spool position getter. Integration268 extends the typed local to the push path. Both passed all 238 focused comparisons. The REMATCH note records the distinction.
+
+The paired comparison in integration269 retains every relocation verdict, target, review and provider. Run `python -B build/spike/integration269/verify-sections.py` from the private workspace. It compares COFF records by section key and metadata, including the parent key for associated debug records. The host adds the three-byte default constructor COMDAT. The spool unit drops the 31-byte assignment operator COMDAT. Each has one associated debug section. All other section records, undefined references and the 13,978 observations agree after renumbering. This pass adds no relocation credit.

@@ -37,7 +37,7 @@ void ZapVisualController::ClearHighlightedVehicleFlash() {
 
 // FUNCTION: DRIVER 0x007B8E40
 int32_t ZapVisualController::IsShiftRenderEffectActive() const {
-    if (m_enabled && m_shiftRenderEffect != 0 && m_shiftRenderEffect->m_isActive) {
+    if (m_enabled && m_shiftRenderEffect.m_ptr != 0 && m_shiftRenderEffect.m_ptr->m_isActive) {
         return 1;
     }
     return 0;
@@ -45,15 +45,15 @@ int32_t ZapVisualController::IsShiftRenderEffectActive() const {
 
 // FUNCTION: DRIVER 0x007B8E70
 void ZapVisualController::UpdateShiftRenderEffect() {
-    if (m_enabled && m_shiftRenderEffect != 0 && m_shiftRenderEffect->m_isActive) {
-        m_shiftRenderEffect->Update();
+    if (m_enabled && m_shiftRenderEffect.m_ptr != 0 && m_shiftRenderEffect.m_ptr->m_isActive) {
+        m_shiftRenderEffect.m_ptr->Update();
     }
 }
 
 // FUNCTION: DRIVER 0x007B8E90
 void ZapVisualController::RenderShiftEffect(RenderContextHandle renderCtx) {
-    if (m_enabled && m_shiftRenderEffect != 0 && m_shiftRenderEffect->m_isActive) {
-        m_shiftRenderEffect->Render(renderCtx);
+    if (m_enabled && m_shiftRenderEffect.m_ptr != 0 && m_shiftRenderEffect.m_ptr->m_isActive) {
+        m_shiftRenderEffect.m_ptr->Render(renderCtx);
     }
 }
 
@@ -63,7 +63,7 @@ void ZapVisualController::CreateShiftRenderEffect() {
     ClassFactory_MakeObject(&obj, 0xB4);
     ZapShiftTargetVisual *eff = static_cast<ZapShiftTargetVisual *>(obj);
     ClassFactory_GetClassInfo(0xB4);
-    m_shiftRenderEffect = eff;
+    m_shiftRenderEffect.m_ptr = eff;
 }
 
 // FUNCTION: DRIVER 0x007B8FF0

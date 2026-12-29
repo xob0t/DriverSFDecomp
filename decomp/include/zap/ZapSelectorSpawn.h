@@ -3,6 +3,7 @@
 
 #include "dsf_decomp.h"
 #include "common/VehicleDeletionListener.h"
+#include "zap/ZapCamera.h"
 #include "zap/ZapComponentBase.h"
 #include "zap/FixedList.h"
 #include "zap/ZapLevelSettings.h"
@@ -11,7 +12,6 @@
 class GameVehicle;
 class PlayerZapController;
 class MinimapMarkerManager;
-class ZapCamera;
 struct lua_State;
 
 struct GameVehicleHandle {
@@ -77,11 +77,6 @@ public:
     TowingLinkHandle GetTowingLink() const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
-};
-
-class ZapCamera {
-public:
-    Vec4f GetPosition() const;
 };
 
 class ZapInputController : public ZapComponentBase {

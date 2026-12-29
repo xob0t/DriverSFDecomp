@@ -8,12 +8,13 @@ An unofficial matching decompilation and reverse-engineering project for **Drive
 
 The scope is the Reflections engine in the PC executable. The [code atlas](research/tu-atlas.md) separates its 18,242 functions from middleware, runtime libraries and compiler-generated code.
 
-| Measurement | Research preview v0.1 |
+| Measurement | Verified snapshot |
 | --- | ---: |
 | Functions matching with relocation fields masked | 3,507 / 18,242 (19.22%) |
 | Matching code spans | 303,165 / 4,117,174 bytes (7.36%) |
-| Functions that also pass relocation verification | 1,963 (140,653 bytes) |
+| Functions that also pass relocation verification | 2,470 (196,493 bytes) |
 | C++ translation units compiled | 105 |
+| Standalone headers compiled | 242 |
 | Unresolved external names in the link probe | 2,617 |
 
 **Why two match counts?** A compiler can emit the expected instructions but leave the linker to fill in an address. A call can therefore match while pointing to the wrong function. The stricter count includes only functions whose tracked relocations also check out. The link probe still fails. Naming a function or assigning it to a subsystem does not count as recovering its implementation.
@@ -22,7 +23,7 @@ The scope is the Reflections engine in the PC executable. The [code atlas](resea
 
 - [Symbols](symbols/) and [Lua bindings](bindings/lua.jsonl) connect addresses to names, evidence and confidence levels. The [schema](SCHEMA.md) explains the records.
 - [C++ headers](decomp/include/) describe shared layouts. [Standalone C tests](tests/test_reconstructions.c) exercise individual behaviors without loading the game.
-- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 136**.
+- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 275**.
 - [Ghidra scripts](ghidra/scripts/) and the [matching guide](docs/MATCHING.md) describe the analysis workflow.
 
 ## Run the offline checks

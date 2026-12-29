@@ -4,10 +4,15 @@
 #include <stddef.h>
 #include <intrin.h>
 #include "common/dsf_base.h"
+#include "common/MspaceTable.h"
 #include "common/PoolListLink.h"
 #include "common/VehicleDeletionListener.h"
 #include "common/LocalPlayerCountService.h"
 #include "minimap/QuadBatcher.h"
+#include "camera/CameraSystemService.h"
+#include "camera/CameraAccessors.h"
+#include "render/GraphicsManagerService.h"
+#include "audio/OneShotSoundManagerService.h"
 
 inline void * __cdecl operator new(size_t, void *p) {
     return p;
@@ -39,25 +44,6 @@ void __cdecl RenderStateStack_PopLayerA();
 void __cdecl RenderStateStack_PopLayerB();
 
 // =========================================================================
-// MspaceTable
-// =========================================================================
-
-class MspaceTable {
-public:
-    void *m_mspaces[7]; // +0x00
-
-    bool CreateSlot(uint32_t capacity, int32_t slot, bool threadSafe);
-    void DestroySlot(int32_t slot);
-    void SetSlotThreadSafe(int32_t slot, bool threadSafe);
-    void *Alloc(uint32_t size, int32_t slot);
-    void *Memalign(uint32_t alignment, uint32_t size, int32_t slot);
-    void *Realloc(void *ptr, uint32_t size, int32_t slot);
-    void Free(void *ptr, int32_t slot);
-    void GetSlotStats(int32_t slot, uint32_t *outA, uint32_t *outB, uint32_t *outC);
-    void DestroyAll();
-};
-
-// =========================================================================
 // Forward declarations & Engine services
 // =========================================================================
 
@@ -65,11 +51,7 @@ class GameVehicle;
 class MinimapManager;
 class WorldMap3DRenderer;
 class MinimapMarkerManager;
-class OneShotSoundManager;
 class ShiftRenderOwner;
-class CameraSystem;
-class Camera;
-class GraphicsManager;
 class MinimapVehicleQuadGen;
 
 struct RenderTargetHandle {
@@ -117,11 +99,6 @@ public:
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 
-class OneShotSoundManager {
-public:
-    uint32_t PlayGUIByEventId(uint32_t eventId, bool8_t preventDuplicate);
-};
-
 class MinimapMarkerManager {
 public:
     void SetMinimapMarkerViewportId(uint32_t markerHandle, int32_t viewportId);
@@ -130,21 +107,6 @@ public:
 class ShiftRenderOwner {
 public:
     void DestroyViewportAndRenderTarget(void **renderViewPtr);
-};
-
-class Camera {
-public:
-    uint32_t GetHandle() const;
-};
-
-class CameraSystem {
-public:
-    void DeleteCamera(uint32_t cameraHandle);
-};
-
-class GraphicsManager {
-public:
-    uint64_t CreateDynamicMesh(const void *vertexDecl, uint32_t numVerts, uint32_t numIndices, uint32_t flags, MeshGenPtr generator);
 };
 
 class ResourceObjectPoolOwner {

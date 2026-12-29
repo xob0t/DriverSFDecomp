@@ -2,8 +2,9 @@
 #define DSF_SPIKE_PARTICLE_EXPLOSIONS_H
 
 #include "dsf_decomp.h"
+#include "replay/ReplaySystemCalls.h"
 #include "fx/ParticleRenderDesc.h"
-#include "common/VehicleDeletionListener.h"
+#include "common/DeletionListenerPtr.h"
 #include "zap/ZapCore.h"
 #include "zap/PlayerZapController.h"
 #include <stddef.h>
@@ -15,8 +16,6 @@
 // Forward declarations & Engine directory
 // ---------------------------------------------------------------------------
 class GraphicsManager;
-class ReplaySystem;
-class ReplaySFXClient;
 class DynamicLightPoolManager;
 class MoviePlayer;
 class GameVehicleManager;
@@ -685,11 +684,6 @@ public:
     void RecordStopBlastCloud(int32_t cloudId);
     void RecordUpdateBlastCloud(const struct BlastCloudSlot *slot);
     void RecordClearAllBlastClouds();
-};
-
-class ReplaySystem {
-public:
-    ReplaySFXClient *FindClientById(uint32_t clientId);
 };
 
 struct BlastCloudDesc {

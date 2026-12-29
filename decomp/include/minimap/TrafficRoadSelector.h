@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <iterator>
 #include "dsf_decomp.h"
+#include "common/RoadSegment.h"
 #include "common/RoadSplineSpan.h"
 #include "common/PoolListLink.h"
 #include "minimap/KeyedMap16Entry.h"
@@ -29,7 +30,6 @@ extern "C" {
 // =========================================================================
 
 class GameVehicle;
-class RoadSegment;
 class RoadLane;
 struct TrafficSlot;
 class TrafficVehicle;
@@ -66,37 +66,6 @@ struct RoadCrossSectionProfile {
 DSF_STATIC_ASSERT(sizeof(RoadCrossSectionProfile) == 8, rcsp_size);
 
 extern RoadCrossSectionProfile *g_RoadCrossSectionTable;
-
-class RoadSegment {
-public:
-    float    m_totalLength;           // +0x00
-    uint16_t m_adjLinkStart[2];       // +0x04
-    uint16_t m_juncLinkStart[2];      // +0x08
-    uint16_t m_laneStart[2];          // +0x0C
-    uint16_t m_junctionIdx[2];        // +0x10
-    uint16_t m_junctionGeomIdx[2];    // +0x14
-    uint16_t m_firstSplineSectionIdx; // +0x18
-    uint16_t m_firstSidewalkLaneIdx;  // +0x1A
-    uint16_t m_nameOffset;            // +0x1C
-    uint8_t  m_adjLinkCount[2];       // +0x1E
-    uint8_t  m_juncLinkCount[2];      // +0x20
-    uint8_t  m_fwdLaneCount;          // +0x22
-    uint8_t  m_revLaneCount;          // +0x23
-    uint8_t  m_pad_24[2];             // +0x24
-    uint8_t  m_splineSectionCount;    // +0x26
-    uint8_t  m_laneStripCount;        // +0x27
-    uint8_t  m_pad_28;                // +0x28
-    uint8_t  m_drivabilityDirMask;    // +0x29
-    uint16_t m_flags;                 // +0x2A
-    uint16_t m_firstRampIdx;          // +0x2C
-    uint16_t m_pad_2E;                // +0x2E
-    uint16_t m_firstOverlapLinkIdx;   // +0x30
-    uint16_t m_overlapLinkCount;      // +0x32
-
-    const RoadSplineSpan *GetSplineSection(uint32_t index) const;
-};
-
-DSF_STATIC_ASSERT(sizeof(RoadSegment) == 0x34, rseg_size);
 
 struct TrafficSettingsTable {
     uint32_t     m_pad_00;       // +0x00
@@ -658,40 +627,7 @@ struct TrafficSlotSearchFilter {
     bool8_t  m_laneEnabled[5]; // +0x04
 };
 
-class TrafficLaneTrack {
-public:
-    uint8_t m_pad_000[0x14C];
-    float   m_totalLength;      // +0x14C
-    float   m_invTotalLength;   // +0x150
-    float   m_halfLength;       // +0x154
-    uint8_t m_pad_158[0x5FC];   // +0x158 .. +0x754
-    float   m_baseFlowSpeed;    // +0x754
-    uint8_t m_pad_758[0xA4];    // +0x758 .. +0x7FC
-
-    TrafficLaneTrack();
-    TrafficLaneTrack(const TrafficLaneTrack &other);
-
-    void PopulateSlots(const TrafficLanePopulateDesc *desc, void *slotPool);
-    void InitFlowWaveToTime(float simTime, bool8_t stopped, float stopTime);
-    void SpawnInitialVehicles(void *p1, void *p2, void *p3);
-    void UpdateLane(
-        float p1, bool8_t p2, float p3, int32_t p4, void *p5, int32_t p6,
-        void *p7, void *p8, float p9, void *p10,
-        float maxLaneSpeed, float oppMaxSpeed, bool8_t isOneWayOrDivided,
-        void *p12, void *p13, void *p14);
-    void Teardown(TrafficSlotPool *slotPool, TrafficVehiclePool *vehPool, KeyedMap16 *cbMap, TrafficReservationMap *resMap);
-    TrafficSlotHandle FindNearestSlot(float sPos, const TrafficSlotSearchFilter *filter, void *extra, float *outDist);
-    TrafficSlotHandle FindSlotByLaneAndVehicleId(int32_t laneTrackId, int32_t vehicleIdx);
-    TrafficSlotHandle FindSlotByTrafficVehicle(TrafficVehicle *veh);
-    void CollectSpawnCandidates(TrafficSpawnCandidateList *outList, float param3);
-    float WrapDistance(float d) const;
-    float SignedWrapDelta(float a, float b) const;
-};
-
-DSF_STATIC_ASSERT(sizeof(TrafficLaneTrack) == 0x7FC, tlt_size);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_totalLength) == 0x14C, tlt_tl);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_halfLength) == 0x154, tlt_hl);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_baseFlowSpeed) == 0x754, tlt_bfs);
+#include "minimap/TrafficRoadLaneTrack.h"
 
 class TrafficRoad {
 public:

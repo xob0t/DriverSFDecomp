@@ -2,7 +2,9 @@
 #define DSF_SPIKE_MENU_CONTROLLER_OPS_H
 
 #include "dsf_decomp.h"
+#include "ui/MenuScreen.h"
 #include "ui/MmDkVarTable.h"
+#include "ui/TextureSlot.h"
 #include <stddef.h>
 #include <stdarg.h>
 #include <string.h>
@@ -25,7 +27,6 @@ class MmDkObject;
 class MmDkPage;
 class MmDkMenu;
 class MenuController;
-class MenuScreen;
 class MenuScreenDescriptor;
 class MenuScreenListProvider;
 
@@ -287,22 +288,7 @@ public:
 };
 
 // =========================================================================
-// TextureSlot
-// =========================================================================
-
-class TextureSlot {
-public:
-    uint8_t  _pad_00[0x30];
-    uint64_t m_textureUid; // +0x30
-
-    void SetDimensions(uint32_t width, uint32_t height);
-
-    __declspec(noinline) void ResolveAndQueueUid();
-    void SetUid(uint64_t newUid);
-};
-
-// =========================================================================
-// MenuScreenDescriptor, MenuScreenListProvider, MenuScreen
+// MenuScreenDescriptor, MenuScreenListProvider
 // =========================================================================
 
 class MenuScreenDescriptor {
@@ -325,27 +311,6 @@ public:
     virtual void VSlot02();
     virtual void VSlot03();
     virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
-};
-
-class MenuScreen {
-public:
-    MenuController *m_menuController; // +0x04
-    MmDkPage       *m_mmdkPage;       // +0x08
-    const char     *m_pageName;       // +0x0C
-
-    virtual void VSlot00();                                  // +0x00 (slot 0)
-    virtual void OnEvent5();                                 // +0x04 (slot 1)
-    virtual void OnEvent6();                                 // +0x08 (slot 2)
-    virtual void OnEvent2(uint32_t argA, uint32_t argB);     // +0x0C (slot 3)
-    virtual void OnEvent1(uint32_t argA, uint32_t argB);     // +0x10 (slot 4)
-    virtual void OnEvent0(uint32_t argA, uint32_t argB);     // +0x14 (slot 5)
-    virtual void OnEvent3(uint32_t argA, uint32_t argB);     // +0x18 (slot 6)
-    virtual void OnEvent4();                                 // +0x1C (slot 7)
-
-    MmDkPage *GetPage();
-    MenuController *GetController();
-    const char *GetPageName();
-    void DispatchPageEvent(uint32_t argA, uint32_t argB, uint32_t eventKind);
 };
 
 // =========================================================================

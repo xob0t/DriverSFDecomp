@@ -3,16 +3,12 @@
 
 #include <stddef.h>
 #include "dsf_decomp.h"
+#include "common/IActiveLifeBehaviour.h"
 #include "minimap/QuadBatcher.h"
 
 struct RenderTarget;
 class GameVehicle;
 struct PipAnimEventRequest;
-
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
 
 // Engine +0x74C. Commentary_Available (0x007328A0) calls IsActive (0x0076CCB0).
 class PIPManager : public IActiveLifeBehaviour {

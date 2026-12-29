@@ -137,20 +137,19 @@ public:
     uint8_t m_pad_00[0x74];
     int32_t m_cameraTransitionMode;      // +0x74 (PlayerZapController + 0x440)
     int32_t m_savedCameraTransitionMode; // +0x78 (PlayerZapController + 0x444)
+    GameVehicle *m_trackedVehicle;           // +0x7C
+    GameVehicle *m_secondaryTrackedVehicle;  // +0x80
+    bool8_t     m_flag84;                    // +0x84
+    bool8_t     m_selectionEnabled;          // +0x85
+    bool8_t     m_allowWallSlide;            // +0x86
+    bool8_t     m_breakTrackOnInput;         // +0x87
 
     void RestoreCameraTransitionMode() {
         m_cameraTransitionMode = m_savedCameraTransitionMode;
     }
 };
 
-class ZapVisualController {
-public:
-    uint8_t m_pad_00[0xC8];
-    bool8_t m_flagC8; // +0xC8 (PlayerZapController + 0x51C)
-    uint8_t m_pad_C9[0x27];
-
-    void SetCoronaVisible(bool8_t visible);
-};
+#include "zap/ZapVisualComponent.h"
 
 class ZapEventDispatcher {
 public:
@@ -176,8 +175,7 @@ public:
     uint8_t                 m_pad_000[0x338];
     ZapTargetSelector       m_targetSelector;    // +0x338 (size 0x2C -> 0x364)
     uint8_t                 m_pad_364[0x68];
-    ZapCameraMovementCtrl   m_cameraMovementCtrl; // +0x3CC (size 0x7C -> 0x448)
-    uint8_t                 m_pad_448[0x0C];
+    ZapCameraMovementCtrl   m_cameraMovementCtrl; // +0x3CC (size 0x88 -> 0x454)
     ZapVisualController     m_visualController;  // +0x454 (size 0xF0 -> 0x544)
     ZapEventDispatcher      m_eventDispatcher;   // +0x544 (size 0x28 -> 0x56C)
     uint8_t                 m_pad_56C[0x3C];
@@ -187,6 +185,17 @@ public:
     ZapCamera              *m_zapCamera;         // +0xEDC
 };
 
+typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE0) ? 1 : -1];
+// VC9 supports offsetof on these non-standard-layout types.
+#if defined(_MSC_VER) && !defined(__clang__)
+typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
+typedef char ZapTasksMovementOffset[(offsetof(PlayerZapController, m_cameraMovementCtrl) == 0x3CC) ? 1 : -1];
+#endif
+#define ZAP_TASKS_STATIC_ASSERT(cond, name) typedef char assert_zap_tasks_##name[(cond) ? 1 : -1]
+ZAP_TASKS_STATIC_ASSERT(sizeof(ZapCameraMovementCtrl) == 0x88, movement_size);
+ZAP_TASKS_STATIC_ASSERT(offsetof(ZapCameraMovementCtrl, m_trackedVehicle) == 0x7C, tracked_vehicle);
+ZAP_TASKS_STATIC_ASSERT(offsetof(ZapCameraMovementCtrl, m_breakTrackOnInput) == 0x87, break_track);
+#undef ZAP_TASKS_STATIC_ASSERT
 typedef char ZapTasksDispatcherSize[(sizeof(ZapEventDispatcher) == 0x28) ? 1 : -1];
 typedef char ZapTasksOwnerOffset[(offsetof(ZapEventDispatcher, m_owner) == 0x04) ? 1 : -1];
 

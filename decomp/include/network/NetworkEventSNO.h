@@ -2,8 +2,10 @@
 #define DSF_SPIKE_TU20_NETWORK_EVENT_SNO_H
 
 #include "dsf_decomp.h"
+#include "network/NetBitStream.h"
 #include "network/MakeVec4f.h"
-#include "minimap/TrafficSplineEvalCache.h"
+#include "network/SNVMgrCalls.h"
+#include "minimap/TrafficSplineLaneTrack.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -50,15 +52,6 @@ struct TrafficClaimEntry {
     __forceinline TrafficVehicleId GetIds() const {
         return m_ids;
     }
-};
-
-template <typename T>
-struct ObjPtrHandle {
-    T *ptr;
-
-    ObjPtrHandle() : ptr(0) {}
-    ObjPtrHandle(T *p) : ptr(p) {}
-    ObjPtrHandle(const ObjPtrHandle &other) : ptr(other.ptr) {}
 };
 
 // =========================================================================
@@ -252,11 +245,6 @@ public:
     void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
 };
 
-class SNVMgr {
-public:
-    void OnTrafficEventRemoved(TrafficVehicleId ids);
-};
-
 template <typename T>
 struct ServiceSlotRef {
     T *ptr;
@@ -297,23 +285,10 @@ public:
     }
 };
 
-class TrafficLaneTrack {
-public:
-    float WrapDistance(float distance);
-    Vec4f EvaluatePositionInPlace(float distance, TrafficSplineEvalCache *cursor) const;
-};
-
 struct TrafficLaneMeta {
     TrafficLaneTrack *m_laneTrack; // +0x00
     uint8_t           m_pad_04[0x2C];
     float             m_speed;     // +0x30
-};
-
-class NetBitStream {
-public:
-    void RewindRead();
-    void SkipReadBits(uint32_t bitCount);
-    uint8_t ReadUInt8();
 };
 
 class ScriptedBufferContainer {

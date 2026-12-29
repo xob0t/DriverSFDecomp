@@ -5,6 +5,8 @@
 #include <string.h>
 #include <intrin.h>
 #include "dsf_decomp.h"
+#include "camera/CameraAccessors.h"
+#include "ui/FrontendOverlayManager.h"
 #include "ui/FrontendMenuManager.h"
 #include "render/ShiftSceneSnapshot.h"
 #include "render/SkyCloudsRenderer.h"
@@ -33,7 +35,6 @@ class ChallengeLeaderboardController;
 class TransitionsManager;
 class WorldRenderController;
 class GamerTagManager;
-class FrontendOverlayManager;
 class MinimapManager;
 class WorldMarkerRenderer;
 class SubtitleManager;
@@ -222,16 +223,6 @@ public:
     void Render(void *renderCtx);
 };
 
-class FrontendOverlayManager {
-public:
-    // 0x4C / 4 = 19 = 16 + 3
-    DSF_VSLOT_PAD_16(f0);
-    virtual void f1_0();
-    virtual void f1_1();
-    virtual void f1_2();
-    virtual void OnMenuUnloading(); // +0x4C
-};
-
 class Engine {
 public:
     uint8_t                         m_pad_000[0x014];
@@ -286,13 +277,8 @@ public:
 };
 
 // =========================================================================
-// Camera & ShaderParamBlock
+// ShaderParamBlock
 // =========================================================================
-
-class Camera {
-public:
-    const Mat44f &GetViewProjMatrix();
-};
 
 struct ShaderParamKey {
     uint32_t type;

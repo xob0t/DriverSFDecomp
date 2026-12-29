@@ -192,10 +192,10 @@ def main() -> int:
         "0x2B1490": ("ImposterCard_RenderToTexture", "void __thiscall ImposterCard_RenderToTexture(dsf_ImposterCard *this, void *ctx)", "Renders individual 0x1F0-byte dsf_ImposterCard offscreen sector+sky+atmosphere + 2x2 downsample (called from 0x006B4410); E4-2-05"),
         "0x2A95B0": ("ShadowManager_SetEnabled", "void __thiscall ShadowManager_SetEnabled(dsf_ShadowManager *this, uint8_t enabled)", "Enables/disables dsf_ShadowManager (Lua ShadowsMT.Enable/Disable); E4-2-06"),
         # E4-3
-        "0x23ED70": ("LuaEnumTable_IntToString", "const char * __thiscall LuaEnumTable_IntToString(dsf_LuaEnumTable *this, int value)", "Generic bidirectional Lua enum table int->string lookup; E4-3-11"),
+        "0x23ED70": ("LuaEnumTable_IntToString", "const char * __thiscall LuaEnumTable_IntToString(dsf_LuaEnumTable *this, lua_State *L, int value)", "Generic bidirectional Lua enum table int->string lookup; E4-3-11"),
         "0x7B5C00": ("DrawQueue_IntroSort_Inner", "void DrawQueue_IntroSort_Inner(void)", "Compiler-split inner body of DrawQueue_IntroSort immediately following 0x00BB5BF0; E4-3-11"),
         "0x7B6510": ("RenderQueue_EmitFlushMarker", "void __thiscall RenderQueue_EmitFlushMarker(dsf_RenderQueueManager *this)", "Emits render-queue flush marker (-2 packet); E4-3-11"),
-        "0x7C5460": ("RenderQueue_FilterRange", "void __cdecl RenderQueue_FilterRange(void *ctx, int start, int end)", "Parallel worker filtering draw-queue slice via dsf_RenderQueueFilter; E4-3-11"),
+        "0x7C5460": ("RenderQueue_FilterRange_00BC5460", "void __cdecl RenderQueue_FilterRange_00BC5460(void *ctx, int start, int end)", "Parallel worker filtering draw-queue slice via dsf_RenderQueueFilter; E4-3-11"),
         "0x7B8F90": ("D3DSurfaceView_ReadbackRows_Tail", "void D3DSurfaceView_ReadbackRows_Tail(void)", "Outlined tail chunk of D3DSurfaceView_ReadbackRows (0x00BB8EF0): scanline copy, UnlockRect, temp surface Release; E4-3-11"),
         "0x7B9070": ("VertexBufferResource_ScalarDeletingDtor", "void * __thiscall VertexBufferResource_ScalarDeletingDtor(dsf_VertexBufferResource *this, uint32_t flags)", "Scalar deleting destructor for dsf_VertexBufferResource (_VRT); E4-3-11"),
         # E4-4-02: 12 OnlineServicesManager_Dtor helpers with binary-verified Engine slots
@@ -235,7 +235,10 @@ def main() -> int:
         fmap["0x3C3550"]["classification"] = "mid_function_label"
     if "0x101210" in fmap:
         fmap["0x101210"]["notes"] = re.sub(r"\s*\(likely Dutch\)", "", fmap["0x101210"].get("notes", ""))
-    for rva, bad_alias in (("0x08FEC0", "gamerTag_setPlayerMarkerModel"), ("0x503BB0", "movie_Open")):
+    # The dispatcher at 00BBC0C0 submits the distinct worker at 00BBC1D7.
+    for rva, bad_alias in (("0x08FEC0", "gamerTag_setPlayerMarkerModel"),
+                           ("0x503BB0", "movie_Open"),
+                           ("0x7C5460", "RenderQueue_FilterRange")):
         if rva in fmap:
             r = fmap[rva]
             if "aliases" in r:

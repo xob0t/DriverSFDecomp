@@ -135,9 +135,9 @@ bool ProfileManager::LoadProfile() {
         m_isLoadedFromDisk = 1;
         CallLuaFunction("profileLoadedCallback", ">");
         ApplySettingsToEngine();
-        int32_t resolvedDevice = ResolveInputDeviceType(m_activeBlob.m_inputDeviceType);
+        int32_t resolvedDevice = ResolveInputDeviceType(m_activeBlob.m_playerSettings[0].m_inputDeviceType);
         LoadOrResetControlsAndFFB();
-        m_activeBlob.m_inputDeviceType = resolvedDevice;
+        m_activeBlob.m_playerSettings[0].m_inputDeviceType = resolvedDevice;
         m_isReady = 1;
         Engine::GetSingleton()->m_inputMgr->ApplyDeadzonesFromProfile();
         return true;

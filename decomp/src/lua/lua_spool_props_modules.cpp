@@ -718,7 +718,11 @@ void SpoolSystemLuaModule::OnUnbindCleanup(lua_State *L) {
 int32_t __cdecl LuaWrap_spoolsystem_position(lua_State *L) {
     if (lua_toboolean(L, -1) != 0) {
         LuaVec4f pos;
-        pos = GetSpoolCentreManager().ptr->GetPosition(0);
+        const LuaVec4f &source = GetSpoolCentreManager().ptr->GetPosition(0);
+        pos.x = source.x;
+        pos.y = source.y;
+        pos.z = source.z;
+        pos.w = source.w;
         lua_pushvector_raw(L, &pos);
         return 1;
     }

@@ -3,10 +3,15 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "dsf_decomp.h"
+#include "audio/AudioEmitterPtr.h"
+#include "audio/AudioManagerService.h"
 #include "audio/SoundAmbienceOverrideService.h"
+#include "audio/SoundAudioStateService.h"
 #include "common/LocalPlayerCountService.h"
-#include "camera/CameraPtr.h"
+#include "camera/CameraSystemService.h"
+#include "camera/CameraAccessors.h"
 #include "world/AmbienceProviders.h"
+#include "world/ShiftSceneTracking.h"
 #include <windows.h>
 #include <string.h>
 #include <new>
@@ -18,16 +23,10 @@
 class Engine;
 class FrameScheduler;
 class ShiftRenderOwner;
-class CameraSystem;
-class Camera;
-class AudioManager;
-struct AudioEmitter;
-class ShiftSceneTracking;
 class SpoolSystem;
 class VehicleAudioManager;
 class VehicleEngineSound;
 class GameSoundManager;
-class SoundAudioStateService;
 class SoundAbilityAudioService;
 class InteractiveIconsManager;
 class RadiusCallbackManager;
@@ -217,16 +216,6 @@ public:
     void InvertRigidAffine(const Mat44fOps *src);
 };
 
-class Camera {
-public:
-    const Mat44f &GetMatrix() const;
-};
-
-class CameraSystem {
-public:
-    CameraPtr GetCameraByViewport(int32_t viewportIdx);
-};
-
 // =========================================================================
 // RoadSegment
 // =========================================================================
@@ -291,25 +280,6 @@ public:
     void PostEventSimple(uint32_t eventId);
     void StopAll();
     void StopPlayingID(uint32_t playingId);
-};
-
-struct AudioEmitterPtr {
-    AudioEmitter *m_ptr;
-    AudioEmitterPtr() {}
-    AudioEmitterPtr(AudioEmitter *p) : m_ptr(p) {}
-    AudioEmitterPtr(const AudioEmitterPtr &other) : m_ptr(other.m_ptr) {}
-};
-
-class AudioManager {
-public:
-    AudioEmitterPtr CreateEmitter(const char *debugName);
-    void ReleaseEmitter(AudioEmitter **emitter);
-    void SetGlobalRTPC(uint32_t rtpcId, float value);
-};
-
-class ShiftSceneTracking {
-public:
-    float ScanGroundHeight(const Vec4f *pos);
 };
 
 class SpoolSystem {
@@ -381,70 +351,6 @@ public:
     void OnAbilityButtonPressed(int32_t arg0, int32_t active, const char *abilityName, int32_t playerIdx);
     void OnCameraModeChanged(uint32_t prevMode, uint32_t nextMode);
     void StopAll();
-};
-
-// =========================================================================
-// SoundAudioStateService (Engine+0x29C)
-// =========================================================================
-
-typedef bool (__cdecl *AudioStateEnterFn)(void *userData);
-typedef void (__cdecl *AudioStateExitFn)(void *userData);
-
-struct AudioStateSlot {
-    AudioStateEnterFn m_enterCallback;     // +0x00
-    AudioStateExitFn  m_exitCallback;      // +0x04
-    void             *m_userData;          // +0x08
-    uint32_t          m_enterEventId;      // +0x0C
-    uint32_t          m_exitEventId;       // +0x10
-    bool8_t           m_persistInCutscene; // +0x14
-    bool8_t           m_ignoreCutscene;    // +0x15
-    uint8_t           m_pad16[2];          // +0x16
-
-    __forceinline AudioStateSlot() {
-        Clear();
-    }
-
-    __forceinline void Clear() {
-        m_enterEventId = 0;
-        m_exitEventId = 0;
-        m_enterCallback = NULL;
-        m_exitCallback = NULL;
-        m_userData = NULL;
-        m_persistInCutscene = 0;
-        m_ignoreCutscene = 0;
-    }
-};
-
-class SoundAudioStateService {
-public:
-    bool8_t        m_isInitialized;         // +0x000
-    bool8_t        m_suppressExitCallbacks; // +0x001
-    uint8_t        m_pad_002[2];            // +0x002
-    AudioStateSlot m_stateSlots[12];        // +0x004..+0x123 (12 * 0x18)
-    uint32_t       m_activeStateMask;       // +0x124
-
-    SoundAudioStateService();
-    void NoopStub();
-    void Init();
-    __declspec(noinline) void ResetAllStates();
-    void SuspendForCutscene();
-    void ResumeFromCutscene();
-    bool IsStateActive(int32_t stateIdx) const;
-    void Shutdown();
-    bool EnterState(
-        int32_t stateIdx,
-        AudioStateEnterFn enterCb,
-        AudioStateExitFn exitCb,
-        void *userData,
-        bool8_t persistInCutscene,
-        bool8_t ignoreCutscene);
-    bool EnterAudioState(
-        int32_t stateIdx,
-        uint32_t enterEventId,
-        uint32_t exitEventId,
-        bool8_t persistInCutscene,
-        bool8_t ignoreCutscene);
-    bool ExitState(int32_t stateIdx);
 };
 
 // =========================================================================

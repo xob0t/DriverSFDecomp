@@ -3,17 +3,17 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "common/dsf_base.h"
+#include "world/ChunkReader.h"
+#include <new>
 #include "world/ResourceRegistryLayout.h"
+#include "world/AnodProvider.h"
 #include <stddef.h>
 #include <intrin.h>
-#include <new>
 #include <algorithm>
 
 // Forward declarations
 class Engine;
-class ChunkReader;
 class AnodResourceWrapper;
-class AnodProvider;
 class AtrdResourceWrapper;
 class AsrdResourceWrapper;
 class ScndResourceWrapper;
@@ -131,34 +131,8 @@ public:
 };
 
 // =========================================================================
-// ChunkReader & Resource Base Interfaces
+// Resource Base Interfaces
 // =========================================================================
-
-class ChunkReader {
-public:
-    void        **m_vftable;           // +0x0000
-    int32_t       m_sourceMode;        // +0x0004
-    uint8_t       m_entries[17600];    // +0x0008
-    uint32_t      m_entryCount;        // +0x44C8
-    void         *m_payloadPtrs[1100]; // +0x44CC
-    uint32_t      m_ptrCount;          // +0x55FC
-    int32_t       m_fileHandle;        // +0x5600
-    ChunkReader  *m_parentReader;      // +0x5604
-    int32_t       m_parentEntryIndex;  // +0x5608
-    int32_t       m_childRefcount;     // +0x560C
-    uint32_t      m_asyncState;        // +0x5610
-    uint8_t       m_headerReadFlag;    // +0x5614
-    bool8_t       m_openSucceeded;     // +0x5615
-    uint8_t       m_pad_5616[2];       // +0x5616 (total 0x5618)
-
-    ChunkReader();
-    ~ChunkReader();
-    bool OpenFromMemory(void *data, uint32_t flags);
-    uint32_t GetEntryCount() const;
-    uint32_t GetTag(uint32_t entryIndex) const;
-    uint8_t GetVersion(uint32_t entryIndex) const;
-    void *GetPtr(uint32_t entryIndex) const;
-};
 
 #include "world/AudioResourceInterfaces.h"
 
@@ -179,13 +153,6 @@ public:
     virtual void Unload();
     virtual void vslot0C() {}
     virtual uint32_t GetType() { return 0x444F4E41u; }
-};
-
-class AnodProvider : public ResourceRegistry {
-public:
-    virtual ~AnodProvider() {}
-
-    AnodEntry *FindOwnedWrapper(uint64_t uid);
 };
 
 extern AnodEntry * __cdecl AnodEntryTable_LowerBoundByUid(

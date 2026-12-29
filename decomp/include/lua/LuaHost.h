@@ -2,6 +2,8 @@
 #define DSF_SPIKE_LUA_HOST_H
 
 #include "dsf_decomp.h"
+#include "lua/LuaVec4f.h"
+#include "common/MspaceTable.h"
 #include "zap/PlayerZapController.h"
 #include <stdio.h>
 #include <stdarg.h>
@@ -64,12 +66,6 @@ public:
     void CloseScriptPackage();
 };
 
-class MspaceTable {
-public:
-    bool CreateSlot(uint32_t capacity, int32_t slotIndex, bool threadSafe);
-    void DestroySlot(int32_t slotIndex);
-};
-
 class LuaBindingManager {
 public:
     ~LuaBindingManager();
@@ -112,21 +108,6 @@ public:
 DSF_DECOMP_STATIC_ASSERT(offsetof(CityState, m_field190) == 0x190, city_190);
 DSF_DECOMP_STATIC_ASSERT(offsetof(CityState, m_modePreset) == 0x1A0, city_1a0);
 
-struct LuaVec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    LuaVec4f() {}
-    LuaVec4f(float px, float py, float pz, float pw) {
-        x = px;
-        y = py;
-        z = pz;
-        w = pw;
-    }
-};
-
 class LuaMat44f {
 public:
     Vec4f row0;
@@ -151,7 +132,6 @@ extern LuaMat44f *__cdecl Mat4_ConstructFrom16Floats(
 // Engine globals
 extern LuaEngine   *g_EngineSingleton;
 extern lua_State   *g_lua_State;
-extern MspaceTable *g_HeapManager;
 extern const char   g_EmptyString[];
 extern const char   g_LuaMediaPathDefault[];
 extern char         g_LuaErrorFormatBuffer[256];
@@ -203,9 +183,9 @@ extern "C" {
     int __cdecl lua_pcall(lua_State *L, int nargs, int nresults, int errfunc);
     int __cdecl luaL_ref(lua_State *L, int t);
 
-    void __cdecl lua_tovector(lua_State *L, int idx, float *out);
+    void __cdecl lua_tovector(lua_State *L, int idx, LuaVec4f *out);
     void __cdecl lua_tomatrix(lua_State *L, int idx, float *out);
-    void __cdecl lua_pushvector(lua_State *L, const float *v);
+    void __cdecl lua_pushvector(lua_State *L, const LuaVec4f *v);
     void __cdecl lua_pushmatrix(lua_State *L, const float *m);
     void __cdecl lua_setmatrix(lua_State *L, int idx, const float *m);
     void __cdecl lua_setvector(lua_State *L, int idx, const float *v);

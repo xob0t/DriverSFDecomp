@@ -2,24 +2,19 @@
 #define DSF_SPIKE_RUNTIME_PROP_FRAGMENTS_H
 
 #include "dsf_decomp.h"
-#include "world/PhysicsFragmentPool.h"
+#include "world/PropFragmentManager.h"
 #include "world/PropMatrix.h"
 #include "world/PropSpawnParams.h"
 #include "world/PropProvider.h"
+#include "world/WorldSectorPool.h"
+#include "world/PropTypeProxyClass.h"
+#include "world/RuntimePropLinks.h"
 #include <stddef.h>
 #include <intrin.h>
 #include <new>
 
 extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern void __cdecl GameAllocator_Free(void *ptr);
-
-struct VehiclePtr {
-    void *m_ptr;
-};
-
-struct OwnerTag {
-    uint32_t m_id;
-};
 
 // ============================================================================
 // Math & Geometry Helpers
@@ -68,11 +63,6 @@ struct __declspec(align(8)) SpoolCentrePos {
 struct ShiftTerrainManager {
     uint8_t         m_pad00000[0x165CC];
     SpoolCentrePos *m_primarySpoolCentre; // +0x165CC
-};
-
-class WorldSectorPool {
-public:
-    void SetPropTypeEnabled(uint64_t propTypeHash, bool enabled);
 };
 
 class Engine {
@@ -124,45 +114,9 @@ struct PropTypeRecord {
     uint64_t m_uid64;    // +0x40
 };
 
-struct PropTypeOverrides {
-    float   m_mass;              // +0x00
-    float   m_breakThreshold;    // +0x04
-    float   m_shatterThreshold;  // +0x08
-    uint8_t m_mask;              // +0x0C
-    uint8_t m_flags;             // +0x0D
-    uint8_t m_field0E;           // +0x0E
-    uint8_t m_smashByPlayerOnly; // +0x0F
-};
-
-class PropTypeProxy {
-public:
-    Mat44fEx          m_invLocalMat;         // +0x00
-    void             *m_resource;            // +0x40
-    PropTypeRecord   *m_typeRecord;          // +0x44
-    PropTypeOverrides m_overrides;           // +0x48
-    uint8_t          *m_flagsPtr;            // +0x58
-    uint8_t          *m_field5CPtr;          // +0x5C
-    float            *m_massPtr;             // +0x60
-    float            *m_breakThresholdPtr;   // +0x64
-    float            *m_shatterThresholdPtr; // +0x68
-    uint8_t           m_smashByPlayerOnly;   // +0x6C
-    uint8_t           m_pad6D[3];            // +0x6D (total 0x70)
-
-    __forceinline PropTypeProxy() {
-        m_overrides.m_mask = 0;
-    }
-
-    __forceinline const Mat44fEx *GetLocalMat() const {
-        return &m_typeRecord->m_localMat;
-    }
-};
-
-struct RuntimeProp;
-
-struct PropHandle {
-    RuntimeProp *m_prop;       // +0x00
-    int32_t      m_generation; // +0x04
-};
+__forceinline const Mat44fEx *PropTypeProxy::GetLocalMat() const {
+    return &m_typeRecord->m_localMat;
+}
 
 struct PropHandleRet {
     RuntimeProp *m_prop;       // +0x00
@@ -186,12 +140,6 @@ public:
     virtual void VSlot04() = 0;
     virtual void VSlot08() = 0;
     virtual void OnDestroy(PropHandle handle, uint32_t userData) = 0; // +0x0C
-};
-
-// Both list sentinels contain just the links shared by the pool slots.
-struct RuntimePropLink {
-    RuntimePropLink *m_next; // +0x00
-    RuntimePropLink *m_prev; // +0x04
 };
 
 struct RuntimeProp : public RuntimePropLink {
@@ -239,6 +187,9 @@ struct RuntimeProp : public RuntimePropLink {
 RUNTIME_PROP_STATIC_ASSERT(sizeof(RuntimePropLink) == 0x08, link_size);
 RUNTIME_PROP_STATIC_ASSERT(offsetof(RuntimePropLink, m_next) == 0x00, next);
 RUNTIME_PROP_STATIC_ASSERT(offsetof(RuntimePropLink, m_prev) == 0x04, prev);
+#if defined(_MSC_VER) && !defined(__clang__)
+RUNTIME_PROP_STATIC_ASSERT(offsetof(RuntimeProp, m_propTypeProxy) == 0xC8, proxy);
+#endif
 RUNTIME_PROP_STATIC_ASSERT(sizeof(RuntimeProp) == 0x1B0, stride);
 #undef RUNTIME_PROP_STATIC_ASSERT
 
@@ -365,141 +316,13 @@ public:
 };
 
 // ============================================================================
-// PropFragmentManager & Fragment Pools
+// Physics fragment visitor
 // ============================================================================
-
-struct RenderListSentinel {
-    RenderListSentinel *m_next;
-    RenderListSentinel *m_prev;
-};
-
-extern RenderListSentinel g_VehicleShadowManager_ListHead;
-extern void __cdecl PropFragmentManager_RenderCallback();
-
-class IPropSystemListenerBase {
-public:
-    virtual ~IPropSystemListenerBase() {}
-};
-
-class RenderListLinkBase {
-public:
-    RenderListSentinel *m_next;
-    RenderListSentinel *m_prev;
-    void              (*m_callback)();
-
-    __forceinline RenderListLinkBase(void (*callback)())
-        : m_callback(callback) {
-        m_prev = g_VehicleShadowManager_ListHead.m_prev;
-        m_next = &g_VehicleShadowManager_ListHead;
-        g_VehicleShadowManager_ListHead.m_prev->m_next = reinterpret_cast<RenderListSentinel *>(this);
-        g_VehicleShadowManager_ListHead.m_prev = reinterpret_cast<RenderListSentinel *>(this);
-    }
-};
-
-class ShiftRenderableNodeBase : public RenderListLinkBase {
-public:
-    __forceinline ShiftRenderableNodeBase(void (*callback)())
-        : RenderListLinkBase(callback) {}
-    virtual ~ShiftRenderableNodeBase() {}
-};
-
-struct BallisticPropFragment {
-    uint64_t m_alignForce; // +0x00
-    uint8_t  m_pad08[0x80];
-    uint32_t m_ownerTag;   // +0x88 (node + 0x90)
-    uint8_t  m_pad8C[0x0C];// total 0x98
-
-    void MarkExpired();
-};
-
-struct StaticPropFragment {
-    uint64_t m_alignForce; // +0x00
-    uint8_t  m_pad08[0x48];
-    uint32_t m_ownerTag;   // +0x50 (node + 0x58)
-    uint32_t m_pad54;      // total 0x58
-
-    void MarkExpired();
-};
-
-struct VehiclePartFragment : public PhysicsPropFragment {
-    VehiclePtr m_vehicle;     // +0xE0
-    uint8_t    m_padE4[0x24]; // +0xE4
-    float      m_ageSec;      // +0x108
-    float      m_idleAgeSec;  // +0x10C
-    uint8_t    m_pad110[0x08];// total 0x118
-
-    __forceinline Mat44fEx GetLocalOffsetMat() const { return m_localOffsetMat; }
-    ~VehiclePartFragment();
-    void Tick();
-    bool IsAlive();
-    void BuildRenderSubmission(FragmentRenderSubmission *outSub);
-    bool MatchesVehicle(VehiclePtr vehicle) const;
-    void Destroy();
-};
-
-#define VEHICLE_PART_FRAGMENT_STATIC_ASSERT(cond, name) typedef char assert_vehicle_part_fragment_##name[(cond) ? 1 : -1]
-VEHICLE_PART_FRAGMENT_STATIC_ASSERT(sizeof(VehiclePartFragment) == 0x118, size);
-#undef VEHICLE_PART_FRAGMENT_STATIC_ASSERT
-
-struct BallisticFragmentPool : public FragmentPoolList<BallisticPropFragment, 60> {
-    __forceinline BallisticFragmentPool() {}
-};
-
-struct StaticFragmentPool : public FragmentPoolList<StaticPropFragment, 20> {
-    __forceinline StaticFragmentPool() {}
-    __declspec(noinline) Node *AllocStaticNodeCopy(const StaticPropFragment &val);
-    void PushFrontStatic(const StaticPropFragment &val);
-    void SpliceStaticNodeBefore(Iter pos, StaticFragmentPool *src, Iter node);
-};
-
-struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5> {
-    __forceinline VehiclePartFragmentPool() {}
-    void ClearVehicleParts();
-    Node *AllocVehiclePartNodeCopy(const VehiclePartFragment &val);
-};
 
 class IPhysicsFragmentVisitor {
 public:
     virtual void VSlot00() = 0;
     virtual bool OnFragment(PhysicsPropFragment *frag) = 0; // +0x04
-};
-
-class PropFragmentManager : public IPropSystemListenerBase, public ShiftRenderableNodeBase {
-public:
-    uint32_t                m_frameCounter;              // +0x0014
-    PhysicsFragmentPool     m_dynamicFragmentPool;       // +0x0018 (size 0x1D18 -> ends at +0x1D30)
-    BallisticFragmentPool   m_particleDebrisPool;        // +0x1D30 (size 0x2598 -> ends at +0x42C8)
-    StaticFragmentPool      m_fadingDebrisPool;          // +0x42C8 (size 0x0798 -> ends at +0x4A60)
-    VehiclePartFragmentPool m_vehiclePartFragmentPool;   // +0x4A60 (size 0x05B8 -> ends at +0x5018)
-    void                   *m_activeImpactCarrierBody;   // +0x5018
-    uint8_t                 m_suppressVehicleUnregister; // +0x501C
-    uint8_t                 m_pad501D[3];
-
-    PropFragmentManager();
-    virtual ~PropFragmentManager() {}
-
-    __declspec(noinline) bool EvictOldestPhysicsFragment(PhysicsFragmentPool *pool);
-    bool SpawnDynamic(const void *desc, PhysicsFragmentPool *pool, PhysicsPropFragment **outFrag);
-    bool SpawnHinged(const void *desc, PhysicsFragmentPool *pool, PhysicsPropFragment **outFrag);
-    void RemovePhysicsFragment(PhysicsPropFragment *frag, PhysicsFragmentPool *pool);
-    void RemoveVehiclePartFragment(VehiclePartFragment *frag, VehiclePartFragmentPool *pool);
-
-    bool ForEachPhysicsFragment(IPhysicsFragmentVisitor *visitor);
-    bool HasNoOtherFragmentForVehicle(VehiclePtr vehicle, const VehiclePartFragment *exclude);
-    bool CanUnregisterVehicleListener(VehiclePtr vehicle, const VehiclePartFragment *exclude);
-    void RemoveAllFragments();
-    void RemoveFragmentsByOwnerTag(OwnerTag ownerTag);
-
-    __declspec(noinline) void ClearPhysicsFragments(PhysicsFragmentPool *pool);
-    __declspec(noinline) void ClearBallisticFragments(BallisticFragmentPool *pool);
-    __declspec(noinline) void ClearStaticFragments(StaticFragmentPool *pool);
-    __declspec(noinline) void ClearVehiclePartFragments(VehiclePartFragmentPool *pool);
-
-    __declspec(noinline) void RemovePhysicsByOwnerTag(OwnerTag ownerTag, PhysicsFragmentPool *pool);
-    __declspec(noinline) void RemoveBallisticByOwnerTag(OwnerTag ownerTag, BallisticFragmentPool *pool);
-    __declspec(noinline) void RemoveStaticByOwnerTag(OwnerTag ownerTag, StaticFragmentPool *pool);
-
-    bool EvictOldestVehiclePart(VehiclePartFragmentPool *pool);
 };
 
 #endif // DSF_SPIKE_RUNTIME_PROP_FRAGMENTS_H

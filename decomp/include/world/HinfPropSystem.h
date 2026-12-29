@@ -2,11 +2,15 @@
 #define DSF_SPIKE_HINF_PROP_SYSTEM_H
 
 #include "dsf_decomp.h"
+#include "audio/WwiseMotionManager.h"
 #include "common/InputActionMap.h"
 #include "world/PropMatrix.h"
 #include "world/PropSpawnParams.h"
 #include "world/PropResource.h"
 #include "world/PropSmashContext.h"
+#include "world/PropTypeProxyStruct.h"
+#include "world/NonTrivialPtrArg.h"
+#include "world/RuntimePropLinks.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -43,13 +47,6 @@ public:
     ~ClassFactoryPtr() {
         Release();
     }
-};
-
-template <typename T>
-struct NonTrivialPtrArg {
-    T *m_ptr;
-    NonTrivialPtrArg(T *p) : m_ptr(p) {}
-    NonTrivialPtrArg(const NonTrivialPtrArg &o) : m_ptr(o.m_ptr) {}
 };
 
 struct ResourceId {
@@ -96,11 +93,6 @@ struct ProfileBlobData {
 struct ProfileManager {
     uint8_t         m_pad00[0xA4];
     ProfileBlobData m_players[2]; // +0xA4
-};
-
-class WwiseMotionManager {
-public:
-    void SetPlayerVibrationEnabled(bool8_t enabled, uint8_t playerIndex);
 };
 
 struct ShiftRequestManager {
@@ -489,16 +481,6 @@ struct PropFragmentProxy {
     static PropPhysicsShapeDesc __stdcall BuildPhysicsShapeDesc(const PropFragmentProxy *proxy);
 };
 
-struct PropTypeOverrides {
-    float   m_mass;              // +0x00
-    float   m_breakThreshold;    // +0x04
-    float   m_shatterThreshold;  // +0x08
-    uint8_t m_mask;              // +0x0C
-    uint8_t m_flags;             // +0x0D
-    uint8_t m_field0E;           // +0x0E
-    uint8_t m_smashByPlayerOnly; // +0x0F
-};
-
 struct Vec4fOps : public Vec4f {
     static __forceinline Vec4fOps Subtract(const Vec4f &lhs, const Vec4f &rhs) {
         Vec4fOps r;
@@ -510,39 +492,10 @@ struct Vec4fOps : public Vec4f {
     }
 };
 
-struct Mat44fOps : public Mat44f {
-    void InvertRigidAffine(const Mat44f *src);
-};
-
-struct PropTypeProxy {
-    Mat44fOps           m_invLocalMat;         // +0x00
-    PropResourceHeader *m_resource;            // +0x40
-    PropTypeRecord     *m_typeRecord;          // +0x44
-    PropTypeOverrides   m_overrides;           // +0x48
-    uint8_t            *m_flagsPtr;            // +0x58
-    uint8_t            *m_field5CPtr;          // +0x5C
-    float              *m_massPtr;             // +0x60
-    float              *m_breakThresholdPtr;   // +0x64
-    float              *m_shatterThresholdPtr; // +0x68
-    uint8_t             m_smashByPlayerOnly;   // +0x6C
-    uint8_t             m_pad6D[3];            // +0x6D (total 0x70)
-
-    __declspec(noinline) void Init(PropResourceHeader *resource, PropTypeRecord *typeRecord);
-    void ApplyOverrides(const PropTypeOverrides *overrides);
-    const float *GetMatrixRow(int32_t index) const;
-    uint64_t GetUid64() const;
-    ResourceId GetResourceId() const;
-    const PropTypeOverrides *GetOverridesPtr() const;
-    static int32_t __cdecl CountAttachableChildren(const PropTypeProxy *proxy);
-    static PropPhysicsShapeDesc __stdcall BuildPhysicsShapeDesc(const PropTypeProxy *proxy);
-};
-
 class MmDk_IDisplay {
 public:
     void NoOpVslot55(uint32_t a, uint32_t b, uint32_t c, uint32_t d);
 };
-
-struct RuntimeProp;
 
 struct RuntimePropPoolList : public FixedPoolList<RuntimeProp *, 70> {
     __forceinline void PushBack(RuntimeProp * const &val) {
@@ -565,21 +518,11 @@ struct RuntimePropPoolList : public FixedPoolList<RuntimeProp *, 70> {
         sent->prev = slot;
     }
 };
-struct PropHandle {
-    RuntimeProp *m_prop;       // +0x00
-    int32_t      m_generation; // +0x04
-};
 
 struct RuntimePropRenderSubmission {
     uint8_t  m_data[0x40]; // +0x00
     uint32_t m_flags;      // +0x40
     uint32_t m_pad44[3];   // +0x44 (total 0x50)
-};
-
-// Both list sentinels contain just the links shared by the pool slots.
-struct RuntimePropLink {
-    RuntimePropLink *m_next; // +0x00
-    RuntimePropLink *m_prev; // +0x04
 };
 
 struct RuntimeProp : public RuntimePropLink {
@@ -720,6 +663,9 @@ typedef char assert_runtime_prop_link_size[sizeof(RuntimePropLink) == 0x08 ? 1 :
 typedef char assert_runtime_prop_next[offsetof(RuntimeProp, m_next) == 0x00 ? 1 : -1];
 typedef char assert_runtime_prop_prev[offsetof(RuntimeProp, m_prev) == 0x04 ? 1 : -1];
 typedef char assert_runtime_prop_matrix[offsetof(RuntimeProp, m_currentWorldMat) == 0x08 ? 1 : -1];
+#if defined(_MSC_VER) && !defined(__clang__)
+typedef char assert_runtime_prop_proxy[offsetof(RuntimeProp, m_propTypeProxy) == 0xC8 ? 1 : -1];
+#endif
 typedef char assert_runtime_prop_generation[offsetof(RuntimeProp, m_generation) == 0x194 ? 1 : -1];
 typedef char assert_runtime_prop_stride[sizeof(RuntimeProp) == 0x1B0 ? 1 : -1];
 typedef char assert_runtime_prop_pool[offsetof(PropSystem, m_runtimePropPool) == 0x198 ? 1 : -1];

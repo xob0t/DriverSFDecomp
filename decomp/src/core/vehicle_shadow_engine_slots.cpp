@@ -6,7 +6,7 @@
 
 // FUNCTION: DRIVER 0x00535A50
 void VehicleEffectsRenderManager::AddOrientedQuadSecondary(const float *quadParams, float priority) {
-    m_quadPool1->AddOrientedQuad(quadParams, priority);
+    quad_pool_1->AddOrientedQuad(quadParams, priority);
 }
 
 // =========================================================================

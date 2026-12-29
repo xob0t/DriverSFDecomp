@@ -2,17 +2,18 @@
 #define DSF_SPIKE_LUA_SPOOL_PROPS_MODULES_H
 
 #include "dsf_decomp.h"
-#include "world/PropMatrix.h"
+#include "lua/LuaVec4f.h"
+#include "lua/LuaRuntimeProp.h"
+#include "world/WorldSectorPool.h"
+#include "world/BillProvider.h"
+#include "lua/LuaFunctionTable.h"
+#include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <stdio.h>
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
-
-struct lua_State;
-
-typedef int (__cdecl *lua_CFunction)(lua_State *L);
 
 enum {
     LUA_REGISTRYINDEX = -10000,
@@ -32,30 +33,6 @@ enum {
 struct luaL_Reg {
     const char   *name;
     lua_CFunction func;
-};
-
-struct ReflectedLuaEntry {
-    const char         *name;
-    lua_CFunction       func;
-    const char * const *upvalueKeys;
-    const char         *docstring;
-};
-
-struct LuaVec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    LuaVec4f() {}
-    LuaVec4f(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
-    LuaVec4f &operator=(const LuaVec4f &rhs) {
-        x = rhs.x;
-        y = rhs.y;
-        z = rhs.z;
-        w = rhs.w;
-        return *this;
-    }
 };
 
 extern "C" {
@@ -101,11 +78,8 @@ extern void __cdecl GameAllocator_Free(void *ptr);
 // ---------------------------------------------------------------------------
 // Engine directory & service handles
 // ---------------------------------------------------------------------------
-class BillProvider;
 class SpoolSystem;
 class SpoolCentreManager;
-class SceneResource;
-class WorldSectorPool;
 class PropSystem;
 class AlleyChaser;
 class BillboardManager;
@@ -197,21 +171,6 @@ static inline ServiceSlotRef<SpoolSystem> GetSpoolSystem() {
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
 // ---------------------------------------------------------------------------
-class LuaFunctionTable {
-public:
-    int32_t m_tableRef;
-    void Register(lua_State *L, const ReflectedLuaEntry *entries);
-    int32_t Call(lua_State *L, const char *funcName, int32_t argCount);
-};
-
-class LuaEnumTable {
-public:
-    int32_t m_forwardRef;
-    int32_t m_reverseRef;
-    int32_t StringToInt(lua_State *L, const char *name);
-    const char *IntToString(lua_State *L, int32_t value);
-};
-
 struct ModuleNameBuf {
     char data[33];
 
@@ -339,23 +298,6 @@ struct WorldSector {
 
 DSF_STATIC_ASSERT(offsetof(WorldSector, m_smashedPropBits) == 0x24, ws_bits);
 
-class WorldSectorPool {
-public:
-    SceneResource *FindSectorById(int32_t sectorId);
-};
-
-class RuntimeProp {
-public:
-    uint8_t  m_pad_000[0x194];
-    uint32_t m_generation; // +0x194
-    uint8_t  m_pad_198[0x18];
-
-    Mat44fEx GetTransformReturnOut();
-};
-
-DSF_STATIC_ASSERT(offsetof(RuntimeProp, m_generation) == 0x194, rp_gen);
-DSF_STATIC_ASSERT(sizeof(RuntimeProp) == 0x1B0, rp_size);
-
 struct RuntimePropHandle {
     RuntimeProp *m_prop;
     uint32_t     m_generation;
@@ -449,7 +391,7 @@ DSF_STATIC_ASSERT(offsetof(PropModelLookupMap, m_sentinel.next) == 0x1814, pml_s
 extern PropModelLookupMap g_PropModelLookupMap;
 
 // ---------------------------------------------------------------------------
-// AlleyChaser, BillboardManager, BillProvider, SpoolSystem, SpoolCentreManager
+// AlleyChaser, BillboardManager, SpoolSystem, SpoolCentreManager
 // ---------------------------------------------------------------------------
 class AlleyChaser {
 public:
@@ -459,11 +401,6 @@ public:
 class BillboardManager {
 public:
     void BlendBillBoardOut(int32_t id, float a, float b);
-};
-
-class BillProvider {
-public:
-    bool GetBillboardPosition(int16_t id, Vec4f *out);
 };
 
 class SpoolCentreManager {

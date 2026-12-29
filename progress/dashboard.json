@@ -47,26 +47,26 @@
     "unindexed_bytes": 115
   },
   "catalog": {
-    "functions": 19046,
+    "functions": 19191,
     "fields": 9582,
-    "globals": 1965,
-    "vtables": 1653,
+    "globals": 2077,
+    "vtables": 1661,
     "lua": 2597
   },
   "relocations": {
     "status": "measured",
-    "snapshot_commit": "03035c0bd7f99280904318f594623843c1483d4b",
-    "audit_sha256": "1017c47bc7d9e3dc3a9398f9ee6e66607b0762ff1a762caaca85dee8a70a7cf9",
-    "ci_report_sha256": "cec7ab06f4a7f064230a72aa968398ccae2fa22b4d1ed88254ce5e31eab58dec",
+    "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
+    "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
+    "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd",
     "reason": "verifier v4",
     "coverage": {
       "verified": {
-        "funcs": 1963,
-        "bytes": 140653
+        "funcs": 2470,
+        "bytes": 196493
       },
       "unproven": {
-        "funcs": 1140,
-        "bytes": 129561
+        "funcs": 633,
+        "bytes": 73721
       },
       "failed": {
         "funcs": 404,
@@ -79,12 +79,12 @@
     },
     "code_coverage": {
       "verified": {
-        "funcs": 2030,
-        "bytes": 144634
+        "funcs": 2579,
+        "bytes": 204131
       },
       "unproven": {
-        "funcs": 1241,
-        "bytes": 138368
+        "funcs": 692,
+        "bytes": 78871
       },
       "failed": {
         "funcs": 236,
@@ -98,12 +98,12 @@
     "covered_tus": 105,
     "verifier_coverage": {
       "verified": {
-        "funcs": 1963,
-        "bytes": 140653
+        "funcs": 2470,
+        "bytes": 196493
       },
       "unproven": {
-        "funcs": 1157,
-        "bytes": 131382
+        "funcs": 650,
+        "bytes": 75542
       },
       "failed": {
         "funcs": 387,
@@ -133,23 +133,23 @@
       "0x0084BE40": "unproven",
       "0x00BACCC0": "unproven"
     },
-    "verified_pct_funcs": 10.7609,
-    "verified_pct_bytes": 3.4163,
+    "verified_pct_funcs": 13.5402,
+    "verified_pct_bytes": 4.7725,
     "verifier_version": 4,
-    "input_digest": "26e9ea3cd3be86ad3cf4320dca3051c84570fdc22591ef716d58d404a3e2cc81",
+    "input_digest": "a7104abcdcfdfc260f3d6fa9d38eabcef2d6a8178733149529aa2ca203ab84d0",
     "fields": {
-      "verified": 8382,
-      "unproven": 4688,
+      "verified": 10489,
+      "unproven": 2581,
       "failed": 908
     },
     "code_fields": {
-      "verified": 8243,
-      "unproven": 3899,
+      "verified": 10290,
+      "unproven": 1852,
       "failed": 289
     },
     "extra_fields": {
-      "verified": 139,
-      "unproven": 789,
+      "verified": 199,
+      "unproven": 729,
       "failed": 619
     },
     "field_count": 13978,
@@ -162,15 +162,15 @@
   },
   "ci": {
     "status": "measured",
-    "snapshot_commit": "03035c0bd7f99280904318f594623843c1483d4b",
-    "audit_sha256": "1017c47bc7d9e3dc3a9398f9ee6e66607b0762ff1a762caaca85dee8a70a7cf9",
-    "ci_report_sha256": "cec7ab06f4a7f064230a72aa968398ccae2fa22b4d1ed88254ce5e31eab58dec",
+    "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
+    "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
+    "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd",
     "link_lnk2005_count": 0,
     "link_unresolved_total": 2617,
     "link_status": "failed",
     "collisions": {},
     "gate_findings": [],
-    "headers_compiled": 171,
+    "headers_compiled": 242,
     "headers_failed": 0,
     "tus_compiled": 105,
     "tus_failed": 0,
@@ -2882,12 +2882,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 11,
-          "bytes": 666
+          "funcs": 12,
+          "bytes": 767
         },
         "unproven": {
-          "funcs": 3,
-          "bytes": 307
+          "funcs": 2,
+          "bytes": 206
         },
         "failed": {
           "funcs": 23,
@@ -2963,12 +2963,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 54,
-          "bytes": 4716
+          "funcs": 70,
+          "bytes": 6377
         },
         "unproven": {
-          "funcs": 26,
-          "bytes": 2674
+          "funcs": 10,
+          "bytes": 1013
         },
         "failed": {
           "funcs": 7,
@@ -3044,12 +3044,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 114,
-          "bytes": 8591
+          "funcs": 136,
+          "bytes": 11015
         },
         "unproven": {
-          "funcs": 41,
-          "bytes": 4677
+          "funcs": 19,
+          "bytes": 2253
         },
         "failed": {
           "funcs": 25,
@@ -3125,12 +3125,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 52,
-          "bytes": 4020
+          "funcs": 65,
+          "bytes": 5186
         },
         "unproven": {
-          "funcs": 86,
-          "bytes": 8057
+          "funcs": 73,
+          "bytes": 6891
         },
         "failed": {
           "funcs": 5,
@@ -3206,12 +3206,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 89,
-          "bytes": 9620
+          "funcs": 117,
+          "bytes": 12852
         },
         "unproven": {
-          "funcs": 44,
-          "bytes": 5474
+          "funcs": 16,
+          "bytes": 2242
         },
         "failed": {
           "funcs": 8,
@@ -3287,12 +3287,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 19,
-          "bytes": 1046
+          "funcs": 31,
+          "bytes": 2647
         },
         "unproven": {
-          "funcs": 21,
-          "bytes": 2993
+          "funcs": 9,
+          "bytes": 1392
         },
         "failed": {
           "funcs": 6,
@@ -3368,12 +3368,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 43,
-          "bytes": 3075
+          "funcs": 50,
+          "bytes": 3798
         },
         "unproven": {
-          "funcs": 14,
-          "bytes": 1465
+          "funcs": 7,
+          "bytes": 742
         },
         "failed": {
           "funcs": 39,
@@ -3449,12 +3449,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 28,
-          "bytes": 2364
+          "funcs": 42,
+          "bytes": 4309
         },
         "unproven": {
-          "funcs": 18,
-          "bytes": 2449
+          "funcs": 4,
+          "bytes": 504
         },
         "failed": {
           "funcs": 2,
@@ -3530,12 +3530,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 105,
-          "bytes": 7434
+          "funcs": 135,
+          "bytes": 10246
         },
         "unproven": {
-          "funcs": 71,
-          "bytes": 7169
+          "funcs": 41,
+          "bytes": 4357
         },
         "failed": {
           "funcs": 4,
@@ -3611,12 +3611,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 61,
-          "bytes": 3298
+          "funcs": 67,
+          "bytes": 4075
         },
         "unproven": {
-          "funcs": 10,
-          "bytes": 1180
+          "funcs": 4,
+          "bytes": 403
         },
         "failed": {
           "funcs": 6,
@@ -3692,12 +3692,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 10,
-          "bytes": 345
+          "funcs": 39,
+          "bytes": 3489
         },
         "unproven": {
-          "funcs": 37,
-          "bytes": 4053
+          "funcs": 8,
+          "bytes": 909
         },
         "failed": {
           "funcs": 0,
@@ -3773,12 +3773,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 13,
-          "bytes": 929
+          "funcs": 102,
+          "bytes": 12714
         },
         "unproven": {
-          "funcs": 114,
-          "bytes": 15988
+          "funcs": 25,
+          "bytes": 4203
         },
         "failed": {
           "funcs": 64,
@@ -3854,12 +3854,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 4,
-          "bytes": 412
+          "funcs": 19,
+          "bytes": 2107
         },
         "unproven": {
-          "funcs": 28,
-          "bytes": 3663
+          "funcs": 13,
+          "bytes": 1968
         },
         "failed": {
           "funcs": 16,
@@ -3935,12 +3935,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 197,
-          "bytes": 12150
+          "funcs": 233,
+          "bytes": 15651
         },
         "unproven": {
-          "funcs": 90,
-          "bytes": 9848
+          "funcs": 54,
+          "bytes": 6347
         },
         "failed": {
           "funcs": 45,
@@ -4016,12 +4016,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 111,
-          "bytes": 7660
+          "funcs": 138,
+          "bytes": 10649
         },
         "unproven": {
-          "funcs": 69,
-          "bytes": 8406
+          "funcs": 42,
+          "bytes": 5417
         },
         "failed": {
           "funcs": 6,
@@ -4097,12 +4097,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 114,
-          "bytes": 6200
+          "funcs": 154,
+          "bytes": 10829
         },
         "unproven": {
-          "funcs": 70,
-          "bytes": 8610
+          "funcs": 30,
+          "bytes": 3981
         },
         "failed": {
           "funcs": 6,
@@ -4178,12 +4178,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 131,
-          "bytes": 9257
+          "funcs": 134,
+          "bytes": 9540
         },
         "unproven": {
-          "funcs": 49,
-          "bytes": 6122
+          "funcs": 46,
+          "bytes": 5839
         },
         "failed": {
           "funcs": 9,
@@ -4259,12 +4259,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 79,
-          "bytes": 5109
+          "funcs": 84,
+          "bytes": 5627
         },
         "unproven": {
-          "funcs": 24,
-          "bytes": 2704
+          "funcs": 19,
+          "bytes": 2186
         },
         "failed": {
           "funcs": 35,
@@ -4421,12 +4421,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 149,
-          "bytes": 10010
+          "funcs": 159,
+          "bytes": 10986
         },
         "unproven": {
-          "funcs": 84,
-          "bytes": 9008
+          "funcs": 74,
+          "bytes": 8032
         },
         "failed": {
           "funcs": 36,
@@ -4502,12 +4502,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 61,
-          "bytes": 4605
+          "funcs": 83,
+          "bytes": 5970
         },
         "unproven": {
-          "funcs": 28,
-          "bytes": 2254
+          "funcs": 6,
+          "bytes": 889
         },
         "failed": {
           "funcs": 3,
@@ -4583,12 +4583,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 47,
-          "bytes": 3949
+          "funcs": 59,
+          "bytes": 4562
         },
         "unproven": {
-          "funcs": 17,
-          "bytes": 1160
+          "funcs": 5,
+          "bytes": 547
         },
         "failed": {
           "funcs": 12,
@@ -4664,12 +4664,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 71,
-          "bytes": 5288
+          "funcs": 96,
+          "bytes": 8155
         },
         "unproven": {
-          "funcs": 42,
-          "bytes": 5002
+          "funcs": 17,
+          "bytes": 2135
         },
         "failed": {
           "funcs": 22,
@@ -4745,12 +4745,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 43,
-          "bytes": 3198
+          "funcs": 47,
+          "bytes": 3358
         },
         "unproven": {
-          "funcs": 45,
-          "bytes": 2816
+          "funcs": 41,
+          "bytes": 2656
         },
         "failed": {
           "funcs": 5,
@@ -4826,12 +4826,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 34,
-          "bytes": 2408
+          "funcs": 39,
+          "bytes": 2871
         },
         "unproven": {
-          "funcs": 8,
-          "bytes": 787
+          "funcs": 3,
+          "bytes": 324
         },
         "failed": {
           "funcs": 1,
@@ -4907,12 +4907,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 120,
-          "bytes": 9502
+          "funcs": 122,
+          "bytes": 9604
         },
         "unproven": {
-          "funcs": 6,
-          "bytes": 631
+          "funcs": 4,
+          "bytes": 529
         },
         "failed": {
           "funcs": 0,
@@ -4988,12 +4988,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 65,
-          "bytes": 5262
+          "funcs": 72,
+          "bytes": 6110
         },
         "unproven": {
-          "funcs": 19,
-          "bytes": 2204
+          "funcs": 12,
+          "bytes": 1356
         },
         "failed": {
           "funcs": 5,
@@ -5069,12 +5069,12 @@
       ],
       "relocations": {
         "verified": {
-          "funcs": 76,
-          "bytes": 5785
+          "funcs": 103,
+          "bytes": 9245
         },
         "unproven": {
-          "funcs": 55,
-          "bytes": 7328
+          "funcs": 28,
+          "bytes": 3868
         },
         "failed": {
           "funcs": 1,
@@ -5109,12 +5109,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 27,
-              "bytes": 2548
+              "funcs": 36,
+              "bytes": 3433
             },
             "unproven": {
-              "funcs": 12,
-              "bytes": 1163
+              "funcs": 3,
+              "bytes": 278
             },
             "failed": {
               "funcs": 2,
@@ -5157,16 +5157,17 @@
             253,
             275,
             276,
-            292
+            292,
+            324
           ],
           "relocations": {
             "verified": {
-              "funcs": 27,
-              "bytes": 2168
+              "funcs": 34,
+              "bytes": 2944
             },
             "unproven": {
-              "funcs": 14,
-              "bytes": 1511
+              "funcs": 7,
+              "bytes": 735
             },
             "failed": {
               "funcs": 5,
@@ -5200,12 +5201,12 @@
       "matched_bytes": 7998,
       "relocations": {
         "verified": {
-          "funcs": 54,
-          "bytes": 4716
+          "funcs": 70,
+          "bytes": 6377
         },
         "unproven": {
-          "funcs": 26,
-          "bytes": 2674
+          "funcs": 10,
+          "bytes": 1013
         },
         "failed": {
           "funcs": 7,
@@ -5243,12 +5244,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 24,
-              "bytes": 1835
+              "funcs": 27,
+              "bytes": 1985
             },
             "unproven": {
-              "funcs": 17,
-              "bytes": 768
+              "funcs": 14,
+              "bytes": 618
             },
             "failed": {
               "funcs": 4,
@@ -5287,16 +5288,17 @@
           "rematch_lines": [
             45,
             180,
-            199
+            199,
+            299
           ],
           "relocations": {
             "verified": {
-              "funcs": 20,
-              "bytes": 1594
+              "funcs": 21,
+              "bytes": 1604
             },
             "unproven": {
-              "funcs": 28,
-              "bytes": 2048
+              "funcs": 27,
+              "bytes": 2038
             },
             "failed": {
               "funcs": 1,
@@ -5376,16 +5378,17 @@
             218,
             261,
             273,
-            295
+            295,
+            300
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 1312
+              "funcs": 38,
+              "bytes": 2239
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 1816
+              "funcs": 1,
+              "bytes": 889
             },
             "failed": {
               "funcs": 3,
@@ -5424,16 +5427,17 @@
             74,
             129,
             232,
-            253
+            253,
+            312
           ],
           "relocations": {
             "verified": {
-              "funcs": 29,
-              "bytes": 2677
+              "funcs": 34,
+              "bytes": 3189
             },
             "unproven": {
-              "funcs": 14,
-              "bytes": 1594
+              "funcs": 9,
+              "bytes": 1082
             },
             "failed": {
               "funcs": 2,
@@ -5470,16 +5474,17 @@
           "rematch_lines": [
             67,
             211,
-            268
+            268,
+            303
           ],
           "relocations": {
             "verified": {
-              "funcs": 36,
-              "bytes": 2372
+              "funcs": 39,
+              "bytes": 2758
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 812
+              "funcs": 3,
+              "bytes": 426
             },
             "failed": {
               "funcs": 5,
@@ -5526,12 +5531,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 18,
-              "bytes": 1570
+              "funcs": 26,
+              "bytes": 2535
             },
             "unproven": {
-              "funcs": 27,
-              "bytes": 3050
+              "funcs": 19,
+              "bytes": 2085
             },
             "failed": {
               "funcs": 0,
@@ -5559,12 +5564,12 @@
       "matched_bytes": 22789,
       "relocations": {
         "verified": {
-          "funcs": 163,
-          "bytes": 11463
+          "funcs": 190,
+          "bytes": 14413
         },
         "unproven": {
-          "funcs": 100,
-          "bytes": 10088
+          "funcs": 73,
+          "bytes": 7138
         },
         "failed": {
           "funcs": 15,
@@ -5636,16 +5641,17 @@
             "noinline": 0
           },
           "rematch_lines": [
-            48
+            48,
+            309
           ],
           "relocations": {
             "verified": {
-              "funcs": 28,
-              "bytes": 1266
+              "funcs": 33,
+              "bytes": 2013
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1150
+              "funcs": 4,
+              "bytes": 403
             },
             "failed": {
               "funcs": 5,
@@ -5724,16 +5730,17 @@
             "noinline": 0
           },
           "rematch_lines": [
-            62
+            62,
+            314
           ],
           "relocations": {
             "verified": {
-              "funcs": 17,
-              "bytes": 1529
+              "funcs": 18,
+              "bytes": 1559
             },
             "unproven": {
-              "funcs": 1,
-              "bytes": 30
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 1,
@@ -5763,12 +5770,12 @@
       "matched_bytes": 4800,
       "relocations": {
         "verified": {
-          "funcs": 61,
-          "bytes": 3298
+          "funcs": 67,
+          "bytes": 4075
         },
         "unproven": {
-          "funcs": 10,
-          "bytes": 1180
+          "funcs": 4,
+          "bytes": 403
         },
         "failed": {
           "funcs": 6,
@@ -5883,16 +5890,17 @@
           "rematch_lines": [
             39,
             226,
-            279
+            279,
+            315
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 2618
+              "funcs": 39,
+              "bytes": 2935
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 964
+              "funcs": 4,
+              "bytes": 647
             },
             "failed": {
               "funcs": 0,
@@ -5966,16 +5974,17 @@
           },
           "rematch_lines": [
             46,
-            205
+            205,
+            308
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 1750
+              "funcs": 40,
+              "bytes": 2798
             },
             "unproven": {
-              "funcs": 20,
-              "bytes": 1290
+              "funcs": 2,
+              "bytes": 242
             },
             "failed": {
               "funcs": 3,
@@ -6007,12 +6016,12 @@
       "matched_bytes": 6943,
       "relocations": {
         "verified": {
-          "funcs": 61,
-          "bytes": 4605
+          "funcs": 83,
+          "bytes": 5970
         },
         "unproven": {
-          "funcs": 28,
-          "bytes": 2254
+          "funcs": 6,
+          "bytes": 889
         },
         "failed": {
           "funcs": 3,
@@ -6049,12 +6058,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 25,
-              "bytes": 2336
+              "funcs": 39,
+              "bytes": 4281
             },
             "unproven": {
-              "funcs": 18,
-              "bytes": 2449
+              "funcs": 4,
+              "bytes": 504
             },
             "failed": {
               "funcs": 2,
@@ -6126,12 +6135,12 @@
       "matched_bytes": 4857,
       "relocations": {
         "verified": {
-          "funcs": 27,
-          "bytes": 2338
+          "funcs": 41,
+          "bytes": 4283
         },
         "unproven": {
-          "funcs": 18,
-          "bytes": 2449
+          "funcs": 4,
+          "bytes": 504
         },
         "failed": {
           "funcs": 2,
@@ -6208,12 +6217,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 11,
-              "bytes": 666
+              "funcs": 12,
+              "bytes": 767
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 307
+              "funcs": 2,
+              "bytes": 206
             },
             "failed": {
               "funcs": 23,
@@ -6271,16 +6280,17 @@
           "rematch_lines": [
             56,
             174,
-            181
+            181,
+            304
           ],
           "relocations": {
             "verified": {
-              "funcs": 6,
-              "bytes": 645
+              "funcs": 10,
+              "bytes": 982
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 653
+              "funcs": 4,
+              "bytes": 316
             },
             "failed": {
               "funcs": 34,
@@ -6343,12 +6353,12 @@
       "matched_bytes": 7458,
       "relocations": {
         "verified": {
-          "funcs": 21,
-          "bytes": 1587
+          "funcs": 26,
+          "bytes": 2025
         },
         "unproven": {
-          "funcs": 11,
-          "bytes": 960
+          "funcs": 6,
+          "bytes": 522
         },
         "failed": {
           "funcs": 57,
@@ -6381,16 +6391,18 @@
           "rematch_lines": [
             88,
             115,
-            240
+            240,
+            303,
+            310
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 1872
+              "funcs": 35,
+              "bytes": 3220
             },
             "unproven": {
-              "funcs": 22,
-              "bytes": 2561
+              "funcs": 9,
+              "bytes": 1213
             },
             "failed": {
               "funcs": 0,
@@ -6427,12 +6439,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 26,
-              "bytes": 1546
+              "funcs": 30,
+              "bytes": 2119
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 840
+              "funcs": 4,
+              "bytes": 267
             },
             "failed": {
               "funcs": 10,
@@ -6482,12 +6494,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 23,
-              "bytes": 1870
+              "funcs": 31,
+              "bytes": 2816
             },
             "unproven": {
-              "funcs": 12,
-              "bytes": 1601
+              "funcs": 4,
+              "bytes": 655
             },
             "failed": {
               "funcs": 12,
@@ -6528,12 +6540,12 @@
       "matched_bytes": 11927,
       "relocations": {
         "verified": {
-          "funcs": 71,
-          "bytes": 5288
+          "funcs": 96,
+          "bytes": 8155
         },
         "unproven": {
-          "funcs": 42,
-          "bytes": 5002
+          "funcs": 17,
+          "bytes": 2135
         },
         "failed": {
           "funcs": 22,
@@ -6569,12 +6581,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 3479
+              "funcs": 34,
+              "bytes": 3681
             },
             "unproven": {
-              "funcs": 10,
-              "bytes": 1083
+              "funcs": 7,
+              "bytes": 881
             },
             "failed": {
               "funcs": 0,
@@ -6615,12 +6627,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 19,
-              "bytes": 1046
+              "funcs": 31,
+              "bytes": 2647
             },
             "unproven": {
-              "funcs": 21,
-              "bytes": 2993
+              "funcs": 9,
+              "bytes": 1392
             },
             "failed": {
               "funcs": 6,
@@ -6655,12 +6667,12 @@
       "matched_bytes": 8981,
       "relocations": {
         "verified": {
-          "funcs": 50,
-          "bytes": 4525
+          "funcs": 65,
+          "bytes": 6328
         },
         "unproven": {
-          "funcs": 31,
-          "bytes": 4076
+          "funcs": 16,
+          "bytes": 2273
         },
         "failed": {
           "funcs": 6,
@@ -6696,12 +6708,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 10,
-              "bytes": 345
+              "funcs": 39,
+              "bytes": 3489
             },
             "unproven": {
-              "funcs": 37,
-              "bytes": 4053
+              "funcs": 8,
+              "bytes": 909
             },
             "failed": {
               "funcs": 0,
@@ -6739,12 +6751,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 4,
-              "bytes": 341
+              "funcs": 26,
+              "bytes": 3117
             },
             "unproven": {
-              "funcs": 33,
-              "bytes": 4484
+              "funcs": 11,
+              "bytes": 1708
             },
             "failed": {
               "funcs": 11,
@@ -6793,12 +6805,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 4,
-              "bytes": 412
+              "funcs": 19,
+              "bytes": 2107
             },
             "unproven": {
-              "funcs": 28,
-              "bytes": 3663
+              "funcs": 13,
+              "bytes": 1968
             },
             "failed": {
               "funcs": 16,
@@ -6851,12 +6863,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 0,
-              "bytes": 0
-            },
-            "unproven": {
               "funcs": 31,
               "bytes": 4665
+            },
+            "unproven": {
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 17,
@@ -6910,12 +6922,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 6,
-              "bytes": 359
+              "funcs": 24,
+              "bytes": 2490
             },
             "unproven": {
-              "funcs": 21,
-              "bytes": 2664
+              "funcs": 3,
+              "bytes": 533
             },
             "failed": {
               "funcs": 21,
@@ -6973,12 +6985,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 3,
-              "bytes": 229
+              "funcs": 21,
+              "bytes": 2442
             },
             "unproven": {
-              "funcs": 29,
-              "bytes": 4175
+              "funcs": 11,
+              "bytes": 1962
             },
             "failed": {
               "funcs": 15,
@@ -7022,12 +7034,12 @@
       "matched_bytes": 32818,
       "relocations": {
         "verified": {
-          "funcs": 27,
-          "bytes": 1686
+          "funcs": 160,
+          "bytes": 18310
         },
         "unproven": {
-          "funcs": 179,
-          "bytes": 23704
+          "funcs": 46,
+          "bytes": 7080
         },
         "failed": {
           "funcs": 80,
@@ -7064,12 +7076,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 29,
-              "bytes": 1490
+              "funcs": 30,
+              "bytes": 1621
             },
             "unproven": {
-              "funcs": 13,
-              "bytes": 1413
+              "funcs": 12,
+              "bytes": 1282
             },
             "failed": {
               "funcs": 3,
@@ -7115,12 +7127,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 32,
-              "bytes": 2059
+              "funcs": 33,
+              "bytes": 2185
             },
             "unproven": {
-              "funcs": 14,
-              "bytes": 2099
+              "funcs": 13,
+              "bytes": 1973
             },
             "failed": {
               "funcs": 2,
@@ -7159,16 +7171,17 @@
             235,
             238,
             266,
-            287
+            287,
+            300
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 1839
+              "funcs": 36,
+              "bytes": 1865
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1187
+              "funcs": 10,
+              "bytes": 1161
             },
             "failed": {
               "funcs": 2,
@@ -7251,12 +7264,12 @@
       "matched_bytes": 16117,
       "relocations": {
         "verified": {
-          "funcs": 131,
-          "bytes": 9257
+          "funcs": 134,
+          "bytes": 9540
         },
         "unproven": {
-          "funcs": 49,
-          "bytes": 6122
+          "funcs": 46,
+          "bytes": 5839
         },
         "failed": {
           "funcs": 9,
@@ -7292,16 +7305,17 @@
             197,
             219,
             237,
-            247
+            247,
+            322
           ],
           "relocations": {
             "verified": {
-              "funcs": 20,
-              "bytes": 2102
+              "funcs": 28,
+              "bytes": 3071
             },
             "unproven": {
-              "funcs": 27,
-              "bytes": 2700
+              "funcs": 19,
+              "bytes": 1731
             },
             "failed": {
               "funcs": 1,
@@ -7389,16 +7403,17 @@
             99,
             260,
             269,
-            281
+            281,
+            320
           ],
           "relocations": {
             "verified": {
-              "funcs": 13,
-              "bytes": 434
+              "funcs": 16,
+              "bytes": 512
             },
             "unproven": {
-              "funcs": 33,
-              "bytes": 2733
+              "funcs": 30,
+              "bytes": 2655
             },
             "failed": {
               "funcs": 2,
@@ -7437,16 +7452,18 @@
             130,
             152,
             163,
-            186
+            186,
+            313,
+            320
           ],
           "relocations": {
             "verified": {
-              "funcs": 20,
-              "bytes": 1648
+              "funcs": 22,
+              "bytes": 1767
             },
             "unproven": {
-              "funcs": 26,
-              "bytes": 2624
+              "funcs": 24,
+              "bytes": 2505
             },
             "failed": {
               "funcs": 2,
@@ -7608,12 +7625,12 @@
       "matched_bytes": 20297,
       "relocations": {
         "verified": {
-          "funcs": 115,
-          "bytes": 7938
+          "funcs": 128,
+          "bytes": 9104
         },
         "unproven": {
-          "funcs": 107,
-          "bytes": 10589
+          "funcs": 94,
+          "bytes": 9423
         },
         "failed": {
           "funcs": 18,
@@ -7652,12 +7669,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 25,
-              "bytes": 3703
+              "funcs": 29,
+              "bytes": 4082
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 899
+              "funcs": 2,
+              "bytes": 520
             },
             "failed": {
               "funcs": 2,
@@ -7700,16 +7717,17 @@
             203,
             208,
             209,
-            228
+            228,
+            299
           ],
           "relocations": {
             "verified": {
-              "funcs": 17,
-              "bytes": 1348
+              "funcs": 30,
+              "bytes": 2852
             },
             "unproven": {
-              "funcs": 20,
-              "bytes": 2345
+              "funcs": 7,
+              "bytes": 841
             },
             "failed": {
               "funcs": 5,
@@ -7752,12 +7770,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 15,
-              "bytes": 1009
+              "funcs": 23,
+              "bytes": 2156
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 1147
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 1,
@@ -7787,12 +7805,12 @@
       "matched_bytes": 11705,
       "relocations": {
         "verified": {
-          "funcs": 57,
-          "bytes": 6060
+          "funcs": 82,
+          "bytes": 9090
         },
         "unproven": {
-          "funcs": 34,
-          "bytes": 4391
+          "funcs": 9,
+          "bytes": 1361
         },
         "failed": {
           "funcs": 8,
@@ -7829,12 +7847,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 29,
-              "bytes": 2031
+              "funcs": 39,
+              "bytes": 2812
             },
             "unproven": {
-              "funcs": 19,
-              "bytes": 1796
+              "funcs": 9,
+              "bytes": 1015
             },
             "failed": {
               "funcs": 0,
@@ -7874,12 +7892,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 15,
-              "bytes": 1411
+              "funcs": 27,
+              "bytes": 3178
             },
             "unproven": {
-              "funcs": 25,
-              "bytes": 3729
+              "funcs": 13,
+              "bytes": 1962
             },
             "failed": {
               "funcs": 1,
@@ -7914,16 +7932,17 @@
           },
           "rematch_lines": [
             68,
-            131
+            131,
+            316
           ],
           "relocations": {
             "verified": {
-              "funcs": 32,
-              "bytes": 2343
+              "funcs": 37,
+              "bytes": 3255
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1803
+              "funcs": 6,
+              "bytes": 891
             },
             "failed": {
               "funcs": 0,
@@ -7962,12 +7981,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 1102
+              "funcs": 29,
+              "bytes": 1673
             },
             "unproven": {
-              "funcs": 10,
-              "bytes": 787
+              "funcs": 3,
+              "bytes": 216
             },
             "failed": {
               "funcs": 11,
@@ -8007,12 +8026,12 @@
       "matched_bytes": 16277,
       "relocations": {
         "verified": {
-          "funcs": 98,
-          "bytes": 6887
+          "funcs": 132,
+          "bytes": 10918
         },
         "unproven": {
-          "funcs": 65,
-          "bytes": 8115
+          "funcs": 31,
+          "bytes": 4084
         },
         "failed": {
           "funcs": 12,
@@ -8049,12 +8068,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 3,
-              "bytes": 235
+              "funcs": 23,
+              "bytes": 2478
             },
             "unproven": {
-              "funcs": 37,
-              "bytes": 4603
+              "funcs": 17,
+              "bytes": 2360
             },
             "failed": {
               "funcs": 2,
@@ -8178,12 +8197,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 26,
-              "bytes": 553
+              "funcs": 31,
+              "bytes": 881
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 410
+              "funcs": 2,
+              "bytes": 82
             },
             "failed": {
               "funcs": 2,
@@ -8223,12 +8242,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 17,
-              "bytes": 1409
+              "funcs": 23,
+              "bytes": 2144
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 735
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 2,
@@ -8268,12 +8287,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 10,
-              "bytes": 773
+              "funcs": 17,
+              "bytes": 1805
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1398
+              "funcs": 2,
+              "bytes": 366
             },
             "failed": {
               "funcs": 0,
@@ -8313,12 +8332,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 20,
-              "bytes": 1917
+              "funcs": 22,
+              "bytes": 2208
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 345
+              "funcs": 1,
+              "bytes": 54
             },
             "failed": {
               "funcs": 0,
@@ -8346,12 +8365,12 @@
       "matched_bytes": 15222,
       "relocations": {
         "verified": {
-          "funcs": 114,
-          "bytes": 6200
+          "funcs": 154,
+          "bytes": 10829
         },
         "unproven": {
-          "funcs": 70,
-          "bytes": 8610
+          "funcs": 30,
+          "bytes": 3981
         },
         "failed": {
           "funcs": 6,
@@ -8384,16 +8403,17 @@
           "rematch_lines": [
             35,
             37,
-            270
+            270,
+            299
           ],
           "relocations": {
             "verified": {
-              "funcs": 21,
-              "bytes": 1663
+              "funcs": 23,
+              "bytes": 1899
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 705
+              "funcs": 4,
+              "bytes": 469
             },
             "failed": {
               "funcs": 18,
@@ -8510,12 +8530,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 34,
-              "bytes": 1559
+              "funcs": 37,
+              "bytes": 1841
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1066
+              "funcs": 8,
+              "bytes": 784
             },
             "failed": {
               "funcs": 0,
@@ -8543,12 +8563,12 @@
       "matched_bytes": 10725,
       "relocations": {
         "verified": {
-          "funcs": 79,
-          "bytes": 5109
+          "funcs": 84,
+          "bytes": 5627
         },
         "unproven": {
-          "funcs": 24,
-          "bytes": 2704
+          "funcs": 19,
+          "bytes": 2186
         },
         "failed": {
           "funcs": 35,
@@ -8580,16 +8600,17 @@
           },
           "rematch_lines": [
             85,
-            207
+            207,
+            320
           ],
           "relocations": {
             "verified": {
-              "funcs": 38,
-              "bytes": 1999
+              "funcs": 41,
+              "bytes": 2261
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 940
+              "funcs": 5,
+              "bytes": 678
             },
             "failed": {
               "funcs": 2,
@@ -8631,12 +8652,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 30,
-              "bytes": 2194
+              "funcs": 35,
+              "bytes": 2563
             },
             "unproven": {
-              "funcs": 15,
-              "bytes": 1726
+              "funcs": 10,
+              "bytes": 1357
             },
             "failed": {
               "funcs": 3,
@@ -8673,16 +8694,17 @@
           },
           "rematch_lines": [
             82,
-            196
+            196,
+            302
           ],
           "relocations": {
             "verified": {
-              "funcs": 18,
-              "bytes": 1084
+              "funcs": 25,
+              "bytes": 1877
             },
             "unproven": {
-              "funcs": 27,
-              "bytes": 3251
+              "funcs": 20,
+              "bytes": 2458
             },
             "failed": {
               "funcs": 3,
@@ -8722,12 +8744,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 20,
-              "bytes": 839
+              "funcs": 22,
+              "bytes": 926
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 471
+              "funcs": 5,
+              "bytes": 384
             },
             "failed": {
               "funcs": 21,
@@ -8783,16 +8805,17 @@
           "rematch_lines": [
             96,
             264,
-            281
+            281,
+            302
           ],
           "relocations": {
             "verified": {
-              "funcs": 35,
-              "bytes": 1715
+              "funcs": 43,
+              "bytes": 2595
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1249
+              "funcs": 3,
+              "bytes": 369
             },
             "failed": {
               "funcs": 2,
@@ -8831,16 +8854,17 @@
             132,
             207,
             267,
-            289
+            289,
+            302
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 3175
+              "funcs": 37,
+              "bytes": 3714
             },
             "unproven": {
-              "funcs": 12,
-              "bytes": 1424
+              "funcs": 8,
+              "bytes": 885
             },
             "failed": {
               "funcs": 3,
@@ -8883,12 +8907,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 27,
-              "bytes": 1767
+              "funcs": 34,
+              "bytes": 2352
             },
             "unproven": {
-              "funcs": 20,
-              "bytes": 1946
+              "funcs": 13,
+              "bytes": 1361
             },
             "failed": {
               "funcs": 1,
@@ -8918,12 +8942,12 @@
       "matched_bytes": 25457,
       "relocations": {
         "verified": {
-          "funcs": 201,
-          "bytes": 12773
+          "funcs": 237,
+          "bytes": 16288
         },
         "unproven": {
-          "funcs": 100,
-          "bytes": 11007
+          "funcs": 64,
+          "bytes": 7492
         },
         "failed": {
           "funcs": 35,
@@ -8960,12 +8984,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 19,
-              "bytes": 910
+              "funcs": 20,
+              "bytes": 940
             },
             "unproven": {
-              "funcs": 1,
-              "bytes": 30
+              "funcs": 0,
+              "bytes": 0
             },
             "failed": {
               "funcs": 7,
@@ -9009,12 +9033,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 1,
-              "bytes": 36
+              "funcs": 2,
+              "bytes": 54
             },
             "unproven": {
-              "funcs": 2,
-              "bytes": 40
+              "funcs": 1,
+              "bytes": 22
             },
             "failed": {
               "funcs": 2,
@@ -9137,16 +9161,17 @@
           },
           "rematch_lines": [
             55,
-            189
+            189,
+            301
           ],
           "relocations": {
             "verified": {
-              "funcs": 45,
-              "bytes": 5034
+              "funcs": 46,
+              "bytes": 5118
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 438
+              "funcs": 2,
+              "bytes": 354
             },
             "failed": {
               "funcs": 0,
@@ -9181,16 +9206,17 @@
             72,
             118,
             190,
-            201
+            201,
+            305
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 2299
+              "funcs": 34,
+              "bytes": 2704
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 984
+              "funcs": 5,
+              "bytes": 579
             },
             "failed": {
               "funcs": 4,
@@ -9276,12 +9302,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 27,
-              "bytes": 2875
+              "funcs": 38,
+              "bytes": 3458
             },
             "unproven": {
-              "funcs": 15,
-              "bytes": 1108
+              "funcs": 4,
+              "bytes": 525
             },
             "failed": {
               "funcs": 3,
@@ -9363,12 +9389,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 29,
-              "bytes": 2925
+              "funcs": 33,
+              "bytes": 3368
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1220
+              "funcs": 7,
+              "bytes": 777
             },
             "failed": {
               "funcs": 1,
@@ -9404,16 +9430,17 @@
           "rematch_lines": [
             58,
             116,
-            213
+            213,
+            307
           ],
           "relocations": {
             "verified": {
-              "funcs": 32,
-              "bytes": 2255
+              "funcs": 37,
+              "bytes": 2718
             },
             "unproven": {
-              "funcs": 8,
-              "bytes": 787
+              "funcs": 3,
+              "bytes": 324
             },
             "failed": {
               "funcs": 1,
@@ -9443,12 +9470,12 @@
       "matched_bytes": 26921,
       "relocations": {
         "verified": {
-          "funcs": 263,
-          "bytes": 20804
+          "funcs": 289,
+          "bytes": 22830
         },
         "unproven": {
-          "funcs": 50,
-          "bytes": 4782
+          "funcs": 24,
+          "bytes": 2756
         },
         "failed": {
           "funcs": 18,
@@ -9567,12 +9594,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 30,
-              "bytes": 2504
+              "funcs": 31,
+              "bytes": 2631
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 517
+              "funcs": 6,
+              "bytes": 390
             },
             "failed": {
               "funcs": 10,
@@ -9617,16 +9644,17 @@
           "rematch_lines": [
             97,
             135,
-            277
+            277,
+            311
           ],
           "relocations": {
             "verified": {
-              "funcs": 20,
-              "bytes": 1355
+              "funcs": 31,
+              "bytes": 2667
             },
             "unproven": {
-              "funcs": 15,
-              "bytes": 1658
+              "funcs": 4,
+              "bytes": 346
             },
             "failed": {
               "funcs": 7,
@@ -9668,16 +9696,17 @@
           "rematch_lines": [
             83,
             252,
-            297
+            297,
+            311
           ],
           "relocations": {
             "verified": {
-              "funcs": 29,
-              "bytes": 1942
+              "funcs": 34,
+              "bytes": 2514
             },
             "unproven": {
-              "funcs": 11,
-              "bytes": 1767
+              "funcs": 6,
+              "bytes": 1195
             },
             "failed": {
               "funcs": 5,
@@ -9718,16 +9747,17 @@
             79,
             112,
             263,
-            283
+            283,
+            319
           ],
           "relocations": {
             "verified": {
-              "funcs": 33,
-              "bytes": 2786
+              "funcs": 38,
+              "bytes": 3322
             },
             "unproven": {
-              "funcs": 9,
-              "bytes": 1085
+              "funcs": 4,
+              "bytes": 549
             },
             "failed": {
               "funcs": 2,
@@ -9767,12 +9797,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 32,
-              "bytes": 2711
+              "funcs": 37,
+              "bytes": 3124
             },
             "unproven": {
-              "funcs": 7,
-              "bytes": 660
+              "funcs": 2,
+              "bytes": 247
             },
             "failed": {
               "funcs": 3,
@@ -9813,16 +9843,18 @@
             249,
             262,
             283,
-            297
+            297,
+            317,
+            319
           ],
           "relocations": {
             "verified": {
-              "funcs": 21,
-              "bytes": 1509
+              "funcs": 35,
+              "bytes": 3080
             },
             "unproven": {
-              "funcs": 26,
-              "bytes": 2843
+              "funcs": 12,
+              "bytes": 1272
             },
             "failed": {
               "funcs": 1,
@@ -9860,16 +9892,17 @@
             162,
             172,
             221,
-            284
+            284,
+            321
           ],
           "relocations": {
             "verified": {
-              "funcs": 22,
-              "bytes": 1028
+              "funcs": 28,
+              "bytes": 1358
             },
             "unproven": {
-              "funcs": 21,
-              "bytes": 1797
+              "funcs": 15,
+              "bytes": 1467
             },
             "failed": {
               "funcs": 1,
@@ -9948,16 +9981,18 @@
             137,
             169,
             256,
-            259
+            259,
+            306,
+            318
           ],
           "relocations": {
             "verified": {
-              "funcs": 31,
-              "bytes": 2195
+              "funcs": 36,
+              "bytes": 2570
             },
             "unproven": {
-              "funcs": 15,
-              "bytes": 1444
+              "funcs": 10,
+              "bytes": 1069
             },
             "failed": {
               "funcs": 0,
@@ -9985,12 +10020,12 @@
       "matched_bytes": 30063,
       "relocations": {
         "verified": {
-          "funcs": 221,
-          "bytes": 16109
+          "funcs": 273,
+          "bytes": 21345
         },
         "unproven": {
-          "funcs": 112,
-          "bytes": 11846
+          "funcs": 60,
+          "bytes": 6610
         },
         "failed": {
           "funcs": 29,
@@ -10022,16 +10057,17 @@
           },
           "rematch_lines": [
             120,
-            241
+            241,
+            325
           ],
           "relocations": {
             "verified": {
-              "funcs": 19,
-              "bytes": 1144
+              "funcs": 22,
+              "bytes": 1419
             },
             "unproven": {
-              "funcs": 6,
-              "bytes": 778
+              "funcs": 3,
+              "bytes": 503
             },
             "failed": {
               "funcs": 0,
@@ -10114,12 +10150,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 8,
-              "bytes": 554
+              "funcs": 10,
+              "bytes": 718
             },
             "unproven": {
-              "funcs": 12,
-              "bytes": 1139
+              "funcs": 10,
+              "bytes": 975
             },
             "failed": {
               "funcs": 2,
@@ -10248,16 +10284,17 @@
           },
           "rematch_lines": [
             53,
-            113
+            113,
+            298
           ],
           "relocations": {
             "verified": {
-              "funcs": 8,
-              "bytes": 1187
+              "funcs": 9,
+              "bytes": 1449
             },
             "unproven": {
-              "funcs": 24,
-              "bytes": 4535
+              "funcs": 23,
+              "bytes": 4273
             },
             "failed": {
               "funcs": 1,
@@ -10393,12 +10430,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 12,
-              "bytes": 995
+              "funcs": 14,
+              "bytes": 1142
             },
             "unproven": {
-              "funcs": 3,
-              "bytes": 197
+              "funcs": 1,
+              "bytes": 50
             },
             "failed": {
               "funcs": 2,
@@ -10527,12 +10564,12 @@
           ],
           "relocations": {
             "verified": {
-              "funcs": 16,
-              "bytes": 2527
+              "funcs": 18,
+              "bytes": 2655
             },
             "unproven": {
-              "funcs": 4,
-              "bytes": 523
+              "funcs": 2,
+              "bytes": 395
             },
             "failed": {
               "funcs": 5,
@@ -10654,12 +10691,12 @@
       "matched_bytes": 21810,
       "relocations": {
         "verified": {
-          "funcs": 149,
-          "bytes": 10010
+          "funcs": 159,
+          "bytes": 10986
         },
         "unproven": {
-          "funcs": 84,
-          "bytes": 9008
+          "funcs": 74,
+          "bytes": 8032
         },
         "failed": {
           "funcs": 36,

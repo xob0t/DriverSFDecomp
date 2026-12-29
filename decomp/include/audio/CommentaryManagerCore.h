@@ -7,6 +7,7 @@
 #include "audio/CommentaryEvent.h"
 #include "audio/SpeechManager.h"
 #include "common/PerformanceCounter.h"
+#include "minimap/MoviePlayer.h"
 #include "minimap/PIPManager.h"
 #include <stddef.h>
 #include <string.h>
@@ -29,15 +30,6 @@ extern float __cdecl FastRand_NextFloat01();
 // =========================================================================
 // Engine Singletons & Services (for Commentary_Available)
 // =========================================================================
-
-class MoviePlayer {
-public:
-    uint8_t  m_pad00[0xA4];  // +0x00..+0xA3
-    uint32_t m_flagsA4;      // +0xA4
-    uint8_t  m_padA8;        // +0xA8
-    bool8_t  m_fieldA9;      // +0xA9
-    bool8_t  m_isPlaying;    // +0xAA
-};
 
 struct CommentaryEngineDirectory {
     uint8_t        m_pad00[0x72C];  // +0x000..+0x72B

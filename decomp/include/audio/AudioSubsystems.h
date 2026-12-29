@@ -2,37 +2,25 @@
 #define DSF_SPIKE_AUDIO_SUBSYSTEMS_H
 
 #include "dsf_decomp.h"
+#include "profile/ProfileManagerRecord.h"
 #include "audio/ChunkSoundBankPtr.h"
-#include "audio/AudioEmitterCallback.h"
+#include "audio/AudioEmitter.h"
+#include "audio/AudioManagerService.h"
+#include "audio/WwiseMotionManager.h"
 #include <stddef.h>
 #include <math.h>
+#include <new>
 
-typedef uint32_t AkUInt32;
 typedef int32_t  AkInt32;
-typedef uint32_t AkUniqueID;
 typedef uint32_t AkBankID;
-typedef uint32_t AkSwitchGroupID;
-typedef uint32_t AkSwitchStateID;
-typedef uint32_t AkTriggerID;
-typedef uint32_t AkRtpcID;
-typedef float    AkRtpcValue;
-typedef uint32_t AkGameObjectID;
-typedef uint32_t AkPlayingID;
 typedef int32_t  AKRESULT;
 typedef uint32_t AkBankContent;
 
 struct AkExternalSourceInfo;
-struct AkEnvironmentValue;
 
 typedef void (__cdecl *AkCallbackFunc)(int32_t, void *);
 typedef void (__cdecl *AkBankCallbackFunc)(AkBankID, AKRESULT, int32_t, void *);
 typedef void (__cdecl *SoundBankUserCallback)(AkBankID, bool, void *);
-
-inline void * __cdecl operator new(size_t, void *p) {
-    return p;
-}
-inline void __cdecl operator delete(void *, void *) {
-}
 
 enum AkResultEnum {
     AK_NotImplemented = 0,
@@ -173,34 +161,7 @@ public:
     bool GetPadBindingForUser(uint32_t userIndex, PadBinding *outBinding);
 };
 
-struct PlayerProfileSettings {
-    bool8_t m_vibrationEnabled; // +0x00
-    uint8_t m_pad[0x3F];        // +0x01..+0x3F
-};
-
-struct ProfileBlobView {
-    uint8_t               m_head[0x28];        // +0x00
-    PlayerProfileSettings m_playerSettings[2]; // +0x28..+0xA7
-};
-
-class ProfileManager {
-public:
-    uint8_t         m_pad00[0xA4]; // +0x00..+0xA3
-    ProfileBlobView m_activeBlob;  // +0xA4
-};
-
-class AudioManager {
-public:
-    void *AlignedAlloc16(size_t size);
-    void AlignedFree(void *ptr);
-    AkListenerPosition *GetListenerPosition(int32_t index);
-    AkPlayingID PostDefaultEvent(AkUniqueID eventId);
-    void RemoveStreamedBank(ChunkSoundBankPtr bank);
-    void AppendBank(ChunkSoundBankPtr bank);
-};
-
 class SoundBankManager;
-class WwiseMotionManager;
 
 struct EngineDirectory {
     uint8_t                  m_pad00[0x1C];       // +0x000
@@ -225,33 +186,6 @@ static inline EngineDirectory *GetEngine() {
     }
     return g_Engine;
 }
-
-// =========================================================================
-// WwiseMotionManager
-// =========================================================================
-
-class WwiseMotionManager {
-public:
-    bool8_t m_isInitialized;          // +0x00
-    bool8_t m_vibrationEnabled[2];    // +0x01..+0x02
-    uint8_t m_pad03;                  // +0x03
-    int32_t m_deviceDetachedState[2]; // +0x04..+0x0B
-    float   m_motionTimers[2];        // +0x0C..+0x13
-    bool8_t m_playerSuppressed[2];    // +0x14..+0x15
-    uint8_t m_pad16[2];               // +0x16..+0x17
-    int32_t m_controllerPort[2];      // +0x18..+0x1F
-    bool    m_isDisabled;             // +0x20
-    uint8_t m_pad21[3];               // +0x21..+0x23
-
-    WwiseMotionManager();
-    ~WwiseMotionManager();
-
-    void Shutdown();
-    void Init();
-    void SetPlayerVibrationEnabled(bool8_t enabled, uint8_t playerIndex);
-    void Disable();
-    void Enable();
-};
 
 // =========================================================================
 // ChunkReader & Chunk-backed audio resources
@@ -361,51 +295,13 @@ public:
 // AudioEmitter
 // =========================================================================
 
-struct AudioPlayingEvent {
-    AkUniqueID               m_eventId;   // +0x00
-    AkPlayingID              m_playingId; // +0x04
-    AudioEmitterUserCallback m_callback;  // +0x08
-    void                    *m_cookie;    // +0x0C
-    uint32_t                 m_state;     // +0x10
-
-    AudioPlayingEvent()
-        : m_eventId(0), m_callback(0), m_cookie(0) {}
-};
-
-struct AudioPlayingEventIter {
-    AudioPlayingEvent *m_ptr;
-    AudioPlayingEventIter() {}
-    AudioPlayingEventIter(AudioPlayingEvent *p) : m_ptr(p) {}
-};
-
-struct AudioPlayingEventArray {
-    uint8_t  m_storage[16 * sizeof(AudioPlayingEvent)]; // +0x000..+0x13F
-    uint32_t m_count;                                   // +0x140
-
-    inline AudioPlayingEvent *Begin() {
-        return reinterpret_cast<AudioPlayingEvent *>(m_storage);
+inline void AudioPlayingEventArray::PushBack(const AudioPlayingEvent &val) {
+    AudioPlayingEvent *slot = End();
+    if (slot != 0) {
+        new (slot) AudioPlayingEvent(val);
     }
-    inline AudioPlayingEvent *End() {
-        return reinterpret_cast<AudioPlayingEvent *>(m_storage) + m_count;
-    }
-    inline const AudioPlayingEvent *Begin() const {
-        return reinterpret_cast<const AudioPlayingEvent *>(m_storage);
-    }
-    inline const AudioPlayingEvent *End() const {
-        return reinterpret_cast<const AudioPlayingEvent *>(m_storage) + m_count;
-    }
-
-    inline void PushBack(const AudioPlayingEvent &val) {
-        AudioPlayingEvent *slot = End();
-        if (slot != 0) {
-            new (slot) AudioPlayingEvent(val);
-        }
-        ++m_count;
-    }
-
-    inline AudioPlayingEvent *FindByPlayingId(AkPlayingID playingId);
-    AudioPlayingEventIter Erase(AudioPlayingEvent *pos);
-};
+    ++m_count;
+}
 
 inline const AudioPlayingEvent *FindPlayingEventByEventId(const AudioPlayingEvent *first, const AudioPlayingEvent *last, AkUniqueID eventId) {
     while (first != last && eventId != first->m_eventId) {
@@ -424,40 +320,5 @@ extern void __cdecl AudioEmitter_WwiseCallbackThunk(int32_t in_eType, void *in_p
 extern AkEnvironmentValue *g_AudioEmitterDefaultEnvironments;
 extern uint32_t            g_AudioEmitterDefaultEnvCount;
 extern bool8_t             g_AudioDopplerDisabled;
-
-struct AudioEmitter {
-    AkGameObjectID         m_gameObjId;      // +0x000
-    bool8_t                m_dopplerEnabled; // +0x004
-    uint8_t                m_pad05[3];       // +0x005
-    Vec4f                  m_velocity;       // +0x008
-    Vec4f                  m_position;       // +0x018
-    bool8_t                m_pendingDestroy; // +0x028
-    uint8_t                m_pad29[3];       // +0x029
-    AudioPlayingEventArray m_activeEvents;   // +0x02C..+0x16F
-
-    AudioEmitter();
-
-    bool SetSwitch(AkSwitchGroupID switchGroup, AkSwitchStateID switchState);
-    bool SetRTPC(AkRtpcID rtpcId, AkRtpcValue value);
-    bool PostTrigger(AkTriggerID triggerId);
-    void StopAll();
-    void StopPlayingID(AkPlayingID playingId);
-    void Unregister();
-    void SetDopplerEnabled(bool8_t enabled);
-    void SetAttenuationScalingFactor(float factor);
-    void SetActiveListeners(uint32_t mask);
-    void Register(const char *debugName);
-    bool HasActiveEvents() const;
-    void ClearEventCallbacks();
-    void SetEnvironments(AkEnvironmentValue *envs, uint32_t count);
-    ~AudioEmitter();
-    void UpdateDopplerAndSpeedRTPCs(const Vec4f *listenerVel, const Vec4f *listenerPos);
-    void UpdateListenerDistanceAndDoppler(const Vec4f *listenerVel, const Vec4f *listenerPos);
-    bool IsPlayingEventId(AkUniqueID eventId) const;
-    bool IsPlayingID(AkPlayingID playingId) const;
-    void OnWwiseEventCallback(int32_t callbackType, AkEventCallbackInfo *callbackInfo);
-    AkPlayingID PostEvent(AkUniqueID eventId, AudioEmitterUserCallback callback, void *cookie, AkUInt32 flags);
-    float GetSquaredDistanceToListener0() const;
-};
 
 #endif // DSF_SPIKE_AUDIO_SUBSYSTEMS_H

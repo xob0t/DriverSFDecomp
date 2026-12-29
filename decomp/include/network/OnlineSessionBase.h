@@ -6,10 +6,14 @@
 #endif
 
 #include "dsf_decomp.h"
+#include "citylock/GameplayTracking.h"
 #include "common/PerformanceCounter.h"
 #include "network/NetworkEvent.h"
+#include "network/OnlineDialogOverlay.h"
 #include "network/PartyBusManager.h"
 #include "replay/ReplayCloudUploader.h"
+#include "network/CallbackTrackerList.h"
+#include "common/LoadingScreenManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
@@ -45,7 +49,7 @@ public:
 };
 
 // =========================================================================
-// OnlineAccessManager (MI layout defined BEFORE PMF typedef -> 8-byte PMF)
+// OnlineAccessManager
 // =========================================================================
 
 class IPlatformUserListener {
@@ -75,18 +79,9 @@ public:
 };
 
 // =========================================================================
-// CallbackTrackerList & OnlineDialogCallbackHandle & ErrorMessageManager
+// OnlineDialogCallbackHandle
 // =========================================================================
 
-struct OnlineDialogCallbackHandle;
-
-class CallbackTrackerList {
-public:
-    void RegisterHandle(OnlineDialogCallbackHandle *handle);
-    void UnregisterHandle(OnlineDialogCallbackHandle *handle);
-};
-
-typedef void (OnlineAccessManager::*OnlineAccessOverlayCbFn)(int32_t);
 typedef void (__cdecl *CallbackInvokeThunkFn)(void *handle, int32_t arg);
 
 extern void __cdecl OnlineDialogCallbackHandle_InvokeThunk(void *handle, int32_t arg);
@@ -119,34 +114,9 @@ struct OnlineDialogCallbackHandle {
         m_thunk = 0;
     }
 };
+typedef char assert_OnlineDialogCallbackHandle_size[sizeof(OnlineDialogCallbackHandle) == 0x14 ? 1 : -1];
+typedef char assert_OnlineDialogCallbackHandle_tracker[offsetof(OnlineDialogCallbackHandle, m_tracker) == 0x10 ? 1 : -1];
 #pragma pack(pop)
-
-class ErrorMessageManager {
-public:
-    bool HasPriority4Active();
-
-    uint32_t OpenConnecting(
-        uint32_t priority,
-        const OnlineDialogCallbackHandle &cb,
-        const uint16_t *title,
-        const uint16_t *body,
-        bool8_t allowCancel);
-
-    uint32_t OpenConnectingAscii(
-        uint32_t priority,
-        CallbackTrackerList *tracker,
-        OnlineAccessManager *owner,
-        OnlineAccessOverlayCbFn callbackFn,
-        const char *title,
-        const char *body,
-        bool8_t allowCancel);
-};
-
-class FrontendOverlayManager {
-public:
-    uint32_t            m_pad_00;      // +0x00
-    ErrorMessageManager m_errorMsgMgr; // +0x04
-};
 
 // =========================================================================
 // Quazal Primitives (RefPtr, MemoryManager, ScopedLock, Subobject getters)
@@ -283,17 +253,6 @@ public:
     int32_t  m_tickCount120Hz;      // +0x08
 };
 
-class LoadingScreenManager {
-public:
-    uint32_t m_pad_00;        // +0x00
-    int32_t  m_loadingStatus; // +0x04
-    void    *m_fchunkRequest; // +0x08
-    bool8_t  m_isActive;      // +0x0C
-    uint8_t  m_pad_0D[3];
-
-    void SetStatusComplete();
-};
-
 class ProfileTaskManager {
 public:
     bool8_t HasPendingTasks();
@@ -371,12 +330,6 @@ public:
 class MatchmakingTelemetry {
 public:
     void MarkCancelled();
-};
-
-class GameplayTracking {
-public:
-    void MarkQuitReasonDisconnect();
-    void StopLobbyTimer(bool flag);
 };
 
 class QuazalLanManager {

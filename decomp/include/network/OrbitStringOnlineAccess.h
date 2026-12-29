@@ -7,6 +7,8 @@
 
 #include "common/dsf_base.h"
 #include "network/NetworkEvent.h"
+#include "network/OnlineDialogOverlay.h"
+#include "network/CallbackTrackerList.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
@@ -189,45 +191,8 @@ public:
 };
 
 // =========================================================================
-// CallbackTrackerList & CallbackHandle & ErrorMessageManager
+// CallbackHandle
 // =========================================================================
-
-struct CallbackHandle;
-
-class CallbackTrackerList {
-public:
-    struct Node {
-        Node *prev;
-        Node *next;
-        void *value;
-    };
-    struct Sentinel {
-        Node *prev;
-        Node *next;
-    };
-
-    Node    *m_poolFreeHead; // +0x00
-    uint32_t m_freeCount;    // +0x04
-    uint32_t m_activeCount;  // +0x08
-    uint8_t  m_storage[4 * sizeof(Node)]; // +0x0C (0x30 bytes)
-    Sentinel m_sentinel;     // +0x3C (0x08 bytes)
-
-    __forceinline CallbackTrackerList() {
-        m_freeCount = 0;
-        m_activeCount = 0;
-        m_poolFreeHead = reinterpret_cast<Node *>(m_storage);
-        Node *end = reinterpret_cast<Node *>(&m_sentinel);
-        m_sentinel.next = end;
-        m_sentinel.prev = end;
-    }
-
-    ~CallbackTrackerList() {
-        ClearAndInvalidateAll();
-    }
-
-    void UnregisterHandle(CallbackHandle *handle);
-    void ClearAndInvalidateAll();
-};
 
 struct CallbackHandle {
     void                *m_target;     // +0x00
@@ -245,41 +210,8 @@ struct CallbackHandle {
         m_fn = 0;
     }
 };
-
-class ErrorMessageManager {
-public:
-    uint32_t OpenSimple(
-        uint32_t priority,
-        const CallbackHandle &cbDesc,
-        const uint16_t *title,
-        const uint16_t *body,
-        const uint16_t *confirmBtn);
-
-    uint32_t OpenSimpleWithCallback(
-        uint32_t priority,
-        CallbackTrackerList *tracker,
-        void *owner,
-        void *callbackFn,
-        const uint16_t *title,
-        const uint16_t *body,
-        const uint16_t *confirmBtn);
-
-    template <typename T>
-    uint32_t OpenConnectingAscii(
-        uint32_t priority,
-        CallbackTrackerList *tracker,
-        T *owner,
-        void (T::*callbackFn)(int32_t),
-        const char *title,
-        const char *body,
-        bool8_t allowCancel);
-};
-
-class FrontendOverlayManager {
-public:
-    uint32_t            m_pad_00;       // +0x00
-    ErrorMessageManager m_errorMsgMgr;  // +0x04
-};
+typedef char assert_CallbackHandle_size[sizeof(CallbackHandle) == 0x14 ? 1 : -1];
+typedef char assert_CallbackHandle_tracker[offsetof(CallbackHandle, m_tracker) == 0x10 ? 1 : -1];
 
 // =========================================================================
 // MspaceTable & NetworkMemoryAllocator

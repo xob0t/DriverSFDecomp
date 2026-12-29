@@ -189,6 +189,7 @@ class Section:
     name: str
     data: bytes
     relocs: list[tuple[int, int, int]]
+    declared_size: int = 0  # BSS has a size even when its file pointer is zero.
 
     def relocations(self, start, end, va=None):
         """Yield only complete, supported, non-overlapping fields in this span."""
@@ -258,7 +259,7 @@ class Coff:
                 if kind in (DIR32, DIR32NB, SECREL, REL32) and off + 4 > len(payload):
                     raise ValueError(f"truncated COFF relocation in {label}+{off:#x}")
                 rels.append((off, idx, kind))
-            self.sections[n] = Section(label, payload, sorted(rels))
+            self.sections[n] = Section(label, payload, sorted(rels), size)
 
         self.function_symbols = [s for s in self.symbols.values()
                                  if s.section > 0 and s.function and s.storage in (2, 3)]
@@ -479,6 +480,8 @@ class Index:
         self.definitions = {}
         self.by_va = {}
         self.partial = defaultdict(set)
+        self.local_bss = {}
+        self.local_rdata = {}
 
     def add_record(self, row):
         va = int(row["va"], 16)
@@ -486,6 +489,28 @@ class Index:
         self.records[va].append(row)
         if not row["status"].startswith("confirmed-"):
             return
+        for field in ("local_bss", "local_rdata"):
+            if field not in row:
+                continue
+            local = row[field]
+            keys = {"file", "symbol", "size"}
+            if field == "local_rdata":
+                keys.add("element_size")
+            if (kind != "global" or not isinstance(local, dict) or set(local) != keys
+                    or not isinstance(local["file"], str) or not local["file"].endswith(".cpp")
+                    or not isinstance(local["symbol"], str) or not local["symbol"].startswith("?")
+                    or type(local["size"]) is not int or local["size"] <= 0):
+                raise ValueError(f"invalid {field} record at {hx(va)}")
+            key = local["file"], local["symbol"]
+            if key in self.local_bss or key in self.local_rdata or ("local_bss" in row and "local_rdata" in row):
+                raise ValueError(f"duplicate local storage record for {key}")
+            if field == "local_bss":
+                self.local_bss[key] = va, local["size"]
+            else:
+                width = local["element_size"]
+                if type(width) is not int or width not in (1, 2, 4, 8) or local["size"] % width or va % width:
+                    raise ValueError(f"invalid local element size or alignment at {hx(va)}")
+                self.local_rdata[key] = va, local["size"], width
         for label in [row["name"], *(row.get("aliases") or [])]:
             if isinstance(label, str):
                 self.names[kind, label].add(va)
@@ -993,7 +1018,12 @@ class Audit:
                         initialized = any(provider_section.relocations(def_sym.offset, end))
                     if section == ".rdata" or initialized:
                         self.follow(site, def_u, fn, def_sym, "table", caller_u=fn_u)
-            self.check_name(site, "global")
+            if sym.local and (u.path, name) in self.index.local_bss:
+                self.check_local_bss(site, u, sym)
+            elif sym.local and (u.path, name) in self.index.local_rdata:
+                self.check_local_rdata(site, u, sym)
+            else:
+                self.check_name(site, "global")
             if missing_initializer:
                 site.evidence = ""
             if site.section == ".rdata" and not site.evidence and re.search(r"@@[23].*A$", name):
@@ -1010,6 +1040,55 @@ class Audit:
         if site.kind in ("global", "vtable"):
             for provider, definition in self.providers(u, sym):
                 self.placements[provider.path, definition.section, definition.offset].append(site)
+
+    def check_local_rdata(self, site, unit, sym):
+        """Bind only dedicated, fully compared arrays of unrelocated scalar data."""
+        va, size, width = self.index.local_rdata[unit.path, sym.name]
+        section = unit.obj.sections.get(sym.section)
+        ordinary = self.index.names.get(("global", identifier(sym.name)), set())
+        if ordinary and ordinary != {va}:
+            site.target_errors.append("conflicting global and local read-only records")
+        elif (sym.storage != 3 or sym.offset or not section or section.name != ".rdata"
+              or section.declared_size != size or len(section.data) != size or section.relocs
+              or any(other.section == sym.section and other.storage in (2, 3)
+                     and other != sym and other.name != section.name for other in unit.obj.symbols.values())):
+            site.target_errors.append("expected dedicated local read-only definition")
+        elif (site.source != ".text" or site.relocation != DIR32 or site.section != ".rdata"
+              or site.base != va or not 0 <= site.addend <= size - width or site.addend % width
+              or self.pe.section(va + size - 1) != ".rdata"):
+            site.target_errors.append(f"local read-only data expected {hx(va)} and complete element")
+        elif (len(site.tables) != 1 or site.table.slots or site.table.error
+              or site.table.provider["scope"] != unit.path or site.table.provider["size"] != size
+              or site.payload["obj"] != section.data.hex() or site.payload["pe"] != site.payload["obj"]):
+            site.target_errors.append("expected one complete matching local read-only payload")
+        elif not site.target_errors:
+            site.evidence = "scoped read-only DB"
+
+    def check_local_bss(self, site, unit, sym):
+        """Require a dedicated zero-initialized section and the full TU-local name."""
+        va, size = self.index.local_bss[unit.path, sym.name]
+        section = unit.obj.sections.get(sym.section)
+        ordinary = self.index.names.get(("global", identifier(sym.name)), set())
+        if ordinary and ordinary != {va}:
+            site.target_errors.append("conflicting global and local BSS records")
+        elif (sym.storage != 3 or sym.offset or not section or section.name != ".bss"
+              or section.declared_size != size or section.data or section.relocs
+              or any(other.section == sym.section and other.storage in (2, 3)
+                     and other != sym and other.name != section.name for other in unit.obj.symbols.values())):
+            site.target_errors.append("expected dedicated local BSS definition")
+        elif (site.source != ".text" or site.relocation != DIR32 or site.section != ".data"
+              or site.base != va or not 0 <= site.addend < size):
+            site.target_errors.append(f"local BSS expected {hx(va)} and in-bounds addend")
+        else:
+            start, length, _, raw_size = self.pe.sections[".data"]
+            # The file-backed prefix may end in the middle of a zero-initialized object.
+            backed = min(size, max(0, start + raw_size - va))
+            if va < start or va + size > start + length:
+                site.target_errors.append("local BSS extends outside .data")
+            elif backed and self.pe.read(va, backed) != bytes(backed):
+                site.target_errors.append("nonzero or truncated local BSS initializer")
+            elif not site.target_errors:
+                site.evidence = "scoped BSS DB"
 
     def check_import_thunk(self, site):
         """An FF 25 jump to a PE import occupies six bytes. Only the first is callable."""

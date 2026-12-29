@@ -2,7 +2,9 @@
 #define DSF_SPIKE_CAMERA_SYSTEM_H
 
 #include "dsf_decomp.h"
-#include "camera/CameraPtr.h"
+#include "camera/CameraController.h"
+#include "camera/CameraSceneManager.h"
+#include "camera/CameraSystemService.h"
 
 class Camera;
 class BaseCamera;
@@ -12,8 +14,6 @@ class DynamicVehicleBumperCamera;
 class DriverEyeCamera;
 class BonnetCamera;
 class DriverEyeTargetCamera;
-class CameraController;
-class CameraSceneManager;
 class CameraSubController;
 
 struct ClassFactoryHandle {
@@ -21,17 +21,6 @@ struct ClassFactoryHandle {
 
     ClassFactoryHandle() {}
     ClassFactoryHandle(void *p) : m_ptr(p) {}
-};
-
-struct CameraEffectParams {
-    float    m_param0;     // +0x00
-    float    m_param1;     // +0x04
-    float    m_param2;     // +0x08
-    float    m_param3;     // +0x0C
-    int32_t  m_stateOrMode;// +0x10
-    float    m_param5;     // +0x14
-    uint32_t m_flags;      // +0x18
-    int32_t  m_effectType; // +0x1C
 };
 
 extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
@@ -54,30 +43,11 @@ public:
     virtual void TickRealTime() = 0; // +0x08
 };
 
-class CameraController {
-public:
-    uint32_t AllocateCameraId();
-    void RegisterOrReplaceCamera(CameraPtr camera, const uint32_t &handle, int32_t copyFlag);
-    void DeleteBehaviour(uint32_t handle);
-    void Tick(int32_t stepType);
-    CameraPtr FindById(uint32_t handle);
-    CameraPtr FindByViewport(int32_t viewport);
-    CameraPtr FindByBehaviorType(int32_t behaviourType);
-    void DeleteCamera(uint32_t handle);
-};
-
-class CameraSceneManager {
-public:
-    void Tick(int32_t stepType);
-    void Suspend();
-    void Resume();
-};
-
 struct CameraEngineDirectory {
     uint8_t                       m_pad_000[0x2C0];       // +0x000..+0x2BF
     CameraSubController          *m_cameraSubController;  // +0x2C0
     uint8_t                       m_pad_2C4[0x84];        // +0x2C4..+0x347
-    void                         *m_cameraSystem;         // +0x348
+    CameraSystem                 *m_cameraSystem;         // +0x348
     CameraController             *m_cameraController;     // +0x34C
     CameraSceneManager * volatile m_cameraSceneManager;   // +0x350
 };
@@ -91,36 +61,6 @@ static inline CameraEngineDirectory *GetEngine() {
     }
     return g_Engine;
 }
-
-class CameraSystem {
-public:
-    bool8_t m_isSuspended; // +0x04
-    uint8_t m_pad_05[3];   // +0x05
-
-    virtual ~CameraSystem();
-
-    CameraSystem *ScalarDeletingDtor(uint32_t flags);
-
-    uint32_t AllocateCameraHandle();
-    void CreateBaseCamera(uint32_t handle);
-    void SetBehaviourDynamicVehicleChase(uint32_t handle, void *target, uint32_t param3);
-    void SetBehaviourVehicleChaseTarget(uint32_t handle, void *target1, void *target2, uint32_t param4);
-    void SetBehaviourDynamicVehicleBumper(uint32_t handle, void *target, uint32_t param3);
-    void SetBehaviourDriverEye(uint32_t handle, void *target, uint32_t param3);
-    void SetBehaviourBonnet(uint32_t handle, void *target, uint32_t param3);
-    void SetBehaviourDriverEyeTarget(uint32_t handle, void *target, uint32_t param3);
-    void DeleteBehaviour(uint32_t handle);
-    void TickRealTime();
-    CameraPtr GetCameraByHandle(uint32_t handle);
-    CameraPtr GetCameraByViewport(int32_t viewport);
-    CameraPtr GetCameraByType(int32_t behaviourType);
-    void DeleteCamera(uint32_t handle);
-    void Suspend();
-    void Resume();
-    static void __cdecl UpdateViewportEffect(CameraEffectParams params, int32_t viewport);
-    void UpdateRamEffectValues(int32_t viewport, float param0, float param1);
-    void UpdateRamEffectState(int32_t viewport, int32_t state);
-};
 
 class Camera {
 public:

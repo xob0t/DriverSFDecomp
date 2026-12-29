@@ -2,16 +2,14 @@
 #define DSF_SPIKE_LUA_MODULES_FELONY_SHOP_H
 
 #include "dsf_decomp.h"
+#include "lua/LuaFunctionTable.h"
+#include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <new>
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
-
-struct lua_State;
-
-typedef int (__cdecl *lua_CFunction)(lua_State *L);
 
 enum {
     LUA_REGISTRYINDEX = -10000,
@@ -31,23 +29,11 @@ struct luaL_Reg {
     lua_CFunction func;
 };
 
-struct ReflectedLuaEntry {
-    const char         *name;
-    lua_CFunction       func;
-    const char * const *upvalueKeys;
-    const char         *docstring;
-};
-
-struct LuaEnumEntry {
-    const char *name;
-    int32_t     value;
-};
-
 extern "C" {
     void __cdecl lua_settop(lua_State *L, int idx);
     int __cdecl lua_type(lua_State *L, int idx);
     float __cdecl lua_tonumber(lua_State *L, int idx);
-    uint32_t __cdecl lua_tointeger_u(lua_State *L, int idx);
+    int __cdecl lua_tointeger_u(lua_State *L, int idx);  // Signed conversion. Callers store the result in uint32_t.
     const char *__cdecl lua_tolstring(lua_State *L, int idx, size_t *len);
     void __cdecl lua_pushnil(lua_State *L);
     void __cdecl lua_pushboolean(lua_State *L, int b);
@@ -129,19 +115,6 @@ inline FelonyVehicleSpawnManager *GetFelonyVehicleSpawnManagerVolatile() {
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
 // ---------------------------------------------------------------------------
-class LuaFunctionTable {
-public:
-    int32_t m_tableRef;
-    void Register(lua_State *L, const ReflectedLuaEntry *entries);
-    int32_t Call(lua_State *L, const char *funcName, int32_t argCount);
-};
-
-class LuaEnumTable {
-public:
-    int32_t m_tableRef;
-    void Register(lua_State *L, const LuaEnumEntry *entries);
-};
-
 struct ModuleNameBuf {
     char data[33];
 

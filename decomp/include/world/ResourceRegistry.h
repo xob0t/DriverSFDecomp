@@ -3,7 +3,9 @@
 
 #include "dsf_decomp.h"
 #include <stddef.h>
+#ifndef DSF_WORLD_HAS_PLACEMENT_NEW
 #include <new>
+#endif
 
 class IResourceWrapper;
 template <typename T> struct FixedArrayIter;

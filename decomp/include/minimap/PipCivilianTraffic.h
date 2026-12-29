@@ -7,7 +7,10 @@
 #include <intrin.h>
 #include "dsf_decomp.h"
 #include "minimap/KeyedMap16Entry.h"
+#include "minimap/MoviePlayer.h"
 #include "minimap/PIPManager.h"
+#include "vehicle/TrafficSpooler.h"
+#include "render/GraphicsManagerService.h"
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
 
@@ -54,10 +57,7 @@ struct Mat44fWords {
     }
 };
 
-class MoviePlayer;
 class ShiftRenderOwner;
-class GraphicsManager;
-class TrafficSpooler;
 class NetworkClock;
 class GameVehicleManager;
 class RoadSegment;
@@ -91,16 +91,6 @@ public:
 class ShiftRenderOwner {
 public:
     void DestroyViewportAndRenderTarget(void **viewPtr);
-};
-
-class GraphicsManager {
-public:
-    void DestroyRenderTarget(RenderTarget **targetPtr);
-};
-
-class TrafficSpooler {
-public:
-    void RequestTrafficVehicles(const uint32_t *models, int32_t count);
 };
 
 class NetworkClock {
@@ -187,23 +177,8 @@ DSF_STATIC_ASSERT(offsetof(Engine, m_moviePlayer) == 0x748, eng_mp);
 DSF_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_gvm);
 
 // =========================================================================
-// MoviePlayer, PIP animation support, PIPMirror
+// PIP animation support, PIPMirror
 // =========================================================================
-
-class MoviePlayer : public IActiveLifeBehaviour {
-public:
-    uint8_t m_pad_04[0xAC];
-
-    virtual ~MoviePlayer();
-
-    int32_t GetCurrentFrame() const;
-    void StopAndClose();
-    void MovieDraw(void *param1, float x, float y, float w, float h, const Mat44f *mat, uint32_t param7, uint32_t param8);
-
-    void DrawWithIdentity(void *param1, float x, float y, float w, float h, uint32_t param7, uint32_t param8);
-    void DrawCenteredUnitQuad(void *param1, const Mat44f *mat, uint32_t param4, uint32_t param5);
-    void *ScalarDeletingDtor(uint8_t flags);
-};
 
 struct AnimEventKey {
     uint32_t m_hash;
@@ -390,26 +365,7 @@ class TrafficVehiclePool;
 class KeyedMap16;
 class TrafficReservationMap;
 
-class TrafficLaneTrack {
-public:
-    uint8_t      m_pad_000[0x740];
-    RoadLane    *m_roadLane;      // +0x740
-    uint32_t     m_direction;     // +0x744
-    uint8_t      m_pad_748[0x20]; // +0x748 .. +0x768
-    TrafficRoad *m_prevRoad;      // +0x768
-    TrafficRoad *m_nextRoad;      // +0x76C
-    uint8_t      m_prevLaneIndex; // +0x770
-    uint8_t      m_nextLaneIndex; // +0x771
-    uint8_t      m_pad_772[0x8A]; // +0x772 .. +0x7FC
-
-    void UnlinkVehicleFromActiveList(TrafficSlot *slot);
-};
-
-DSF_STATIC_ASSERT(sizeof(TrafficLaneTrack) == 0x7FC, tlt_size);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_roadLane) == 0x740, tlt_rl);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_prevRoad) == 0x768, tlt_pr);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_nextRoad) == 0x76C, tlt_nr);
-DSF_STATIC_ASSERT(offsetof(TrafficLaneTrack, m_prevLaneIndex) == 0x770, tlt_pli);
+#include "minimap/TrafficRoadLaneTrack.h"
 
 class TrafficRoad {
 public:

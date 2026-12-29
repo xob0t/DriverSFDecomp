@@ -2,10 +2,11 @@
 #define DSF_DECOMP_ZAP_REM_B_H
 
 #include "dsf_decomp.h"
+#include "ai/AIRoute.h"
 #include "common/DeletionListenerPtr.h"
 #include "zap/ZapComponentBase.h"
 #include "zap/FixedList.h"
-#include "camera/CameraPtr.h"
+#include "camera/CameraController.h"
 #include "zap/ZapLevelSettings.h"
 #include <stddef.h>
 #include <math.h>
@@ -18,7 +19,6 @@ class PlayerZapController;
 class ZapCamera;
 class Camera;
 class CameraSystem;
-class CameraController;
 class PlayerVehicleMgr;
 class SoundTransitionAmbienceService;
 class OnlineSessionBaseManager;
@@ -254,11 +254,7 @@ public:
     virtual ~IActiveLifeBehaviour() {}
 };
 
-class IVehicleDeletionListener {
-public:
-    virtual ~IVehicleDeletionListener() {}
-    virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
-};
+#include "zap/ZapVisualComponent.h"
 
 class IRoutePathCallback {
 public:
@@ -337,21 +333,6 @@ public:
     void Tick();
 };
 
-class CameraSystem {
-public:
-    void SetBehaviourDynamicVehicleChase(uint32_t camId, GameVehicleHandle veh, int32_t localId);
-    void SetBehaviourDynamicVehicleBumper(uint32_t camId, GameVehicleHandle veh, int32_t localId);
-    void SetBehaviourDriverEye(uint32_t camId, GameVehicleHandle veh, int32_t localId);
-    void SetBehaviourBonnet(uint32_t camId, GameVehicleHandle veh, int32_t localId);
-    CameraPtr GetCameraByHandle(uint32_t camId);
-};
-
-class CameraController {
-public:
-    uint32_t AllocateCameraId();
-    void DeleteCamera(uint32_t camId);
-};
-
 class OnlineSessionBaseManager {
 public:
     uint8_t m_pad_00[0x3C];
@@ -408,12 +389,6 @@ public:
     TowingLinkHandle GetTowingLink() const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
-};
-
-class AIRoute {
-public:
-    void Clear();
-    ~AIRoute() { Clear(); }
 };
 
 class VehicleTracker6A {
@@ -819,18 +794,6 @@ public:
     void SyncGroundHeight();
     void StartPointTracking(const Vec4f &pt, float duration);
     void SetZapActionTrackVehicle(GameVehicleHandle vehicle, bool8_t stopOnInput);
-};
-
-class ZapVisualController : public ZapComponentBase {
-public:
-    ZapVisualController();
-    virtual ~ZapVisualController();
-
-    uint8_t m_pad_14[0xB4];
-    bool8_t m_flagC8; // +0xC8 (PlayerZapController + 0x51C)
-    uint8_t m_pad_C9[0x27]; // total 0xF0
-
-    void SetCoronaVisible(bool8_t visible);
 };
 
 class ZapEventDispatcher {

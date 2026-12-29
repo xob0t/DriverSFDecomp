@@ -4,8 +4,12 @@
 #define _HAS_EXCEPTIONS 0
 #include "dsf_decomp.h"
 #include "fx/ExplosionManager.h"
+#include "world/DynamicAtrdSpatialGrid.h"
+#include "vehicle/VehicleProvider.h"
+#include "world/ChunkReader.h"
 #include "world/LevelChunkLoader.h"
 #include "world/ResourceRegistryLayout.h"
+#include "world/BillProvider.h"
 #include <stddef.h>
 #include <new>
 #include <algorithm>
@@ -13,12 +17,10 @@
 // Forward declarations
 class Engine;
 class ShiftAsrdAtrdOwner;
-class DynamicAtrdSpatialGrid;
 class AsrdProvider;
 class AtrdProvider;
 class JnrProvider;
 class GepmProvider;
-class BillProvider;
 class AsrdResourceWrapper;
 class AtrdResourceWrapper;
 class JnrResourceWrapper;
@@ -26,8 +28,6 @@ class GepmResourceWrapper;
 class AsyncFChunkLoader;
 class AsyncSpoolTaskQueue;
 class WorldAudioZoneService;
-class VehicleProvider;
-struct VsctRecord;
 
 // External globals
 extern Engine *g_Engine;
@@ -120,16 +120,6 @@ struct UncheckedIteratorTag {
 // Resource Wrappers, Listeners, and Providers
 // =========================================================================
 
-class IResourceWrapper {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual ~IResourceWrapper() {} // vtable +0x14
-};
-
 class AsrdResourceWrapper : public IResourceWrapper {
 public:
     void *m_header; // +0x04
@@ -146,7 +136,7 @@ class JnrResourceWrapper : public IResourceWrapper {
 public:
     void *m_data; // +0x04
 
-    void LoadAndDispatchAdd(class ChunkReader *chunkReader, uint32_t entryIndex);
+    void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
 };
 
 struct GepmChunkHeader {
@@ -162,12 +152,7 @@ public:
     uint32_t m_id;     // +0x04
     void    *m_parsed; // +0x08
 
-    void LoadAndDispatchAdd(class ChunkReader *chunkReader, uint32_t entryIndex);
-};
-
-class IResourceProvider {
-public:
-    virtual ~IResourceProvider() {}
+    void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
 };
 
 template <typename WrapperT, uint32_t Capacity>
@@ -208,55 +193,9 @@ public:
     void DispatchRemove(ObjectHandle<GepmResourceWrapper> wrapper);
 };
 
-class BillProvider : public IResourceProvider {
-public:
-    void ReleaseSharedWrapper(void *wrapper);
-};
-
 // =========================================================================
-// ShiftAsrdAtrdOwner & DynamicAtrdSpatialGrid
+// ShiftAsrdAtrdOwner
 // =========================================================================
-
-class IAtrdTypeHandler {
-public:
-    virtual void PureSlot() = 0;
-    ~IAtrdTypeHandler() {}
-};
-
-class DefaultAtrdTypeHandler : public IAtrdTypeHandler {
-public:
-    virtual void PureSlot() {}
-};
-
-class DynamicAtrdSpatialGrid {
-public:
-    uint8_t                m_recordPool[0x8CB4];        // +0x0000
-    void                  *m_cellBuckets[257];          // +0x8CB4
-    uint32_t               m_nextInstanceId;            // +0x90B8
-    IAtrdTypeHandler      *m_typeHandlers[19];          // +0x90BC
-    DefaultAtrdTypeHandler m_defaultHandler0;           // +0x9108
-    DefaultAtrdTypeHandler m_defaultHandler1;           // +0x910C
-    DefaultAtrdTypeHandler m_defaultHandler2;           // +0x9110
-    DefaultAtrdTypeHandler m_defaultHandler3;           // +0x9114
-    DefaultAtrdTypeHandler m_defaultHandler4;           // +0x9118
-    DefaultAtrdTypeHandler m_defaultHandler5;           // +0x911C
-    DefaultAtrdTypeHandler m_defaultHandler6;           // +0x9120
-    DefaultAtrdTypeHandler m_defaultHandler7;           // +0x9124
-    DefaultAtrdTypeHandler m_defaultHandler8;           // +0x9128
-    DefaultAtrdTypeHandler m_defaultHandler9;           // +0x912C
-    DefaultAtrdTypeHandler m_defaultHandler10;          // +0x9130
-    DefaultAtrdTypeHandler m_defaultHandler11;          // +0x9134
-    DefaultAtrdTypeHandler m_defaultHandler12;          // +0x9138
-    DefaultAtrdTypeHandler m_defaultHandler13;          // +0x913C
-    DefaultAtrdTypeHandler m_defaultHandler14;          // +0x9140
-    DefaultAtrdTypeHandler m_defaultHandler15;          // +0x9144
-    DefaultAtrdTypeHandler m_defaultHandler16;          // +0x9148
-    DefaultAtrdTypeHandler m_defaultHandler17;          // +0x914C
-    DefaultAtrdTypeHandler m_defaultHandler18;          // +0x9150
-
-    ~DynamicAtrdSpatialGrid();
-    void Clear();
-};
 
 class ShiftAsrdAtrdOwner {
 public:
@@ -269,6 +208,10 @@ public:
     void RemoveAsrdWrapper(ObjectHandle<AsrdResourceWrapper> *wrapper);
     void RemoveAtrdWrapper(ObjectHandle<AtrdResourceWrapper> *wrapper);
 };
+#if defined(_MSC_VER) && !defined(__clang__)
+typedef char assert_shift_atrd_grid[offsetof(ShiftAsrdAtrdOwner, m_dynamicAtrdGrid) == 0xA0 ? 1 : -1];
+#endif
+typedef char assert_shift_atrd_size[sizeof(ShiftAsrdAtrdOwner) == 0x91F4 ? 1 : -1];
 
 // =========================================================================
 // ATRD Packed Types & Helpers
@@ -362,29 +305,6 @@ public:
     void ReloadPackage(uint32_t arg);
 };
 
-class ChunkReader {
-public:
-    void        **m_vftable;           // +0x0000
-    int32_t       m_sourceMode;        // +0x0004
-    uint8_t       m_entries[17600];    // +0x0008
-    uint32_t      m_entryCount;        // +0x44C8
-    void         *m_payloadPtrs[1100]; // +0x44CC
-    uint32_t      m_ptrCount;          // +0x55FC
-    int32_t       m_fileHandle;        // +0x5600
-    ChunkReader  *m_parentReader;      // +0x5604
-    int32_t       m_parentEntryIndex;  // +0x5608
-    int32_t       m_childRefcount;     // +0x560C
-    uint32_t      m_asyncState;        // +0x5610
-    uint8_t       m_headerReadFlag;    // +0x5614
-    bool8_t       m_openSucceeded;     // +0x5615
-    uint8_t       m_pad_5616[2];       // +0x5616 (total 0x5618)
-
-    ChunkReader();
-    ~ChunkReader();
-    uint8_t GetVersion(uint32_t entryIndex) const;
-    void *GetPtr(uint32_t entryIndex) const;
-};
-
 class ChunkBatchLoader {
 public:
     virtual ~ChunkBatchLoader() {} // vtable +0x00
@@ -440,11 +360,6 @@ struct VsctRecord {
     uint8_t  occupantRig; // +0x03
     uint16_t reserved;    // +0x04
     char     name[16];    // +0x06
-};
-
-class VehicleProvider {
-public:
-    const VsctRecord *HasModelInfo(uint32_t modelId) const;
 };
 
 class Engine {

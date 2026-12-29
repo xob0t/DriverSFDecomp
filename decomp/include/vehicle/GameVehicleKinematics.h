@@ -9,23 +9,21 @@
 #include <stddef.h>
 #include "dsf_decomp.h"
 #include "vehicle/DynamicVehicleActor.h"
-#include "vehicle/TrajectoryHandles.h"
-#include "vehicle/TrajectoryVector.h"
+#include "vehicle/LaneTrackDataService.h"
+#include "vehicle/VehicleTrajectoryBuffer.h"
+#include "vehicle/PhysicsVehicleCalls.h"
 
 #define DSF_DECOMP_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
 
 class GameVehicle;
-class PhysicsVehicle;
 class VehicleSpec;
 class VehicleCarrierControlProxy;
 class VehicleLightsComponent;
 class VehicleRenderDamageComponent;
-class VehicleTrailComponent;
 class VehiclePulseOverlayComponent;
 class TowingLink;
 class GameVehicleManager;
 class VehicleComponentMgr;
-class LaneTrackDataService;
 struct SimClock120Hz;
 struct NetworkClock;
 struct VehicleEngineDirectory;
@@ -155,23 +153,6 @@ struct NetworkClock {
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0x0C, netclock_simtime);
 
-class PhysicsVehicle {
-public:
-    void SetTrailComponent(TrailComponentHandle trail);
-    void SetTrailComponent(VehicleTrailComponent *trail);
-    void SetCollisionFilterTier(uint32_t tier);
-    GunTargetHandle GetGunTargetId() const;
-    const Vec4f *GetGunTargetPosition() const;
-    void SetGunTarget(GunTargetHandle targetId, const Vec4f *pos);
-    void ForceDetachablePanelsState(uint32_t partId, int32_t state, float p4, uint32_t p5, uint32_t p6, uint32_t p7);
-    void ResetDamage();
-};
-
-class VehicleTrajectoryBuffer {
-public:
-    Vec4 SampleVelocityAtTime(float time) const;
-};
-
 class VehicleCarrierControlProxy {
 public:
     TrajectoryHandle GetTrajectory() const;
@@ -250,17 +231,62 @@ public:
     virtual void OnGunTargetChanged(VehicleHandle veh, GunTargetHandle targetId, const Vec4f *pos) = 0;      // +0x68
 };
 
+struct VehicleCellList {
+    int32_t      m_cellId;
+    uint32_t     m_count;
+    GameVehicle *m_head;
+};
+
 class VehicleSpatialGrid {
 public:
+    // 0x008CCC20 inserts a key and a VehicleCellList after the two links.
+    struct CellNode {
+        CellNode       *m_bucketNext;
+        CellNode       *m_iterNext;
+        uint32_t        m_key;
+        VehicleCellList m_vehicles;
+    };
+
+    struct CellPoolHeader {
+        CellNode *m_nextFreeOrBump;
+        uint32_t  m_freeCount;
+        uint32_t  m_activeCount;
+    };
+
+    CellPoolHeader               m_cellPoolHdr;           // +0x0000
+    CellNode                     m_cellNodes[700];        // +0x000C
+    CellNode                    *m_cellHashBuckets[701];  // +0x41AC
+    CellNode                    *m_activeCellsHead;       // +0x4CA0
+    // 0x008CC210 clears [0x41AC, 0x4CA4). The queue starts at 0x4CA8.
+    uint8_t                      m_unknown_4CA4[4];
+    FixedPoolList<uint32_t, 700> m_reindexCellQueue;      // +0x4CA8
+    uint32_t                     m_reindexFramesRemaining; // +0x6D8C
+    float                        m_originX;               // +0x6D90
+    float                        m_originZ;               // +0x6D94
+    uint32_t                     m_gridDimsCells[2];      // +0x6D98
+    uint32_t                     m_halfGridDimsCells[2];  // +0x6DA0 (0x008CC990)
+
     void UpdateVehiclePosition(GameVehicle *veh, Vec4f pos);
 };
+DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleCellList) == 0x0C, vsg_list);
+DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSpatialGrid::CellNode) == 0x18, vsg_node);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid::CellNode, m_vehicles) == 0x0C, vsg_value);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_cellNodes) == 0x000C, vsg_nodes);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_cellHashBuckets) == 0x41AC, vsg_buckets);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_activeCellsHead) == 0x4CA0, vsg_head);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_reindexCellQueue) == 0x4CA8, vsg_queue);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_reindexFramesRemaining) == 0x6D8C, vsg_frames);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_originX) == 0x6D90, vsg_origin);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_gridDimsCells) == 0x6D98, vsg_dims);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_halfGridDimsCells) == 0x6DA0, vsg_half_dims);
+DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSpatialGrid) == 0x6DA8, vsg_size);
 
 class GameVehicleManager {
 public:
     void                  *m_vtables[3];           // +0x0000
     uint8_t                m_pad_000C[0x0C];
     VehicleSpatialGrid     m_spatialGrid;          // +0x0018
-    uint8_t                m_pad_0019[0x8997];
+    uint8_t                m_pad_6DC0[0x89B0 - 0x6DC0];
     IVehicleEventObserver *m_vehicleEventObserver; // +0x89B0
 
     void UnregisterLuaDeletionListener(VehicleHandle veh, uint32_t luaRef);
@@ -275,17 +301,13 @@ public:
     void UpdateSpatialGridCell(VehicleHandle veh);
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_spatialGrid) == 0x0018, gvm_grid);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_pad_6DC0) == 0x6DC0, gvm_dynamic_map_start);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_vehicleEventObserver) == 0x89B0, gvm_obs);
 
 class VehicleComponentMgr {
 public:
     TrailComponentAllocHandle AllocTrailComponent();
     void FreeTrailComponent(VehicleTrailComponent **trail);
-};
-
-class LaneTrackDataService {
-public:
-    SpatialRoadProxyHandle AllocSpatialRoadProxy();
 };
 
 struct VehicleEngineDirectory {
@@ -659,6 +681,10 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_isGhost) == 0x5E8, gv_ghost);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_damageGraceGuard) == 0x5EC, gv_dgg);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_hasDeletionListeners) == 0x5EF, gv_dellist);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_hasPendingVisualDamage) == 0x5F2, gv_hpvd);
+#if defined(_MSC_VER) && !defined(__clang__)
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_controlProxyMode2) == 0x550, gv_control_mode2);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_spatialRoadProxy) == 0x578, gv_road_proxy);
+#endif
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicle) == 0x5F4, gv_size);
 
 struct UncheckedIteratorTag {

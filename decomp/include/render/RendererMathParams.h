@@ -2,6 +2,8 @@
 #define RENDERER_MATH_PARAMS_H
 
 #include "common/dsf_base.h"
+#include "render/ResourceManagerService.h"
+#include "render/ShaderParamBlock.h"
 
 struct Vec2f {
     float x;
@@ -87,76 +89,10 @@ struct FrameArena {
     uint32_t high_cursor;
 };
 
-struct ShaderParamAllocator {
-    virtual void Free(void *ptr);
-    virtual void *Alloc(uint32_t size, uint32_t align);
-};
-
-struct ShaderParamKey {
-    uint32_t type;
-    uint32_t id;
-};
-
-struct ShaderParamValue {
-    union {
-        struct {
-            uint32_t d0;
-            uint32_t d1;
-        };
-        float    scalar;      // type 2
-        uint64_t texture_uid; // type 5
-    };
-    uint32_t d2;
-    uint32_t d3;
-};
-DSF_LAYOUT_ASSERT(sizeof(ShaderParamValue) == 0x10, shader_param_value_size);
-
-struct ShaderViewId {
-    uint32_t id;
-};
-
-struct ShaderParamBlock {
-    uint32_t              capacity;     // +0x00
-    uint32_t              count;        // +0x04
-    ShaderParamValue     *values_array; // +0x08
-    ShaderParamKey       *keys_array;   // +0x0C
-    void                 *aux_array;    // +0x10
-    uint32_t              field_14;     // +0x14
-    uint32_t              field_18;     // +0x18
-    uint8_t               field_1c;     // +0x1C
-    uint8_t               pad_1d[3];    // +0x1D
-    ShaderParamAllocator *allocator;    // +0x20
-
-    void AddScalar(const uint32_t *param_id, float value);
-    void UnregisterTextureRefs();
-    void AddMatrixPtr(const uint32_t *param_id, const Mat44Ex *mat);
-    void AddMatrixCopy(const uint32_t *param_id, const Mat44Ex *mat);
-    void AddMatrixArrayCopy(const uint32_t *param_id, const Mat44Ex *mats, int count);
-    void AddNamedMatrixCopy(const uint32_t *param_id, int index, ShaderViewId view_id, const Mat44Ex *mat);
-    void AddNamedMatrixArrayCopy(const uint32_t *param_id, int index, ShaderViewId view_id, const Mat44Ex *mats, int count);
-    void AddNamedVec4Copy(const uint32_t *param_id, int index, ShaderViewId view_id, Vec4Ex vec);
-};
-DSF_LAYOUT_ASSERT(sizeof(ShaderParamBlock) == 0x24, shader_param_block_size);
-
-static inline uint32_t AlignShaderSize(uint32_t bytes) {
-    return (bytes + 15u) & ~15u;
-}
-
-template <typename T>
-static inline T *AlignShaderArray(void *start) {
-    return reinterpret_cast<T *>(AlignShaderSize(reinterpret_cast<uint32_t>(start)));
-}
-
 struct ResourceObjectPoolOwner {
     uint8_t pad[0x284C];
 
     void SelectActivePool(int32_t set_index, uint8_t flag, uint32_t slot_index, uint32_t arg4);
-};
-
-struct ResourceManager {
-    uint8_t pad[0x10];
-
-    void UnregisterRef(void *ref_ptr);
 };
 
 struct RenderViewTable {

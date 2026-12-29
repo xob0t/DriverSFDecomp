@@ -600,7 +600,7 @@ void OnlineAccessManager::ShowConnectingOverlay(int32_t reqType) {
         reqType != 12) {
         FrontendOverlayManager *overlay = Engine::GetFrontendOverlayManager().ptr;
         if (overlay != 0 && &overlay->m_errorMsgMgr != 0) {
-            overlay->m_errorMsgMgr.OpenConnectingAscii(
+            overlay->m_errorMsgMgr.OpenConnectingAscii<OnlineAccessManager>(
                 3,
                 &m_dialogCallbackTracker,
                 this,

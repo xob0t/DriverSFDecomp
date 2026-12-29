@@ -2,16 +2,16 @@
 #define DSF_SPIKE_LUA_RACE_ATLAS_MODULES_H
 
 #include "dsf_decomp.h"
+#include "lua/LuaVec4f.h"
+#include "common/RoadSegment.h"
+#include "lua/ReflectedLuaEntry.h"
+#include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
-
-struct lua_State;
-
-typedef int (__cdecl *lua_CFunction)(lua_State *L);
 
 enum {
     LUA_REGISTRYINDEX = -10000,
@@ -31,34 +31,12 @@ struct luaL_Reg {
     lua_CFunction func;
 };
 
-struct ReflectedLuaEntry {
-    const char         *name;
-    lua_CFunction       func;
-    const char * const *upvalueKeys;
-    const char         *docstring;
-};
-
-struct ReflectedLuaEnumEntry {
-    const char *name;
-    int32_t     value;
-};
-
-struct LuaVec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    LuaVec4f() {}
-    LuaVec4f(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
-};
-
 extern "C" {
     int __cdecl lua_type(lua_State *L, int idx);
     int __cdecl lua_isnumber(lua_State *L, int idx);
     int __cdecl lua_isvector(lua_State *L, int idx);
     float __cdecl lua_tonumber(lua_State *L, int idx);
-    uint32_t __cdecl lua_tointeger_u(lua_State *L, int idx);
+    int __cdecl lua_tointeger_u(lua_State *L, int idx);  // Signed conversion. Callers store the result in uint32_t.
     int __cdecl lua_toboolean(lua_State *L, int idx);
     void __cdecl lua_pushnil(lua_State *L);
     void __cdecl lua_pushnumber(lua_State *L, float n);
@@ -176,13 +154,6 @@ class LuaFunctionTable {
 public:
     const ReflectedLuaEntry *m_entries;
     void Register(lua_State *L, const ReflectedLuaEntry *entries);
-};
-
-class LuaEnumTable {
-public:
-    int32_t m_forwardRef;
-    int32_t m_reverseRef;
-    void Register(lua_State *L, const ReflectedLuaEnumEntry *entries);
 };
 
 struct ModuleNameBuf {
@@ -336,16 +307,6 @@ struct RoadSampleHint {
 };
 
 DSF_STATIC_ASSERT(sizeof(RoadSampleHint) == 0x10, road_hint_size);
-
-class RoadSegment {
-public:
-    uint8_t m_data[0x34];
-
-    Mat44f GetTransformAtDistanceAndLateral(float distAlong, float distAcross, RoadSampleHint *hint) const;
-    Mat44f GetFrameAtDistance(float distAlong, RoadSampleHint *hint) const;
-};
-
-DSF_STATIC_ASSERT(sizeof(RoadSegment) == 0x34, road_seg_size);
 
 typedef bool (__cdecl *RoadAtlasFilterFn)(const RoadSegment *seg);
 extern bool __cdecl RoadAtlas_IsRoadAllowedForSpawn(const RoadSegment *seg);

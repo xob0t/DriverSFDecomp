@@ -6,7 +6,9 @@
 #include "common/GameWorldCoordinator.h"
 #include "common/LocalPlayerCountService.h"
 #include "common/PerformanceCounter.h"
+#include "ui/FrontendOverlayManager.h"
 #include "ui/HudUnlockItems.h"
+#include "ui/TextureSlot.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
@@ -31,7 +33,6 @@ class PlatformHost;
 class ProfileManager;
 class ZapController;
 class GamerTagManager;
-class FrontendOverlayManager;
 class MinimapManager;
 class RenderTarget;
 class UiTextRenderer;
@@ -41,7 +42,6 @@ class MmDkCResText;
 class MmDkCResSprite;
 class MmDkPage;
 class MmDkMenu;
-class TextureSlot;
 
 class MenuController;
 class MenuDescriptor;
@@ -233,13 +233,6 @@ public:
     virtual const uint16_t *GetWorldIconString();                              // +0x1DC (119)
 };
 
-class FrontendOverlayManager {
-public:
-    DSF_VSLOT_PAD_4(f0);
-    DSF_VSLOT_PAD_4(f1);
-    virtual int32_t GetTimeMs(); // +0x20 (slot 8)
-};
-
 class RenderTarget {
 public:
     virtual void r0();
@@ -335,11 +328,6 @@ public:
     virtual void t5_1(); // +0xB4 (45)
     virtual void t5_2(); // +0xB8 (46)
     virtual void SetString(const char *text); // +0xBC (47)
-};
-
-class TextureSlot {
-public:
-    void SetUid(uint64_t uid);
 };
 
 class MmDkCResSprite {

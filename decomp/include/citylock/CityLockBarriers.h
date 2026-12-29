@@ -2,6 +2,7 @@
 #define DSF_DECOMP_CITYLOCK_BARRIERS_H
 
 #include "dsf_decomp.h"
+#include "citylock/RouteArrowsManager.h"
 #include "common/RoadSplineSpan.h"
 #include <stddef.h>
 #include <string.h>
@@ -46,7 +47,6 @@ extern void __cdecl LuaCallback_InvokeVoid(lua_State *L, int32_t luaRef);
 extern void __cdecl LuaCallback_ReleaseRef(lua_State *L, int32_t luaRef);
 
 extern void __cdecl PhysicsWall_DestroyBody(void *body);
-extern void __cdecl PhysicsWall_InitInlineStorage(void *buf, uint32_t size);
 
 struct CityLockBarrierSegment {
     Vec4f m_pos;   // +0x00
@@ -168,174 +168,7 @@ extern uint32_t g_ShaderConstId_CityLockOverlayStyle;
 extern uint32_t g_ShaderParam_CityLockMaskTexture;
 extern uint64_t g_CityLockDefaultMaskTextureId;
 
-struct CityLockBarrierVisualSlot {
-    uint32_t m_lowerMarkerId; // +0x00
-    uint32_t m_upperMarkerId; // +0x04
-    bool8_t  m_isFree;        // +0x08
-    uint8_t  m_pad_09[3];     // +0x09
-
-    CityLockBarrierVisualSlot();
-};
-
-struct PhysicsWallInlineStorage {
-    uint8_t        m_buf[0x70]; // +0x00
-    void *volatile m_ptr;       // +0x70
-
-    PhysicsWallInlineStorage() : m_ptr(0) {
-        m_ptr = m_buf;
-        PhysicsWall_InitInlineStorage(m_buf, 0x70);
-    }
-};
-
-class __declspec(align(16)) CityLockPhysicsWall {
-public:
-    void                    *m_physicsBody; // +0x00
-    uint8_t                  m_pad_04[0x0C];// +0x04
-    PhysicsWallInlineStorage m_storage;     // +0x10..+0x83
-    uint8_t                  m_pad_84[0x0C];// +0x84..+0x8F
-
-    __declspec(noinline) CityLockPhysicsWall();
-    __declspec(noinline) void Destroy();
-    void Create(Vec4f pos, Vec4f dir, float width);
-};
-
-class __declspec(align(16)) CityLockActiveBarrier {
-public:
-    CityLockBarrierSegment *m_segment;         // +0x00
-    uint8_t                 m_pad_04[0x0C];    // +0x04
-    CityLockPhysicsWall     m_physicsWall;     // +0x10..+0x9F
-    bool8_t                 m_hasVisualSlot;   // +0xA0
-    uint8_t                 m_pad_A1[3];       // +0xA1
-    uint32_t                m_visualSlotIndex; // +0xA4
-    uint8_t                 m_pad_A8[8];       // +0xA8..+0xAF
-
-    CityLockActiveBarrier();
-    __declspec(noinline) CityLockActiveBarrier(const CityLockActiveBarrier &src);
-    ~CityLockActiveBarrier();
-
-    __declspec(noinline) void  Reset();
-    void  SpawnPhysicsWall();
-    __declspec(noinline) void  DestroyPhysicsWall();
-    float GetDistanceToNearestPlayer() const;
-};
-
-struct CityLockActiveBarrierNode {
-    CityLockActiveBarrierNode *prev;         // +0x00
-    CityLockActiveBarrierNode *next;         // +0x04
-    uint8_t                    pad_08[8];    // +0x08
-    uint8_t                    storage[0xB0];// +0x10..+0xBF (raw storage for CityLockActiveBarrier)
-
-    CityLockActiveBarrier *ValuePtr() {
-        return reinterpret_cast<CityLockActiveBarrier *>(storage);
-    }
-};
-
-struct CityLockActiveBarrierSentinel {
-    CityLockActiveBarrierNode *prev; // +0x00
-    CityLockActiveBarrierNode *next; // +0x04
-};
-
-struct CityLockActiveBarrierList {
-    CityLockActiveBarrierNode     *pool_free_head; // +0x00
-    uint32_t                       free_count;     // +0x04
-    uint32_t                       active_count;   // +0x08
-    uint32_t                       pad_0C;         // +0x0C
-    CityLockActiveBarrierNode      nodes[12];      // +0x10..+0x90F (12 * 0xC0 = 0x900)
-    CityLockActiveBarrierSentinel  sentinel;       // +0x910..+0x917 (total 0x918)
-
-    struct Iterator {
-        CityLockActiveBarrierNode *node;
-        Iterator() : node(0) {}
-        Iterator(CityLockActiveBarrierNode *n) : node(n) {}
-    };
-
-    ~CityLockActiveBarrierList() {
-        for (CityLockActiveBarrierNode *it = sentinel.next;
-             it != reinterpret_cast<CityLockActiveBarrierNode *>(&sentinel);
-             it = it->next) {
-            it->ValuePtr()->~CityLockActiveBarrier();
-        }
-    }
-
-    void Clear() {
-        CityLockActiveBarrierNode *end = reinterpret_cast<CityLockActiveBarrierNode *>(&sentinel);
-        for (CityLockActiveBarrierNode *it = sentinel.next; it != end; it = it->next) {
-            it->ValuePtr()->~CityLockActiveBarrier();
-        }
-        sentinel.next = end;
-        sentinel.prev = end;
-        pool_free_head = nodes;
-        free_count = 0;
-        active_count = 0;
-    }
-
-    Iterator EraseNode(Iterator it);
-    void     PushBack(const CityLockActiveBarrier &src);
-    Iterator InsertBefore(Iterator beforeIt, const CityLockActiveBarrier &src);
-};
-
-class CityLockManager {
-public:
-    uint8_t                   m_pad_000[0x10];
-    uint32_t                  m_defaultRoadMaskPtr;        // +0x10
-    bool8_t                   m_minimapMaskEnabled;        // +0x14
-    uint8_t                   m_pad_015[3];                // +0x15
-    Vec4f                     m_maskUvTransform;           // +0x18
-    Vec4f                     m_lastPushbackPos;           // +0x28
-    int32_t                   m_lastPushbackLocalId;       // +0x38
-    CityLockBarrierVisualSlot m_barrierVisualSlots[12];    // +0x3C..+0xCB
-    uint8_t                   m_pad_0CC[4];                // +0xCC
-    CityLockActiveBarrierList m_activeBarrierList;         // +0xD0..+0x9E7
-    uint8_t                   m_pad_9E8[0x60];             // +0x9E8..+0xA47
-    int32_t                   m_worldOverlayMode;          // +0xA48
-    bool8_t                   m_trackFocusFromCamera;      // +0xA4C
-    uint8_t                   m_pad_A4D;                   // +0xA4D
-    bool8_t                   m_barrierQueryEnabled;       // +0xA4E
-    bool8_t                   m_suppressWorldMask;         // +0xA4F
-    float                     m_barrierFadeInnerRadius;    // +0xA50
-    float                     m_barrierActivateDistParam;  // +0xA54
-    float                     m_barrierCullDistParam;      // +0xA58
-    float                     m_upperBarrierHeightOffset;  // +0xA5C
-    bool8_t                   m_spawnPhysicsWalls;         // +0xA60
-    bool8_t                   m_pushbackEnabled;           // +0xA61
-    uint8_t                   m_pad_A62;                   // +0xA62
-    bool8_t                   m_cityLockEnabled;           // +0xA63
-    int32_t                   m_spoolState;                // +0xA64
-    uint16_t                  m_pad_A68;                   // +0xA68
-    uint16_t                  m_pendingPackageId;          // +0xA6A
-    float                     m_pushbackThresholdDistance; // +0xA6C
-    float                     m_boundaryParamA70;          // +0xA70
-    float                     m_worldGridExtents[4];       // +0xA74
-    bool8_t                   m_boundaryActive;            // +0xA84
-    uint8_t                   m_pad_A85[3];                // +0xA85
-    uint64_t                  m_activeMaskTextureId;       // +0xA88
-    uint16_t                  m_loadedPackageId;           // +0xA90
-    uint8_t                   m_pad_A92[2];                // +0xA92
-    int32_t                   m_luaLoadCallbackRef;        // +0xA94
-    Vec4f                     m_closestBoundaryPoint;      // +0xA98
-    float                     m_boundaryDistanceMetric;    // +0xAA8
-    Vec4f                     m_cachedEdgeTangent;         // +0xAAC
-
-    void       BindBoundaryShaderParams(ShaderParamBlock *block, bool8_t isMinimap);
-    void       ComputeClosestBoundaryPoint(const Vec4f *queryPos);
-    Mat44fInit BuildBoundaryTransformAtPoint(const Vec4f *queryPos);
-
-    void          TriggerProgressionBoundaryPushback(Vec4f pos, int32_t localId);
-    void          BindWorldOverlayShaderParams(ShaderParamBlock *block);
-    void          BindMinimapShaderParams(ShaderParamBlock *block);
-    RoadMaskRange GetLockedRoadMaskRange();
-    bool          IsRoadAllowed(uint32_t roadId);
-    void          HideBarrierVisualSlot(CityLockBarrierVisualSlot *slot);
-    __declspec(noinline) float GetSignedDistanceToBoundary(const Vec4f &queryPos);
-    float         GetSignedDistanceAndClosestPoint(const Vec4f *queryPos, Vec4f *outClosestPoint);
-    __declspec(noinline) void UnrequestSpooledLockPackage();
-    ~CityLockManager();
-    void          ShutdownActiveBarriers();
-    __declspec(noinline) void ClearActiveBarriers();
-    bool          InsideLockedArea(Vec4f pos);
-    void          RequestLockPackage(uint32_t packageEntityId);
-    void          OnLockPackageSpoolEvent(int32_t resourceKind);
-};
+#include "citylock/CityLockManager.h"
 
 struct LineSegmentQuery {
     Vec4f m_segStart;      // +0x00
@@ -399,28 +232,6 @@ public:
     void ProcessRoadSectionsRange(RoadChunk *chunk, RoadSplineSpan *sectionsBase, uint32_t endIdx, uint32_t startIdx);
     void TestRoadChunkCrossing(RoadChunk *chunk);
     void GenerateFromRoadNetwork();
-};
-
-struct RouteArrowsPlayerSlot {
-    uint8_t  m_pad_0000[0x2370];
-    uint32_t m_activeArrowColour;   // +0x2370
-    uint32_t m_inactiveArrowColour; // +0x2374
-    float    m_distanceInFront;     // +0x2378
-    float    m_distanceBehind;      // +0x237C
-    bool8_t  m_isHidden;            // +0x2380
-    bool8_t  m_simpleDrawMode;      // +0x2381
-    uint8_t  m_pad_2382[0x1E];      // +0x2382..+0x239F (total 0x23A0)
-};
-
-class RouteArrowsManager {
-public:
-    RouteArrowsPlayerSlot m_slots[2];
-
-    void SetSimpleDrawMode(int32_t playerIdx, bool8_t enabled);
-    void SetActiveArrowColour(int32_t playerIdx, uint32_t rgbaPacked);
-    void SetInactiveArrowColour(int32_t playerIdx, uint32_t rgbaPacked);
-    void SetDistanceToShowArrowsInFront(int32_t playerIdx, float distanceM);
-    void SetDistanceToShowArrowsBehind(int32_t playerIdx, float distanceM);
 };
 
 #endif // DSF_DECOMP_CITYLOCK_BARRIERS_H

@@ -2,6 +2,11 @@
 #define DSF_SPIKE_LUA_SPAWN_ROUTES_MODULES_H
 
 #include "dsf_decomp.h"
+#include "lua/LuaVec4f.h"
+#include "citylock/RouteArrowsManager.h"
+#include "cutscene/CutsceneDirector.h"
+#include "lua/ReflectedLuaEntry.h"
+#include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
 #include <stddef.h>
 #include <malloc.h>
@@ -9,10 +14,6 @@
 #include <intrin.h>
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
-
-struct lua_State;
-
-typedef int (__cdecl *lua_CFunction)(lua_State *L);
 
 enum {
     LUA_REGISTRYINDEX = -10000,
@@ -34,41 +35,12 @@ struct luaL_Reg {
     lua_CFunction func;
 };
 
-struct ReflectedLuaEntry {
-    const char         *name;
-    lua_CFunction       func;
-    const char * const *upvalueKeys;
-    const char         *docstring;
-};
-
-struct ReflectedLuaEnumEntry {
-    const char *name;
-    int32_t     value;
-};
-
 __declspec(align(8)) struct LuaVec2f {
     float x;
     float y;
 
     LuaVec2f() {}
     LuaVec2f(float px, float py) : x(px), y(py) {}
-};
-
-struct LuaVec4f {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    LuaVec4f() {}
-    LuaVec4f(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
-    LuaVec4f &operator=(const LuaVec4f &rhs) {
-        x = rhs.x;
-        y = rhs.y;
-        z = rhs.z;
-        w = rhs.w;
-        return *this;
-    }
 };
 
 struct ColourRGBA8 {
@@ -114,9 +86,7 @@ extern void __cdecl GameAllocator_Free(void *ptr);
 class SpoolSystem;
 class SpoolCentreManager;
 class TrafficSpooler;
-class RouteArrowsManager;
 class RoadSpawnSearchManager;
-class CutsceneDirector;
 class GameVehicleManager;
 
 struct EngineDirectory {
@@ -219,15 +189,6 @@ public:
     void Register(lua_State *L, const ReflectedLuaEntry *entries);
 };
 
-class LuaEnumTable {
-public:
-    int32_t m_forwardRef;
-    int32_t m_reverseRef;
-    void Register(lua_State *L, const ReflectedLuaEnumEntry *entries);
-    int32_t StringToInt(lua_State *L, const char *name);
-    const char *IntToString(lua_State *L, int32_t value);
-};
-
 struct ModuleNameBuf {
     char data[33];
 
@@ -322,7 +283,7 @@ extern LuaEnumTable g_RoadDirectionEnums;
 extern const ReflectedLuaEnumEntry g_LuaReflEnum_RoadDirection[];
 
 // ---------------------------------------------------------------------------
-// SpoolSystem, SpoolCentreManager, TrafficSpooler, CutsceneDirector
+// SpoolSystem, SpoolCentreManager, TrafficSpooler
 // ---------------------------------------------------------------------------
 class SpoolSystem {
 public:
@@ -357,11 +318,6 @@ public:
 DSF_STATIC_ASSERT(offsetof(TrafficSpooler, m_pendingQueueA) == 0xC8, ts_pending_a);
 DSF_STATIC_ASSERT(offsetof(TrafficSpooler, m_pendingOpQueue) == 0x9A0, ts_pending_op);
 DSF_STATIC_ASSERT(offsetof(TrafficSpooler, m_playerSwapState) == 0xDAC, ts_swap_state);
-
-class CutsceneDirector {
-public:
-    bool HintNext(int32_t cutsceneId);
-};
 
 // ---------------------------------------------------------------------------
 // Spawn & RoadSpawn types
@@ -501,19 +457,6 @@ public:
         RoadSpawnScorerBase *scorer,
         RoadSpawnCandidateArray *candidates,
         RoadSpawnCandidate *outBest);
-};
-
-// ---------------------------------------------------------------------------
-// RouteArrowsManager
-// ---------------------------------------------------------------------------
-class RouteArrowsManager {
-public:
-    void SetHidden(int32_t playerIdx, bool8_t hidden);
-    void SetSimpleDrawMode(int32_t playerIdx, bool8_t simpleDraw);
-    void SetDistanceToShowArrowsInFront(int32_t playerIdx, float dist);
-    void SetDistanceToShowArrowsBehind(int32_t playerIdx, float dist);
-    void SetActiveArrowColour(int32_t playerIdx, uint32_t rgbaPacked);
-    void SetInactiveArrowColour(int32_t playerIdx, uint32_t rgbaPacked);
 };
 
 #endif // DSF_SPIKE_LUA_SPAWN_ROUTES_MODULES_H

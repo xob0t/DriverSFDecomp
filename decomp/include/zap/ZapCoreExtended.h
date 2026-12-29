@@ -2,15 +2,17 @@
 #define DSF_SPIKE_ZAP_REM_A_H
 
 #include "dsf_decomp.h"
-#include "common/LaggedFibRng.h"
+#include "citylock/CityLockManager.h"
+#include "zap/ZapAutoPilot.h"
 #include "zap/ZapShieldZoneMgr.h"
 #include "zap/ZapCameraHandle.h"
 #include "common/DeletionListenerPtr.h"
-#include "network/ObjPtrHandle.h"
+#include "network/SNVMgrCalls.h"
 #include "zap/ZapComponentBase.h"
 #include "zap/ZapVehiclePool.h"
-#include "camera/CameraPtr.h"
+#include "camera/CameraSystemService.h"
 #include "zap/ZapLevelSettings.h"
+#include "audio/OneShotSoundManagerService.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -101,11 +103,7 @@ struct SpatialRoadProxy {
     RoadSegment *m_roadSegment; // +0x78
 };
 
-class IVehicleDeletionListener {
-public:
-    virtual ~IVehicleDeletionListener() {}
-    virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
-};
+#include "zap/ZapVisualComponent.h"
 
 class GameVehicle {
 public:
@@ -159,11 +157,6 @@ public:
 // ZapTransitionEnterL0.h supplies the public Camera base. Only the base is used here.
 class ZapCamera : public Camera {};
 
-class CameraSystem {
-public:
-    CameraPtr GetCameraByViewport(int32_t viewportId);
-};
-
 class ShiftCoronaRenderer {
 public:
     void SetPanOffset(Vec4f offset);
@@ -189,25 +182,12 @@ public:
     void PlayZapZoomDeniedSound(bool isZoomOut);
 };
 
-class OneShotSoundManager {
-public:
-    uint32_t PlayUIOrCountdownByEventId(uint32_t eventId, bool8_t preventDuplicate);
-    void Stop(uint32_t handle);
-    uint32_t PlayAtPositionByEventId(uint32_t eventId, const Vec4f *pos, const Vec4f *fwd, const Vec4f *vel, int32_t p5, bool p6);
-    void UpdatePosition(uint32_t handle, const Vec4f *pos, const Vec4f *fwd, const Vec4f *vel);
-};
-
 class MinimapMarkerManager {
 public:
     void SetWorldMarkerVisible(uint32_t handle, bool visible);
     void SetWorldMarkerPosition(uint32_t handle, const Vec4f *pos);
     void SetWorldMarkerScale(uint32_t handle, const Vec4f *scale);
     void SetWorldMarkerColour(uint32_t handle, const Vec4f *colour);
-};
-
-class CityLockManager {
-public:
-    void SetShaderFocusOverride(Vec4f focusPos);
 };
 
 class SNV {
@@ -217,12 +197,6 @@ public:
     uint8_t m_pad_14[0xA8];
     int32_t m_trafficLaneTrackId;  // +0xBC
     int32_t m_trafficVehicleIndex; // +0xC0
-};
-
-class SNVMgr {
-public:
-    SNVHandle FindById(uint32_t id);
-    ObjPtrHandle<SNV> FindByGameVehicle(ObjPtrHandle<GameVehicle> veh);
 };
 
 class NetworkController {
@@ -437,50 +411,6 @@ struct FloatArrayIter {
 
     Vec4f *DivSplatVec4(Vec4f *out, const FloatArrayIter *other) const;
 };
-
-// ---- ZapAutoPilot ----
-struct RouteStep {
-    RoadSegment *m_roadSegment;
-    uint32_t     m_direction;
-};
-
-struct ZapAutoPilotRoute {
-    RouteStep m_steps[8];
-    uint32_t  m_count;
-};
-
-class ZapAutoPilot {
-public:
-    LaggedFibRng      m_rng;                     // +0x00
-    int32_t           m_autopilotMode;           // +0x48
-    ZapAutoPilotRoute m_plannedRoute;            // +0x4C
-    Vec4f             m_destinationPos;          // +0x90
-    Vec4f             m_currentPos;              // +0xA0
-    Mat44f            m_lookaheadNear;           // +0xB0
-    Mat44f            m_lookaheadFar;            // +0xF0
-    RoadSegment      *m_destinationRoadSegment;  // +0x130
-    RoadSegment      *m_currentRoadSegment;      // +0x134
-    uint32_t          m_roadDirection;           // +0x138
-    float             m_distanceAlongRoad;       // +0x13C
-    void             *m_activeJunctionTurn;      // +0x140
-    uint8_t           m_pad_144[0x24];           // +0x144..+0x167
-    int32_t           m_vehicleFollowTimerTicks; // +0x168
-    GameVehicle      *m_followedVehicle;         // +0x16C
-    float             m_followedVehicleZapTimer; // +0x170
-    GameVehicle      *m_targetVehicle;           // +0x174
-
-    void ResolveDirectionToTargetVehicle();
-    void CheckTargetVehicleProximityCapture();
-    void Reset();
-    void UpdateFreeRoamMode();
-    void UpdateTargetChaseMode();
-    void Update();
-};
-DSF_STATIC_ASSERT(offsetof(ZapAutoPilot, m_autopilotMode) == 0x48, off_ap_mode);
-DSF_STATIC_ASSERT(offsetof(ZapAutoPilot, m_currentPos) == 0xA0, off_ap_pos);
-DSF_STATIC_ASSERT(offsetof(ZapAutoPilot, m_currentRoadSegment) == 0x134, off_ap_seg);
-DSF_STATIC_ASSERT(offsetof(ZapAutoPilot, m_vehicleFollowTimerTicks) == 0x168, off_ap_ticks);
-DSF_STATIC_ASSERT(offsetof(ZapAutoPilot, m_targetVehicle) == 0x174, off_ap_target);
 
 // ---- RoadNavProbeResult & ZapRoadTracker ----
 struct RoadNavProbeResult {
@@ -732,73 +662,20 @@ public:
 };
 DSF_STATIC_ASSERT(sizeof(ZapCameraTargetController) == 0x88, ZapCameraTargetController_size);
 
-// ---- ZapShiftTargetVisual & ZapClipPlaneController & ZapVisualController ----
-class ZapShiftTargetVisual {
-public:
-    virtual ~ZapShiftTargetVisual();
-};
-
 extern int32_t __cdecl ClassFactory_ClassOf(const void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 
 template <typename T>
-struct ClassFactoryPtr {
-    T *m_ptr;
-    void Release() {
-        T *obj = m_ptr;
-        int32_t classId = ClassFactory_ClassOf(obj);
-        if (classId != 0x5B) {
-            obj->~T();
-            ClassFactory_FreeObject(classId, obj);
-        } else {
-            delete obj;
-        }
+inline void ClassFactoryPtr<T>::Release() {
+    T *obj = m_ptr;
+    int32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        obj->~T();
+        ClassFactory_FreeObject(classId, obj);
+    } else {
+        delete obj;
     }
-};
-
-class ZapClipPlaneController {
-public:
-    float                m_nearZ[4]; // +0x00
-    float                m_farZ[4];  // +0x10
-    PlayerZapController *m_owner;    // +0x20
-
-    void SyncWithZapCamera(ZapCameraHandle zapCamera);
-};
-
-class ZapVisualController : public ZapComponentBase, public IVehicleDeletionListener {
-public:
-    ZapClipPlaneController                m_clipPlaneCtrl;        // +0x18..+0x3B
-    uint8_t                               m_pad_3C[0x7C];         // +0x3C..+0xB7
-    float                                 m_blockedFadeTimer;     // +0xB8
-    uint8_t                               m_pad_BC[0x10];         // +0xBC..+0xCB
-    bool8_t                               m_targetBlockedFlag;    // +0xCC (PlayerZapController +0x520)
-    uint8_t                               m_pad_CD[2];
-    bool8_t                               m_coronaVisible;        // +0xCF
-    uint8_t                               m_pad_D0[4];
-    ClassFactoryPtr<ZapShiftTargetVisual> m_shiftRenderEffect;    // +0xD4
-    uint8_t                               m_pad_D8[4];
-    float                                 m_defaultCoronaParam;   // +0xDC
-    float                                 m_overrideCoronaParam;  // +0xE0
-    uint32_t                              m_baseCoronaType;       // +0xE4
-    uint32_t                              m_overrideCoronaType;   // +0xE8
-    bool8_t                               m_coronaOverrideActive; // +0xEC
-    uint8_t                               m_pad_ED[3];
-
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapVisualController();
-    virtual void SetEnabled(bool enabled);
-    virtual void Update();
-    virtual void OnVehicleDeleted(GameVehicle *veh);
-    void UpdateLevel5RenderDetail();
-    void SetCoronaVisible(bool visible);
-    void UpdateCoronaFromPanInput();
-    void SetOrOverrideCorona(uint32_t coronaType, float unusedParam, bool8_t isOverride);
-    void PlayZoomInDeniedSound();
-    void PlayZoomOutDeniedSound();
-    void DestroyShiftRenderEffect();
-    void OnLevelChanged_UpdateClipPlanes(const ZapLevel &cur, const ZapLevel &req);
-};
-DSF_STATIC_ASSERT(sizeof(ZapVisualController) == 0xF0, ZapVisualController_size);
+}
 
 // ---- ZapCallbackMgr ----
 class ZapCallbackMgr {

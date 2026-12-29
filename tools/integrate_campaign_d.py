@@ -134,6 +134,29 @@ def merge_rec(existing: dict, incoming: dict, prefer_new_over_generic: bool = Tr
     return out
 
 
+def reconcile_device_field(record: dict) -> dict:
+    """Keep the wrapper's name off its +4 device pointer after shard merges."""
+    if (record.get("build") != "pc-1.04" or record.get("kind") != "global"
+            or parse_hex_int(record.get("va")) != 0x019B0CD4):
+        return record
+    wrapper = "g_D3D9Device"
+    aliases = record.get("aliases", [])
+    if record["name"] != wrapper and wrapper not in aliases:
+        return record
+    result = dict(record)
+    if result["name"] == wrapper:
+        result["name"] = "g_D3D9Device_device"
+    result["aliases"] = [a for a in aliases if a not in (wrapper, result["name"])]
+    evidence = norm_ev(record.get("evidence"), "")
+    reason = ("TU-35 also called this slot g_D3D9Device. The wrapper starts at 019B0CD0. "
+              "The call at 00BB02E9 passes its +4 field as the CreateDevice output. "
+              "00BB1566 through 00BB1575 release that pointer and clears the field.")
+    if reason not in evidence["static"]:
+        evidence["static"].append(reason)
+    result["evidence"] = evidence
+    return result
+
+
 def is_vtable_global(name: str, gtype: str, notes: str) -> bool:
     nl = name.lower()
     tl = gtype.lower()
@@ -451,6 +474,7 @@ def main() -> int:
 
     fn_list = sorted(fmap.values(), key=lambda r: int(r["rva"], 16))
     gl_list = sorted(gmap.values(), key=lambda r: int(r["rva"], 16))
+    gl_list = [reconcile_device_field(row) for row in gl_list]
     vt_list = sorted(vmap.values(), key=lambda r: int(r["rva"], 16))
     fl_list = sorted(fixed_flmap.values(), key=lambda r: (r["struct_name"], int(r["offset"], 16)))
 

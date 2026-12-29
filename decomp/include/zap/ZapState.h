@@ -3,7 +3,6 @@
 
 #include "dsf_decomp.h"
 #include "zap/ZapComponentBase.h"
-#include "camera/CameraPtr.h"
 #include "zap/ZapSettings.h"
 
 class PlayerZapController;
@@ -32,11 +31,6 @@ public:
         m_zapTargetHeight = h;
         m_zapHeightDirty = true;
     }
-};
-
-class CameraSystem {
-public:
-    CameraPtr GetCameraByViewport(int32_t viewportId);
 };
 
 class Engine {
@@ -120,12 +114,7 @@ public:
     void AbortActiveTask();
 };
 
-class ZapVisualController : public ZapComponentBase {
-public:
-    uint8_t m_pad_14[0xDC];
-
-    void OnLevelChangedUpdateClipPlanes(const ZapLevel &current, const ZapLevel &requested);
-};
+#include "zap/ZapVisualComponent.h"
 
 class ZapCallbackMgr {
 public:
@@ -224,5 +213,11 @@ public:
 
     void                 ForceLevelsExact(ZapLevel currentLevel, ZapLevel requestedLevel, float progress, float cameraLevel);             // +0xEE1
 };
+
+typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE4) ? 1 : -1];
+// VC9 supports offsetof on these non-standard-layout types.
+#if defined(_MSC_VER) && !defined(__clang__)
+typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
+#endif
 
 #endif // DSF_DECOMP_ZAP_STATE_H

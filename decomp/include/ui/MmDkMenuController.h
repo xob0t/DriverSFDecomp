@@ -2,6 +2,7 @@
 #define DSF_SPIKE_MMDK_MENU_CONTROLLER_H
 
 #include "common/dsf_base.h"
+#include "ui/MenuScreen.h"
 #include <stddef.h>
 #include <string.h>
 #include <wchar.h>
@@ -280,11 +281,6 @@ public:
 class MmDkTimelineManager {
 public:
     void *FindTimeline(const char *timelineName);
-};
-
-class MenuScreen {
-public:
-    void DispatchPageEvent(uint32_t eventArgA, uint32_t eventArgB, uint32_t eventKind);
 };
 
 // 0x00504370 passes the page unchanged to MenuPage::SetElementVisible.

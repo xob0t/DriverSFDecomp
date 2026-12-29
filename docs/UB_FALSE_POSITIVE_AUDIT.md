@@ -2,7 +2,355 @@
 
 ## Current PC 1.04 source review
 
-At `03035c0`, both strict reports agree on **0 CRITICAL, 0 HIGH, 210 MEDIUM and 1,038 LOW** findings with no parse errors. The audit covers 105 translation units, 171 headers, 3,507 annotations and 160 size overrides.
+At `b8d9a81`, both strict reports agree on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The additional adapter extents and two binding methods leave all 1,156 findings unchanged.
+
+## Earlier review at `e832394`
+
+At `e832394`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The shared Lua vector and traffic pool caller labels retain all 1,156 findings. The two vector name pairs remain separate COFF externals.
+
+## Earlier review at `7fbe9ec`
+
+At `7fbe9ec`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The five Lua consumers use one four-float definition. The component copy is local to the spool getter. All 1,156 findings are retained and no new cast is needed.
+
+## Earlier review at `5ab288b`
+
+At `5ab288b`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The receiver corrections leave the 1,156 findings unchanged. The matrix setter trial remains isolated.
+
+## Earlier review at `1d28707`
+
+At `1d28707`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+All 1,156 findings reproduce after the menu, Lua and storage changes. The separate vector reader trial stays outside the checkpoint.
+
+## Earlier review at `7b850d4`
+
+At `7b850d4`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The 21 controller and listener slot records leave all 1,156 findings unchanged.
+
+## Earlier review at `4055369`
+
+At `4055369`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The replay cache, slow getter and migration records leave all 1,156 findings and four outstanding pointer reviews unchanged. No shared Engine layout was inferred.
+
+## Earlier review at `1bef3bf`
+
+At `1bef3bf`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The scoped replay check anchors two read-only objects without changing the C++ source. All 1,156 UB findings remain unchanged. The speed selector return-type question and four outstanding pointer reviews remain open.
+
+## Earlier review at `d01fd7e`
+
+At `d01fd7e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Virtual address and slot records changed only the evidence database. The comparison tool uses archived observations. The source audit retains all 1,156 findings and four outstanding pointer reviews.
+
+## Earlier review at `e24f2e5`
+
+At `e24f2e5`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The render dispatcher and event result corrections changed no C++ inputs. All 1,156 UB findings and the four outstanding pointer reviews remain unchanged.
+
+## Earlier review at `fa853f9`
+
+At `fa853f9`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The stream, boot, CPRT and component bindings changed only static records. All 1,156 findings retained their locations and severity. The four pointer reviews carrying debt remain open.
+
+## Earlier review at `17c2935`
+
+At `17c2935`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The cutscene record now expresses a class return and preserves the prior machine-level signature as evidence. No C++ body or storage definition changed. All 1,156 findings and four pointer debts remain.
+
+## Earlier review at `e04cc5d`
+
+At `e04cc5d`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The local BSS check preserves all 1,156 findings and four pointer debts. The verifier now checks section size, scope, full spelling, zero initialization and displacement bounds for explicitly reviewed local storage. It introduces no C++ changes.
+
+## Earlier review at `7508b73`
+
+At `7508b73`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The registration table and three function identities add static evidence. Neither provider selection nor source layout changed. Both reports reproduce the existing 1,156 findings and all four pointer debts.
+
+## Earlier review at `dbf4b88`
+
+At `dbf4b88`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Three event tables and five virtual targets change only the static ledger. Both audits reproduce all 1,156 findings. All four pointer debts and all 160 size overrides are unchanged.
+
+## Earlier review at `98ba78c`
+
+At `98ba78c`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The device field correction changes one ledger name and reconciles it during import. All 1,156 findings retain their identities and classifications. All 18 pointer candidates remain reviewed, including four open debts. The rejected OrbitString experiment contributes no change.
+
+## Earlier review at `b30368d`
+
+At `b30368d`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The nine vtable observations in pass 231 correspond to five original words. All prior findings, including the open deleting-destructor issues, are retained. No compiled definitions changed.
+
+## Earlier review at `817de5e`
+
+At `817de5e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Pass 229 reconciles ten function prototypes with observed x86 calls. The changes preserve the compiled sources. No UB finding, severity, or review exemption changed.
+
+## Earlier review at `ec3a68c`
+
+At `ec3a68c`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Pass 227 corrects the Lua predicate prototype in the ledger and records three global storage views. The static observations establish no new runtime behavior. All 1,156 UB findings and the existing audits remain unchanged.
+
+## Earlier review at `2f2453c`
+
+At `2f2453c`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Two Lua declarations now return the signed conversion observed at 005ED928. All three uses still assign to uint32_t. The declaration correction preserved the complete COFF snapshot and all 1,156 UB findings.
+
+## Earlier review at `883efa2`
+
+At `883efa2`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The eight read-only Lua arrays, two map keys and four call targets in pass 219 added no compiled storage and changed no source views. All 1,156 findings reproduced without any suppression.
+
+## Earlier review at `20a6bf2`
+
+At `20a6bf2`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Pass 217 links 14 references to static evidence. The graphics pointer retains its original ledger type and the level-zero references use a single existing object. All 1,156 findings replayed unchanged.
+
+## Earlier review at `a2ec4a6`
+
+At `a2ec4a6`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Pass 215 adds evidence for 18 direct calls. The compiled sources and all UB findings are unchanged. No suppression or severity change was needed.
+
+## Earlier review at `e5a3095`
+
+At `e5a3095`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+Adding enum storage evidence left the two audit runs identical. These names distinguish the read-only arrays and the writable registry receivers. No C++ declarations, reference counts or suppressions changed.
+
+## Earlier review at `aedfb77`
+
+At `aedfb77`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 241 headers, 3,507 annotations and 160 size overrides.
+
+The five Lua modules now share the eight-byte enum table and the two original entry tags. A separate layout test verifies both signed registry fields and both Register declarations in each unit. The corrected reverse lookup signature and common declarations leave all 1,156 findings unchanged.
+
+## Earlier review at `d6d7c15`
+
+At `d6d7c15`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 240 headers, 3,507 annotations and 160 size overrides.
+
+The additional alias pointers and direct transfers leave all findings unchanged. The instance table storage conflicts and the return and argument disputes remain open. No C++ implementation or suppression changed.
+
+## Earlier review at `d5ba7d3`
+
+At `d5ba7d3`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 240 headers, 3,507 annotations and 160 size overrides.
+
+The Lua storage additions leave all 1,156 findings unchanged. The ledger records writable pointers separately from inline arrays and registry objects. No new object definitions, initializers or suppressions were introduced.
+
+## Earlier review at `725a16e`
+
+At `725a16e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 240 headers, 3,507 annotations and 160 size overrides.
+
+Twenty direct transfers gained labels without changing C++ code. Both review runs reproduce all 1,156 findings. Signed marker identifiers, original return spellings and the uncertain cache fields remain open.
+
+## Earlier review at `3167986`
+
+At `3167986`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 240 headers, 3,507 annotations and 160 size overrides.
+
+Sharing the reflected entry across five Lua units and the integer table view across three left the 1,156 findings unchanged. The earlier race and spawn stores access separate addresses. Both conflicting declarations remain under review. No severity or suppression changed.
+
+## Earlier review at `6ace3cd`
+
+At `6ace3cd`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The [Gear manager and call review](../research/gear-and-caller-labels.md) changes two ledgers. The allocator layout remains unresolved. All 1,156 UB findings reproduce unchanged.
+
+## Earlier review at `af30970`
+
+At `af30970`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The [input and transform evidence](../research/input-transform-calls.md) leaves all 1,156 UB findings and all ABI findings intact. The null render receiver remains an open safety question.
+
+## Earlier review at `4ee385d`
+
+At `4ee385d`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The [marker and callback review](../research/marker-callback-operands.md) preserves the existing source types. All 1,156 UB findings reproduce without any changed access, layout or lifetime classification.
+
+## Earlier review at `5ac7e27`
+
+At `5ac7e27`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The [direct call review](../research/direct-call-evidence.md) changed the function ledger alone among audited inputs. All 1,156 UB findings reproduce, with no offsets, pointer accesses or object lifetime changes.
+
+## Earlier review at `9be2e30`
+
+At `9be2e30`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+Only the global ledger and its [storage evidence](../research/cache-storage.md) changed. All 1,156 UB findings and all ABI findings reproduce. Pointer type, layout and lifetime reviews remain open.
+
+## Earlier review at `44d5095`
+
+At `44d5095`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The UI and global storage evidence leaves existing declarations and the interior overlay record unchanged. Every UB finding reproduces with identical severity and location. No extra padding or layout claim follows from the graphics pool base.
+
+## Earlier review at `3e9520c`
+
+At `3e9520c`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+Resource registration and independent Lua and physics calls identify the external entries. The existing lifetime and layout findings reproduce unchanged. The two failing raw equality controls remain visible.
+
+## Earlier review at `bd52680`
+
+At `bd52680`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The constructor labels describe the original destinations. No field type, size or lifetime rule changed. The two UB reports agree on all 1,156 findings. The projection layout and competing definitions stay open.
+
+## Earlier review at `e5157a7`
+
+At `e5157a7`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+Ordinary destructor names rely on the recorded receiver lifetime. No source or layout changed. The two UB audits agree on every finding, and the allocation and definition conflicts remain visible.
+
+## Earlier review at `cb4a578`
+
+At `cb4a578`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The menu request, Lua release and 14 caller records change only destination evidence. All 1,156 findings agree across scratch and checkout. The separate three-routine Lua trial added signature questions and stayed outside this checkpoint.
+
+## Earlier review at `d0f7eb4`
+
+At `d0f7eb4`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The table and physics records leave the UB findings unchanged. All 1,547 virtual slot observations are identical. The three external table names without providers remain outside the ledger update.
+
+## Earlier review at `924f808`
+
+At `924f808`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+Three function signatures now express the map receiver, embedded hash slot and returned transform buffer. No field layouts, audited call-site findings, compiler steering, pointer reviews or stack checks changed.
+
+## Earlier review at `a983244`
+
+At `a983244`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The two Lua provider records and 30 labels preserve the ABI and UB findings. No type layout or compiler steering changed. The imported numeric predicate prototype remains disputed.
+
+## Earlier review at `9a28b3f`
+
+At `9a28b3f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The lifetime, tracker and lookup labels leave all type, layout and pointer reviews unchanged. No deleting variant was added. The channel map receiver and the resource hash return type remain under review.
+
+## Earlier review at `98df485`
+
+At `98df485`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+The 23 caller labels affect only ledger evidence. The paired UB reports, ABI findings, alignment checks, stack checks and pointer reviews are unchanged. F5 and F6 Lua services remain distinct. The archive and matrix labels do not merge C++ types.
+
+## Earlier review at `8e78593`
+
+At `8e78593`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 238 headers, 3,507 annotations and 160 size overrides.
+
+Sharing the city lock and AI service views removed four low findings. Six barrier support records and the two AI controller field discrepancies moved to shared headers. The tracked array still includes its count (+0xC88), and the 28-byte subcontroller at +0xC8C still differs from the four-byte field entry. The controller size assertion covers only the supplied prefix. The cutscene payload calculation still uses a runtime stride and +8. That pointer debt remains open.
+
+## Earlier review at `65ebf2f`
+
+At `65ebf2f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 957 LOW** findings with no parse errors. The audit covers 105 translation units, 232 headers, 3,507 annotations and 160 size overrides.
+
+The initial pass 165 moved the generation offset into a typedef assertion outside the layout checker?s recognized forms. The new shared header uses a named static assertion for both offset and size. The camera, loading and render headers also check sizes. Six low layout findings cleared with no new findings. The resource manager declaration remains a caller view only.
+
+## Earlier review at `2e4588b`
+
+At `2e4588b`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 963 LOW** findings with no parse errors. The audit covers 105 translation units, 223 headers, 3,507 annotations and 160 size overrides.
+
+The additional VC9 function labels and three aliases do not alter any existing C++ body, size or layout. The strict reports agree and no risk level or finding changed.
+
+## Earlier review at `f0ee49e`
+
+At `f0ee49e`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 963 LOW** findings with no parse errors. The audit covers 105 translation units, 223 headers, 3,507 annotations and 160 size overrides.
+
+New CRT entry evidence changes the symbol ledger. The two strict scans reproduce every preceding finding, with the same boundaries and no change to any C++ record or body.
+
+## Earlier review at `ddfb7e7`
+
+At `ddfb7e7`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 963 LOW** findings with no parse errors. The audit covers 105 translation units, 223 headers, 3,507 annotations and 160 size overrides.
+
+The caller-only graphics, audio, overlay and replay declarations preserve the layouts consumed by each unit. The two dynamic mesh parameter lists and both streamed bank argument types remain distinct. The two strict reports reproduce every finding from the preceding pass.
+
+## Earlier review at `a664e05`
+
+At `a664e05`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 963 LOW** findings with no parse errors. The audit covers 105 translation units, 218 headers, 3,507 annotations and 160 size overrides.
+
+The two callback tracker records now check the pool and sentinel positions. The animated prop manager and instance have explicit size checks, and both handle consumers use the same pointer and generation fields. Four low layout findings cleared. No medium finding changed. This review leaves the distinct callback destructor declarations separate.
+
+## Earlier review at `9beca44`
+
+At `9beca44`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 967 LOW** findings with no parse errors. The audit covers 105 translation units, 214 headers, 3,507 annotations and 160 size overrides.
+
+Eleven unchecked layout findings cleared and none were added. The shared sector descriptor, physics and list types are size checked. The proxy class and struct views retain their original VC9 decorations. The Hinf list increment was checked against its original body and remains a layout operation.
+
+## Earlier review at `03fb867`
+
+At `03fb867`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 978 LOW** findings with no parse errors. The audit covers 105 translation units, 209 headers, 3,507 annotations and 160 size overrides.
+
+Eleven low findings cleared through size and offset checks and sharing. Six remaining low reports follow existing route, shader and fragment types. Both renderer copies of the ShaderParamValue union were textually identical. Their single shared definition preserves the 8-byte texture UID alignment. The camera system and fragment offsets are also checked independently with Clang.
+
+## Earlier review at `de99eb0`
+
+At `de99eb0`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 989 LOW** findings with no parse errors. The audit covers 105 translation units, 201 headers, 3,507 annotations and 160 size overrides.
+
+Seven low findings cleared through shared overlay and reader declarations and checked audio and bill layouts. The 324-byte emitter array still conflicts with the 320-byte ledger span. Its final four bytes store the count. The Orbit string and ATRD offset expressions were reviewed in place and retain their layout verdicts.
+
+## Earlier review at `954ceec`
+
+At `954ceec`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 996 LOW** findings with no parse errors. The audit covers 105 translation units, 194 headers, 3,507 annotations and 160 size overrides.
+
+One duplicate NonTrivialPtrArg report and ten low layout reports cleared after sharing and checking the camera records. The camera spline field conflict remains at +0x254 with 8,004 bytes in the source versus 7,920 in the ledger. The iterator and pointer wrapper concerns remain open. The two relocated pointer expressions retained their original bodies and verdicts.
+
+## Earlier review at `c70de0f`
+
+At `c70de0f`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 204 MEDIUM and 1,006 LOW** findings with no parse errors. The audit covers 105 translation units, 188 headers, 3,507 annotations and 160 size overrides.
+
+The shared motion, vehicle provider, tracker and tile layouts cleared six low findings. The existing event map and tile list span discrepancies moved with the declarations and remain medium. The key payload stride and intrusive list increment were checked against their original bodies and retain the debt and layout verdicts respectively.
+
+## Earlier review at `91b6de5`
+
+At `91b6de5`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 204 MEDIUM and 1,012 LOW** findings with no parse errors. The audit covers 105 translation units, 183 headers, 3,507 annotations and 160 size overrides.
+
+NetBitStream now checks its six fields and size, clearing one low layout finding. The deferred free count and trajectory bitset findings follow the same expressions to shared headers and remain open. The new GameVehicle offsets are verified by VC9 and independent x86 Clang layout tests.
+
+## Earlier review at `dc73fda`
+
+At `dc73fda`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 204 MEDIUM and 1,013 LOW** findings with no parse errors. The audit covers 105 translation units, 179 headers, 3,507 annotations and 160 size overrides.
+
+Sharing TextureSlot, ProjectedQuadPool and SoundAudioStateService and typing the online listener removed two medium and six low findings. The paired audit found no new findings. The runtime stride in GetKeyPayload remains pointer arithmetic debt after the header move.
+
+## Earlier review at `7468adc`
+
+At `7468adc`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 206 MEDIUM and 1,019 LOW** findings with no parse errors. The audit covers 105 translation units, 176 headers, 3,507 annotations and 160 size overrides.
+
+The profile, vehicle grid, Zap camera movement and Zap settings extents now agree with their field records. VC9 verifies member offsets on non-standard-layout objects, and the offline tests check the same layouts using Clang's x86 field offsets. The profile STL layout still requires VC9. The two world fragment views now share the UID at +0x78. The cockpit copy and node lifetime remain unresolved.
+
+## Earlier review at `03035c0`
+
+At `03035c0`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 210 MEDIUM and 1,038 LOW** findings with no parse errors. The audit covers 105 translation units, 171 headers, 3,507 annotations and 160 size overrides.
 
 The prop provider now shares the registry layout with the runtime query. The three provider headers retain both offset checks. Only the include changed in the ATRD header. The same two accesses still require a normalized type index no higher than 18. The position getter retains its existing result-buffer signature discrepancy.
 

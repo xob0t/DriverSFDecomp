@@ -437,14 +437,14 @@ void PauseMenuFlowState::EnterEvidenceBoard(bool8_t modeFlag) {
 // FUNCTION: DRIVER 0x00792C70
 void PauseMenuFlowState::EnterEvidenceBoardActiveMission(bool8_t modeFlag) {
     Engine *eng = Engine::GetSingleton();
-    uint32_t idx = eng->m_profileManager->m_activeBlob.m_activeMissionIndex;
+    uint32_t idx = eng->m_profileManager->m_activeBlob.m_progression.m_activeMissionIndex;
     eng->m_eboardManager->SetSelectedIndex(idx);
     EnterEvidenceBoard(modeFlag);
 }
 
 // FUNCTION: DRIVER 0x00792CF0
 void PauseMenuFlowState::ExitEvidenceBoard() {
-    Engine::GetSingleton()->m_profileManager->m_activeBlob.m_eboardFlags &= ~1u;
+    Engine::GetSingleton()->m_profileManager->m_activeBlob.m_progression.m_eboardFlags &= ~1u;
     InputControllers_FlushState();
     ChangeSubState(0x3C);
     Engine::GetSingleton()->m_commentaryManager->m_eboardActiveFlag = 0;

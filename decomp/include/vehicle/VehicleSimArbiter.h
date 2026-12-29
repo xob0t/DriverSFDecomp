@@ -6,6 +6,7 @@
 #endif
 
 #include "dsf_decomp.h"
+#include "camera/CameraAccessors.h"
 #include "vehicle/TrajectoryVector.h"
 #include "world/PropMatrix.h"
 #include <stddef.h>
@@ -66,7 +67,6 @@ class ReplayMgr;
 class SpoolCentreManager;
 class RuntimeProp;
 class PropSystem;
-class Camera;
 
 #define LUA_REGISTRYINDEX (-10000)
 
@@ -186,11 +186,6 @@ struct RuntimePropHandle {
 };
 
 DSF_STATIC_ASSERT(sizeof(RuntimePropHandle) == 8, rph_size);
-
-class Camera {
-public:
-    const Mat44f &GetRenderWorldMatrix() const;
-};
 
 class ReplayMgr {
 public:

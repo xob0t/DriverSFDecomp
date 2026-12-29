@@ -2,6 +2,10 @@
 #define DSF_DECOMP_FLOW_STATES_SCORING_H
 
 #include "dsf_decomp.h"
+#include "replay/ReplaySystemCalls.h"
+#include "audio/GameSoundManager.h"
+#include "profile/ProfileManagerRecord.h"
+#include "world/DynamicAtrdSpatialGrid.h"
 #include "world/LevelChunkLoader.h"
 #include <stdlib.h>
 #include <new>
@@ -373,12 +377,6 @@ public:
     void ReleaseRequest(void **requestInOut);
 };
 
-class GameSoundManager {
-public:
-    void OnMenuExitStub();
-    void EnterFrontendAudio();
-};
-
 class PauseMenuFlowManager {
 public:
     virtual void vslot00() = 0;
@@ -427,11 +425,6 @@ public:
     void SetLocalUserRawPresence(int32_t presenceId, PresenceParams params);
 };
 
-class ReplaySystem {
-public:
-    static void __cdecl InvalidateLiveReplayFile();
-};
-
 class EvidenceBoardFlowState {
 public:
     uint8_t  m_pad_0000[0x2DD4];
@@ -441,18 +434,6 @@ public:
     bool8_t  m_flag2DE1;         // +0x2DE1
 
     void SetSelectedIndex(uint32_t itemIndex);
-};
-
-struct ProfileBlobStub {
-    uint8_t  m_pad_00[0xCC];
-    uint32_t m_activeMissionIndex; // +0xCC
-    uint32_t m_eboardFlags;        // +0xD0
-};
-
-class ProfileManagerStub {
-public:
-    uint8_t         m_pad_00[0xA4];
-    ProfileBlobStub m_activeBlob; // +0xA4
 };
 
 class CommentaryManagerStub {
@@ -482,16 +463,15 @@ public:
     ~AnimResourceBanks();
 };
 
-class DynamicAtrdSpatialGrid {
-public:
-    ~DynamicAtrdSpatialGrid();
-};
-
 class ShiftAsrdAtrdOwner {
 public:
     uint8_t                m_pad_00[0xA0];
     DynamicAtrdSpatialGrid m_grid; // +0xA0
 };
+#if defined(_MSC_VER) && !defined(__clang__)
+typedef char assert_shift_atrd_grid[offsetof(ShiftAsrdAtrdOwner, m_grid) == 0xA0 ? 1 : -1];
+#endif
+typedef char assert_shift_atrd_size[sizeof(ShiftAsrdAtrdOwner) == 0x91F4 ? 1 : -1];
 
 class Engine {
 public:
@@ -511,7 +491,7 @@ public:
             uint8_t                   m_pad_208[0x54];
             GameSoundManager         *m_gameSoundManager;         // +0x25C
             uint8_t                   m_pad_260[0x10C];
-            ProfileManagerStub       *m_profileManager;           // +0x36C
+            ProfileManager           *m_profileManager;           // +0x36C
             PlatformUserService      *m_platformUserService;      // +0x370
             uint8_t                   m_pad_374[0x08];
             FrontEndSplashController *m_frontEndSplashController; // +0x37C
@@ -535,6 +515,9 @@ public:
         return g_Engine;
     }
 };
+
+typedef char assert_scoring_engine_pm[offsetof(Engine, m_profileManager) == 0x36C ? 1 : -1];
+typedef char assert_scoring_engine_board[offsetof(Engine, m_eboardManager) == 0xF8 ? 1 : -1];
 
 // =========================================================================
 // FlowState Base & Subclasses

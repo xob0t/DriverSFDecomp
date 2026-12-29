@@ -2,7 +2,8 @@
 #define DSF_DECOMP_CITYLOCK_AUTOPILOT_H
 
 #include "dsf_decomp.h"
-#include "common/LaggedFibRng.h"
+#include "citylock/CityLockManager.h"
+#include "zap/ZapAutoPilot.h"
 #include "common/VehicleDeletionListener.h"
 #include "common/LocalPlayerCountService.h"
 #include "common/PerformanceCounter.h"
@@ -98,19 +99,6 @@ public:
     Vec4f GetPlayerVelocity(int32_t localId) const;
 };
 
-struct RouteStep {
-    RoadSegment *m_roadSegment;
-    uint32_t     m_direction;
-};
-
-struct ZapAutoPilotRoute {
-    RouteStep m_steps[8]; // +0x00
-    uint32_t  m_count;    // +0x40
-
-    ZapAutoPilotRoute() : m_count(0) {}
-    ZapAutoPilotRoute &operator=(const ZapAutoPilotRoute &src);
-};
-
 struct RouteGoalFilter {
     RoadSegment *m_targetRoad;
 
@@ -137,50 +125,6 @@ extern void __cdecl ZapAutoPilot_SearchRoadRouteRecursive(
     RoadNavPredicateFn navPred,
     ZapAutoPilotRoute *bestPath,
     bool8_t *outFound);
-
-
-class ZapAutoPilot {
-public:
-    LaggedFibRng      m_rng;                      // +0x00
-    int32_t           m_autopilotMode;            // +0x48
-    ZapAutoPilotRoute m_plannedRoute;             // +0x4C (+0x8C = m_count)
-    Vec4f             m_destinationPos;           // +0x90
-    Vec4f             m_currentPos;               // +0xA0
-    Mat44f            m_lookaheadNear;            // +0xB0
-    Mat44f            m_lookaheadFar;             // +0xF0
-    RoadSegment      *m_destinationRoadSegment;   // +0x130
-    RoadSegment      *m_currentRoadSegment;       // +0x134
-    uint32_t          m_roadDirection;            // +0x138
-    float             m_distanceAlongRoad;        // +0x13C
-    uint16_t         *m_activeJunctionTurn;       // +0x140
-    uint8_t           m_pad_144[0x10];            // +0x144
-    float             m_lateralOffset;            // +0x154
-    float             m_targetLateralOffset;      // +0x158
-    float             m_lateralSmoother[3];       // +0x15C
-    int32_t           m_vehicleFollowTimerTicks;  // +0x168
-    GameVehicle      *m_followedVehicle;          // +0x16C
-    float             m_followedVehicleZapTimer;  // +0x170
-    GameVehicle      *m_targetVehicle;            // +0x174
-    uint32_t          m_filterModelId;            // +0x178
-    void             *m_trafficSettingsTable;     // +0x17C
-
-    void AcquireInitialRoadSegment();
-    void ResolveInitialDirection();
-    void ResolveDirectionToTargetVehicle();
-    void PickRandomDestinationRoad();
-    void SyncDestinationFromTargetVehicle();
-    void ReplanRouteIfNeeded();
-    void UpdateFollowedVehicleLookAhead();
-    void UpdateLaneOffset();
-    void UpdateRoadSegmentFollow();
-    void UpdateJunctionTurn();
-    void CheckTargetVehicleProximityCapture();
-    void ComputeAndInjectSteeringInput();
-    void AcquireNearbyVehicleToFollow();
-    void UpdateFollowedVehicleZapTimer();
-    void UpdateFreeRoamMode();
-    void UpdateTargetChaseMode();
-};
 
 extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern ZapAutoPilot * __cdecl ZapAutoPilot_CreateInstance();
@@ -251,49 +195,6 @@ public:
 };
 
 extern uint64_t g_CityLockDefaultMaskTextureId;
-
-class CityLockManager {
-public:
-    uint8_t  m_pad_000[0xA38];
-    Vec4f    m_shaderFocusPos;            // +0xA38
-    int32_t  m_worldOverlayMode;          // +0xA48
-    bool8_t  m_trackFocusFromCamera;      // +0xA4C
-    uint8_t  m_pad_A4D;                   // +0xA4D
-    bool8_t  m_barrierQueryEnabled;       // +0xA4E
-    bool8_t  m_suppressWorldMask;         // +0xA4F
-    float    m_barrierFadeInnerRadius;    // +0xA50
-    float    m_barrierActivateDistParam;  // +0xA54
-    float    m_barrierCullDistParam;      // +0xA58
-    float    m_upperBarrierHeightOffset;  // +0xA5C
-    bool8_t  m_spawnPhysicsWalls;         // +0xA60
-    bool8_t  m_pushbackEnabled;           // +0xA61
-    uint8_t  m_pad_A62;                   // +0xA62
-    bool8_t  m_cityLockEnabled;           // +0xA63
-    int32_t  m_spoolState;                // +0xA64
-    uint16_t m_pad_A68;                   // +0xA68
-    uint16_t m_pendingPackageId;          // +0xA6A
-    float    m_pushbackThresholdDistance; // +0xA6C
-    float    m_boundaryParamA70;          // +0xA70
-    float    m_worldGridExtents[4];       // +0xA74
-    bool8_t  m_boundaryActive;            // +0xA84
-    uint8_t  m_pad_A85[3];                // +0xA85
-    uint64_t m_activeMaskTextureId;       // +0xA88
-    uint16_t m_loadedPackageId;           // +0xA90
-    uint8_t  m_pad_A92[2];                // +0xA92
-    int32_t  m_luaLoadCallbackRef;        // +0xA94
-
-    bool8_t  IsBoundaryActive() const;
-    void     SetBoundaryActive(bool active);
-    float    GetPushbackThresholdDistance() const;
-    void     SetShaderFocusOverride(Vec4f focusPos);
-    void     RestoreCameraFocusTracking();
-    void     SetActiveMaskTextureId(const uint64_t &textureId);
-    void     OnPackageUnloadStageComplete(int32_t stageId);
-    bool8_t  IsPushbackEnabled() const;
-    uint16_t GetPendingPackageId() const;
-    uint64_t GetActiveMaskTextureId() const;
-    Vec4f    GetActiveFocusOrDefault() const;
-};
 
 extern float __cdecl CityLockManager_ScaleBarrierDistanceByPlayerSpeed(float baseDistance);
 

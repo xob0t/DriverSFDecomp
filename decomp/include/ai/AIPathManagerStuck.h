@@ -2,9 +2,12 @@
 #define DSF_DECOMP_AI_PATH_MANAGER_STUCK_H
 
 #include "dsf_decomp.h"
+#include "ai/AIRoute.h"
 #include "ai/AIVec4.h"
 #include "ai/AIMat44.h"
 #include "vehicle/TrajectoryHandles.h"
+#include "world/PropTypeProxyStruct.h"
+#include "world/PropFragmentManager.h"
 #define _HAS_EXCEPTIONS 0
 #include <algorithm>
 #include <functional>
@@ -16,7 +19,6 @@
 class GameVehicle;
 class AIVehicleController;
 class AIVehicleAgent;
-class AIRoute;
 class HighLevelAIRoute;
 class LowLevelAIDynamic;
 class LowLevelAIPathRequest;
@@ -25,7 +27,6 @@ class HighLevelAIRouteManager;
 class LowLevelAIDynamicManager;
 class AIManager;
 class PropSystem;
-class PropFragmentManager;
 class GameVehicleManager;
 class VehicleTrajectoryPoolMgr;
 
@@ -174,13 +175,6 @@ DSF_AI2_STATIC_ASSERT(offsetof(RequestPtrArray25, m_count) == 0x64, arr25_count)
 // ---------------------------------------------------------------------------
 // Route & Request classes
 // ---------------------------------------------------------------------------
-class AIRoute {
-public:
-    void Clear();
-    ~AIRoute() { Clear(); }
-    static void operator delete(void *p) { GameAllocator_Free(p); }
-};
-
 class HighLevelAIRoute {
 public:
     uint8_t  m_pad_000[0x240];
@@ -326,69 +320,12 @@ DSF_AI2_STATIC_ASSERT(offsetof(AIManager, m_highLevelRouteManager) == 0x550, aim
 DSF_AI2_STATIC_ASSERT(offsetof(AIManager, m_lowLevelPathManager) == 0x10750, aimgr_llp);
 DSF_AI2_STATIC_ASSERT(offsetof(AIManager, m_lowLevelDynamicManager) == 0x72030, aimgr_lld);
 
-// ---------------------------------------------------------------------------
-// AIVehicleAgent, AIVehicleNavState, AIVehicleController
-// ---------------------------------------------------------------------------
-struct AIVehicleNavState {
-    uint8_t m_pad_000[0x98];
-    AIVec4  m_orientationA; // +0x98
-    uint8_t m_pad_0A8[0x138];
-
-    void SetStuckPosition(const AIVec4 &pos);
-};
-DSF_AI2_STATIC_ASSERT(offsetof(AIVehicleNavState, m_orientationA) == 0x98, nav_orienta);
-DSF_AI2_STATIC_ASSERT(sizeof(AIVehicleNavState) == 0x1E0, nav_size);
-
-class AIVehicleAgent {
-public:
-    uint8_t                  m_pad_000[0xB74];
-    VehicleTrajectoryBuffer *m_trajectoryBuffer;           // +0xB74
-    AIVehicleController     *m_controller;                 // +0xB78
-    AIRoute                 *m_activeBehaviour;            // +0xB7C
-    float                    m_pathAgeSec;                 // +0xB80
-    float                    m_field_B84;                  // +0xB84
-    bool8_t                  m_hasValidPath;               // +0xB88
-    bool8_t                  m_field_B89;                  // +0xB89
-    bool8_t                  m_isInitialised;              // +0xB8A
-    bool8_t                  m_field_B8B;                  // +0xB8B
-    bool8_t                  m_field_B8C;                  // +0xB8C
-    uint8_t                  m_pad_B8D[3];                 // +0xB8D..+0xB8F
-    int32_t                  m_pendingPathRequestId;       // +0xB90
-    int32_t                  m_pendingRouteRequestId;      // +0xB94
-    int32_t                  m_pendingDynamicRequestCount; // +0xB98
-    uint8_t                  m_pad_B9C[0x20];              // +0xB9C..+0xBBB
-
-    ~AIVehicleAgent();
-    void Shutdown(bool8_t resetPendingHandles);
-    void ApplyPlannedTrajectory(VehicleTrajectoryBuffer *traj);
-    void CancelDynamicRequest(const int32_t &requestId);
-    void RequeuePendingPathOnLodChange();
-    void OnPathCompleted(VehicleTrajectoryBuffer *traj, uint32_t unusedFlag);
-    void OnDynamicPathCompleted(VehicleTrajectoryBuffer *traj);
-};
-DSF_AI2_STATIC_ASSERT(offsetof(AIVehicleAgent, m_trajectoryBuffer) == 0xB74, agent_traj);
-DSF_AI2_STATIC_ASSERT(offsetof(AIVehicleAgent, m_pendingPathRequestId) == 0xB90, agent_pathid);
-DSF_AI2_STATIC_ASSERT(offsetof(AIVehicleAgent, m_pendingDynamicRequestCount) == 0xB98, agent_dyn);
-DSF_AI2_STATIC_ASSERT(sizeof(AIVehicleAgent) == 0xBBC, agent_size);
-
-class AIVehicleController {
-public:
-    uint8_t      m_pad_000[0xF98];
-    GameVehicle *m_gameVehicle; // +0xF98
-
-    void SetIndicators(uint32_t a, uint32_t b);
-    GameVehicle *ReadGameVehicle() const {
-        return *const_cast<GameVehicle * const volatile *>(&m_gameVehicle);
-    }
-};
-DSF_AI2_STATIC_ASSERT(offsetof(AIVehicleController, m_gameVehicle) == 0xF98, ctrl_veh);
+#include "common/IActiveLifeBehaviour.h"
+#include "ai/AIVehicleController.h"
 
 // ---------------------------------------------------------------------------
 // PropEntity, PropSystem, PropFragmentManager, GameVehicleManager, StuckDetector
 // ---------------------------------------------------------------------------
-struct PropTypeProxy {
-    uint32_t m_words[28]; // 0x70 bytes
-};
 DSF_AI2_STATIC_ASSERT(sizeof(PropTypeProxy) == 0x70, prop_proxy_size);
 
 struct PropEntity {
@@ -433,11 +370,6 @@ class PropSystem {
 public:
     PropTypeProxy CopyPropTypeProxy(const PropEntity *entity, uint32_t handleTag) const;
     bool8_t EnumerateActiveRuntimeProps(IPropVisitor *visitor);
-};
-
-class PropFragmentManager {
-public:
-    bool ForEachPhysicsFragment(IPhysicsFragmentVisitor *visitor);
 };
 
 struct VehicleQueryList700 {

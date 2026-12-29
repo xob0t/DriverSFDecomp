@@ -7,9 +7,11 @@
 #include <math.h>
 #include <algorithm>
 #include "dsf_decomp.h"
+#include "common/RoadSegment.h"
 #include "common/PoolListLink.h"
-#include "minimap/TrafficSplineEvalCache.h"
-#include "minimap/QuadBatcher.h"
+#include "minimap/TrafficSplineLaneTrack.h"
+#include "minimap/MoviePlayer.h"
+#include "render/GraphicsManagerService.h"
 
 extern "C" {
     void __cdecl _ReadWriteBarrier(void);
@@ -42,13 +44,6 @@ struct ServiceSlotRef {
     T *ptr;
     T *operator->() const { return ptr; }
 };
-
-class GraphicsManager {
-public:
-    void ReleaseDynamicMesh(uint64_t meshUid);
-};
-
-class BinkPlayer;
 
 class BinkManager {
 public:
@@ -182,15 +177,6 @@ public:
 // RoadSegment, RoadOffsetCurve, RoadJunctionEndpoint, RoadJunctionCluster
 // =========================================================================
 
-class RoadSegment {
-public:
-    float   m_totalLength;  // +0x00
-    uint8_t m_pad_04[0x30]; // +0x04 .. +0x34
-
-    Mat44f GetEndpointMatrix(uint32_t endpointIdx) const;
-    void RefreshSplineSpanCache(float dist, RoadSplineSpanCache *outCache) const;
-};
-
 class RoadOffsetCurve {
 public:
     uint8_t m_pad_00[0x24];
@@ -265,11 +251,6 @@ public:
 // =========================================================================
 // MinimapRoadMeshBuilder & MinimapRoadTile & MinimapRoadTileGrid
 // =========================================================================
-
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
 
 struct MinimapRoadVertex {
     Vec4f    pos;
@@ -382,40 +363,6 @@ extern TrafficSettingsTable *g_TrafficSettingsTable;
 extern TrafficLaneMeta       g_TrafficLaneMetaTable[1];
 extern uint32_t              g_TrafficLaneMetaCount;
 
-class TrafficLaneTrack {
-public:
-    float    m_zoneBoundaries[80]; // +0x000 .. +0x140
-    uint32_t m_boundaryCount;      // +0x140
-    uint32_t m_field144;           // +0x144
-    bool8_t  m_field148;           // +0x148
-    bool     m_initialZoneFlag;    // +0x149
-    uint8_t  m_pad_14A[2];         // +0x14A
-    float    m_totalLength;        // +0x14C
-    float    m_invTotalLength;     // +0x150
-    float    m_halfLength;         // +0x154
-    uint32_t m_field158;           // +0x158
-    uint32_t m_field15C;           // +0x15C
-    uint32_t m_field160;           // +0x160
-    void    *m_startLanePtr;       // +0x164
-    uint32_t m_field168;           // +0x168 (total 0x16C)
-
-    TrafficLaneTrack();
-
-    float WrapDistance(float dist) const;
-    void BuildZoneBoundaries();
-    TrafficSplineIter FindIterAtDistance(float dist, TrafficSplineEvalCache *inCache, TrafficSplineEvalCache *outCache) const;
-    Mat44f EvaluateTransformAtDistance(float dist, TrafficSplineEvalCache *inCache, TrafficSplineEvalCache *outCache) const;
-    Vec4f EvaluatePositionAtDistance(float dist, TrafficSplineEvalCache *inCache, TrafficSplineEvalCache *outCache) const;
-
-    float ShortestCyclicDistance(float a, float b) const;
-    void GetSurroundingIntervalBounds(float dist, float *outA, float *outB, float *outC, float *outD) const;
-    void InitZoneBoundaries(uint32_t param);
-    TrafficSplineIter FindIterAtDistanceInPlace(float dist, TrafficSplineEvalCache *cache) const;
-    Mat44f EvaluateTransformInPlace(float dist, TrafficSplineEvalCache *cache) const;
-    Vec4f EvaluatePositionInPlace(float dist, TrafficSplineEvalCache *cache) const;
-    void RefreshSplineSpanCache(float dist, TrafficSplineEvalCache *cache) const;
-};
-
 struct TrafficLaneTrackPool {
     TrafficLaneTrack m_tracks[400]; // +0x00000 .. +0x238C0
     uint32_t         m_count;       // +0x238C0
@@ -471,47 +418,6 @@ public:
     bool8_t StartPlayback(bool8_t loopFlag);
     void StopAndClearFlag512();
 };
-
-class MoviePlayer : public IActiveLifeBehaviour {
-public:
-    uint32_t    m_pad_04;             // +0x04
-    QuadBatcher m_quadBatcher;        // +0x08 .. +0x90
-    BinkPlayer *m_binkPlayer;         // +0x90
-    uint32_t    m_pad_94;             // +0x94
-    uint32_t    m_syncedTrackCrc32;   // +0x98
-    float       m_frameRateOrTime;    // +0x9C
-    int32_t     m_currentFrame;       // +0xA0
-    uint32_t    m_playParam;          // +0xA4
-    bool8_t     m_isOpen;             // +0xA8
-    bool8_t     m_pendingPlay;        // +0xA9
-    bool8_t     m_isPlaying;          // +0xAA
-    bool8_t     m_loopFlag;           // +0xAB
-    bool8_t     m_completedNaturally; // +0xAC
-    bool8_t     m_hasSubtitles;       // +0xAD
-    bool8_t     m_subtitleStarted;    // +0xAE
-    bool8_t     m_isPaused;           // +0xAF
-    bool8_t     m_fieldB0;            // +0xB0
-
-    virtual ~MoviePlayer();
-
-    bool Play(bool8_t loopFlag, uint32_t param);
-    int32_t GetCurrentFrame() const;
-    float GetFrameRateOrTime() const;
-    void SetShaderUID(uint64_t uid);
-    void Pause();
-    void Resume();
-    int32_t IsPaused() const;
-    void SetVideoEnabled(bool8_t enabled);
-    void SetEndFrame(uint32_t endFrame);
-    void RequestSeek(int32_t frame, bool8_t keyframe);
-    bool OpenFromHandle(void *handle);
-    __declspec(noinline) void StopAndClose();
-    bool Update();
-};
-
-#define MOVIE_STATIC_ASSERT(expr, name) typedef char name[(expr) ? 1 : -1]
-MOVIE_STATIC_ASSERT(sizeof(MoviePlayer) == 0xB8, assert_movie_player_size);
-#undef MOVIE_STATIC_ASSERT
 
 void __cdecl MoviePlayer_InitStub();
 

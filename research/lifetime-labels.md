@@ -1,0 +1,21 @@
+# Lifetime and lookup evidence for PC 1.04
+
+Pass 174 records names for specific entries. Original debug names, linker folding and general equivalence of C++ types remain unknown. Keep all existing extents and signatures. The checks below use the function and field ledgers, matching declarations and archived observations independent of the measured relocation destinations.
+
+## Lifetime boundaries
+
+- The fragment pools at manager+0x18 and +0x4A60 end at sentinels +0x1D28 and +0x5010. The 32 nodes of stride 0xE8 and five of stride 0x120 have different payloads and cleanup paths. Campaign E TU-09 records physics release at 0x005933F0 or vehicle teardown at 0x00594A60 before the ordinary destructor at 0x005933E0. The vehicle spawn path at 0x00887780 also destroys the 280-byte temporary. The vehicle payload starts with a physics base. The one-byte return by itself cannot identify the two ordinary labels. Do not extend these to deleting wrappers.
+- The wrappers at 0x00415F80 and 0x00415FD0 destroy before recycling or freeing. HighLevelAIRoute teardown also clears endpoint arrays. The dynamic manager uses a distinct LowLevelAIDynamic destructor even though the body resembles deactivation. Keep AIRoute::Clear separate because its thunk and body have different addresses.
+- Profile manager construction at 0x00505420 passes the buffers at +0xA4 and +0x4D9C. Each spans 0x4CF8 bytes. The initializer at 0x00507500 stamps ten sentinels, stores the version and trailing float, and returns the receiver in EAX. The three profile copies consume that result. The particle initializer returns zero and remains excluded.
+- The commentary bank destructor counts down 210 four-byte handles from +0x348. TU-16 identifies the ordinary destructor at 0x00730F40. Both event views put the data pointer at zero. The event record begins with the name and stores the follow-up at +0x40. The const name getter returns the first pointer. It takes no explicit argument.
+- InputActionMap teardown resets three pools and releases two evaluator arrays. The virtual release applies to the owned profile. LaneTrackData and the occupancy record agree on a 0xC4C view, 26 entries at +0x14 and count at +0xC44. TU-28 records destruction before freeing storage. ScriptedBufferContainer returns occupied IDs from its 24 slots, restoring the base vptr before returning. No scalar or vector deleting symbol has been added. In particular a weak COFF reference cannot establish a global alias.
+
+## Return values and receivers
+
+- GameplayTracking starts with the subtracker block. Constructor 0x007D74C0 and reset at 0x007D7400 place Driving at zero, Zap at +0x1D84 and Mission at +0x20DC. The mission snapshot calls at 0x007DC407 and 0x007DC415 distinguish Driving from Zap. The name query at 0x007D7DFC uses Mission. No Position getter or Zap extent change follows.
+- The discrete float map at channel+0x48 has six 16-byte nodes and sentinel +0x6C. Reads at 0x007F525C and writes at 0x007F534B use the address of the value at node+12. The three-entry map and the channel lookup on a different receiver remain separate. The camera map at controller+8 has ten nodes and sentinel +0xAC. EqualRange takes hidden pair storage and a key pointer, returns that storage in EAX and pops eight bytes. The archived extent excludes the return instruction and remains under review.
+- MaterialResource uses a pass hash, table at +0x24 and cached pair at +0x28 and +0x2C. The index selects a four-byte table element. The separate resource hash lookup has an unresolved return-type discrepancy.
+- The menu page search uses the count and array at +0x1B0 and +0x1B4. WorldMarkerRenderer_RenderHudOverlayPass compares the named results with the active page. OnlineVoiceIconScreen_OnEnter passes a name and index to the page object lookup. The typed and opaque pointer results remain distinct COFF names. The separate variable lookup has an output pointer where the caller declaration says flags.
+- The Statistics.readStat Lua wrapper at 0x00619410 and local stats request at 0x00781E40 pass a signed index to the Engine+0x638 service. WriteIntStat and the marker operations retain their type conflicts.
+
+Compare the full set of relocation identities and unresolved COFF references as in [the preceding review](caller-labels.md). No new linker definitions are supplied.
