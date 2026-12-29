@@ -23,7 +23,7 @@ The scope is the Reflections engine in the PC executable. The [code atlas](resea
 
 - [Symbols](symbols/) and [Lua bindings](bindings/lua.jsonl) connect addresses to names, evidence and confidence levels. The [schema](SCHEMA.md) explains the records.
 - [C++ headers](decomp/include/) describe shared layouts. [Standalone C tests](tests/test_reconstructions.c) exercise individual behaviors without loading the game.
-- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 275**.
+- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 277**.
 - [Ghidra scripts](ghidra/scripts/) and the [matching guide](docs/MATCHING.md) describe the analysis workflow.
 
 ## Run the offline checks

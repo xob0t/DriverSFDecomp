@@ -1,7 +1,7 @@
 {
-  "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
+  "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
   "pe_sha256": "847224A7DF8536E653A6D39C65D9A242E7A42F4E9D87F14A3D02DCABCF5DC34B",
-  "context_sha256": "024583cb4438e9e952a492f5d3b8f32dd4fa8da84fc1b11e29bd428556a9f0f3",
+  "context_sha256": "2fb06d118a37289a721411cd96f5cf9aa2d7cc900122b792b869e09c64af50a6",
   "tu_sha256": {
     "decomp/src/ai/ai_path_manager_stuck.cpp": "748bb458d747d041c9a1cd51c9163da282250d83b78d69b7a5de3668d714d4b3",
     "decomp/src/ai/ai_vehicle_pathfinder.cpp": "e0f56bd4913f76617f32ae1616f0de0d990a2278f10242563b88df0851495993",
@@ -109,12 +109,12 @@
     "decomp/src/zap/zap_transition_tasks_l5.cpp": "8002365edf41d1620c8e6d332ce667d5d11b6dd7c751fb72e0ad9b1abbb2138f",
     "decomp/src/zap/zap_visual_controller.cpp": "87103884c890c483b6172c9032bdbecbb1bef08ed302774cc300d049b98e70e4"
   },
-  "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
+  "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
   "input_sha256": "957878dfe42cb443a237355081edbda10c22a95dd6a69df5584820a47bf07c03",
   "analysis_sha256": {
     "builds/tu-atlas.jsonl": "91502e21293ae6c2f48c9835bab61bd8e5a1f47b315c1a8bc87b3162fd8e7c8c",
     "progress/matches.json": "d04b2586a84ed85ff8ece398fc1641ec08f86dc15d9a30780568040c060d247a",
-    "symbols/functions.jsonl": "5f6b1125b5c3ecb83d090e398a0641b1b80a67095b22f04767ca5f4efab947f4",
+    "symbols/functions.jsonl": "ac3eea8dcc1d7d8931653e9d2b203e2ce296c4e61e004edb7edbf4b25f3c5b38",
     "symbols/globals.jsonl": "84162e8c89333a5d23353416e8c7fd4aadc979506663627ab3688f65caed028a",
     "symbols/vtables.jsonl": "c9358291c9c407f1774c57b8535b1d43ac10077a17686ccd5ba23e7e94e503bb"
   },
@@ -4474,5 +4474,5 @@
     "import": 284,
     "synthetic": 135
   },
-  "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd"
+  "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8"
 }

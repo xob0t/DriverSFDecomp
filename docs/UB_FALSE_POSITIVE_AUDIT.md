@@ -2,7 +2,13 @@
 
 ## Current PC 1.04 source review
 
-At `b8d9a81`, both strict reports agree on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+At `7c5b6d8`, both strict reports agree on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
+
+The thirteen [signature corrections](../research/lua-prop-traffic-signatures.md) change only the symbol ledger. All 1,156 UB findings reproduced without any change to layout or cast classification.
+
+## Earlier review at `b8d9a81`
+
+At `b8d9a81`, both strict reports agreed on **0 CRITICAL, 0 HIGH, 203 MEDIUM and 953 LOW** findings with no parse errors. The audit covers 105 translation units, 242 headers, 3,507 annotations and 160 size overrides.
 
 The additional adapter extents and two binding methods leave all 1,156 findings unchanged.
 

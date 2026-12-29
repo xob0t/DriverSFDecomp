@@ -33,7 +33,7 @@ Unindexed entries · `0x0086C500` `0x0086C540` `0x0086C600` `0x0086C670` `0x0088
 
 ## Relocation verification
 
-measured · `b8d9a813` · verifier v4
+measured · `7c5b6d8d` · verifier v4
 
 A failed field takes precedence over an unproven one. Verified functions have neither. The verifier follows each named vtable at its PE address. The dashboard also counts failures from other table names at that address. Shared vtable slots count once. The code-only columns exclude table slots. Review flags can overlap any outcome.
 
@@ -56,7 +56,7 @@ A failed field takes precedence over an unproven one. Verified functions have ne
 
 ## CI and link readiness
 
-measured · `b8d9a813`
+measured · `7c5b6d8d`
 
 **105 / 105 TUs compiled (100.00%)** · 242 / 242 standalone headers · 9 `/W3` warnings (0 in headers).
 

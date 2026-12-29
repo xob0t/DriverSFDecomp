@@ -684,3 +684,9 @@ Focused matching passed for 190 functions and 18,326 bytes across 4 units. All 3
 Commit `b8d9a81` verifies [five adapter observations](pvs-damage-adapters.md). No whole-function verdict changed. The pass 273 trial raised the unmatched native count by two and stays excluded. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
 
 Focused matching passed for 95 functions and 10,903 bytes across 2 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration275` and `build/s275-final.log`.
+
+## Pass 277
+
+Commit `7c5b6d8` resolves thirteen uncertain [Lua, property and traffic signature findings](lua-prop-traffic-signatures.md) using direct call and project COFF evidence. The iterator result remains open. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
+
+Focused matching passed for 284 functions and 26,940 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,273 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration277` and `build/s277-final.log`.

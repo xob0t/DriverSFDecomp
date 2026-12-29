@@ -1,7 +1,7 @@
 {
-  "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
+  "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
   "pe_sha256": "847224A7DF8536E653A6D39C65D9A242E7A42F4E9D87F14A3D02DCABCF5DC34B",
-  "context_sha256": "024583cb4438e9e952a492f5d3b8f32dd4fa8da84fc1b11e29bd428556a9f0f3",
+  "context_sha256": "2fb06d118a37289a721411cd96f5cf9aa2d7cc900122b792b869e09c64af50a6",
   "tu_sha256": {
     "decomp/src/ai/ai_path_manager_stuck.cpp": "748bb458d747d041c9a1cd51c9163da282250d83b78d69b7a5de3668d714d4b3",
     "decomp/src/ai/ai_vehicle_pathfinder.cpp": "e0f56bd4913f76617f32ae1616f0de0d990a2278f10242563b88df0851495993",
@@ -109,8 +109,8 @@
     "decomp/src/zap/zap_transition_tasks_l5.cpp": "8002365edf41d1620c8e6d332ce667d5d11b6dd7c751fb72e0ad9b1abbb2138f",
     "decomp/src/zap/zap_visual_controller.cpp": "87103884c890c483b6172c9032bdbecbb1bef08ed302774cc300d049b98e70e4"
   },
-  "input_digest": "a7104abcdcfdfc260f3d6fa9d38eabcef2d6a8178733149529aa2ca203ab84d0",
-  "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
+  "input_digest": "ba8d0410bb592c96ad4a910b4a1ba15ffaa048c96ddac94a2928b2e96b9e282b",
+  "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
   "masked_exact_functions": 3507,
   "masked_exact_bytes": 303165,
   "no_relocations": 820,
@@ -13474,5 +13474,5 @@
       }
     }
   },
-  "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd"
+  "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8"
 }

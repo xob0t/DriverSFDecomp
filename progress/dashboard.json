@@ -55,9 +55,9 @@
   },
   "relocations": {
     "status": "measured",
-    "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
-    "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
-    "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd",
+    "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
+    "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
+    "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8",
     "reason": "verifier v4",
     "coverage": {
       "verified": {
@@ -136,7 +136,7 @@
     "verified_pct_funcs": 13.5402,
     "verified_pct_bytes": 4.7725,
     "verifier_version": 4,
-    "input_digest": "a7104abcdcfdfc260f3d6fa9d38eabcef2d6a8178733149529aa2ca203ab84d0",
+    "input_digest": "ba8d0410bb592c96ad4a910b4a1ba15ffaa048c96ddac94a2928b2e96b9e282b",
     "fields": {
       "verified": 10489,
       "unproven": 2581,
@@ -162,9 +162,9 @@
   },
   "ci": {
     "status": "measured",
-    "snapshot_commit": "b8d9a813c3ef84b5528db12cb09d3f2377958d23",
-    "audit_sha256": "c673a48e4d25e96675078ccf2d3dc9719ba65551a0146097f0dc82621ba45361",
-    "ci_report_sha256": "2a2838842904a2105e1fd47596d9c51548c6fda61847f62207ccd36ac1f9ebdd",
+    "snapshot_commit": "7c5b6d8de4bed0fe2274bf497b818b05d0bc9596",
+    "audit_sha256": "3857b32e2b28148eae8253fc3864ce068eca7d0afa647b176f8babacf55cdd75",
+    "ci_report_sha256": "666a5d5e49e74557441f142bd90d29e78c2d734fd4e9d1654ab65f7925bfefe8",
     "link_lnk2005_count": 0,
     "link_unresolved_total": 2617,
     "link_status": "failed",
