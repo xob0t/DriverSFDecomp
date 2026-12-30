@@ -344,7 +344,7 @@ int32_t __cdecl LuaWrap_AlleyChaser_AlleyChaserTweak(lua_State *L) {
 void AlleyChaserLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("AlleyChaser");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
     s_instanceMethodEntries = 0;
@@ -442,7 +442,7 @@ int32_t __cdecl LuaWrap_BillboardManager_GetBillboardPosition(lua_State *L) {
 void BillboardManagerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("BillboardManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
     s_instanceMethodEntries = 0;
@@ -794,3 +794,10 @@ int32_t __cdecl LuaWrap_spoolsystem_IsEntityPresent(lua_State *L) {
     }
     return 0;
 }
+
+// Zero-filled .data in PC 1.04.
+bool8_t g_SpoolAvailabilityTableInitialized = 0; // 0x0123C214
+
+uint32_t g_PvsDiag_Stat0; // 0x0123BD64
+uint32_t g_PvsDiag_Stat1; // 0x0123BD54
+uint32_t g_PvsDiag_Stat2; // 0x0123BD5C

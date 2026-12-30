@@ -2,6 +2,7 @@
 #define DSF_SPIKE_PROFILE_EXT_H
 
 #include "common/EngineServiceSlot.h"
+#include "common/PoolListLink.h"
 #include "profile/ProfileManagerRecord.h"
 #include "profile/InputControlSetTypes.h"
 #include <stddef.h>
@@ -275,30 +276,38 @@ struct PlatformUserEventBatch {
 
 template <typename T, int Capacity>
 struct PlatformFixedPoolList {
-    void                     *pool_free_head;
-    uint32_t                  free_count;
-    uint32_t                  active_count;
-    IntrusiveNode<T>          nodes[Capacity];
-    IntrusiveListSentinel<T>  sentinel;
+    typedef dsf::PoolListLink<T> Link;
+    typedef dsf::PoolListNode<T> Node;
+    Node *pool_free_head;
+    uint32_t free_count;
+    uint32_t active_count;
+    Node nodes[Capacity];
+    Link sentinel;
 
     PlatformFixedPoolList() {
         pool_free_head = nodes;
         free_count = 0;
         active_count = 0;
-        sentinel.next = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
-        sentinel.prev = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
+        sentinel.next = &sentinel;
+        sentinel.prev = &sentinel;
     }
 
     ~PlatformFixedPoolList() {
         pool_free_head = nodes;
         free_count = 0;
         active_count = 0;
-        sentinel.next = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
-        sentinel.prev = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
+        sentinel.next = &sentinel;
+        sentinel.prev = &sentinel;
     }
 
     void Remove(const T &val);
 };
+
+typedef PlatformFixedPoolList<PlatformUserListenerPtr, 10> ProfileListenerList;
+typedef char assert_profile_link_size[sizeof(ProfileListenerList::Link) == 8 ? 1 : -1];
+typedef char assert_profile_node_size[sizeof(ProfileListenerList::Node) == 12 ? 1 : -1];
+typedef char assert_profile_list_size[sizeof(ProfileListenerList) == 0x8c ? 1 : -1];
+typedef char assert_profile_sentinel_offset[offsetof(ProfileListenerList, sentinel) == 0x84 ? 1 : -1];
 
 class PlatformUserService {
 public:

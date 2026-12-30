@@ -69,7 +69,7 @@ struct VehiclePartFragment : public PhysicsPropFragment {
     uint8_t    m_pad110[0x08];// total 0x118
 
     __forceinline Mat44fEx GetLocalOffsetMat() const { return m_localOffsetMat; }
-    ~VehiclePartFragment();
+    __forceinline ~VehiclePartFragment() {}
     void Tick();
     bool IsAlive();
     void BuildRenderSubmission(FragmentRenderSubmission *outSub);

@@ -98,8 +98,19 @@ struct MmDkTexture {
 
 class MmDkDisplay {
 public:
-    uint8_t  m_pad00[0x30];       // +0x00..+0x2F
-    uint64_t m_defaultTextureUid; // +0x30..+0x37
+    uint8_t  m_pad00[0x28];
+    uint64_t m_activeTextureUid;  // +0x28
+    uint64_t m_defaultTextureUid; // +0x30
+    uint8_t  m_pad38[0x90 - 0x38];
+    bool8_t  m_customFlag90;      // +0x90
+    uint8_t  m_pad91[3];
+    uint32_t m_customParam94;     // +0x94
+    uint8_t  m_pad98[0x81E0 - 0x98];
+    uint64_t m_savedTextureUid;   // +0x81E0
+
+    void SaveActiveTextureUid();
+    void SetCustomFlag90(bool8_t value);
+    void SetCustomParam94(uint32_t value);
 
     uint64_t ResolveTextureUid(const MmDkTexture *mmDkTexture) const;
 };
@@ -115,6 +126,21 @@ public:
 
     void SetPlayerEnabled(int32_t playerIdx, uint32_t enabled);
 };
+
+class MmDkAxisThresholdEval {
+public:
+    void             *m_vftable;
+    InputControlSlot *m_button;
+    InputControlSlot *m_axis;
+    float             m_threshold;
+
+    uint32_t IsPressed();
+};
+
+DSF_LAYOUT_ASSERT(sizeof(MmDkAxisThresholdEval) == 0x10, threshold_size);
+DSF_LAYOUT_ASSERT(offsetof(MmDkAxisThresholdEval, m_button) == 4, threshold_button);
+DSF_LAYOUT_ASSERT(offsetof(MmDkAxisThresholdEval, m_axis) == 8, threshold_axis);
+DSF_LAYOUT_ASSERT(offsetof(MmDkAxisThresholdEval, m_threshold) == 12, threshold_value);
 
 class MmDkDualButtonEval {
 public:
@@ -160,7 +186,11 @@ public:
 DSF_LAYOUT_ASSERT(sizeof(MmDkTexture) == 0x38, MmDkTexture_size);
 DSF_LAYOUT_ASSERT(offsetof(MmDkTexture, m_resourceUid) == 0x30, MmDkTexture_uid);
 
-DSF_LAYOUT_ASSERT(sizeof(MmDkDisplay) == 0x38, MmDkDisplay_size);
+DSF_LAYOUT_ASSERT(sizeof(MmDkDisplay) == 0x81E8, MmDkDisplay_size);
+DSF_LAYOUT_ASSERT(offsetof(MmDkDisplay, m_activeTextureUid) == 0x28, MmDkDisplay_activeUid);
+DSF_LAYOUT_ASSERT(offsetof(MmDkDisplay, m_customFlag90) == 0x90, MmDkDisplay_customFlag);
+DSF_LAYOUT_ASSERT(offsetof(MmDkDisplay, m_customParam94) == 0x94, MmDkDisplay_customParam);
+DSF_LAYOUT_ASSERT(offsetof(MmDkDisplay, m_savedTextureUid) == 0x81E0, MmDkDisplay_savedUid);
 DSF_LAYOUT_ASSERT(offsetof(MmDkDisplay, m_defaultTextureUid) == 0x30, MmDkDisplay_defaultUid);
 
 DSF_LAYOUT_ASSERT(sizeof(MenuInput) == 0x2C8, MenuInput_size);
@@ -179,5 +209,35 @@ DSF_LAYOUT_ASSERT(offsetof(GameResFontHeader, m_glyphCount) == 0x04, GameResFont
 DSF_LAYOUT_ASSERT(offsetof(GameResFontHeader, m_glyphs) == 0x28, GameResFontHeader_glyphs);
 DSF_LAYOUT_ASSERT(sizeof(GameResFont) == 0x3C, GameResFont_size);
 DSF_LAYOUT_ASSERT(offsetof(GameResFont, m_fontHeader) == 0x38, GameResFont_fontHeader);
+
+int32_t MmDkDisplay_GetScreenWidth();
+
+int32_t MmDkDisplay_GetScreenHeight();
+
+uint32_t MmDk_GetClassId_016E51E0();
+
+uint32_t MmDk_GetClassId_016E5218();
+
+uint32_t MmDk_GetClassId_016E51F0();
+
+uint32_t MmDk_GetClassId_016E51E8();
+
+void *MmDk_GetMathInstance();
+
+// Only the slot results are confirmed. Timing interpretations are provisional.
+class MmDkIInput {
+public:
+    uint32_t GetRepeatIntervalMs() const;
+    uint32_t GetRepeatDelayMs() const;
+    uint32_t GetLongPressDelayMs() const;
+};
+
+struct MmDkHandle {
+    uint32_t m_value;
+
+    void Assign(const MmDkHandle *other);
+};
+DSF_LAYOUT_ASSERT(sizeof(MmDkHandle) == 4, MmDkHandle_size);
+DSF_LAYOUT_ASSERT(offsetof(MmDkHandle, m_value) == 0, MmDkHandle_value);
 
 #endif // DSF_UI_MMDK_UI_HELPERS_H

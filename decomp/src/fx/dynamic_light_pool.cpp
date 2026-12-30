@@ -578,3 +578,8 @@ void DebrisManager::UpdateGroundRaycasts(void *param2, DebrisTransformBuffer **p
         }
     }
 }
+
+// FUNCTION: DRIVER 0x0050D080 SIZE 0x16
+bool __cdecl DynamicLightEntry_CompareRemainingTicks(const DynamicLightEntry &a, const DynamicLightEntry &b) {
+    return a.remaining_ticks < b.remaining_ticks;
+}

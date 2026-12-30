@@ -67,11 +67,20 @@ public:
 
 class GameplayDrivingTracker : public IActiveLifeBehaviour {
 public:
-    uint8_t m_pad_0004[0x2C4];  // +0x0004..+0x02C7
-    int32_t m_quitReason;       // +0x02C8
-    uint8_t m_pad_02CC[0x1AB8]; // +0x02CC..+0x1D83 (total 0x1D84)
+    uint8_t m_pad_0004[0x2C4];          // +0x0004..+0x02C7
+    int32_t m_quitReason;               // +0x02C8
+    uint8_t m_pad_02CC[0x1A10];         // +0x02CC..+0x1CDB
+    GameVehicle *m_lastCollidedVehicle;  // +0x1CDC
+    uint8_t m_pad_1CE0[0xA4];           // +0x1CE0..+0x1D83
 
+    GameplayDrivingTracker();
     virtual void OnObjectDeleted(void *obj);
+    void Reset();
+    void SetActiveVehicleModel(int32_t modelId);
+    void FlushTerrainSegment();
+    void UnregisterCollidedVehicleListener();
+    void OnCollision(int32_t collisionType, const void *collisionInfo);
+    void OnAbilityStarted(int32_t abilityIndex);
 };
 
 struct GameplayPositionSample {
@@ -139,6 +148,7 @@ public:
 // Layout assertions matching decomp/include/citylock/GameplayTracking.h
 DSF_LAYOUT_ASSERT(sizeof(GameplayDrivingTracker) == 0x1D84, Driving_size);
 DSF_LAYOUT_ASSERT(offsetof(GameplayDrivingTracker, m_quitReason) == 0x2C8, Driving_quitReason);
+DSF_LAYOUT_ASSERT(offsetof(GameplayDrivingTracker, m_lastCollidedVehicle) == 0x1CDC, Driving_lastVehicle);
 DSF_LAYOUT_ASSERT(sizeof(ZapCounterBlock) == 0x78, Zap_block_size);
 DSF_LAYOUT_ASSERT(offsetof(GameplayZapTracker, m_counters) == 4, Zap_block);
 DSF_LAYOUT_ASSERT(offsetof(GameplayZapTracker, m_zapInStartTime) == 0xF4, Zap_tail);

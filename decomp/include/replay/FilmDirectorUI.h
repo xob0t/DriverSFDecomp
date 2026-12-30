@@ -366,7 +366,7 @@ extern const char *g_DialogStr_FooterSelect; // 0x00E29160 ("ID:219345")
 extern const char *g_DialogStr_FooterYesNo;  // 0x00E29154 ("ID:219952")
 extern const char *g_DialogStr_Yes;          // 0x00E29164 ("ID:219966")
 extern const char *g_DialogStr_No;           // 0x00E29168 ("ID:219965")
-extern int32_t     g_InvalidUserIndex;       // 0x00DE2240 (-1)
+#include "common/PlatformUserId.h"       // 0x00DE2240 (-1)
 extern float       g_TimelineLeadOffsetSec;  // 0x00E2A1E8 (10.0f)
 extern float       g_TimelineWindowWidthSec; // 0x00E2A1E4 (40.0f)
 extern uint32_t    g_QpcFreqInitGuard;       // 0x00FEA754

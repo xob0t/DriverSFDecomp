@@ -569,3 +569,8 @@ AtrdRecordIter __cdecl DynamicAtrdSpatialGrid_LowerBoundByType(
     }
     return first;
 }
+
+// FUNCTION: DRIVER 0x00484020 SIZE 0x5
+bool Orphanage::IsVehicleWrecked(GameVehicle *) {
+    return false;
+}

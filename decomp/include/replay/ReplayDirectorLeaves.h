@@ -132,6 +132,8 @@ public:
     DirectorShotRef GetShotAtTime(float time);
 
     void SerializeRecordedEntries(void *headerMeta, float baseTime) const;
+    int32_t GetRecordedCameraModeAtTime(float time) const;
+    void SetRecordedCameraModeAtTime(float time, int32_t mode);
     ReplayRecordedEntryList::Iterator FindRecordedEntryAtTime(float time);
     ReplayRecordedEntryList::ConstIterator FindRecordedEntryAtTime(float time) const;
     ReplayDirectorShotList::ConstIterator FindShotAtTime(float time) const;

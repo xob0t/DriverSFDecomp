@@ -338,7 +338,7 @@ void __cdecl Lua_RegisterEBoardLibrary() {
 void LuaModule_ShopBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("Shop");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
     s_instanceMethodEntries = 0;
@@ -632,7 +632,7 @@ int32_t __cdecl Lua_Chase_SetSettings(lua_State *L) {
 void LuaModule_ChaseBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("Chase");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
     s_instanceMethodEntries = 0;
@@ -758,7 +758,7 @@ int32_t __cdecl Lua_FelonyVehicleSpawnManager_AddModelType(lua_State *L) {
 void LuaModule_FelonyVehicleSpawnManagerBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("FelonyVehicleSpawnManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
     s_instanceMethodEntries = 0;
@@ -851,3 +851,6 @@ void __cdecl FelonyGetawaySettings_ParseLuaTable(FelonyGetawaySettings *settings
         lua_pop(L, 1);
     }
 }
+
+// PC 1.04 zero-filled storage.
+LuaEnumTable g_ChaseEnumTable = {}; // 0x0123DF68

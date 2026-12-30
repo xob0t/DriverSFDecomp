@@ -15,20 +15,6 @@ static const uint32_t g_VehicleLodNodeMaskTable[3] = {
     0x40000000u
 };
 
-struct VehicleModelNodeIter {
-    VehicleModelNode *m_cur;
-    VehicleModelNode *m_end;
-    VehicleModelNode *m_root;
-    uint32_t          m_flags;
-
-    __forceinline VehicleModelNodeIter() {}
-    __forceinline void Init(VehicleModelNode *root) {
-        m_cur = root;
-        m_end = root + root->subtreeCount;
-        m_root = root;
-    }
-};
-
 // FUNCTION: DRIVER 0x00436160
 void __cdecl Mat4_SetZero(Mat44 *mat) {
     for (int32_t i = 0; i < 3; ++i) {
@@ -139,4 +125,28 @@ RoadLocationTracker::~RoadLocationTracker() {
 
 // FUNCTION: DRIVER 0x007D7C70
 GameplayPositionTracker::~GameplayPositionTracker() {
+}
+
+// FUNCTION: DRIVER 0x0086FBD0 SIZE 0x64
+bool8_t VehicleModelNodeIter::FindByTypeAndPartId(uint32_t nodeType, uint32_t partId) {
+    const VehicleModelNode *end = m_end;
+    if (m_cur >= end) return 0;
+    do {
+        const VehicleModelNode *cur = m_cur;
+        if (cur->type == nodeType && cur->subType == partId) return 1;
+        uint32_t step;
+        if ((m_flags & cur->childTypeMask) != 0) step = 1;
+        else step = cur->subtreeCount;
+        m_cur += step;
+    } while (m_cur < end);
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0086FB70
+VehicleModelNodeIter::VehicleModelNodeIter(VehicleModelNodeBlock *block, uint32_t flags) {
+    VehicleModelNode *root = &block->root;
+    m_flags = flags;
+    m_begin = root;
+    m_cur = root;
+    m_end = root + root->subtreeCount;
 }

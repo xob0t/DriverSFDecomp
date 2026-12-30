@@ -1,3 +1,4 @@
+#include "network/SlrrTable.h"
 #include "ui/UiTextAndAtlas.h"
 
 // FUNCTION: DRIVER 0x00723170
@@ -330,4 +331,38 @@ void MmDkQuadBatch2D::TrackAtlasPageUid(MmDkAtlasUid uid) {
     if (it == m_atlasPageUids.End()) {
         m_atlasPageUids.PushBack(uid);
     }
+}
+
+// FUNCTION: DRIVER 0x00726F20
+void UiTextCacheEntry::ResetBuffers() {
+    m_glyphVec.m_count = 0;
+    m_lineVec.m_count = 0;
+}
+
+// FUNCTION: DRIVER 0x00726F30
+void UiTextLayoutCache::Clear() {
+    m_entryVec.m_count = 0;
+}
+
+// FUNCTION: DRIVER 0x008356E0
+SlrrTable::SlrrTable() : m_headerPtr(0), m_entriesPtr(0), m_stringDataPtr(0) {}
+
+// FUNCTION: DRIVER 0x008356F0
+SlrrTable::~SlrrTable() {}
+
+// FUNCTION: DRIVER 0x008357D0
+void SlrrTable::Reset() {
+    m_stringDataPtr = 0;
+    m_entriesPtr = 0;
+    m_headerPtr = 0;
+}
+
+// FUNCTION: DRIVER 0x00835890
+const uint8_t *SlrrTable::FindById(uint32_t id) const {
+    const uint8_t *data;
+    if (m_headerPtr && m_entriesPtr && (data = m_stringDataPtr) != 0) {
+        SlrrEntry *entry = BinarySearchEntry(id);
+        if (entry) return data + entry->m_stringOffset;
+    }
+    return 0;
 }

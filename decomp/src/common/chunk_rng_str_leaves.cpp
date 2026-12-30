@@ -162,3 +162,20 @@ ActiveScoreIter FixedArray8Cap48::EraseAt(SimScorePair * volatile pos) {
     --m_count;
     return ActiveScoreIter(dst);
 }
+
+// FUNCTION: DRIVER 0x004977D0
+int32_t __cdecl Str_AsciiToUtf16Copy(uint16_t *dst, int32_t capacity, const char *src) {
+    if (!dst || !capacity) return -1;
+    if (!src) {
+        *dst = 0;
+        return -1;
+    }
+    char c = *src;
+    while (c && --capacity) {
+        ++src;
+        *dst++ = c;
+        c = *src;
+    }
+    *dst = 0;
+    return 0;
+}

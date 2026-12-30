@@ -1,4 +1,5 @@
 #include "minimap/TrafficRoadSelector.h"
+#include "common/RoadLane.h"
 
 // =========================================================================
 // FixedPoolIntrusiveList Copy Constructors
@@ -199,10 +200,10 @@ void TrafficRoadSelector::HardcodeSimulationArea(const HardcodeRoadList *roads) 
     m_simulationAreaHardcoded = 1;
     m_wantedRoads.m_count = 0;
     for (RoadSegment * const *it = roads->m_roads; it != roads->m_roads + roads->m_count; ++it) {
-        if ((*it)->m_fwdLaneCount > 0) {
+        if ((*it)->m_laneCount[0] > 0) {
             m_wantedRoads.PushBack(RoadDirPair(*it, 0));
         }
-        if ((*it)->m_revLaneCount > 0) {
+        if ((*it)->m_laneCount[1] > 0) {
             m_wantedRoads.PushBack(RoadDirPair(*it, 1));
         }
     }
@@ -612,7 +613,7 @@ void TrafficRoad::TeardownLanes(
 // FUNCTION: DRIVER 0x00774030
 bool8_t TrafficRoad::IsOneWayOrDivided(const RoadSegment *seg) {
     bool8_t result = 0;
-    if (seg->m_fwdLaneCount == 0 || seg->m_revLaneCount == 0) {
+    if (seg->m_laneCount[0] == 0 || seg->m_laneCount[1] == 0) {
         result = 1;
     } else {
         for (uint8_t secIdx = 0; secIdx < seg->m_splineSectionCount; ++secIdx) {
@@ -770,3 +771,21 @@ void TrafficVehicle::SetHiddenState(bool8_t hidden) {
 #define DSF_TRAFFIC_ROAD_SEL_CPP_STATIC_ASSERT(cond, name) typedef char dsf_traffic_road_sel_cpp_sa_##name[(cond) ? 1 : -1]
 DSF_TRAFFIC_ROAD_SEL_CPP_STATIC_ASSERT(sizeof(TrafficRoadCopyAnchor) == 0x2804, TrafficRoadCopyAnchor_size);
 #undef DSF_TRAFFIC_ROAD_SEL_CPP_STATIC_ASSERT
+
+// PC 1.04 zero-filled storage.
+RoadCrossSectionProfile *g_RoadCrossSectionTable = 0; // 0x016DA880
+
+RoadSegment *g_RoadOffsetCurveRoadTable = 0;                 // 0x016DA840
+
+// FUNCTION: DRIVER 0x0090B7B0
+RoadSegment *RoadOffsetCurve::GetRoadSegment() const {
+    return &g_RoadOffsetCurveRoadTable[m_roadSegmentIndex];
+}
+
+// FUNCTION: DRIVER 0x0090B7C0
+float RoadOffsetCurve::GetRoadLength() const {
+    return g_RoadOffsetCurveRoadTable[m_roadSegmentIndex].m_totalLength;
+}
+
+float g_LateralSwayMinSpeed = 20.0f;  // 0x00F2A6DC
+float g_LateralSwayMaxSpeed = 100.0f; // 0x00F2A6D8

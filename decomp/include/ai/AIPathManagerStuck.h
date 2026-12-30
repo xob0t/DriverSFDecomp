@@ -288,6 +288,7 @@ public:
     HighLevelAIRoute  *m_asyncTasks[1]; // +0x70
     uint8_t            m_pad_74[0x1018C];
 
+    PtrHandleArg<HighLevelAIRoute> PeekNextPending();
     bool8_t CancelRequest(const int32_t &requestId);
 };
 DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRouteManager, m_activeRequests) == 0x04, hlrm_arr);

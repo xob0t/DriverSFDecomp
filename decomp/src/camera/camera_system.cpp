@@ -1,3 +1,4 @@
+#include "camera/CameraEffectCollision.h"
 #include "camera/CameraSystem.h"
 
 // Translation Unit 1 of 2: CameraSystem (0x005AA4A0..0x005AB450, 19 functions)
@@ -177,4 +178,15 @@ CameraSystem *CameraSystem::ScalarDeletingDtor(uint32_t flags) {
         operator delete(this);
     }
     return this;
+}
+
+// FUNCTION: DRIVER 0x005CE850
+CameraEffectCollision::CameraEffectCollision() {
+    probe_radius = 0.15f;
+    near_z_override_timer = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x005CE8A0
+void CameraEffectCollision::UpdateParams(const CameraEffectParams *params) {
+    probe_radius = params->m_param0;
 }

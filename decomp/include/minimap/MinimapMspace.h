@@ -349,21 +349,7 @@ public:
 // Minimap subcomponents
 // =========================================================================
 
-class MinimapRoadTileGrid {
-public:
-    uint8_t m_pad_04[0x8D34]; // +0x04 .. +0x8D38 (TrafficLaneMovie.h)
-
-    virtual ~MinimapRoadTileGrid();
-    void RenderVisibleTiles(
-        void *renderCtx,
-        uint32_t flags,
-        float rangeX,
-        float rangeZ,
-        Vec4f camPos,
-        uint32_t roadParam,
-        float param10
-    );
-};
+#include "minimap/MinimapRoadTileGrid.h"
 
 class MinimapPlayerMarker {
 public:
@@ -446,11 +432,17 @@ struct MinimapViewport {
     float                                      m_viewportAspectRatio;             // +0x19FB0
     float                                      m_viewportFov;                     // +0x19FB4
     float                                      m_cameraHeight;                    // +0x19FB8
-    uint8_t                                    m_pad_19FBC[0x08];                 // +0x19FBC
+    float                                      m_cameraHeightUnexpanded;      // +0x19FBC
+    float                                      m_cameraHeightExpanded;        // +0x19FC0
     float                                      m_cameraDistanceBehind;            // +0x19FC4
-    uint8_t                                    m_pad_19FC8[0x08];                 // +0x19FC8
+    float                                      m_cameraDistanceUnexpanded;    // +0x19FC8
+    float                                      m_cameraDistanceExpanded;      // +0x19FCC
     float                                      m_cameraPitch;                     // +0x19FD0
-    uint8_t                                    m_pad_19FD4[0x14];                 // +0x19FD4
+    float                                      m_cameraPitchUnexpanded;       // +0x19FD4
+    float                                      m_cameraPitchExpanded;         // +0x19FD8
+    float                                      m_spriteWidth;                 // +0x19FDC
+    float                                      m_spriteHeight;                // +0x19FE0
+    float                                      m_spriteY;                     // +0x19FE4
     float                                      m_viewportWidth;                   // +0x19FE8
     float                                      m_viewportHeight;                  // +0x19FEC
     float                                      m_viewportCenterX;                 // +0x19FF0
@@ -462,16 +454,29 @@ struct MinimapViewport {
     float                                      m_viewportParam7;                  // +0x1A00C
     float                                      m_viewportParam8;                  // +0x1A010
     float                                      m_viewportScaleFactor;             // +0x1A014
-    uint8_t                                    m_pad_1A018[0x50];                 // +0x1A018
+    uint8_t                                    m_pad_1A018[0x20];             // +0x1A018
+    uint8_t                                    m_markerFadeAlpha;             // +0x1A038
+    uint8_t                                    m_pad_1A039[3];                // +0x1A039
+    float                                      m_markerFadeDistance;          // +0x1A03C
+    bool                                       m_rotationDampening;           // +0x1A040
+    bool                                       m_drawJunctionDensity;         // +0x1A041
+    uint8_t                                    m_pad_1A042[0x26];             // +0x1A042
     QuadBatcher                                m_quadBatcher;                     // +0x1A068 .. +0x1A0F0
     bool8_t                                    m_isVisible;                       // +0x1A0F0
     bool8_t                                    m_isEnabled;                       // +0x1A0F1
-    uint8_t                                    m_pad_1A0F2;                       // +0x1A0F2
+    bool                                       m_rotationState;               // +0x1A0F2
     bool8_t                                    m_isPauseMapOverride;              // +0x1A0F3
-    uint8_t                                    m_pad_1A0F4[0x0C];                 // +0x1A0F4
+    uint8_t                                    m_pad_1A0F4[4];                // +0x1A0F4
+    bool                                       m_densityColours;              // +0x1A0F8
+    bool                                       m_roadOutlines;                // +0x1A0F9
+    uint8_t                                    m_pad_1A0FA[2];                // +0x1A0FA
+    float                                      m_outlineWidth;                // +0x1A0FC
     uint32_t                                   m_roadColour;                      // +0x1A100
     uint32_t                                   m_roadOutlineColour;               // +0x1A104
-    uint8_t                                    m_pad_1A108[0x18];                 // +0x1A108 .. +0x1A120
+    float                                      m_densityMultiplier;           // +0x1A108
+    int32_t                                    m_atlasMode;                   // +0x1A10C
+    bool                                       m_vehicles;                    // +0x1A110
+    uint8_t                                    m_pad_1A111[0x0F];             // +0x1A111
 
     void AppendVehicleMatrix(const Mat44f &mat);
     static uint64_t __cdecl CreateVehicleQuadMesh();
@@ -479,6 +484,26 @@ struct MinimapViewport {
 
 DSF_LAYOUT_ASSERT(offsetof(MinimapUnderTrailerArrows, m_activeArrows) == 0x1A4, minimap_active_arrows);
 DSF_LAYOUT_ASSERT(sizeof(MinimapUnderTrailerArrows) == 0x538, minimap_under_trailer_arrows);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_cameraHeightUnexpanded) == 0x19FBC, MinimapViewport_m_cameraHeightUnexpanded);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_cameraHeightExpanded) == 0x19FC0, MinimapViewport_m_cameraHeightExpanded);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_cameraDistanceUnexpanded) == 0x19FC8, MinimapViewport_m_cameraDistanceUnexpanded);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_cameraDistanceExpanded) == 0x19FCC, MinimapViewport_m_cameraDistanceExpanded);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_cameraPitchUnexpanded) == 0x19FD4, MinimapViewport_m_cameraPitchUnexpanded);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_cameraPitchExpanded) == 0x19FD8, MinimapViewport_m_cameraPitchExpanded);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_spriteWidth) == 0x19FDC, MinimapViewport_m_spriteWidth);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_spriteHeight) == 0x19FE0, MinimapViewport_m_spriteHeight);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_spriteY) == 0x19FE4, MinimapViewport_m_spriteY);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_markerFadeAlpha) == 0x1A038, MinimapViewport_m_markerFadeAlpha);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_markerFadeDistance) == 0x1A03C, MinimapViewport_m_markerFadeDistance);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_rotationDampening) == 0x1A040, MinimapViewport_m_rotationDampening);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_drawJunctionDensity) == 0x1A041, MinimapViewport_m_drawJunctionDensity);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_rotationState) == 0x1A0F2, MinimapViewport_m_rotationState);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_densityColours) == 0x1A0F8, MinimapViewport_m_densityColours);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_roadOutlines) == 0x1A0F9, MinimapViewport_m_roadOutlines);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_outlineWidth) == 0x1A0FC, MinimapViewport_m_outlineWidth);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_densityMultiplier) == 0x1A108, MinimapViewport_m_densityMultiplier);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_atlasMode) == 0x1A10C, MinimapViewport_m_atlasMode);
+DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_vehicles) == 0x1A110, MinimapViewport_m_vehicles);
 DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_highlightTrackers) == 0x10008, minimap_highlight_trackers);
 DSF_LAYOUT_ASSERT(offsetof(MinimapViewport, m_underTrailerArrows) == 0x10C24, minimap_viewport_arrows);
 
@@ -510,6 +535,31 @@ public:
     void ShutdownHUD();
     void UpdatePlayerMarkerAndFrustum(uint32_t renderViewHandle, MinimapViewport *viewport, int32_t viewportIdx);
     void UpdateMarkers(uint32_t renderViewHandle, MinimapViewport *viewport, int32_t viewportIdx);
+
+    void SetMarkerFadeAlphaValue(uint8_t value, int32_t idx);
+    void SetMarkerFadeDistance(float value, int32_t idx);
+    void SetOn(bool value, int32_t idx);
+    void SetRotationState(bool value, int32_t idx);
+    void SetRoadDensityColoursEnabled(bool value, int32_t idx);
+    void SetRoadOutlinesEnabled(bool value, int32_t idx);
+    void SetRoadOutlineWidthInLanes(float value, int32_t idx);
+    void SetRotationDampeningState(bool value, int32_t idx);
+    void SetDensityColourRoadMultiplier(float value, int32_t idx);
+    void SetAtlasModelMode(int32_t value, int32_t idx);
+    void SetVehicles(bool value, int32_t idx);
+    void SetCameraHeightUnexpanded(float value, int32_t idx);
+    void SetCameraHeightExpanded(float value, int32_t idx);
+    void SetCameraPitchUnexpanded(float value, int32_t idx);
+    void SetCameraPitchExpanded(float value, int32_t idx);
+    void SetCameraDistanceBehindUnexpanded(float value, int32_t idx);
+    void SetCameraDistanceBehindExpanded(float value, int32_t idx);
+    void SetViewportAspectRatio(float value, int32_t idx);
+    void SetSpriteWidth(float value, int32_t idx);
+    void SetSpriteHeight(float value, int32_t idx);
+    void SetDrawJunctionExitDensityIndicator(bool value, int32_t idx);
+    void SetSpriteYPosition(float value, int32_t idx);
+    bool GetRoadOutlinesEnabled(int32_t idx);
+    float GetRoadOutlineWidthInLanes(int32_t idx);
 
     // Target methods
     void SetRoadColour(const uint32_t *colour, int32_t viewportIdx);
@@ -597,6 +647,13 @@ public:
     void *ScalarDeletingDtor(uint8_t flags);
 };
 
+DSF_LAYOUT_ASSERT(sizeof(WorldMap3DRenderer) == 0x8E90, world_map_renderer_size);
+DSF_LAYOUT_ASSERT(offsetof(WorldMap3DRenderer, m_roadTileGrid) == 0x10, world_map_renderer_grid);
+DSF_LAYOUT_ASSERT(offsetof(WorldMap3DRenderer, m_currentCameraMatrix) == 0x8D48, world_map_renderer_current_matrix);
+DSF_LAYOUT_ASSERT(offsetof(WorldMap3DRenderer, m_targetCameraMatrix) == 0x8D88, world_map_renderer_target_matrix);
+DSF_LAYOUT_ASSERT(offsetof(WorldMap3DRenderer, m_dedicatedCamera) == 0x8E68, world_map_renderer_camera);
+DSF_LAYOUT_ASSERT(offsetof(WorldMap3DRenderer, m_cameraHook) == 0x8E6C, world_map_renderer_hook);
+DSF_LAYOUT_ASSERT(offsetof(WorldMap3DRenderer, m_isMapOpen) == 0x8E8C, world_map_renderer_map_open);
 #define DSF_MINIMAP_MSPACE_STATIC_ASSERT(cond, name) typedef char dsf_minimap_mspace_sa_##name[(cond) ? 1 : -1]
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(PlayerViewportRenderer, m_renderMode) == 0x23AC, PlayerViewportRenderer_m_renderMode);
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(WorldRenderController, m_backbufferDims) == 0x8, WorldRenderController_m_backbufferDims);

@@ -136,13 +136,7 @@ struct OnlineRacePlayerList {
     }
 };
 
-class RaceCheckpointList {
-public:
-    uint8_t m_data[0xB88];
-
-    ~RaceCheckpointList(); // 0x007F3D00 (matched)
-    void Clear();          // 0x007F3CD0 (matched)
-};
+#include "common/RaceCheckpointList.h"
 
 class OnlineRaceManager {
 public:

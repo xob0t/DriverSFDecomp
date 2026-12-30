@@ -69,3 +69,8 @@ bool8_t PlayerVehicleMgr::IsDrivingWithTrafficFlow(int32_t localId) const {
     }
     return 1;
 }
+
+// FUNCTION: DRIVER 0x007A7370
+uint32_t PlayerVehicleMgr::GetAttachmentType(int32_t localId) const {
+    return m_attachmentState[localId];
+}

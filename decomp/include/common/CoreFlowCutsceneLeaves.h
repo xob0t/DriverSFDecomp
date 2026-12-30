@@ -21,6 +21,8 @@ struct FlowPoolList {
     IntrusiveNode<T>          nodes[Capacity];
     IntrusiveListSentinel<T>  sentinel;
 
+    void PushHistoryNode(T *value);
+
     __forceinline FlowPoolList()
         : pool_free_head(&nodes[0]), free_count(0), active_count(0) {
         IntrusiveNode<T> *end = reinterpret_cast<IntrusiveNode<T> *>(&sentinel);
@@ -63,9 +65,12 @@ public:
     IntrusiveNode<void *>          *m_wrapFallbackNode;    // +0x154
 
     FlowStateMachine();
+    bool HasActiveState() const;
     void **RegisterStateService(void **outHandle, int32_t slot, FlowStatePtrArg owner);
     void UnregisterStateService(int32_t slot);
     __declspec(noinline) void ExitCurrentState();
+    void RequestNextState();
+    void RequestPreviousState();
 };
 
 typedef FlowPoolList<void *, 12> FlowPoolList12;

@@ -24,7 +24,7 @@ int32_t ShiftRenderOwner::GetActiveViewportIndexClamped() {
 bool ParticleSystemManager::IsSystemActive(uint32_t handle) {
     if (handle != 0) {
         for (int32_t i = 0; i < 64; ++i) {
-            if (m_emitters[i] == handle) {
+            if (reinterpret_cast<uint32_t>(m_emitters[i]) == handle) {
                 return true;
             }
         }

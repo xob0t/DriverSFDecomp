@@ -29,13 +29,7 @@ extern lua_State *g_lua_State;
 extern bool8_t g_TitleScreenEnteredFlag;
 extern uint8_t *g_BootSyncFlagPtr;
 extern uint8_t g_BootSyncFlagInstance;
-struct UserId {
-    int32_t value;
-    bool operator==(const UserId &other) const { return value == other.value; }
-    bool operator!=(const UserId &other) const { return value != other.value; }
-};
-
-extern UserId g_InvalidUserId;
+#include "common/PlatformUserId.h"
 
 // External C / engine functions
 extern Engine * __cdecl Engine_GetSingleton();
@@ -118,6 +112,7 @@ struct JTurnScoring {
         , m_completionTicks(0)
         , m_active(0) {}
 
+    void Reset();
     void Update(GameVehicle *vehicle, uint32_t wheelsInContact);
 };
 
@@ -134,6 +129,7 @@ struct HandbrakeTurnScoring {
         , m_airborneTicks(0)
         , m_active(0) {}
 
+    void Reset();
     void Update(GameVehicle *vehicle, uint32_t wheelsInContact);
 };
 
@@ -156,6 +152,7 @@ struct SpinTurnScoring {
         m_active = 0;
     }
 
+    void Reset();
     void Update(GameVehicle *vehicle, uint32_t wheelsInContact);
 };
 
@@ -216,6 +213,7 @@ public:
     GameVehicle         *m_trailerVehicle;       // +0x7C
 
     StuntManeuverScoring();
+    void SetBurnoutCheckEnabled(bool8_t enabled);
     void Reset();
     void Update(GameVehicleHandle vehicle, uint32_t wheelsInContact);
 };

@@ -543,3 +543,14 @@ void FlowStateMachine::ExitCurrentState() {
     m_currentState->OnExit();
     m_currentState = 0;
 }
+
+// Zero-filled .data in PC 1.04.
+bool8_t g_SplitScreenSessionActive = 0; // 0x012493F0
+
+bool8_t g_SplitScreenMainMenuActive = 0; // 0x01249B58
+
+// FUNCTION: DRIVER 0x00841CF0
+EvidenceBoardPrompt::EvidenceBoardPrompt()
+    : state(0), visible(0), alpha(0.0f), secondaryVisible(0), secondaryAlpha(0.0f),
+      buttonGlyph(0xE06F), actionLabel(0x3C026) {
+}

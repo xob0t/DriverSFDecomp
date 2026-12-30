@@ -498,3 +498,13 @@ const char *SplitScreenManager::GetPlayerName(int32_t playerIdx) const {
     }
     return name;
 }
+
+// FUNCTION: DRIVER 0x00846D00
+void SplitScreenManager::SetMode(int32_t value) {
+    m_splitscreenMode = value;
+}
+
+// FUNCTION: DRIVER 0x00846D10
+int32_t SplitScreenManager::GetMode() const {
+    return m_splitscreenMode;
+}

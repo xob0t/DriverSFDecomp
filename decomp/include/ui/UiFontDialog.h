@@ -632,4 +632,22 @@ DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_frontendOverlayMa
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontChunkResource) == 0x3C, FontChunkResource_size);
 #undef DSF_UI_FONT_DIALOG_STATIC_ASSERT
 
+FontManager *UiTextRenderer_GetFontManager();
+
+struct EvidenceBoardAnimEvent {
+    uint32_t words[8];
+};
+
+typedef FixedPoolListEx<EvidenceBoardAnimEvent, 128> EvidenceBoardAnimPool;
+DSF_LAYOUT_ASSERT(sizeof(EvidenceBoardAnimEvent) == 0x20, EvidenceBoardAnimEvent_size);
+DSF_LAYOUT_ASSERT(offsetof(EvidenceBoardAnimPool, sentinel) == 0x140C, EvidenceBoardAnimPool_sentinel);
+
+struct DebugFontEntry {
+    uint32_t words[7];
+};
+
+typedef FixedPoolListEx<DebugFontEntry, 384> DebugFontEntryPool;
+DSF_LAYOUT_ASSERT(sizeof(DebugFontEntry) == 0x1C, DebugFontEntry_size);
+DSF_LAYOUT_ASSERT(offsetof(DebugFontEntryPool, sentinel) == 0x360C, DebugFontEntryPool_sentinel);
+
 #endif // DSF_SPIKE_UI_FONT_DIALOG_H

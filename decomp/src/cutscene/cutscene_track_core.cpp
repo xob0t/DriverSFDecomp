@@ -444,3 +444,50 @@ float __cdecl Ease_CubicOut(float t) {
 float __cdecl Ease_Smoothstep(float t) {
     return 3.0f * t * t - 2.0f * t * t * t;
 }
+
+// FUNCTION: DRIVER 0x0081E340
+void CutsceneScene::SetStallFrames(int32_t frames) {
+    m_stallFrames = frames;
+}
+
+// FUNCTION: DRIVER 0x0081E3D0
+void CutsceneScene::SetMaxUpgradedCharacterSlots(uint32_t slots) {
+    m_maxCharUpgrades = slots < 4 ? slots : 4;
+}
+
+// FUNCTION: DRIVER 0x0081E3F0
+CutsceneTrackBase **CutsceneScene::GetTrackAtIndex(CutsceneTrackBase **out, uint32_t index) {
+    if (index < m_trackCount)
+        *out = m_tracks[index];
+    else
+        *out = 0;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0081E700
+void CutsceneScene::SetPendingInCarArmsCharacter(int32_t character) {
+    if (!m_inCarArmsCharIds[0])
+        m_inCarArmsCharIds[0] = character;
+}
+
+// FUNCTION: DRIVER 0x0081E540
+CutsceneWorldTrackPtr CutsceneScene::FindWorldTrack() {
+    for (uint32_t i = 0; i < m_trackCount; ++i) {
+        CutsceneTrackBase *track = m_tracks[i];
+        if (track->m_trackTypeId == 9) return static_cast<CutsceneWorldTrack *>(track);
+    }
+    return CutsceneWorldTrackPtr(0);
+}
+
+// FUNCTION: DRIVER 0x0081E640
+CutsceneTrackPtr CutsceneScene::FindPrimaryCameraTrack() {
+    for (uint32_t i = 0; i < m_trackCount; ++i) {
+        CutsceneTrackBase *track = m_tracks[i];
+        if (track->m_trackTypeId == 1) return track;
+    }
+    for (uint32_t i = 0; i < m_trackCount; ++i) {
+        CutsceneTrackBase *track = m_tracks[i];
+        if (track->m_trackTypeId == 0 && track->m_isEvaluated) return track;
+    }
+    return CutsceneTrackPtr(0);
+}

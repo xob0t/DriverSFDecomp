@@ -27,19 +27,19 @@ void FrameScheduler::UnregisterTask(FrameSchedulerTaskBase *task) {
 
 // FUNCTION: DRIVER 0x004E52F0
 void NetworkController::RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr) {
-    NetObjMgrListNode *node = m_objectManagers.m_poolFreeHead;
-    if (m_objectManagers.m_freeCount != 0) {
+    NetObjMgrListNode *node = object_mgr_pool_free;
+    if (object_mgr_free_count != 0) {
         NetObjMgrListNode *nextFree = static_cast<NetObjMgrListNode *>(node->m_prev);
         new (&node->m_value) ObjPtrHandle<NetObjectMgrBase>(mgr);
-        --m_objectManagers.m_freeCount;
-        m_objectManagers.m_poolFreeHead = nextFree;
+        --object_mgr_free_count;
+        object_mgr_pool_free = nextFree;
     } else {
         new (&node->m_value) ObjPtrHandle<NetObjectMgrBase>(mgr);
-        ++m_objectManagers.m_poolFreeHead;
+        ++object_mgr_pool_free;
     }
-    ++m_objectManagers.m_activeCount;
+    ++object_mgr_active_count;
 
-    NetObjMgrListLink *end = &m_objectManagers.m_sentinel;
+    NetObjMgrListLink *end = &object_mgr_list_head;
     node->m_prev = end->m_prev;
     node->m_next = end;
     end->m_prev->m_next = node;
@@ -337,4 +337,39 @@ uint16_t InputManager::GetDeviceProductId(int32_t deviceIndex) {
     if (m_deviceSlots[static_cast<uint16_t>(deviceIndex)].type == 1)
         return m_diJoysticks[m_deviceSlots[static_cast<uint16_t>(deviceIndex)].index].GetProductId();
     return 0;
+}
+
+// FUNCTION: DRIVER 0x00856AD0
+uint8_t DIKeyboard::IsKeyDown(uint8_t key) const {
+    uint8_t value = m_currKeys[key];
+    value >>= 7;
+    return value;
+}
+
+// FUNCTION: DRIVER 0x00856AE0
+uint8_t DIKeyboard::WasKeyDown(uint8_t key) const {
+    uint8_t value = m_prevKeys[key];
+    value >>= 7;
+    return value;
+}
+
+// FUNCTION: DRIVER 0x00854A30
+bool8_t DIJoystick::IsButtonDown(uint32_t code) const {
+    return m_currButtons[code - 4096] != 0;
+}
+
+// FUNCTION: DRIVER 0x00854A50
+bool8_t DIJoystick::WasButtonDown(uint32_t code) const {
+    return m_prevButtons[code - 4096] != 0;
+}
+
+// FUNCTION: DRIVER 0x00856410
+float XInputPad::GetAxisValue(int32_t axis) const {
+    return m_thumbAxes[axis - 11];
+}
+
+// FUNCTION: DRIVER 0x00856DE0
+DIMouse::DIMouse() {
+    m_diDevice = 0;
+    m_isConnected = 0;
 }

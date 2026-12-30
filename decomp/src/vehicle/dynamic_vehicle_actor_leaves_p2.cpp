@@ -227,3 +227,34 @@ bool8_t DynamicVehicleActor::IsOffSplineTrack() const {
 ObjPtrHandle<const PhysicsVehicle> DynamicVehicleActor::GetPhysicsVehicleConst() const {
     return ObjPtrHandle<const PhysicsVehicle>(m_physicsVehicle);
 }
+
+// FUNCTION: DRIVER 0x008DAFD0
+bool8_t DynamicVehicleActor::HasSplineCollisionImpulse() const {
+    return m_splineCollisionEventFlag;
+}
+
+// FUNCTION: DRIVER 0x008DAFE0
+void DynamicVehicleActor::ClearSplineCollisionImpulse() {
+    m_splineCollisionEventFlag = 0;
+}
+
+// FUNCTION: DRIVER 0x008DBC30
+float DynamicVehicleActor::GetLastTrackDisturbanceTime() const {
+    return m_splineDeviationTime;
+}
+
+// FUNCTION: DRIVER 0x008DC2B0
+float DynamicVehicleActor::GetTrailerRehitchCooldown() const {
+    return m_rehitchCooldownTimer;
+}
+
+// FUNCTION: DRIVER 0x008DC2C0
+void DynamicVehicleActor::SetTrailerRehitchCooldown(float seconds) {
+    m_rehitchCooldownTimer = seconds;
+}
+
+// FUNCTION: DRIVER 0x0086D1D0
+VehicleTireSprayFX *VehicleTireSprayFX::ResetOwner() {
+    owner_physics_vehicle = 0;
+    return this;
+}

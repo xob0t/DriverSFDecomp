@@ -265,3 +265,12 @@ void PhysicsVehicle::SetCameraHideBit(bool hide, uint8_t viewportBit) {
         m_cameraHideBitmask &= static_cast<uint8_t>(~(1 << viewportBit));
     }
 }
+
+// FUNCTION: DRIVER 0x008E4BA0
+VehicleCarrierControlProxy::~VehicleCarrierControlProxy() {
+}
+
+// FUNCTION: DRIVER 0x008E4BE0
+void VehicleCarrierControlProxy::SetFlag04(bool8_t value) {
+    m_carrierFlag04 = value;
+}

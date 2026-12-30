@@ -336,3 +336,45 @@ void NetBitStream::SkipReadBits(uint32_t bitCount) {
         ++m_cursorPtr;
     }
 }
+
+// FUNCTION: DRIVER 0x008630F0
+void InputControlSlot::SetEnabled(bool8_t enabled) {
+    m_enabled = enabled;
+}
+
+// FUNCTION: DRIVER 0x00863130
+float InputControlSlot::GetValue() const {
+    float result;
+    if (m_enabled && !m_latched)
+        result = m_value;
+    else
+        result = 0.0f;
+    return result;
+}
+
+// FUNCTION: DRIVER 0x004EC260
+bool NetBitStream::HasData() const {
+    return m_bitCount > 0;
+}
+
+// FUNCTION: DRIVER 0x004EC270
+uint32_t NetBitStream::GetByteSize() const {
+    uint32_t bytes = m_bitCount >> 3;
+    if (m_bitCount & 7) ++bytes;
+    return bytes;
+}
+
+// FUNCTION: DRIVER 0x004EC280
+void NetBitStream::SetTimestamp(uint32_t timestampMs) {
+    m_timestampMs = timestampMs;
+}
+
+// FUNCTION: DRIVER 0x004EC2E0
+uint32_t __cdecl NetBitStream_WrapSeq3Bit(int32_t seq) {
+    return (seq + 1U) & 7;
+}
+
+// FUNCTION: DRIVER 0x00844CA0
+void InteractiveIconsManager::SetZapMode(bool8_t enabled) {
+    m_isInZapMode = enabled;
+}

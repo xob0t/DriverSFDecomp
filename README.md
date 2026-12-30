@@ -10,12 +10,12 @@ The scope is the Reflections engine in the PC executable. The [code atlas](resea
 
 | Measurement | Verified snapshot |
 | --- | ---: |
-| Functions matching with relocation fields masked | 4,591 / 18,242 (25.17%) |
-| Matching code spans | 403,447 / 4,117,174 bytes (9.80%) |
-| Functions that also pass relocation verification | 3,874 (330,791 bytes) |
-| C++ translation units compiled | 175 |
-| Standalone headers compiled | 428 |
-| Unresolved external names in the link probe | 2,111 |
+| Functions matching with relocation fields masked | 5,425 / 18,242 (29.74%) |
+| Matching code spans | 431,765 / 4,117,174 bytes (10.49%) |
+| Functions that also pass relocation verification | 4,800 (372,783 bytes) |
+| C++ translation units compiled | 176 |
+| Standalone headers compiled | 509 |
+| Unresolved external names in the link probe | 1,882 |
 
 **Why two match counts?** A compiler can emit the expected instructions but leave the linker to fill in an address. A call can therefore match while pointing to the wrong function. The stricter count includes only functions whose tracked relocations also check out. The link probe still fails. Naming a function or assigning it to a subsystem does not count as recovering its implementation.
 
@@ -23,7 +23,7 @@ The scope is the Reflections engine in the PC executable. The [code atlas](resea
 
 - [Symbols](symbols/) and [Lua bindings](bindings/lua.jsonl) connect addresses to names, evidence and confidence levels. The [schema](SCHEMA.md) explains the records.
 - [C++ headers](decomp/include/) describe shared layouts. [Standalone C tests](tests/test_reconstructions.c) exercise individual behaviors without loading the game.
-- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 460**.
+- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 488**.
 - [Ghidra scripts](ghidra/scripts/) and the [matching guide](docs/MATCHING.md) describe the analysis workflow.
 
 ## Run the offline checks

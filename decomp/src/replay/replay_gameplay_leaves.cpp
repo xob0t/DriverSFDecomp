@@ -361,3 +361,20 @@ void GameplayZapTracker::ResetMissionCounters() {
 
 // FUNCTION: DRIVER 0x007DA1C0
 void GameplayZapTracker::Reset() { ResetMissionCounters(); }
+
+// FUNCTION: DRIVER 0x007D8490
+void GameplayDrivingTracker::UnregisterCollidedVehicleListener() {
+    if (m_lastCollidedVehicle) {
+        m_lastCollidedVehicle->UnregisterDeletionListener(
+            DeletionListenerPtr(static_cast<IActiveLifeBehaviour *>(this)), 0);
+        m_lastCollidedVehicle = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x007DA020
+void GameplayZapTracker::SnapshotMissionStart() {
+    m_cumulativeCounters = m_counters;
+    m_accumZapInDuration[1] = 0;
+    m_cumulativeCounters.m_avgZapInDuration = 0;
+    m_accumZapDistance[1] = 0;
+}

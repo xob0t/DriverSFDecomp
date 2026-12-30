@@ -2,6 +2,7 @@
 #define DSF_DECOMP_CUTSCENE_DIRECTOR_AUDIO_H
 
 #include "common/SimulationSpeed.h"
+#include "common/SimClock120Hz.h"
 #include "common/FileLayer.h"
 #include "dsf_decomp.h"
 #include "ai/AIManagerService.h"
@@ -141,11 +142,6 @@ extern CutsceneScenePtr __cdecl CutsceneScene_DeserializeCtsn(const void *data, 
 // ============================================================================
 // Engine directory
 // ============================================================================
-
-struct SimClock120Hz {
-    uint8_t m_pad_00[0x08];
-    int32_t m_tickCount120Hz; // +0x08
-};
 
 class SpoolSystem {
 public:
@@ -471,11 +467,6 @@ DSF_STATIC_ASSERT(sizeof(CutsceneSpanScanner) == 0x20, scanner_size);
 // CutsceneClock, CutsceneScene, CutsceneTrackBase, CutsceneMovieTrack
 // ============================================================================
 
-class CutsceneWorldTrack {
-public:
-    bool8_t StepTimeCut(int32_t simStepTicks, int32_t *startSimClockTicks);
-};
-
 class CutsceneScene {
 public:
     uint8_t m_pad_004[0x840];
@@ -546,6 +537,11 @@ public:
 
 DSF_STATIC_ASSERT(sizeof(CutsceneTrackBase) == 0x84, track_size);
 
+class CutsceneWorldTrack : public CutsceneTrackBase {
+public:
+    bool8_t StepTimeCut(int32_t simStepTicks, int32_t *startSimClockTicks);
+};
+
 class CutsceneMovieTrack {
 public:
     uint8_t             m_pad_000[0x4E1];
@@ -592,11 +588,7 @@ DSF_STATIC_ASSERT(offsetof(CutsceneAudioTrack, m_activeSoundList) + offsetof(Aud
 // CutsceneSavedVehicleSnapshot
 // ============================================================================
 
-struct VehicleDeformSnapshot {
-    uint8_t m_data[0x6C]; // +0x00..+0x6B
-
-    VehicleDeformSnapshot();
-};
+#include "vehicle/VehicleDeformSnapshot.h"
 
 struct CutsceneSavedVehicleSnapshotSub20 {
     uint32_t m_unk00; // +0x20
@@ -621,7 +613,8 @@ struct CutsceneSavedVehicleSnapshot {
     uint32_t                          m_unk30;                // +0x30
     uint32_t                          m_unk34;                // +0x34
     uint8_t                           m_pad_38[0x14];         // +0x38..+0x4B
-    VehicleDeformSnapshot             m_deformSnapshot;       // +0x4C..+0xB7
+    VehicleDeformSnapshot             m_deformSnapshot;       // +0x4C..+0xB4
+    uint8_t                           m_pad_B5[3];            // +0xB5..+0xB7
     bool8_t                           m_hasSavedRenderDamage; // +0xB8
     uint8_t                           m_pad_B9[3];            // +0xB9..+0xBB
 

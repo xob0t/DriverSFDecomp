@@ -478,3 +478,11 @@ CityRenderViewPairAnchor::CityRenderViewPairAnchor() {
 // FUNCTION: DRIVER 0x006C32D0
 SkyCloudsRenderer::~SkyCloudsRenderer() {
 }
+
+// PC 1.04 zero-filled storage.
+LodThresholdTable *g_PrimaryCityViewportAuxObject = 0; // 0x0123EDF0
+SharedParamSlotBankEntry g_MainPassSharedParamBank[2] = {}; // 0x012450A8
+SharedParamSlotBankEntry g_ShadowPassSharedParamBank[2] = {}; // 0x01245150
+
+uint32_t g_SkinningBatchCountA = 0; // 0x01245018
+uint32_t g_SkinningBatchCountB = 0; // 0x0124501C

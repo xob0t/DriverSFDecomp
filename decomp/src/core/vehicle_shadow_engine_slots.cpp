@@ -440,3 +440,103 @@ int32_t Garages::GetPriceById(int32_t garageId) const {
     }
     return 0;
 }
+
+// FUNCTION: DRIVER 0x007F65C0
+int32_t Garages::GetCount() const {
+    return m_garageCount;
+}
+
+// FUNCTION: DRIVER 0x0081D830
+BillboardManager::BillboardManager() {
+    candidate_count = 0;
+    in_range_lua_ref = -2;
+    out_of_range_lua_ref = -2;
+    field150 = 0;
+    update_frame_countdown = 4;
+    is_enabled = 1;
+    active_count = 0;
+    blend_state.hash = 0;
+    blend_state.subId = 0;
+    blend_state.delay = 0;
+    blend_state.duration = 0;
+    blend_state.elapsed = 0;
+    blend_state.direction = 0;
+    blend_state.active = 0;
+}
+
+// Empty intrusive callback list in .data at 0x00F0507C.
+RenderListSentinel g_VehicleShadowManager_ListHead = {
+    &g_VehicleShadowManager_ListHead, &g_VehicleShadowManager_ListHead
+};
+
+// FUNCTION: DRIVER 0x007F63E0
+void Garages::SetRewards(float interval, float perGarage, float perTenPercent) {
+    reward_time_interval = interval;
+    willpower_per_garage_rate = perGarage;
+    willpower_per_10pct_vehicles_rate = perTenPercent;
+}
+
+// FUNCTION: DRIVER 0x007F6410
+void Garages::SetMoneyBags(float level1, float level2, float level3) {
+    money_bags_mult_level1 = level1;
+    money_bags_mult_level2 = level2;
+    money_bags_mult_level3 = level3;
+}
+
+// FUNCTION: DRIVER 0x007E4730
+void HeliCam::SetMaxTimeInVehicle(float seconds) {
+    max_time_in_vehicle_ticks = static_cast<uint32_t>(seconds * 120.0f);
+}
+
+// FUNCTION: DRIVER 0x007E4770
+void HeliCam::SetMaxTimeBeforeLosingVehicle(float seconds) {
+    max_time_before_losing_vehicle_ticks = static_cast<uint32_t>(seconds * 120.0f);
+}
+
+// FUNCTION: DRIVER 0x0081D590
+void BillboardManager::TickBlendTimer() {
+    if (blend_state.active) {
+        float next = blend_state.elapsed + 1.0f / 120.0f;
+        float limit = blend_state.duration + blend_state.delay;
+        if (!(limit > next)) next = limit;
+        blend_state.elapsed = next;
+    } else {
+        blend_state.elapsed = 0.0f;
+    }
+}
+
+// FUNCTION: DRIVER 0x0081D930
+void BillboardManager::BlendBillBoardIn(int32_t id, float delay, float duration) {
+    BillboardEntry *entry = candidate_billboards;
+    BillboardEntry *end = candidate_billboards + candidate_count;
+    for (; entry != end; ++entry) {
+        if (entry->id == id) {
+            blend_state.delay = delay;
+            blend_state.duration = duration;
+            blend_state.elapsed = 0.0f;
+            blend_state.direction = 1;
+            blend_state.active = 1;
+            blend_state.hash = entry->hash;
+            blend_state.subId = entry->subId;
+            return;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x0081D9B0
+void BillboardManager::BlendBillBoardOut(int32_t id, float delay, float duration) {
+    BillboardEntry *entry = candidate_billboards;
+    BillboardEntry *end = candidate_billboards + candidate_count;
+    for (; entry != end; ++entry) {
+        if (entry->id == id) {
+            blend_state.delay = delay;
+            blend_state.duration = duration;
+            blend_state.elapsed = 0.0f;
+            blend_state.direction = 0;
+            blend_state.active = 1;
+            blend_state.hash = entry->hash;
+            blend_state.subId = entry->subId;
+            return;
+        }
+    }
+}

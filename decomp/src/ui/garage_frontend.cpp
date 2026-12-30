@@ -1,3 +1,4 @@
+#include "ui/GarageVehiclesScreen.h"
 #include "ui/GarageFrontend.h"
 
 // =========================================================================
@@ -614,3 +615,55 @@ void MmDkScriptContext::SetActiveFlag(uint32_t flag) {
 void *MmDkNode::GetParentOrData() {
     return m_parentOrData;
 }
+
+// FUNCTION: DRIVER 0x0080CC40
+void WorldMarkerRenderer::SetUiVisible(bool8_t value) {
+    ui_visible = value;
+}
+
+// FUNCTION: DRIVER 0x0080CD20
+void WorldMarkerRenderer::SetTargetBufferSteps(int32_t value) {
+    target_buffer_steps = value;
+}
+
+// FUNCTION: DRIVER 0x0080CD30
+void WorldMarkerRenderer::SetTagMinHeightOffset(float value) {
+    tag_min_height_offset = value;
+}
+
+// FUNCTION: DRIVER 0x0080CD40
+void WorldMarkerRenderer::SetTagMaxHeightOffset(float value) {
+    tag_max_height_offset = value;
+}
+
+// FUNCTION: DRIVER 0x0080CD50
+void WorldMarkerRenderer::SetTagOffsetScaleBeginDist(float value) {
+    tag_offset_scale_begin_dist = value;
+}
+
+// FUNCTION: DRIVER 0x0080CD60
+void WorldMarkerRenderer::SetTagOffsetScaleEndDist(float value) {
+    tag_offset_scale_end_dist = value;
+}
+
+// FUNCTION: DRIVER 0x00710D90
+int32_t GarageVehiclesScreen::GetVehicleIdAtIndex(int32_t index) {
+    return vehicle_ids[index];
+}
+
+// Zero-filled .data in PC 1.04.
+uint32_t g_MmDkGlobalDisplayFlag = 0; // 0x016E5324
+
+// PC 1.04 zero-filled storage.
+ShaderParamBlock *g_WorldEnvironmentShaderParamBlock = 0; // 0x012452F0
+MmDkRenderContext *g_MmDkActiveRenderContext = 0; // 0x016E52FC
+
+// FUNCTION: DRIVER 0x0049A6C0
+MmDkRenderContext *MmDk_GetActiveRenderContext() {
+    return g_MmDkActiveRenderContext;
+}
+
+MmDkResourceBridge *g_MmDkResourceBridge = 0; // 0x016E5354
+
+const uint64_t g_HiResMapATextureUid = 0x2AC6B99EF4491250ui64; // 0x00E186B8
+const uint64_t g_HiResMapBTextureUid = 0x2AC6B924F2491250ui64; // 0x00E186A0

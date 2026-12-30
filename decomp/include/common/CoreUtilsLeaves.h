@@ -2,6 +2,7 @@
 #define DSF_COREUTILSLEAVES_H
 
 #include "common/dsf_base.h"
+#include "common/ClassFactoryHandle.h"
 #include "common/LaggedFibRng.h"
 #include "common/Mat34f.h"
 #include "common/Vec3f.h"
@@ -56,10 +57,17 @@ struct AsyncSpoolObjPtr {
 
 DSF_LAYOUT_ASSERT(sizeof(AsyncSpoolObjPtr) == 0x04, spool_obj_ptr_size);
 
+struct AsyncSpoolCompletion {
+    virtual void Reserved00() = 0;
+    virtual void Reserved04() = 0;
+    virtual bool8_t IsDone() = 0;
+};
+
 class AsyncSpoolTaskQueue {
 public:
     FixedPoolList<AsyncSpoolTaskEntry, 100> m_queue; // +0x000..+0x7E3
 
+    void PruneCompleted();
     void CancelByTaskObj(AsyncSpoolObjPtr taskObj);         // 0x00869090
     void CancelByCallbackObj(AsyncSpoolObjPtr callbackObj); // 0x008690E0
 };
@@ -189,7 +197,12 @@ ObjectPoolSpecPtr __cdecl ObjectPoolSpecTable_UpperBoundByTuple(
     ObjectPoolSpecPtr first, ObjectPoolSpecPtr last, const ObjectPoolSpecEntry *key);
 
 // 0x0086A280
-void __cdecl CreatorTable_SetSlot(void **table, void *creatorFn, uint32_t index);
+typedef ClassFactoryHandle (__cdecl *ClassCreator)();
+struct ClassCreatorTable { ClassCreator entries[0x112]; };
+DSF_LAYOUT_ASSERT(sizeof(ClassCreatorTable) == 0x448, creator_table_size);
+DSF_LAYOUT_ASSERT(offsetof(ClassCreatorTable, entries) == 0, creator_table_entries);
+void __cdecl CreatorTable_SetSlot(ClassCreatorTable *table, ClassCreator creatorFn, uint32_t index);
+ClassFactoryHandle __cdecl CreatorTable_InvokeSlot(ClassCreatorTable *table, uint32_t index);
 
 // =========================================================================
 // VehicleDynamicsSnapshot (TU-26 FactoryInputPhys)
@@ -215,6 +228,8 @@ public:
     uint8_t  m_pad_7F;           // +0x7F
     uint32_t m_validMask;        // +0x80
 
+    Vec4f GetPosition() const;
+    Mat34f *GetRotationMatrix(Mat34f *out) const;
     void SetPosition(const Vec4f *pos);           // 0x0086AEB0
     void SetRotationMatrix(const Mat34f *rot3x4); // 0x0086AEE0
     void SetLinearVelocity(const Vec4f *vel);     // 0x0086AF00
@@ -255,5 +270,34 @@ DSF_LAYOUT_ASSERT(sizeof(VehicleDynamicsSnapshot) == 0x84, vds_size);
 
 // 0x00641540
 int32_t __cdecl Imposters_ParseSystemIndex(const char *systemName);
+
+#include "common/PoolListLink.h"
+
+struct IntrusivePtrList16 {
+    typedef dsf::PoolListNode<void *> Node;
+    typedef dsf::PoolListLink<void *> Link;
+
+    Node *freeHead;
+    uint32_t freeCount;
+    uint32_t activeCount;
+    Node idleJobs[16];
+    Link sentinel;
+
+};
+
+struct AsyncSpoolJobManager {
+    uint8_t pad00[0x208];
+    IntrusivePtrList16 idle_job_list;
+
+    void ReturnJobToIdle(void *job);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, freeHead) == 0x0, IntrusivePtrList16_freeHead);
+DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, freeCount) == 0x4, IntrusivePtrList16_freeCount);
+DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, activeCount) == 0x8, IntrusivePtrList16_activeCount);
+DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, idleJobs) == 0xC, IntrusivePtrList16_idleJobs);
+DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, sentinel) == 0xCC, IntrusivePtrList16_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(IntrusivePtrList16) == 0xD4, idle_job_pool_size);
+DSF_LAYOUT_ASSERT(offsetof(AsyncSpoolJobManager, idle_job_list) == 0x208, AsyncSpoolJobManager_idle_job_list);
 
 #endif // DSF_COREUTILSLEAVES_H

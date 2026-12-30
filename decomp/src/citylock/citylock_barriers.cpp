@@ -1,3 +1,4 @@
+#include "citylock/RoadSpawnDirectionalScorers.h"
 #include "citylock/CityLockBarriers.h"
 #include <intrin.h>
 
@@ -647,4 +648,49 @@ FelonyActiveMapIter FelonyActiveMap::Find(const uint32_t &keyVehicle) {
         return FelonyActiveMapIter(lb);
     }
     return FelonyActiveMapIter(end);
+}
+
+// FUNCTION: DRIVER 0x007FBF90
+void RoadSpawnScorerVariantA::SetTargetVehicle(GameVehicle *vehicle) { m_targetVehicle = vehicle; }
+
+// FUNCTION: DRIVER 0x007FBFA0
+void RoadSpawnScorerVariantA::SetTargetDistance(float distance) { m_targetDistance = distance; }
+
+// FUNCTION: DRIVER 0x007FBFD0
+void RoadSpawnScorerAhead::SetTargetVehicle(GameVehicle *vehicle) { m_targetVehicle = vehicle; }
+
+// FUNCTION: DRIVER 0x007FBFE0
+void RoadSpawnScorerAhead::SetTargetDistance(float distance) { m_targetDistance = distance; }
+
+// FUNCTION: DRIVER 0x007FC020
+void RoadSpawnScorerVariantC::SetTargetVehicle(GameVehicle *vehicle) { m_targetVehicle = vehicle; }
+
+// FUNCTION: DRIVER 0x007FC030
+void RoadSpawnScorerVariantC::SetTargetDistance(float distance) { m_targetDistance = distance; }
+
+// FUNCTION: DRIVER 0x007FC060
+void RoadSpawnScorerBehind::SetTargetVehicle(GameVehicle *vehicle) { m_targetVehicle = vehicle; }
+
+// FUNCTION: DRIVER 0x007FC070
+void RoadSpawnScorerBehind::SetTargetDistance(float distance) { m_targetDistance = distance; }
+
+// FUNCTION: DRIVER 0x007FC2F0
+void RoadSpawnScorerSide::SetTargetVehicle(GameVehicle *vehicle) { m_targetVehicle = vehicle; }
+
+// FUNCTION: DRIVER 0x007FC300
+void RoadSpawnScorerSide::SetTargetDistance(float distance) { m_targetDistance = distance; }
+
+// FUNCTION: DRIVER 0x007F9730
+void __cdecl LaneIntervalSort_MedianOfNine(
+    LaneIntervalEventIter first, LaneIntervalEventIter mid, LaneIntervalEventIter last) {
+    ptrdiff_t count = last.m_ptr - first.m_ptr;
+    if (count > 40) {
+        ptrdiff_t step = (count + 1) / 8;
+        LaneIntervalSort_Median3(first, first + step, first + step * 2);
+        LaneIntervalSort_Median3(mid + -step, mid, mid + step);
+        LaneIntervalSort_Median3(last + -step * 2, last + -step, last);
+        LaneIntervalSort_Median3(first + step, mid, last + -step);
+    } else {
+        LaneIntervalSort_Median3(first, mid, last);
+    }
 }

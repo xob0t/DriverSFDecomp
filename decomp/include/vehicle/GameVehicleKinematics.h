@@ -71,11 +71,7 @@ struct VehicleHandle {
 
 #include "vehicle/PhysicsVehicleHandle.h"
 
-struct TrajectoryHandle {
-    VehicleTrajectoryBuffer *ptr;
-    TrajectoryHandle() : ptr(0) {}
-    VehicleTrajectoryBuffer *operator->() const { return ptr; }
-};
+#include "vehicle/VehicleCarrierControlProxy.h"
 
 struct TrailComponentHandle {
     VehicleTrailComponent *ptr;
@@ -122,32 +118,12 @@ struct NetworkClock {
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0x0C, netclock_simtime);
 
-class VehicleCarrierControlProxy {
-public:
-    TrajectoryHandle GetTrajectory() const;
-    void SetTrajectory(TrajectoryHandle trajectory);
-    float GetSpeedAtTime(float time) const;
-};
 
-class VehicleLightsComponent {
-public:
-    uint8_t m_pad_000[0x2BF];
-    bool    m_sirenLightsActive; // +0x2BF
-
-    void SetLights(uint32_t mask, bool enable);
-    void SetAllLights(bool enable);
-    bool HasActiveLights() const;
-    void ResetAllLights();
-};
+#include "vehicle/VehicleLightsComponent.h"
 
 class VehicleSpec;
 
-class VehicleRenderDamageComponent {
-public:
-    void Init(VehicleSpec *spec, uint8_t colourIndex);
-    void SetPartState(int32_t partIndex, int32_t state);
-    void Reset();
-};
+#include "vehicle/VehicleRenderDamageComponent.h"
 
 #include "vehicle/VehicleTrailComponent.h"
 
@@ -616,6 +592,17 @@ public:
 
     // Target methods
     GameVehicle();
+    uint32_t GetSimMode() const;
+    uint32_t GetModelId() const;
+    uint32_t GetPhysicsPriority() const;
+    bool8_t IsBurntOut() const;
+    float GetDirtValue() const;
+    GameVehicleTuningOverrides *GetTuningOverridesForControl();
+    bool8_t AreOccupantsUpgraded() const;
+    bool8_t GetInitialTransformPending() const;
+    bool8_t IsGhost() const;
+    bool8_t IsMotionKeyframedFlag() const;
+    bool HasSpatialRoadProxy() const;
     void UnregisterDeletionListenerAlt(uint32_t luaRef);
     void ClearAllDeletionListeners();
     void ClearTrail(uint32_t trailType);
@@ -690,6 +677,12 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_hasPendingVisualDamage) == 0x5F
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_controlProxyMode2) == 0x550, gv_control_mode2);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_spatialRoadProxy) == 0x578, gv_road_proxy);
 #endif
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_modelId) == 0x5AC, gv_offset_5AC);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_isBurntOut) == 0x5E4, gv_offset_5E4);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_dirtValue) == 0x520, gv_offset_520);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_occupantsUpgraded) == 0x5E5, gv_offset_5E5);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_initialTransformPending) == 0x5DF, gv_offset_5DF);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_isMotionKeyframed) == 0x5E6, gv_offset_5E6);
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicle) == 0x5F4, gv_size);
 
 #include "common/UncheckedIteratorTag.h"

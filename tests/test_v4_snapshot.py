@@ -69,12 +69,15 @@ class V4SnapshotTests(unittest.TestCase):
             "table_verified", "table_unproven", "table_failed", "vtable_deps",
         ])
         code = sum_fields(row[1:4] for row in self.rows.values())
-        self.assertEqual(sum_fields(row[4:7] for row in self.rows.values()), (0, 0, 0))
-        # Count providers once across the tree, even when several TUs use one.
+        # Data initializers are observed per caller. Only vtable providers
+        # are counted once across the tree, even when several TUs use one.
+        local = sum_fields(row[4:7] for row in self.rows.values())
+        self.assertEqual(local[1:], (0, 0), "unproven or failed data initializer")
         slots = sum_fields(r["vtables"].values())
-        for key, totals in (("code_fields", code), ("extra_fields", slots), ("fields", sum_fields([code, slots]))):
+        extra = sum_fields([local, slots])
+        for key, totals in (("code_fields", code), ("extra_fields", extra), ("fields", sum_fields([code, extra]))):
             self.assertEqual(r[key], dict(zip(STATES, totals)))
-        self.assertEqual(r["field_count"], sum(code) + sum(slots))
+        self.assertEqual(r["field_count"], sum(code) + sum(extra))
         for kind in ("physical", "pe"):
             histogram = r[kind + "_multiplicity"]
             self.assertEqual(sum(count for _, count in histogram), r[kind + "_field_count"])
@@ -88,6 +91,7 @@ class V4SnapshotTests(unittest.TestCase):
             self.assertEqual((len(paths), r["tu_count"]), (93, 93))
             self.assertEqual(self.span(self.rows), (3485, 299951))
             self.assertEqual(code, (8009, 4112, 289))
+            self.assertEqual(local, (0, 0, 0))
             self.assertEqual(slots, (137, 790, 619))
             self.assertEqual(r["field_count"], 13956)
             self.assertEqual(r["physical_field_count"], 13926)
@@ -119,8 +123,8 @@ class V4SnapshotTests(unittest.TestCase):
             self.assertEqual(sorted({base for base, _ in refs}), row[7], va)
             direct = row[1:4]
             code[va] = verdict(direct)
-            named[va] = verdict(direct, *(counts for _, counts in refs))
-            address[va] = verdict(direct, *(r["vtables"][base] for base in row[7]))
+            named[va] = verdict(direct, row[4:7], *(counts for _, counts in refs))
+            address[va] = verdict(direct, row[4:7], *(r["vtables"][base] for base in row[7]))
             if any(counts[2] for _, counts in refs):
                 failed_slots.add(va)
             if named[va] != address[va]:
@@ -232,7 +236,7 @@ class V4SnapshotTests(unittest.TestCase):
             rows = self.reloc["tus"][path]["functions"]
             self.assertEqual((tu["matched_funcs"], tu["matched_bytes"]), self.span(rows), path)
             failed = sorted(va for va, row in rows.items()
-                            if row[3] or any(self.reloc["vtables"][base][2] for base in row[7]))
+                            if row[3] or row[6] or any(self.reloc["vtables"][base][2] for base in row[7]))
             self.assertEqual(tu["failed_vas"], failed, path)
 
 

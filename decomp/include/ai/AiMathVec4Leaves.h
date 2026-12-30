@@ -45,7 +45,12 @@ struct AIMathVec4 : public AIVec4 {
     AIMathVec4() {}
     AIMathVec4(float vx, float vy, float vz, float vw) : AIVec4(vx, vy, vz, vw) {}
 
+    void     SetX(AIVec4 xSplat);
+    void     SetY(AIVec4 ySplat);
+    void     SetZ(AIVec4 zSplat);
     void     SetW(AIVec4 wSplat);
+    AIVec4   SplatW() const;
+    uint32_t IsLengthSqLessThan(float threshold) const;
     void     SetMax(const AIVec4 &a, const AIVec4 &b);
     void     SetMin(const AIVec4 &a, const AIVec4 &b);
     AIVec4   NegateInto() const;

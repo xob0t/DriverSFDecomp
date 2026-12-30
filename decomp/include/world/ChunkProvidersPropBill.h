@@ -376,14 +376,7 @@ public:
     bool AddChildPropCreateWatch(int32_t callbackRef);
 };
 
-struct StaticPropInstance {
-    uint32_t m_word0; // +0x00
-    uint32_t m_word1; // +0x04 (x: 20 bits)
-    uint32_t m_word2; // +0x08 (y: 16 bits)
-    uint32_t m_word3; // +0x0C (z: 20 bits)
-
-    Vec4fVal UnpackPosition() const;
-};
+#include "world/StaticPropInstance.h"
 
 // =========================================================================
 // PropProvider / PropTypeTable / AnodResourceWrapper

@@ -317,11 +317,7 @@ public:
     void AlleyChaserTweak(float a, float b, float c);
 };
 
-class BillboardManager {
-public:
-    ~BillboardManager();
-    void BlendBillBoardOut(int32_t id, float a, float b);
-};
+#include "world/BillboardManager.h"
 
 struct LuaVec2f;
 

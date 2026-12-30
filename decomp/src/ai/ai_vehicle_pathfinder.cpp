@@ -1,3 +1,4 @@
+#include "ai/AiBehaviourTreeLeaves.h"
 #include "ai/AIVehiclePathfinder.h"
 #include <new>
 
@@ -59,7 +60,7 @@ int32_t AIVehicleController::FindPredefinedRouteJoinNode(const AIRoute *route) c
         float dist = 0.0f;
         float lat = 0.0f;
         AIRoadHandle road = AIEngineDirectory::Get()->ReadAIRoadNetwork()->GetVehicleRoadLocationSimple(m_gameVehicle, &dist, &lat);
-        if (dist > 0.0f && dist < road.GetSegmentPtr()->m_length) {
+        if (dist > 0.0f && dist < road.GetSegmentPtr()->m_totalLength) {
             result = AIRoute_FindNodeIndex(route, road);
         }
     }
@@ -136,7 +137,7 @@ AIVec4 Vec4_InitPointOrigin_Impl() {
 
 // FUNCTION: DRIVER 0x004124C0
 float AIRoadHandle::GetSegmentLength() const {
-    return GetSegmentPtr()->m_length;
+    return GetSegmentPtr()->m_totalLength;
 }
 
 // FUNCTION: DRIVER 0x004124F0
@@ -507,4 +508,286 @@ void AIVehicleAgent::CancelRouteRequest(const int32_t &requestId) {
         requestId == m_pendingRouteRequestId) {
         m_pendingRouteRequestId = -1;
     }
+}
+
+// FUNCTION: DRIVER 0x0047E2C0
+bool AIRoadHandle::HasSameCarriageway(const AIRoadHandle *other) const {
+    return ((m_raw ^ other->m_raw) & 0xC000) == 0;
+}
+
+// PC 1.04 zero-filled storage.
+RoadSegment *g_RoadSegmentTable = 0; // 0x016DA800
+const char *g_RoadNameStringPool = 0; // 0x016DA828
+
+// FUNCTION: DRIVER 0x00459CD0
+uint16_t AIRoadHandle::HasFlagBit1() const {
+    return (GetSegmentPtr()->m_flags >> 1) & 1;
+}
+
+// FUNCTION: DRIVER 0x00459D10
+uint16_t AIRoadHandle::HasFlagBit8() const {
+    return (GetSegmentPtr()->m_flags >> 8) & 1;
+}
+
+// FUNCTION: DRIVER 0x00459D50
+uint16_t AIRoadHandle::HasFlagBit10() const {
+    return (GetSegmentPtr()->m_flags >> 10) & 1;
+}
+
+// FUNCTION: DRIVER 0x00459D90
+uint16_t AIRoadHandle::HasFlagBit2() const {
+    return (GetSegmentPtr()->m_flags >> 2) & 1;
+}
+
+// FUNCTION: DRIVER 0x009072E0
+const char *RoadSegment::GetName() const {
+    return g_RoadNameStringPool + m_nameOffset;
+}
+
+// FUNCTION: DRIVER 0x00906DC0
+RoadSegment *RoadEndpointLink::GetTargetRoad() const {
+    return &g_RoadSegmentTable[m_packedRoadId & 0x7FFF];
+}
+
+// FUNCTION: DRIVER 0x00906DE0
+uint16_t RoadEndpointLink::GetTargetEndIndex() const {
+    return m_packedRoadId >> 15;
+}
+
+// FUNCTION: DRIVER 0x00420230
+uint16_t AIRoadHandle::IsFlagBit6Set() const {
+    return (GetSegmentPtr()->m_flags >> 6) & 1;
+}
+
+// FUNCTION: DRIVER 0x00467F10
+bool8_t AIBTSelector::Start() {
+    bool8_t started = AIBTNode::Start();
+    if (started) {
+        currentChild = children;
+        children[0]->Start();
+    }
+    return started;
+}
+
+// FUNCTION: DRIVER 0x0046BA00
+bool8_t AIBTConditionLeafNode::Start() {
+    bool8_t started = AIBTNode::Start();
+    if (started) condition->Start();
+    return started;
+}
+
+// FUNCTION: DRIVER 0x00468950
+bool8_t AIBTSequenceWithFallback::Start() {
+    bool8_t started = AIBTNode::Start();
+    if (started) {
+        fallbackActive = 0;
+        primaryStarted = 0;
+        entryCondition->Start();
+        continueCondition->Start();
+    }
+    return started;
+}
+
+// FUNCTION: DRIVER 0x004680F0
+bool8_t AIBTTimerNode::Start() {
+    bool8_t started = AIBTNode::Start();
+    if (started) remainingTime = duration;
+    return started;
+}
+
+// FUNCTION: DRIVER 0x00469BE0
+bool8_t AIBTExecuteBehaviour::Start() {
+    if (AIBTNode::Start()) return behaviour->Start();
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00469C00
+bool8_t AIBTExecuteBehaviour::Stop() {
+    behaviour->Stop();
+    return AIBTNode::Stop();
+}
+
+// FUNCTION: DRIVER 0x0046A530
+bool8_t AIBTUpdateDynamicPath::Start() {
+    bool8_t started = AIBTNode::Start();
+    if (started) {
+        asyncStatus = BT_RUNNING;
+        jobHandle = -1;
+    }
+    return started;
+}
+
+// FUNCTION: DRIVER 0x00420170
+bool AIRouteIterator::Equals(const AIRouteIterator *other) const {
+    return other->m_route == m_route && other->m_nodeIndex == m_nodeIndex;
+}
+
+// FUNCTION: DRIVER 0x0047B6A0
+void AIRoadNetwork::ClearBuckets() {
+    m_bucket0Count = 0;
+    m_bucket1Count = 0;
+    m_bucket2Count = 0;
+    m_bucket3Count = 0;
+}
+
+// FUNCTION: DRIVER 0x0047BD60
+void AIRoadNetwork::ClearBucketsAlt() {
+    m_bucket0Count = 0;
+    m_bucket1Count = 0;
+    m_bucket2Count = 0;
+    m_bucket3Count = 0;
+}
+
+// FUNCTION: DRIVER 0x00456000
+RouteSearchEndpoint::RouteSearchEndpoint()
+    : packed_road_dir_side(0), road_dist(0), extra_cost(0) {
+}
+
+// FUNCTION: DRIVER 0x00456020
+bool RouteSearchEndpoint::DominatesOrMatches(const RouteSearchEndpoint &other) const {
+    bool result = false;
+    if (static_cast<uint16_t>(packed_road_dir_side) == static_cast<uint16_t>(other.packed_road_dir_side)) {
+        if (((packed_road_dir_side >> 16) & 1u) == ((other.packed_road_dir_side >> 16) & 1u) &&
+            ((packed_road_dir_side >> 18) & 3u) == ((other.packed_road_dir_side >> 18) & 3u)) {
+            result = road_dist <= other.road_dist;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00456070
+bool RouteSearchEndpoint::MatchesGoal(const RouteSearchEndpoint &other) const {
+    bool result = false;
+    if (static_cast<uint16_t>(packed_road_dir_side) == static_cast<uint16_t>(other.packed_road_dir_side)) {
+        if (((packed_road_dir_side >> 16) & 1u) == ((other.packed_road_dir_side >> 16) & 1u) &&
+            ((packed_road_dir_side >> 18) & 3u) == ((other.packed_road_dir_side >> 18) & 3u)) {
+            result = road_dist <= other.road_dist;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00456150
+AIRouteIterator AIRoute::GetAnchorIter() const {
+    return m_anchorIter;
+}
+
+// FUNCTION: DRIVER 0x00427200
+AIVehicleObstacleGatherer::AIVehicleObstacleGatherer()
+    : route(0), controller(0) {
+    self = this;
+}
+
+// FUNCTION: DRIVER 0x004531C0
+void AIRouteNode::Init(uint16_t id, int32_t reverse, uint16_t extraFlags, bool8_t special) {
+    flags = 0;
+    roadId = id;
+    if (reverse == 1) flags = 1;
+    flags |= extraFlags;
+    if (special) flags |= 0x4000;
+    field00 = 0;
+    field08 = 0;
+}
+
+// FUNCTION: DRIVER 0x004529E0
+AStarRoadCostEvaluator::AStarRoadCostEvaluator()
+    : goalCount(0), offroadPenalty(0.0f), preferredWidth(0.0f),
+      graphData(0), dynamicCostContext(0), routeRequest(0), forbiddenRoad(0),
+      flag202(0), flag203(0), preferStraight(0) {
+}
+
+// FUNCTION: DRIVER 0x00452530
+void AStarRoadCostEvaluator::ClearContext() {
+    graphData = 0;
+    dynamicCostContext = 0;
+    routeRequest = 0;
+}
+
+// FUNCTION: DRIVER 0x0045A240
+int32_t AStarRouteSearch::ReconstructPath(AStarRouteNode *goalNode) {
+    m_goalNode = goalNode;
+    m_pathNodeCount = 1;
+    AStarRouteNode *cur = goalNode;
+    AStarRouteNode *parent = cur->m_parent;
+    while (parent != 0) {
+        parent->m_child = cur;
+        cur = parent;
+        parent = parent->m_parent;
+        m_pathNodeCount++;
+        if (m_pathNodeCount == 0xFF) {
+            m_state = 4;
+            return 4;
+        }
+    }
+    m_startNode = cur;
+    m_state = 3;
+    return 3;
+}
+
+// FUNCTION: DRIVER 0x0044C0C0
+PtrHandleArg<AIVehiclePredictionTask> AIVehiclePredictionManager::PeekNextPendingTask() {
+    AIVehiclePredictionTask **it = m_pendingTasks.Begin();
+    AIVehiclePredictionTask **end = m_pendingTasks.End();
+    for (; it != end; ++it) {
+        AIVehiclePredictionTask *cand = *it;
+        bool isActive = false;
+        for (uint32_t i = 0; i < 1; ++i) {
+            if (cand == m_activeTasks[i]) {
+                isActive = true;
+                break;
+            }
+        }
+        if (!isActive) {
+            return PtrHandleArg<AIVehiclePredictionTask>(cand);
+        }
+    }
+    return PtrHandleArg<AIVehiclePredictionTask>(0);
+}
+
+// FUNCTION: DRIVER 0x00437870
+void AIPotentialFieldGrid::SetCellSurfaceNibble(uint32_t cell, int8_t surface) {
+    uint32_t index = cell >> 1;
+    uint32_t shift = (cell & 1) * 4;
+    uint8_t mask = static_cast<uint8_t>(15u << shift);
+    uint8_t bits = static_cast<uint8_t>(static_cast<uint8_t>(surface) << shift);
+    surface_nibble_grid[index] = (surface_nibble_grid[index] & ~mask) | bits;
+}
+
+// FUNCTION: DRIVER 0x0044B2D0
+PtrHandleArg<PredictionLink> AIVehiclePredictionManager::FindEntryIter(GameVehicle *vehicle) {
+    PredictionLink *end = &m_entrySentinel;
+    for (PredictionLink *it = m_entrySentinel.next; it != end; it = it->next) {
+        AIVehiclePredictionNode *node = static_cast<AIVehiclePredictionNode *>(it);
+        if (node->data.m_isValid && node->data.m_vehicle == vehicle) return PtrHandleArg<PredictionLink>(it);
+    }
+    return PtrHandleArg<PredictionLink>(end);
+}
+
+// FUNCTION: DRIVER 0x0044B310
+AIVehiclePredictionData *AIVehiclePredictionManager::GetPredictionData(GameVehicle *vehicle) {
+    PredictionLink *end = &m_entrySentinel;
+    for (PredictionLink *it = m_entrySentinel.next; it != end; it = it->next) {
+        AIVehiclePredictionNode *node = static_cast<AIVehiclePredictionNode *>(it);
+        if (node->data.m_isValid && node->data.m_vehicle == vehicle) return &node->data;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00453030
+void AStarNodePool::AllocNode(const AStarRouteNode &initVal) {
+    Node *node = m_freeHead;
+    if (m_freeCount) {
+        Node *next = static_cast<Node *>(node->prev);
+        new (&node->value) AStarRouteNode(initVal);
+        --m_freeCount;
+        m_freeHead = next;
+    } else {
+        new (&node->value) AStarRouteNode(initVal);
+        ++m_freeHead;
+    }
+    ++m_activeCount;
+    node->prev = m_sentinel.prev;
+    node->next = &m_sentinel;
+    m_sentinel.prev->next = node;
+    m_sentinel.prev = node;
 }

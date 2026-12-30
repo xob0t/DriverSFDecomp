@@ -467,27 +467,7 @@ public:
 // MultiplayerHUD / OnlineHUD
 // =========================================================================
 
-struct EventFeedEntry {
-    int32_t  m_expiryMs;    // +0x00
-    uint16_t m_message[64]; // +0x04..+0x83
-    uint16_t m_title[64];   // +0x84..+0x103 (sizeof = 0x104)
-};
-
-template <int Capacity>
-struct FixedEventQueue {
-    EventFeedEntry m_entries[Capacity];
-    uint32_t       m_count;
-
-    FixedEventQueue() : m_count(0) {}
-
-    __forceinline void PushBack(const EventFeedEntry &entry) {
-        EventFeedEntry *dst = &m_entries[m_count];
-        if (dst != 0) {
-            *dst = entry;
-        }
-        ++m_count;
-    }
-};
+#include "ui/FixedEventQueue.h"
 
 #include "ui/ZapVehiclePreviewInfo.h"
 

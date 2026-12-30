@@ -11,9 +11,9 @@ extern "C" void __cdecl __debugbreak(void);
 
 static inline void DrawListThread_WaitIdle_Inline() {
     if (!g_DrawListThread_IsIdle) {
-        if (g_DrawListThread_WorkDispatched) {
-            WaitForSingleObject(g_DrawListThread_DoneSemaphore, 0xFFFFFFFFu);
-            g_DrawListThread_WorkDispatched = false;
+        if (g_DrawListSyncObj1.m_workDispatched) {
+            WaitForSingleObject(g_DrawListSyncObj1.m_doneSemaphore, 0xFFFFFFFFu);
+            g_DrawListSyncObj1.m_workDispatched = false;
         }
         g_DrawListThread_IsIdle = true;
     }
@@ -745,3 +745,45 @@ void ResourceManager::ResolveInPlaceAny(void *handle_pair) {
         memcpy(static_cast<unsigned char *>(handle_pair) + offsetof(ResolvedHandle, sentinel), &sentinel, sizeof(sentinel));
     }
 }
+
+// FUNCTION: DRIVER 0x00BB8A70
+D3DTextureWrapper::D3DTextureWrapper() {
+    d3d_texture = 0;
+    d3d_surface = 0;
+    texture_type = 0;
+}
+
+// FUNCTION: DRIVER 0x00BB8A80
+D3DTextureWrapper::~D3DTextureWrapper() {}
+
+// FUNCTION: DRIVER 0x00BB8A90
+uint32_t D3DTextureWrapper::GetWidth() const {
+    return width;
+}
+
+// FUNCTION: DRIVER 0x00BB8AA0
+uint32_t D3DTextureWrapper::GetHeight() const {
+    return height;
+}
+
+// FUNCTION: DRIVER 0x00BB8AB0
+uint32_t D3DTextureWrapper::GetFormat() const {
+    return format;
+}
+
+// Zero-filled .data in PC 1.04.
+uint8_t g_Graphics_PendingFrameSyncFlag = 0; // 0x016ECB27
+uint8_t g_Graphics_FrameSyncAcknowledged = 0; // 0x019B3914
+
+// PC 1.04 zero-filled storage.
+AsyncTaskGroupHolder *g_Graphics_AsyncTaskGroupHolder = 0; // 0x016ECB28
+RenderView *g_Graphics_DefaultRenderView = 0; // 0x019B3918
+
+// Zero-filled storage before the CRT initializes the two sync objects.
+DrawListSyncObj g_DrawListSyncObj1 = {}; // 0x016ED740
+DrawListSyncObj g_DrawListSyncObj2 = {}; // 0x016ED76C
+GpuQueryTracker g_GpuQueryTracker = {}; // 0x019B6444
+
+uint64_t g_RenderFrameCounter64;                 // 0x016F49A0
+ExpiredTextureUidList g_Graphics_ExpiredTextureUids; // 0x016F49B0
+ExpiredMeshUidList g_Graphics_ExpiredMeshUids;       // 0x017009B8

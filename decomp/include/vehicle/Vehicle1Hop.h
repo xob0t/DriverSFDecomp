@@ -6,6 +6,7 @@
 #include "common/LaggedFibRng.h"
 #include "common/PointerArgHandle.h"
 #include "vehicle/VehicleHandle.h"
+#include "vehicle/PhysicsVehicleHandle.h"
 #include <math.h>
 #include <new>
 #include <stddef.h>
@@ -98,12 +99,6 @@ public:
     bool         m_panelClosePending; // +0x12AD
 };
 
-struct PhysicsVehicleHandle {
-    PhysicsVehicle *m_ptr;
-    PhysicsVehicleHandle() : m_ptr(0) {}
-    PhysicsVehicleHandle(const PhysicsVehicleHandle &other) : m_ptr(other.m_ptr) {}
-};
-
 class DynamicVehicleActor {
 public:
     // 0x008DAFF0 (000F07C5): ?GetPhysicsVehicle@DynamicVehicleActor@@QBE?AUPhysicsVehicleHandle@@XZ
@@ -123,7 +118,14 @@ class VehicleSpec {
 public:
     uint8_t m_pad_0000[0x35F0];
     AIVec4  m_centerOfMassOffset; // +0x35F0
-    uint8_t m_pad_3600[0x5B0];
+    uint8_t m_pad_3600[0x52C];
+    AIVec4  vector3B2C;
+    uint8_t m_pad_3B3C[0x1C];
+    AIVec4  vector3B58;
+    uint8_t m_pad_3B68[0x48];
+
+    AIVec4 GetVec4_3B2C() const;
+    AIVec4 GetVec4_3B58() const;
     AIVec4  m_towHitchPoint;      // +0x3BB0
     AIVec4  m_trailerHitchPoint;  // +0x3BC0
 };
@@ -300,6 +302,10 @@ struct ParkedVehicleModelBackInserter {
     ParkedVehicleModelBackInserter(ParkedVehicleModelArray *c) : m_container(c) {}
 };
 
+typedef bool (__cdecl *ParkedCandidatePred)(const ParkedVehicleCandidate &, const ParkedVehicleCandidate &);
+void __cdecl ParkedVehicleCandidate_PushHeap(ParkedVehicleCandidateIter first, int hole, int top,
+                                            ParkedVehicleCandidate val, ParkedCandidatePred pred);
+
 ParkedVehicleCandidateIter __cdecl ParkedVehicleCandidate_CopyBackward(
     ParkedVehicleCandidateIter first,
     ParkedVehicleCandidateIter last,
@@ -360,5 +366,8 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleCollisionEvent, m_otherVehicle) == 0x0C, tu23_
 DSF_LAYOUT_ASSERT(sizeof(VehicleImpactBlock) == 0x134, tu23_impact_block_size);
 DSF_LAYOUT_ASSERT(offsetof(VehicleImpactBlock, m_impactSpeed) == 0x08, tu23_impact_speed);
 DSF_LAYOUT_ASSERT(offsetof(VehicleBumperQuery, m_vehicle) == 0x14, tu23_vbq_veh);
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleSpec, vector3B2C) == 0x3B2C, VehicleSpec_vector3B2C);
+DSF_LAYOUT_ASSERT(offsetof(VehicleSpec, vector3B58) == 0x3B58, VehicleSpec_vector3B58);
 
 #endif // DSF_SPIKE_000F07D2_VEHICLE_1HOP_H

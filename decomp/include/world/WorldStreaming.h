@@ -139,7 +139,7 @@ extern void         *g_ShiftSectorVisibility_GlobalMaskPtr;
 extern uint32_t      g_ShiftVisDebugCellZ;
 extern volatile uint32_t g_ShiftVisDebugCellX;
 extern uint8_t       g_ShiftVisDebugSelectionValid;
-extern uint8_t       g_ShiftVisExpandedMaskCache[1];
+extern uint8_t       g_ShiftVisExpandedMaskCache[0x4000];
 extern VisMaskBuffer g_ShiftSectorVisibility_MaskVec;
 extern uint8_t       g_ShiftSectorVisibility_ZeroMask[0x100];
 extern uint8_t       g_ShiftSectorVisibility_AllOnesMask[0x100];
@@ -200,17 +200,7 @@ uint32_t __cdecl SectorQuadtree_ComputeMortonHeapIndex(uint32_t depth, uint32_t 
 // Groups 4 and 5: sector resources and streaming services
 // ============================================================================
 
-struct StaticPropInstance {
-    uint32_t m_packedPos;   // +0x00
-    uint32_t m_flagsAndRot; // +0x04
-    uint16_t m_field08;     // +0x08
-    uint16_t m_modelIndex;  // +0x0A
-    uint32_t m_field0C;     // +0x0C
-    uint32_t m_field10;     // +0x10
-
-    Mat44f DecodeYawMatrix() const;
-    Mat44f GetWorldMatrix() const;
-};
+#include "world/StaticPropInstance.h"
 
 struct GebiHeader {
     uint32_t            m_field00;           // +0x00
@@ -376,7 +366,7 @@ DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ShiftSectorVisibility, m_isEnabled) =
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ShiftSectorVisibility, m_visMode) == 0x34, ShiftSectorVisibility_m_visMode);
 DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(StaticPropInstance) == 0x14, StaticPropInstance_size);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_packedPos) == 0, StaticPropInstance_m_packedPos);
-DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_modelIndex) == 0xA, StaticPropInstance_m_modelIndex);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_heightAndModel) + sizeof(uint16_t) == 0xA, StaticPropInstance_m_modelIndex);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_field10) == 0x10, StaticPropInstance_m_field10);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_instances) == 0x4, GebiHeader_m_instances);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_instanceCountFlags) == 0xC, GebiHeader_m_instanceCountFlags);

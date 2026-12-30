@@ -39,6 +39,10 @@ __declspec(align(8)) struct LuaVec2f {
     LuaVec2f() {}
     LuaVec2f(float px, float py) : x(px), y(py) {}
 };
+DSF_STATIC_ASSERT(sizeof(LuaVec2f) == 8, lua_vec2_size);
+DSF_STATIC_ASSERT(offsetof(LuaVec2f, x) == 0, lua_vec2_x);
+DSF_STATIC_ASSERT(offsetof(LuaVec2f, y) == 4, lua_vec2_y);
+DSF_STATIC_ASSERT(__alignof(LuaVec2f) == 8, lua_vec2_align);
 
 struct ColourRGBA8 {
     uint8_t r;
@@ -197,6 +201,8 @@ DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 class ClassName : public LuaReflectionModuleBase { \
 public: \
     static const char             *s_aliasName; \
+    static const ReflectedLuaEntry *s_instanceMethodEntries; \
+    static const ReflectedLuaEntry *s_instancePropertyEntries; \
     static LuaFunctionTable        s_instanceMethods; \
     static LuaFunctionTable        s_properties; \
     static LuaFunctionTable        s_instanceProperties; \

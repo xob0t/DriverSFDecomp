@@ -705,9 +705,9 @@ void OnlineAccessManager::EnqueueRequest(int32_t reqType, OnlineAccessCallbackFn
 
 // FUNCTION: DRIVER 0x004A58B0
 void OnlineAccessManager::RequestBackgroundConnect(int32_t userId, bool8_t flag) {
-    if (userId == g_InvalidPlatformUserId) {
+    if (userId == g_InvalidPlatformUserId.value) {
         userId = Engine::Get()->m_platformUserService->m_activeUserId;
-        if (userId == g_InvalidPlatformUserId) {
+        if (userId == g_InvalidPlatformUserId.value) {
             return;
         }
     }
@@ -786,3 +786,6 @@ SlrrEntry *SlrrTable::BinarySearchEntry(uint32_t stringId) const {
     }
     return 0;
 }
+
+char g_OrbitEmptyStringStorage; // 0x016EC230
+char *g_OrbitStringEmptyBuf = &g_OrbitEmptyStringStorage; // 0x00FD1610

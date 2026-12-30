@@ -3,7 +3,10 @@
 
 #include "dsf_decomp.h"
 
+// RuntimePropLinks already declares the world type with the struct tag.
+#ifndef DSF_WORLD_RUNTIME_PROP_LINKS_H
 class RuntimeProp;
+#endif
 
 // Shared global-namespace 8-byte runtime prop handle preserving VC9 COMDAT mangling.
 struct RuntimePropHandle {

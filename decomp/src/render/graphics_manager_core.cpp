@@ -1,3 +1,4 @@
+#include "render/D3D9EffectLeaves.h"
 #include "render/GraphicsManagerCore.h"
 #include "common/ReadWriteBarrier.h"
 #include <intrin.h>
@@ -344,12 +345,12 @@ bool GraphicsManager::SetRenderMode(int32_t mode) {
 }
 
 static inline bool DrawListThread_PollDone() {
-    if (g_DrawListThread_WorkDispatched) {
-        if (WaitForSingleObject(g_DrawListThread_DoneSemaphore, 0) == 0) {
-            g_DrawListThread_WorkDispatched = false;
+    if (g_DrawListSyncObj1.m_workDispatched) {
+        if (WaitForSingleObject(g_DrawListSyncObj1.m_doneSemaphore, 0) == 0) {
+            g_DrawListSyncObj1.m_workDispatched = false;
         }
     }
-    return !g_DrawListThread_WorkDispatched;
+    return !g_DrawListSyncObj1.m_workDispatched;
 }
 
 // FUNCTION: DRIVER 0x00BAAE20
@@ -365,9 +366,9 @@ bool DrawListThread_IsBusy() {
 // FUNCTION: DRIVER 0x00BAAE70
 void DrawListThread_WaitIdle() {
     if (!g_DrawListThread_IsIdle) {
-        if (g_DrawListThread_WorkDispatched) {
-            WaitForSingleObject(g_DrawListThread_DoneSemaphore, 0xFFFFFFFFu);
-            g_DrawListThread_WorkDispatched = false;
+        if (g_DrawListSyncObj1.m_workDispatched) {
+            WaitForSingleObject(g_DrawListSyncObj1.m_doneSemaphore, 0xFFFFFFFFu);
+            g_DrawListSyncObj1.m_workDispatched = false;
         }
         g_DrawListThread_IsIdle = true;
     }
@@ -389,7 +390,7 @@ void RenderQueue_FilterAndConsume() {
         g_RenderQueueFacade.ExecuteConsumerQueue();
         g_RenderQueueFacade.EnsureStatsAndPresent();
     }
-    g_D3D9Device.NoOpStub_00BAFDF0(&g_FrameSyncObj);
+    g_D3D9Device.NoOpStub_00BAFDF0(&g_DrawListSyncObj2);
 }
 
 // FUNCTION: DRIVER 0x00BAAF30
@@ -501,7 +502,7 @@ uint32_t GraphicsManager_GetViewportLayerFlag(int32_t view_slot) {
 // FUNCTION: DRIVER 0x00BAB630
 void GraphicsManager_BeginFrame() {
     DrawListThread_WaitIdle();
-    g_D3D9Device.NoOpStub_00BAFDF0(&g_FrameSyncObj);
+    g_D3D9Device.NoOpStub_00BAFDF0(&g_DrawListSyncObj2);
     g_D3D9Device.LockPresent();
     g_D3D9Device.NoOpStub_00BAF500();
     g_D3D9Device.PresentFrame();
@@ -806,3 +807,75 @@ void RenderQueueManager::SwapBuffers() {
     consumer_queue = queue_ptrs[(active_buffer_index - 1u) & 1u];
     producer_queue->ResetDirtyFlags();
 }
+
+// FUNCTION: DRIVER 0x00BB57D0
+void RenderQueueManager::SelectPublicQueues() {
+    producer_queue = queue_ptrs[0];
+    consumer_queue = queue_ptrs[1];
+    active_buffer_index = 0;
+    public_queue = queue_ptrs[0];
+}
+
+// FUNCTION: DRIVER 0x00BC28A0
+void D3D9Effect::SetFloat(D3DXHANDLE parameter, float value) {
+    pEffect->vtable->setFloat(pEffect, parameter, value);
+}
+
+// FUNCTION: DRIVER 0x00BC28C0
+void D3D9Effect::SetBool(D3DXHANDLE parameter, unsigned char value) {
+    pEffect->vtable->setBool(pEffect, parameter, value == 1);
+}
+
+// FUNCTION: DRIVER 0x00BC28E0
+void D3D9Effect::SetMatrix(D3DXHANDLE parameter, const D3DXMATRIX *value) {
+    pEffect->vtable->setMatrix(pEffect, parameter, value);
+}
+
+// FUNCTION: DRIVER 0x00BC2900
+void D3D9Effect::SetFloatArray(D3DXHANDLE parameter, const float *values, unsigned count) {
+    pEffect->vtable->setFloatArray(pEffect, parameter, values, count);
+}
+
+// FUNCTION: DRIVER 0x00BC2920
+void D3D9Effect::SetMatrixArray(D3DXHANDLE parameter, const D3DXMATRIX *values, unsigned count) {
+    pEffect->vtable->setMatrixArray(pEffect, parameter, values, count);
+}
+
+// FUNCTION: DRIVER 0x00BC2940
+void D3D9Effect::SetVectorArray(D3DXHANDLE parameter, const D3DXVECTOR4 *values, unsigned count) {
+    pEffect->vtable->setVectorArray(pEffect, parameter, values, count);
+}
+
+// FUNCTION: DRIVER 0x00BC43C0
+void D3D9Effect::Lost() {
+    pEffect->vtable->lost(pEffect);
+}
+
+// FUNCTION: DRIVER 0x00BC43D0
+void D3D9Effect::Reset() {
+    pEffect->vtable->reset(pEffect);
+}
+
+// FUNCTION: DRIVER 0x00BC3840
+void D3D9Effect::SetVector(D3DXHANDLE parameter, const D3DXVECTOR4 *value) {
+    D3DXVECTOR4 copy = *value;
+    pEffect->vtable->setVector(pEffect, parameter, &copy);
+}
+
+// Zero-filled .data in PC 1.04.
+uint8_t g_Graphics_ResolutionChangedFlag = 0; // 0x016EC8AC
+int32_t g_BackbufferWidth = 0; // 0x016ECB1C
+int32_t g_BackbufferHeight = 0; // 0x016ECB20
+uint8_t g_Graphics_ResourceMutationBusy = 0; // 0x016ECB24
+uint8_t g_DrawListThread_IsExecuting = 0; // 0x016ECB26
+uint8_t g_RenderQueue_SkipFilterConsume = 0; // 0x019B163A
+volatile long g_RenderDrawJobAtomicSeq = 0; // 0x019B3910
+uint8_t g_Graphics_DeviceSuspendedOrShutdown = 0; // 0x019B6454
+uint8_t g_Graphics_ImmediateReleaseMode = 0; // 0x019B6455
+
+// PC 1.04 zero-filled storage.
+void *g_Graphics_MainHwnd = 0; // 0x016EC8A0
+uint32_t g_Graphics_ViewportLayerFlags[128] = {}; // 0x017329C0
+
+volatile uint32_t g_RenderQueue_DeferredResetPending = 0; // 0x019B6430
+SamplerStateHashTable *g_Graphics_SamplerStateLut = 0; // 0x019B6450

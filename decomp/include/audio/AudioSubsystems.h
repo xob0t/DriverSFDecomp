@@ -177,6 +177,7 @@ public:
     uint32_t m_loadState;       // +0x14
 
     ChunkSoundBank();
+    bool IsLoaded() const { return m_loadState == 4 && m_wwiseBankId != 0; }
     bool LoadIntoWwise();
     bool UnloadFromWwise();
     virtual void LoadFromChunk(ChunkReader *reader, int32_t entryIndex);
@@ -290,5 +291,40 @@ DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_category) == 0x08,
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_callback) == 0x0C, SoundBankEntry_m_callback);
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_cookie) == 0x10, SoundBankEntry_m_cookie);
 #undef DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT
+
+struct VehicleBankEntry {
+    uint8_t pad00[4];
+    int32_t kind;
+    int32_t vehicle_model_id;
+    ChunkSoundBank bank;
+    SoundChunkResource granular;
+};
+
+struct VehicleBankLink {
+    VehicleBankLink *prev;
+    VehicleBankLink *next;
+};
+
+struct VehicleBankNode : VehicleBankLink {
+    VehicleBankEntry *entry;
+};
+
+class VehicleSoundBankProvider {
+public:
+    uint8_t pad00[0x238];
+    VehicleBankLink sentinel;
+
+    SoundChunkResource *FindGranularBank(int32_t id) const;
+    bool IsVehicleBankLoaded(int32_t id) const;
+};
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleBankEntry, kind) == 4, vehicle_bank_kind);
+DSF_LAYOUT_ASSERT(offsetof(VehicleBankEntry, vehicle_model_id) == 8, vehicle_bank_model);
+DSF_LAYOUT_ASSERT(offsetof(VehicleBankEntry, bank) == 0xC, vehicle_bank_chunk);
+DSF_LAYOUT_ASSERT(offsetof(VehicleBankEntry, granular) == 0x24, vehicle_bank_granular);
+DSF_LAYOUT_ASSERT(offsetof(VehicleBankNode, entry) == 8, vehicle_bank_entry);
+DSF_LAYOUT_ASSERT(offsetof(VehicleSoundBankProvider, sentinel) == 0x238, vehicle_bank_head);
+
+DSF_LAYOUT_ASSERT(sizeof(VehicleBankLink) == 8, vehicle_bank_link_size);
 
 #endif // DSF_SPIKE_AUDIO_SUBSYSTEMS_H

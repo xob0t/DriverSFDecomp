@@ -93,84 +93,13 @@ DSF_LAYOUT_ASSERT(offsetof(FrameSchedulerTaskBase, m_next) == 0x08, fs_task_next
 // NetworkController (0x004E52F0)
 // =========================================================================
 
-class NetObjectMgrBase;
-
-struct NetObjMgrListLink {
-    NetObjMgrListLink *m_prev; // +0x00
-    NetObjMgrListLink *m_next; // +0x04
-};
-
-struct NetObjMgrListNode : public NetObjMgrListLink {
-    ObjPtrHandle<NetObjectMgrBase> m_value; // +0x08
-};
-
-struct NetObjMgrPoolList20 {
-    NetObjMgrListNode *m_poolFreeHead; // +0x00
-    uint32_t           m_freeCount;    // +0x04
-    uint32_t           m_activeCount;  // +0x08
-    NetObjMgrListNode  m_nodes[20];    // +0x0C (20 * 12 = 0xF0)
-    NetObjMgrListLink  m_sentinel;     // +0xFC
-};
-
-class NetworkController {
-public:
-    uint8_t            m_pad_00000[0x20D8C];
-    NetObjMgrPoolList20 m_objectManagers; // +0x20D8C (sentinel @ +0x20E88)
-
-    void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
-};
-
-DSF_LAYOUT_ASSERT(sizeof(NetObjMgrListNode) == 0x0C, net_obj_node_size);
-DSF_LAYOUT_ASSERT(offsetof(NetObjMgrPoolList20, m_sentinel) == 0xFC, net_obj_sentinel);
-DSF_LAYOUT_ASSERT(offsetof(NetworkController, m_objectManagers) == 0x20D8C, net_ctrl_mgrs);
+#include "network/NetzNetworkController.h"
 
 // =========================================================================
 // UidlManager (0x004945F0)
 // =========================================================================
 
-struct UidlHashNode {
-    UidlHashNode *m_next;   // +0x00
-    uint32_t      m_pad04;  // +0x04
-    uint32_t      m_hash;   // +0x08
-    uint32_t      m_pad0C;  // +0x0C
-    uint64_t      m_uid;    // +0x10
-};
-
-struct UidlHashTable {
-    static const uint32_t kBucketCount = 2411;
-
-    uint8_t       m_pad_0000[0xE110];
-    UidlHashNode *m_buckets[kBucketCount]; // +0xE110
-
-    __forceinline UidlHashNode *Find(uint32_t hash) const {
-        UidlHashNode *node = m_buckets[hash % kBucketCount];
-        while (node != 0 && node->m_hash != hash) {
-            node = node->m_next;
-        }
-        return node;
-    }
-};
-
-struct UidlTableSlot {
-    uint32_t       m_key;   // +0x00
-    UidlHashTable *m_table; // +0x04
-};
-
-class UidlManager {
-public:
-    uint8_t       m_pad_00[0x10];
-    UidlTableSlot m_tables[26];  // +0x10..+0xDF
-    uint32_t      m_tableCount;  // +0xE0
-
-    uint64_t LookupUidByHash(const uint32_t *hash);
-};
-
-DSF_LAYOUT_ASSERT(offsetof(UidlHashNode, m_hash) == 0x08, uidl_node_hash);
-DSF_LAYOUT_ASSERT(offsetof(UidlHashNode, m_uid) == 0x10, uidl_node_uid);
-DSF_LAYOUT_ASSERT(offsetof(UidlHashTable, m_buckets) == 0xE110, uidl_table_buckets);
-DSF_LAYOUT_ASSERT(sizeof(UidlTableSlot) == 0x08, uidl_slot_size);
-DSF_LAYOUT_ASSERT(offsetof(UidlManager, m_tables) == 0x10, uidl_mgr_tables);
-DSF_LAYOUT_ASSERT(offsetof(UidlManager, m_tableCount) == 0xE0, uidl_mgr_count);
+#include "core/UidlManager.h"
 
 // =========================================================================
 // CameraClipPreset_GetNearPlane (0x0049A2D0)

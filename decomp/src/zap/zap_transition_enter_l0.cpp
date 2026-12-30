@@ -49,20 +49,20 @@ void PlayerZapTransitionMgr::Dispatch(const ZapLevel &fromLevel, const ZapLevel 
     }
     if (g_ZapLevel_Zero == fromLevel) {
         float param = m_owner->m_settings.m_leaveLevel0Param;
-        if (g_ZapLevel_Six == toLevel) {
+        if (g_ZapLevel_Six == toLevel.value) {
             param = m_owner->GetLevelSettings(toLevel)->m_transitionTime14;
         }
-        if (g_ZapLevel_Seven == toLevel) {
+        if (g_ZapLevel_Seven == toLevel.value) {
             param = m_owner->GetLevelSettings(toLevel)->m_transitionTime14;
         }
         CreateLeaveLevel0Task(param);
         return;
     }
-    if (g_ZapLevel_Five == toLevel) {
+    if (g_ZapLevel_Five == toLevel.value) {
         CreateEnterLevel5Task();
         return;
     }
-    if (g_ZapLevel_Five == fromLevel) {
+    if (g_ZapLevel_Five == fromLevel.value) {
         CreateLeaveLevel5Task();
         return;
     }

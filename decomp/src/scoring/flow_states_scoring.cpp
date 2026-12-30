@@ -1,4 +1,5 @@
-#include "scoring/FlowStatesScoring.h"
+#include "scoring/StatVariant.h"
+#include "scoring/ScoringSystemStunts.h"
 
 // =========================================================================
 // Scoring (4 functions)
@@ -205,8 +206,8 @@ void __cdecl FrontEndMenu_SyncTextLanguageVars(int32_t languageIndex) {
 // FUNCTION: DRIVER 0x007901A0
 bool TitleScreenSubState::HasActiveOnlineSession() {
     PlatformUserService *userSvc = Engine::GetSingleton()->m_platformUserService;
-    if (userSvc->GetSignInState(g_InvalidUserId) == 2) {
-        if (userSvc->GetOnlineStatus(g_InvalidUserId) == 1) {
+    if (userSvc->GetSignInState(g_InvalidPlatformUserId) == 2) {
+        if (userSvc->GetOnlineStatus(g_InvalidPlatformUserId) == 1) {
             OnlineSessionBaseManager *sessionMgr = Engine::GetSingleton()->m_onlineSessionBaseManager;
             int32_t state = sessionMgr->m_inviteState;
             if (state != 0 && state != 3 && state != 1) {
@@ -250,7 +251,7 @@ void TitleScreenFlowState::OnEnter() {
     if (ctrl10 != NULL) {
         ctrl10->m_flag1D = 0;
     }
-    if (Engine::GetSingleton()->m_platformUserService->GetActiveUserId() != g_InvalidUserId && !m_enteredFlag) {
+    if (Engine::GetSingleton()->m_platformUserService->GetActiveUserId() != g_InvalidPlatformUserId && !m_enteredFlag) {
         m_flowOwner->OnChildTransition24();
         g_TitleScreenEnteredFlag = 1;
         return;
@@ -452,3 +453,379 @@ void PauseMenuFlowState::ExitEvidenceBoard() {
         m_flowOwner->OnChildFinishExit28();
     }
 }
+
+// FUNCTION: DRIVER 0x007881C0
+__declspec(noinline) float DriftScoring::GetBeginDriftAngle() const { return begin_drift_angle_deg; }
+
+// FUNCTION: DRIVER 0x007881D0
+__declspec(noinline) float DriftScoring::GetEndAngle() const { return end_drift_angle_deg; }
+
+// FUNCTION: DRIVER 0x007881E0
+__declspec(noinline) float DriftScoring::GetSpinOutAngle() const { return spin_out_angle_deg; }
+
+// FUNCTION: DRIVER 0x007881F0
+__declspec(noinline) float DriftScoring::GetBeginMinSpeed() const { return begin_min_speed_mps; }
+
+// FUNCTION: DRIVER 0x00788200
+__declspec(noinline) float DriftScoring::GetEndSpeed() const { return end_speed_mps; }
+
+// FUNCTION: DRIVER 0x00788210
+__declspec(noinline) void DriftScoring::SetBeginDriftAngle(float angle_deg) { begin_drift_angle_deg = angle_deg; }
+
+// FUNCTION: DRIVER 0x00788220
+__declspec(noinline) void DriftScoring::SetEndAngle(float angle_deg) { end_drift_angle_deg = angle_deg; }
+
+// FUNCTION: DRIVER 0x00788230
+__declspec(noinline) void DriftScoring::SetSpinOutAngle(float angle_deg) { spin_out_angle_deg = angle_deg; }
+
+// FUNCTION: DRIVER 0x00788240
+__declspec(noinline) void DriftScoring::SetBeginMinSpeed(float speed_mps) { begin_min_speed_mps = speed_mps; }
+
+// FUNCTION: DRIVER 0x00788250
+__declspec(noinline) void DriftScoring::SetEndSpeed(float speed_mps) { end_speed_mps = speed_mps; }
+
+// FUNCTION: DRIVER 0x00788080
+void DriftScoring::Shutdown() {}
+
+// FUNCTION: DRIVER 0x00788260
+__declspec(noinline) void DriftScoring::SetDebugGraphics(bool8_t enabled) { debug_graphics_enabled = enabled; }
+
+// FUNCTION: DRIVER 0x00788270
+__declspec(noinline) bool8_t DriftScoring::GetDebugGraphics() const { return debug_graphics_enabled; }
+
+// FUNCTION: DRIVER 0x0078BC30
+void JTurnScoring::Reset() {
+    m_prevHeading = 0.0f;
+    m_totalAngleChange = 0.0f;
+    m_airborneTicks = 0;
+    m_completionTicks = 0;
+    m_active = 0;
+}
+
+// FUNCTION: DRIVER 0x0078BCE0
+void HandbrakeTurnScoring::Reset() {
+    m_prevHeading = 0.0f;
+    m_angleTurned = 0.0f;
+    m_airborneTicks = 0;
+    m_active = 0;
+}
+
+// FUNCTION: DRIVER 0x0078BD90
+void SpinTurnScoring::Reset() {
+    m_prevHeading = 0.0f;
+    m_currentAngle = 0.0f;
+    m_airborneTicks = 0;
+    m_graceTicks = 0;
+    m_active = 0;
+}
+
+// FUNCTION: DRIVER 0x0078C090
+void StuntManeuverScoring::SetBurnoutCheckEnabled(bool8_t enabled) {
+    m_burnout.m_throttleDropTicks = 0;
+    m_burnout.m_burnoutTicks = 0;
+    m_burnout.m_armed = 0;
+    m_burnout.m_active = 0;
+    m_burnout.m_checkEnabled = enabled;
+}
+
+// FUNCTION: DRIVER 0x00788DC0
+float JumpOverScoring::GetWidth() const {
+    return narrow_gap_width;
+}
+
+// FUNCTION: DRIVER 0x00788DD0
+void JumpOverScoring::SetWidth(float value) {
+    narrow_gap_width = value;
+}
+
+// FUNCTION: DRIVER 0x00788DE0
+float JumpOverScoring::GetTwoWheelWidth() const {
+    return narrow_gap_2wheel_width;
+}
+
+// FUNCTION: DRIVER 0x00788DF0
+void JumpOverScoring::SetTwoWheelWidth(float value) {
+    narrow_gap_2wheel_width = value;
+}
+
+// FUNCTION: DRIVER 0x007876E0
+void JumpScoring::ResetActive() {
+    is_airborne = 0;
+}
+
+// FUNCTION: DRIVER 0x007879A0
+void JumpScoring::Shutdown() {
+    mmdk_mission_panel_2_bar = 0;
+    mmdk_score_feedback_stunt_global = 0;
+    is_airborne = 0;
+}
+
+// FUNCTION: DRIVER 0x007878B0
+void JumpScoring::SetDare(bool8_t enabled, float distance, bool8_t reset) {
+    dare_target_distance = distance;
+    dare_bar_enabled = enabled;
+    dare_bar_reset_per_jump = reset;
+    dare_accumulated_distance = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0078B390
+float ScoringSystemStunts::GetWidth(int player) {
+    return jump_over[player].GetWidth();
+}
+
+// FUNCTION: DRIVER 0x0078B3B0
+void ScoringSystemStunts::SetWidth(float value, int player) {
+    jump_over[player].SetWidth(value);
+}
+
+// FUNCTION: DRIVER 0x0078B3D0
+float ScoringSystemStunts::GetTwoWheelWidth(int player) {
+    return jump_over[player].GetTwoWheelWidth();
+}
+
+// FUNCTION: DRIVER 0x0078B3F0
+void ScoringSystemStunts::SetTwoWheelWidth(float value, int player) {
+    jump_over[player].SetTwoWheelWidth(value);
+}
+
+// FUNCTION: DRIVER 0x0078B410
+float ScoringSystemStunts::GetBeginAngle(int player) {
+    return drift[player].GetBeginDriftAngle();
+}
+
+// FUNCTION: DRIVER 0x0078B430
+void ScoringSystemStunts::SetBeginAngle(float value, int player) {
+    drift[player].SetBeginDriftAngle(value);
+}
+
+// FUNCTION: DRIVER 0x0078B460
+float ScoringSystemStunts::GetEndAngle(int player) {
+    return drift[player].GetEndAngle();
+}
+
+// FUNCTION: DRIVER 0x0078B480
+void ScoringSystemStunts::SetEndAngle(float value, int player) {
+    drift[player].SetEndAngle(value);
+}
+
+// FUNCTION: DRIVER 0x0078B4B0
+float ScoringSystemStunts::GetSpinOutAngle(int player) {
+    return drift[player].GetSpinOutAngle();
+}
+
+// FUNCTION: DRIVER 0x0078B4D0
+void ScoringSystemStunts::SetSpinOutAngle(float value, int player) {
+    drift[player].SetSpinOutAngle(value);
+}
+
+// FUNCTION: DRIVER 0x0078B500
+float ScoringSystemStunts::GetBeginMinSpeed(int player) {
+    return drift[player].GetBeginMinSpeed();
+}
+
+// FUNCTION: DRIVER 0x0078B520
+void ScoringSystemStunts::SetBeginMinSpeed(float value, int player) {
+    drift[player].SetBeginMinSpeed(value);
+}
+
+// FUNCTION: DRIVER 0x0078B550
+float ScoringSystemStunts::GetEndSpeed(int player) {
+    return drift[player].GetEndSpeed();
+}
+
+// FUNCTION: DRIVER 0x0078B570
+void ScoringSystemStunts::SetEndSpeed(float value, int player) {
+    drift[player].SetEndSpeed(value);
+}
+
+// FUNCTION: DRIVER 0x0078B5A0
+void ScoringSystemStunts::SetDebugGraphics(bool8_t value, int player) {
+    drift[player].SetDebugGraphics(value);
+}
+
+// FUNCTION: DRIVER 0x0078B5C0
+bool8_t ScoringSystemStunts::GetDebugGraphics(int player) {
+    return drift[player].GetDebugGraphics();
+}
+
+// FUNCTION: DRIVER 0x0078B690
+void ScoringSystemStunts::SetEnableFeedback(bool8_t value) {
+    enable_feedback = value;
+}
+
+// FUNCTION: DRIVER 0x0078B6E0
+void ScoringSystemStunts::SetPlayerVehicle(int index, GameVehicle *vehicle) {
+    player_vehicles[index] = vehicle;
+}
+
+// FUNCTION: DRIVER 0x00788280
+void DriftScoring::SetDare(bool8_t enabled, float distance) {
+    dare_bar_enabled = enabled;
+    dare_target_distance = distance;
+}
+
+// FUNCTION: DRIVER 0x004FC620
+StatVariant::StatVariant(int32_t v) : type_tag(1) {
+    value.i = v;
+}
+
+// FUNCTION: DRIVER 0x004FC660
+StatVariant::~StatVariant() {}
+
+// FUNCTION: DRIVER 0x004FC680
+StatVariant &StatVariant::operator=(const StatVariant &other) {
+    type_tag = other.type_tag;
+    switch (type_tag) {
+    case 1: value.i = other.value.i; break;
+    case 2: value.f = other.value.f; break;
+    }
+    return *this;
+}
+
+
+// FUNCTION: DRIVER 0x004FC6F0
+bool StatVariant::GreaterThan(const StatVariant *rhs) const {
+    switch (type_tag) {
+    case 1: return value.i > rhs->value.i;
+    case 2: return value.f > rhs->value.f;
+    default: return false;
+    }
+}
+
+// FUNCTION: DRIVER 0x004FC730 SIZE 0x3F
+bool StatVariant::GreaterOrEqual(const StatVariant *rhs) const {
+    switch (type_tag) {
+    case 1: return value.i >= rhs->value.i;
+    case 2: return value.f >= rhs->value.f;
+    default: return false;
+    }
+}
+
+// FUNCTION: DRIVER 0x004FC770
+bool StatVariant::LessThan(const StatVariant *rhs) const {
+    switch (type_tag) {
+    case 1: return value.i < rhs->value.i;
+    case 2: return value.f < rhs->value.f;
+    default: return false;
+    }
+}
+
+// FUNCTION: DRIVER 0x004FC7B0 SIZE 0x3F
+bool StatVariant::LessOrEqual(const StatVariant *rhs) const {
+    switch (type_tag) {
+    case 1: return value.i <= rhs->value.i;
+    case 2: return value.f <= rhs->value.f;
+    default: return false;
+    }
+}
+
+// FUNCTION: DRIVER 0x004FC7F0 SIZE 0x43
+bool StatVariant::Equals(const StatVariant *rhs) const {
+    switch (type_tag) {
+    case 1: return value.i == rhs->value.i;
+    case 2: return value.f == rhs->value.f;
+    default: return false;
+    }
+}
+
+// FUNCTION: DRIVER 0x004FC840 SIZE 0x4A
+float StatVariant::DivideToFloat(const StatVariant *rhs) const {
+    float result = 0.0f;
+    switch (type_tag) {
+    case 1: result = static_cast<float>(value.i / rhs->value.i); break;
+    case 2: result = value.f / rhs->value.f; break;
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x004FC890
+void StatVariant::GetInt(int32_t *out) const {
+    *out = value.i;
+}
+
+// FUNCTION: DRIVER 0x004FC8A0
+void StatVariant::GetFloat(float *out) const {
+    *out = value.f;
+}
+
+// FUNCTION: DRIVER 0x004FC900
+StatVariant::StatVariant(const StatVariant &other) : type_tag(0) {
+    type_tag = other.type_tag;
+    switch (type_tag) {
+    case 1: value.i = other.value.i; break;
+    case 2: value.f = other.value.f; break;
+    }
+}
+
+// FUNCTION: DRIVER 0x004FC930 SIZE 0x48
+StatVariant *StatVariant::Subtract(StatVariant *out, const StatVariant *rhs) const {
+    int32_t tag = type_tag;
+    out->type_tag = 0;
+    switch (tag) {
+    case 1: {
+        int32_t difference = value.i - rhs->value.i;
+        out->type_tag = 1;
+        out->value.i = difference;
+        break;
+    }
+    case 2: {
+        float difference = value.f - rhs->value.f;
+        out->type_tag = 2;
+        out->value.f = difference;
+        break;
+    }
+    }
+    return out;
+}
+
+// FUNCTION: DRIVER 0x004FC980 SIZE 0xAD
+StatVariant *StatVariant::AbsDiff(StatVariant *out, const StatVariant *rhs) const {
+    bool greater = false;
+    switch (type_tag) {
+    case 1: greater = value.i > rhs->value.i; break;
+    case 2: greater = value.f > rhs->value.f; break;
+    }
+    if (greater) {
+        int32_t tag = type_tag;
+        out->type_tag = 0;
+        switch (tag) {
+        case 1: {
+            int32_t difference = value.i - rhs->value.i;
+            out->type_tag = 1;
+            out->value.i = difference;
+            break;
+        }
+        case 2: {
+            float difference = value.f - rhs->value.f;
+            out->type_tag = 2;
+            out->value.f = difference;
+            break;
+        }
+        }
+    } else {
+        int32_t tag = rhs->type_tag;
+        out->type_tag = 0;
+        switch (tag) {
+        case 1: {
+            int32_t difference = rhs->value.i - value.i;
+            out->type_tag = 1;
+            out->value.i = difference;
+            break;
+        }
+        case 2: {
+            float difference = rhs->value.f - value.f;
+            out->type_tag = 2;
+            out->value.f = difference;
+            break;
+        }
+        }
+    }
+    return out;
+}
+
+// Zero-filled .data in PC 1.04.
+uint8_t g_BootSyncFlagInstance = 0; // 0x01435BA0
+bool8_t g_PauseMenuActiveFlag = 0; // 0x01435CF0
+
+// PC 1.04 zero-filled storage.
+uint8_t *g_BootSyncFlagPtr = 0; // 0x01435BA4

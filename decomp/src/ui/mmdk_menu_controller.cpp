@@ -380,3 +380,14 @@ uint32_t MenuController::GetTextResourceValueA(const char *textResName) const {
     }
     return 0;
 }
+
+// Zero-filled .data in PC 1.04.
+volatile bool8_t g_MenuDeferPageCallbacksFlag = 0; // 0x01245438
+volatile int32_t g_MenuDeferredEventCount = 0; // 0x012456E8
+
+// PC 1.04 zero-filled storage.
+MenuScreen * volatile g_MenuDeferredEventTargets[32] = {}; // 0x012454E8
+volatile uint32_t g_MenuDeferredEventParamA[32] = {}; // 0x01245568
+volatile uint32_t g_MenuDeferredEventKind[32] = {}; // 0x012455E8
+volatile uint32_t g_MenuDeferredEventParamB[32] = {}; // 0x01245668
+MenuDescriptor *g_MenuDescriptorRegistry[13] = {}; // 0x01245AF0

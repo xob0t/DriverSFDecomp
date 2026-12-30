@@ -612,3 +612,6 @@ AkPlayingID OneShotSoundManager::PlayGUIByEventId(AkUniqueID eventId, bool8_t pr
     }
     return emitter->PostEvent(eventId, AudioEmitterUserCallback(), 0, 5);
 }
+
+// Zero-filled .data in PC 1.04.
+uint32_t g_NextSystemDialogId = 0; // 0x0124A7B0

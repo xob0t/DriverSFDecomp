@@ -1,3 +1,4 @@
+#include "zap/ZapLevelConstants.h"
 #include "zap/ZapListsSettings.h"
 
 // FUNCTION: DRIVER 0x007BB8F0
@@ -191,3 +192,12 @@ float ZapSettings::GetInterpolatedReticleScale() const {
 }
 
 // TODO(match): DRIVER 0x007BD820 (currently fz=50.0% in spike)
+
+int32_t g_ZapLevel_One = 1; // 0x00F2DD70
+int32_t g_ZapLevel_Two = 2; // 0x00F2DD74
+int32_t g_ZapLevel_Three = 3; // 0x00F2DD78
+int32_t g_ZapLevel_Four = 4; // 0x00F2DD7C
+int32_t g_ZapLevel_Five = 5; // 0x00F2DD80
+int32_t g_ZapLevel_Six = 6; // 0x00F2DD84
+int32_t g_ZapLevel_Seven = 7; // 0x00F2DD88
+int32_t g_ZapLevel_Eight = 8; // 0x00F2DD8C

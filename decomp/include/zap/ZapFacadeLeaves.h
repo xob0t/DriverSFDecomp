@@ -3,6 +3,7 @@
 
 #include "common/dsf_base.h"
 #include "vehicle/GameVehicleHandle.h"
+#include "ui/ZapVehiclePreviewInfo.h"
 #include <stddef.h>
 
 class GameVehicle {
@@ -35,19 +36,6 @@ public:
 
     ZapEventDispatcher();
     void OnTargetSelected();
-};
-
-// Matches ZapVehiclePreviewInfo (size 0x14, symbols/fields.jsonl dsf_ZapVehiclePreviewInfo)
-struct ZapVehiclePreviewInfo {
-    GameVehicle *m_vehicle;        // +0x00
-    bool8_t      m_gamertagCached; // +0x04
-    uint8_t      m_pad_05[3];      // +0x05..+0x07
-    int32_t      m_gamertagId;     // +0x08
-    bool8_t      m_gamertagFlag;   // +0x0C
-    uint8_t      m_pad_0D[3];      // +0x0D..+0x0F
-    float        m_previewScale;   // +0x10
-
-    bool IsVehicleValid() const;
 };
 
 // Matches PlayerZapController (size 0xEE4) and all 8 matched delegate COFF symbols

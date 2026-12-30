@@ -153,6 +153,8 @@ DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 class ClassName : public LuaReflectionModuleBase { \
 public: \
     static const char             *s_aliasName; \
+    static const ReflectedLuaEntry *s_instanceMethodEntries; \
+    static const ReflectedLuaEntry *s_instancePropertyEntries; \
     static LuaFunctionTable        s_instanceMethods; \
     static LuaFunctionTable        s_properties; \
     static LuaFunctionTable        s_instanceProperties; \
@@ -274,11 +276,51 @@ struct ProfileProgressionData {
 
 DSF_STATIC_ASSERT(sizeof(ProfileProgressionData) == 0x1A58, prof_prog_size);
 
+struct ProfileChallengeTime { int statId; float seconds; };
 struct ProfileStatisticsData {
-    uint8_t m_data[0x2C60];
     ProfileStatisticsData();
+    uint8_t m_pad_00[8];
+    uint32_t numPropsSmashed;
+    uint8_t m_pad_0C[0x4d0 - 0xc];
+    float distanceTravelledSP;
+    float distanceTravelledAlt;
+    uint8_t m_pad_4D8[0xa80 - 0x4d8];
+    int felonyStat;
+    uint8_t m_pad_A84[0xbdc - 0xa84];
+    int recordedVehicles[304];
+    uint8_t m_pad_109C[0x10e8 - 0x109c];
+    uint32_t coopScores[18][3][2];
+    uint8_t m_pad_1298[0x13b0 - 0x1298];
+    int abilityKeys[30];
+    int completedMissions[84];
+    uint32_t challengeSync[16];
+    ProfileChallengeTime challengeTimes[500];
+    uint8_t m_pad_2558[0x2b20 - 0x2558];
+    int completedDares[80];
+    float GetChallengeTimeBySlot(int index) const;
+    int GetChallengeStatIdBySlot(int index) const;
+    bool HasCompletedMissionId(int id) const;
+    void SetCoopScore(int area, int mission, int mode, uint32_t score);
+    uint32_t GetCoopScore(int area, int mission, int mode) const;
+    bool TestSync(uint32_t index) const;
+    int CountAbilities() const;
+    int CountDares() const;
+    float CombinedDistance() const;
+    void SetPropsSmashed(uint32_t value);
+    void SetFelonyStat(int value);
 };
 
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, numPropsSmashed) == 0x8, props);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, distanceTravelledSP) == 0x4d0, distance_sp);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, distanceTravelledAlt) == 0x4d4, distance_alt);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, felonyStat) == 0xa80, felony);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, recordedVehicles) == 0xbdc, vehicles);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, coopScores) == 0x10e8, scores);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, abilityKeys) == 0x13b0, abilities);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, challengeSync) == 0x1578, sync);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, completedDares) == 0x2b20, dares);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, completedMissions) == 0x1428, missions);
+DSF_STATIC_ASSERT(offsetof(ProfileStatisticsData, challengeTimes) == 0x15b8, challenge_times);
 DSF_STATIC_ASSERT(sizeof(ProfileStatisticsData) == 0x2C60, prof_stats_size);
 
 class __declspec(align(8)) ProfileManager {

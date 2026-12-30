@@ -1,3 +1,4 @@
+#include "common/InputEvaluators.h"
 #include "zap/ZapInputController.h"
 
 extern "C" double __cdecl fabs(double x);
@@ -159,4 +160,68 @@ ZapInputController *ZapInputController::ScalarDeletingDtor(uint32_t flags) {
         operator delete(this);
     }
     return this;
+}
+
+// FUNCTION: DRIVER 0x00861760 SIZE 0x49
+template<> InputActionRange *InputActionDigitalPool::EqualRange(InputActionRange *out, const int32_t &key) {
+    InputActionLink *first = sentinel.next;
+    InputActionLink *end = &sentinel;
+    while (first != end && static_cast<InputActionDigitalNode *>(first)->key < key)
+        first = first->next;
+    InputActionLink *second = first;
+    while (second != end && !(key < static_cast<InputActionDigitalNode *>(second)->key))
+        second = second->next;
+    out->first = first;
+    out->second = second;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x008617B0 SIZE 0x49
+template<> InputActionRange *InputActionUncachedPool::EqualRange(InputActionRange *out, const int32_t &key) {
+    InputActionLink *first = sentinel.next;
+    InputActionLink *end = &sentinel;
+    while (first != end && static_cast<InputActionUncachedNode *>(first)->key < key)
+        first = first->next;
+    InputActionLink *second = first;
+    while (second != end && !(key < static_cast<InputActionUncachedNode *>(second)->key))
+        second = second->next;
+    out->first = first;
+    out->second = second;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00861800
+void InputActionMap::Update() {
+    for (InputActionLink *p = m_actionPool0.sentinel.next; p != &m_actionPool0.sentinel; p = p->next) {
+        InputActionDigitalNode *node = static_cast<InputActionDigitalNode *>(p);
+        node->prevPressed = node->value->IsPressed();
+        node->value->Update();
+    }
+    for (InputActionLink *p = m_actionPool1.sentinel.next; p != &m_actionPool1.sentinel; p = p->next)
+        static_cast<InputActionUncachedNode *>(p)->value->Update();
+    for (InputActionLink *p = m_actionPool2.sentinel.next; p != &m_actionPool2.sentinel; p = p->next)
+        static_cast<InputActionUncachedNode *>(p)->value->Update();
+}
+
+// FUNCTION: DRIVER 0x00861C90
+InputActionMap::InputActionMap() : m_actionProfileObj(0) {
+}
+
+// FUNCTION: DRIVER 0x0060B4D0
+bool InputEvaluator_LogicalAnd::IsPressed() {
+    return slot_a->IsPressed() && slot_b->IsPressed();
+}
+
+// FUNCTION: DRIVER 0x0060B500
+float InputEvaluator_LogicalAnd::GetValue() const {
+    float b = slot_b->GetValue();
+    float a = slot_a->GetValue();
+    return *(b < a ? &b : &a);
+}
+
+// FUNCTION: DRIVER 0x0060B490
+InputEvaluatorPtrArray::~InputEvaluatorPtrArray() {
+    for (IInputActionEvaluator **it = entries; it != entries + count; ++it) {
+        delete *it;
+    }
 }

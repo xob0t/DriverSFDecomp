@@ -18,11 +18,7 @@ struct ZapLevel {
     bool operator!=(const ZapLevel &other) const { return value != other.value; }
 };
 
-extern const ZapLevel g_ZapLevel_One;
-extern const ZapLevel g_ZapLevel_Two;
-extern const ZapLevel g_ZapLevel_Three;
-extern const ZapLevel g_ZapLevel_Four;
-extern const ZapLevel g_ZapLevel_Five;
+#include "zap/ZapLevelConstants.h"
 
 extern float __cdecl CameraClipPreset_GetNearPlane(int32_t level);
 
@@ -36,12 +32,7 @@ extern void __cdecl GameAllocator_Free(void *ptr);
 
 #include <stddef.h>
 
-class ShiftCoronaRenderer {
-public:
-    void SetPanOffset(Vec4f offset);
-    void SetModeTransition(uint32_t targetMode, float duration, bool resetProgress);
-    void SetVisible(bool visible);
-};
+#include "fx/ShiftCoronaRenderer.h"
 
 struct CityStateSlot {
     uint8_t              m_pad_00[0x0C];

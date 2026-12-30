@@ -359,7 +359,7 @@ void ParticleSoundEmitter::Initialize(uint32_t handle) {
     m_particleHandle = handle;
     if (handle != 0) {
         m_wwiseEmitter = GetAudioManagerRef()->CreateEmitter("particleSystem").m_ptr;
-        m_worldPos = GetParticleSystemManagerRef()->GetSystemDesc(m_particleHandle).m_worldPos;
+        m_worldPos.value = GetParticleSystemManagerRef()->GetSystemDesc(m_particleHandle).position;
     }
     m_playingId = 0;
 }
@@ -379,7 +379,7 @@ void ParticleSoundEmitter::Start() {
     if (m_wwiseEmitter != 0 && m_particleHandle != 0) {
         ParticleSystemManager *psm = GetEngine()->m_particleSystemManager;
         if (psm->IsSystemActive(m_particleHandle)) {
-            AkUniqueID eventId = psm->GetSystemDesc(m_particleHandle).m_startSoundEventId;
+            AkUniqueID eventId = psm->GetSystemDesc(m_particleHandle).start_sound_event_id;
             if (eventId != 0) {
                 Vec4f front;
                 Vec4f vel;
@@ -407,7 +407,7 @@ void ParticleSoundEmitter::Stop() {
                 return;
             }
         } else {
-            AkUniqueID stopId = psm->GetSystemDesc(m_particleHandle).m_stopSoundEventId;
+            AkUniqueID stopId = psm->GetSystemDesc(m_particleHandle).stop_sound_event_id;
             if (stopId != 0) {
                 AkPlayingID id = m_wwiseEmitter->PostEvent(
                     stopId,
@@ -429,7 +429,7 @@ void ParticleSoundEmitter::Stop() {
 void ParticleSoundManager::RegisterParticle(ParticleHandle handle) {
     ParticleSystemManager *psm = GetEngine()->m_particleSystemManager;
     if (psm->IsSystemActiveHandle(handle)) {
-        if (psm->GetSystemDescHandle(handle).m_startSoundEventId != 0) {
+        if (psm->GetSystemDescHandle(handle).start_sound_event_id != 0) {
             for (ParticleSoundEmitter *it = m_emitters.Begin(); it != m_emitters.End(); ++it) {
                 if (handle.m_id == it->m_particleHandle) {
                     return;
@@ -662,3 +662,6 @@ void __cdecl Vec4_InitUnitX(Vec4f *out) {
     tmp.w = 0.0f;
     *out = tmp;
 }
+
+// PC 1.04 zero-filled storage.
+VoiceAudioStream *g_VoiceAudioStream = 0; // 0x0124A7DC

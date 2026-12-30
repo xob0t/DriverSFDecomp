@@ -65,7 +65,7 @@ ProfileStatsDisplay::ProfileStatsDisplay() {
 
 // FUNCTION: DRIVER 0x004EE970
 void ScriptedBuffer::StopReading() {
-    m_isReading = 0;
+    m_mode = 0;
     m_stream.RewindRead();
 }
 

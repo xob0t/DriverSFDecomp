@@ -92,10 +92,7 @@ public:
     void RequestEntityChecked(int32_t pkgId, uint16_t entityId, const float *pos2d, int32_t reqType);
 };
 
-class SoundProgressionService {
-public:
-    void PlayBoundaryPushbackEvent();
-};
+#include "audio/SoundProgressionService.h"
 
 class MinimapMarkerManager {
 public:

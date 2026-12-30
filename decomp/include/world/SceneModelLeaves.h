@@ -12,6 +12,7 @@ struct AlignedByteBuffer {
     uint32_t m_size;      // +0x0C
 
     void Resize(uint32_t newSize);
+    explicit AlignedByteBuffer(void *allocator);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(AlignedByteBuffer, m_data) == 0x04, AlignedByteBuffer_data);

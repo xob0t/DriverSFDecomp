@@ -1,3 +1,4 @@
+#include "world/StreamingJobs.h"
 #include "world/WorldStreaming.h"
 
 // ============================================================================
@@ -664,3 +665,32 @@ uint32_t __fastcall ShiftSectorVisibility_DecodeRleNibbleCount(const uint8_t **c
     }
     return n0;
 }
+
+// FUNCTION: DRIVER 0x00599740
+uint32_t ShiftGridTask::MarkDestroyed() {
+    if (is_destroyed) return 1;
+    is_destroyed = 1;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00599A90
+ShiftGridJob::ShiftGridJob() {
+    task = 0;
+    channel_index = 0;
+    assigned_cell = 0;
+    is_releasing = 0;
+    load_failed = 0;
+    callback_registered = 0;
+}
+
+// Zero-filled .data in PC 1.04.
+uint32_t g_ShiftVisDebugCellZ = 0; // 0x01222148
+volatile uint32_t g_ShiftVisDebugCellX = 0; // 0x0122214C
+uint8_t g_ShiftVisDebugSelectionValid = 0; // 0x01222150
+
+// PC 1.04 zero-filled storage.
+uint8_t g_ShiftVisExpandedMaskCache[0x4000] = {}; // 0x0121E040
+void *g_ShiftSectorVisibility_AllOnesPtr = 0; // 0x01222140
+void *g_ShiftSectorVisibility_GlobalMaskPtr = 0; // 0x012221E4
+
+void *g_PhysicsWorldHandle = 0; // 0x00FEDD74

@@ -523,3 +523,23 @@ AIRoadConnEntry * __cdecl AIRoadConnArray_FindByRoadAndDir_Impl(
     }
     return it;
 }
+
+// FUNCTION: DRIVER 0x00459E40
+PtrHandleArg<HighLevelAIRoute> HighLevelAIRouteManager::PeekNextPending() {
+    HighLevelAIRoute **it = m_activeRequests.Begin().ptr;
+    HighLevelAIRoute **end = m_activeRequests.End().ptr;
+    for (; it != end; ++it) {
+        HighLevelAIRoute *req = *it;
+        bool isActive = false;
+        for (uint32_t i = 0; i < 1; ++i) {
+            if (req == m_asyncTasks[i]) {
+                isActive = true;
+                break;
+            }
+        }
+        if (!isActive) {
+            return PtrHandleArg<HighLevelAIRoute>(req);
+        }
+    }
+    return PtrHandleArg<HighLevelAIRoute>(0);
+}

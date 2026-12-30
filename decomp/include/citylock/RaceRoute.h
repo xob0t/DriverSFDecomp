@@ -15,6 +15,7 @@ struct RaceRouteSegment {
     float     m_startDistance;     // +0x10
     int32_t   m_segmentIndex;      // +0x14
     uint32_t  m_flags;             // +0x18
+    uint32_t GetKind();
 };
 
 class RaceRoute {
@@ -27,6 +28,10 @@ public:
 
     RaceRoute();
     ~RaceRoute();
+    float GetTotalLength();
+    bool8_t IsLoop();
+    RaceRouteSegment *GetNextSegment(RaceRouteSegment *segment);
+    RaceRouteSegment *GetPrevSegment(RaceRouteSegment *segment);
     void Clear();
     bool IsEmpty() const;
     float ProjectPointGlobalOriented(

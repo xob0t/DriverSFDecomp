@@ -200,6 +200,8 @@ public:
 };
 
 class CutsceneTrackBase;
+class CutsceneWorldTrack;
+typedef PtrHandle<CutsceneWorldTrack> CutsceneWorldTrackPtr;
 class CutsceneKeyframeStream;
 
 typedef PtrHandle<CutsceneTrackBase> CutsceneTrackPtr;
@@ -211,14 +213,17 @@ public:
     uint32_t              m_trackCount;        // +0x404
     CutsceneTrackBase    *m_sortedTracks[256]; // +0x408..+0x807
     uint32_t              m_sortedTrackCount;  // +0x808
-    uint8_t               m_pad80C[0x30];      // +0x80C..+0x83B
+    uint8_t               m_pad80C[0x24];
+    int32_t               m_stallFrames;       // +0x830
+    uint8_t               m_pad834[0x08];
     CutsceneSceneSubobj83C m_subobj83C;        // +0x83C..+0x843
     int32_t               m_cutsceneId;        // +0x844
     bool8_t               m_timeCutFlag;       // +0x848
     bool8_t               m_forceTrafficOff;   // +0x849
     uint8_t               m_pad84A[2];         // +0x84A..+0x84B
     CutsceneResourceMap   m_resourceMap;       // +0x84C..+0xAEF
-    uint8_t               m_padAF0[0x1C];      // +0xAF0..+0xB0B
+    uint8_t               m_padAF0[0x14];
+    int32_t               m_inCarArmsCharIds[2]; // +0xB04
     uint32_t              m_maxCharUpgrades;    // +0xB0C
     CutsceneFixedPoolList<uint16_t, 4> m_charUpgrades; // +0xB10..+0xB53
     uint8_t               m_padB54[0x3AC];     // +0xB54..+0xEFF
@@ -236,8 +241,14 @@ public:
     virtual CutsceneKeyframeStreamPtr AllocKeyframeStream() { CutsceneKeyframeStreamPtr p; p.m_ptr = 0; return p; } // +0x2C
     virtual ICutsceneStringTable *GetStringTable() { return 0; }      // +0x30
 
+    void SetStallFrames(int32_t frames);
+    void SetMaxUpgradedCharacterSlots(uint32_t slots);
+    CutsceneTrackBase **GetTrackAtIndex(CutsceneTrackBase **out, uint32_t index);
+    void SetPendingInCarArmsCharacter(int32_t character);
     bool QueueCharacterUpgrade(uint16_t charId);
     void ClearTracks();
+    CutsceneWorldTrackPtr FindWorldTrack();
+    CutsceneTrackPtr FindPrimaryCameraTrack();
     CutsceneTrackPtr FindActiveTrackByUid(uint32_t uid);
     void *FindResourceByName(const char *name) {
         return m_resourceMap.FindByName(name);
@@ -554,9 +565,21 @@ DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneCameraTrackBase) == 0xD0, C
 DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneUpgradeList) == 0x44, CutsceneUpgradeList_size);
 DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneUpgradeList, sentinel) == 0x3C, CutsceneUpgradeList_sentinel);
 DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneScene) == 0xF00, CutsceneScene_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneScene, m_stallFrames) == 0x830, CutsceneScene_stallFrames);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneScene, m_inCarArmsCharIds) == 0xB04, CutsceneScene_inCarArms);
 DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneScene, m_maxCharUpgrades) == 0xB0C, CutsceneScene_maxCharUpgrades);
 DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneScene, m_charUpgrades) == 0xB10, CutsceneScene_charUpgrades);
 DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneEventChannel) == 0x50, CutsceneEventChannel_size);
 #undef DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT
+
+class CutsceneWorldTrack : public CutsceneTrackBase {
+public:
+    bool8_t StepTimeCut(int32_t simStepTicks, int32_t *startSimClockTicks);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_tracks) == 0x4, CutsceneScene_m_tracks);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_trackCount) == 0x404, CutsceneScene_m_trackCount);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneTrackBase, m_trackTypeId) == 0x4, CutsceneTrackBase_m_trackTypeId);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneTrackBase, m_isEvaluated) == 0x11, CutsceneTrackBase_m_isEvaluated);
 
 #endif // DSF_SPIKE_CUTSCENE_TRACK_CORE_H

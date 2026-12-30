@@ -9,6 +9,7 @@ struct MmDkVec2 {
 
     MmDkVec2() {}
     MmDkVec2(float inX, float inY);
+    MmDkVec2(const MmDkVec2 &src);
     void Set(float inX, float inY);
     int32_t Equals(const MmDkVec2 *other) const;
 };
@@ -63,6 +64,7 @@ public:
 
     MmDkMatrix3D();
     void ResetScale();
+    void ResetTranslation();
     void ResetRotation();
     void SetIdentity();
     MmDkVec3 GetTranslation() const;
@@ -98,6 +100,9 @@ public:
     void UpdateScaleFlag();
     void UpdateTranslationFlag();
     void UpdateAllFlags();
+    MmDkVec2 GetTranslation() const;
+    MmDkVec2 GetScale() const;
+    void SetZeroTranslation();
     void SetIdentityRotation();
     void SetIdentityScale();
     void SetIdentity();

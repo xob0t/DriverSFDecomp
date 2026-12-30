@@ -52,4 +52,19 @@ DSF_LAYOUT_ASSERT(offsetof(D3DVertexBuffer, locked_ptr) == 0x18, D3DVertexBuffer
 DSF_LAYOUT_ASSERT(offsetof(DrspStreamer, m_syncMode) == 0x66921, DrspStreamer_syncMode);
 DSF_LAYOUT_ASSERT(offsetof(D3DSurfaceView, locked_pitch) == 0x24, D3DSurfaceView_lockedPitch);
 
+struct ShadowSplitParams {
+    uint32_t m_words[0x42];
+};
+
+struct ShadowCascadePass {
+    uint8_t m_pad00[0xB8];
+    ShadowSplitParams m_splitParams;
+    uint8_t m_pad1C0[0x200];
+
+    ShadowSplitParams *GetSplitParams();
+};
+DSF_LAYOUT_ASSERT(sizeof(ShadowSplitParams) == 0x108, ShadowSplitParams_size);
+DSF_LAYOUT_ASSERT(offsetof(ShadowCascadePass, m_splitParams) == 0xB8, ShadowCascadePass_splitParams);
+DSF_LAYOUT_ASSERT(sizeof(ShadowCascadePass) == 0x3C0, ShadowCascadePass_size);
+
 #endif // DSF_RENDERSMALLLEAVES_H

@@ -87,11 +87,7 @@ int32_t __cdecl VehicleDeformablePart_GetConstraintType(int32_t partSubtype);
 // Layout-identical to CutsceneDirectorAudio.h & ReplayGameState.h:
 // +0x00..+0x1F deformA[32], +0x20..+0x3F deformB[32], +0x40..+0x5F scratchPacked[32],
 // +0x60..+0x63 wheelDeformA[4], +0x64..+0x67 wheelDeformB[4], +0x68 isValid, +0x69..+0x6B pad.
-struct VehicleDeformSnapshot {
-    uint8_t m_data[0x6C]; // +0x00..+0x6B
-
-    void Clear();
-};
+#include "vehicle/VehicleDeformSnapshot.h"
 
 struct PhysicsVehicleWheelDeformSlot {
     float   m_deformA;       // +0x000
@@ -200,7 +196,6 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleAnimatedPanel, m_previousMatrix) == 0x40, Vehi
 DSF_LAYOUT_ASSERT(offsetof(VehicleAnimatedPanel, m_isRest) == 0x84, VehicleAnimatedPanel_rest);
 DSF_LAYOUT_ASSERT(offsetof(VehicleAnimatedPanel, m_playDirection) == 0x87, VehicleAnimatedPanel_dir);
 DSF_LAYOUT_ASSERT(offsetof(VehicleAnimatedPanel, m_activeAndQueuedAnimIdx) == 0x88, VehicleAnimatedPanel_idx);
-DSF_LAYOUT_ASSERT(sizeof(VehicleDeformSnapshot) == 0x6C, VehicleDeformSnapshot_size);
 DSF_LAYOUT_ASSERT(sizeof(PhysicsVehicleWheelDeformSlot) == 0x10C, PhysicsVehicleWheelDeformSlot_size);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicleDeformView, m_detachablePartCount) == 0xAE0, PhysicsVehicleDeformView_count);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicleDeformView, m_wheelDeform) == 0xDFC, PhysicsVehicleDeformView_wheels);

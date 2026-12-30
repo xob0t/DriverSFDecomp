@@ -514,3 +514,125 @@ uint64_t __cdecl MinimapViewport::CreateVehicleQuadMesh() {
 void MinimapPlayerMarker::BindViewport(int32_t viewportId) {
     Engine::GetMinimapMarkerManagerProxy()->SetMinimapMarkerViewportId(m_markerHandle, viewportId);
 }
+
+// FUNCTION: DRIVER 0x0075A340 SIZE 0x18
+void MinimapManager::SetMarkerFadeAlphaValue(uint8_t value, int32_t idx) {
+    m_viewports[idx].m_markerFadeAlpha = value;
+}
+
+// FUNCTION: DRIVER 0x0075A360 SIZE 0x1c
+void MinimapManager::SetMarkerFadeDistance(float value, int32_t idx) {
+    m_viewports[idx].m_markerFadeDistance = value;
+}
+
+// FUNCTION: DRIVER 0x0075A380 SIZE 0x18
+void MinimapManager::SetOn(bool value, int32_t idx) {
+    m_viewports[idx].m_isVisible = value;
+}
+
+// FUNCTION: DRIVER 0x0075A3C0 SIZE 0x18
+void MinimapManager::SetRotationState(bool value, int32_t idx) {
+    m_viewports[idx].m_rotationState = value;
+}
+
+// FUNCTION: DRIVER 0x0075A3E0 SIZE 0x18
+void MinimapManager::SetRoadDensityColoursEnabled(bool value, int32_t idx) {
+    m_viewports[idx].m_densityColours = value;
+}
+
+// FUNCTION: DRIVER 0x0075A420 SIZE 0x18
+void MinimapManager::SetRoadOutlinesEnabled(bool value, int32_t idx) {
+    m_viewports[idx].m_roadOutlines = value;
+}
+
+// FUNCTION: DRIVER 0x0075A460 SIZE 0x1c
+void MinimapManager::SetRoadOutlineWidthInLanes(float value, int32_t idx) {
+    m_viewports[idx].m_outlineWidth = value;
+}
+
+// FUNCTION: DRIVER 0x0075A480 SIZE 0x18
+void MinimapManager::SetRotationDampeningState(bool value, int32_t idx) {
+    m_viewports[idx].m_rotationDampening = value;
+}
+
+// FUNCTION: DRIVER 0x0075A570 SIZE 0x1c
+void MinimapManager::SetDensityColourRoadMultiplier(float value, int32_t idx) {
+    m_viewports[idx].m_densityMultiplier = value;
+}
+
+// FUNCTION: DRIVER 0x0075A590 SIZE 0x18
+void MinimapManager::SetAtlasModelMode(int32_t value, int32_t idx) {
+    m_viewports[idx].m_atlasMode = value;
+}
+
+// FUNCTION: DRIVER 0x0075A5B0 SIZE 0x18
+void MinimapManager::SetVehicles(bool value, int32_t idx) {
+    m_viewports[idx].m_vehicles = value;
+}
+
+// FUNCTION: DRIVER 0x0075A690 SIZE 0x1c
+void MinimapManager::SetCameraHeightUnexpanded(float value, int32_t idx) {
+    m_viewports[idx].m_cameraHeightUnexpanded = value;
+}
+
+// FUNCTION: DRIVER 0x0075A6B0 SIZE 0x1c
+void MinimapManager::SetCameraHeightExpanded(float value, int32_t idx) {
+    m_viewports[idx].m_cameraHeightExpanded = value;
+}
+
+// FUNCTION: DRIVER 0x0075A6D0 SIZE 0x1c
+void MinimapManager::SetCameraPitchUnexpanded(float value, int32_t idx) {
+    m_viewports[idx].m_cameraPitchUnexpanded = value;
+}
+
+// FUNCTION: DRIVER 0x0075A6F0 SIZE 0x1c
+void MinimapManager::SetCameraPitchExpanded(float value, int32_t idx) {
+    m_viewports[idx].m_cameraPitchExpanded = value;
+}
+
+// FUNCTION: DRIVER 0x0075A710 SIZE 0x1c
+void MinimapManager::SetCameraDistanceBehindUnexpanded(float value, int32_t idx) {
+    m_viewports[idx].m_cameraDistanceUnexpanded = value;
+}
+
+// FUNCTION: DRIVER 0x0075A730 SIZE 0x1c
+void MinimapManager::SetCameraDistanceBehindExpanded(float value, int32_t idx) {
+    m_viewports[idx].m_cameraDistanceExpanded = value;
+}
+
+// FUNCTION: DRIVER 0x0075A770 SIZE 0x1c
+void MinimapManager::SetViewportAspectRatio(float value, int32_t idx) {
+    m_viewports[idx].m_viewportAspectRatio = value;
+}
+
+// FUNCTION: DRIVER 0x0075A830 SIZE 0x1c
+void MinimapManager::SetSpriteWidth(float value, int32_t idx) {
+    m_viewports[idx].m_spriteWidth = value;
+}
+
+// FUNCTION: DRIVER 0x0075A850 SIZE 0x1c
+void MinimapManager::SetSpriteHeight(float value, int32_t idx) {
+    m_viewports[idx].m_spriteHeight = value;
+}
+
+// FUNCTION: DRIVER 0x0075A870 SIZE 0x18
+void MinimapManager::SetDrawJunctionExitDensityIndicator(bool value, int32_t idx) {
+    m_viewports[idx].m_drawJunctionDensity = value;
+}
+
+// FUNCTION: DRIVER 0x0075A890 SIZE 0x1c
+void MinimapManager::SetSpriteYPosition(float value, int32_t idx) {
+    m_viewports[idx].m_spriteY = value;
+}
+
+// FUNCTION: DRIVER 0x0075A400 SIZE 0x14
+bool MinimapManager::GetRoadOutlinesEnabled(int32_t idx) {
+    return m_viewports[idx].m_roadOutlines;
+}
+
+// FUNCTION: DRIVER 0x0075A440 SIZE 0x14
+float MinimapManager::GetRoadOutlineWidthInLanes(int32_t idx) {
+    return m_viewports[idx].m_outlineWidth;
+}
+
+bool8_t g_PauseMapExitFlag = 0; // 0x0124A404

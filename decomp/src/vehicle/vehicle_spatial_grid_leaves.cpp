@@ -126,9 +126,9 @@ VehicleSpatialGrid::CellNodeIter VehicleSpatialGrid::EraseCellNode(VehicleSpatia
 
 // FUNCTION: DRIVER 0x008CCD90
 void TrackedNearbyVehicleSet::RegisterDeletionListeners() {
-    IntrusiveNode<GameVehicle *> *end = reinterpret_cast<IntrusiveNode<GameVehicle *> *>(&m_vehicles.sentinel);
-    for (IntrusiveNode<GameVehicle *> *it = m_vehicles.sentinel.next; it != end; it = it->next) {
-        it->value->RegisterDeletionListener(PointerArgHandle(this), 0);
+    TrackedVehicleLink *end = &m_vehicles.m_sentinel;
+    for (TrackedVehicleLink *it = m_vehicles.m_sentinel.next; it != end; it = it->next) {
+        static_cast<TrackedVehicleNode *>(it)->value->RegisterDeletionListener(PointerArgHandle(this), 0);
     }
 }
 
@@ -538,4 +538,28 @@ VehicleSubMeshRegionDesc::VehicleSubMeshRegionDesc() {
     m_handles[0].m_handle = 0;
     m_handles[1].m_handle = 0;
     m_handles[2].m_handle = 0;
+}
+
+// FUNCTION: DRIVER 0x0089AFB0
+bool8_t VehicleDeformSnapshot::IsValid() const {
+    return m_data[0x68];
+}
+
+// FUNCTION: DRIVER 0x0089B0B0
+VehicleDeformSnapshot::VehicleDeformSnapshot() {
+    m_data[0x68] = 0;
+    for (int i = 0; i < 32; ++i) {
+        m_data[i] = 0;
+        m_data[0x20 + i] = 0;
+        m_data[0x40 + i] = 0;
+    }
+    for (int i = 0; i < 4; ++i) {
+        m_data[0x60 + i] = 0;
+        m_data[0x64 + i] = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x008CC0E0
+void VehicleCellIterator::Reset() {
+    m_current = 0;
 }

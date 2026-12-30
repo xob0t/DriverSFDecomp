@@ -2,7 +2,7 @@
 #define DSF_COMMON_MOOD_MANAGER_H
 
 #include <stddef.h>
-#include "dsf_decomp.h"
+#include "common/MoodState.h"
 #include <string.h>
 
 struct MoodInstanceName;
@@ -28,33 +28,6 @@ struct FixedString28 {
         m_len = rhs.m_len;
         return *this;
     }
-};
-
-struct MoodBlendSlot {
-    uint16_t m_a;
-    uint16_t m_b;
-    float    m_weight;
-};
-
-__forceinline MoodBlendSlot MakeMoodBlendSlot(uint16_t a, uint16_t b, float w) {
-    MoodBlendSlot s;
-    s.m_a = a;
-    s.m_b = b;
-    s.m_weight = w;
-    return s;
-}
-
-struct MoodState {
-    Vec4f         vec4_params[20];     // +0x000
-    float         scalar_params[48];   // +0x140
-    MoodBlendSlot blend_slots[2];      // +0x200
-    float         group_weights[14];   // +0x210
-    float         discrete_threshold;  // +0x248
-
-    MoodState();
-    MoodState(const MoodState &rhs);
-
-    void ZeroAll();
 };
 
 struct MoodParams8 {
@@ -214,10 +187,12 @@ public:
     void SetGlobalOverrideActive(bool8_t active, int32_t playerIdx);
     void SetInCarCameraActive(bool active, int32_t playerIdx);
     bool CheckNeedsReblend(int32_t playerIdx);
+    bool IsMoodStackEmptyOrFull(int32_t playerIdx);
     float GetEffectiveZapLevelFloat(int32_t playerIdx);
     void EvaluateAndBlendStack(MoodState *outState, int32_t playerIdx);
     void CapturePlayerPosAndZapLevel(int32_t playerIdx);
     void FlushLuaCallbacks();
+    bool HasTransitioningMood(int32_t playerIdx);
 
     // Target methods
     void UpdateAndGetBlendedState(MoodState *outState, int32_t playerIdx);

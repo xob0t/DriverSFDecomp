@@ -249,8 +249,13 @@ ObjectPoolSpecPtr __cdecl ObjectPoolSpecTable_UpperBoundByTuple(
 }
 
 // FUNCTION: DRIVER 0x0086A280
-void __cdecl CreatorTable_SetSlot(void **table, void *creatorFn, uint32_t index) {
-    table[index] = creatorFn;
+void __cdecl CreatorTable_SetSlot(ClassCreatorTable *table, ClassCreator creatorFn, uint32_t index) {
+    table->entries[index] = creatorFn;
+}
+
+// FUNCTION: DRIVER 0x0086A2A0
+ClassFactoryHandle __cdecl CreatorTable_InvokeSlot(ClassCreatorTable *table, uint32_t index) {
+    return table->entries[index]();
 }
 
 // =========================================================================
@@ -361,4 +366,62 @@ int32_t __cdecl Imposters_ParseSystemIndex(const char *systemName) {
         return 0;
     }
     return strcmp(systemName, "second") == 0 ? 1 : 0;
+}
+
+// FUNCTION: DRIVER 0x005A56A0
+void **__cdecl Std_FindPtr(void **first, void **last, void *const *value) {
+    while (first != last && *first != *value) ++first;
+    return first;
+}
+
+// FUNCTION: DRIVER 0x0086B0A0
+Vec4f VehicleDynamicsSnapshot::GetPosition() const {
+    return m_position;
+}
+
+// FUNCTION: DRIVER 0x0086B0C0
+Mat34f *VehicleDynamicsSnapshot::GetRotationMatrix(Mat34f *out) const {
+    *out = m_rotation3x4;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00868F90
+void AsyncSpoolTaskQueue::PruneCompleted() {
+    AsyncSpoolTaskNode *it = m_queue.sentinel.next;
+    while (static_cast<void *>(it) != &m_queue.sentinel) {
+        void *obj = it->value.m_taskObj;
+        if (!obj) obj = it->value.m_callbackObj;
+        if (static_cast<AsyncSpoolCompletion *>(obj)->IsDone()) {
+            AsyncSpoolTaskNode *prev = it->prev;
+            AsyncSpoolTaskNode *next = it->next;
+            prev->next = next;
+            next->prev = prev;
+            it->prev = static_cast<AsyncSpoolTaskNode *>(m_queue.pool_free_head);
+            ++m_queue.free_count;
+            --m_queue.active_count;
+            m_queue.pool_free_head = it;
+            it = next;
+        } else {
+            it = it->next;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00599000
+void AsyncSpoolJobManager::ReturnJobToIdle(void *job) {
+    IntrusivePtrList16::Node *node = idle_job_list.freeHead;
+    if (idle_job_list.freeCount) {
+        IntrusivePtrList16::Node *nextFree = node->nextFree;
+        if (&node->value) node->value = job;
+        --idle_job_list.freeCount;
+        idle_job_list.freeHead = nextFree;
+    } else {
+        if (&node->value) node->value = job;
+        ++idle_job_list.freeHead;
+    }
+    ++idle_job_list.activeCount;
+    node->prev = idle_job_list.sentinel.prev;
+    node->next = &idle_job_list.sentinel;
+    idle_job_list.sentinel.prev->next = node;
+    idle_job_list.sentinel.prev = node;
 }

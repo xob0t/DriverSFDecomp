@@ -10,6 +10,7 @@ public:
     uint8_t _pad_00[0x20];
     float   m_simTime; // +0x20
 
+    void TickPausedClock();
     ~GameWorldCoordinator(); // 0x00499F10
 };
 

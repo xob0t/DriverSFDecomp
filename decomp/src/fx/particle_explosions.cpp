@@ -1,4 +1,5 @@
 #include "fx/ParticleExplosions.h"
+#include "fx/ShiftCoronaRenderer.h"
 #include "fx/ExplosionManager.h"
 
 // FUNCTION: DRIVER 0x005140F0
@@ -183,13 +184,13 @@ LitterManager *LitterManager::ScalarDeletingDtor(uint8_t flags) {
 ParticleSystemDesc DustRestingParticleSystem::GetDesc() {
     ParticleSystemDesc desc;
     desc.solver_type = 2;
-    desc.emitter = *GetEmitterDesc();
+    desc.CopyEmitter(*GetEmitterDesc());
     desc.render = m_renderDesc;
     desc.enable_collisions = m_enableCollisions;
     desc.viscosity_constant = m_viscosityConstant;
     desc.gravity_vector = m_gravityVector;
-    desc.extra_47C = m_extra850;
-    desc.extra_480 = m_extra854;
+    desc.start_sound_event_id = m_extra850;
+    desc.stop_sound_event_id = m_extra854;
     return desc;
 }
 
@@ -211,14 +212,14 @@ float __cdecl Math_FloatArrayElemMax(FloatArrayElemRef ref, float curMax) {
 ParticleSystemDesc DustVortexParticleSystem::GetDesc() {
     ParticleSystemDesc desc;
     desc.solver_type = 3;
-    desc.emitter = *GetEmitterDesc();
+    desc.CopyEmitter(*GetEmitterDesc());
     desc.render = m_renderDesc;
     desc.enable_collisions = m_enableCollisions;
     desc.viscosity_constant = m_viscosityConstant;
     desc.gravity_vector = m_gravityVector;
-    desc.vortex = m_vortexParams;
-    desc.extra_47C = m_extra438;
-    desc.extra_480 = m_extra43C;
+    desc.CopyVortex(m_vortexParams);
+    desc.start_sound_event_id = m_extra438;
+    desc.stop_sound_event_id = m_extra43C;
     return desc;
 }
 
@@ -237,15 +238,15 @@ ParticleSystemBase8 *ParticleSystemBase8::ScalarDeletingDtor(uint8_t flags) {
 ParticleSystemDesc FluidParticleSystem::GetDesc() {
     ParticleSystemDesc desc;
     desc.solver_type = 6;
-    desc.emitter = *GetEmitterDesc();
+    desc.CopyEmitter(*GetEmitterDesc());
     desc.render = m_renderDesc;
     desc.enable_collisions = m_enableCollisions;
     desc.viscosity_constant = m_viscosityConstant;
     desc.gravity_vector = m_gravityVector;
-    desc.double_density = m_doubleDensity;
+    desc.CopyDoubleDensity(m_doubleDensity);
     desc.impulse_scale_factor = m_impulseScaleFactor;
-    desc.extra_47C = m_extra420;
-    desc.extra_480 = m_extra424;
+    desc.start_sound_event_id = m_extra420;
+    desc.stop_sound_event_id = m_extra424;
     return desc;
 }
 
@@ -253,12 +254,12 @@ ParticleSystemDesc FluidParticleSystem::GetDesc() {
 ParticleSystemDesc GenericParticleSystem::GetDesc() {
     ParticleSystemDesc desc;
     desc.solver_type = 0;
-    desc.emitter = *GetEmitterDesc();
+    desc.CopyEmitter(*GetEmitterDesc());
     desc.render = m_renderDesc;
     desc.enable_collisions = m_enableCollisions;
-    desc.generic_solver = m_solverParams;
-    desc.extra_47C = m_extra4F8;
-    desc.extra_480 = m_extra4FC;
+    desc.CopyGenericSolver(m_solverParams);
+    desc.start_sound_event_id = m_extra4F8;
+    desc.stop_sound_event_id = m_extra4FC;
     return desc;
 }
 
@@ -266,22 +267,22 @@ ParticleSystemDesc GenericParticleSystem::GetDesc() {
 ParticleSystemDesc RainParticleSystem::GetDesc() {
     ParticleSystemDesc desc;
     desc.solver_type = 1;
-    desc.emitter = *GetEmitterDesc();
+    desc.CopyEmitter(*GetEmitterDesc());
     desc.render = m_renderDesc;
     desc.enable_collisions = m_enableCollisions;
     desc.viscosity_constant = m_viscosityConstant;
     desc.gravity_vector = m_gravityVector;
     desc.min_split_mass = m_minSplitMass;
     desc.min_split_size = m_minSplitSize;
-    desc.extra_47C = m_extra640;
-    desc.extra_480 = m_extra644;
+    desc.start_sound_event_id = m_extra640;
+    desc.stop_sound_event_id = m_extra644;
     return desc;
 }
 
 // FUNCTION: DRIVER 0x0051BE40
 ParticleSystemDesc SandParticleSystem::GetDesc() {
     ParticleSystemDesc desc;
-    desc.emitter = *GetEmitterDesc();
+    desc.CopyEmitter(*GetEmitterDesc());
     desc.render = m_renderDesc;
     desc.enable_collisions = m_enableCollisions;
     desc.solver_type = 5;
@@ -289,8 +290,8 @@ ParticleSystemDesc SandParticleSystem::GetDesc() {
     desc.gravity_vector = m_gravityVector;
     desc.rest_area = m_restArea;
     desc.rest_speed = m_restSpeed;
-    desc.extra_47C = m_extra400;
-    desc.extra_480 = m_extra404;
+    desc.start_sound_event_id = m_extra400;
+    desc.stop_sound_event_id = m_extra404;
     return desc;
 }
 
@@ -544,5 +545,23 @@ void BlastCloudManager::ClearAll() {
     for (int32_t i = 0; i < 10; ++i) {
         m_slots[i].cloud_id = -1;
         UnbindSlotVehicle(i);
+    }
+}
+
+uint32_t g_CityStateZapLevelPresets[9]; // 0x0122B458
+
+// FUNCTION: DRIVER 0x005E32F0
+void ShiftCoronaRenderer::SetPanOffset(Vec4f offset) {
+    m_panInputVec = offset;
+}
+
+// FUNCTION: DRIVER 0x005E3380
+void ShiftCoronaRenderer::SetModeTransition(uint32_t targetMode, float duration, bool resetProgress) {
+    if (m_coronaMode != static_cast<int32_t>(targetMode)) {
+        if (m_coronaMode == 1) m_prevPresetOrLevel = g_CityStateZapLevelPresets[m_prevPresetOrLevel];
+        m_coronaMode = targetMode;
+        m_requestedPresetOrLevel = targetMode;
+        m_invTransitionDuration = 1.0f / duration;
+        if (resetProgress) m_transitionProgress = 0.0f;
     }
 }

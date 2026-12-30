@@ -2,6 +2,7 @@
 #define DSF_SPIKE_LUA_MODULES_FELONY_SHOP_H
 
 #include "common/dsf_base.h"
+#include "core/Garages.h"
 #include "lua/LuaFunctionTable.h"
 #include "lua/LuaEnumTable.h"
 #include "lua/LuaScriptBindingManager.h"
@@ -221,11 +222,10 @@ DSF_STATIC_ASSERT(offsetof(CStrKeyedMap16, m_sentinel) == 0xFC, cstrmap_sentinel
 // ---------------------------------------------------------------------------
 // GaragesManager
 // ---------------------------------------------------------------------------
-class GaragesManager {
-public:
-    void SetRewards(float timeIntervalSec, float wpPerGaragePerSec, float wpPer10PctPerSec);
-    void SetMoneyBags(float level1, float level2, float level3);
-};
+// Engine slot +0x6F0 exposes the garage storage directly to both Lua setters.
+// This view preserves the service type without adding state.
+class GaragesManager : public Garages {};
+DSF_LAYOUT_ASSERT(sizeof(GaragesManager) == sizeof(Garages), garages_manager_size);
 
 // ---------------------------------------------------------------------------
 // FixedString<132> & FixedString<100>

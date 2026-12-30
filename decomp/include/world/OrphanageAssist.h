@@ -565,7 +565,7 @@ public:
         GameVehicle *veh, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
         uint32_t s4, uint32_t s5, float param, int32_t role) { return false; }
     virtual bool RemoveVehicle(VehicleHandle veh) { return false; }
-    virtual bool IsVehicleWrecked(GameVehicle *veh) { return false; }
+    virtual bool IsVehicleWrecked(GameVehicle *veh);
     virtual void Update() {}
     virtual void TryDespawnIfOffscreen(GameVehicle *veh) {}
     virtual void OnVehicleSlotIdChanged(int32_t idA, int32_t idB) {}

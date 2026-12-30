@@ -15,6 +15,9 @@ public:
 
     NetBitStream();
     void     LoadBuffer(const void *buf, uint32_t bitCount, uint32_t timestampMs);
+    bool     HasData() const;
+    uint32_t GetByteSize() const;
+    void     SetTimestamp(uint32_t timestampMs);
     void     RewindRead();
     void     SkipReadBits(uint32_t bitCount);
     uint8_t  ReadUInt8();

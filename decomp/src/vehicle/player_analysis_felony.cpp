@@ -578,3 +578,13 @@ PoolNodeStorage< KeyedMapPair<int32_t, PlayerAnalysisChannel>, 4 >::AllocNodeOut
     ++m_count;
     return node;
 }
+
+// FUNCTION: DRIVER 0x007F6060
+int32_t DrivingInAnAlleyTracker::GetMetricId() const {
+    return 2;
+}
+
+// FUNCTION: DRIVER 0x007F60F0
+int32_t SafeDrivingTracker::GetMetricId() const {
+    return 1;
+}

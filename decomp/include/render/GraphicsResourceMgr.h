@@ -171,10 +171,6 @@ struct MaterialResource : GraphicsResource {
     uint32_t FindPassIndex(uint32_t pass_id);
 };
 
-struct D3DTextureWrapper {
-    void GetSurfaceLevel(D3DSurfaceView *out_view, uint32_t level);
-};
-
 struct TextureResource : GraphicsResource {
     uint32_t field_20;                 // +0x20
     D3DTextureWrapper **wrapper_slot;  // +0x24
@@ -200,6 +196,25 @@ struct TextureDesc48 {
     uint8_t pad_2c[2];     // +0x2C..+0x2D
     uint8_t field_2e;      // +0x2E
     uint8_t pad_2f;        // +0x2F
+};
+
+struct D3DTextureWrapper {
+    uint32_t width;                             // +0x00
+    uint32_t height;                            // +0x04
+    uint8_t opaque_08[0x10];                    // +0x08
+    uint32_t format;                            // +0x18
+    uint8_t opaque_1C[0x14];                    // +0x1C
+    void *d3d_texture;                          // +0x30
+    void *d3d_surface;                          // +0x34
+    void *color_transform;                      // +0x38
+    uint32_t texture_type;                      // +0x3C
+
+    D3DTextureWrapper();
+    ~D3DTextureWrapper();
+    uint32_t GetWidth() const;
+    uint32_t GetHeight() const;
+    uint32_t GetFormat() const;
+    void GetSurfaceLevel(D3DSurfaceView *out_view, uint32_t level);
 };
 
 struct DynamicTextureLockCallback {
@@ -312,13 +327,15 @@ struct RenderQueueFacade {
     bool8_t         Shutdown();
 };
 
+struct GpuQueryState;
 struct GpuQueryTracker {
+    GpuQueryState *m_state;
+
     void Destruct();
 };
 
-struct DrawListSyncObj {
-    void Release();
-};
+DSF_LAYOUT_ASSERT(sizeof(GpuQueryTracker) == 4, gpu_query_tracker_size);
+DSF_LAYOUT_ASSERT(offsetof(GpuQueryTracker, m_state) == 0, gpu_query_state);
 
 class AsyncTaskGroup {
 public:
@@ -516,8 +533,6 @@ extern ResourceObjectPoolOwner g_ResourceObjectPoolOwner;
 extern D3D9Device g_D3D9Device;
 extern RenderQueueFacade g_RenderQueueFacade;
 extern GpuQueryTracker g_GpuQueryTracker;
-extern DrawListSyncObj g_DrawListSyncObj1;
-extern DrawListSyncObj g_DrawListSyncObj2;
 
 extern volatile bool g_DrawListThread_IsIdle;
 extern uint8_t g_Graphics_PendingFrameSyncFlag;
@@ -570,6 +585,15 @@ DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DSurfaceView, d3d_surface) == 0x20
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DSurfaceView, locked_pitch) == 0x24, D3DSurfaceView_locked_pitch);
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DSurfaceView, locked_bits) == 0x28, D3DSurfaceView_locked_bits);
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(TextureResource) == 0x28, TextureResource_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, width) == 0x00, D3DTextureWrapper_width);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, height) == 0x04, D3DTextureWrapper_height);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, format) == 0x18, D3DTextureWrapper_format);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, d3d_texture) == 0x30, D3DTextureWrapper_d3d_texture);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, d3d_surface) == 0x34, D3DTextureWrapper_d3d_surface);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, color_transform) == 0x38, D3DTextureWrapper_color_transform);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DTextureWrapper, texture_type) == 0x3C, D3DTextureWrapper_texture_type);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(D3DTextureWrapper) == 0x40, D3DTextureWrapper_size);
+
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(TextureDesc48) == 0x30, TextureDesc48_size);
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, width) == 0, TextureDesc48_width);
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, height) == 0x4, TextureDesc48_height);

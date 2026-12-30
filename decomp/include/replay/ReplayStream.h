@@ -71,7 +71,7 @@ struct ReplaySeekTrackSentinel {
 
 class ReplaySeekTrackList {
 public:
-    void                    *m_poolFreeHead; // +0x000
+    ReplaySeekTrackNode     *m_poolFreeHead; // +0x000
     uint32_t                 m_freeCount;    // +0x004
     uint32_t                 m_activeCount;  // +0x008
     ReplaySeekTrackNode      m_nodes[64];    // +0x00C..+0x40B

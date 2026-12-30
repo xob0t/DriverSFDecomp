@@ -5,7 +5,7 @@
 #include "common/dsf_integer_types.h"
 
 struct Mat44fWords;
-class RoadOffsetCurve;
+class RoadLane;
 
 // RoadLane::GetConnector (0x0090D990) indexes 0x18-byte entries at g_TrafficLaneConnectorTable.
 class TrafficLaneConnector {
@@ -17,7 +17,7 @@ public:
     uint16_t m_srcLaneIndex;              // +0x14
     uint16_t m_dstLaneIndex;              // +0x16
 
-    const RoadOffsetCurve *GetSourceLane() const;
+    const RoadLane *GetSourceLane() const;
     Mat44fWords EvaluateMatrix(float dist) const;
 };
 

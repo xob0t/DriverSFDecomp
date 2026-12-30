@@ -1,4 +1,4 @@
-#include "vehicle/TrafficSpoolerLeaves.h"
+#include "vehicle/TrafficSpoolerSupport.h"
 
 // ===========================================================================
 // TrafficSpooler leaves (4 functions)
@@ -160,4 +160,35 @@ void __cdecl QuadBatcher_FillQuads(
     QuadBatcherEntry *dstLast)
 {
     FillUninitializedRange(dstFirst, dstLast, *srcQuad);
+}
+
+// FUNCTION: DRIVER 0x005A8430
+void VehicleLodSpooler::Shutdown() {
+    for (uint32_t i = 0; i < 2; ++i)
+        m_slots[i].Shutdown();
+}
+
+// FUNCTION: DRIVER 0x005A8630
+void VehicleLodSpooler::ExpireAllAges() {
+    for (uint32_t i = 0; i < 2; ++i)
+        m_slots[i].m_ageFrames = 0x7FFFFFFF;
+}
+
+// FUNCTION: DRIVER 0x005A6480
+int32_t TrafficSpooler::CountNetPendingDelta() {
+    int32_t count = 0;
+    FixedPoolContainer<TrafficOp, 50>::Node *end = m_pendingOpQueue.End();
+    for (FixedPoolContainer<TrafficOp, 50>::Node *it = m_pendingOpQueue.next; it != end; it = it->next) {
+        if (it->value.m_opType == 0) ++count;
+        else if (it->value.m_opType == 1) --count;
+    }
+    if (m_playerSwapState == 2) return count + 1;
+    if (m_playerSwapState == 3) --count;
+    return count;
+}
+
+// FUNCTION: DRIVER 0x005A7E90
+PoolListNode<TrafficOp> *__cdecl TrafficOpList_FindByModelId(PoolListNode<TrafficOp> *first, PoolListNode<TrafficOp> *last, const int32_t *id) {
+    while (first != last && first->value.m_modelId != *id) first = first->next;
+    return first;
 }

@@ -295,16 +295,47 @@ public:
 
 class NetMessenger {
 public:
+    void *remoteChannels[8];
+    int32_t remoteChannelCount;
+    void *localChannel;
+    int32_t activePeerCount;
+
+    void SetLocalChannel(void *channel);
+    int32_t GetTotalChannelCount();
     void SendPacketToPlayer(uint8_t playerId, const NetMsgPeerKick *msg, int32_t arg3, int32_t arg4);
+};
+
+struct HermesAsyncResult;
+
+struct HermesResultCallback {
+    virtual void Reserved00() = 0;
+    virtual void Notify(HermesAsyncResult *result) = 0;
+};
+
+struct HermesAsyncResult {
+    void **vftable;
+    int32_t status;
+    int32_t error_code;
+    int32_t error_subcode;
+    uint8_t pad10[0x18];
+    void *completion_callback;
+
+    void NotifyCallbackIfDone();
 };
 
 class MatchmakingSearchMgr {
 public:
     uint8_t  m_pad_000[0x488];
     int32_t  m_opState;           // +0x488
-    uint8_t  m_pad_48C[0x5C];
+    uint32_t is_private_session;
+    HermesAsyncResult primary_async_result;
+    HermesAsyncResult join_response_async_result;
     uint32_t m_searchResPad[2];   // +0x4E8..+0x4EF
     int32_t  m_searchResultCount; // +0x4F0
+    uint8_t  m_pad_4F4[0x13D];
+    bool8_t  send_join_packet_after_url_update;
+
+    void ResetAsyncAndJoinFlag();
 
     bool8_t LoadBandConfigFromLua();
     void LeaveSession(bool flag);
@@ -329,13 +360,14 @@ public:
 
 class OnlineGameConfig {
 public:
+    int32_t state;
+
+    int32_t IsLoading() const;
+    bool IsReady() const;
     bool8_t GetBoolConfig(const char *section, const char *key);
 };
 
-class MatchmakingTelemetry {
-public:
-    void MarkCancelled();
-};
+#include "network/MatchmakingTelemetry.h"
 
 class QuazalLanManager {
 public:
@@ -507,6 +539,14 @@ DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(OnlineSessionInviteData) == 0x30, O
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetZSessionManager, m_bShuttingDown) == 0x179, NetZSessionManager_m_bShuttingDown);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(QuazalSessionBrowser, m_browserState) == 0x5D88, QuazalSessionBrowser_m_browserState);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeMs) == 0x18, NetworkClock_m_simTimeMs);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(HermesAsyncResult, completion_callback) == 0x28, hermes_callback);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(HermesAsyncResult) == 0x2C, hermes_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(HermesAsyncResult, status) == 0x4, HermesAsyncResult_status);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(HermesAsyncResult, error_code) == 0x8, HermesAsyncResult_error_code);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(HermesAsyncResult, error_subcode) == 0xC, HermesAsyncResult_error_subcode);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, primary_async_result) == 0x490, MatchmakingSearchMgr_primary_async_result);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, join_response_async_result) == 0x4BC, MatchmakingSearchMgr_join_response_async_result);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, send_join_packet_after_url_update) == 0x631, MatchmakingSearchMgr_send_join_packet_after_url_update);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, m_opState) == 0x488, MatchmakingSearchMgr_m_opState);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, m_searchResultCount) == 0x4F0, MatchmakingSearchMgr_m_searchResultCount);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(PartySessionService, m_partyState) == 0x16C, PartySessionService_m_partyState);
@@ -529,6 +569,25 @@ DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_onlineAccessManager) ==
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_gameplayTracking) == 0x6B8, Engine_m_gameplayTracking);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
 DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(OnlineSessionBaseManager) == 0xD8, OnlineSessionBaseManager_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetMessenger, remoteChannelCount) == 0x20, net_remote_count);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetMessenger, localChannel) == 0x24, net_local_channel);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetMessenger, activePeerCount) == 0x28, net_active_peers);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(OnlineGameConfig, state) == 0, online_config_state);
 #undef DSF_ONLINE_SESSION_BASE_STATIC_ASSERT
+
+struct HermesMatchmakingParam {
+    uint32_t words[8];
+};
+
+struct HermesMatchmakingParamVector {
+    HermesMatchmakingParam *data;
+    uint32_t field04;
+    uint32_t count;
+
+    HermesMatchmakingParam *GetOrNull(uint32_t index);
+};
+
+DSF_LAYOUT_ASSERT(sizeof(HermesMatchmakingParam) == 0x20, matchmaking_param_size);
+DSF_LAYOUT_ASSERT(offsetof(HermesMatchmakingParamVector, count) == 8, matchmaking_param_count);
 
 #endif // DSF_SPIKE_TU04_ONLINE_SESSION_BASE_H

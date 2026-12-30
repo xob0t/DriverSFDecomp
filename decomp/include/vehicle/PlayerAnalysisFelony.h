@@ -598,20 +598,11 @@ class SafeDrivingTracker {
 public:
     uint8_t m_data[0xB0];
     SafeDrivingTracker();
+    int32_t GetMetricId() const;
     void ResetAll();
 };
 
-class HighSpeedDrivingTracker {
-public:
-    float m_value;
-    HighSpeedDrivingTracker();
-};
-
-class DrivingInAnAlleyTracker {
-public:
-    float m_value;
-    DrivingInAnAlleyTracker();
-};
+#include "vehicle/DrivingTrackers.h"
 
 class PlayerAnalysis {
 public:

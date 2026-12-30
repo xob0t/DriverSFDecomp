@@ -307,3 +307,16 @@ DirectorShotRef ReplayDirectorTrack::GetShotAtTime(float time) {
     }
     return DirectorShotRef(0);
 }
+
+// FUNCTION: DRIVER 0x0073D960
+int32_t ReplayDirectorTrack::GetRecordedCameraModeAtTime(float time) const {
+    ReplayRecordedEntryList::ConstIterator it = FindRecordedEntryAtTime(time);
+    if (it != m_recordedEntries.end()) return it->m_camMode;
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x0073D9A0
+void ReplayDirectorTrack::SetRecordedCameraModeAtTime(float time, int32_t mode) {
+    ReplayRecordedEntryList::Iterator it = FindRecordedEntryAtTime(time);
+    if (it != m_recordedEntries.end()) it->m_camMode = mode;
+}

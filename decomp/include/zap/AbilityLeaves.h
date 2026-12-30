@@ -34,7 +34,8 @@ public:
     bool8_t      m_isUpsideDown;          // +0x9E
     uint8_t      m_tickCounter;           // +0x9F
 
-    void Reset();
+    AbilityPhysicsSnapshot();
+    __declspec(noinline) void Reset();
 };
 
 struct NitroAbilitySettings {
@@ -95,7 +96,10 @@ class RamAbility {
 public:
     void                  *m_vftable;                 // +0x00
     int32_t                m_ramState;                // +0x04
-    uint8_t                m_pad_08[0x84];            // +0x08..+0x8B
+    uint8_t                m_pad_08[0x10];            // +0x08
+    float                  m_effectParamA;            // +0x18
+    float                  m_effectParamB;            // +0x1C
+    uint8_t                m_pad_20[0x6C];            // +0x20
     AbilityPhysicsSnapshot m_embeddedSnapshot;        // +0x8C..+0x12B (m_vehicle @ +0x124)
     float                  m_savedSoftness;           // +0x12C
     float                  m_savedTargetDamageScale;  // +0x130
@@ -106,6 +110,9 @@ public:
     bool8_t                m_hitTargetVehicle;        // +0x145
     uint8_t                m_pad_146[2];              // +0x146..+0x147
 
+    float GetEffectParamA();
+    float GetEffectParamB();
+    int32_t GetState();
     void RestoreVehicleOverrides();
 };
 
@@ -115,7 +122,11 @@ public:
     NitroAbility           m_nitroAbility;     // +0x10..+0x67
     RamAbility             m_ramAbility;       // +0x68..+0x1AF
     AbilityPhysicsSnapshot m_physicsSnapshot;  // +0x1B0..+0x24F
-    uint8_t                m_pad_250[0x1C];    // +0x250..+0x26B
+    uint8_t                m_pad_250[0x18];    // +0x250
+    bool8_t                m_isAttached;       // +0x268
+    uint8_t                m_pad_269[3];
+
+    bool8_t IsAttached();
 };
 
 class AbilityController {
@@ -123,9 +134,14 @@ public:
     uint8_t                 m_pad_00[0x48];           // +0x00..+0x47
     PlayerAbilityController m_abilityControllers[2];  // +0x48..+0x51F
 
+    NitroAbility *GetNitroSettings(int32_t localId);
+    PlayerAbilityController *GetAbilityController(int32_t localId);
     RamAbility *GetRamSettings(int32_t localId);
 };
 
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_effectParamA) == 0x18, ram_effect_a);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_effectParamB) == 0x1C, ram_effect_b);
+DSF_LAYOUT_ASSERT(offsetof(PlayerAbilityController, m_isAttached) == 0x268, player_ability_attached);
 DSF_LAYOUT_ASSERT(sizeof(AbilityPhysicsSnapshot) == 0xA0, abil_snapshot_size);
 DSF_LAYOUT_ASSERT(offsetof(AbilityPhysicsSnapshot, m_impulseForce) == 0x40, abil_snap_force);
 DSF_LAYOUT_ASSERT(offsetof(AbilityPhysicsSnapshot, m_signedForwardSpeed) == 0x80, abil_snap_speed);

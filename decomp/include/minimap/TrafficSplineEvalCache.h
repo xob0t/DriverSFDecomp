@@ -3,7 +3,7 @@
 
 #include "dsf_decomp.h"
 
-class RoadOffsetCurve;
+class RoadLane;
 class TrafficLaneConnector;
 
 struct RoadSplineSpanCache {
@@ -16,9 +16,9 @@ struct RoadSplineSpanCache {
 class TrafficLaneTrack;
 
 struct TrafficSplineIter {
-    const RoadOffsetCurve      *m_roadLane;      // +0x00
+    const RoadLane      *m_roadLane;      // +0x00
     const TrafficLaneConnector *m_connector;     // +0x04
-    const RoadOffsetCurve      *m_trackStartLane;// +0x08
+    const RoadLane      *m_trackStartLane;// +0x08
     uint32_t                    m_directionFlags;// +0x0C
 
     float GetSegmentEndDist() const;

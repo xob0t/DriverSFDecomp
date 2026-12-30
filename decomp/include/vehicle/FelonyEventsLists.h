@@ -51,7 +51,10 @@ public:
 
 class FelonyGetawayManager {
 public:
-    bool IsAGetawayActive();
+    uint8_t m_pad_00[0x10];
+    int32_t m_activeGetawayCount;
+
+    bool IsAGetawayActive() const;
 };
 
 struct FelonySpawnModelEntry;
@@ -271,40 +274,7 @@ public:
 // ---------------------------------------------------------------------------
 // RaceCheckpointEntry & RaceCheckpointList
 // ---------------------------------------------------------------------------
-struct RaceCheckpointEntry {
-    uint8_t  m_pad_00[0x28];
-    uint32_t m_routeHint;  // +0x28
-    float    m_routeSMin;  // +0x2C
-    float    m_routeSMax;  // +0x30
-    uint8_t  m_pad_34[0x28]; // total 0x5C
-
-    // 0x007F3B50 is RaceCheckpointList::GetRouteEndDistance (__thiscall)
-};
-
-struct RaceCheckpointDebugDrawParams {
-    RaceCheckpointEntry m_entry; // 0x5C
-    Vec4f               m_color; // 0x10
-    float               m_arg6C;
-    float               m_arg70;
-    float              *m_arg74;
-    float              *m_arg78;
-    int32_t             m_arg7C;
-};
-
-class RaceCheckpointList {
-public:
-    RaceCheckpointEntry m_entries[32];    // +0x000 (0xB80)
-    int32_t             m_checkpointCount; // +0xB80
-    void               *m_routePtr;        // +0xB84
-
-    RaceCheckpointList();
-    ~RaceCheckpointList();
-    void DebugDrawCheckpoint(RaceCheckpointDebugDrawParams params);
-    int32_t GetCount() const;
-    RaceCheckpointEntry *GetEntry(int32_t index);
-    void Clear();
-    float GetRouteEndDistance(const RaceCheckpointEntry *entry);
-};
+#include "common/RaceCheckpointList.h"
 
 // ---------------------------------------------------------------------------
 // FelonyGetaway & VehicleFrontBumperQuery (TU-23 p2)
@@ -339,6 +309,7 @@ struct VehicleFrontBumperQuery {
 };
 
 #define DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(cond, name) typedef char dsf_felony_events_lists_sa_##name[(cond) ? 1 : -1]
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetawayManager, m_activeGetawayCount) == 0x10, getaway_active_count);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonySpawnModelPair) == 0x08, FelonySpawnModelPair_size);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonySpawnModelNode) == 0x10, FelonySpawnModelNode_size);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonySpawnModelNode, m_pair) == 0x08, FelonySpawnModelNode_pair);

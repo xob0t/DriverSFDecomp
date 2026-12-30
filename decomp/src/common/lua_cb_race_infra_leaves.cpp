@@ -1,4 +1,5 @@
 #include "common/LuaCbRaceInfraLeaves.h"
+#include "vehicle/GameVehicleLeaves.h"
 
 #pragma comment(linker, "/alternatename:?UnregisterHandle@CallbackTrackerList@@QAEXPAUOnlineDialogCallbackHandle@@@Z=?UnregisterHandle@CallbackTrackerList@@QAEXPAUCallbackHandle@@@Z")
 #pragma comment(linker, "/alternatename:?UnregisterHandle@CallbackTrackerList@@QAEXPAX@Z=?UnregisterHandle@CallbackTrackerList@@QAEXPAUCallbackHandle@@@Z")
@@ -311,4 +312,68 @@ void RaceInstance::RacerCrossedFinishLine(GameVehicle *vehicle) {
     if (found != &m_racers.sentinel) {
         static_cast<RaceRacerNode *>(found)->state.hasCrossedFinishLine = true;
     }
+}
+
+static __forceinline void EraseRacerNode(RaceRacerMap *map, RaceRacerLink *found) {
+    RaceRacerLink *prev = found->prev;
+    RaceRacerLink *next = found->next;
+    prev->next = next;
+    next->prev = prev;
+    RaceRacerNode *node = static_cast<RaceRacerNode *>(found);
+    node->prev = map->freeHead;
+    ++map->freeCount;
+    --map->count;
+    map->freeHead = node;
+}
+
+// FUNCTION: DRIVER 0x007E7640
+void RaceInstance::RemoveRacer(GameVehicle *vehicle) {
+    RaceRacerLink *found = m_racers.Find(vehicle);
+    if (found != &m_racers.sentinel) {
+        vehicle->SetRaceId(-1);
+        EraseRacerNode(&m_racers, found);
+    }
+}
+
+// FUNCTION: DRIVER 0x007E6C70
+float RaceInstance::GetBoostThreshold() { return m_progressPerformanceBoostThreshold; }
+
+// FUNCTION: DRIVER 0x007E6C80
+bool8_t RaceInstance::IsLeading() { return m_playerLeadingSecondPart; }
+
+// FUNCTION: DRIVER 0x007E6C90
+void RaceInstance::SetLeading(bool8_t value) { m_playerLeadingSecondPart = value; }
+
+// FUNCTION: DRIVER 0x007E6CA0
+float RaceInstance::GetMaxSpeedReduction() { return m_maxSpeedReductionAfterLeading; }
+
+// FUNCTION: DRIVER 0x0059F1C0
+bool SpoolCentreManager::IsSlotActive(int32_t slot) const {
+    return m_slots[slot].m_centre != 0;
+}
+
+// FUNCTION: DRIVER 0x0059F2A0
+void SpoolCentreManager::SetRadiusScale(float scale, int32_t slot) {
+    m_slots[slot].m_centre->m_radiusScale = scale;
+}
+
+// FUNCTION: DRIVER 0x0059F2C0
+float SpoolCentreManager::GetRadiusScale(int32_t slot) const {
+    return m_slots[slot].m_centre->m_radiusScale;
+}
+
+// FUNCTION: DRIVER 0x0059F2E0
+void SpoolCentreManager::SetSpoolCentreAttachment(GameVehicle *vehicle, int32_t slot) {
+    m_slots[slot].m_attachment = vehicle;
+    m_slots[slot].m_cameraTracking = 0;
+}
+
+// FUNCTION: DRIVER 0x0059F320
+void SpoolCentreManager::SetCameraTracking(uint8_t enabled, int32_t slot) {
+    m_slots[slot].m_cameraTracking = enabled;
+}
+
+// FUNCTION: DRIVER 0x0059F340
+uint8_t SpoolCentreManager::IsCameraTrackingEnabled(int32_t slot) const {
+    return m_slots[slot].m_cameraTracking;
 }

@@ -49,6 +49,7 @@ public:
     PtrHandle<TowingLink> GetTowingLink();
     bool8_t GetHideFlagBit3() const;
     int32_t GetRaceId() const;
+    void SetRaceId(int32_t raceId);
     void ClearTrailerSyncFlags(uint8_t mask);
     PtrHandleArg<SpatialRoadProxy> GetSpatialRoadProxy() const;
     VehicleHandle GetChildVehicle() const;

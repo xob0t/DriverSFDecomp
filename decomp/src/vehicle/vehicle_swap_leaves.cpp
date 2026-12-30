@@ -193,3 +193,13 @@ void VehicleTrailManager::SetInterceptedTrailsColor(GameVehicle *veh, const Vec4
         }
     }
 }
+
+// FUNCTION: DRIVER 0x008A1B20
+bool8_t VehicleTrailManager::IsSlotActive(int8_t slotIdx) const {
+    return m_slotActiveFlags[slotIdx];
+}
+
+// FUNCTION: DRIVER 0x008A1B30
+bool VehicleTrailManager::IsInterceptingSlot(int8_t slotIdx) const {
+    return slotIdx > 15;
+}

@@ -19,6 +19,8 @@ public:
     int32_t m_splitscreenMode;      // +0x04
 
     bool IsSplitScreenActive();
+    void SetMode(int32_t mode);
+    int32_t GetMode() const;
     int32_t GetPlayerCharacterIndex(int32_t playerIdx) const;
     int32_t GetPlayerOccupantModelId(int32_t playerIdx) const;
     const char *GetPlayerName(int32_t playerIdx) const;

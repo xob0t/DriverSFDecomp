@@ -250,29 +250,7 @@ struct RoadSplineSpanCache {
     uint32_t m_val3;
 };
 
-class RoadOffsetCurve {
-public:
-    uint8_t m_pad_00[0x0C];
-    float GetRoadLength() const;
-};
-
-// EvaluateSlotTransform (0x0076FFE0) passes the result of GetConnector
-// directly to EvaluateMatrix (0x0090E6B0). The caller supplies the return
-// buffer for Mat44fWords, as it does for RoadLane::EvaluateMatrixAtDistance.
-#include "minimap/TrafficLaneConnector.h"
-
-class RoadLane {
-public:
-    RoadOffsetCurve m_offsetCurve;              // +0x00
-    uint16_t        m_outgoingLinkStartIndex;   // +0x0C
-    uint16_t        m_connectorStartIndex;      // +0x0E
-    uint8_t         m_outgoingLinkCountAndFlags;// +0x10
-    uint8_t         m_connectorCount;           // +0x11
-    uint8_t         m_pad_12[0x12];             // +0x12
-
-    TrafficLaneConnector *GetConnector(uint8_t index) const;
-    Mat44fWords EvaluateMatrixAtDistance(float dist, uint32_t dir, RoadSplineSpanCache *cache) const;
-};
+#include "common/RoadLane.h"
 
 struct RoadAtlasTrafficSetEntry {
     uint32_t m_hash;       // +0x00
@@ -284,7 +262,7 @@ struct TrafficSettingsTable {
     uint32_t               m_pad_00;          // +0x00
     RoadSegment           *m_roadSegments;    // +0x04
     uint8_t                m_pad_08[0x84];    // +0x08
-    const RoadOffsetCurve *m_lanes;           // +0x8C
+    const RoadLane *m_lanes;           // +0x8C
     uint8_t                m_pad_90[0x94];    // +0x90
     uint16_t              *m_trafficModelIds; // +0x124
 
@@ -429,69 +407,7 @@ public:
 DSF_STATIC_ASSERT(sizeof(KeyedMap16) == 0x118, km16_size);
 DSF_STATIC_ASSERT(offsetof(KeyedMap16, m_sentinelPrev) == 0x10C, km16_sp);
 
-// 32-entry 37-bucket hash map (0x428 bytes)
-struct TrafficReservationPair {
-    uint32_t          m_key;
-    TrafficSlotHandle m_value;
-
-    TrafficReservationPair(uint32_t k, const TrafficSlotHandle &v) : m_key(k), m_value(v) {}
-};
-
-struct TrafficReservationNode {
-    TrafficReservationNode *m_bucketNext; // +0x00
-    TrafficReservationNode *m_listNext;   // +0x04
-    uint32_t                m_key;        // +0x08
-    TrafficSlotHandle       m_value;      // +0x0C (total 0x1C = 28B)
-};
-
-DSF_STATIC_ASSERT(sizeof(TrafficReservationNode) == 0x1C, trn_size);
-
-struct TrafficReservationIter {
-    TrafficReservationNode *m_node;
-    TrafficReservationIter() : m_node(0) {}
-    TrafficReservationIter(TrafficReservationNode *n) : m_node(n) {}
-
-    TrafficReservationIter &operator++() {
-        m_node = m_node->m_listNext;
-        return *this;
-    }
-};
-
-class TrafficReservationMap {
-public:
-    void                   *m_poolFreeHead; // +0x000
-    uint32_t                m_freeCount;    // +0x004
-    uint32_t                m_activeCount;  // +0x008
-    TrafficReservationNode  m_nodes[32];    // +0x00C .. +0x38C
-    TrafficReservationNode *m_buckets[37];  // +0x38C .. +0x420
-    TrafficReservationNode *m_listHead;     // +0x420
-    uint32_t                m_pad_424;      // +0x424
-
-    bool IsFull() const {
-        return m_poolFreeHead == &m_nodes[32];
-    }
-
-    __forceinline TrafficReservationNode *FindInline(uint32_t key) {
-        uint32_t bucket = key - (key / 37u) * 37u;
-        TrafficReservationNode *node = m_buckets[bucket];
-        while (node != 0) {
-            if (node->m_key == key) {
-                break;
-            }
-            node = node->m_bucketNext;
-        }
-        return node;
-    }
-
-    TrafficReservationNode *AllocAndCopy20(const TrafficReservationPair *pair);
-    __declspec(noinline) TrafficReservationIter Erase(TrafficReservationIter it);
-    __declspec(noinline) TrafficReservationIter Find(const uint32_t &key);
-    __declspec(noinline) TrafficSlotHandle *FindOrInsert(const uint32_t *key);
-};
-
-DSF_STATIC_ASSERT(sizeof(TrafficReservationMap) == 0x428, trm_size);
-DSF_STATIC_ASSERT(offsetof(TrafficReservationMap, m_buckets) == 0x38C, trm_b);
-DSF_STATIC_ASSERT(offsetof(TrafficReservationMap, m_listHead) == 0x420, trm_lh);
+#include "minimap/TrafficReservationMap.h"
 
 extern uint32_t g_TrafficReservationNextId;
 

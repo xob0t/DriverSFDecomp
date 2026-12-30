@@ -7,6 +7,7 @@
 #include "cockpit/DroppedAccessory.h"
 #include "common/VehicleDeletionListener.h"
 #include "world/PhysicsFragmentPool.h"
+#include "world/RenderListSentinel.h"
 #include <math.h>
 
 #include <stddef.h>
@@ -241,29 +242,24 @@ public:
 // ---------------------------------------------------------------------------
 // PedestrianPropManager & its base classes
 // ---------------------------------------------------------------------------
-struct ShiftRenderableListNode {
-    ShiftRenderableListNode *next;
-    ShiftRenderableListNode *prev;
-};
-
-extern ShiftRenderableListNode g_VehicleShadowManager_ListHead;
+extern RenderListSentinel g_VehicleShadowManager_ListHead;
 extern void __cdecl PedestrianPropManager_RenderCallback();
 
 class ShiftRenderableLinkBase {
 public:
-    ShiftRenderableListNode m_link;     // +0x04 in derived
+    RenderListSentinel m_link;     // +0x04 in derived
     void                   *m_callback; // +0x0C in derived
 
     explicit ShiftRenderableLinkBase(void *cb) : m_callback(cb) {
-        m_link.prev = g_VehicleShadowManager_ListHead.prev;
-        m_link.next = &g_VehicleShadowManager_ListHead;
-        g_VehicleShadowManager_ListHead.prev->next = &m_link;
-        g_VehicleShadowManager_ListHead.prev = &m_link;
+        m_link.m_prev = g_VehicleShadowManager_ListHead.m_prev;
+        m_link.m_next = &g_VehicleShadowManager_ListHead;
+        g_VehicleShadowManager_ListHead.m_prev->m_next = &m_link;
+        g_VehicleShadowManager_ListHead.m_prev = &m_link;
     }
 
     ~ShiftRenderableLinkBase() {
-        m_link.prev->next = m_link.next;
-        m_link.next->prev = m_link.prev;
+        m_link.m_prev->m_next = m_link.m_next;
+        m_link.m_next->m_prev = m_link.m_prev;
     }
 };
 

@@ -1,6 +1,7 @@
 #ifndef DSF_VEHICLEACTORSLEAVES_H
 #define DSF_VEHICLEACTORSLEAVES_H
 
+#include "common/RoadSegment.h"
 #include "dsf_decomp.h"
 #include "common/PointerArgHandle.h"
 #include "minimap/KeyedMap16Entry.h"
@@ -42,12 +43,7 @@ struct TrailComponentHandle {
     TrailComponentHandle(const TrailComponentHandle &o) : ptr(o.ptr) {}
 };
 
-struct TrajectoryHandle {
-    VehicleTrajectoryBuffer *ptr;
-    TrajectoryHandle() : ptr(0) {}
-    TrajectoryHandle(VehicleTrajectoryBuffer *p) : ptr(p) {}
-    VehicleTrajectoryBuffer *operator->() const { return ptr; }
-};
+#include "vehicle/VehicleCarrierControlProxy.h"
 
 class IRoleOwner {
 public:
@@ -226,22 +222,6 @@ DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_playerGlowEnabled) == 0x1324, pv_gl
 DSF_LAYOUT_ASSERT(sizeof(PhysicsVehicle) == 0x1328, pv_size);
 
 // ---------------------------------------------------------------------------
-// VehicleCarrierControlProxy
-// ---------------------------------------------------------------------------
-class VehicleCarrierControlProxy {
-public:
-    VehicleTrajectoryBuffer *m_trajectory;    // +0x00
-    bool8_t                  m_carrierFlag04; // +0x04
-    uint8_t                  m_pad_05[3];
-
-    void SetTrajectory(TrajectoryHandle trajectory);
-    TrajectoryHandle GetTrajectory() const;
-    float GetSpeedAtTime(float time) const;
-};
-
-DSF_LAYOUT_ASSERT(offsetof(VehicleCarrierControlProxy, m_trajectory) == 0x00, vccp_traj);
-
-// ---------------------------------------------------------------------------
 // KeyedMap16 & GameVehicleManager
 // ---------------------------------------------------------------------------
 class KeyedMap16 {
@@ -300,36 +280,6 @@ DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_roleOwnerMap) == 0x8560, gvm_ro
 // ---------------------------------------------------------------------------
 // RoadSegment (matching decomp/include/common/RoadSegment.h layout)
 // ---------------------------------------------------------------------------
-class RoadSegment {
-public:
-    float    m_totalLength;           // +0x00
-    uint16_t m_adjLinkStart[2];       // +0x04
-    uint16_t m_juncLinkStart[2];      // +0x08
-    uint16_t m_laneStart[2];          // +0x0C
-    uint16_t m_junctionIdx[2];        // +0x10
-    uint16_t m_junctionGeomIdx[2];    // +0x14
-    uint16_t m_firstSplineSectionIdx; // +0x18
-    uint16_t m_firstSidewalkLaneIdx;  // +0x1A
-    uint16_t m_nameOffset;            // +0x1C
-    uint8_t  m_adjLinkCount[2];       // +0x1E
-    uint8_t  m_juncLinkCount[2];      // +0x20
-    uint8_t  m_fwdLaneCount;          // +0x22
-    uint8_t  m_revLaneCount;          // +0x23
-    uint8_t  m_pad_24[2];             // +0x24
-    uint8_t  m_splineSectionCount;    // +0x26
-    uint8_t  m_laneStripCount;        // +0x27
-    uint8_t  m_pad_28;                // +0x28
-    uint8_t  m_drivabilityDirMask;    // +0x29
-    uint16_t m_flags;                 // +0x2A
-    uint16_t m_firstRampIdx;          // +0x2C
-    uint16_t m_pad_2E;                // +0x2E
-    uint16_t m_firstOverlapLinkIdx;   // +0x30
-    uint16_t m_overlapLinkCount;      // +0x32
-
-    uint8_t GetAdjacentLinkCount(int32_t endIdx) const;
-    uint8_t GetJunctionLinkCount(int32_t endIdx) const;
-};
-
 DSF_LAYOUT_ASSERT(sizeof(RoadSegment) == 0x34, rs_size);
 DSF_LAYOUT_ASSERT(offsetof(RoadSegment, m_adjLinkCount) == 0x1E, rs_adj);
 DSF_LAYOUT_ASSERT(offsetof(RoadSegment, m_juncLinkCount) == 0x20, rs_junc);

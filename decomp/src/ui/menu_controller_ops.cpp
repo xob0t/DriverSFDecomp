@@ -584,3 +584,8 @@ void MenuScreen::DispatchPageEvent(uint32_t argA, uint32_t argB, uint32_t eventK
         break;
     }
 }
+
+// FUNCTION: DRIVER 0x0071E030
+MmDkPage *MmDkMenu::GetActivePage() const {
+    return m_activePage;
+}

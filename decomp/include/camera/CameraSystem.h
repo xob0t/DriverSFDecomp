@@ -42,24 +42,7 @@ public:
     virtual void TickRealTime() = 0; // +0x08
 };
 
-struct CameraEngineDirectory {
-    uint8_t                       m_pad_000[0x2C0];       // +0x000..+0x2BF
-    CameraSubController          *m_cameraSubController;  // +0x2C0
-    uint8_t                       m_pad_2C4[0x84];        // +0x2C4..+0x347
-    CameraSystem                 *m_cameraSystem;         // +0x348
-    CameraController             *m_cameraController;     // +0x34C
-    CameraSceneManager * volatile m_cameraSceneManager;   // +0x350
-};
-
-extern CameraEngineDirectory *g_Engine;
-extern CameraEngineDirectory * __cdecl Engine_GetSingleton();
-
-static inline CameraEngineDirectory *GetEngine() {
-    if (g_Engine == 0) {
-        g_Engine = Engine_GetSingleton();
-    }
-    return g_Engine;
-}
+#include "camera/CameraEngineDirectory.h"
 
 class Camera {
 public:

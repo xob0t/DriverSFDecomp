@@ -1,3 +1,4 @@
+#include "ui/ZapVehiclePreviewInfo.h"
 #include "vehicle/GameVehicleKinematics.h"
 
 // FUNCTION: DRIVER 0x008D3930
@@ -707,4 +708,73 @@ bool VehicleDeletionCallbackMap::HasListeners(GameVehicle *vehicle) const {
 // FUNCTION: DRIVER 0x008C5140
 bool GameVehicleManager::HasDeletionListeners(VehicleHandle vehicle) const {
     return m_deletionCallbacks.HasListeners(vehicle.ptr);
+}
+
+// FUNCTION: DRIVER 0x008A7800
+bool VehicleLightsComponent::HasActiveLights() const {
+    return m_activeLightMasks[0] != 0 || m_activeLightMasks[1] != 0 ||
+           m_overrideActiveFlagA != 0 || m_sirenLightsActive != 0;
+}
+
+// FUNCTION: DRIVER 0x0040D4D0
+uint32_t GameVehicle::GetSimMode() const {
+    return static_cast<uint32_t>(m_simMode);
+}
+
+// FUNCTION: DRIVER 0x00427090
+uint32_t GameVehicle::GetModelId() const {
+    return m_modelId;
+}
+
+// FUNCTION: DRIVER 0x008CD250
+uint32_t GameVehicle::GetPhysicsPriority() const {
+    return m_physicsPriority;
+}
+
+// FUNCTION: DRIVER 0x008CD260
+bool8_t GameVehicle::IsBurntOut() const {
+    return m_isBurntOut;
+}
+
+// FUNCTION: DRIVER 0x008CD270
+float GameVehicle::GetDirtValue() const {
+    return m_dirtValue;
+}
+
+// FUNCTION: DRIVER 0x008CD280
+GameVehicleTuningOverrides *GameVehicle::GetTuningOverridesForControl() {
+    return &m_tuning;
+}
+
+// FUNCTION: DRIVER 0x008CD290
+bool8_t GameVehicle::AreOccupantsUpgraded() const {
+    return m_occupantsUpgraded;
+}
+
+// FUNCTION: DRIVER 0x008CD570
+bool8_t GameVehicle::GetInitialTransformPending() const {
+    return m_initialTransformPending;
+}
+
+// FUNCTION: DRIVER 0x008CD580
+bool8_t GameVehicle::IsGhost() const {
+    return m_isGhost;
+}
+
+// FUNCTION: DRIVER 0x008CD5B0
+bool8_t GameVehicle::IsMotionKeyframedFlag() const {
+    return m_isMotionKeyframed;
+}
+
+// FUNCTION: DRIVER 0x008CE4A0
+bool GameVehicle::HasSpatialRoadProxy() const {
+    if (m_spatialRoadProxy) {
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x007AD6C0
+uint32_t ZapVehiclePreviewInfo::GetModelId() const {
+    return m_vehicle->GetModelId();
 }

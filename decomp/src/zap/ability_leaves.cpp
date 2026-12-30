@@ -44,3 +44,38 @@ void RamAbility::RestoreVehicleOverrides() {
     m_savedSoftness = -1.0f;
     m_savedTargetDamageScale = -1.0f;
 }
+
+// FUNCTION: DRIVER 0x007A8070
+NitroAbility *AbilityController::GetNitroSettings(int32_t localId) {
+    return &m_abilityControllers[localId].m_nitroAbility;
+}
+
+// FUNCTION: DRIVER 0x007A80B0
+PlayerAbilityController *AbilityController::GetAbilityController(int32_t localId) {
+    return &m_abilityControllers[localId];
+}
+
+// FUNCTION: DRIVER 0x007A8F00
+AbilityPhysicsSnapshot::AbilityPhysicsSnapshot() {
+    Reset();
+}
+
+// FUNCTION: DRIVER 0x007A94C0
+bool8_t PlayerAbilityController::IsAttached() {
+    return m_isAttached;
+}
+
+// FUNCTION: DRIVER 0x007AA840
+float RamAbility::GetEffectParamA() {
+    return m_effectParamA;
+}
+
+// FUNCTION: DRIVER 0x007AA850
+float RamAbility::GetEffectParamB() {
+    return m_effectParamB;
+}
+
+// FUNCTION: DRIVER 0x007AA860
+int32_t RamAbility::GetState() {
+    return m_ramState;
+}

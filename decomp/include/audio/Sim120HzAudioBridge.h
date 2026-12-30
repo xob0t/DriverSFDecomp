@@ -2,8 +2,10 @@
 #define DSF_DECOMP_SIM120HZ_AUDIO_BRIDGE_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/RoadSegment.h"
 #include "common/dsf_base.h"
 #include "audio/AudioEmitterPtr.h"
+#include "audio/AudioEmitter.h"
 #include "audio/AudioManagerService.h"
 #include "audio/SoundAmbienceOverrideService.h"
 #include "audio/SoundAudioStateService.h"
@@ -33,7 +35,6 @@ class InteractiveIconsManager;
 class RadiusCallbackManager;
 class ScheduledTask;
 class SimTask120Hz;
-struct RoadSegment;
 struct RoadEndpointLink;
 struct RoadJunctionLink;
 
@@ -211,68 +212,9 @@ public:
 // RoadSegment
 // =========================================================================
 
-struct RoadEndpointLink {
-    uint16_t m_packedRoadId; // +0x00
-    uint16_t m_extra;        // +0x02
-
-    RoadSegment *GetTargetRoad() const;
-};
-
-struct RoadJunctionLink {
-    uint16_t m_packedRoadId; // +0x00
-    uint16_t m_extra;        // +0x02
-};
-
-struct RoadSegment {
-    float    m_totalLength;         // +0x00
-    uint16_t m_adjLinkStart[2];     // +0x04
-    uint16_t m_juncLinkStart[2];    // +0x08
-    uint16_t m_laneStart[2];        // +0x0C
-    uint16_t m_junctionIdx[2];      // +0x10
-    uint16_t m_junctionGeomIdx[2];  // +0x14
-    uint16_t m_firstSplineSection;  // +0x18
-    uint16_t m_firstSidewalkLane;   // +0x1A
-    uint16_t m_nameOffset;          // +0x1C
-    uint8_t  m_adjLinkCount[2];     // +0x1E
-    uint8_t  m_juncLinkCount[2];    // +0x20
-    uint8_t  m_fwdLaneCount;        // +0x22
-    uint8_t  m_revLaneCount;        // +0x23
-    uint8_t  m_pad24[2];            // +0x24
-    uint8_t  m_splineSectionCount;  // +0x26
-    uint8_t  m_laneStripCount;      // +0x27
-    uint8_t  m_pad28;               // +0x28
-    uint8_t  m_drivabilityDirMask;  // +0x29
-    struct {
-        uint16_t m_flagBit0 : 1;
-        uint16_t m_isTunnel : 1;
-        uint16_t m_otherFlags : 14;
-    };                              // +0x2A
-
-    __forceinline bool8_t IsTunnel() const {
-        return static_cast<bool8_t>(m_isTunnel);
-    }
-    uint16_t m_firstRampIdx;        // +0x2C
-    uint16_t m_pad2E;               // +0x2E
-    uint16_t m_firstOverlapLinkIdx; // +0x30
-    uint16_t m_overlapLinkCount;    // +0x32
-
-    uint8_t GetAdjacentLinkCount(int32_t endIdx) const;
-    RoadEndpointLink *GetAdjacentLink(int32_t endIdx, uint8_t idx) const;
-    uint8_t GetJunctionLinkCount(int32_t endIdx) const;
-    RoadJunctionLink *GetJunctionLink(int32_t endIdx, uint8_t idx) const;
-};
-
 // =========================================================================
 // Audio & Spool Subsystems
 // =========================================================================
-
-struct AudioEmitter {
-public:
-    uint32_t m_gameObjId; // +0x00
-    uint32_t PostEventSimple(uint32_t eventId);
-    void StopAll();
-    void StopPlayingID(uint32_t playingId);
-};
 
 class SpoolSystem {
 public:

@@ -7,6 +7,7 @@
 #include "dsf_decomp.h"
 #include "common/LaggedFibRng.h"
 #include "audio/CommentaryEvent.h"
+#include "audio/CommentaryLiabLeaves.h"
 #include "audio/SpeechManager.h"
 #include "common/PerformanceCounter.h"
 #include "minimap/MoviePlayer.h"
@@ -103,43 +104,7 @@ struct CommentaryVehicleHandle {
     }
 };
 
-struct PendingLoadRequest {
-    uint32_t m_a;
-    uint32_t m_b;
-};
-
-struct PendingLoadRequestPool {
-    IntrusiveNode<PendingLoadRequest>        *m_poolFreeHead; // +0x00
-    uint32_t                                  m_freeCount;    // +0x04
-    uint32_t                                  m_activeCount;  // +0x08
-    IntrusiveNode<PendingLoadRequest>         m_nodes[10];    // +0x0C..+0xAB
-    IntrusiveListSentinel<PendingLoadRequest> m_sentinel;     // +0xAC..+0xB3
-
-    PendingLoadRequestPool() {
-        m_poolFreeHead = &m_nodes[0];
-        m_freeCount = 0;
-        m_activeCount = 0;
-        IntrusiveNode<PendingLoadRequest> *end = reinterpret_cast<IntrusiveNode<PendingLoadRequest> *>(&m_sentinel);
-        m_sentinel.next = end;
-        m_sentinel.prev = end;
-    }
-
-    void Clear() {
-        m_freeCount = 0;
-        m_activeCount = 0;
-        IntrusiveNode<PendingLoadRequest> *end = reinterpret_cast<IntrusiveNode<PendingLoadRequest> *>(&m_sentinel);
-        m_sentinel.next = end;
-        m_sentinel.prev = end;
-        m_poolFreeHead = &m_nodes[0];
-    }
-};
-
-struct CommentaryLIABDebugger {
-    uint8_t m_data[0xC4];
-
-    CommentaryLIABDebugger();
-    ~CommentaryLIABDebugger();
-};
+#include "audio/PendingLoadRequest.h"
 
 // =========================================================================
 // CommentaryEventData
@@ -426,5 +391,9 @@ DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_movi
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_pipManager) == 0x74C, CommentaryEngineDirectory_m_pipManager);
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryManager) == 0x1C588, CommentaryManager_size);
 #undef DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(CommentaryManager, m_activeEventCandidates) == 0x1B96C, CommentaryManager_candidates);
+DSF_LAYOUT_ASSERT(offsetof(CommentaryManager, m_currentCharacterName) == 0x1C358, CommentaryManager_charName);
+DSF_LAYOUT_ASSERT(sizeof(CommentaryManager) == 0x1C588, CommentaryManager_size);
 
 #endif // DSF_SPIKE_COMMENTARY_MANAGER_CORE_H

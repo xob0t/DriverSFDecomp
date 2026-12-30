@@ -357,23 +357,7 @@ public:
     GearStringHashNode **m_buckets;
 };
 
-struct GearArray {
-    GearAllocator *allocator;
-    uint32_t       capacity;
-    uint32_t       count;
-    void          *data;
-
-    void Clear();
-    ~GearArray() {
-        Clear();
-        Clear();
-        Clear();
-        Gear_MemFree(4, data, 0, 0);
-        capacity = 0;
-        data = 0;
-        count = 0;
-    }
-};
+#include "common/GearArray.h"
 
 class GearTokenizer {
 public:
@@ -481,5 +465,94 @@ DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearAllocatorTable, m_pageTables) == 0x1B4,
 DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearAllocatorTable, m_allocators) == 0x5B4, GearAllocatorTable_m_allocators);
 DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearAllocatorTable, m_defaultAllocIdx) == 0x7B4, GearAllocatorTable_m_defaultAllocIdx);
 #undef DSF_GEAR_CORE_STATIC_ASSERT
+
+void *Gear_GetSystemManager();
+
+// Only the invoked slots have recovered signatures. The remaining positions
+// reserve vtable indices and are never called through this interface.
+struct GearCallbackInterface {
+    virtual void Reserved00() = 0;
+    virtual void Slot04(uint32_t) = 0;
+    virtual void Slot08(uint32_t, uint32_t) = 0;
+    virtual void Slot0C(uint32_t, uint32_t) = 0;
+    virtual void Slot10(uint32_t, uint32_t, uint32_t) = 0;
+    virtual void Slot14(uint32_t) = 0;
+    virtual void Reserved18() = 0;
+    virtual void Slot1C(uint32_t, uint32_t) = 0;
+    virtual void Reserved20() = 0;
+    virtual void Reserved24() = 0;
+    virtual void Reserved28() = 0;
+    virtual void Reserved2C() = 0;
+    virtual void Reserved30() = 0;
+    virtual void Reserved34() = 0;
+    virtual void Reserved38() = 0;
+    virtual void Slot3C() = 0;
+    virtual void Slot40(uint32_t) = 0;
+};
+
+class GearFixedSizeAllocator {
+public:
+    virtual void Reserved00() = 0;
+    virtual void *Alloc(uint32_t size) = 0;
+    virtual void Reserved08() = 0;
+    virtual void Reserved0C() = 0;
+    virtual void Reserved10() = 0;
+    virtual void Free(void *ptr) = 0;
+
+    uint8_t pad04[0x28];
+    uint32_t max_alignment;
+
+    void *AllocAligned(size_t size, uint32_t alignment);
+    void *Realloc(void *ptr, size_t size);
+};
+
+#ifndef DSF_LAYOUT_ASSERT
+#define DSF_LAYOUT_ASSERT(condition, name) typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
+#endif
+DSF_LAYOUT_ASSERT(offsetof(GearFixedSizeAllocator, max_alignment) == 0x2C, gear_max_alignment);
+
+// Forwarded stack words follow the callee cleanup sizes in the companion
+// table at 0x00EE1D18. The individual argument types are not yet known.
+struct GearProxyTarget {
+    virtual void Reserved00() = 0;
+    virtual void Slot04(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7) = 0;
+    virtual void Slot08(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8) = 0;
+    virtual void Slot0C(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4) = 0;
+    virtual void Slot10(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5) = 0;
+    virtual void Slot14(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4) = 0;
+    virtual void Slot18(uint32_t arg0, uint32_t arg1, uint32_t arg2) = 0;
+    virtual void Slot1C(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3) = 0;
+    virtual void Slot20(uint32_t arg0, uint32_t arg1, uint32_t arg2) = 0;
+    virtual uint32_t Slot24(uint32_t arg0) = 0;
+    virtual void Slot28(uint32_t arg0) = 0;
+    virtual void Slot2C() = 0;
+    virtual void Slot30(uint32_t arg0) = 0;
+    virtual void Slot34(uint32_t arg0) = 0;
+    virtual uint32_t Slot38(uint32_t arg0) = 0;
+    virtual uint32_t Slot3C(uint32_t arg0) = 0;
+};
+
+struct GearProxyForward {
+    uint8_t pad00[8];
+    GearProxyTarget *target;
+
+    void Vt04(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7);
+    void Vt08(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8);
+    void Vt0C(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4);
+    void Vt10(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5);
+    void Vt14(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4);
+    void Vt18(uint32_t arg0, uint32_t arg1, uint32_t arg2);
+    void Vt1C(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3);
+    void Vt20(uint32_t arg0, uint32_t arg1, uint32_t arg2);
+    uint32_t Vt24(uint32_t arg0);
+    void Vt28(uint32_t arg0);
+    void Vt2C();
+    void Vt30(uint32_t arg0);
+    void Vt34(uint32_t arg0);
+    uint32_t Vt38(uint32_t arg0);
+    uint32_t Vt3C(uint32_t arg0);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(GearProxyForward, target) == 8, gear_proxy_target);
 
 #endif // GEAR_CORE_H

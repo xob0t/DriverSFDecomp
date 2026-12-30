@@ -53,42 +53,7 @@ DSF_LAYOUT_ASSERT(sizeof(IntrusiveNode<GameVehicle *>) == 0x0C, IntrusiveNode_Ga
 DSF_LAYOUT_ASSERT(offsetof(GameVehiclePoolList32, sentinel) == 0x18C, FixedPoolList32_sentinel);
 DSF_LAYOUT_ASSERT(sizeof(GameVehiclePoolList32) == 0x194, FixedPoolList32_size);
 
-struct TrafficReservationPair {
-    uint32_t          m_key;   // +0x00
-    TrafficSlotHandle m_value; // +0x04..+0x13
-
-    __forceinline TrafficReservationPair() {}
-    __forceinline TrafficReservationPair(uint32_t k, const TrafficSlotHandle &v)
-        : m_key(k), m_value(v) {}
-};
-
-DSF_LAYOUT_ASSERT(sizeof(TrafficReservationPair) == 0x14, TrafficReservationPair_size);
-
-struct TrafficReservationNode {
-    TrafficReservationNode *m_bucketNext; // +0x00
-    TrafficReservationNode *m_listNext;   // +0x04
-    TrafficReservationPair  m_pair;       // +0x08..+0x1B
-};
-
-DSF_LAYOUT_ASSERT(sizeof(TrafficReservationNode) == 0x1C, TrafficReservationNode_size);
-DSF_LAYOUT_ASSERT(offsetof(TrafficReservationNode, m_pair) == 0x08, TrafficReservationNode_m_pair);
-
-class TrafficReservationMap {
-public:
-    TrafficReservationNode *m_poolFreeHead;  // +0x000
-    uint32_t                m_poolFreeCount; // +0x004
-    uint32_t                m_activeCount;   // +0x008
-    TrafficReservationNode  m_nodes[32];     // +0x00C..+0x38B
-    TrafficReservationNode *m_buckets[37];   // +0x38C..+0x41F
-    TrafficReservationNode *m_listHead;      // +0x420
-    uint32_t                m_pad_424;       // +0x424
-
-    TrafficReservationNode *AllocAndCopy20(const TrafficReservationPair *pair);
-};
-
-DSF_LAYOUT_ASSERT(sizeof(TrafficReservationMap) == 0x428, TrafficReservationMap_size);
-DSF_LAYOUT_ASSERT(offsetof(TrafficReservationMap, m_buckets) == 0x38C, TrafficReservationMap_m_buckets);
-DSF_LAYOUT_ASSERT(offsetof(TrafficReservationMap, m_listHead) == 0x420, TrafficReservationMap_m_listHead);
+#include "minimap/TrafficReservationMap.h"
 
 struct VehicleModelNode {
     uint32_t m_meshUidHi;      // +0x00
@@ -143,15 +108,7 @@ DSF_LAYOUT_ASSERT(offsetof(CVehicleSpecification, m_lodRenderLists) == 0x3BE0, C
 DSF_LAYOUT_ASSERT(offsetof(CVehicleSpecification, m_modelNodes) == 0x4860, CVehicleSpecification_m_modelNodes);
 DSF_LAYOUT_ASSERT(sizeof(CVehicleSpecification) == 0x49C0, CVehicleSpecification_size);
 
-class VehicleShadowInstance {
-public:
-    uint8_t              m_pad_00[0x88];     // +0x00..+0x87
-    VehicleShadowTarget *m_heightGridTarget; // +0x88
-    GameVehicle         *m_vehicle;          // +0x8C
-    uint8_t              m_pad_90[0x18];     // +0x90..+0xA7 (total 0xA8)
-
-    ~VehicleShadowInstance();
-};
+#include "vehicle/VehicleShadowInstance.h"
 
 DSF_LAYOUT_ASSERT(offsetof(VehicleShadowInstance, m_heightGridTarget) == 0x88, VehicleShadowInstance_m_heightGridTarget);
 DSF_LAYOUT_ASSERT(offsetof(VehicleShadowInstance, m_vehicle) == 0x8C, VehicleShadowInstance_m_vehicle);
@@ -202,5 +159,33 @@ public:
 };
 
 DSF_LAYOUT_ASSERT(sizeof(GameplayPositionTracker) == 0x24C, GameplayPositionTracker_size);
+
+struct VehicleModelNodeBlock {
+    uint8_t pad00[0x60];
+    VehicleModelNode root;
+};
+DSF_LAYOUT_ASSERT(offsetof(VehicleModelNodeBlock, root) == 0x60, model_node_root);
+
+struct VehicleModelNodeIter {
+    VehicleModelNode *m_begin;
+    VehicleModelNode *m_end;
+    VehicleModelNode *m_cur;
+    uint32_t          m_flags;
+
+    VehicleModelNodeIter(VehicleModelNodeBlock *block, uint32_t flags);
+    bool8_t FindByTypeAndPartId(uint32_t nodeType, uint32_t partId);
+
+    __forceinline VehicleModelNodeIter() {}
+    __forceinline void Init(VehicleModelNode *root) {
+        m_cur = root;
+        m_end = root + root->subtreeCount;
+        m_begin = root;
+    }
+};
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleModelNodeIter, m_begin) == 0x0, VehicleModelNodeIter_m_begin);
+DSF_LAYOUT_ASSERT(offsetof(VehicleModelNodeIter, m_end) == 0x4, VehicleModelNodeIter_m_end);
+DSF_LAYOUT_ASSERT(offsetof(VehicleModelNodeIter, m_cur) == 0x8, VehicleModelNodeIter_m_cur);
+DSF_LAYOUT_ASSERT(offsetof(VehicleModelNodeIter, m_flags) == 0xC, VehicleModelNodeIter_m_flags);
 
 #endif // DSF_VEHICLEPOOLROUTELEAVES_H

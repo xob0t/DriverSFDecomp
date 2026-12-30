@@ -27,14 +27,11 @@
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 
-extern int32_t g_ZapLevel_Five;
-extern int32_t g_ZapLevel_Six;
-extern int32_t g_ZapLevel_Seven;
-extern int32_t g_ZapLevel_Eight;
+#include "zap/ZapLevelConstants.h"
 extern const wchar_t *g_OnlineErrorButtonRetryId;
 extern const wchar_t *g_OnlineErrorButtonOkId;
-extern const int32_t g_InvalidPlatformUserId;
-extern const char *g_OrbitStringEmptyBuf;
+#include "common/PlatformUserId.h"
+extern char *g_OrbitStringEmptyBuf;
 
 // =========================================================================
 // Common Value / Helper Types

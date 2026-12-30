@@ -328,3 +328,30 @@ DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT(offsetof(ExcludedModelList, m_arr) == 
 DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT(offsetof(ExcludedModelList, m_count) == 0x14, ExcludedModelList_m_count);
 #undef DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT
 } // namespace
+
+// FUNCTION: DRIVER 0x0059C350 SIZE 0x4
+float TrafficEventSpawnerBase::GetSpawnProbability() {
+    return m_spawnProbability;
+}
+
+// FUNCTION: DRIVER 0x007EDFF0 SIZE 0x6
+uint32_t TrafficEventSpawnerBase::GetEntryCount(TrafficEvent *) {
+    return m_entries.count;
+}
+
+// FUNCTION: DRIVER 0x007EE000 SIZE 0xB
+uint32_t TrafficEventSpawnerBase::GetEntry(int32_t i, TrafficEvent *) {
+    return m_entries.values[i];
+}
+
+// FUNCTION: DRIVER 0x007EFEC0 SIZE 0x20
+void TrafficEvent::SetOwnerSpawner(TrafficEventSpawnerBase *spawner) {
+    m_ownerSpawner = spawner;
+    m_farDespawnTimer = 0.0f;
+    m_farDespawnTimeout = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00805DD0
+bool FelonyGetawayManager::IsAGetawayActive() const {
+    return m_activeGetawayCount != 0;
+}

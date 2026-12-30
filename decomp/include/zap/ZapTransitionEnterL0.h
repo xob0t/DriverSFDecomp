@@ -121,19 +121,14 @@ public:
 };
 
 extern ZapLevel g_ZapLevel_Zero;
-extern const ZapLevel g_ZapLevel_One;
-extern const ZapLevel g_ZapLevel_Four;
-extern ZapLevel g_ZapLevel_Five;
-extern ZapLevel g_ZapLevel_Six;
-extern ZapLevel g_ZapLevel_Seven;
-extern ZapLevel g_ZapLevel_Eight;
+#include "zap/ZapLevelConstants.h"
 
 __forceinline ZapLevel &ZapLevel::operator=(const ZapLevel &rhs) {
     if (this != &rhs) {
-        if ((rhs.value >= 0 && rhs.value <= g_ZapLevel_Five.value) ||
-            rhs.value == g_ZapLevel_Six.value ||
-            rhs.value == g_ZapLevel_Seven.value ||
-            rhs.value == g_ZapLevel_Eight.value) {
+        if ((rhs.value >= 0 && rhs.value <= g_ZapLevel_Five) ||
+            rhs.value == g_ZapLevel_Six ||
+            rhs.value == g_ZapLevel_Seven ||
+            rhs.value == g_ZapLevel_Eight) {
             value = rhs.value;
         }
     }
@@ -704,7 +699,7 @@ public:
     ZapLevel GetCurrentLevel() const;
     ZapLevel GetRequestedLevel() const;
     ZapLevel GetLevel1C() const { return m_level1C; }
-    bool IsAtOrBelowLevel1() const { return m_level1C <= g_ZapLevel_One; }
+    bool IsAtOrBelowLevel1() const { return m_level1C.value <= g_ZapLevel_One; }
     void RequestLevel(ZapLevel level);
     void SnapToLevel(ZapLevel level, bool emitArrive, bool abortTrans);
     void UpdateTransitionMetrics();

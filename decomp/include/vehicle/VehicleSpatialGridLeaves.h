@@ -40,6 +40,7 @@ void __stdcall VehicleCellList_PushFront(VehicleCellList *cellList, GameVehicle 
 struct VehicleCellIterator {
     GameVehicle *m_current;
 
+    void Reset();
     VehicleCellIterator(const VehicleCellList &cell);
     VehicleCellIterator(const VehicleCellList *cell);
 };
@@ -128,19 +129,7 @@ public:
     VehicleCellList *FindOrInsertCell(const uint32_t &cellId);
 };
 
-// TrackedNearbyVehicleSet (0x008CCD90) matching symbols/fields.jsonl
-class TrackedNearbyVehicleSet {
-public:
-    void                          *m_vftable;       // +0x000
-    Vec4f                          m_centerPos;     // +0x004
-    float                          m_queryRadius;   // +0x014
-    uint8_t                        m_pad_018[0x0C]; // +0x018..+0x023
-    bool8_t                        m_needsRefresh;  // +0x024
-    uint8_t                        m_pad_025[3];    // +0x025..+0x027
-    FixedPoolList<GameVehicle *, 64> m_vehicles;    // +0x028..+0x33B (sentinel at +0x334)
-
-    void RegisterDeletionListeners();
-};
+#include "vehicle/TrackedNearbyVehicleSet.h"
 
 DSF_LAYOUT_ASSERT(sizeof(OBB) == 0x40, OBB_size);
 DSF_LAYOUT_ASSERT(sizeof(GameVehicle) == 0x5F4, GameVehicle_size);
@@ -156,8 +145,7 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleSpatialGrid, m_activeCellsHead) == 0x4CA0, VSG
 DSF_LAYOUT_ASSERT(offsetof(VehicleSpatialGrid, m_originX) == 0x6D90, VSG_originX);
 DSF_LAYOUT_ASSERT(offsetof(VehicleSpatialGrid, m_originZ) == 0x6D94, VSG_originZ);
 DSF_LAYOUT_ASSERT(sizeof(VehicleSpatialGrid) == 0x6DA8, VSG_size);
-typedef FixedPoolList<GameVehicle *, 64> TrackedVehiclePool64;
 DSF_LAYOUT_ASSERT(offsetof(TrackedNearbyVehicleSet, m_vehicles) == 0x28, TNVS_vehicles);
-DSF_LAYOUT_ASSERT(offsetof(TrackedNearbyVehicleSet, m_vehicles) + offsetof(TrackedVehiclePool64, sentinel) == 0x334, TNVS_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(TrackedNearbyVehicleSet, m_vehicles) + offsetof(TrackedVehiclePool64, m_sentinel) == 0x334, TNVS_sentinel);
 
 #endif // DSF_VEHICLESPATIALGRIDLEAVES_H

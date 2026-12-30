@@ -254,12 +254,20 @@ typedef struct dsf_BinkPlayer {
     uint8_t  _pad_04E4[0x04];
     uint64_t open_frame_counter64;          /* +0x04E8 Audit E0 D2-03 (DAT_016F49A0/4) */
     int32_t  current_frame_1based;          /* +0x04F0 Audit E0 D2-03 */
-    uint8_t  _pad_04F4[0x08];
+    int32_t  seek_target_frame_1based;     /* +0x04F4 */
+    uint32_t end_frame_1based;             /* +0x04F8 */
     uint32_t playback_state;                /* +0x04FC */
     uint8_t  _pad_0500[0x04];
     float    audio_volume_a;                /* +0x0504 [hypothesis: default 0.553f, Audit A4-005] */
     float    audio_volume_b;                /* +0x0508 [hypothesis: default 0.7f, Audit A4-005] */
-    bool8_t  playback_state_flags[10];      /* +0x050C..+0x0515 */
+    uint8_t  _pad_050C;
+    bool8_t  is_playing;                   /* +0x050D */
+    uint8_t  _pad_050E;
+    bool8_t  is_paused;                    /* +0x050F */
+    uint8_t  _pad_0510[2];
+    bool8_t  pending_config_dirty;         /* +0x0512 */
+    bool8_t  seek_keyframe_flag;           /* +0x0513 */
+    uint8_t  _pad_0514[2];
     uint8_t  _pad_0516[0x02];
     dsf_BinkFrameSlot frame_slots[2];       /* +0x0518..+0x0607 double-buffered YUVA slots */
 } dsf_BinkPlayer;
@@ -506,6 +514,8 @@ DSF_STATIC_ASSERT(offsetof(dsf_AudioManager, default_game_obj_id) == 0x0A40, "Au
 DSF_STATIC_ASSERT(offsetof(dsf_AudioManager, sound_engine_initialized) == 0x9548, "AudioManager::sound_engine_initialized");
 DSF_STATIC_ASSERT(sizeof(dsf_AudioManager) == 0x9550, "dsf_AudioManager size");
 DSF_STATIC_ASSERT(offsetof(dsf_BinkPlayer, decode_width) == 0x4DC, "BinkPlayer::decode_width");
+DSF_STATIC_ASSERT(offsetof(dsf_BinkPlayer, seek_target_frame_1based) == 0x4F4, "BinkPlayer::seek_target_frame_1based");
+DSF_STATIC_ASSERT(offsetof(dsf_BinkPlayer, seek_keyframe_flag) == 0x513, "BinkPlayer::seek_keyframe_flag");
 DSF_STATIC_ASSERT(offsetof(dsf_BinkPlayer, frame_slots) == 0x518, "BinkPlayer::frame_slots");
 DSF_STATIC_ASSERT(sizeof(dsf_SavedSpoolCentre) == 0x20, "dsf_SavedSpoolCentre size");
 DSF_STATIC_ASSERT(offsetof(dsf_CutsceneDirector, saved_sim_clock_120hz_ticks) == 0x1CC, "CutsceneDirector::saved_sim_clock");

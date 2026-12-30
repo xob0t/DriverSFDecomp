@@ -1,6 +1,24 @@
 #include "lua/LuaSpawnRoutesModules.h"
 #include <string.h>
 
+// Entry pointers are cached separately from the Lua registry references
+// populated by LuaFunctionTable::Register (0x0063EB80).
+#define DEFINE_LUA_MODULE_TABLES(Module) \
+    const ReflectedLuaEntry *Module::s_instanceMethodEntries; \
+    const ReflectedLuaEntry *Module::s_instancePropertyEntries; \
+    LuaFunctionTable Module::s_instanceMethods; \
+    LuaFunctionTable Module::s_instanceProperties; \
+    LuaFunctionTable Module::s_properties;
+
+DEFINE_LUA_MODULE_TABLES(SpoolSystemLuaModule)
+DEFINE_LUA_MODULE_TABLES(TrafficSpoolerLuaModule)
+DEFINE_LUA_MODULE_TABLES(VehicleLodSpoolerLuaModule)
+DEFINE_LUA_MODULE_TABLES(RouteArrowsManagerLuaModule)
+DEFINE_LUA_MODULE_TABLES(IntelligentCameraLuaModule)
+DEFINE_LUA_MODULE_TABLES(ChaseManagerLuaModule)
+
+#undef DEFINE_LUA_MODULE_TABLES
+
 // ===========================================================================
 // SpoolSystem Lua Wrappers & Register
 // ===========================================================================
@@ -67,9 +85,9 @@ void SpoolSystemLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -125,7 +143,7 @@ void TrafficSpoolerLuaModule::UnbindFromLua(lua_State *L) {
 
 // FUNCTION: DRIVER 0x0066E3D0
 bool TrafficSpooler::HasPendingWork() const {
-    return m_playerSwapState != 0 || m_pendingOpCount != 0 || m_pendingQueueA != 0;
+    return m_playerSwapState != 0 || m_pendingOpQueue.m_count != 0 || m_queuedTrafficModels.m_count != 0;
 }
 
 // FUNCTION: DRIVER 0x0066E560
@@ -151,9 +169,9 @@ void TrafficSpoolerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = 0;
     m_metatableRegs = 0;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -222,12 +240,12 @@ void VehicleLodSpoolerLuaModule::UnbindFromLua(lua_State *L) {
 void VehicleLodSpoolerLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("VehicleLodSpooler");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -536,12 +554,12 @@ RouteArrowsManagerLuaModule::~RouteArrowsManagerLuaModule() {
 void RouteArrowsManagerLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("RouteArrowsManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -601,9 +619,9 @@ void IntelligentCameraLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = 0;
     m_metatableRegs = 0;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -672,12 +690,12 @@ void ChaseManagerLuaModule::UnbindFromLua(lua_State *L) {
 void ChaseManagerLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("ChaseManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -754,3 +772,7 @@ OnlineRaceManagerLuaModule *OnlineRaceManagerLuaModule::ScalarDeletingDtor(uint8
 OnlineRaceManagerLuaModule::~OnlineRaceManagerLuaModule() {
     GetEngine()->m_luaScriptBindingManager->RemoveModule(this);
 }
+
+// PC 1.04 zero-filled storage.
+LuaEnumTable g_SpoolEntityTypeEnums = {}; // 0x0123C2B8
+LuaEnumTable g_RoadDirectionEnums = {}; // 0x0123C8B8

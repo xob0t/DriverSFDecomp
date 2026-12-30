@@ -164,6 +164,7 @@ struct RenderQueueManager {
     uint8_t    pad_14[0x130134];    // +0x14..+0x130147
     DrawQueue *queue_ptrs[2];       // +0x130148..+0x13014F
 
+    void SelectPublicQueues();
     void SwapBuffers();
 };
 
@@ -328,9 +329,8 @@ extern DrspStreamer          *g_DrspStreamer;
 extern volatile bool          g_DrawListThread_IsIdle;
 extern RenderQueueManager    *g_ShiftRenderQueueHolder;
 extern RenderQueueFacade      g_RenderQueueFacade;
-extern volatile int32_t       g_RenderQueue_DeferredResetPending;
+extern volatile uint32_t      g_RenderQueue_DeferredResetPending;
 extern uint8_t                g_RenderQueue_SkipFilterConsume;
-extern uint32_t               g_FrameSyncObj;
 extern uint32_t               g_Graphics_ViewportLayerFlags[128];
 extern uint8_t                g_DrawListThread_IsExecuting;
 

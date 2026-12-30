@@ -1,3 +1,4 @@
+#include "profile/ControlRemapper.h"
 #include "profile/InputControlSets.h"
 #include <stddef.h>
 
@@ -543,4 +544,24 @@ bool InputControlSetManager::SaveActionsCtrlFile(const char *filename) {
     fwrite(m_serializedBlobBuf, 1, m_serializedBlobSize, file);
     fclose(file);
     return true;
+}
+
+// FUNCTION: DRIVER 0x00862A00
+bool8_t ControlRemapper::IsListening() const {
+    return slot_flag_listening_completed[1];
+}
+
+// FUNCTION: DRIVER 0x00862A10
+bool8_t ControlRemapper::IsRemapCompleted() const {
+    return slot_flag_listening_completed[2];
+}
+
+// FUNCTION: DRIVER 0x00862A20
+void ControlRemapper::ClearRemapCompleted() {
+    slot_flag_listening_completed[2] = 0;
+}
+
+// FUNCTION: DRIVER 0x00862A30
+void ControlRemapper::MarkRemapCompleted() {
+    slot_flag_listening_completed[2] = 1;
 }

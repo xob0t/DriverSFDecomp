@@ -5,6 +5,7 @@
 #include "citylock/GameplayZapTracker.h"
 #include <stddef.h>
 
+class GameVehicle;
 struct GameplayTrackingEventData;
 
 #include "common/PoolListBase.h"
@@ -69,7 +70,11 @@ public:
 
 class GameplayDrivingTracker : public IActiveLifeBehaviour {
 public:
-    uint8_t m_data[0x1D80]; // +0x0004..+0x1D83 (total 0x1D84)
+    uint8_t m_pad_0004[0x2C4];          // +0x0004..+0x02C7
+    int32_t m_quitReason;               // +0x02C8
+    uint8_t m_pad_02CC[0x1A10];         // +0x02CC..+0x1CDB
+    GameVehicle *m_lastCollidedVehicle;  // +0x1CDC
+    uint8_t m_pad_1CE0[0xA4];           // +0x1CE0..+0x1D83
 
     GameplayDrivingTracker();
     virtual void OnObjectDeleted(void *obj);
@@ -158,6 +163,9 @@ public:
 };
 
 #define GAMEPLAY_TRACKING_STATIC_ASSERT(cond, name) typedef char assert_gameplay_tracking_##name[(cond) ? 1 : -1]
+GAMEPLAY_TRACKING_STATIC_ASSERT(sizeof(GameplayDrivingTracker) == 0x1D84, driving_size);
+GAMEPLAY_TRACKING_STATIC_ASSERT(offsetof(GameplayDrivingTracker, m_quitReason) == 0x2C8, driving_quit_reason);
+GAMEPLAY_TRACKING_STATIC_ASSERT(offsetof(GameplayDrivingTracker, m_lastCollidedVehicle) == 0x1CDC, driving_last_vehicle);
 GAMEPLAY_TRACKING_STATIC_ASSERT(sizeof(GameplaySubTrackers) == 0x2254, trackers);
 GAMEPLAY_TRACKING_STATIC_ASSERT(sizeof(GameplayTracking) == 0x2328, size);
 #if defined(_MSC_VER) && !defined(__clang__)

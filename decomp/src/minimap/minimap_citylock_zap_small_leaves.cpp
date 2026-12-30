@@ -146,3 +146,52 @@ void ColorRGBA8::SetAlphaConditionally(uint8_t alpha, const uint32_t *flags) {
         a = alpha;
     }
 }
+
+// FUNCTION: DRIVER 0x007DFA50
+uint32_t RaceRouteSegment::GetKind() {
+    if (m_roadSegment) return (static_cast<uint8_t>(m_flags) >> 3) & 2;
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x007DFA70
+float RaceRoute::GetTotalLength() { return m_totalLength; }
+
+// FUNCTION: DRIVER 0x007DFA80
+bool8_t RaceRoute::IsLoop() { return m_isLoop; }
+
+// FUNCTION: DRIVER 0x007DFA90
+uint8_t __stdcall RaceRoute_UpdateOffRouteTimer(uint8_t enabled, float routeS, float distanceSquared, uint8_t threshold, uint8_t *counter) {
+    if (enabled == 1 && distanceSquared >= 10000.0f) {
+        if (*counter != threshold) { ++*counter; return 0; }
+        return 1;
+    }
+    *counter = 0;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x007DFAD0
+uint8_t __stdcall RaceRoute_UpdateWrongWayTimer(uint8_t enabled, float deltaS, float speed, uint8_t threshold, uint8_t *counter) {
+    if (enabled == 1 && deltaS <= 0.0f && speed >= 1.0f) {
+        if (*counter != threshold) { ++*counter; return 0; }
+        return 1;
+    }
+    *counter = 0;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x007E00E0
+RaceRouteSegment *RaceRoute::GetNextSegment(RaceRouteSegment *segment) {
+    unsigned index = segment->m_segmentIndex + 1;
+    unsigned count = m_segmentCount;
+    if (m_isLoop) { if (index >= count) index = 0; }
+    else if (index >= count) return segment;
+    return m_segments + index;
+}
+
+// FUNCTION: DRIVER 0x007E0130
+RaceRouteSegment *RaceRoute::GetPrevSegment(RaceRouteSegment *segment) {
+    int index = segment->m_segmentIndex - 1;
+    if (m_isLoop) { if (index < 0) index = m_segmentCount - 1; }
+    else if (index < 0) return segment;
+    return m_segments + index;
+}

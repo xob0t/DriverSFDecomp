@@ -425,9 +425,9 @@ __declspec(noinline) void PropLuaWatchPool::RemoveByLuaRef(const PropLuaWatchEnt
 
 // FUNCTION: DRIVER 0x0048D4C0
 Vec4fVal StaticPropInstance::UnpackPosition() const {
-    float x = static_cast<float>(static_cast<int32_t>((m_word1 & 0xFFFFFu) - 0x5A000u)) * 0.015625f;
-    float y = static_cast<float>(static_cast<int32_t>((m_word2 & 0xFFFFu) - 0x3200u)) * 0.0078125f;
-    float z = static_cast<float>(static_cast<int32_t>((m_word3 & 0xFFFFFu) - 0x5A000u)) * 0.015625f;
+    float x = static_cast<float>(static_cast<int32_t>((m_flagsAndRot & 0xFFFFFu) - 0x5A000u)) * 0.015625f;
+    float y = static_cast<float>(static_cast<int32_t>((m_heightAndModel & 0xFFFFu) - 0x3200u)) * 0.0078125f;
+    float z = static_cast<float>(static_cast<int32_t>((m_field0C & 0xFFFFFu) - 0x5A000u)) * 0.015625f;
     Vec4fVal out;
     out = Vec4fVal(x, y, z, 1.0f);
     return out;

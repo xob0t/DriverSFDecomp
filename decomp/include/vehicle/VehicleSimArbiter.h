@@ -446,6 +446,7 @@ struct SimScorePair {
     }
 };
 
+DSF_STATIC_ASSERT(offsetof(SimScorePair, m_score) == 4, ssp_score);
 DSF_STATIC_ASSERT(sizeof(SimScorePair) == 8, ssp_size);
 
 struct SimScoreMapEntry {

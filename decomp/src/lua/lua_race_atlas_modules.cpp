@@ -1,5 +1,23 @@
 #include "lua/LuaRaceAtlasModules.h"
 
+// Entry pointers are cached separately from the Lua registry references
+// populated by LuaFunctionTable::Register (0x0063EB80).
+#define DEFINE_LUA_MODULE_TABLES(Module) \
+    const ReflectedLuaEntry *Module::s_instanceMethodEntries; \
+    const ReflectedLuaEntry *Module::s_instancePropertyEntries; \
+    LuaFunctionTable Module::s_instanceMethods; \
+    LuaFunctionTable Module::s_instanceProperties; \
+    LuaFunctionTable Module::s_properties;
+
+DEFINE_LUA_MODULE_TABLES(OnlineRaceManagerLuaModule)
+DEFINE_LUA_MODULE_TABLES(RaceManagerLuaModule)
+DEFINE_LUA_MODULE_TABLES(AtlasLuaModuleBase)
+DEFINE_LUA_MODULE_TABLES(ProfileSettingsLuaModule)
+DEFINE_LUA_MODULE_TABLES(DemoLuaModule)
+DEFINE_LUA_MODULE_TABLES(InterestingVehicleManagerLuaModule)
+
+#undef DEFINE_LUA_MODULE_TABLES
+
 // ===========================================================================
 // OnlineRaceManager Lua Wrappers & Module Register
 // ===========================================================================
@@ -69,12 +87,12 @@ int32_t __cdecl LuaWrap_OnlineRaceManager_PlayerCrossedFinishLine(lua_State *L) 
 void OnlineRaceManagerLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("OnlineRaceManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -315,12 +333,12 @@ int32_t __cdecl LuaWrap_RaceManager_RacerCrossedFinishLine(lua_State *L) {
 void RaceManagerLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("RaceManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -451,12 +469,12 @@ int32_t __cdecl LuaWrap_Atlas_RoadPositionAtDistanceAlong(lua_State *L) {
 void AtlasLuaModuleBase::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("Atlas");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -562,9 +580,9 @@ void ProfileSettingsLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = 0;
     m_metatableRegs = 0;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -634,12 +652,12 @@ DemoLuaModule::~DemoLuaModule() {
 void DemoLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("E3Demo");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -660,12 +678,12 @@ void DemoLuaModule::InitMetadata(lua_State *L) {
 void InterestingVehicleManagerLuaModule::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("InterestingVehicleManager");
     m_methodsTable = s_methodsReg;
-    m_propertiesTable = s_propertiesReg;
+    m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_tableRef = 0;
+    s_instanceMethodEntries = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_tableRef = 0;
+    s_instancePropertyEntries = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -725,3 +743,68 @@ InterestingVehicleManagerLuaModule *InterestingVehicleManagerLuaModule::ScalarDe
 InterestingVehicleManagerLuaModule::~InterestingVehicleManagerLuaModule() {
     GetEngine()->m_luaScriptBindingManager->RemoveModule(this);
 }
+
+// FUNCTION: DRIVER 0x00509590
+float ProfileStatisticsData::CombinedDistance() const {
+    return distanceTravelledAlt + distanceTravelledSP;
+}
+
+// FUNCTION: DRIVER 0x005095A0
+void ProfileStatisticsData::SetPropsSmashed(uint32_t value) {
+    numPropsSmashed = value;
+}
+
+// FUNCTION: DRIVER 0x00509720
+void ProfileStatisticsData::SetFelonyStat(int value) {
+    felonyStat = value;
+}
+
+// FUNCTION: DRIVER 0x00509540
+void ProfileStatisticsData::SetCoopScore(int area, int mission, int mode, uint32_t score) {
+    coopScores[area][mission][mode] = score;
+}
+
+// FUNCTION: DRIVER 0x00509570
+uint32_t ProfileStatisticsData::GetCoopScore(int area, int mission, int mode) const {
+    return coopScores[area][mission][mode];
+}
+
+// FUNCTION: DRIVER 0x0050A280
+bool ProfileStatisticsData::TestSync(uint32_t index) const {
+    return (challengeSync[index >> 5] & (1u << (index & 31))) != 0;
+}
+
+// FUNCTION: DRIVER 0x00509CB0
+int ProfileStatisticsData::CountAbilities() const {
+    int count = 0;
+    for (int i = 0; i < 30; ++i)
+        if (abilityKeys[i] != -1) ++count;
+    return count;
+}
+
+// FUNCTION: DRIVER 0x00509E80
+int ProfileStatisticsData::CountDares() const {
+    int count = 0;
+    for (int i = 0; i < 80; ++i)
+        if (completedDares[i] != -1) ++count;
+    return count;
+}
+
+// FUNCTION: DRIVER 0x00509700
+float ProfileStatisticsData::GetChallengeTimeBySlot(int index) const { return challengeTimes[index].seconds; }
+
+// FUNCTION: DRIVER 0x00509710
+int ProfileStatisticsData::GetChallengeStatIdBySlot(int index) const { return challengeTimes[index].statId; }
+
+// FUNCTION: DRIVER 0x00509D30
+bool ProfileStatisticsData::HasCompletedMissionId(int id) const {
+    for (int i = 0; i < 84; ++i) if (completedMissions[i] == id) return true;
+    return false;
+}
+
+// PC 1.04 zero-filled storage.
+LuaEnumTable g_RaceManager_RoadDirectionEnums = {}; // 0x0123CDC8
+LuaEnumTable g_Atlas_RoadExtremityEnums = {}; // 0x0123CDD8
+LuaEnumTable g_Atlas_RoadDirectionEnums = {}; // 0x0123CDE0
+
+const ReflectedLuaEntry g_LuaReflection_EmptyPropertyTable[1] = { { 0, 0, 0, 0 } };

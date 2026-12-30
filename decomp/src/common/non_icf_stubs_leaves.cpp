@@ -1,6 +1,10 @@
+#include "world/PhysicsFragmentPool.h"
+#include "audio/CommentaryManagerCore.h"
 #ifndef DSF_SPIKE_000F07CD_NON_ICF_STUBS_LEAVES_H
 #define DSF_SPIKE_000F07CD_NON_ICF_STUBS_LEAVES_H
 
+#include "scoring/EvidenceBoardSubB.h"
+#include "scoring/EvidenceBoardPrompt.h"
 #include "dsf_decomp.h"
 #include "vehicle/VehicleHandle.h"
 
@@ -8,22 +12,6 @@
 // Each VA has 0 .rdata vtable refs, 1 canonical symbol in paired-ci/report.json,
 // and sits in its own subsystem TU range (1 binary caller each, except
 // ReplayFreeCamController::~ReplayFreeCamController with 2 replay-subsystem callers).
-
-struct CommentaryEvent {
-    ~CommentaryEvent();
-};
-
-struct CommentaryLIABDebugger {
-    ~CommentaryLIABDebugger();
-};
-
-struct EvidenceBoardPrompt {
-    ~EvidenceBoardPrompt();
-};
-
-struct EvidenceBoardSubB {
-    ~EvidenceBoardSubB();
-};
 
 struct EvidenceBoardUI {
     ~EvidenceBoardUI();
@@ -120,3 +108,6 @@ void AlleyChaser::AlleyChaserTweak(float /*a*/, float /*b*/, float /*c*/) {
 // FUNCTION: DRIVER 0x008E8920
 void VehicleTrailComponent::OnAttach(VehicleHandle /*veh*/) {
 }
+
+// FUNCTION: DRIVER 0x005933E0
+PhysicsPropFragment::~PhysicsPropFragment() {}

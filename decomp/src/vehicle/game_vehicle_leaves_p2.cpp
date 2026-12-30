@@ -1,4 +1,5 @@
 #include "vehicle/GameVehicleLeavesP2.h"
+#include <string.h>
 
 // ===========================================================================
 // TrackedNearbyVehicleSet (1 function)
@@ -22,12 +23,13 @@ void OccupantModelIdSet::Remove(int16_t modelId) {
     uint16_t n = m_numEntries;
     int32_t i = 0;
     if (static_cast<uint16_t>(i) < n) {
-        uint16_t target = static_cast<uint16_t>(modelId);
         do {
-            if (m_modelIds[i] == target) {
+            if (m_modelIds[i] == modelId) {
                 m_numEntries = static_cast<uint16_t>(n - 1);
                 m_modelIds[i] = m_modelIds[m_numEntries];
-                m_modelIds[m_numEntries] = 0xFFFF;
+                // Copy the 16-bit sentinel without sign-extending the immediate.
+                const uint16_t empty = 0xFFFF;
+                memcpy(&m_modelIds[m_numEntries], &empty, sizeof(empty));
                 return;
             }
             ++i;
@@ -259,4 +261,88 @@ bool8_t GameVehicle::IsSplineFollowerDeviated() const {
 ObjPtrHandle<const PhysicsVehicle> GameVehicle::GetPhysicsVehicleConst() const {
     if (m_simMode != 3) return ObjPtrHandle<const PhysicsVehicle>();
     return m_dynamicActor->GetPhysicsVehicleConst();
+}
+
+// FUNCTION: DRIVER 0x008CD5C0
+void GameVehicle::SetDamageGraceGuard(bool8_t enabled) {
+    m_damageGraceGuard = enabled;
+}
+
+// FUNCTION: DRIVER 0x008CD5D0
+bool8_t GameVehicle::GetDamageGraceGuard() const {
+    return m_damageGraceGuard;
+}
+
+// FUNCTION: DRIVER 0x008CD600
+float GameVehicle::GetNonPlayerDamageCap() const {
+    return m_nonPlayerDamageCap;
+}
+
+// FUNCTION: DRIVER 0x008CE180
+float GameVehicle::GetSplineDeviationTime() const {
+    if (m_simMode != 3) return 0.0f;
+    return m_dynamicActor->GetLastTrackDisturbanceTime();
+}
+
+// FUNCTION: DRIVER 0x008CE2C0
+bool8_t GameVehicle::HasSplineCollisionEvent() const {
+    if (m_simMode != 3) return 0;
+    return m_dynamicActor->HasSplineCollisionImpulse();
+}
+
+// FUNCTION: DRIVER 0x008CE2E0
+void GameVehicle::ClearSplineCollisionEvent() {
+    if (m_simMode == 3) m_dynamicActor->ClearSplineCollisionImpulse();
+}
+
+// FUNCTION: DRIVER 0x008CE9C0
+uint8_t GameVehicle::GetWheelAudioDamageFlag(int32_t wheelIndex) const {
+    if (m_simMode == 3) return m_dynamicActor->GetWheelAudioDamageFlag(wheelIndex);
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x008CEB90
+void GameVehicle::SetThrottle(float value) {
+    m_controlProxyPlayer->SetThrottle(value);
+}
+
+// FUNCTION: DRIVER 0x008CEBB0
+void GameVehicle::SetSteering(float value) {
+    m_controlProxyPlayer->SetSteering(value);
+}
+
+// FUNCTION: DRIVER 0x008CEBD0
+void GameVehicle::SetBrakeOrBurnout(float value) {
+    m_controlProxyPlayer->SetBrakeOrBurnout(value);
+}
+
+// FUNCTION: DRIVER 0x008CEC00
+void GameVehicle::SetHornOrSirenInput(bool8_t pressed) {
+    m_controlProxyPlayer->SetActionFlag10(pressed);
+}
+
+// FUNCTION: DRIVER 0x008CEC10
+void GameVehicle::SetBoostInput(bool8_t boost) {
+    m_controlProxyPlayer->SetActionFlag12(boost);
+}
+
+// FUNCTION: DRIVER 0x008CEC20
+void GameVehicle::ApplyControlInput(const VehicleControlInput *input) {
+    if (m_controlMode == 1) m_controlProxyPlayer->CopyInput(input);
+}
+
+// FUNCTION: DRIVER 0x008CEC40
+const VehicleControlInput *GameVehicle::GetControlInput() const {
+    return m_controlProxyPlayer->GetInputPtr();
+}
+
+// FUNCTION: DRIVER 0x0040F840
+DynamicVehicleActor **GameVehicle::CopyDynamicActorPtr(DynamicVehicleActor **outActor) const {
+    *outActor = m_dynamicActor;
+    return outActor;
+}
+
+// FUNCTION: DRIVER 0x008CEBF0
+void GameVehicle::SetHandbrake(bool8_t engaged) {
+    m_controlProxyPlayer->SetHandbrake(engaged);
 }

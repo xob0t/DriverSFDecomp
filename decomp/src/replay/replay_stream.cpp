@@ -1,4 +1,5 @@
 #include "replay/ReplayStream.h"
+#include <new>
 
 typedef char assert_ReplayHeaderPage_size[sizeof(ReplayHeaderPage) == 0x8000 ? 1 : -1];
 typedef char assert_ReplaySeekTrackList_size[sizeof(ReplaySeekTrackList) == 0x414 ? 1 : -1];
@@ -175,7 +176,7 @@ void ReplayStream::EvictOverwrittenSeekPoints(uint32_t rangeStart, uint32_t rang
             ReplaySeekTrackNode *next = it->m_next;
             prev->m_next = next;
             next->m_prev = prev;
-            it->m_prev = reinterpret_cast<ReplaySeekTrackNode *>(m_seekTracker.m_poolFreeHead);
+            it->m_prev = m_seekTracker.m_poolFreeHead;
             m_seekTracker.m_freeCount++;
             m_seekTracker.m_activeCount--;
             m_seekTracker.m_poolFreeHead = it;
@@ -194,7 +195,7 @@ void ReplayStream::RegisterSeekPoint(uint32_t streamOffset) {
         }
         ReplaySeekTrackNode *first = m_seekTracker.m_sentinel.m_next;
         ReplaySeekTrackNode *next = first->m_next;
-        first->m_prev = reinterpret_cast<ReplaySeekTrackNode *>(m_seekTracker.m_poolFreeHead);
+        first->m_prev = m_seekTracker.m_poolFreeHead;
         m_seekTracker.m_freeCount++;
         m_seekTracker.m_activeCount--;
         m_seekTracker.m_poolFreeHead = first;
@@ -376,4 +377,23 @@ void ReplayStream::ServiceWrite() {
     MarkSeekPointsCommitted(m_streamBytePos - 0x8000u, m_streamBytePos);
     WriteRaw(m_ringFlushPtr, 0x8000u);
     m_pendingIOBytes = 0x8000u;
+}
+
+// FUNCTION: DRIVER 0x00747140
+void ReplaySeekTrackList::PushBack(const ReplaySeekTrackEntry &entry) {
+    ReplaySeekTrackNode *node = m_poolFreeHead;
+    if (m_freeCount) {
+        ReplaySeekTrackNode *nextFree = node->m_prev;
+        new (&node->m_value) ReplaySeekTrackEntry(entry);
+        --m_freeCount;
+        m_poolFreeHead = nextFree;
+    } else {
+        new (&node->m_value) ReplaySeekTrackEntry(entry);
+        ++m_poolFreeHead;
+    }
+    ++m_activeCount;
+    node->m_prev = m_sentinel.m_prev;
+    node->m_next = reinterpret_cast<ReplaySeekTrackNode *>(&m_sentinel);
+    m_sentinel.m_prev->m_next = node;
+    m_sentinel.m_prev = node;
 }

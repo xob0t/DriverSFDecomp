@@ -94,3 +94,8 @@ inline ZapTimeController::~ZapTimeController() {}
 void PlayerZapController::ForceLevelsExact(ZapLevel currentLevel, ZapLevel requestedLevel, float progress, float cameraLevel) {
     m_zapState.ForceLevelsExact(currentLevel, requestedLevel, progress, cameraLevel, true);
 }
+
+// FUNCTION: DRIVER 0x007BAAC0 SIZE 0xA
+void PlayerZapState::Init(PlayerZapController *owner) {
+    m_owner = owner;
+}

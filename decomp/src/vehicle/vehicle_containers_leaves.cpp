@@ -388,3 +388,60 @@ void VehicleCollisionConfigMgr::RegisterListener(void *listener) {
         ++m_eventListenerCount;
     }
 }
+
+// FUNCTION: DRIVER 0x008F8F30
+template <>
+void VehicleFixedPoolList12<GameVehicle *, 48>::PushBack(GameVehicle * const &val) {
+    AppendValue(val);
+}
+
+// FUNCTION: DRIVER 0x008F8F90
+template <>
+void VehicleFixedPoolList12<float, 48>::PushBack(const float &val) {
+    AppendValue(val);
+}
+
+// FUNCTION: DRIVER 0x005CA720
+template <>
+void VehicleFixedPoolList12<void *, 100>::PushBack(void * const &val) {
+    AppendValue(val);
+}
+
+// FUNCTION: DRIVER 0x005CA780
+template <>
+void VehicleFixedPoolList12<float, 100>::PushBack(const float &val) {
+    AppendValue(val);
+}
+
+// FUNCTION: DRIVER 0x0059B660
+template <>
+void VehicleFixedPoolList12<uint16_t, 32>::PushBack(const uint16_t &val) {
+    AppendValue(val);
+}
+
+// FUNCTION: DRIVER 0x0059B610
+template <>
+void VehicleFixedPoolList12<uint16_t, 32>::RemoveValue(const uint16_t &val) {
+    IntrusiveNode<uint16_t> *node = m_sentinel.next;
+    while (node != End()) {
+        if (node->value == val) {
+            IntrusiveNode<uint16_t> *prev = node->prev;
+            IntrusiveNode<uint16_t> *next = node->next;
+            next->prev = prev;
+            prev->next = next;
+            node->prev = m_freeHead;
+            ++m_freeCount;
+            --m_activeCount;
+            m_freeHead = node;
+            node = next;
+        } else {
+            node = node->next;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x0086B6B0
+template <>
+void VehicleFixedPoolList12<int32_t, 45>::PushBack(const int32_t &val) {
+    AppendValue(val);
+}

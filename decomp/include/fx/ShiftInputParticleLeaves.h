@@ -1,6 +1,7 @@
 #ifndef DSF_SHIFTINPUTPARTICLELEAVES_H
 #define DSF_SHIFTINPUTPARTICLELEAVES_H
 
+#include "ui/ProfileStatsDisplay.h"
 #include "common/dsf_base.h"
 #include "audio/AudioEmitter.h"
 #include <stddef.h>
@@ -9,16 +10,7 @@
 #define DSF_LAYOUT_ASSERT(condition, name) typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
 #endif
 
-class ShiftCoronaRenderer {
-public:
-    uint8_t m_pad_000[0x1B2]; // +0x000..+0x1B1
-    bool8_t m_renderBackdrop; // +0x1B2
-    bool    m_isVisible;      // +0x1B3
-
-    void SetVisible(bool visible);
-};
-
-DSF_LAYOUT_ASSERT(offsetof(ShiftCoronaRenderer, m_isVisible) == 0x1B3, ShiftCoronaRenderer_m_isVisible);
+#include "fx/ShiftCoronaRenderer.h"
 
 class ShiftRenderOwner {
 public:
@@ -30,23 +22,7 @@ public:
 
 DSF_LAYOUT_ASSERT(offsetof(ShiftRenderOwner, m_activeViewportIndex) == 0x46B204, ShiftRenderOwner_m_activeViewportIndex);
 
-struct ParticleHandle {
-    uint32_t value;
-    ParticleHandle() : value(0) {}
-    ParticleHandle(uint32_t v) : value(v) {}
-};
-
-DSF_LAYOUT_ASSERT(sizeof(ParticleHandle) == 0x04, ParticleHandle_size);
-
-class ParticleSystemManager {
-public:
-    uint8_t  m_pad_00000[0x9D110]; // +0x00000..+0x9D10F
-    uint32_t m_emitters[64];       // +0x9D110..+0x9D20F
-
-    bool IsSystemActive(uint32_t handle);
-};
-
-DSF_LAYOUT_ASSERT(offsetof(ParticleSystemManager, m_emitters) == 0x9D110, ParticleSystemManager_m_emitters);
+#include "fx/ParticleSystemManager.h"
 
 class InputMgr {
 public:
@@ -134,12 +110,7 @@ extern AudioPlayingEventIterMatch __cdecl AudioEmitter_FindPlayingEventById(
 DSF_LAYOUT_ASSERT(sizeof(AudioPlayingEvent) == 0x14, AudioPlayingEvent_size);
 DSF_LAYOUT_ASSERT(offsetof(AudioPlayingEvent, m_playingId) == 0x04, AudioPlayingEvent_m_playingId);
 
-struct ProfileStatsDisplay {
-    uint8_t m_pad_00[0xC7C]; // +0x000..+0xC7B (PC 1.04 FrontendSingleplayerHud.h)
 
-    ProfileStatsDisplay();
-    ~ProfileStatsDisplay();
-};
 
 DSF_LAYOUT_ASSERT(sizeof(ProfileStatsDisplay) == 0xC7C, ProfileStatsDisplay_size);
 

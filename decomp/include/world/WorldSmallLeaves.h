@@ -3,6 +3,7 @@
 
 #include "common/dsf_integer_types.h"
 #include "world/AnimatedPropManager.h"
+#include "render/EnvironmentLightingState.h"
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -11,9 +12,6 @@
 #endif
 
 class ChunkReader;
-struct MoodState {
-    uint8_t m_opaque[0x04];
-};
 
 struct SpoolPackageHeader {
     uint8_t m_pad_00[0x18];
@@ -39,16 +37,27 @@ struct SpoolEvictionSwapMap {
     uint8_t m_trailing[4];
 };
 
+struct SpoolFreeStack {
+    uint32_t m_slots[64];
+    uint32_t m_count;
+};
+
 struct SpoolPackageSlot {
     uint8_t m_pad_00[0x10];    // +0x00..+0x0F
     int32_t m_state;           // +0x10 (+0xAF78 in SpoolSystem for package 0)
-    uint8_t m_pad_14[0x6990];
+    uint8_t m_pad_14[0x5720];
+    SpoolFreeStack m_freeStacks[4]; // +0x5734
+    uint8_t m_pad_5B44[0xE60];
     SpoolEvictionSwapMap m_evictionSwapMap; // +0x69A4
-    uint8_t m_pad_6CBC[0x63C];
+    uint8_t m_pad_6CBC[0x630];
+    void *m_handler; // +0x72EC
+    uint8_t m_pad_72F0[8];
     SpoolPackageHeader *m_header; // +0x72F8
     uint8_t m_pad_72FC[0x50];
 
     bool8_t IsEntityBeingEvicted(uint16_t entityId) const;
+    bool IsEntityEvictionVictim(int16_t entityId) const;
+    uint32_t GetFreeSlotCount(int32_t bucket) const;
     uint32_t GetMaxSpooledVehicles(int32_t bucketIndex);
 };
 
@@ -59,6 +68,7 @@ public:
 
     uint32_t m_state; // +0x6FD90
 
+    void SetPackageHandler(int32_t id, void *handler);
     bool8_t IsEntityBeingEvicted(int32_t packageId, uint16_t entityId);
     uint32_t GetPackageBucketCapacity(int32_t packageId, int32_t bucketIndex);
     bool8_t IsPackageReadyForRequests(int32_t packageId);
@@ -71,14 +81,6 @@ public:
     uint32_t     m_callbackFlags;    // +0x1014
 
     void SetCompletionCallback(ChunkReader *reader, uint32_t flags);
-};
-
-class EnvironmentLightingState {
-public:
-    uint8_t   m_pad_000[0x498];  // +0x000..+0x497
-    MoodState m_activeMoodState; // +0x498
-
-    MoodState *GetActiveMoodState();
 };
 
 DSF_LAYOUT_ASSERT(sizeof(SpoolEvictionLink) == 0x08, SpoolEvictionLink_size);
@@ -100,8 +102,33 @@ DSF_LAYOUT_ASSERT(offsetof(SpoolSystem, m_state) == 0x6FD90, SpoolSystem_state);
 DSF_LAYOUT_ASSERT(sizeof(SpoolPackageSlot) == 0x734C, SpoolPackageSlot_size);
 DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_state) == 0x10, SpoolPackageSlot_state);
 DSF_LAYOUT_ASSERT(offsetof(SpoolSystem, m_packages) == 0xAF68, SpoolSystem_packages);
+
+DSF_LAYOUT_ASSERT(sizeof(SpoolFreeStack) == 0x104, SpoolFreeStack_size);
+DSF_LAYOUT_ASSERT(offsetof(SpoolFreeStack, m_count) == 0x100, SpoolFreeStack_count);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_freeStacks) == 0x5734, SpoolPackageSlot_freeStacks);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_handler) == 0x72EC, SpoolPackageSlot_handler);
+
 DSF_LAYOUT_ASSERT(offsetof(ChunkBatchLoader, m_callbackReader) == 0x1010, ChunkBatchLoader_reader);
 DSF_LAYOUT_ASSERT(offsetof(ChunkBatchLoader, m_callbackFlags) == 0x1014, ChunkBatchLoader_flags);
-DSF_LAYOUT_ASSERT(offsetof(EnvironmentLightingState, m_activeMoodState) == 0x498, EnvironmentLightingState_mood);
+
+struct AmbientPathObjectManager {
+    void InitSelfRef(AmbientPathObjectManager **outSelf);
+};
+
+struct SpolUid {
+    uint32_t lo;
+    uint32_t hi;
+};
+
+struct SpolList {
+    SpolUid m_entries[1100];
+    uint32_t m_count;
+
+    uint32_t FindUid(uint32_t lo, uint32_t hi);
+};
+
+DSF_LAYOUT_ASSERT(sizeof(SpolUid) == 8, spol_uid_size);
+DSF_LAYOUT_ASSERT(offsetof(SpolList, m_entries) == 0, spol_entries);
+DSF_LAYOUT_ASSERT(offsetof(SpolList, m_count) == 0x2260, spol_count);
 
 #endif // DSF_WORLDSMALLLEAVES_H

@@ -285,3 +285,84 @@ bool8_t StringManager::ParseIdStr(const char *str, int32_t *outId) const {
     }
     return 0;
 }
+
+// FUNCTION: DRIVER 0x005077C0
+uint32_t ProfileProgression::GetMissionFlagsBySlot(int index) const { return missions[index].flags; }
+
+// FUNCTION: DRIVER 0x005077D0
+uint32_t ProfileProgression::GetChallengeFlagsBySlot(int index) const { return challenges[index].flags; }
+
+// FUNCTION: DRIVER 0x005077E0
+uint32_t ProfileProgression::GetDareFlagsBySlot(int index) const { return dares[index].flags; }
+
+// FUNCTION: DRIVER 0x00507810
+int ProfileProgression::GetDareIdBySlot(int index) const { return dares[index].id; }
+
+// FUNCTION: DRIVER 0x00507820
+int ProfileProgression::GetChallengeIdBySlot(int index) const { return challenges[index].id; }
+
+// FUNCTION: DRIVER 0x00507830
+int ProfileProgression::GetMissionIdBySlot(int index) const { return missions[index].id; }
+
+// FUNCTION: DRIVER 0x00507D80
+int32_t ProfileProgression::CountVehiclesWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int i = 0; i < 304; ++i) {
+        if ((vehicles[i].flags & mask) == mask) ++total;
+    }
+    return total;
+}
+
+// FUNCTION: DRIVER 0x00507ED0
+uint32_t ProfileProgression::CountGaragesWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int i = 0; i < 10; ++i) {
+        if ((garages[i].flags & mask) == mask) ++total;
+    }
+    return total;
+}
+
+// FUNCTION: DRIVER 0x00508030
+int32_t ProfileProgression::CountAbilitiesWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int i = 0; i < 30; ++i) {
+        if ((abilities[i].flags & mask) == mask) ++total;
+    }
+    return total;
+}
+
+// FUNCTION: DRIVER 0x005082F0
+int32_t ProfileProgression::CountDaresWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int i = 0; i < 80; ++i) {
+        if ((dares[i].flags & mask) == mask) ++total;
+    }
+    return total;
+}
+
+// FUNCTION: DRIVER 0x00508450
+int32_t ProfileProgression::CountChallengesWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int i = 0; i < 100; ++i) {
+        if ((challenges[i].flags & mask) == mask) ++total;
+    }
+    return total;
+}
+
+// FUNCTION: DRIVER 0x00508590
+int32_t ProfileProgression::CountCollectablesWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int i = 0; i < 130; ++i) {
+        if ((collectables[i].flags & mask) == mask) ++total;
+    }
+    return total;
+}
+
+// FUNCTION: DRIVER 0x00507710
+void ProfileProgression::ClearGaragesAndLastGarageId() {
+    for (int i = 0; i < 10; ++i) {
+        garages[i].id = -1;
+        garages[i].flags = 0;
+    }
+    last_garage_or_tail_id = -1;
+}

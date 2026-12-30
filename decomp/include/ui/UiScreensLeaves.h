@@ -534,4 +534,14 @@ DSF_LAYOUT_ASSERT(offsetof(OnlinePassScreen, m_canPurchasePass) == 0x8B, OnlineP
 DSF_LAYOUT_ASSERT(offsetof(OnlinePassScreen, m_completionCallback) == 0x8C, OnlinePassScreen_cb);
 #endif
 
+int32_t SplitScreenComp_GetSelectedModeIndex();
+
+int32_t SplitScreenComp_GetSelectedModeId();
+
+int32_t SplitScreenCoop_GetSelectedModeIndex();
+
+int32_t SplitScreenCoop_GetSelectedMissionId();
+
+void SplitScreenMainMenu_ClearFreeDriveFlag();
+
 #endif // DSF_UISCREENSLEAVES_H

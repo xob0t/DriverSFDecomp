@@ -1,3 +1,4 @@
+#include "ui/MmDkRenderViewport.h"
 #include "ui/MmDkMath.h"
 #include "lua/LuaHost.h"
 
@@ -267,4 +268,82 @@ void MmDkMatrix3D::SetIdentity() {
 // FUNCTION: DRIVER 0x0071C2A0
 MmDkVec3 MmDkMatrix3D::GetTranslation() const {
     return translation;
+}
+
+// FUNCTION: DRIVER 0x0071AA20
+uint32_t MmDkRenderViewport::GetDirectMode() const {
+    return direct_mode_flag;
+}
+
+// FUNCTION: DRIVER 0x0071AA30
+float MmDkRenderViewport::GetDepthRange2D() const {
+    return depth_range_2d;
+}
+
+// FUNCTION: DRIVER 0x0071AA40
+float MmDkRenderViewport::GetDepthRange3D() const {
+    return depth_range_3d;
+}
+
+// FUNCTION: DRIVER 0x0071AA50
+float MmDkRenderViewport::GetDepthBias3D() const {
+    return depth_bias_3d;
+}
+
+// FUNCTION: DRIVER 0x0071AA60
+float MmDkRenderViewport::GetDepthBias2D() const {
+    return depth_bias_2d;
+}
+
+// FUNCTION: DRIVER 0x0071AA70
+int32_t MmDkRenderViewport::GetOffsetX() const {
+    return viewport_offset_x;
+}
+
+// FUNCTION: DRIVER 0x0071AA80
+int32_t MmDkRenderViewport::GetOffsetY() const {
+    return viewport_offset_y;
+}
+
+// FUNCTION: DRIVER 0x0071AA90
+float MmDkRenderViewport::GetScaleX() const {
+    return viewport_scale_x;
+}
+
+// FUNCTION: DRIVER 0x0071AAA0
+float MmDkRenderViewport::GetScaleY() const {
+    return viewport_scale_y;
+}
+
+// FUNCTION: DRIVER 0x0071A990
+void MmDkMatrix3D::ResetTranslation() {
+    translation.z = 0.0f;
+    translation.y = 0.0f;
+    translation.x = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0071CF40
+MmDkVec2::MmDkVec2(const MmDkVec2 &src) : x(src.x), y(src.y) {}
+
+// FUNCTION: DRIVER 0x0071D120
+MmDkVec2 MmDkMatrix2D::GetTranslation() const {
+    MmDkVec2 out;
+    out.x = tx;
+    out.y = ty;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0071D140
+MmDkVec2 MmDkMatrix2D::GetScale() const {
+    MmDkVec2 out;
+    out.x = sx;
+    out.y = sy;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00720AC0
+void MmDkMatrix2D::SetZeroTranslation() {
+    flags |= kIdentityTranslation;
+    ty = 0.0f;
+    tx = 0.0f;
 }

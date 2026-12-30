@@ -169,10 +169,7 @@ public:
     AnimEntryBPtr LookupEntryB(uint32_t id, AnimEntryA *entryA);
 };
 
-class CharacterManager {
-public:
-    void DespawnCutsceneCharacter(CutsceneCharacter **slot);
-};
+#include "cockpit/CharacterManager.h"
 
 class IOverlayRenderable {
 public:

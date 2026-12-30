@@ -1,4 +1,5 @@
 #include "zap/ZapCoreExtended.h"
+#include <string.h>
 
 // FUNCTION: DRIVER 0x007B0850
 void ZapAutoPilot::Update() {
@@ -543,4 +544,14 @@ ZapTimeController *ZapTimeController::ScalarDeletingDtor(uint8_t flags) {
         GameAllocator_Free(this);
     }
     return this;
+}
+
+// FUNCTION: DRIVER 0x004E4080
+uint32_t NetMsg_ZapAttackTargetState::Deserialize(const uint8_t *src) {
+    m_msgId = src[0];
+    uint32_t packed;
+    memcpy(&packed, src + 1, sizeof(packed));
+    m_targetSnvId = packed >> 22;
+    m_stateByte = static_cast<uint8_t>(packed >> 14);
+    return 5;
 }

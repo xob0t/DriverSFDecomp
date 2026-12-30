@@ -7,18 +7,12 @@
 #include "vehicle/PhysicsVehicleCalls.h"
 
 class GameVehicle;
-class CarrierTrajectory;
 
 #include "vehicle/VehicleHandle.h"
 
 #include "vehicle/VehicleTrailComponent.h"
 
-struct TrajectoryHandle {
-    CarrierTrajectory *ptr;
-    TrajectoryHandle() : ptr(0) {}
-    TrajectoryHandle(CarrierTrajectory *p) : ptr(p) {}
-    TrajectoryHandle(const TrajectoryHandle &o) : ptr(o.ptr) {}
-};
+#include "vehicle/VehicleCarrierControlProxy.h"
 
 struct GunTargetHandle {
     int32_t id;
@@ -29,12 +23,6 @@ struct GunTargetHandle {
 
 #include "vehicle/PhysicsVehicleHandle.h"
 
-class VehicleCarrierControlProxy {
-public:
-    TrajectoryHandle GetTrajectory() const;
-    void SetTrajectory(TrajectoryHandle trajectory);
-    float GetSpeedAtTime(float time) const;
-};
 
 class TowingLink {
 public:
@@ -72,7 +60,9 @@ public:
     Mat44f                      m_renderWorldMatrix;        // +0x0F0..+0x12F
     uint8_t                     m_pad_130[0x30];
     RenderPoseBlock             m_renderPoseBlock;          // +0x160
-    uint8_t                     m_pad_164[0x3D8];
+    uint8_t                     m_pad_164[0x3D0];
+    int32_t                     m_trailerAttachLuaRef;         // +0x534
+    int32_t                     m_trailerDetachLuaRef;         // +0x538
     DynamicVehicleActor        *m_dynamicActor;             // +0x53C
     void                       *m_carrierActor;             // +0x540
     int32_t                     m_simMode;                  // +0x544
@@ -103,6 +93,9 @@ public:
     void SetVehicleOccupantFrozen(int32_t seatIndex, bool frozen);
     float GetEffectiveGripFactor() const;
     float GetAverageDrivenWheelSlip() const;
+    int32_t GetTrailerAttachLuaCallbackRef() const;
+    int32_t GetTrailerDetachLuaCallbackRef() const;
+    void SetCarrierSplinePaused(bool8_t paused);
     void ClearCarrierSpline();
     bool GetAlertEffectMask(uint32_t *outMask) const;
     bool SetCutscenePhysicsLockSingle();
@@ -134,6 +127,8 @@ public:
 };
 
 #define DSF_DECOMP_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_trailerAttachLuaRef) == 0x534, gv_attach_ref);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_trailerDetachLuaRef) == 0x538, gv_detach_ref);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_dynamicActor) == 0x53C, gv_core_dynamic_actor);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_simMode) == 0x544, gv_core_sim_mode);
 #undef DSF_DECOMP_STATIC_ASSERT

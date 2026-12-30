@@ -31,6 +31,9 @@ public:
     uint8_t            m_musicBankPool[0x4C];   // +0x40..+0x8B
     uint32_t           m_pad_8C;                // +0x8C
 
+    uint32_t PostEvent(uint32_t eventId);
+    void PostTrigger(uint32_t triggerId);
+    void StopPlayingID(uint32_t playingId);
     void Pause(bool8_t pauseSecondary);
     void Resume(bool8_t resumeSecondary);
 };

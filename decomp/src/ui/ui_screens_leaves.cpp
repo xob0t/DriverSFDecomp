@@ -260,3 +260,35 @@ void OnlinePassScreen::Configure(
     m_canPurchasePass = canPurchase;
     m_trialSecondsRemaining = trialSecondsRemaining;
 }
+
+// PC 1.04 zero-filled storage.
+int32_t g_SplitScreenCompSelectedModeIndex = 0; // 0x012495E0
+int32_t g_SplitScreenCompSelectedModeId = 0; // 0x012495E4
+int32_t g_SplitScreenCoopSelectedModeIndex = 0; // 0x012497C8
+int32_t g_SplitScreenCoopSelectedMissionId = 0; // 0x012497CC
+bool8_t g_SplitScreenFreeDriveSelected = 0; // 0x01249B57
+
+// FUNCTION: DRIVER 0x00703B20
+int32_t SplitScreenComp_GetSelectedModeIndex() {
+    return g_SplitScreenCompSelectedModeIndex;
+}
+
+// FUNCTION: DRIVER 0x00703B30
+int32_t SplitScreenComp_GetSelectedModeId() {
+    return g_SplitScreenCompSelectedModeId;
+}
+
+// FUNCTION: DRIVER 0x00704CB0
+int32_t SplitScreenCoop_GetSelectedModeIndex() {
+    return g_SplitScreenCoopSelectedModeIndex;
+}
+
+// FUNCTION: DRIVER 0x00704CC0
+int32_t SplitScreenCoop_GetSelectedMissionId() {
+    return g_SplitScreenCoopSelectedMissionId;
+}
+
+// FUNCTION: DRIVER 0x00706E10
+void SplitScreenMainMenu_ClearFreeDriveFlag() {
+    g_SplitScreenFreeDriveSelected = 0;
+}

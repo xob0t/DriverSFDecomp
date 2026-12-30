@@ -77,6 +77,7 @@ struct Win32AsyncFile {
     bool8_t              m_retryPending;    // +0x3B
 
     int32_t SeekInternal(int32_t offset, int32_t origin);
+    uint32_t GetAlignedSize() const;
 };
 
 DSF_LAYOUT_ASSERT(sizeof(OVERLAPPED) == 0x14, OVERLAPPED_size);

@@ -711,3 +711,13 @@ __declspec(noinline) AnchorPtrIter FixedArray4Cap25::EraseAt(AnchorPtrPod pos) {
     --m_count;
     return AnchorPtrIter(pos.m_ptr);
 }
+
+// FUNCTION: DRIVER 0x008F7040 SIZE 0x1C
+bool __cdecl SimScorePair_CompareAsc(const SimScorePair &a, const SimScorePair &b) {
+    return a.m_score < b.m_score;
+}
+
+// FUNCTION: DRIVER 0x008F7060 SIZE 0x1C
+bool __cdecl SimScorePair_CompareDesc(const SimScorePair &a, const SimScorePair &b) {
+    return a.m_score > b.m_score;
+}

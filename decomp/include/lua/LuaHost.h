@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_LUA_HOST_H
 #define DSF_SPIKE_LUA_HOST_H
 
+#include "lua/LuaMat44f.h"
 #include "common/EngineServiceSlot.h"
 #include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
@@ -106,19 +107,6 @@ public:
 DSF_DECOMP_STATIC_ASSERT(offsetof(CityState, m_field190) == 0x190, city_190);
 DSF_DECOMP_STATIC_ASSERT(offsetof(CityState, m_modePreset) == 0x1A0, city_1a0);
 
-class LuaMat44f {
-public:
-    Vec4f row0;
-    Vec4f row1;
-    Vec4f row2;
-    Vec4f row3;
-
-    void SetTransposedScalars(
-        float m00, float m01, float m02, float m03,
-        float m10, float m11, float m12, float m13,
-        float m20, float m21, float m22, float m23,
-        float m30, float m31, float m32, float m33);
-};
 
 extern LuaMat44f *__cdecl Mat4_ConstructFrom16Floats(
     LuaMat44f *out,

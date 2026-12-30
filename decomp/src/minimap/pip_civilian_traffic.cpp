@@ -279,7 +279,7 @@ void CivilianTrafficManager::PinRoadForSimulation(RoadSegment *roadSeg, uint32_t
 bool CivilianTrafficManager::ReleaseSlotReservation(uint32_t resId) {
     TrafficReservationNode *node = m_reservationMap.FindInline(resId);
     if (node != 0) {
-        node->m_value.m_slot->m_reservationId = 0;
+        node->m_pair.m_value.m_slot->m_reservationId = 0;
         m_reservationMap.Erase(TrafficReservationIter(node));
         return true;
     }
@@ -451,7 +451,7 @@ TrafficSlotHandle CivilianTrafficManager::LookupReservedSlot(uint32_t resId) {
     TrafficSlotHandle result;
     TrafficReservationNode *node = m_reservationMap.FindInline(resId);
     if (node != 0) {
-        result = node->m_value;
+        result = node->m_pair.m_value;
         result.m_timestamp = Engine::Get()->m_networkClock->m_simTimeSec;
     }
     return result;
@@ -516,7 +516,7 @@ Vec4fWords CivilianTrafficManager::GetSlotPosition(const TrafficSlotHandle *hand
 
 // FUNCTION: DRIVER 0x00770F10
 TrafficReservationIter TrafficReservationMap::Erase(TrafficReservationIter it) {
-    uint32_t key = it.m_node->m_key;
+    uint32_t key = it.m_node->m_pair.m_key;
     uint32_t bucket = key - (key / 37u) * 37u;
     TrafficReservationNode *cur = m_buckets[bucket];
     if (it.m_node == cur) {
@@ -540,7 +540,7 @@ TrafficReservationIter TrafficReservationMap::Erase(TrafficReservationIter it) {
     }
     ++it;
     cur->m_bucketNext = reinterpret_cast<TrafficReservationNode *>(m_poolFreeHead);
-    m_freeCount++;
+    m_poolFreeCount++;
     m_activeCount--;
     m_poolFreeHead = cur;
     return it;
@@ -551,7 +551,7 @@ TrafficReservationIter TrafficReservationMap::Find(const uint32_t &key) {
     uint32_t k = key;
     uint32_t bucket = k - (k / 37u) * 37u;
     TrafficReservationNode *cur = m_buckets[bucket];
-    while (cur != 0 && cur->m_key != k) {
+    while (cur != 0 && cur->m_pair.m_key != k) {
         cur = cur->m_bucketNext;
     }
     return TrafficReservationIter(cur);
@@ -563,8 +563,8 @@ TrafficSlotHandle *TrafficReservationMap::FindOrInsert(const uint32_t *key) {
     uint32_t bucket = k - (k / 37u) * 37u;
     TrafficReservationNode **slot = &m_buckets[bucket];
     for (TrafficReservationNode *cur = *slot; cur != 0; cur = cur->m_bucketNext) {
-        if (cur->m_key == k) {
-            return &cur->m_value;
+        if (cur->m_pair.m_key == k) {
+            return &cur->m_pair.m_value;
         }
     }
     TrafficSlotHandle defaultVal;
@@ -575,13 +575,13 @@ TrafficSlotHandle *TrafficReservationMap::FindOrInsert(const uint32_t *key) {
         node->m_bucketNext = (*slot)->m_bucketNext;
         (*slot)->m_listNext = node;
         (*slot)->m_bucketNext = node;
-        return &node->m_value;
+        return &node->m_pair.m_value;
     }
     node->m_listNext = m_listHead;
     node->m_bucketNext = 0;
     *slot = node;
     m_listHead = node;
-    return &node->m_value;
+    return &node->m_pair.m_value;
 }
 
 // FUNCTION: DRIVER 0x00771100 SIZE 0x49
@@ -635,3 +635,11 @@ void AnimControlInstance::ClearActiveHeaders() {
     memset(block_a, 0, 4);
     memset(block_b, 0, 4);
 }
+
+// FUNCTION: DRIVER 0x0090D930
+uint8_t RoadLane::GetOutgoingLinkCount() const {
+    return m_outgoingLinkCountAndFlags & 0x7F;
+}
+
+// Zero-filled .data in PC 1.04.
+uint32_t g_TrafficReservationNextId = 0; // 0x013C1FB8

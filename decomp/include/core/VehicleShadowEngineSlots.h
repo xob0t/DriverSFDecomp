@@ -2,7 +2,10 @@
 #define DSF_DECOMP_VEHICLE_SHADOW_ENGINE_SLOTS_H
 
 #define _HAS_EXCEPTIONS 0
+#include "audio/OutdoorAudioManager.h"
+#include "network/ScriptedBuffer.h"
 #include "dsf_decomp.h"
+#include "core/Garages.h"
 #include "citylock/CityLockManager.h"
 #include "citylock/RouteArrowsManager.h"
 #include "citylock/GameplayTracking.h"
@@ -187,30 +190,7 @@ struct VehicleShadowTarget {
     ~VehicleShadowTarget();
 };
 
-class VehicleShadowInstance {
-public:
-    uint8_t              m_pad_00[0x40];
-    Vec4f                m_aabbMin;           // +0x40
-    Vec4f                m_aabbMax;           // +0x50
-    Vec4f                m_footprintExtents;  // +0x60
-    uint8_t              m_pad_70[0x10];
-    uint64_t             m_atlasHandle;       // +0x80
-    VehicleShadowTarget *m_heightGridTarget;  // +0x88
-    GameVehicle         *m_vehicle;           // +0x8C
-    uint8_t              m_pad_90[0x04];
-    float                m_terrainError;      // +0x94
-    float                m_zCenterOffset;     // +0x98
-    float                m_minGroundY;        // +0x9C
-    int8_t               m_evalCooldownTicks; // +0xA0
-    bool8_t              m_flagA1;            // +0xA1
-    bool8_t              m_boundsValid;       // +0xA2
-    bool8_t              m_airborneOrFlipped; // +0xA3
-    bool8_t              m_forceDynamicGrid;  // +0xA4
-    uint8_t              m_pad_A5[3];
-
-    ~VehicleShadowInstance();
-    void Init(uint64_t atlasHandle, GameVehicle *vehicle);
-};
+#include "vehicle/VehicleShadowInstance.h"
 
 #include "world/RenderListSentinel.h"
 
@@ -287,23 +267,6 @@ public:
 // Engine Service Slot Classes & Pool Destroyers
 // =========================================================================
 
-class ScriptedBuffer {
-public:
-    uint8_t m_pad_00[0xE8];
-
-    ~ScriptedBuffer();
-    void StartReading();
-    void StopReading();
-    void PopBytes(char *outBuf, uint32_t maxLen);
-    bool8_t PopBoolean();
-    float PopFloat();
-    int8_t PopInt8();
-    int16_t PopInt16();
-    int32_t PopInt32();
-    uint8_t PopUInt8();
-    uint16_t PopUInt16();
-    uint32_t PopUInt32();
-};
 
 class ScriptedBufferPool {
 public:
@@ -358,31 +321,6 @@ public:
         RoadSpawnCandidateArray *candidates,
         RoadSpawnCandidate *outBest);
 };
-struct GarageEntry {
-    Vec4f   m_position;            // +0x00
-    int32_t m_garageId;            // +0x10
-    int32_t m_ownershipState;      // +0x14
-    float   m_stayInGarageTimer;   // +0x18
-    float   m_repairCooldownTimer; // +0x1C
-    int32_t m_price;               // +0x20
-};
-
-class Garages {
-public:
-    GarageEntry  m_entries[10];            // +0x000..+0x167
-    int32_t      m_garageCount;            // +0x168
-    float        m_enterGarageTime;        // +0x16C
-    float        m_repairCooldownDuration; // +0x170
-    uint8_t      m_pad_174[0x30];          // +0x174..+0x1A3
-    GarageEntry *m_activeGarage;           // +0x1A4
-    uint8_t      m_pad_1A8[0x18];          // +0x1A8..+0x1BF
-
-    ~Garages();
-    void ResetTimers();
-    int32_t GetOwnedCount() const;
-    void AddGarage(int32_t garageId, Vec4f position, int32_t price, bool owned);
-    int32_t GetPriceById(int32_t garageId) const;
-};
 class AssistManager { public: virtual ~AssistManager(); };  // See world/OrphanageAssist.h
 DECLARE_DTOR_SERVICE(FollowVehicleController);
 struct FelonySpawnModelEntry;
@@ -418,7 +356,7 @@ public:
 DECLARE_DTOR_SERVICE(CheckpointTracker);
 DECLARE_DTOR_SERVICE(PauseMenuInputController);
 DECLARE_DTOR_SERVICE(AISessionService);
-DECLARE_DTOR_SERVICE(NetworkTrafficNoMansLand);
+#include "network/TrafficNoMansLand.h"
 class SNVEventSyncComponent;
 class SNVPhysicsSyncComponent;
 
@@ -434,13 +372,9 @@ public:
     void UnregisterComponent(SNVPhysicsSyncComponent *comp);
 };
 DECLARE_DTOR_SERVICE(EngineSlot2F4Service);
-DECLARE_DTOR_SERVICE(OutdoorAudioManager);
+
 DECLARE_DTOR_SERVICE(OutdoorAtrdSpawner);
-class BillboardManager {
-public:
-    ~BillboardManager();
-    void BlendBillBoardOut(int32_t id, float a, float b);
-};
+#include "world/BillboardManager.h"
 DECLARE_DTOR_SERVICE(GameMusicManager);
 DECLARE_DTOR_SERVICE(SoundEnvironmentOverrideService);
 class VoiceAudioStream {
@@ -518,17 +452,22 @@ DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(sizeof(ScriptedBuffer) == 0xE8, ScriptedB
 DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(sizeof(ScriptedBufferPool) == 0xF320, ScriptedBufferPool_size);
 DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(ScriptedBufferPool, m_buffers) == 0xC08, ScriptedBufferPool_m_buffers);
 DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(PlayerControlMgr, m_abilityControllers) == 0x48, PlayerControlMgr_m_abilityControllers);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(sizeof(GarageEntry) == 0x24, GarageEntry_size);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(GarageEntry, m_garageId) == 0x10, GarageEntry_m_garageId);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(GarageEntry, m_ownershipState) == 0x14, GarageEntry_m_ownershipState);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(GarageEntry, m_stayInGarageTimer) == 0x18, GarageEntry_m_stayInGarageTimer);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(GarageEntry, m_repairCooldownTimer) == 0x1C, GarageEntry_m_repairCooldownTimer);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(GarageEntry, m_price) == 0x20, GarageEntry_m_price);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(Garages, m_entries) == 0x000, Garages_m_entries);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(Garages, m_garageCount) == 0x168, Garages_m_garageCount);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(Garages, m_repairCooldownDuration) == 0x170, Garages_m_repairCooldownDuration);
-DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(offsetof(Garages, m_activeGarage) == 0x1A4, Garages_m_activeGarage);
 DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT(sizeof(Garages) == 0x1C0, Garages_size);
 #undef DSF_VEH_SHADOW_ENG_SLOTS_STATIC_ASSERT
+
+
+class HeliCam {
+public:
+    uint8_t pad0000[0x28A4];
+    uint32_t max_time_in_vehicle_ticks;
+    uint8_t pad28A8[4];
+    uint32_t max_time_before_losing_vehicle_ticks;
+
+    void SetMaxTimeInVehicle(float seconds);
+    void SetMaxTimeBeforeLosingVehicle(float seconds);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(HeliCam, max_time_in_vehicle_ticks) == 0x28A4, heli_time_in_vehicle);
+DSF_LAYOUT_ASSERT(offsetof(HeliCam, max_time_before_losing_vehicle_ticks) == 0x28AC, heli_time_to_loss);
 
 #endif // DSF_DECOMP_VEHICLE_SHADOW_ENGINE_SLOTS_H

@@ -629,3 +629,44 @@ bool ParticleSoundDistanceLess::operator()(const ParticleSoundEmitter &a, const 
     FloatInVec4 distA(daz * daz + dax * dax);
     return (distA < distB).GetAsBool();
 }
+
+// FUNCTION: DRIVER 0x0084BE70 SIZE 0xC
+void __cdecl ChunkSoundBank_OnLoadCallback(AkBankID, AKRESULT, int32_t, void *cookie) {
+    static_cast<ChunkSoundBank *>(cookie)->m_loadState = 4;
+}
+
+// FUNCTION: DRIVER 0x0084BE80 SIZE 0xD
+void __cdecl ChunkSoundBank_OnUnloadCallback(AkBankID, AKRESULT, int32_t, void *cookie) {
+    ChunkSoundBank *bank = static_cast<ChunkSoundBank *>(cookie);
+    bank->m_wwiseBankId = 0;
+    bank->m_loadState = 0;
+}
+
+// Zero-filled .data in PC 1.04.
+uint32_t g_AudioEmitterDefaultEnvCount = 0; // 0x0143D104
+bool8_t g_AudioDopplerDisabled = 0; // 0x0143D108
+
+// PC 1.04 zero-filled storage.
+AkEnvironmentValue *g_AudioEmitterDefaultEnvironments = 0; // 0x0143D100
+
+// FUNCTION: DRIVER 0x0048F740
+SoundChunkResource *VehicleSoundBankProvider::FindGranularBank(int32_t id) const {
+    for (VehicleBankLink *it = sentinel.next; it != &sentinel; it = it->next) {
+        VehicleBankNode *node = static_cast<VehicleBankNode *>(it);
+        if (node->entry->kind == 3 && node->entry->vehicle_model_id == id) {
+            return &node->entry->granular;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0048F780
+bool VehicleSoundBankProvider::IsVehicleBankLoaded(int32_t id) const {
+    for (VehicleBankLink *it = sentinel.next; it != &sentinel; it = it->next) {
+        VehicleBankNode *node = static_cast<VehicleBankNode *>(it);
+        if (node->entry->kind == 3 && node->entry->vehicle_model_id == id) {
+            return node->entry->bank.IsLoaded();
+        }
+    }
+    return false;
+}

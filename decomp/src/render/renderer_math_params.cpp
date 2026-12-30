@@ -1,4 +1,6 @@
+#include "render/PlaneSet6.h"
 #include "render/RendererMathParams.h"
+#include "world/WorldLightmap.h"
 #include <math.h>
 #include <string.h>
 
@@ -737,4 +739,87 @@ void ResourceObjectPoolOwner::ReleaseAuxHandle(void **handle) {
     *handle = pool->free_head;
     --pool->used_count;
     pool->free_head = handle;
+}
+
+// FUNCTION: DRIVER 0x006A26E0
+void PlaneSet6::Copy(PlaneSet6 *dst) const {
+    dst->planes[0] = planes[0];
+    dst->planes[1] = planes[1];
+    dst->planes[2] = planes[2];
+    dst->planes[3] = planes[3];
+    dst->planes[4] = planes[4];
+    dst->planes[5] = planes[5];
+}
+
+// FUNCTION: DRIVER 0x006A2D40
+void __cdecl Vec4_Min(Vec4f *out, const Vec4f *a, const Vec4f *b) {
+    Vec4f result;
+    result.x = a->x < b->x ? a->x : b->x;
+    result.y = a->y < b->y ? a->y : b->y;
+    result.z = a->z < b->z ? a->z : b->z;
+    result.w = a->w < b->w ? a->w : b->w;
+    *out = result;
+}
+
+// FUNCTION: DRIVER 0x0055FA20
+void __cdecl Vec4Array_FillRange(const Vec4f *value, Vec4f *begin, Vec4f *end) {
+    while (begin != end) {
+        if (begin) *begin = *value;
+        ++begin;
+    }
+}
+
+// FUNCTION: DRIVER 0x006A2780
+void PlaneSet8::Copy(PlaneSet8 *dst) const {
+    dst->planes[0] = planes[0];
+    dst->planes[1] = planes[1];
+    dst->planes[2] = planes[2];
+    dst->planes[3] = planes[3];
+    dst->planes[4] = planes[4];
+    dst->planes[5] = planes[5];
+    dst->planes[6] = planes[6];
+    dst->planes[7] = planes[7];
+}
+
+// FUNCTION: DRIVER 0x006AD1E0
+void ShadowPolyhedron::Copy6Planes(Vec4f *dst) const {
+    dst[0] = planes[0];
+    dst[1] = planes[1];
+    dst[2] = planes[2];
+    dst[3] = planes[3];
+    dst[4] = planes[4];
+    dst[5] = planes[5];
+}
+
+// Zero-filled .data in PC 1.04.
+int32_t g_RenderStateStack_DepthA = 0; // 0x016EC884
+int32_t g_RenderStateStack_DepthB = 0; // 0x016EC888
+int32_t g_GraphicsPoolStack_Depth = 0; // 0x016EC890
+
+bool8_t g_TerrainLightmapEnabled;              // 0x0123FE00
+bool8_t g_BuildingLightmapEnabled;             // 0x0123FE01
+FrameArena *g_FrameArenaCurrent;              // 0x019B0CC4
+FrameArena *g_TempRenderArenaCurrent;         // 0x019B0CCC
+uint32_t g_ShiftPeakSectorDescriptorsPerFrame; // 0x0123FD64
+uint32_t g_ShiftCappedSectorDescriptorCount;   // 0x0123FD68
+uint32_t g_ShiftTotalSectorDescriptorCount;    // 0x0123FD6C
+
+// FUNCTION: DRIVER 0x006BCA40
+void __cdecl WorldLightmap_SetChannelEnabled(bool8_t terrainEnabled, bool8_t buildingEnabled) {
+    g_TerrainLightmapEnabled = terrainEnabled;
+    g_BuildingLightmapEnabled = buildingEnabled;
+}
+
+// FUNCTION: DRIVER 0x006BA6B0
+uint32_t __cdecl FrameArena_GetCurrentOffset() {
+    FrameArena *arena = g_TempRenderArenaCurrent ? g_TempRenderArenaCurrent : g_FrameArenaCurrent;
+    return arena->low_cursor;
+}
+
+// FUNCTION: DRIVER 0x006BA6D0
+void __cdecl ShiftDrawStats_ResetFrameCounters() {
+    uint32_t count = g_ShiftTotalSectorDescriptorCount;
+    g_ShiftCappedSectorDescriptorCount = 0;
+    g_ShiftTotalSectorDescriptorCount = 0;
+    if (g_ShiftPeakSectorDescriptorsPerFrame <= count) g_ShiftPeakSectorDescriptorsPerFrame = count;
 }

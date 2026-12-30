@@ -48,6 +48,8 @@ struct NameHash {
         m_hash = Hash_ComputeCrc32DefaultSeed(s, strlen(s));
     }
 };
+typedef char dsf_name_hash_size_assert[(sizeof(NameHash) == 4) ? 1 : -1];
+typedef char dsf_name_hash_offset_assert[(offsetof(NameHash, m_hash) == 0) ? 1 : -1];
 
 struct Vec4fInit {
     union {
@@ -109,7 +111,7 @@ extern UidTable g_UidTable;
 
 #include "common/ServiceSlotRef.h"
 
-#include "world/SpoolCentrePos.h"
+#include "world/ShiftTerrainManager.h"
 
 #include "common/SimClock120Hz.h"
 
@@ -134,22 +136,9 @@ struct CityState {
 #include "world/AnodProvider.h"
 #undef DSF_WORLD_HAS_PLACEMENT_NEW
 
-class UidlManager {
-public:
-    uint64_t LookupUidByHash(const uint32_t *hash);
-    uint64_t LookupUidByHash(const NameHash *hash);
-};
+#include "core/UidlManager.h"
 
-struct SpolProvider {
-    uint16_t FindPackageIndexByUid(uint64_t uid);
-};
-
-struct ShiftTerrainManager {
-    uint8_t         m_pad00000[0x165C0];
-    SpoolCentrePos *m_spoolCentres[2];    // +0x165C0
-    int32_t         m_spoolCentreCount;   // +0x165C8
-    SpoolCentrePos *m_primarySpoolCentre; // +0x165CC
-};
+#include "world/SpolProvider.h"
 
 struct SpoolSystem {
     void UnrequestEntityWrapper(int32_t category, uint16_t entityId, uint32_t arg3, uint32_t arg4);
@@ -311,7 +300,7 @@ struct VehiclePartFragment : public PhysicsPropFragment {
     uint8_t    m_pad110[0x08];// total 0x118
 
     __forceinline Mat44fEx GetLocalOffsetMat() const { return m_localOffsetMat; }
-    ~VehiclePartFragment();
+    __forceinline ~VehiclePartFragment() {}
     void Tick();
     bool IsAlive();
     void BuildRenderSubmission(FragmentRenderSubmission *outSub);

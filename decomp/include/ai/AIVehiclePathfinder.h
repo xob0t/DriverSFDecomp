@@ -2,6 +2,7 @@
 #define DSF_DECOMP_AI_VEHICLE_PATHFINDER_H
 
 #include "common/dsf_base.h"
+#include "common/RoadSegment.h"
 #include "ai/AIRoute.h"
 #include "ai/AIDrivingParams.h"
 #include "ai/AIVec4.h"
@@ -16,7 +17,6 @@
 
 // Forward declarations
 class GameVehicle;
-class RoadSegment;
 class CityLockManager;
 class AIRoadNetwork;
 class AIManager;
@@ -47,16 +47,6 @@ AIVec4 Vec4_MulAssignReturn_Impl(AIVec4 &dst, const AIVec4 &rhs);
 // ---------------------------------------------------------------------------
 // RoadSegment
 // ---------------------------------------------------------------------------
-class RoadSegment {
-public:
-    float   m_length;       // +0x00
-    uint8_t m_pad_04[0x30]; // +0x04..+0x33 (stride = 0x34)
-
-    uint32_t GetIndex() const;
-};
-DSF_AI_STATIC_ASSERT(sizeof(RoadSegment) == 0x34, road_segment_size);
-
-extern RoadSegment *g_RoadSegmentTable;
 
 #include "ai/AITrackedTarget.h"
 
@@ -198,7 +188,7 @@ inline bool AITrackedTargetArray::Contains(const GameVehicle *target) const {
 // ---------------------------------------------------------------------------
 #include "world/SpatialRoadProxy.h"
 
-typedef PtrHandleArg<SpatialRoadProxy>    SpatialRoadProxyHandle;
+
 typedef PtrHandleArg<GameVehicle>         GameVehicleHandle;
 typedef PtrHandleArg<AIVehicleController> ControllerHandle;
 
@@ -206,7 +196,7 @@ class GameVehicle {
 public:
     void *m_vftable; // +0x00
     GameVehicleHandle      GetParentVehicle() const;
-    SpatialRoadProxyHandle GetSpatialRoadProxy() const;
+    PtrHandleArg<SpatialRoadProxy> GetSpatialRoadProxy() const;
     void                   DetachTrailer(bool8_t flag);
     void                   SetControlMode(uint32_t mode);
 };
@@ -261,10 +251,10 @@ DSF_AI_STATIC_ASSERT(offsetof(AIRouteGoal, m_goalType) == 0x94, airoutegoal_type
 // ---------------------------------------------------------------------------
 // AIRouteDifficultyConfig
 // ---------------------------------------------------------------------------
-extern float g_AIRouteDifficultyWeight0Lut[8];
-extern float g_AIRouteDifficultyWeight1Lut[8];
-extern float g_AIRouteDifficultyWeight2Lut[8];
-extern float g_AIRouteDifficultyWeight3Lut[8];
+extern const float g_AIRouteDifficultyWeight0Lut[8];
+extern const float g_AIRouteDifficultyWeight1Lut[8];
+extern const float g_AIRouteDifficultyWeight2Lut[8];
+extern const float g_AIRouteDifficultyWeight3Lut[8];
 
 struct AIRouteDifficultyConfig {
     float                         m_costWeights[4];       // +0x00
@@ -282,10 +272,11 @@ struct AIRouteDifficultyConfig {
     AIRouteDifficultyConfig() {
         ResetHistory();
         m_currentPreset = 1;
+        // The default uses entry 1 of table 3 for all three 250.0 weights.
         m_costWeights[3] = g_AIRouteDifficultyWeight3Lut[1];
-        m_costWeights[2] = g_AIRouteDifficultyWeight2Lut[1];
+        m_costWeights[2] = g_AIRouteDifficultyWeight3Lut[1];
         m_costWeights[0] = g_AIRouteDifficultyWeight0Lut[1];
-        m_costWeights[1] = g_AIRouteDifficultyWeight1Lut[1];
+        m_costWeights[1] = g_AIRouteDifficultyWeight3Lut[1];
     }
 
     __declspec(noinline) void SetPreset(AIVehicleController * volatile controller, int32_t preset);
@@ -499,6 +490,17 @@ DSF_AI_STATIC_ASSERT(offsetof(AIManager, m_lowLevelDynamicManager) == 0x72030, a
 
 class AIRoadNetwork {
 public:
+    uint16_t m_bucket0Roads[360];
+    uint32_t m_bucket0Count;
+    uint16_t m_bucket1Connectors[120];
+    uint32_t m_bucket1Count;
+    uint16_t m_bucket2Freeways[300];
+    uint32_t m_bucket2Count;
+    uint16_t m_bucket3Special[256];
+    uint32_t m_bucket3Count;
+
+    void ClearBuckets();
+    void ClearBucketsAlt();
     AIRoadHandle GetVehicleRoadHandle(GameVehicle *veh) const;
     AIRoadHandle GetVehicleRoadLocationSimple(GameVehicleHandle veh, float *outDist, float *outLat) const;
 };
@@ -588,5 +590,226 @@ DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_invS
 DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_flags) == 0x24, VehicleTrajectoryBuffer_m_flags);
 DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(SpatialRoadProxy, m_roadSegment) == 0x78, SpatialRoadProxy_m_roadSegment);
 #undef DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(AIRoadNetwork, m_bucket0Count) == 0x2D0, road_bucket0);
+DSF_LAYOUT_ASSERT(offsetof(AIRoadNetwork, m_bucket1Count) == 0x3C4, road_bucket1);
+DSF_LAYOUT_ASSERT(offsetof(AIRoadNetwork, m_bucket2Count) == 0x620, road_bucket2);
+DSF_LAYOUT_ASSERT(offsetof(AIRoadNetwork, m_bucket3Count) == 0x824, road_bucket3);
+
+struct RouteSearchEndpoint {
+    float x;
+    float z;
+    uint32_t packed_road_dir_side;
+    float road_dist;
+    float extra_cost;
+    uint8_t pad14[4];
+
+    RouteSearchEndpoint();
+    bool DominatesOrMatches(const RouteSearchEndpoint &other) const;
+    bool MatchesGoal(const RouteSearchEndpoint &goal) const;
+};
+
+DSF_LAYOUT_ASSERT(sizeof(RouteSearchEndpoint) == 0x18, route_endpoint_size);
+DSF_LAYOUT_ASSERT(offsetof(RouteSearchEndpoint, packed_road_dir_side) == 0x8, RouteSearchEndpoint_packed_road_dir_side);
+DSF_LAYOUT_ASSERT(offsetof(RouteSearchEndpoint, road_dist) == 0xC, RouteSearchEndpoint_road_dist);
+DSF_LAYOUT_ASSERT(offsetof(RouteSearchEndpoint, extra_cost) == 0x10, RouteSearchEndpoint_extra_cost);
+
+class AIVehicleObstacleGatherer {
+public:
+    AIRoute *route;
+    AIVehicleController *controller;
+    uint8_t pad08[0x94];
+    AIVehicleObstacleGatherer *self;
+
+    AIVehicleObstacleGatherer();
+};
+
+class AIRouteNode {
+public:
+    uint32_t field00;
+    uint8_t pad04[4];
+    uint32_t field08;
+    uint8_t pad0C[12];
+    uint16_t roadId;
+    uint16_t flags;
+
+    void Init(uint16_t id, int32_t reverse, uint16_t extraFlags, bool8_t special);
+};
+
+class HighLevelAIRoute;
+class AStarRoadCostEvaluator {
+public:
+    uint8_t goals[0x1E0];
+    uint32_t goalCount;
+    uint8_t pad1E4[4];
+    float offroadPenalty;
+    float preferredWidth;
+    float avoidPenalty;
+    void *graphData;
+    void *dynamicCostContext;
+    const HighLevelAIRoute *routeRequest;
+    uint16_t forbiddenRoad;
+    bool8_t flag202;
+    bool8_t flag203;
+    bool8_t preferStraight;
+
+    AStarRoadCostEvaluator();
+    void ClearContext();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleObstacleGatherer, route) == 0x0, AIVehicleObstacleGatherer_route);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleObstacleGatherer, controller) == 0x4, AIVehicleObstacleGatherer_controller);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleObstacleGatherer, self) == 0x9C, AIVehicleObstacleGatherer_self);
+DSF_LAYOUT_ASSERT(offsetof(AIRouteNode, field00) == 0x0, AIRouteNode_field00);
+DSF_LAYOUT_ASSERT(offsetof(AIRouteNode, field08) == 0x8, AIRouteNode_field08);
+DSF_LAYOUT_ASSERT(offsetof(AIRouteNode, roadId) == 0x18, AIRouteNode_roadId);
+DSF_LAYOUT_ASSERT(offsetof(AIRouteNode, flags) == 0x1A, AIRouteNode_flags);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, goalCount) == 0x1E0, AStarRoadCostEvaluator_goalCount);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, offroadPenalty) == 0x1E8, AStarRoadCostEvaluator_offroadPenalty);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, preferredWidth) == 0x1EC, AStarRoadCostEvaluator_preferredWidth);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, avoidPenalty) == 0x1F0, AStarRoadCostEvaluator_avoidPenalty);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, graphData) == 0x1F4, AStarRoadCostEvaluator_graphData);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, dynamicCostContext) == 0x1F8, AStarRoadCostEvaluator_dynamicCostContext);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, routeRequest) == 0x1FC, AStarRoadCostEvaluator_routeRequest);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, forbiddenRoad) == 0x200, AStarRoadCostEvaluator_forbiddenRoad);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, flag202) == 0x202, AStarRoadCostEvaluator_flag202);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, flag203) == 0x203, AStarRoadCostEvaluator_flag203);
+DSF_LAYOUT_ASSERT(offsetof(AStarRoadCostEvaluator, preferStraight) == 0x204, AStarRoadCostEvaluator_preferStraight);
+
+struct AStarRouteNode {
+    AStarRouteNode *m_parent;     // +0x00
+    AStarRouteNode *m_child;      // +0x04
+    uint32_t        m_pad_08[2];  // +0x08..+0x0F
+    float           m_fScore;     // +0x10
+    uint32_t        m_pad_14[7];  // +0x14..+0x2F
+};
+DSF_LAYOUT_ASSERT(sizeof(AStarRouteNode) == 0x30, astar_node_size);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteNode, m_parent) == 0x00, astar_node_parent);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteNode, m_child) == 0x04, astar_node_child);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteNode, m_fScore) == 0x10, astar_node_fscore);
+
+struct AStarNodePool {
+    struct Link {
+        Link *prev;
+        Link *next;
+    };
+    struct Node : Link {
+        AStarRouteNode value;
+    };
+
+    Node    *m_freeHead;    // +0x00
+    uint32_t m_freeCount;   // +0x04
+    uint32_t m_activeCount; // +0x08
+    uint32_t m_pad_0C;      // +0x0C
+    Node     m_nodes[1121]; // +0x10..+0xF547
+    Link     m_sentinel;    // +0xF548..+0xF54F
+
+    void AllocNode(const AStarRouteNode &initVal);
+};
+DSF_LAYOUT_ASSERT(sizeof(AStarNodePool::Link) == 0x08, astar_pool_link_size);
+DSF_LAYOUT_ASSERT(sizeof(AStarNodePool::Node) == 0x38, astar_pool_node_size);
+DSF_LAYOUT_ASSERT(offsetof(AStarNodePool::Node, value) == 0x08, astar_pool_node_val);
+DSF_LAYOUT_ASSERT(offsetof(AStarNodePool, m_sentinel) == 0xF548, astar_pool_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(AStarNodePool) == 0xF550, astar_pool_size);
+
+class AStarRouteSearch {
+public:
+    AStarRouteNode *m_openHeap[300];   // +0x0000..+0x04AF
+    uint32_t        m_openCount;       // +0x04B0
+    AStarRouteNode *m_closedList[800]; // +0x04B4..+0x1133
+    uint32_t        m_closedCount;     // +0x1134
+    uint8_t         m_pad_1138[0x64];  // +0x1138..+0x119B
+    AStarRouteNode *m_startNode;       // +0x119C
+    AStarRouteNode *m_goalNode;        // +0x11A0
+    uint32_t        m_pad_11A4;        // +0x11A4
+    int32_t         m_state;           // +0x11A8
+    uint8_t         m_pad_11AC[0x0D];  // +0x11AC..+0x11B8
+    uint8_t         m_pathNodeCount;   // +0x11B9
+    uint8_t         m_pad_11BA[2];
+
+    int32_t ReconstructPath(AStarRouteNode *goalNode);
+};
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_openCount) == 0x04B0, astar_open_cnt);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_closedList) == 0x04B4, astar_closed);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_closedCount) == 0x1134, astar_closed_cnt);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_startNode) == 0x119C, astar_start);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_goalNode) == 0x11A0, astar_goal);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_state) == 0x11A8, astar_state);
+DSF_LAYOUT_ASSERT(offsetof(AStarRouteSearch, m_pathNodeCount) == 0x11B9, astar_path_cnt);
+DSF_LAYOUT_ASSERT(sizeof(AStarRouteSearch) == 0x11BC, astar_search_size);
+
+struct AIPotentialFieldGrid {
+    uint16_t cost_grid[2952];
+    uint8_t surface_nibble_grid[1476];
+
+    void SetCellSurfaceNibble(uint32_t cell, int8_t surface);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(AIPotentialFieldGrid, surface_nibble_grid) == 0x1710, potential_surface_tags);
+
+struct AIVehiclePredictionTask;
+struct AIVehiclePredictionData {
+    uint8_t      m_pad_000[0xBC8]; // +0x000..+0xBC7 (node +0x008..+0xBCF)
+    GameVehicle *m_vehicle;        // +0xBC8          (node +0xBD0)
+    uint8_t      m_pad_BCC[0x19];  // +0xBCC..+0xBE4 (node +0xBD4..+0xBEC)
+    bool8_t      m_isValid;        // +0xBE5          (node +0xBED)
+    uint8_t      m_pad_BE6[2];     // +0xBE6..+0xBE7 (node +0xBEE..+0xBEF)
+};
+
+DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionData, m_vehicle) == 0xBC8, pred_data_vehicle);
+DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionData, m_isValid) == 0xBE5, pred_data_valid);
+DSF_LAYOUT_ASSERT(sizeof(AIVehiclePredictionData) == 0xBE8, pred_data_size);
+#if defined(_MSC_VER) || defined(__clang__)
+DSF_LAYOUT_ASSERT(__alignof(AIVehiclePredictionData) == 4, pred_data_align);
+#endif
+
+
+struct PredictionLink {
+    PredictionLink *prev;
+    PredictionLink *next;
+};
+
+struct AIVehiclePredictionNode : PredictionLink {
+    AIVehiclePredictionData data;
+};
+
+DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionNode, data) == 8, prediction_data);
+DSF_LAYOUT_ASSERT(sizeof(AIVehiclePredictionNode) == 0xBF0, prediction_node_size);
+
+struct PredictionTaskArray24 {
+    AIVehiclePredictionTask *m_items[24]; // +0x00..+0x5F
+    uint32_t                 m_count;     // +0x60
+
+    AIVehiclePredictionTask **Begin() { return m_items; }
+    AIVehiclePredictionTask **End() { return m_items + m_count; }
+};
+
+DSF_LAYOUT_ASSERT(offsetof(PredictionTaskArray24, m_count) == 0x60, pred_task_arr_count);
+DSF_LAYOUT_ASSERT(sizeof(PredictionTaskArray24) == 0x64, pred_task_arr_size);
+#if defined(_MSC_VER) || defined(__clang__)
+DSF_LAYOUT_ASSERT(__alignof(PredictionTaskArray24) == 4, pred_task_arr_align);
+#endif
+
+
+struct AIVehiclePredictionManager {
+    void **m_vftable;
+    PredictionTaskArray24 m_pendingTasks;
+    uint32_t m_pad_68;
+    AIVehiclePredictionTask *m_activeTasks[1];
+    uint8_t m_pad_0070[0x2FE0];
+    PredictionLink m_entrySentinel;
+
+    PtrHandleArg<PredictionLink> FindEntryIter(GameVehicle *vehicle);
+    AIVehiclePredictionData *GetPredictionData(GameVehicle *vehicle);
+    PtrHandleArg<AIVehiclePredictionTask> PeekNextPendingTask();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionManager, m_pendingTasks) == 0x4, AIVehiclePredictionManager_m_pendingTasks);
+DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionManager, m_activeTasks) == 0x6C, AIVehiclePredictionManager_m_activeTasks);
+DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionManager, m_entrySentinel) == 0x3050, AIVehiclePredictionManager_m_entrySentinel);
+
+DSF_LAYOUT_ASSERT(sizeof(PredictionLink) == 8, prediction_link_size);
+DSF_LAYOUT_ASSERT(offsetof(PredictionLink, next) == 4, prediction_link_next);
+DSF_LAYOUT_ASSERT(offsetof(PredictionTaskArray24, m_items) == 0, prediction_items);
 
 #endif // DSF_DECOMP_AI_VEHICLE_PATHFINDER_H

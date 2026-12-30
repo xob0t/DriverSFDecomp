@@ -138,8 +138,26 @@ void CommentaryEvent::BindData(CommentaryEventData *data) {
 }
 
 // =========================================================================
-// 3. CommentaryBankPool<20> & CommentaryBankPool<60> (8 functions)
+// 3. CommentaryBankPool<20> & CommentaryBankPool<60> (10 functions)
 // =========================================================================
+
+// FUNCTION: DRIVER 0x00731630 SIZE 0x52
+template <>
+__declspec(noinline) CommentaryBankPool<20>::CommentaryBankPool() {
+    m_count = 0;
+    for (int i = 0; i < 20; ++i)
+        m_banks[i].Clear();
+    m_count = 0;
+}
+
+// FUNCTION: DRIVER 0x007316F0 SIZE 0x52
+template <>
+__declspec(noinline) CommentaryBankPool<60>::CommentaryBankPool() {
+    m_count = 0;
+    for (int i = 0; i < 60; ++i)
+        m_banks[i].Clear();
+    m_count = 0;
+}
 
 // FUNCTION: DRIVER 0x007313A0
 template <>

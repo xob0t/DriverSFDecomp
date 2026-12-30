@@ -856,3 +856,8 @@ int32_t __cdecl LuaWrap_PropSystem_SmashStaticProp(lua_State *L) {
     }
     return 0;
 }
+
+// PC 1.04 zero-filled storage.
+LuaEnumTable g_MarkerTypeEnums = {}; // 0x0123B960
+LuaEnumTable g_MarkerIconEnums = {}; // 0x0123B968
+LuaEnumTable g_MarkerAnimTypeEnums = {}; // 0x0123B970

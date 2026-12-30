@@ -10,6 +10,7 @@
 #include "common/VehicleDeletionListener.h"
 #include "ai/PtrHandleArg.h"
 #include "vehicle/BitFlags16.h"
+#include "vehicle/VehicleControlAndCallbacks.h"
 #include "vehicle/GameVehicleTuningOverrides.h"
 #include "vehicle/PhysicsVehicleHandle.h"
 #include "vehicle/TrajectoryVector.h"
@@ -22,27 +23,11 @@
 
 class GameVehicle;
 class PhysicsVehicle;
-class CarrierTrajectory;
 
-// Matches VehicleCarrierControlProxy::GetTrajectory (0x008E4BD0 in 000F07C5 / GameVehicleCore.h)
-struct TrajectoryHandle {
-    CarrierTrajectory *ptr;
-    TrajectoryHandle() : ptr(0) {}
-    TrajectoryHandle(CarrierTrajectory *p) : ptr(p) {}
-    TrajectoryHandle(const TrajectoryHandle &o) : ptr(o.ptr) {}
-};
+#include "vehicle/VehicleCarrierControlProxy.h"
 
-// Matches VehicleLightsComponent::HasActiveLights (0x008A7800 in GameVehicleExt.h)
-class VehicleLightsComponent {
-public:
-    bool HasActiveLights() const;
-};
+#include "vehicle/VehicleLightsComponent.h"
 
-// Matches VehicleCarrierControlProxy::GetTrajectory (0x008E4BD0 in GameVehicleCore.h)
-class VehicleCarrierControlProxy {
-public:
-    TrajectoryHandle GetTrajectory() const;
-};
 
 // Minimal view of AIVehicleController for performance bonus (+0xE74)
 class AIVehicleController {
@@ -79,40 +64,17 @@ public:
     AIVehicleController *m_controllerLink;           // +0x2BC
 
     PhysicsVehicleHandle GetPhysicsVehicle() const;
+    float GetLastTrackDisturbanceTime() const;
+    bool8_t HasSplineCollisionImpulse() const;
+    void ClearSplineCollisionImpulse();
+    uint8_t GetWheelAudioDamageFlag(int32_t wheelIndex) const;
     bool8_t IsOffSplineTrack() const;
     ObjPtrHandle<const PhysicsVehicle> GetPhysicsVehicleConst() const;
 };
 
-// 100-slot deduplicated active occupant model ID set
-class OccupantModelIdSet {
-public:
-    uint16_t m_modelIds[100]; // +0x00..+0xC7
-    uint16_t m_numEntries;    // +0xC8
-    uint16_t m_pad_CA;        // +0xCA
+#include "vehicle/CharacterOccupantModelMgr.h"
 
-    void Remove(int16_t modelId);
-};
-
-// TrackedNearbyVehicleSet: deletion listener + 64-slot pooled list of GameVehicle*
-struct TrackedVehiclePool64 {
-    dsf::PoolListNode<GameVehicle *> *m_freeHead;
-    uint32_t                          m_freeCount;
-    uint32_t                          m_activeCount;
-    dsf::PoolListNode<GameVehicle *>  m_nodes[64];
-    dsf::PoolListLink<GameVehicle *>  m_sentinel;
-};
-
-class TrackedNearbyVehicleSet : public IVehicleDeletionListener {
-public:
-    Vec4f                  m_centerPos;    // +0x004
-    float                  m_queryRadius;  // +0x014
-    uint8_t                m_pad_018[0x0C];// +0x018..+0x023
-    bool8_t                m_needsRefresh; // +0x024
-    uint8_t                m_pad_025[0x03];// +0x025..+0x027
-    TrackedVehiclePool64   m_vehicles;     // +0x028..+0x33B
-
-    void UnregisterDeletionListeners();
-};
+#include "vehicle/TrackedNearbyVehicleSet.h"
 
 // CVehicleSpecification view (matches VehicleSpecVsct.h size 0x49C0, +0x30E/+0x48DC proven in PC 1.04)
 class CVehicleSpecification {
@@ -165,7 +127,7 @@ public:
     void                       *m_carrierActor;             // +0x540
     int32_t                     m_simMode;                  // +0x544
     uint32_t                    m_visualLodHint;            // +0x548
-    void                       *m_controlProxyPlayer;       // +0x54C
+    VehicleManualControlProxy  *m_controlProxyPlayer;       // +0x54C
     VehicleCarrierControlProxy *m_controlProxyMode2;        // +0x550
     uint32_t                    m_controlMode;              // +0x554
     void                       *m_renderDamageComponent;    // +0x558
@@ -181,7 +143,8 @@ public:
     uint8_t                     m_hideReasonMask;           // +0x5D8
     uint8_t                     m_pad_5D9;                  // +0x5D9
     uint8_t                     m_colourIndex;              // +0x5DA
-    uint8_t                     m_pad_5DB[0x12];            // +0x5DB..+0x5EC
+    uint8_t                     m_pad_5DB[0x11];            // +0x5DB..+0x5EB
+    bool8_t                     m_damageGraceGuard;         // +0x5EC
     bool8_t                     m_hasValidTowedRenderMat;   // +0x5ED
     uint8_t                     m_pad_5EE[0x02];            // +0x5EE..+0x5EF
     bool                        m_sirenActive;              // +0x5F0
@@ -193,12 +156,29 @@ public:
     bool8_t IsSplineFollowerDeviated() const;
     ObjPtrHandle<const PhysicsVehicle> GetPhysicsVehicleConst() const;
 
+    float GetSplineDeviationTime() const;
+    bool8_t HasSplineCollisionEvent() const;
+    void ClearSplineCollisionEvent();
+    uint8_t GetWheelAudioDamageFlag(int32_t wheelIndex) const;
+    void SetThrottle(float value);
+    void SetSteering(float value);
+    void SetBrakeOrBurnout(float value);
+    DynamicVehicleActor **CopyDynamicActorPtr(DynamicVehicleActor **outActor) const;
+    void SetHandbrake(bool8_t engaged);
+    void SetHornOrSirenInput(bool8_t pressed);
+    void SetBoostInput(bool8_t boost);
+    void ApplyControlInput(const VehicleControlInput *input);
+    const VehicleControlInput *GetControlInput() const;
+
     // Target methods
     Vec4f GetPlayerGlowColor(int32_t playerIndex) const;
     bool IsOccupantSeatOverrideActive(uint8_t seatIndex) const;
     bool HasSavedOccupantBackup(uint8_t seatIndex) const;
     PtrHandleArg<void> GetZapFlashSlot(int32_t playerIndex) const;
     void SetZapFlashSlot(int32_t playerIndex, void *slotPtr);
+    void SetDamageGraceGuard(bool8_t enabled);
+    bool8_t GetDamageGraceGuard() const;
+    float GetNonPlayerDamageCap() const;
     void SetNonPlayerDamageCap(float cap);
     void SetDynamicActorControllerLink(AIVehicleController *aiController);
     void SetVisualLodHint(uint32_t lodHint);
@@ -241,11 +221,14 @@ DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_renderWorldMatrix) == 0x0F0, gv_p2_ren
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_length) == 0x4C4, gv_p2_length);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_lastRenderLodDistance) == 0x4F8, gv_p2_lod_dist);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_lastRenderMatrixTime) == 0x500, gv_p2_mat_time);
+DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_damageGraceGuard) == 0x5EC, gv_p2_damage_grace);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_nonPlayerDamageCap) == 0x528, gv_p2_dmg_cap);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_cachedLightMask) == 0x530, gv_p2_light_mask);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_dynamicActor) == 0x53C, gv_p2_dyn_actor);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_simMode) == 0x544, gv_p2_sim_mode);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_visualLodHint) == 0x548, gv_p2_lod_hint);
+DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_controlProxyPlayer) == 0x54C, gv_p2_manual_proxy);
+DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_controlMode) == 0x554, gv_p2_control_mode);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_controlProxyMode2) == 0x550, gv_p2_ctrl_proxy);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_lightsComponent) == 0x55C, gv_p2_lights);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_zapFlashSlots) == 0x568, gv_p2_zap_slots);

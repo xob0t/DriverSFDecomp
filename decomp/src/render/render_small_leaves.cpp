@@ -1,3 +1,6 @@
+#include "render/ShiftRenderState.h"
+#include "render/ImposterViewport.h"
+#include "render/SkidmarkRibbon.h"
 #include "render/RenderSmallLeaves.h"
 #include "render/RenderD3DGeometry.h"
 #include <string.h>
@@ -236,4 +239,189 @@ bool __cdecl MaterialParam_MatchesDefault(
         } while (idx < count);
     }
     return false;
+}
+
+// FUNCTION: DRIVER 0x005310B0
+void SkidmarkRibbon::GetAABB(dsf_vec4f *out_min, dsf_vec4f *out_max) const
+{
+    *out_min = aabb_min;
+    *out_max = aabb_max;
+}
+
+// FUNCTION: DRIVER 0x00BB8FD0
+D3DIndexBuffer::D3DIndexBuffer() {
+    staging_buffer = 0;
+    locked_ptr = 0;
+    is_locked = 0;
+    is_uploaded = 0;
+}
+
+// FUNCTION: DRIVER 0x00BB8FF0
+D3DIndexBuffer::~D3DIndexBuffer() {}
+
+// FUNCTION: DRIVER 0x00BB90B0
+D3DVertexBuffer::D3DVertexBuffer() {
+    staging_buffer = 0;
+    locked_ptr = 0;
+    is_locked = 0;
+    is_uploaded = 0;
+}
+
+// FUNCTION: DRIVER 0x00BB90D0
+D3DVertexBuffer::~D3DVertexBuffer() {}
+
+// FUNCTION: DRIVER 0x00BB9160
+void *D3DVertexBuffer::GetDeclInfo() {
+    return vertex_decl_info;
+}
+
+// FUNCTION: DRIVER 0x00BB8BD0
+uint32_t D3DSurfaceView::GetWidth() const {
+    return width;
+}
+
+// FUNCTION: DRIVER 0x00BB8BE0
+uint32_t D3DSurfaceView::GetHeight() const {
+    return height;
+}
+
+// FUNCTION: DRIVER 0x0049CC70
+uint8_t __cdecl RenderPass_GetLayerIndexFromFlag(bool highLayer) {
+    return (highLayer != 0) * 4 + 3;
+}
+
+// FUNCTION: DRIVER 0x006AFC10
+void ImposterCard::SetHalfExtents(float width, float height) {
+    card_half_width = width;
+    card_half_height = height;
+    matrices_dirty = 1;
+}
+
+// FUNCTION: DRIVER 0x006B24F0
+ImposterViewport *ImposterManager::GetViewport(int index) {
+    return &viewports[index];
+}
+
+// FUNCTION: DRIVER 0x006B2500
+bool8_t ImposterManager::IsViewportInitialized(uint32_t index) const {
+    if (static_cast<int32_t>(index) >= 2) return 0;
+    return viewports[index].is_initialized;
+}
+
+// FUNCTION: DRIVER 0x006B2580
+void ImposterQuadVBGen::SetDimensions(float w, float h) {
+    width = w;
+    height = h;
+    is_dirty = 1;
+}
+
+// FUNCTION: DRIVER 0x006B2940
+void ImposterViewport::Enable() {
+    is_enabled = 1;
+    ring_reset_mask = 0xFFFFFFFF;
+}
+
+// FUNCTION: DRIVER 0x006B2C30
+uint64_t ImposterViewport::GetBlendMaterialUid(int) const {
+    return blend_material_uid;
+}
+
+// FUNCTION: DRIVER 0x006B5B30
+void ImposterSliceList::PushBack(const int16_t *value) {
+    ImposterSliceNode *node = free_head;
+    if (free_count) {
+        ImposterSliceNode *next = static_cast<ImposterSliceNode *>(node->prev);
+        if (&node->value) node->value = *value;
+        --free_count;
+        free_head = next;
+    } else {
+        if (&node->value) node->value = *value;
+        ++free_head;
+    }
+    ++count;
+    node->prev = sentinel.prev;
+    node->next = &sentinel;
+    sentinel.prev->next = node;
+    sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x006B5B90
+void ImposterSliceQueue::PushBack(const int16_t *value) {
+    ImposterSliceNode *node = free_head;
+    if (free_count) {
+        ImposterSliceNode *next = static_cast<ImposterSliceNode *>(node->prev);
+        if (&node->value) node->value = *value;
+        --free_count;
+        free_head = next;
+    } else {
+        if (&node->value) node->value = *value;
+        ++free_head;
+    }
+    ++count;
+    node->prev = sentinel.prev;
+    node->next = &sentinel;
+    sentinel.prev->next = node;
+    sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x006B5BF0
+void ImposterSliceQueue::PushFront(const int16_t *value) {
+    ImposterSliceNode *node = free_head;
+    if (free_count) {
+        ImposterSliceNode *next = static_cast<ImposterSliceNode *>(node->prev);
+        if (&node->value) node->value = *value;
+        --free_count;
+        free_head = next;
+    } else {
+        if (&node->value) node->value = *value;
+        ++free_head;
+    }
+    ++count;
+    node->prev = &sentinel;
+    node->next = sentinel.next;
+    sentinel.next->prev = node;
+    sentinel.next = node;
+}
+
+// FUNCTION: DRIVER 0x006B9880
+void FixedByteVector1000::Resize(uint32_t newSize, const uint8_t *value) {
+    if (newSize >= size && newSize > size) {
+        uint8_t *it = data + size;
+        uint8_t *end = data + newSize;
+        while (it != end) {
+            if (it) *it = *value;
+            ++it;
+        }
+    }
+    size = newSize;
+}
+
+// FUNCTION: DRIVER 0x006BDEB0
+void LightmapVolumeManager::Reset() {
+    debug_flag = 0;
+    state = 0;
+}
+
+// FUNCTION: DRIVER 0x006B2570
+uint64_t ImposterQuadVBGen::GetVbHandle() const {
+    return vb_handle;
+}
+
+// FUNCTION: DRIVER 0x006A6920
+ShadowSplitParams *ShadowCascadePass::GetSplitParams() {
+    return &m_splitParams;
+}
+
+// FUNCTION: DRIVER 0x0052FE80
+void SkidmarkManager::MoveRibbonFreeToActive(SkidmarkRibbon **ribbon) {
+    SkidmarkRibbon *prev = (*ribbon)->list_prev;
+    SkidmarkRibbon *next = (*ribbon)->list_next;
+    if (!prev) free_list_head = next;
+    else prev->list_next = next;
+    if ((*ribbon)->list_next) (*ribbon)->list_next->list_prev = (*ribbon)->list_prev;
+    (*ribbon)->state = 1;
+    if (active_list_head) active_list_head->list_prev = *ribbon;
+    (*ribbon)->list_next = active_list_head;
+    (*ribbon)->list_prev = 0;
+    active_list_head = *ribbon;
 }

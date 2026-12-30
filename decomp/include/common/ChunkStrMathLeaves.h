@@ -1,6 +1,7 @@
 #ifndef DSF_CHUNKSTRMATHLEAVES_H
 #define DSF_CHUNKSTRMATHLEAVES_H
 
+#include "common/RoadSegment.h"
 #include "common/dsf_base.h"
 #include "common/dsf_math.h"
 #include <new>
@@ -19,91 +20,9 @@ extern int32_t __cdecl WStr_CopySafe(uint16_t *dst, uint32_t dstCount, const uin
 // TrafficAvoidanceManager Containers (TU-28)
 // =========================================================================
 
-class GameVehicle;
-struct LaneTrackData;
+#include "vehicle/TrafficAvoidanceMaps.h"
+
 struct LaneTrackDataEntry;
-
-struct TrafficAvoidanceOnlineMapEntry {
-    int32_t        m_playerId;     // +0x00
-    LaneTrackData *m_trackData[2]; // +0x04
-};
-
-struct TrafficAvoidanceOnlineMapNode {
-    TrafficAvoidanceOnlineMapNode *m_prev;  // +0x00
-    TrafficAvoidanceOnlineMapNode *m_next;  // +0x04
-    TrafficAvoidanceOnlineMapEntry m_entry; // +0x08
-};
-
-struct TrafficAvoidanceOnlineMapSentinel {
-    TrafficAvoidanceOnlineMapNode *m_prev; // +0x00
-    TrafficAvoidanceOnlineMapNode *m_next; // +0x04
-};
-
-struct TrafficAvoidanceOnlineMapRange {
-    TrafficAvoidanceOnlineMapNode *first;  // +0x00
-    TrafficAvoidanceOnlineMapNode *second; // +0x04
-};
-
-struct TrafficAvoidanceOnlineMap {
-    TrafficAvoidanceOnlineMapNode    *m_poolFreeHead;  // +0x00
-    uint32_t                          m_poolFreeCount; // +0x04
-    uint32_t                          m_activeCount;   // +0x08
-    TrafficAvoidanceOnlineMapNode     m_nodes[8];      // +0x0C..+0xAB
-    TrafficAvoidanceOnlineMapSentinel m_sentinel;      // +0xAC..+0xB3
-
-    // 0x008FAD10 (SIZE 0x49)
-    TrafficAvoidanceOnlineMapRange *EqualRange(
-        TrafficAvoidanceOnlineMapRange *out,
-        const int32_t &playerId) const;
-};
-
-DSF_LAYOUT_ASSERT(sizeof(TrafficAvoidanceOnlineMapEntry) == 0x0C, ta_online_entry_size);
-DSF_LAYOUT_ASSERT(sizeof(TrafficAvoidanceOnlineMapNode) == 0x14, ta_online_node_size);
-DSF_LAYOUT_ASSERT(offsetof(TrafficAvoidanceOnlineMapNode, m_entry) == 0x08, ta_online_node_entry);
-DSF_LAYOUT_ASSERT(offsetof(TrafficAvoidanceOnlineMap, m_nodes) == 0x0C, ta_online_map_nodes);
-DSF_LAYOUT_ASSERT(offsetof(TrafficAvoidanceOnlineMap, m_sentinel) == 0xAC, ta_online_map_sentinel);
-DSF_LAYOUT_ASSERT(sizeof(TrafficAvoidanceOnlineMap) == 0xB4, ta_online_map_size);
-
-struct TrafficAvoidanceVehicleMapEntry {
-    GameVehicle   *m_vehicle;   // +0x00
-    LaneTrackData *m_trackData; // +0x04
-};
-
-struct TrafficAvoidanceVehicleMapNode {
-    TrafficAvoidanceVehicleMapNode *m_prev;  // +0x00
-    TrafficAvoidanceVehicleMapNode *m_next;  // +0x04
-    TrafficAvoidanceVehicleMapEntry m_entry; // +0x08
-};
-
-struct TrafficAvoidanceVehicleMapSentinel {
-    TrafficAvoidanceVehicleMapNode *m_prev; // +0x00
-    TrafficAvoidanceVehicleMapNode *m_next; // +0x04
-};
-
-struct TrafficAvoidanceVehicleMapRange {
-    TrafficAvoidanceVehicleMapNode *first;  // +0x00
-    TrafficAvoidanceVehicleMapNode *second; // +0x04
-};
-
-struct TrafficAvoidanceVehicleMap {
-    TrafficAvoidanceVehicleMapNode    *m_poolFreeHead;  // +0x00
-    uint32_t                           m_poolFreeCount; // +0x04
-    uint32_t                           m_activeCount;   // +0x08
-    TrafficAvoidanceVehicleMapNode     m_nodes[11];     // +0x0C..+0xBB
-    TrafficAvoidanceVehicleMapSentinel m_sentinel;      // +0xBC..+0xC3
-
-    // 0x008FAE80 (SIZE 0x49)
-    TrafficAvoidanceVehicleMapRange *EqualRange(
-        TrafficAvoidanceVehicleMapRange *out,
-        GameVehicle * const &vehicle) const;
-};
-
-DSF_LAYOUT_ASSERT(sizeof(TrafficAvoidanceVehicleMapEntry) == 0x08, ta_veh_entry_size);
-DSF_LAYOUT_ASSERT(sizeof(TrafficAvoidanceVehicleMapNode) == 0x10, ta_veh_node_size);
-DSF_LAYOUT_ASSERT(offsetof(TrafficAvoidanceVehicleMapNode, m_entry) == 0x08, ta_veh_node_entry);
-DSF_LAYOUT_ASSERT(offsetof(TrafficAvoidanceVehicleMap, m_nodes) == 0x0C, ta_veh_map_nodes);
-DSF_LAYOUT_ASSERT(offsetof(TrafficAvoidanceVehicleMap, m_sentinel) == 0xBC, ta_veh_map_sentinel);
-DSF_LAYOUT_ASSERT(sizeof(TrafficAvoidanceVehicleMap) == 0xC4, ta_veh_map_size);
 
 struct LaneObstacleBucketPayload {
     uint32_t            m_laneId;      // +0x00
@@ -279,38 +198,13 @@ Vec2fAligned __cdecl Vec2_DirectionWithMetrics(
 // =========================================================================
 
 struct RoadGridCell {
-    uint32_t m_packed; // +0x00
+    uint16_t m_roadCount;      // +0x00
+    uint16_t m_firstRoadIndex; // +0x02
 };
 
-class RoadSegment {
-public:
-    float    m_totalLength;           // +0x00
-    uint16_t m_adjLinkStart[2];       // +0x04
-    uint16_t m_juncLinkStart[2];      // +0x08
-    uint16_t m_laneStart[2];          // +0x0C
-    uint16_t m_junctionIdx[2];        // +0x10
-    uint16_t m_junctionGeomIdx[2];    // +0x14
-    uint16_t m_firstSplineSectionIdx; // +0x18
-    uint16_t m_firstSidewalkLaneIdx;  // +0x1A
-    uint16_t m_nameOffset;            // +0x1C
-    uint8_t  m_adjLinkCount[2];       // +0x1E
-    uint8_t  m_juncLinkCount[2];      // +0x20
-    uint8_t  m_fwdLaneCount;          // +0x22
-    uint8_t  m_revLaneCount;          // +0x23
-    uint8_t  m_pad_24[2];             // +0x24
-    uint8_t  m_splineSectionCount;    // +0x26
-    uint8_t  m_laneStripCount;        // +0x27
-    uint8_t  m_pad_28;                // +0x28
-    uint8_t  m_drivabilityDirMask;    // +0x29
-    uint16_t m_flags;                 // +0x2A
-    uint16_t m_firstRampIdx;          // +0x2C
-    uint16_t m_pad_2E;                // +0x2E
-    uint16_t m_firstOverlapLinkIdx;   // +0x30
-    uint16_t m_overlapLinkCount;      // +0x32
-
-    uint8_t GetAdjacentLinkCount(int32_t endIdx) const;
-    uint8_t GetJunctionLinkCount(int32_t endIdx) const;
-};
+DSF_LAYOUT_ASSERT(sizeof(RoadGridCell) == 4, road_grid_cell_size);
+DSF_LAYOUT_ASSERT(offsetof(RoadGridCell, m_roadCount) == 0, road_grid_cell_road_count);
+DSF_LAYOUT_ASSERT(offsetof(RoadGridCell, m_firstRoadIndex) == 2, road_grid_cell_first_road_index);
 
 DSF_LAYOUT_ASSERT(sizeof(RoadSegment) == 0x34, road_segment_size);
 DSF_LAYOUT_ASSERT(offsetof(RoadSegment, m_adjLinkCount) == 0x1E, road_segment_adj_count);
@@ -345,5 +239,8 @@ DSF_LAYOUT_ASSERT(sizeof(RoadAtlas) == 0x20, road_atlas_size);
 
 // 0x00905FB0
 int32_t __cdecl RoadSegment_HasAnyEndpointLinks(const RoadSegment *road);
+
+uint32_t __cdecl SpoolBuffer_GetDefaultCapacity();
+float __cdecl Math_RadiansToRightAngles(float radians);
 
 #endif // DSF_CHUNKSTRMATHLEAVES_H

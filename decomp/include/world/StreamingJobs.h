@@ -1,0 +1,49 @@
+#ifndef DSF_STREAMING_JOBS_H
+#define DSF_STREAMING_JOBS_H
+
+#include "common/dsf_base.h"
+
+class ShiftGridTask {
+public:
+    void *model;                                // +0x00
+    uint32_t state;                             // +0x04
+    int32_t task_type;                          // +0x08
+    uint8_t opaque_0C[0xC];                     // +0x0C
+    uint8_t is_destroyed;                       // +0x18
+    uint8_t pending_release;                    // +0x19
+    uint8_t supports_soft_release;              // +0x1A
+    uint8_t opaque_1B[0x1];                     // +0x1B
+
+    uint32_t MarkDestroyed();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, model) == 0x00, ShiftGridTask_model);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, state) == 0x04, ShiftGridTask_state);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, task_type) == 0x08, ShiftGridTask_task_type);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, is_destroyed) == 0x18, ShiftGridTask_is_destroyed);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, pending_release) == 0x19, ShiftGridTask_pending_release);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, supports_soft_release) == 0x1A, ShiftGridTask_supports_soft_release);
+DSF_LAYOUT_ASSERT(sizeof(ShiftGridTask) == 0x1C, ShiftGridTask_size);
+
+class ShiftGridJob {
+public:
+    ShiftGridTask *task;                        // +0x00
+    uint32_t channel_index;                     // +0x04
+    void *assigned_cell;                        // +0x08
+    uint8_t is_releasing;                       // +0x0C
+    uint8_t load_failed;                        // +0x0D
+    uint8_t callback_registered;                // +0x0E
+    uint8_t opaque_0F[0x1];                     // +0x0F
+
+    ShiftGridJob();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, task) == 0x00, ShiftGridJob_task);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, channel_index) == 0x04, ShiftGridJob_channel_index);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, assigned_cell) == 0x08, ShiftGridJob_assigned_cell);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, is_releasing) == 0x0C, ShiftGridJob_is_releasing);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, load_failed) == 0x0D, ShiftGridJob_load_failed);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, callback_registered) == 0x0E, ShiftGridJob_callback_registered);
+DSF_LAYOUT_ASSERT(sizeof(ShiftGridJob) == 0x10, ShiftGridJob_size);
+
+#endif

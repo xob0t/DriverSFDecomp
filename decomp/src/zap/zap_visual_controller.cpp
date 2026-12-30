@@ -3,19 +3,19 @@
 // FUNCTION: DRIVER 0x007B82A0
 void ZapClipPlaneController::SetTargetForLevel(const ZapLevel &fromLevel, const ZapLevel &toLevel) {
     (void)fromLevel;
-    if (toLevel == g_ZapLevel_One || toLevel == g_ZapLevel_Two || toLevel == g_ZapLevel_Three) {
+    if (toLevel.value == g_ZapLevel_One || toLevel.value == g_ZapLevel_Two || toLevel.value == g_ZapLevel_Three) {
         m_nearZ[1] = m_nearZ[0];
         m_farZ[1] = m_farZ[0];
         m_nearZ[2] = m_nearZ[3];
         m_farZ[2] = m_farZ[3];
     }
-    if (toLevel == g_ZapLevel_Four) {
+    if (toLevel.value == g_ZapLevel_Four) {
         m_nearZ[1] = m_nearZ[0];
         m_farZ[1] = m_farZ[0];
         m_nearZ[2] = CameraClipPreset_GetNearPlane(4);
         m_farZ[2] = 30000.0f;
     }
-    if (toLevel == g_ZapLevel_Five) {
+    if (toLevel.value == g_ZapLevel_Five) {
         m_nearZ[1] = m_nearZ[0];
         m_farZ[1] = m_farZ[0];
         m_nearZ[2] = CameraClipPreset_GetNearPlane(5);

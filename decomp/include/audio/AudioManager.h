@@ -302,15 +302,7 @@ public:
     void UnloadAllFilePackages();
 };
 
-class LocalePackageManager {
-public:
-    uint8_t m_data[0x9C];
-
-    ~LocalePackageManager();
-    void RequestPackage(int32_t chapterId, void (__cdecl *cb)(void *), void *userData);
-    void RequestGlobalPackage(void (__cdecl *cb)(void *), void *userData);
-    void SignalLanguageChanged();
-};
+#include "common/LocalePackageManager.h"
 
 struct MixDuckFadeRamp {
     float step;

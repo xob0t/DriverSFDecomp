@@ -1,3 +1,4 @@
+#include "vehicle/VehicleLodSlot.h"
 #include <string.h>
 #include "vehicle/VehicleSpecMathCore.h"
 #include "common/SafeString.h"
@@ -8,7 +9,8 @@ inline void *operator new(size_t, void *p) { return p; }
 extern EngineInstance *g_Engine;
 extern EngineInstance *Engine_GetInstanceSlow();
 extern uint32_t g_AiEvadeTypeTable[25];
-extern VehicleSpecConfig g_DefaultVehicleSpecConfig;
+// The 607 VEdit defaults at 0x0144FF0C are the parameter array at +0x2960.
+VehicleSpecConfig g_DefaultVehicleSpecConfig; // 0x0144D5AC
 extern char g_VehicleConfigPathBuffer[260];
 
 extern void __cdecl VehicleSpec_GetModelNameOrUnknown(uint32_t modelId, char *dst, uint32_t dstSize);
@@ -745,5 +747,37 @@ void __cdecl VehicleShaderVariants_ApplyToMaterial(
             }
         }
         ++group;
+    }
+}
+
+// FUNCTION: DRIVER 0x005A7F20
+VehicleLodSlot::VehicleLodSlot() {
+    m_state = 0;
+    m_loadedModelId = -1;
+    m_requestedModelId = -1;
+    m_activeInterior = 0xFFFF;
+    m_activeExterior = 0xFFFF;
+    m_desiredInterior = 0xFFFF;
+    m_desiredExterior = 0xFFFF;
+    m_unloadingInterior = 0xFFFF;
+    m_unloadingExterior = 0xFFFF;
+    m_ageFrames = 0;
+    m_interiorReady = 0;
+    m_exteriorReady = 0;
+    m_isLocked = 0;
+}
+
+// FUNCTION: DRIVER 0x005A7FB0
+void VehicleLodSlot::Shutdown() {
+    m_state = 5;
+}
+
+// FUNCTION: DRIVER 0x005A7FC0
+void VehicleLodSlot::RequestModel(int32_t model) {
+    if (!m_isLocked) {
+        m_requestedModelId = model;
+        m_desiredInterior = static_cast<uint16_t>(static_cast<uint32_t>(model) + 1000);
+        m_desiredExterior = static_cast<uint16_t>(static_cast<uint32_t>(model) + 2000);
+        m_ageFrames = 0;
     }
 }

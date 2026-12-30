@@ -524,3 +524,6 @@ __declspec(noinline) void __cdecl Lua_RegisterPrint(lua_State *L) {
     lua_pushcclosure(L, Lua_PrintCallback, 0);
     lua_setfield(L, LUA_GLOBALSINDEX, "print");
 }
+
+// PC 1.04 zero-filled storage.
+char g_LuaErrorFormatBuffer[256] = {}; // 0x0122B540

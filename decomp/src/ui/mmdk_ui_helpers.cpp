@@ -157,3 +157,90 @@ int32_t GameResFont::FindKerningIndex(int32_t glyphIndex, uint16_t nextChar) con
     } while (m_fontHeader->m_glyphs[glyphIndex].m_kerningPairs[mid].m_nextChar != nextChar);
     return mid;
 }
+
+// FUNCTION: DRIVER 0x0071A360
+uint32_t MmDkAxisThresholdEval::IsPressed() {
+    if (m_button->IsPressed() || m_axis->GetValue() > m_threshold) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00714480
+void MmDkDisplay::SaveActiveTextureUid() {
+    m_savedTextureUid = m_activeTextureUid;
+}
+
+// FUNCTION: DRIVER 0x00714A60
+void MmDkDisplay::SetCustomFlag90(bool8_t value) {
+    m_customFlag90 = value;
+}
+
+// FUNCTION: DRIVER 0x00714A70
+void MmDkDisplay::SetCustomParam94(uint32_t value) {
+    m_customParam94 = value;
+}
+
+// PC 1.04 zero-filled storage.
+uint32_t g_MmDkClassId_016E51E0 = 0; // 0x016E51E0
+uint32_t g_MmDkClassId_016E51E8 = 0; // 0x016E51E8
+uint32_t g_MmDkClassId_016E51F0 = 0; // 0x016E51F0
+uint32_t g_MmDkClassId_016E5218 = 0; // 0x016E5218
+void *g_MmDkMathInstance = 0; // 0x016E5314
+int32_t g_MmDkDisplayWidth = 0; // 0x016E5378
+int32_t g_MmDkDisplayHeight = 0; // 0x016E537C
+
+// FUNCTION: DRIVER 0x00714150
+int32_t MmDkDisplay_GetScreenWidth() {
+    return g_MmDkDisplayWidth;
+}
+
+// FUNCTION: DRIVER 0x00714160
+int32_t MmDkDisplay_GetScreenHeight() {
+    return g_MmDkDisplayHeight;
+}
+
+// FUNCTION: DRIVER 0x0071D340
+uint32_t MmDk_GetClassId_016E51E0() {
+    return g_MmDkClassId_016E51E0;
+}
+
+// FUNCTION: DRIVER 0x0071E000
+uint32_t MmDk_GetClassId_016E5218() {
+    return g_MmDkClassId_016E5218;
+}
+
+// FUNCTION: DRIVER 0x0071E050
+uint32_t MmDk_GetClassId_016E51F0() {
+    return g_MmDkClassId_016E51F0;
+}
+
+// FUNCTION: DRIVER 0x00720C90
+uint32_t MmDk_GetClassId_016E51E8() {
+    return g_MmDkClassId_016E51E8;
+}
+
+// FUNCTION: DRIVER 0x0071DF20
+void *MmDk_GetMathInstance() {
+    return g_MmDkMathInstance;
+}
+
+// FUNCTION: DRIVER 0x0071A330
+uint32_t MmDkIInput::GetRepeatIntervalMs() const {
+    return 120;
+}
+
+// FUNCTION: DRIVER 0x0071A340
+uint32_t MmDkIInput::GetRepeatDelayMs() const {
+    return 500;
+}
+
+// FUNCTION: DRIVER 0x0071A350
+uint32_t MmDkIInput::GetLongPressDelayMs() const {
+    return 2000;
+}
+
+// FUNCTION: DRIVER 0x0071D330
+void MmDkHandle::Assign(const MmDkHandle *other) {
+    m_value = other->m_value;
+}

@@ -1,3 +1,5 @@
+#include "common/GameWorldCoordinator.h"
+#include "common/dsf_base.h"
 #include "common/ScalarFloatInVec.h"
 #include "world/WorldCutsceneFx1Hop.h"
 
@@ -48,4 +50,25 @@ CameraSceneOutput::CameraSceneOutput() {
     m_upVector = Vec4fInit(0.0f, 1.0f, 0.0f, 0.0f);
     m_behaviourType = 0;
     *static_cast<volatile uint32_t *>(&m_extraParam438) = 0;
+}
+
+// FUNCTION: DRIVER 0x00499EC0
+void GameWorldCoordinator::TickPausedClock() {
+    m_simTime += 1.0f / 120.0f;
+}
+
+struct KeyframeTrack {
+    uint8_t m_pad00[0x0C];
+    float m_duration;
+    uint8_t m_pad10[0x0C];
+
+    void Reset();
+};
+
+DSF_LAYOUT_ASSERT(sizeof(KeyframeTrack) == 0x1C, keyframe_track_size);
+DSF_LAYOUT_ASSERT(offsetof(KeyframeTrack, m_duration) == 0x0C, keyframe_duration);
+
+// FUNCTION: DRIVER 0x00596AC0
+void KeyframeTrack::Reset() {
+    m_duration = 0.0f;
 }

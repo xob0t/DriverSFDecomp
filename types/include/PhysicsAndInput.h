@@ -47,7 +47,13 @@ typedef struct dsf_VehicleDynamics {
     float   tuning_param_1;          /* +0x0094 */
     float   performance_multiplier;  /* +0x0098 clamped [0.5f, 2.0f] */
     float   tuning_param_3;          /* +0x009C */
-    uint8_t _pad_00A0[0x11D0];
+    uint8_t _pad_00A0[0xCE0];
+    uint32_t wheel_count;              /* +0x0D80 */
+    uint8_t _pad_0D84[0x2C];
+    uint32_t wheels_in_contact_count;  /* +0x0DB0 */
+    uint8_t _pad_0DB4[0x04];
+    uint32_t loaded_wheels_count;      /* +0x0DB8 */
+    uint8_t _pad_0DBC[0x4B4];
     ptr32_t vehicle_spec;            /* +0x1270 dsf_VehicleSpec* */
     uint8_t _pad_1274[0xB8];
     ptr32_t havok_rigid_body;        /* +0x132C hkpRigidBody* */
@@ -224,21 +230,61 @@ typedef struct dsf_AkRumbleControllerDirectInput {
     ptr32_t di_device; /* +0x08 IDirectInputDevice8A* (Acquire at vt+0x1C) */
 } dsf_AkRumbleControllerDirectInput;
 
+/* Intrusive links and fixed-capacity action pools used by InputActionMap. */
+typedef struct dsf_InputActionLink {
+    ptr32_t prev;                       /* +0x00 dsf_InputActionLink* */
+    ptr32_t next;                       /* +0x04 dsf_InputActionLink* */
+} dsf_InputActionLink;
+
+typedef struct dsf_InputActionDigitalNode {
+    dsf_InputActionLink link;           /* +0x00 */
+    int32_t key;                        /* +0x08 */
+    ptr32_t value;                      /* +0x0C IDigitalInputActionEvaluator* */
+    bool8_t prev_pressed;                      /* +0x10 */
+    uint8_t padding[3];                 /* +0x11 */
+} dsf_InputActionDigitalNode;
+
+typedef struct dsf_InputActionUncachedNode {
+    dsf_InputActionLink link;           /* +0x00 */
+    int32_t key;                        /* +0x08 */
+    ptr32_t value;                      /* +0x0C IInputActionEvaluator* */
+} dsf_InputActionUncachedNode;
+
+typedef struct dsf_InputActionDigitalPool {
+    ptr32_t free_head;                 /* +0x000 */
+    uint32_t free_count;               /* +0x004 */
+    uint32_t active_count;             /* +0x008 */
+    dsf_InputActionDigitalNode nodes[128]; /* +0x00C */
+    dsf_InputActionLink sentinel;       /* +0xA0C */
+} dsf_InputActionDigitalPool;
+
+typedef struct dsf_InputActionUncachedPool {
+    ptr32_t free_head;                 /* +0x000 */
+    uint32_t free_count;               /* +0x004 */
+    uint32_t active_count;             /* +0x008 */
+    dsf_InputActionUncachedNode nodes[128]; /* +0x00C */
+    dsf_InputActionLink sentinel;       /* +0x80C */
+} dsf_InputActionUncachedPool;
+
+/* 32-bit addresses of IInputActionEvaluator objects, followed by their count. */
+typedef struct dsf_InputEvaluatorPtrArray {
+    ptr32_t entries[128];
+    uint32_t count;
+} dsf_InputEvaluatorPtrArray;
+
 /* InputActionMap created via ClassFactory(0x0B) */
 typedef struct dsf_InputActionMap {
-    uint8_t  action_pool_0[0xA14];     /* +0x0000 */
+    dsf_InputActionDigitalPool action_pool_0; /* +0x0000 */
     uint8_t  _pad_A14[0x04];
-    uint8_t  action_pool_1[0x814];     /* +0x0A18 */
+    dsf_InputActionUncachedPool action_pool_1;  /* +0x0A18 */
     uint8_t  _pad_122C[0x04];
-    uint8_t  action_pool_2[0x814];     /* +0x1230 */
+    dsf_InputActionUncachedPool action_pool_2;  /* +0x1230 */
     uint8_t  _pad_1A44[0x04];
     ptr32_t  action_profile_obj;       /* +0x1A48 ClassFactory 0xF0 */
     ptr32_t  action_remap_service;     /* +0x1A4C */
     ptr32_t  input_pad_handle;         /* +0x1A50 */
-    ptr32_t  owned_digital_evals[128]; /* +0x1A54 */
-    uint32_t owned_digital_eval_count; /* +0x1C54 */
-    ptr32_t  owned_analog_evals[128];  /* +0x1C58 */
-    uint32_t owned_analog_eval_count;  /* +0x1E58 */
+    dsf_InputEvaluatorPtrArray owned_digital_evals; /* +0x1A54; count +0x1C54 */
+    dsf_InputEvaluatorPtrArray owned_analog_evals;  /* +0x1C58; count +0x1E58 */
 } dsf_InputActionMap;
 
 /* 26 uint16_t ForceFeedback.ini parameters loaded into ProfileManager+0xD2..+0x105 (0x00505660) */
@@ -272,6 +318,9 @@ typedef struct dsf_ForceFeedbackProfileBlock {
 } dsf_ForceFeedbackProfileBlock;
 
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, performance_multiplier) == 0x98, "VehicleDynamics::performance_multiplier");
+DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, wheel_count) == 0xD80, "VehicleDynamics::wheel_count");
+DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, wheels_in_contact_count) == 0xDB0, "VehicleDynamics::wheels_in_contact_count");
+DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, loaded_wheels_count) == 0xDB8, "VehicleDynamics::loaded_wheels_count");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, vehicle_spec) == 0x1270, "VehicleDynamics::vehicle_spec");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, havok_rigid_body) == 0x132C, "VehicleDynamics::havok_rigid_body");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, barrel_roll_sign) == 0x13D0, "VehicleDynamics::barrel_roll_sign");
@@ -296,10 +345,33 @@ DSF_STATIC_ASSERT(offsetof(dsf_InputMgr, xi_poll_status) == 0x628, "InputMgr::xi
 DSF_STATIC_ASSERT(offsetof(dsf_InputMgr, poll_counter) == 0x640, "InputMgr::poll_counter");
 DSF_STATIC_ASSERT(offsetof(dsf_InputMgr, active_gamepad_mode) == 0x65E, "InputMgr::active_gamepad_mode");
 DSF_STATIC_ASSERT(offsetof(dsf_AkRumbleControllerDirectInput, di_device) == 0x08, "AkRumbleControllerDirectInput::di_device");
+DSF_STATIC_ASSERT(sizeof(dsf_InputActionLink) == 0x08, "InputActionLink size");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionLink, next) == 0x04, "InputActionLink::next");
+DSF_STATIC_ASSERT(sizeof(dsf_InputActionDigitalNode) == 0x14, "InputActionDigitalNode size");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionDigitalNode, key) == 0x08, "InputActionDigitalNode::key");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionDigitalNode, value) == 0x0C, "InputActionDigitalNode::value");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionDigitalNode, prev_pressed) == 0x10, "InputActionDigitalNode::prev_pressed");
+DSF_STATIC_ASSERT(sizeof(dsf_InputActionUncachedNode) == 0x10, "InputActionUncachedNode size");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionUncachedNode, key) == 0x08, "InputActionUncachedNode::key");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionUncachedNode, value) == 0x0C, "InputActionUncachedNode::value");
+DSF_STATIC_ASSERT(sizeof(dsf_InputActionDigitalPool) == 0xA14, "InputActionDigitalPool size");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionDigitalPool, nodes) == 0x0C, "InputActionDigitalPool::nodes");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionDigitalPool, sentinel) == 0xA0C, "InputActionDigitalPool::sentinel");
+DSF_STATIC_ASSERT(sizeof(dsf_InputActionUncachedPool) == 0x814, "InputActionUncachedPool size");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionUncachedPool, nodes) == 0x0C, "InputActionUncachedPool::nodes");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionUncachedPool, sentinel) == 0x80C, "InputActionUncachedPool::sentinel");
+DSF_STATIC_ASSERT(sizeof(dsf_InputEvaluatorPtrArray) == 0x204, "InputEvaluatorPtrArray size");
+DSF_STATIC_ASSERT(offsetof(dsf_InputEvaluatorPtrArray, count) == 0x200, "InputEvaluatorPtrArray::count");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, action_pool_0) == 0x0000, "InputActionMap::action_pool_0");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, action_pool_1) == 0x0A18, "InputActionMap::action_pool_1");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, action_pool_2) == 0x1230, "InputActionMap::action_pool_2");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, action_remap_service) == 0x1A4C, "InputActionMap::action_remap_service");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_digital_evals) == 0x1A54, "InputActionMap::owned_digital_evals");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_analog_evals) == 0x1C58, "InputActionMap::owned_analog_evals");
 DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, action_profile_obj) == 0x1A48, "InputActionMap::action_profile_obj");
 DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, input_pad_handle) == 0x1A50, "InputActionMap::input_pad_handle");
-DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_digital_eval_count) == 0x1C54, "InputActionMap::owned_digital_eval_count");
-DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_analog_eval_count) == 0x1E58, "InputActionMap::owned_analog_eval_count");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_digital_evals) + offsetof(dsf_InputEvaluatorPtrArray, count) == 0x1C54, "InputActionMap::owned_digital_eval_count");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_analog_evals) + offsetof(dsf_InputEvaluatorPtrArray, count) == 0x1E58, "InputActionMap::owned_analog_eval_count");
 DSF_STATIC_ASSERT(sizeof(dsf_InputActionMap) == 0x1E5C, "dsf_InputActionMap size");
 DSF_STATIC_ASSERT(sizeof(dsf_ForceFeedbackProfileBlock) == 0x34, "ForceFeedbackProfileBlock size (26 uint16_t)");
 

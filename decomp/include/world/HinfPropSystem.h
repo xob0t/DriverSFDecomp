@@ -2,7 +2,8 @@
 #define DSF_SPIKE_HINF_PROP_SYSTEM_H
 
 #include "world/PhysicsWorld.h"
-#include "dsf_decomp.h"
+#include "common/SimClock120Hz.h"
+#include "common/dsf_base.h"
 #include "audio/WwiseMotionManager.h"
 #include "common/InputActionMap.h"
 #include "world/PropMatrix.h"
@@ -12,6 +13,8 @@
 #include "world/PropTypeProxyStruct.h"
 #include "world/NonTrivialPtrArg.h"
 #include "world/RuntimePropLinks.h"
+#include "world/RuntimePropHandle.h"
+#include "lua/LuaVec4f.h"
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -75,12 +78,6 @@ struct ServiceHandle {
 // ============================================================================
 // External engine singletons & helpers
 // ============================================================================
-
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-};
 
 struct ProfileBlobData {
     uint8_t m_pad00[0x28];
@@ -163,6 +160,19 @@ extern void *g_HinfResourceTypeDesc;
 extern void *g_vftable_ResourceWrapperBase;
 extern void *g_vftable_SharedEmbeddedProvider;
 extern void *g_vftable_HinfResourceWrapper;
+
+class ChunkReader;
+
+// Prefix observed by Load and Unload. Its receiver is the wrapper subobject.
+struct HinfResourceWrapper {
+    unsigned char unknown_00[8];
+    void *m_data;
+    void Load(ChunkReader *reader, uint32_t entryIndex);
+    void Unload();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(HinfResourceWrapper, m_data) == 0x08, hinf_wrapper_data);
+DSF_LAYOUT_ASSERT(sizeof(HinfResourceWrapper) == 0x0C, hinf_wrapper_prefix);
 
 struct IProviderBase {
     virtual void VSlot00() {}
@@ -436,14 +446,9 @@ public:
 // Group 6: PropTypeProxy, PropFragmentProxy, PropSystem & RuntimeProp
 // ============================================================================
 
-struct PropMassPreset {
-    float m_mass;
-    float m_inertia[3];
-};
-
-extern PropMassPreset g_PropMassPresetLight;
-extern PropMassPreset g_PropMassPresetMedium;
-extern PropMassPreset g_PropMassPresetHeavy;
+extern float g_PropMassPresetLight;
+extern float g_PropMassPresetMedium;
+extern float g_PropMassPresetHeavy;
 extern float          g_PropBreakThresholdPreset0;
 extern float          g_PropBreakThresholdPreset1;
 
@@ -650,7 +655,7 @@ public:
     void DestroyRuntimePropInternal(RuntimeProp *prop, uint32_t arg);
     void UpdateActivePropVisuals();
     void DetachRuntimePropInternal(RuntimeProp *prop, uint32_t arg);
-    void DetachRuntimeProp(PropHandle *handle, uint32_t arg);
+    void DetachRuntimePropWithImpulse(const RuntimePropHandle *handle, const LuaVec4f *impulse);
     void InterpolateRuntimePropTransform(RuntimeProp *prop, const void *arg4, uint32_t arg5);
     void SetRuntimePropTransformStep(PropHandle handle, const void *arg4, uint32_t arg5);
     void DeleteRuntimeProp(PropHandle handle, uint32_t arg);

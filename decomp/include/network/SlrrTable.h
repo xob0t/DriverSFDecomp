@@ -15,6 +15,10 @@ public:
     SlrrEntry *m_entriesPtr;    // +0x04
     uint8_t   *m_stringDataPtr; // +0x08
 
+    SlrrTable();
+    ~SlrrTable();
+    void Reset();
+    const uint8_t *FindById(uint32_t stringId) const;
     SlrrEntry *BinarySearchEntry(uint32_t stringId) const;
 };
 

@@ -1,3 +1,5 @@
+#include "ai/AiBehaviourTreeLeaves.h"
+#include "ai/AIBarrierSegment.h"
 #include "ai/AiSmallLeaves.h"
 #include "ai/AiGridPathLeaves.h"
 #include "ai/AiMathVec4Leaves.h"
@@ -386,4 +388,334 @@ float __cdecl FastMath_Acos(float x) {
 // FUNCTION: DRIVER 0x00462A20
 void TrafficSplineTarget::SetTransform(const Mat44f *mat4) {
     m_transform = *mat4;
+}
+
+// FUNCTION: DRIVER 0x004195F0
+AIBarrierSegment &AIBarrierSegment::operator=(const AIBarrierSegment &rhs) {
+    m_pointA = rhs.m_pointA;
+    m_pointB = rhs.m_pointB;
+    m_extra[0] = rhs.m_extra[0];
+    m_extra[1] = rhs.m_extra[1];
+    m_extra[2] = rhs.m_extra[2];
+    m_extra[3] = rhs.m_extra[3];
+    m_spatialCellId = rhs.m_spatialCellId;
+    m_rayIntersectT = rhs.m_rayIntersectT;
+    return *this;
+}
+
+// FUNCTION: DRIVER 0x0046BB00
+void AIBTCondition::InitControllerPtr46BB00(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046BDC0
+void AIBTCondition::InitIsNearEndOfRoute(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046BFE0
+void AIBTCondition::InitNotPastStopTarget(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046C2A0
+void AIBTCondition::InitOnRouteWithinRoadWidth(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046C640
+void AIBTCondOffRoute::InitIsOffRouteOrWrongWay(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046D000
+void AIBTCondition::InitIsOutsideRoadBounds(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046D840
+void AIBTCondition::InitControllerPtr54(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046D8D0
+void AIBTCondition::InitControllerPtr46D8D0(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046D950
+void AIBTCondition::InitWithinStopRadius(AIVehicleController *p) {
+    controller = p;
+}
+
+// FUNCTION: DRIVER 0x0046C200
+void AIBTCondFlagMask::InitFlagMask(AIVehicleController *p, uint32_t v) {
+    controller = p;
+    flagMask = v;
+}
+
+// FUNCTION: DRIVER 0x0046D290
+void AIBTCondRouteTail::InitTargetPastRouteTail(AIVehicleController *p, int v) {
+    controller = p;
+    tailOffset = v;
+}
+
+// FUNCTION: DRIVER 0x0046D6E0
+void AIBTCondRouteTail::InitIsRouteTailNodeValid(AIVehicleController *p, int v) {
+    controller = p;
+    tailOffset = v;
+}
+
+// FUNCTION: DRIVER 0x0046D1C0
+void AIBTCondRouteCount::Init(AIVehicleController *p, uint8_t v) {
+    controller = p;
+    minNodes = v;
+}
+
+// FUNCTION: DRIVER 0x00466E70
+bool8_t AIBTNode::Start() {
+    isActive = 1;
+    ownerTree->currentNode = this;
+    return true;
+}
+
+// FUNCTION: DRIVER 0x00466E80
+bool8_t AIBTNode::Stop() {
+    AIBTNode *p = parent;
+    isActive = 0;
+    ownerTree->currentNode = p;
+    return true;
+}
+
+// FUNCTION: DRIVER 0x00444730
+uint32_t __cdecl AIManoeuvre_AlwaysTrue() {
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x0044C710
+void AIVehiclePredictionTask::Deactivate() {
+    if (m_active) {
+        m_active = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x0044C9F0
+AIVehiclePredictionTask::~AIVehiclePredictionTask() {
+    Deactivate();
+}
+
+// FUNCTION: DRIVER 0x00452480
+void AIRouteTransition::Reset() {
+    m_segmentCount = 0;
+}
+
+// FUNCTION: DRIVER 0x004663B0
+bool AIBTTree::HasNoRootNode() const {
+    return rootNode == 0;
+}
+
+// FUNCTION: DRIVER 0x004722F0
+void AIGroupFollowController::Init(AIVehicleGroup *group) {
+    m_owner = group;
+    m_params.m_resortTimer = 2.0f;
+}
+
+// FUNCTION: DRIVER 0x00472340
+void AIGroupFollowController::SetParams(const AIGroupFollowParams *params, bool8_t includeTimer) {
+    if (includeTimer) {
+        m_params = *params;
+    } else {
+        m_params.m_baseFollowDistance = params->m_baseFollowDistance;
+    }
+}
+
+// FUNCTION: DRIVER 0x00472480
+void AIGroupTakedownController::Init(AIVehicleGroup *group) {
+    m_owner = group;
+}
+
+// FUNCTION: DRIVER 0x004757C0
+float AIDynamicPathPlanner::SampleDistanceAtTime(float time) const {
+    uint32_t index = static_cast<uint32_t>(time * 20.0f);
+    if (index >= 39) index = 38;
+    float fraction = 20.0f * (time - static_cast<float>(index) * 0.05f);
+    return (1.0f - fraction) * m_distLut[index] + m_distLut[index + 1] * fraction;
+}
+
+// FUNCTION: DRIVER 0x004758F0
+float AIDynamicPathPlanner::SampleTimeAtDistance(float dist) const {
+    uint32_t hi = 39, lo = 0;
+    do {
+        uint32_t mid = (hi + lo) >> 1;
+        if (dist < m_distLut[mid]) hi = mid;
+        else lo = mid;
+    } while (hi - lo > 1);
+    float fraction;
+    if (m_distLut[hi] - m_distLut[lo] < 0.0001f) {
+        fraction = 0.0f;
+    } else {
+        fraction = (dist - m_distLut[lo]) / (m_distLut[hi] - m_distLut[lo]);
+    }
+    return (lo + fraction) * 0.05f;
+}
+
+// FUNCTION: DRIVER 0x004634A0
+int32_t AIBTTree::Update(float dt) {
+    if (!rootNode) return BT_FAILURE;
+    BTStatus status = rootNode->Tick(dt);
+    if (status != BT_RUNNING) {
+        rootNode->Stop();
+        currentNode = 0;
+    }
+    return status;
+}
+
+// FUNCTION: DRIVER 0x004634E0
+bool8_t AIBTTree::Start() {
+    AIBTNode *node = rootNode;
+    bool started = false;
+    if (node && node->isActive == static_cast<bool8_t>(started)) {
+        node->Start();
+        started = true;
+    }
+    return started;
+}
+
+// FUNCTION: DRIVER 0x00463520
+void AIBTTree::Restart() {
+    AIBTNode *node = rootNode;
+    if (node && node->isActive) {
+        node->Stop();
+        rootNode->Start();
+    }
+}
+
+// FUNCTION: DRIVER 0x00466E40
+void AIBTNode::Shutdown() {
+    if (isInitialized) {
+        if (isActive) Stop();
+        if (ownerTree->currentNode == this) ownerTree->currentNode = 0;
+        parent = 0;
+        ownerTree = 0;
+        isInitialized = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x00468230
+BTStatus AIBTConditionalExecNode::Tick(float dt) {
+    BTStatus status = BT_FAILURE;
+    if (condition->Evaluate()) status = child->Tick(dt);
+    return status;
+}
+
+// FUNCTION: DRIVER 0x00468CD0
+BTStatus AIBTTimedLoopNode::Tick(float dt) {
+    BTStatus status = BT_SUCCESS;
+    if (remainingTime > 0.0f) {
+        status = child->Tick(dt);
+        if (status == BT_SUCCESS) {
+            child->Stop();
+            child->Start();
+            status = BT_RUNNING;
+        }
+        remainingTime -= dt;
+    }
+    return status;
+}
+
+// FUNCTION: DRIVER 0x00468350
+BTStatus AIBTConditionalLoopNode::Tick(float dt) {
+    BTStatus status = BT_SUCCESS;
+    if (forceOnce || (checkBeforeFirst && (!precheckFirstOnly || hasExecuted)) || condition->Evaluate()) {
+        status = child->Tick(dt);
+        if (condition->Evaluate() && status == BT_SUCCESS) {
+            child->Stop();
+            child->Start();
+            status = BT_RUNNING;
+            forceOnce = 0;
+        }
+        hasExecuted = 1;
+    }
+    return status;
+}
+
+// FUNCTION: DRIVER 0x004689C0
+BTStatus AIBTSequenceWithFallback::Tick(float dt) {
+    if (!fallbackActive) {
+        if (primaryStarted) {
+            if (!continueCondition->Evaluate()) {
+                if (!fallbackActive) {
+                    child->Stop();
+                    fallbackChild->Start();
+                    fallbackActive = 1;
+                }
+            } else {
+                return child->Tick(dt);
+            }
+        } else {
+            if (entryCondition->Evaluate()) {
+                primaryStarted = 1;
+                child->Start();
+                return child->Tick(dt);
+            }
+            goto waiting;
+        }
+    }
+    return fallbackChild->Tick(dt);
+waiting:
+    return BT_RUNNING;
+}
+
+// PC 1.04 route preset tables. Indexed reads in SetPreset use four distinct bases.
+extern const float g_AIRouteDifficultyWeight2Lut[8] = { 250, 250, 250, 250, 250, 250, 250, 250 }; // 0x00DD68A4
+extern const float g_AIRouteDifficultyWeight0Lut[8] = { 500, 500, 500, 500, 500, 500, 500, 500 }; // 0x00DD68C4
+extern const float g_AIRouteDifficultyWeight3Lut[8] = { 250, 250, 250, 250, 250, 250, 250, 250 }; // 0x00DD68E4
+extern const float g_AIRouteDifficultyWeight1Lut[8] = { 250, 250, 250, 250, 250, 250, 250, 250 }; // 0x00DD6904
+
+// FUNCTION: DRIVER 0x00463550
+uint32_t AIBTTree::IsRunning() const {
+    return rootNode && rootNode->isActive ? 1 : 0;
+}
+
+// FUNCTION: DRIVER 0x00424460
+void AIMathVec4::SetX(AIVec4 xSplat) {
+    AIVec4 mask;
+    mask.u[0] = 0xFFFFFFFFu;
+    mask.u[1] = 0;
+    mask.u[2] = 0;
+    mask.u[3] = 0;
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, xSplat);
+}
+
+// FUNCTION: DRIVER 0x0041E410
+void AIMathVec4::SetY(AIVec4 ySplat) {
+    AIVec4 mask;
+    mask.u[0] = 0;
+    mask.u[1] = 0xFFFFFFFFu;
+    mask.u[2] = 0;
+    mask.u[3] = 0;
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, ySplat);
+}
+
+// FUNCTION: DRIVER 0x00419AC0
+void AIMathVec4::SetZ(AIVec4 zSplat) {
+    AIVec4 mask;
+    mask.u[0] = 0;
+    mask.u[1] = 0;
+    mask.u[2] = 0xFFFFFFFFu;
+    mask.u[3] = 0;
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, zSplat);
+}
+
+// FUNCTION: DRIVER 0x004178B0
+AIVec4 AIMathVec4::SplatW() const {
+    float value = w;
+    AIVec4 result;
+    result = AIVec4(value, value, value, value);
+    return result;
+}
+
+// FUNCTION: DRIVER 0x0041E3B0
+uint32_t AIMathVec4::IsLengthSqLessThan(float threshold) const {
+    return Vec4f_Dot4Splat(*this, *this).x < threshold * threshold ? 1 : 0;
 }

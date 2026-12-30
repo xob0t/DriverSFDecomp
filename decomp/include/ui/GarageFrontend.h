@@ -59,16 +59,16 @@ extern Engine *g_Engine;
 extern uint32_t g_ShaderConstId_LowResMapUv;
 extern uint32_t g_ShaderConstId_HiResMapAUv;
 extern uint32_t g_ShaderParam_HiResMapATexture;
-extern uint64_t g_HiResMapATextureUid;
+extern const uint64_t g_HiResMapATextureUid;
 extern uint32_t g_ShaderConstId_ShiftShadowUvTransform;
 extern uint32_t g_ShaderParam_ShiftShadowTexture;
-extern uint64_t g_HiResMapBTextureUid;
+extern const uint64_t g_HiResMapBTextureUid;
 extern ShaderParamBlock *g_WorldEnvironmentShaderParamBlock;
 extern uint32_t g_MmDkGlobalDisplayFlag;
 struct lua_State;
 extern lua_State *g_lua_State;
 extern MmDkRenderContext *g_MmDkActiveRenderContext;
-extern void *g_MmDkResourceBridge;
+extern MmDkResourceBridge *g_MmDkResourceBridge;
 
 #include "common/ServiceSlotRef.h"
 
@@ -179,11 +179,7 @@ public:
 
 #include "common/GamerTagManager.h"
 
-class WorldMarkerRenderer {
-public:
-    void RenderWorldPass();
-    void RenderHudOverlayPass();
-};
+#include "ui/WorldMarkerRenderer.h"
 
 class __declspec(align(8)) MinimapManager {
 public:
@@ -656,5 +652,7 @@ DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkScriptContext, m_activeFlag) == 0
 DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(GarageManager) == 0x3728, GarageManager_size);
 DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(MenuDescriptor) == 0x2C, MenuDescriptor_size);
 #undef DSF_GARAGE_FRONTEND_STATIC_ASSERT
+
+MmDkRenderContext *MmDk_GetActiveRenderContext();
 
 #endif // DSF_SPIKE_GARAGE_FRONTEND_H

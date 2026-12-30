@@ -66,3 +66,8 @@ void ProfileSaveTaskBase::OnDialogCallback(int32_t dialogEvent, SystemMessageDia
         }
     }
 }
+
+// FUNCTION: DRIVER 0x00836160
+uint32_t __cdecl ProfileTask_IsStorageDeviceError(int32_t status) {
+    return status == 3 || status == 4;
+}

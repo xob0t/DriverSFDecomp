@@ -1,3 +1,5 @@
+#include "common/PlatformUserId.h"
+#include "network/MatchmakingScoreTracker.h"
 #include "network/OnlineSessionBase.h"
 
 // =========================================================================
@@ -503,3 +505,108 @@ void OnlineSessionBaseManager::SetConnection(int32_t mode, bool8_t shutdownIfAct
         }
     }
 }
+
+// FUNCTION: DRIVER 0x004C38F0
+int32_t OnlineGameConfig::IsLoading() const {
+    return state == 1 || state == 2 || state == 3;
+}
+
+// FUNCTION: DRIVER 0x004C39F0
+bool OnlineGameConfig::IsReady() const {
+    return state == 4;
+}
+
+// FUNCTION: DRIVER 0x004E1820
+void NetMessenger::SetLocalChannel(void *channel) {
+    localChannel = channel;
+}
+
+// FUNCTION: DRIVER 0x004E1930
+int32_t NetMessenger::GetTotalChannelCount() {
+    int32_t count = remoteChannelCount;
+    if (localChannel != 0) ++count;
+    return count;
+}
+
+// FUNCTION: DRIVER 0x004EB940
+int32_t MatchmakingScoreTracker::GetAvgXP(int kind) {
+    switch (kind) {
+    case 0: return current_avg_xp;
+    case 1: return baseline_metrics[0];
+    case 2: return published_metrics[0];
+    default: return 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x004EB970
+int32_t MatchmakingScoreTracker::GetTimeToJoinScore(int kind) {
+    switch (kind) {
+    case 0: return current_time_to_join_score;
+    case 1: return baseline_metrics[1];
+    case 2: return published_metrics[1];
+    default: return 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x004EB9A0
+int32_t MatchmakingScoreTracker::GetMaxPlayerMetric(int kind) {
+    switch (kind) {
+    case 0: return current_max_player_metric;
+    case 1: return baseline_metrics[2];
+    case 2: return published_metrics[2];
+    default: return 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x004F7B00
+void MatchmakingTelemetry::SetTimeNoWait(uint32_t, int32_t value) {
+    search_stats_record.time_no_wait = value;
+}
+
+// FUNCTION: DRIVER 0x004F7B10
+void MatchmakingTelemetry::AddMergeCount(int32_t value) {
+    search_stats_record.merge_count += value;
+}
+
+// FUNCTION: DRIVER 0x004F7B30
+void MatchmakingTelemetry::RecordJoinFailure(int32_t reason) {
+    ++search_stats_record.join_failures;
+    search_stats_record.failure_reason = reason;
+}
+
+// FUNCTION: DRIVER 0x004F7B50
+void MatchmakingTelemetry::RecordPublicSessionCreation(const char *tag) {
+    ++search_stats_record.creations;
+    search_stats_record.access = 0;
+    search_stats_record.session_tag = tag;
+}
+
+// FUNCTION: DRIVER 0x004F7B70
+void MatchmakingTelemetry::RecordPrivateSessionCreation(const char *tag) {
+    ++search_stats_record.creations;
+    search_stats_record.session_tag = tag;
+    search_stats_record.access = 1;
+}
+
+// FUNCTION: DRIVER 0x004B86E0
+void MatchmakingSearchMgr::ResetAsyncAndJoinFlag() {
+    send_join_packet_after_url_update = 0;
+    m_opState = 0;
+    primary_async_result.status = 4;
+    primary_async_result.error_code = 0;
+    primary_async_result.error_subcode = 0;
+}
+
+// FUNCTION: DRIVER 0x004B66A0
+void HermesAsyncResult::NotifyCallbackIfDone() {
+    if (completion_callback && status != 1 && status != 4)
+        static_cast<HermesResultCallback *>(completion_callback)->Notify(this);
+}
+
+// FUNCTION: DRIVER 0x004BA370
+HermesMatchmakingParam *HermesMatchmakingParamVector::GetOrNull(uint32_t index) {
+    if (index >= count) return 0;
+    return &data[index];
+}
+
+const UserId g_InvalidPlatformUserId = { -1 }; // 0x00DE2240

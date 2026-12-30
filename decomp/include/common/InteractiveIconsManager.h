@@ -44,6 +44,7 @@ public:
     uint8_t               m_pad_312C[0x10C];        // +0x312C..+0x3237
 
     ~InteractiveIconsManager();
+    void SetZapMode(bool8_t enabled);
     int32_t GatherNeighborCells(int32_t centerCell, int32_t *outCells) const;
 };
 
@@ -56,6 +57,7 @@ DSF_LAYOUT_ASSERT(sizeof(ActiveInteractiveIcon) == 0x34, ActiveInteractiveIcon_s
 DSF_LAYOUT_ASSERT(offsetof(ActiveInteractiveIcon, m_entry) == 0x00, ActiveInteractiveIcon_entry);
 DSF_LAYOUT_ASSERT(offsetof(ActiveInteractiveIcon, m_activeProximities) == 0x24, ActiveInteractiveIcon_prox);
 DSF_LAYOUT_ASSERT(offsetof(ActiveInteractiveIcon, m_activeProximityCount) == 0x30, ActiveInteractiveIcon_proxCount);
+DSF_LAYOUT_ASSERT(offsetof(InteractiveIconsManager, m_isInZapMode) == 0x311D, iim_zap_mode);
 DSF_LAYOUT_ASSERT(sizeof(InteractiveIconsManager) == 0x3238, InteractiveIconsManager_size);
 DSF_LAYOUT_ASSERT(offsetof(InteractiveIconsManager, m_totalIconCount) == 0x26C0, iim_total);
 DSF_LAYOUT_ASSERT(offsetof(InteractiveIconsManager, m_activeBufferCount) == 0x30EC, iim_active);

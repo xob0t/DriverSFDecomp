@@ -74,6 +74,12 @@ public:
     uint8_t GetWheelAudioDamageFlag(int32_t wheelIndex) const;
     void TickTimers();
     void ResetTrackState();
+
+    bool8_t HasSplineCollisionImpulse() const;
+    void ClearSplineCollisionImpulse();
+    float GetLastTrackDisturbanceTime() const;
+    float GetTrailerRehitchCooldown() const;
+    void SetTrailerRehitchCooldown(float seconds);
 };
 
 struct DynamicVehicleTrajectoryInput {
@@ -199,6 +205,7 @@ public:
     int32_t         splash_burst_frames_remaining; // +0x14
     float           splash_burst_param;            // +0x18
 
+    VehicleTireSprayFX *ResetOwner();
     void QueueSplashBurst(const Vec4f *localPos, int32_t frameCount, float intensity);
     void Init(PhysicsVehicle *owner);
 };

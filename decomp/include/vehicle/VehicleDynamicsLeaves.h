@@ -118,6 +118,11 @@ public:
         const VehicleWheelSpec *spec,
         const VehicleStepForces *stepForces,
         uint32_t wheelCount);
+    int32_t GetSurfaceMaterialId() const;
+    float GetGroundLongitudinalSpeed() const;
+    void SetDrivenFlag(bool8_t driven);
+    void SetSurfaceSpeed(float speed);
+    void *GetContactFrame();
 };
 
 class VehicleDynamics {
@@ -140,7 +145,14 @@ public:
     float        m_throttleMinusBrake;        // +0x00C0
     float        m_dualPedalOverlap;          // +0x00C4
     float        m_throttleInput;             // +0x00C8
-    uint8_t      m_pad_00CC[0xE0];            // +0x00CC..+0x01AB
+    float        m_brakeInput;                // +0x00CC
+    bool8_t      m_handbrakeInput;            // +0x00D0
+    bool8_t      m_parkLockActive;            // +0x00D1
+    uint8_t      m_pad_00D2[2];
+    float        m_effectiveDriveCmd;         // +0x00D4
+    float        m_effectiveBrakeCmd;         // +0x00D8
+    float        m_steeringInput;             // +0x00DC
+    uint8_t      m_powertrain[0xCC];          // +0x00E0..+0x01AB
     VehicleWheel m_wheels[8];                 // +0x01AC..+0x0CCB
     uint8_t      m_pad_0CCC[0x20];            // +0x0CCC..+0x0CEB
     bool8_t      m_wheelBurstOrMissing[8];    // +0x0CEC..+0x0CF3
@@ -156,15 +168,19 @@ public:
     uint8_t      m_pad_0D64[0x14];            // +0x0D64..+0x0D77
     float        m_trailerMassRatio;          // +0x0D78
     uint8_t      m_wheelSkidMask;             // +0x0D7C
-    uint8_t      m_pad_0D7D[0x07];            // +0x0D7D..+0x0D83
+    uint8_t      m_pad_0D7D[0x03];            // +0x0D7D..+0x0D7F
+    uint32_t     m_wheelCount;                // +0x0D80
     float        m_normalizedDamage;          // +0x0D84
     uint8_t      m_pad_0D88[0x28];
     uint32_t     m_wheelsInContactCount;     // +0x0DB0
-    uint8_t      m_pad_0DB4[0x04];            // +0x0DB4..+0x0DB7
+    uint32_t     m_wheelsOnMovingBodyCount;            // +0x0DB4..+0x0DB7
     uint32_t     m_loadedWheelsCount;         // +0x0DB8
     uint8_t      m_pad_0DBC[0x4B4];           // +0x0DBC..+0x126F
     void        *m_vehicleSpec;               // +0x1270
-    uint8_t      m_pad_1274[0xD0];            // +0x1274..+0x1343
+    uint8_t      m_pad_1274[0xB8];
+    void        *m_havokRigidBody;            // +0x132C
+    int32_t      m_dynamicsSimState;          // +0x1330
+    uint8_t      m_pad_1334[0x10];
     bool8_t      m_flag1344;                  // +0x1344
     uint8_t      m_pad_1345[0x03];            // +0x1345..+0x1347
     Mat44f       m_prevWorldMatrix;           // +0x1348..+0x1387
@@ -175,17 +191,30 @@ public:
     void ResetAccelCache();
     void SetSafeGroundPlane(const Vec4f *normal, const Vec4f *point);
     bool GetSafeGroundPlane(Vec4f *outNormal, Vec4f *outPoint) const;
+    void ClearTrailerMassRatio();
     void ClearWheelSkidBit(uint32_t wheelIdx, bool8_t clearFlag);
     Vec4f GetWorldAcceleration() const;
     void ResetBoostState();
     int32_t GetBoostStatus(float *outIntensity, float *outTimer, float *outMeter, int32_t *outState) const;
     float GetEffectiveThrottleDisplay() const;
     int32_t IsBrakingHardAtIdle() const;
+    __declspec(noinline) uint32_t GetWheelCount() const;
+    __declspec(noinline) VehicleWheel *GetWheelThunk(uint32_t wheelIdx);
     VehicleWheel *GetWheel(uint32_t wheelIdx);
     const VehicleWheel *GetWheelConst(uint32_t wheelIdx) const;
     float GetDamagePowerScale() const;
     float GetForwardSpeed() const;
     void ApplyGravityOrAirborneAccel(const VehicleDynamicsSpec *spec, VehicleStepForces *stepForces) const;
+    void *GetRigidBody() const;
+    int32_t GetSimState() const;
+    void *GetPowertrain();
+    const void *GetPowertrainConst() const;
+    float GetThrottleMinusBrake() const;
+    float GetSteeringInput() const;
+    float GetThrottleInput() const;
+    float GetThrottleMinusBrakeConst() const;
+    uint32_t GetWheelsOnMovingBodyCount() const;
+    float GetSteerAngleScaled() const;
 };
 
 DSF_LAYOUT_ASSERT(sizeof(VehicleStepForces) == 0xE0, vsf_size);
@@ -216,6 +245,7 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_groundLongitudinalSpeed) == 0x128, vw
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_wheelSurfaceSpeed) == 0x134, vw_surfSpd);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_tireHeat) == 0x140, vw_heat);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_maxSuspensionDrop) == 0x14C, vw_maxDrop);
+DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_isDriven) == 0x15D, vw_driven);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_field_158) == 0x158, vw_f158);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_cachedLinearVelocity) == 0x0040, vd_linVel);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_frontBrakeBudget) == 0x0084, vd_frontBrake);
@@ -236,6 +266,7 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_worldAcceleration) == 0x0D44, vd_w
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_filteredLocalAcceleration) == 0x0D54, vd_localAcc);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_trailerMassRatio) == 0x0D78, vd_trailerRatio);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_wheelSkidMask) == 0x0D7C, vd_skidMask);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_wheelCount) == 0x0D80, vd_wheelCount);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_normalizedDamage) == 0x0D84, vd_damage);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_wheelsInContactCount) == 0x0DB0, vd_contact_count);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_loadedWheelsCount) == 0x0DB8, vd_loadedWheels);
@@ -243,4 +274,9 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_vehicleSpec) == 0x1270, vd_spec);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_flag1344) == 0x1344, vd_flag1344);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_prevWorldMatrix) == 0x1348, vd_prevMat);
 
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_dynamicsSimState) == 0x1330, vd_m_dynamicsSimState);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_havokRigidBody) == 0x132C, vd_m_havokRigidBody);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_wheelsOnMovingBodyCount) == 0xDB4, vd_m_wheelsOnMovingBodyCount);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_powertrain) == 0xE0, vd_m_powertrain);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_steeringInput) == 0xDC, vd_m_steeringInput);
 #endif // DSF_VEHICLEDYNAMICSLEAVES_H

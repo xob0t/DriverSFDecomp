@@ -1,3 +1,4 @@
+#include <string.h>
 #include "vehicle/GameVehicleExt.h"
 #include "vehicle/VehiclePhysicsPartsCore.h"
 
@@ -185,7 +186,7 @@ void GameVehicle::SetTrafficAvoidanceFlagC4A(bool flag) {
     EnsureEngine();
     TrafficAvoidanceTrackHandle track = GetService(&VehicleEngineDirectory::m_trafficAvoidanceMgr)->FindVehicleTrackData(VehicleHandle(this));
     if (track.ptr != 0) {
-        track->m_flagC4A = flag;
+        track->m_isPriorityOrOnline = flag;
     }
 }
 
@@ -575,4 +576,55 @@ AIVec4 VehicleSpec::GetWheelGroundRestPosition(int32_t wheelIdx, const VehicleSp
     res.w = pos.w - drop.w;
     pos = res;
     return pos;
+}
+
+// FUNCTION: DRIVER 0x008F9EF0
+__declspec(noinline) TrafficAvoidanceTrackHandle TrafficAvoidanceManager::FindVehicleTrackData(VehicleHandle veh) {
+    TrafficAvoidanceVehicleMapLink *found = m_vehicleMap.Find(veh.ptr);
+    if (&m_vehicleMap.m_sentinel != found)
+        return TrafficAvoidanceTrackHandle(static_cast<TrafficAvoidanceVehicleMapNode *>(found)->m_entry.m_trackData);
+    return TrafficAvoidanceTrackHandle();
+}
+
+// FUNCTION: DRIVER 0x008E6360
+void VehicleRenderDamageComponent::Reset() {
+    m_attachedPartMask = m_modelVariantMeta[m_variantIndex].m_defaultMask;
+    m_ajarPartMask = 0;
+    m_detachedPartMask = 0;
+    m_deformSnapshot.Clear();
+    m_zoneDamage[0] = 0.0f;
+    m_zoneDamage[1] = 0.0f;
+    m_zoneDamage[2] = 0.0f;
+    m_zoneDamage[3] = 0.0f;
+    m_overallDamage = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008E6120
+void VehicleRenderDamageComponent::SerializeState(VehicleDamageStatePayload *out) const {
+    out->attached = m_attachedPartMask;
+    out->ajar = m_ajarPartMask;
+    out->detached = m_detachedPartMask;
+    memcpy(out->zones, m_zoneDamage, sizeof(out->zones));
+    out->overall = m_overallDamage;
+    memcpy(out->deform, m_deformSnapshot.m_data, sizeof(out->deform));
+}
+
+// FUNCTION: DRIVER 0x008E6180
+void VehicleRenderDamageComponent::DeserializeState(const VehicleDamageStatePayload *in) {
+    m_attachedPartMask = in->attached;
+    m_ajarPartMask = in->ajar;
+    m_detachedPartMask = in->detached;
+    memcpy(m_zoneDamage, in->zones, sizeof(in->zones));
+    m_overallDamage = in->overall;
+    memcpy(m_deformSnapshot.m_data, in->deform, sizeof(in->deform));
+}
+
+// FUNCTION: DRIVER 0x008E6060
+bool VehicleRenderDamageComponent::HasAnyVisualDamage() const {
+    if (((m_ajarPartMask | m_detachedPartMask) & m_attachedPartMask) != 0) return true;
+    if (m_deformSnapshot.IsValid()) return true;
+    for (uint32_t i = 0; i < 4; ++i) {
+        if (m_zoneDamage[i] > 0.05f) return true;
+    }
+    return false;
 }

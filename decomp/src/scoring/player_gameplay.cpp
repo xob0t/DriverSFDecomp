@@ -1,4 +1,7 @@
 #include "scoring/PlayerGamePlay.h"
+#include "scoring/EvidenceBoardSubB.h"
+
+const int32_t g_InvalidBoardIndex = -1; // 0x00E366A0
 
 // ===========================================================================
 // TrafficLaneTrack / FixedPoolList helpers (0x00781B80..0x00781C20)
@@ -397,4 +400,21 @@ Vec4f PlayerGamePlay::GetPlayerPositionXZ(uint8_t playerId) {
     Vec4f res = MakeVec4fXZ(pos);
     m_cachedPos2d[playerId] = res;
     return res;
+}
+
+// FUNCTION: DRIVER 0x0068C5B0
+void ActiveVehicles::OnRemoteLoadedStatus(uint8_t playerId, bool8_t loaded) {
+    players[playerId].remote_loaded_ack = loaded;
+}
+
+// FUNCTION: DRIVER 0x0068C6D0
+void ActiveVehicles::ResetPlayerSlots() {
+    for (int i = 0; i < 8; ++i) {
+        players[i].slot0_model_id = -1;
+        players[i].slot0_colour = 0;
+        players[i].slot1_model_id = -1;
+        players[i].slot1_colour = 0;
+        players[i].remote_loaded_ack = 0;
+        players[i].local_spool_pending = 0;
+    }
 }

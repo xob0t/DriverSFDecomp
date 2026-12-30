@@ -1,0 +1,54 @@
+#ifndef DSF_ROAD_LINK_FIELDS_H
+#define DSF_ROAD_LINK_FIELDS_H
+
+#include "common/dsf_base.h"
+
+struct RoadPavementCorner {
+    uint16_t pavement_a_ref;
+    uint16_t pavement_b_ref;
+
+    uint16_t GetEndA() const;
+    uint16_t GetEndB() const;
+};
+
+struct RoadPavementLink {
+    uint16_t pavement_ref;
+    uint16_t reserved02;
+
+    uint16_t GetEnd() const;
+};
+
+struct RoadLaneLink {
+    uint16_t lane_ref;
+    uint16_t reserved02;
+
+    uint16_t GetDirection() const;
+};
+
+struct RoadOverlapLink {
+    uint8_t reserved00[4];
+    uint16_t target_road_id;
+    uint8_t reserved06[2];
+
+    uint16_t GetTargetRoadId() const;
+};
+
+struct JunctionLaneBezier {
+    uint8_t control_points[0x0E];
+    uint16_t endpoint_flags;
+
+    void SetEndpointFlags(uint32_t baseOffset, int32_t sourceEnd, int32_t destinationEnd);
+};
+
+DSF_LAYOUT_ASSERT(sizeof(RoadPavementCorner) == 4, pavement_corner_size);
+DSF_LAYOUT_ASSERT(offsetof(RoadPavementCorner, pavement_a_ref) == 0, pavement_corner_a);
+DSF_LAYOUT_ASSERT(offsetof(RoadPavementCorner, pavement_b_ref) == 2, pavement_corner_b);
+DSF_LAYOUT_ASSERT(sizeof(RoadPavementLink) == 4, pavement_link_size);
+DSF_LAYOUT_ASSERT(offsetof(RoadPavementLink, pavement_ref) == 0, pavement_link_ref);
+DSF_LAYOUT_ASSERT(sizeof(RoadLaneLink) == 4, road_lane_link_size);
+DSF_LAYOUT_ASSERT(offsetof(RoadLaneLink, lane_ref) == 0, road_lane_link_ref);
+DSF_LAYOUT_ASSERT(sizeof(RoadOverlapLink) == 8, road_overlap_size);
+DSF_LAYOUT_ASSERT(offsetof(RoadOverlapLink, target_road_id) == 4, road_overlap_target);
+DSF_LAYOUT_ASSERT(offsetof(JunctionLaneBezier, endpoint_flags) == 0x0E, junction_endpoint_flags);
+
+#endif

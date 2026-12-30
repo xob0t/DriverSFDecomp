@@ -187,3 +187,8 @@ void ResourceHashMap::Remove(uint64_t uid) {
         node = node->next;
     }
 }
+
+// FUNCTION: DRIVER 0x006A4FC0
+void LodThresholdTable::CopyTo(LodThresholdTable *dst) const {
+    *dst = *this;
+}

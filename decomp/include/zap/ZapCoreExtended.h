@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_ZAP_REM_A_H
 #define DSF_SPIKE_ZAP_REM_A_H
 
+#include "common/RoadSegment.h"
 #include "common/SimulationSpeed.h"
 #include "world/WorldLightmap.h"
 #include "dsf_decomp.h"
@@ -29,7 +30,6 @@ inline void __cdecl operator delete(void *, void *) {}
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_sa_##name[(cond) ? 1 : -1]
 
 class GameVehicle;
-class RoadSegment;
 class PlayerZapController;
 class Camera;
 class SNV;
@@ -118,14 +118,6 @@ struct ZeroVec4 {
     }
 };
 
-class RoadSegment {
-public:
-    float m_totalLength; // +0x00
-
-    void GetFrameAtDistanceInPlace(Mat44f *outMat, float distance, const ZeroVec4 *inPos);
-    void *GetJunction(int32_t endIndex);
-};
-
 class Camera {
 public:
     uint32_t m_pad_000[0x82]; // +0x000..+0x207 (PC 1.04 Camera sizeof == 0x208, align 4)
@@ -153,12 +145,7 @@ public:
     }
 };
 
-class ShiftCoronaRenderer {
-public:
-    void SetPanOffset(Vec4f offset);
-    void SetModeTransition(uint32_t targetMode, float duration, bool resetProgress);
-    void SetVisible(bool visible);
-};
+#include "fx/ShiftCoronaRenderer.h"
 
 struct CityStateSlot {
     uint8_t              m_pad_00[0x0C];
@@ -202,19 +189,7 @@ class NetReplicatedObject;
 class NetMsgBase;
 template <typename T> struct ObjPtrHandle;
 
-class NetworkController {
-public:
-    void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
-    void UnregisterObjectManager(uint8_t typeTag);
-    void UnregisterObjectByPointer(NetReplicatedObject *obj);
-    void DestroyObjectImmediate(NetReplicatedObject *obj);
-    void DestroyObjectQueued(NetReplicatedObject *obj);
-    void MigrateSNOToLocal(int32_t snoId);
-    void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
-    void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
-    void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
-    void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
-};
+#include "network/NetzNetworkController.h"
 
 class PlayerGamePlay {
 public:
@@ -526,6 +501,8 @@ struct NetMsg_ZapAttackAction {
 };
 
 struct NetMsg_ZapAttackTargetState {
+    uint32_t Deserialize(const uint8_t *src);
+
     void   **m_vftable;     // +0x00
     uint8_t  m_msgId;       // +0x04 (0x1D)
     uint8_t  m_pad_05[3];

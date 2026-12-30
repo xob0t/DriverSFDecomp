@@ -191,3 +191,22 @@ void FixedList<float, 10>::PushBack(const float &value) {
     m_sentinel.prev->next = node;
     m_sentinel.prev = node;
 }
+
+// FUNCTION: DRIVER 0x007C2C80 SIZE 0x25
+void ZapTargetSelector::SetEnabled(bool enabled) {
+    if (m_enabled && !enabled)
+        ClearTargets();
+    m_enabled = enabled;
+    m_tickCountdown = m_tickInterval;
+}
+
+// FUNCTION: DRIVER 0x007C3A70 SIZE 0x28
+void ZapTargetSelector::Init(PlayerZapController *owner) {
+    m_owner = owner;
+    m_targetDirty = 0;
+    m_rayTargetVehicle = 0;
+    m_candidateVehicle = 0;
+    m_candidateDwellTime = 0.0f;
+    m_tickInterval = 4;
+    m_tickCountdown = 4;
+}

@@ -1,3 +1,4 @@
+#include "minimap/RoadLinkFields.h"
 #include "minimap/TrafficLaneMovie.h"
 
 // =========================================================================
@@ -240,14 +241,8 @@ void TrafficLaneTrack::InitZoneBoundaries(uint32_t param) {
 }
 
 // FUNCTION: DRIVER 0x007691C0
-TrafficLaneMeta * __cdecl TrafficLaneTrack_GetLaneMeta(const RoadOffsetCurve *lane) {
+TrafficLaneMeta * __cdecl TrafficLaneTrack_GetLaneMeta(const RoadLane *lane) {
     return &g_TrafficLaneMetaTable[lane - g_TrafficSettingsTable->m_lanes];
-}
-
-// FUNCTION: DRIVER 0x00769220
-void __cdecl TrafficLaneTrack_ResetAll() {
-    g_TrafficLaneMetaCount = 0;
-    TrafficLaneTrackPool_Get_Extern()->m_count = 0;
 }
 
 // FUNCTION: DRIVER 0x00769AF0
@@ -347,13 +342,13 @@ struct TrackDistValue {
 void TrafficLaneTrack::RefreshSplineSpanCache(float dist, TrafficSplineEvalCache *cache) const {
     dist = WrapDistance(dist);
     TrafficSplineIter iter = FindIterAtDistance(dist, cache, cache);
-    const RoadOffsetCurve *lane = ReadVolatile(iter.m_roadLane);
+    const RoadLane *lane = ReadVolatile(iter.m_roadLane);
     if (lane != 0) {
-        RoadSegment *seg = lane->GetRoadSegment();
+        RoadSegment *seg = lane->m_offsetCurve.GetRoadSegment();
         TrackDistValue d(dist);
         TrackDistValue s(TrafficLaneTrack_GetLaneMeta(lane)->m_startDist);
         float localDist = (d - s).value;
-        float clamped = ClampFloat(localDist, 0.0f, lane->GetRoadLength());
+        float clamped = ClampFloat(localDist, 0.0f, lane->m_offsetCurve.GetRoadLength());
         if (iter.m_directionFlags == 1) {
             clamped = seg->m_totalLength - clamped;
         }
@@ -600,3 +595,41 @@ __declspec(noinline) void BinkPlayer::SetEndFrame(uint32_t endFrame) {
         m_endFrame1Based = 0xFFFFFFFFu;
     }
 }
+
+// FUNCTION: DRIVER 0x0090C2C0
+void JunctionLaneBezier::SetEndpointFlags(uint32_t, int32_t sourceEnd, int32_t destinationEnd) {
+    endpoint_flags = (static_cast<uint16_t>(sourceEnd != 0) & 1) |
+                     ((static_cast<uint16_t>(destinationEnd != 0) & 1) << 1);
+}
+
+// FUNCTION: DRIVER 0x0090D920
+uint16_t RoadLaneLink::GetDirection() const {
+    return lane_ref >> 15;
+}
+
+// FUNCTION: DRIVER 0x0090EFB0
+uint16_t RoadPavementLink::GetEnd() const {
+    return pavement_ref >> 15;
+}
+
+// FUNCTION: DRIVER 0x0090F1E0
+uint16_t RoadPavementCorner::GetEndA() const {
+    return pavement_a_ref >> 15;
+}
+
+// FUNCTION: DRIVER 0x0090F210
+uint16_t RoadPavementCorner::GetEndB() const {
+    return pavement_b_ref >> 15;
+}
+
+// FUNCTION: DRIVER 0x0090FF10
+uint16_t RoadOverlapLink::GetTargetRoadId() const {
+    return target_road_id;
+}
+
+// Zero-filled .data in PC 1.04.
+uint32_t g_TrafficRoadOverlayCount = 0; // 0x013C1D9C
+
+// PC 1.04 zero-filled storage.
+TrafficLaneMeta g_TrafficLaneMetaTable[9000] = {}; // 0x0130CCB4
+TrafficRoadOverlay g_TrafficRoadOverlayTable[2000] = {}; // 0x013B42DC

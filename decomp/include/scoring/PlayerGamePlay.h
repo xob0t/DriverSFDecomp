@@ -1,7 +1,7 @@
 #ifndef DSF_SPIKE_TU19_PLAYER_GAMEPLAY_H
 #define DSF_SPIKE_TU19_PLAYER_GAMEPLAY_H
 
-#include "dsf_decomp.h"
+#include "common/dsf_base.h"
 #include "network/NetBitStream.h"
 
 inline void *__cdecl operator new(unsigned int, void *where) {
@@ -100,10 +100,48 @@ public:
 // ---------------------------------------------------------------------------
 #include "common/SimClock120Hz.h"
 
+struct ActiveVehiclePlayerEntry {
+    int32_t slot0_model_id;
+    uint8_t slot0_colour;
+    uint8_t pad05[3];
+    int32_t slot1_model_id;
+    uint8_t slot1_colour;
+    uint8_t pad0D[3];
+    bool8_t local_spool_pending;
+    bool8_t remote_loaded_ack;
+    uint8_t pad12[2];
+};
+
+DSF_LAYOUT_ASSERT(sizeof(ActiveVehiclePlayerEntry) == 0x14, active_vehicle_entry_size);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehiclePlayerEntry, slot0_model_id) == 0, active_vehicle_model0);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehiclePlayerEntry, slot0_colour) == 4, active_vehicle_colour0);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehiclePlayerEntry, slot1_model_id) == 8, active_vehicle_model1);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehiclePlayerEntry, slot1_colour) == 0xC, active_vehicle_colour1);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehiclePlayerEntry, local_spool_pending) == 0x10, active_vehicle_pending);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehiclePlayerEntry, remote_loaded_ack) == 0x11, active_vehicle_loaded);
+
 class ActiveVehicles {
 public:
+    ActiveVehiclePlayerEntry players[8];
+    int32_t active_slot_index;
+    bool8_t local_all_spooled;
+    bool8_t all_peers_loaded;
+    bool8_t system_disabled;
+    uint8_t padA7;
+    int32_t unlocked_slots;
+
+    void OnRemoteLoadedStatus(uint8_t playerId, bool8_t loaded);
+    void ResetPlayerSlots();
     void OnPlayerLeft(uint8_t playerId);
 };
+
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehicles, players) == 0, active_vehicles_players);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehicles, active_slot_index) == 0xA0, active_vehicles_slot);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehicles, local_all_spooled) == 0xA4, active_vehicles_spooled);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehicles, all_peers_loaded) == 0xA5, active_vehicles_peers);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehicles, system_disabled) == 0xA6, active_vehicles_disabled);
+DSF_LAYOUT_ASSERT(offsetof(ActiveVehicles, unlocked_slots) == 0xA8, active_vehicles_unlocked);
+DSF_LAYOUT_ASSERT(sizeof(ActiveVehicles) == 0xAC, active_vehicles_size);
 
 struct TextureSlotRef;
 
@@ -134,19 +172,7 @@ class NetObjectMgrBase;
 class NetReplicatedObject;
 template <typename T> struct ObjPtrHandle;
 
-class NetworkController {
-public:
-    void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
-    void UnregisterObjectManager(uint8_t typeTag);
-    void UnregisterObjectByPointer(NetReplicatedObject *obj);
-    void DestroyObjectImmediate(NetReplicatedObject *obj);
-    void DestroyObjectQueued(NetReplicatedObject *obj);
-    void MigrateSNOToLocal(int32_t snoId);
-    void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
-    void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
-    void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
-    void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
-};
+#include "network/NetzNetworkController.h"
 
 class OnlineSessionBaseManager {
 public:

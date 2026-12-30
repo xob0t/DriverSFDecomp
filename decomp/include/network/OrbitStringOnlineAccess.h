@@ -29,7 +29,7 @@ extern int32_t __cdecl Orbit_StrLenWide(const uint16_t *s);
 
 extern char *g_OrbitStringEmptyBuf;
 
-extern int32_t g_InvalidPlatformUserId;
+#include "common/PlatformUserId.h"
 
 extern const char *g_SignInDialogCancelBtn;   // 0x00E29158 -> "ID:219951"
 extern const char *g_SignInDialogConfirmBtn;  // 0x00E29154 -> "ID:219952"

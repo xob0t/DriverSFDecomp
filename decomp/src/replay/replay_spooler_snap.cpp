@@ -85,8 +85,8 @@ static __forceinline bool IsSpoolerIdleInline() {
     TrafficSpooler *spooler = GetEngine()->m_trafficSpooler;
     return (spooler->AllTrafficVehiclesLoaded() &&
             spooler->m_playerSwapState == 0 &&
-            spooler->m_pendingOpCount == 0 &&
-            spooler->m_pendingQueueA == 0);
+            spooler->m_pendingOpQueue.m_count == 0 &&
+            spooler->m_queuedTrafficModels.m_count == 0);
 }
 
 // FUNCTION: DRIVER 0x0074B9D0

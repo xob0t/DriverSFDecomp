@@ -65,3 +65,8 @@ PtrHandleArg<GameVehicle> GameVehicle::GetParentVehicle() const {
     }
     return PtrHandleArg<GameVehicle>(0);
 }
+
+// FUNCTION: DRIVER 0x008CD590
+void GameVehicle::SetRaceId(int32_t raceId) {
+    m_raceId = raceId;
+}

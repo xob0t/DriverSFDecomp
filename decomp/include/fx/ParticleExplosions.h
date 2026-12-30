@@ -366,111 +366,7 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(LitterManager, m_frameBuffers) == 0x5970, off_
 // ---------------------------------------------------------------------------
 // ParticleSystemDesc & ParticleSystem variants
 // ---------------------------------------------------------------------------
-struct ParticleEmitterDesc {
-    Mat44f   emission_velocity;                    // +0x000
-    Mat44f   emission_velocity_variance;           // +0x040
-    Vec4f    position;                             // +0x080
-    Vec4f    position_variance;                    // +0x090
-    Vec4f    spherical_emission_coords;            // +0x0A0
-    Vec4f    spherical_emission_coords_variance;   // +0x0B0
-    Vec4f    emission_velocity_time;               // +0x0C0
-    Vec4f    emission_rate;                        // +0x0D0
-    Vec4f    emission_rate_variance;               // +0x0E0
-    Vec4f    emission_rate_time;                   // +0x0F0
-    float    particle_mass;                        // +0x100
-    float    particle_mass_variance;               // +0x104
-    float    particle_size;                        // +0x108
-    float    particle_size_variance;               // +0x10C
-    float    particle_lifetime;                    // +0x110
-    float    particle_lifetime_variance;           // +0x114
-    float    particle_elasticity;                  // +0x118
-    float    particle_temperature;                 // +0x11C
-    float    particle_temperature_variance;        // +0x120
-    float    global_wind_factor;                   // +0x124
-    float    local_wind_factor;                    // +0x128
-    float    emitter_lifetime;                     // +0x12C
-    float    emitter_initial_lifetime;             // +0x130
-    int32_t  emitter_loop_counter;                 // +0x134
-    uint32_t max_particles;                        // +0x138
-    int32_t  spherical_emission;                   // +0x13C
-    int32_t  use_spherical_emission_velocity;      // +0x140
-    float    spherical_emission_velocity;          // +0x144
-    float    spherical_emission_velocity_variance; // +0x148
-    int32_t  emit_evenly_spaced;                   // +0x14C
-    uint32_t is_visible;                           // +0x150
-    float    visible_distance;                     // +0x154
-    uint8_t  pad_158[0x18];                        // +0x158
-    int32_t  attached_event;                       // +0x170
-    uint8_t  attach_mode;                          // +0x174
-    uint8_t  pad_175[0x1B];                        // +0x175 .. +0x18F
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(ParticleEmitterDesc) == 0x190, sz_emitter_desc);
-
-struct ParticleVortexParams {
-    Vec4f vortex_position;          // +0x00
-    Vec4f vortex_axis;              // +0x10
-    float vortex_max_radius;        // +0x20
-    float vortex_max_intensity;     // +0x24
-    float vortex_steepness;         // +0x28
-    float vortex_axis_attraction;   // +0x2C
-    float vortex_center_attraction; // +0x30
-    uint32_t pad[3];                // +0x34 .. +0x3F
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(ParticleVortexParams) == 0x40, sz_vortex_params);
-
-struct ParticleDoubleDensityParams {
-    float rho0;      // +0x00
-    float k;         // +0x04
-    float k_near;    // +0x08
-    float h;         // +0x0C
-    float dt;        // +0x10
-    float pad[3];    // +0x14 .. +0x1F
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(ParticleDoubleDensityParams) == 0x20, sz_dd_params);
-
-struct ParticleGenericSolverParams {
-    uint32_t words[0x44]; // 0x110 bytes (+0x190 .. +0x29F)
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(ParticleGenericSolverParams) == 0x110, sz_generic_params);
-
-struct ParticleSystemDesc {
-    ParticleEmitterDesc emitter;                   // +0x000 .. +0x18F
-    union {
-        ParticleGenericSolverParams generic_solver; // +0x190 .. +0x29F
-        struct {
-            ParticleVortexParams        vortex;                 // +0x190 .. +0x1CF
-            ParticleDoubleDensityParams double_density;         // +0x1D0 .. +0x1EF
-            Vec4f                       gravity_vector;         // +0x1F0 .. +0x1FF
-            Vec4f                       additional_force;       // +0x200 .. +0x20F
-            Vec4f                       last_particle_position; // +0x210 .. +0x21F
-            float                       viscosity_constant;     // +0x220
-            float                       pressure_advection;     // +0x224
-            float                       confinement;            // +0x228
-            float                       buoyancy_constant;      // +0x22C
-            float                       thermal_exchange;       // +0x230
-            float                       rest_area;              // +0x234
-            float                       rest_speed;             // +0x238
-            float                       min_split_mass;         // +0x23C
-            float                       min_split_size;         // +0x240
-            float                       impulse_scale_factor;   // +0x244
-            float                       emission_batch_time;    // +0x248
-            float                       rest_length;            // +0x24C
-            float                       elastic_constant;       // +0x250
-            float                       breakout_force;         // +0x254
-            int32_t                     enable_flags[16];       // +0x258 .. +0x297
-            uint32_t                    pad_298[2];             // +0x298 .. +0x29F
-        };
-    };
-    ParticleRenderDesc render;                     // +0x2A0 .. +0x46F
-    int32_t            solver_type;                // +0x470
-    uint32_t           enable_collisions;          // +0x474
-    uint32_t           extra_478;                  // +0x478
-    uint32_t           extra_47C;                  // +0x47C
-    uint32_t           extra_480;                  // +0x480
-    uint32_t           pad_484[3];                 // +0x484 .. +0x48F
-
-    ParticleSystemDesc();
-};
+#include "fx/ParticleSystemDesc.h"
 
 class IParticleSystem {
 public:
@@ -782,12 +678,12 @@ DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, dynamic_
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, movie_player) == 0x748, ParticleEngineDirectory_movie_player);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, game_vehicle_manager) == 0x794, ParticleEngineDirectory_game_vehicle_manager);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(ParticleSystemDesc) == 0x490, ParticleSystemDesc_size);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, emitter) == 0, ParticleSystemDesc_emitter);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, emission_velocity) == 0, ParticleSystemDesc_emitter);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, render) == 0x2A0, ParticleSystemDesc_render);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, solver_type) == 0x470, ParticleSystemDesc_solver_type);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, enable_collisions) == 0x474, ParticleSystemDesc_enable_collisions);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, extra_47C) == 0x47C, ParticleSystemDesc_extra_47C);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, extra_480) == 0x480, ParticleSystemDesc_extra_480);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, start_sound_event_id) == 0x47C, ParticleSystemDesc_start_sound_event_id);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, stop_sound_event_id) == 0x480, ParticleSystemDesc_stop_sound_event_id);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(WireParticleSystem) == 0x430, WireParticleSystem_size);
 #undef DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT
 

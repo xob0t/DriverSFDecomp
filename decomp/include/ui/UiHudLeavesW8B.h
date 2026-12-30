@@ -2,6 +2,7 @@
 #define DSF_UIHUDLEAVESW8B_H
 
 #include "dsf_decomp.h"
+#include "ui/ZapVehiclePreviewInfo.h"
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -11,29 +12,6 @@
 #ifndef DSF_LAYOUT_ASSERT
     typedef char dsf_000f07cd_ui_sa_##name[(cond) ? 1 : -1]
 #endif
-
-// =========================================================================
-// ZapVehiclePreviewInfo::Reset (0x007AD5F0)
-// Matches sizeof(ZapVehiclePreviewInfo) == 0x14 in decomp/include/ui/ZapVehiclePreviewInfo.h
-// =========================================================================
-
-struct ZapVehiclePreviewInfo {
-    void    *m_textureResource; // +0x00
-    bool8_t  m_isBound;         // +0x04
-    uint8_t  m_pad_05[3];       // +0x05..+0x07
-    int32_t  m_iconSlotId;      // +0x08
-    bool8_t  m_needsRefresh;    // +0x0C
-    uint8_t  m_pad_0D[3];       // +0x0D..+0x0F
-    float    m_alphaScale;      // +0x10
-
-    void Reset();
-};
-
-DSF_LAYOUT_ASSERT(sizeof(ZapVehiclePreviewInfo) == 0x14, zap_preview_size);
-DSF_LAYOUT_ASSERT(offsetof(ZapVehiclePreviewInfo, m_isBound) == 0x04, zap_preview_bound);
-DSF_LAYOUT_ASSERT(offsetof(ZapVehiclePreviewInfo, m_iconSlotId) == 0x08, zap_preview_slot);
-DSF_LAYOUT_ASSERT(offsetof(ZapVehiclePreviewInfo, m_needsRefresh) == 0x0C, zap_preview_refresh);
-DSF_LAYOUT_ASSERT(offsetof(ZapVehiclePreviewInfo, m_alphaScale) == 0x10, zap_preview_alpha);
 
 // =========================================================================
 // OnlineIconSpooler::FindIconIdForPlayer (0x00839C10)

@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H
 #define DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H
 
+#include "network/ScriptedBuffer.h"
 #include "common/dsf_base.h"
 #include "network/NetBitStream.h"
 #include "network/ObjPtrHandle.h"
@@ -127,23 +128,6 @@ struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListB
 // External Engine / Network / Vehicle / ScriptedBuffer Services
 // =========================================================================
 
-class ScriptedBuffer {
-public:
-    uint8_t m_pad_00[0xE8];
-
-    ~ScriptedBuffer();
-    void StartReading();
-    void StopReading();
-    void PopBytes(char *outBuf, uint32_t maxLen);
-    bool8_t PopBoolean();
-    float PopFloat();
-    int8_t PopInt8();
-    int16_t PopInt16();
-    int32_t PopInt32();
-    uint8_t PopUInt8();
-    uint16_t PopUInt16();
-    uint32_t PopUInt32();
-};
 
 // ScriptedBufferContainer provided by network/NetReplicatedBase.h
 
@@ -207,19 +191,7 @@ public:
 
 class NetMsgBase;
 
-class NetworkController {
-public:
-    void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
-    void UnregisterObjectManager(uint8_t typeTag);
-    void UnregisterObjectByPointer(NetReplicatedObject *obj);
-    void DestroyObjectImmediate(NetReplicatedObject *obj);
-    void DestroyObjectQueued(NetReplicatedObject *obj);
-    void MigrateSNOToLocal(int32_t snoId);
-    void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
-    void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
-    void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
-    void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
-};
+#include "network/NetzNetworkController.h"
 
 class Engine {
 public:

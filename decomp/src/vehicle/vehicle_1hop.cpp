@@ -60,7 +60,7 @@ OccupantActorRef GameVehicle::GetOccupantActor(uint32_t seatIndex) {
 bool GameVehicle::IsPanelClosePendingForDemotion() const {
     if (m_dynamicActor != 0) {
         PhysicsVehicleHandle h = m_dynamicActor->GetPhysicsVehicle();
-        return h.m_ptr->m_panelClosePending;
+        return h.ptr->m_panelClosePending;
     }
     return false;
 }
@@ -181,4 +181,24 @@ Vec4Ex VehicleBumperQuery::GetRearBumperWorldPos() {
     Vec4Ex localOffset = MakeVec4Ex(0.0f, 0.0f, veh->GetLength() * -0.5f, 0.0f);
     pos = AddVec4Ex(mat.TransformVec4(localOffset), pos);
     return pos;
+}
+
+// FUNCTION: DRIVER 0x00809C20
+void __cdecl ParkedVehicleCandidate_PushHeap(ParkedVehicleCandidateIter first, int hole, int top,
+                                            ParkedVehicleCandidate val, ParkedCandidatePred pred) {
+    for (int parent = (hole - 1) / 2; top < hole && pred(first.m_ptr[parent], val); parent = (hole - 1) / 2) {
+        first.m_ptr[hole] = first.m_ptr[parent];
+        hole = parent;
+    }
+    first.m_ptr[hole] = val;
+}
+
+// FUNCTION: DRIVER 0x0086FB10
+AIVec4 VehicleSpec::GetVec4_3B2C() const {
+    return vector3B2C;
+}
+
+// FUNCTION: DRIVER 0x0086FB40
+AIVec4 VehicleSpec::GetVec4_3B58() const {
+    return vector3B58;
 }

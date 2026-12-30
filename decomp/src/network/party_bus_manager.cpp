@@ -151,3 +151,78 @@ void FixedPoolList32_LanSession::PushBack(const LanSessionEntry *entry) {
     m_sentinel.prev->next = node;
     m_sentinel.prev = node;
 }
+
+// FUNCTION: DRIVER 0x00831990 SIZE 0xD
+void PartyBusManager::SetPartyBusActive(bool8_t value) {
+    m_flag15B5 = value;
+}
+
+// FUNCTION: DRIVER 0x008319A0
+bool8_t PartyBusManager::IsPartyBusActive() const {
+    return m_flag15B5;
+}
+
+// FUNCTION: DRIVER 0x008319B0 SIZE 0xD
+void PartyBusManager::SetInPartyBus(bool8_t value) {
+    m_isInPartyBus = value;
+}
+
+// FUNCTION: DRIVER 0x008319C0
+bool8_t PartyBusManager::IsInPartyBus() const {
+    return m_isInPartyBus;
+}
+
+// FUNCTION: DRIVER 0x008319D0
+void PartyBusManager::SetFlag15B7(bool8_t value) {
+    m_flag15B7 = value;
+}
+
+// FUNCTION: DRIVER 0x008319E0
+bool8_t PartyBusManager::GetFlag15B7() const {
+    return m_flag15B7;
+}
+
+// FUNCTION: DRIVER 0x008319F0
+void PartyBusManager::SetFlag15B9(bool8_t value) {
+    m_flag15B9 = value;
+}
+
+// FUNCTION: DRIVER 0x00831A10
+void PartyBusManager::SetPlayerListRefreshFlag(bool8_t value) {
+    m_playerListRefreshFlag = value;
+}
+
+// FUNCTION: DRIVER 0x00831A20
+bool8_t PartyBusManager::GetPlayerListRefreshFlag() const {
+    return m_playerListRefreshFlag;
+}
+
+// FUNCTION: DRIVER 0x00831A30 SIZE 0xD
+void PartyBusManager::SetManageProfileAvailability(bool8_t value) {
+    m_flag15BB = value;
+}
+
+// FUNCTION: DRIVER 0x00831A40
+bool8_t PartyBusManager::GetManageProfileAvailability() const {
+    return m_flag15BB;
+}
+
+// FUNCTION: DRIVER 0x00831A50
+void PartyBusManager::SetConnectingParam(bool8_t value) {
+    m_isConnectingParam = value;
+}
+
+// FUNCTION: DRIVER 0x00831A60
+bool8_t PartyBusManager::GetConnectingParam() const {
+    return m_isConnectingParam;
+}
+
+// FUNCTION: DRIVER 0x00831790
+int32_t PartyBusManager::GetMissionIdByDisplayOrder(int32_t index) const {
+    return m_missionsOrder[index];
+}
+
+// FUNCTION: DRIVER 0x008317A0
+int32_t PartyBusManager::GetDisplayOrderByMissionId(int32_t id) const {
+    return m_missionOrderInverse[id];
+}

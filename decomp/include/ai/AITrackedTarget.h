@@ -20,6 +20,13 @@ struct AIRoadHandle {
     bool         operator==(const AIRoadHandle &other) const;
     bool         operator!=(const AIRoadHandle &other) const;
     float        GetSegmentLength() const;
+    // Flag queries require a valid segment (index other than 0x3FFF).
+    uint16_t     IsFlagBit6Set() const;
+    uint16_t     HasFlagBit1() const;
+    uint16_t     HasFlagBit8() const;
+    uint16_t     HasFlagBit10() const;
+    uint16_t     HasFlagBit2() const;
+    bool         HasSameCarriageway(const AIRoadHandle *other) const;
 };
 
 struct AITrackedTarget {

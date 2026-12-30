@@ -1,5 +1,7 @@
+#include "common/RoadJunctionArm.h"
 #include "common/ChunkStrMathLeaves.h"
 #include <intrin.h>
+#include <stddef.h>
 #include <math.h>
 #include <string.h>
 #include <wchar.h>
@@ -19,15 +21,14 @@ TrafficAvoidanceOnlineMapRange *TrafficAvoidanceOnlineMap::EqualRange(
     TrafficAvoidanceOnlineMapRange *out,
     const int32_t &playerId) const
 {
-    TrafficAvoidanceOnlineMapNode *first = m_sentinel.m_next;
-    TrafficAvoidanceOnlineMapNode *end =
-        const_cast<TrafficAvoidanceOnlineMapNode *>(
-            reinterpret_cast<const TrafficAvoidanceOnlineMapNode *>(&m_sentinel));
-    while (first != end && first->m_entry.m_playerId < playerId) {
+    TrafficAvoidanceOnlineMapLink *first = m_sentinel.m_next;
+    TrafficAvoidanceOnlineMapLink *end =
+        const_cast<TrafficAvoidanceOnlineMapLink *>(&m_sentinel);
+    while (first != end && static_cast<TrafficAvoidanceOnlineMapNode *>(first)->m_entry.m_playerId < playerId) {
         first = first->m_next;
     }
-    TrafficAvoidanceOnlineMapNode *second = first;
-    while (second != end && !(playerId < second->m_entry.m_playerId)) {
+    TrafficAvoidanceOnlineMapLink *second = first;
+    while (second != end && !(playerId < static_cast<TrafficAvoidanceOnlineMapNode *>(second)->m_entry.m_playerId)) {
         second = second->m_next;
     }
     out->first = first;
@@ -57,15 +58,14 @@ TrafficAvoidanceVehicleMapRange *TrafficAvoidanceVehicleMap::EqualRange(
     TrafficAvoidanceVehicleMapRange *out,
     GameVehicle * const &vehicle) const
 {
-    TrafficAvoidanceVehicleMapNode *first = m_sentinel.m_next;
-    TrafficAvoidanceVehicleMapNode *end =
-        const_cast<TrafficAvoidanceVehicleMapNode *>(
-            reinterpret_cast<const TrafficAvoidanceVehicleMapNode *>(&m_sentinel));
-    while (first != end && first->m_entry.m_vehicle < vehicle) {
+    TrafficAvoidanceVehicleMapLink *first = m_sentinel.m_next;
+    TrafficAvoidanceVehicleMapLink *end =
+        const_cast<TrafficAvoidanceVehicleMapLink *>(&m_sentinel);
+    while (first != end && reinterpret_cast<uintptr_t>(static_cast<TrafficAvoidanceVehicleMapNode *>(first)->m_entry.m_vehicle) < reinterpret_cast<uintptr_t>(vehicle)) {
         first = first->m_next;
     }
-    TrafficAvoidanceVehicleMapNode *second = first;
-    while (second != end && !(vehicle < second->m_entry.m_vehicle)) {
+    TrafficAvoidanceVehicleMapLink *second = first;
+    while (second != end && !(reinterpret_cast<uintptr_t>(vehicle) < reinterpret_cast<uintptr_t>(static_cast<TrafficAvoidanceVehicleMapNode *>(second)->m_entry.m_vehicle))) {
         second = second->m_next;
     }
     out->first = first;
@@ -342,4 +342,44 @@ int32_t __cdecl RoadSegment_HasAnyEndpointLinks(const RoadSegment *road) {
         return 1;
     }
     return 0;
+}
+
+// FUNCTION: DRIVER 0x0090B5A0
+uint16_t RoadJunctionArm::GetRoadEnd() {
+    return packed_road_end_ref >> 15;
+}
+
+// FUNCTION: DRIVER 0x0090B5B0
+Vec4f RoadJunctionArm::GetPosition() const {
+    return position;
+}
+
+// FUNCTION: DRIVER 0x0090B5D0
+float RoadJunctionArm::Green() const {
+    return signal_green_duration;
+}
+
+// FUNCTION: DRIVER 0x0090B5E0
+float RoadJunctionArm::Amber() const {
+    return signal_amber_duration;
+}
+
+// FUNCTION: DRIVER 0x0090B5F0
+float RoadJunctionArm::Red() const {
+    return signal_red_duration;
+}
+
+// FUNCTION: DRIVER 0x0090B600
+float RoadJunctionArm::Clearance() const {
+    return signal_clearance_duration;
+}
+
+// FUNCTION: DRIVER 0x008FC860
+uint32_t __cdecl SpoolBuffer_GetDefaultCapacity() {
+    return 0x280000;
+}
+
+// FUNCTION: DRIVER 0x00904030
+float __cdecl Math_RadiansToRightAngles(float radians) {
+    return radians * 0.63661975f;
 }

@@ -1,6 +1,8 @@
 #ifndef DSF_DECOMP_FLOW_STATES_TAIL_H
 #define DSF_DECOMP_FLOW_STATES_TAIL_H
 
+#include "scoring/EvidenceBoardSubB.h"
+#include "scoring/EvidenceBoardPrompt.h"
 #include "common/HashCrc32.h"
 #include "render/RenderStateStack.h"
 #include "common/dsf_base.h"
@@ -32,7 +34,6 @@ extern Engine *g_Engine;
 struct lua_State;
 extern lua_State *g_lua_State;
 extern EvidenceBoardDatabase *g_EvidenceBoardDb;
-extern int32_t g_InvalidBoardIndex;
 extern const char *g_ReplayLoadedFileFormat;
 extern bool8_t g_SplitScreenMainMenuActive;
 extern bool8_t g_SplitScreenSessionActive;
@@ -479,13 +480,6 @@ struct EvidenceBoard2DContext {
     ~EvidenceBoard2DContext();
 };
 
-struct EvidenceBoardSubB {
-    uint8_t m_data[0x18]; // +0xD8..+0xEF
-
-    EvidenceBoardSubB();
-    ~EvidenceBoardSubB();
-};
-
 struct EvidenceBoardUI {
     EvidenceBoardDef *m_boardData;   // +0x00 (+0xF0 in FlowState)
     uint8_t           m_data[0x1C4]; // +0xF0..+0x2B7 (size 0x1C8)
@@ -522,14 +516,6 @@ struct EvidenceBoardScene {
     void ResetCameraAndTimeline(int32_t a, bool8_t b, int32_t c);
     void SkipIntroAnimations();
     bool IsTransitionOrDialogActive();
-};
-
-struct EvidenceBoardPrompt {
-    uint8_t m_data[0x1C]; // +0x2DB8..+0x2DD3
-
-    EvidenceBoardPrompt();
-    ~EvidenceBoardPrompt();
-    void Reset();
 };
 
 class EvidenceBoardFlowState : public IActiveLifeBehaviour {

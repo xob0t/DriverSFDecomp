@@ -1,4 +1,5 @@
 #include "network/NetworkEventSNO.h"
+#include "network/TrafficNoMansLand.h"
 
 // =========================================================================
 // TrafficPromotionArbiter
@@ -511,4 +512,151 @@ int32_t SNO::MeasureDeltaPacketSize(NetBitStream *stream, uint32_t) const {
     int32_t sz = ScriptedBufferContainer::MeasureSerializedSize(stream);
     stream->RewindRead();
     return sz;
+}
+
+// FUNCTION: DRIVER 0x007EA8E0
+void NetworkTrafficNoMansLand::DeleteZone(int32_t id) {
+    m_noMansLandZones.Remove(id, m_nextZoneId);
+}
+
+// FUNCTION: DRIVER 0x007EA930
+void NetworkTrafficNoMansLand::DeleteTrigger(int32_t id) {
+    m_triggers.Remove(id, m_nextTriggerId);
+}
+
+// FUNCTION: DRIVER 0x007EA990
+void NetworkTrafficNoMansLand::DeleteExclusionZone(int32_t id) {
+    m_exclusionZones.Remove(id, m_nextExclusionZoneId);
+}
+
+// FUNCTION: DRIVER 0x007EA9F0
+void NetworkTrafficNoMansLand::DeactivateTrigger(int32_t id) {
+    typedef FixedPoolList10_Trigger::Link Link;
+    Link *end = &m_triggers.sentinel;
+    for (Link *it = end->next; it != end; it = it->next) {
+        TrafficNoMansLandTrigger &trigger = static_cast<FixedPoolList10_Trigger::Node *>(it)->value;
+        if (trigger.id == id) {
+            trigger.active = 0;
+            return;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x007EB240
+template <>
+void TrafficAreaList<TrafficNoMansLandZone>::PushBack(const TrafficNoMansLandZone *value) {
+    Append(value);
+}
+
+// FUNCTION: DRIVER 0x007EB2A0
+template <>
+void TrafficAreaList<TrafficNoMansLandTrigger>::PushBack(const TrafficNoMansLandTrigger *value) {
+    Append(value);
+}
+
+// FUNCTION: DRIVER 0x007EB300
+template <>
+void TrafficAreaList<TrafficNoMansLandExclusionZone>::PushBack(const TrafficNoMansLandExclusionZone *value) {
+    Append(value);
+}
+
+// FUNCTION: DRIVER 0x007EAB20
+NetworkTrafficNoMansLand::NetworkTrafficNoMansLand()
+    : m_nextZoneId(0), m_nextTriggerId(0), m_nextExclusionZoneId(0),
+      m_flag8B8(0), m_flag8B9(0) {
+}
+
+// FUNCTION: DRIVER 0x004E5130
+void NetworkController::UnregisterPlayerListener(void *listener) {
+    PlayerListenerLink *end = &player_listener_list_head;
+    for (PlayerListenerLink *it = end->next; it != end; it = it->next) {
+        PlayerListenerNode *node = static_cast<PlayerListenerNode *>(it);
+        if (listener == node->listener) {
+            PlayerListenerLink *prev = it->prev;
+            PlayerListenerLink *next = it->next;
+            prev->next = next;
+            next->prev = prev;
+            it->prev = player_listener_pool_free;
+            ++listener_free_count;
+            --listener_count;
+            player_listener_pool_free = node;
+            return;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x004E5440
+void NetworkController::RegisterPlayerListener(void *listener) {
+    PlayerListenerNode *node = player_listener_pool_free;
+    if (listener_free_count != 0) {
+        PlayerListenerNode *next = static_cast<PlayerListenerNode *>(node->prev);
+        new (&node->listener) void *(listener);
+        --listener_free_count;
+        player_listener_pool_free = next;
+    } else {
+        new (&node->listener) void *(listener);
+        ++player_listener_pool_free;
+    }
+    ++listener_count;
+    PlayerListenerLink *end = &player_listener_list_head;
+    node->prev = end->prev;
+    node->next = end;
+    end->prev->next = node;
+    end->prev = node;
+}
+
+// FUNCTION: DRIVER 0x004E4C20
+ObjPtrHandle<NetObjectMgrBase> NetworkController::FindObjectManagerByType(uint8_t tag) {
+    const NetObjMgrListLink *end = &object_mgr_list_head;
+    for (const NetObjMgrListLink *it = end->m_next; it != end; it = it->m_next) {
+        NetObjectMgrBase *mgr = static_cast<const NetObjMgrListNode *>(it)->m_value.ptr;
+        if (mgr->m_netObjectTypeTag == tag) return mgr;
+    }
+    return ObjPtrHandle<NetObjectMgrBase>();
+}
+
+// FUNCTION: DRIVER 0x004E4C60
+ObjPtrHandle<NetObjectMgrBase> NetworkController::FindObjectManagerByType(uint8_t tag) const {
+    const NetObjMgrListLink *end = &object_mgr_list_head;
+    for (const NetObjMgrListLink *it = end->m_next; it != end; it = it->m_next) {
+        NetObjectMgrBase *mgr = static_cast<const NetObjMgrListNode *>(it)->m_value.ptr;
+        if (mgr->m_netObjectTypeTag == tag) return mgr;
+    }
+    return ObjPtrHandle<NetObjectMgrBase>();
+}
+
+// FUNCTION: DRIVER 0x004E4CA0
+NetworkObjectRecord *NetworkController::FindObjectRecordByHandle(int32_t handle) {
+    for (ObjectRecordLink *it = object_record_list_head.next; it != &object_record_list_head; it = it->next) {
+        NetworkObjectRecord *record = &static_cast<ObjectRecordNode *>(it)->record;
+        if (record->network_handle == handle) return record;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x004E4E80
+int32_t *NetworkController::FindPendingSyncCmd(int32_t handle) {
+    PendingSyncLink *end = &sync_cmd_list_head;
+    for (PendingSyncLink *it = end->next; it != end; it = it->next) {
+        PendingSyncNode *node = static_cast<PendingSyncNode *>(it);
+        if (node->handle == handle && node->command != 3) return &node->command;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x004E4EC0
+void NetworkController::ResetObjectSeqOnWrap(int32_t handle, uint32_t) {
+    NetworkObjectRecord *record = FindObjectRecordByHandle(handle);
+    if (record) record->net_object->m_unk05 = 0;
+}
+
+// FUNCTION: DRIVER 0x004F1F30
+bool NetZStationDO::IsActiveAndConnected() {
+    return connection_state == 9 && !is_disconnected;
+}
+
+// FUNCTION: DRIVER 0x004EF790
+void NetZMessageChannelDO::SetPeerMetrics(int32_t first, int32_t second) {
+    clockSyncField0 = first;
+    clockSyncField1 = second;
 }

@@ -54,26 +54,7 @@ extern CameraRegistry g_CameraRegistry;
 // Engine directory (verified offsets from types/include/Engine.h)
 // ============================================================================
 
-struct CameraEngineDirectory {
-    uint8_t                      m_pad_000[0x1C];        // +0x000..+0x01B
-    PlatformHost                *m_platformHost;         // +0x01C
-    uint8_t                      m_pad_020[0x23C];       // +0x020..+0x25B
-    GameSoundManager * volatile  m_gameSoundManager;     // +0x25C
-    uint8_t                      m_pad_260[0xE8];        // +0x260..+0x347
-    CameraSystem * volatile      m_cameraSystem;         // +0x348
-    CameraController * volatile  m_cameraController;     // +0x34C
-    CameraSceneManager          *m_cameraSceneManager;   // +0x350
-};
-
-extern CameraEngineDirectory *g_Engine;
-extern CameraEngineDirectory * __cdecl Engine_GetSingleton();
-
-static __forceinline CameraEngineDirectory *GetEngine() {
-    if (g_Engine == 0) {
-        g_Engine = Engine_GetSingleton();
-    }
-    return g_Engine;
-}
+#include "camera/CameraEngineDirectory.h"
 
 static inline ServiceProxy<CameraSystem> GetCameraSystemProxy() {
     return ServiceProxy<CameraSystem>(GetEngine()->m_cameraSystem);

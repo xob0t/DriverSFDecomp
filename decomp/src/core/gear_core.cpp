@@ -563,4 +563,156 @@ int32_t GearString::CompareBuffers(const char *a, uint32_t lenA, const char *b, 
     return static_cast<int32_t>(a[-1]) - static_cast<int32_t>(b[-1]);
 }
 
+// FUNCTION: DRIVER 0x00407FC0
+void __stdcall Gear_InterfaceTrampoline_Vt04(uint32_t, uint32_t a, GearCallbackInterface *target, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    target->Slot04(a);
+}
+
+// FUNCTION: DRIVER 0x00407FE0
+void __stdcall Gear_InterfaceTrampoline_Vt08(uint32_t, uint32_t a, uint32_t b, GearCallbackInterface *target, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) {
+    target->Slot08(a, b);
+}
+
+// FUNCTION: DRIVER 0x00408000
+void __stdcall Gear_InterfaceTrampoline_Vt0C(uint32_t a, uint32_t b, GearCallbackInterface *target, uint32_t, uint32_t) {
+    target->Slot0C(a, b);
+}
+
+// FUNCTION: DRIVER 0x00408020
+void __stdcall Gear_InterfaceTrampoline_Vt10(uint32_t a, uint32_t b, uint32_t c, GearCallbackInterface *target, uint32_t, uint32_t) {
+    target->Slot10(a, b, c);
+}
+
+// FUNCTION: DRIVER 0x00408040
+void __stdcall Gear_InterfaceTrampoline_Vt14(uint32_t, uint32_t a, GearCallbackInterface *target, uint32_t, uint32_t) {
+    target->Slot14(a);
+}
+
+// FUNCTION: DRIVER 0x00408060
+void __stdcall Gear_InterfaceTrampoline_Vt3C(GearCallbackInterface *target, uint32_t, uint32_t) {
+    target->Slot3C();
+}
+
+// FUNCTION: DRIVER 0x00408080
+void __stdcall Gear_InterfaceTrampoline_Vt40(uint32_t a, GearCallbackInterface *target, uint32_t, uint32_t) {
+    target->Slot40(a);
+}
+
+// FUNCTION: DRIVER 0x004080A0
+void __stdcall Gear_InterfaceTrampoline_Vt1C(uint32_t a, GearCallbackInterface *target, uint32_t b) {
+    target->Slot1C(a, b);
+}
+
+uint32_t g_GearDefaultTlsValue;              // 0x01D726D4
+GearMemoryManager **g_GearMemoryManager;     // 0x01D726EC
+GearAllocatorTable *g_GearAllocatorTable;    // 0x01D726F0
+
+// FUNCTION: DRIVER 0x004081F0
+void __cdecl Gear_DefaultTlsAccessor(bool get, uint32_t *value) {
+    if (get) *value = g_GearDefaultTlsValue;
+    else g_GearDefaultTlsValue = *value;
+}
+
+// FUNCTION: DRIVER 0x00404F00
+void *GearFixedSizeAllocator::Realloc(void *ptr, size_t size) {
+    if (ptr) {
+        if (!size) {
+            Free(ptr);
+            return 0;
+        }
+        return ptr;
+    }
+    return Alloc(size);
+}
+
+#pragma optimize("y", on)
+
+// PC 1.04 zero-filled storage.
+void *g_GearSystemManager = 0; // 0x01D726E0
+GearAllocator *g_GearDefaultAllocator = 0; // 0x01D726E8
+
+// FUNCTION: DRIVER 0x00407510
+void *Gear_GetSystemManager() {
+    return g_GearSystemManager;
+}
+
+#pragma optimize("y", off)
+// FUNCTION: DRIVER 0x00404F30
+void *GearFixedSizeAllocator::AllocAligned(size_t size, uint32_t alignment) {
+    if (!size) return 0;
+    if (alignment > max_alignment) return 0;
+    return Alloc(size);
+}
+#pragma optimize("y", on)
+
+#pragma optimize("y", off)
+// FUNCTION: DRIVER 0x00408100
+void GearProxyForward::Vt04(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7) {
+    target->Slot04(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
+
+// FUNCTION: DRIVER 0x00408110
+void GearProxyForward::Vt08(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7, uint32_t arg8) {
+    target->Slot08(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8);
+}
+
+// FUNCTION: DRIVER 0x00408120
+void GearProxyForward::Vt0C(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4) {
+    target->Slot0C(arg0, arg1, arg2, arg3, arg4);
+}
+
+// FUNCTION: DRIVER 0x00408130
+void GearProxyForward::Vt10(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5) {
+    target->Slot10(arg0, arg1, arg2, arg3, arg4, arg5);
+}
+
+// FUNCTION: DRIVER 0x00408140
+void GearProxyForward::Vt14(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4) {
+    target->Slot14(arg0, arg1, arg2, arg3, arg4);
+}
+
+// FUNCTION: DRIVER 0x00408150
+void GearProxyForward::Vt18(uint32_t arg0, uint32_t arg1, uint32_t arg2) {
+    target->Slot18(arg0, arg1, arg2);
+}
+
+// FUNCTION: DRIVER 0x00408160
+void GearProxyForward::Vt1C(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3) {
+    target->Slot1C(arg0, arg1, arg2, arg3);
+}
+
+// FUNCTION: DRIVER 0x00408170
+void GearProxyForward::Vt20(uint32_t arg0, uint32_t arg1, uint32_t arg2) {
+    target->Slot20(arg0, arg1, arg2);
+}
+
+// FUNCTION: DRIVER 0x00408180
+uint32_t GearProxyForward::Vt24(uint32_t arg0) {
+    return target->Slot24(arg0);
+}
+
+// FUNCTION: DRIVER 0x00408190
+void GearProxyForward::Vt28(uint32_t arg0) {
+    target->Slot28(arg0);
+}
+
+// FUNCTION: DRIVER 0x004081B0
+void GearProxyForward::Vt30(uint32_t arg0) {
+    target->Slot30(arg0);
+}
+
+// FUNCTION: DRIVER 0x004081C0
+void GearProxyForward::Vt34(uint32_t arg0) {
+    target->Slot34(arg0);
+}
+
+// FUNCTION: DRIVER 0x004081D0
+uint32_t GearProxyForward::Vt38(uint32_t arg0) {
+    return target->Slot38(arg0);
+}
+
+// FUNCTION: DRIVER 0x004081E0
+uint32_t GearProxyForward::Vt3C(uint32_t arg0) {
+    return target->Slot3C(arg0);
+}
 #pragma optimize("y", on)

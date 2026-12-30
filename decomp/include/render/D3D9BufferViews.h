@@ -18,6 +18,8 @@ struct D3DIndexBuffer {
     uint8_t is_locked;                // +0x1C
     uint8_t is_uploaded;              // +0x1D
 
+    D3DIndexBuffer();
+    ~D3DIndexBuffer();
     void Lock();
     void *GetWritePtr();
     void Unlock();
@@ -37,13 +39,18 @@ struct D3DVertexBuffer {
     uint8_t pad_1e[0x02];
     uint32_t vertex_stride;           // +0x20
 
+    D3DVertexBuffer();
+    ~D3DVertexBuffer();
+    void *GetDeclInfo();
     void Lock();
     void *GetWritePtr();
     void Unlock();
 };
 
 struct D3DSurfaceView {
-    uint8_t pad_00[0x20];
+    uint8_t pad_00[0x18];
+    uint32_t width;                  // +0x18
+    uint32_t height;                 // +0x1C
     IDirect3DSurface9 *d3d_surface;   // +0x20
     int32_t locked_pitch;             // +0x24
     void *locked_bits;                // +0x28
@@ -51,6 +58,8 @@ struct D3DSurfaceView {
     D3DSurfaceView();
     ~D3DSurfaceView();
     void Lock(int32_t lock_mode);
+    uint32_t GetWidth() const;
+    uint32_t GetHeight() const;
     int32_t GetLockedPitch() const;
     void Unlock();
     void UploadRows(const void *src_pixels);
@@ -75,6 +84,8 @@ DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DVertexBuffer, locked_ptr) == 0x18
 DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DVertexBuffer, is_locked) == 0x1C, vb_locked);
 DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DVertexBuffer, is_uploaded) == 0x1D, vb_uploaded);
 DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DVertexBuffer, vertex_stride) == 0x20, vb_stride);
+DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DSurfaceView, width) == 0x18, surface_width);
+DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DSurfaceView, height) == 0x1C, surface_height);
 DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(sizeof(D3DSurfaceView) == 0x2C, surface_size);
 DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DSurfaceView, d3d_surface) == 0x20, surface_d3d);
 DSF_D3D9_BUFFER_VIEW_STATIC_ASSERT(offsetof(D3DSurfaceView, locked_pitch) == 0x24, surface_pitch);

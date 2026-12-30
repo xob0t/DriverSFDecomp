@@ -13,7 +13,9 @@ struct InputControlSlot {
     int32_t  m_sensMode; // +0x0C
     void    *m_self;     // +0x10
 
+    void SetEnabled(bool8_t enabled);
     bool IsPressed();
+    float GetValue() const;
 };
 
 #define INPUT_SLOT_STATIC_ASSERT(cond, name) typedef char assert_##name[(cond) ? 1 : -1]

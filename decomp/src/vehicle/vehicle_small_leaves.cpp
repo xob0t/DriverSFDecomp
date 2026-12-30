@@ -1,3 +1,5 @@
+#include "vehicle/CollisionSystem.h"
+#include "vehicle/VehiclePowertrain.h"
 #include "vehicle/VehicleSmallLeaves.h"
 #include "vehicle/VehicleRenderAiMathLeaves.h"
 #include "vehicle/VehicleDynamicsLeaves.h"
@@ -16,7 +18,7 @@ const char *CharacterOccupantModelMgr::GetOccupantModelEntry(uint16_t modelId) {
 // FUNCTION: DRIVER 0x008E93C0
 void VehiclePulseOverlayComponent::Trigger(uint32_t effectId) {
     m_effectId = effectId;
-    m_intensity = 1.0f;
+    m_timer = 1.0f;
 }
 
 // FUNCTION: DRIVER 0x008ED5A0
@@ -681,4 +683,194 @@ __declspec(noinline) uint32_t VehicleDynamics::GetWheelsInContactCount() const {
 // FUNCTION: DRIVER 0x008AD990
 __declspec(noinline) uint32_t VehicleDynamics::GetWheelsInContactCountThunk() const {
     return GetWheelsInContactCount();
+}
+
+// FUNCTION: DRIVER 0x008AC6E0
+uint32_t VehicleDynamics::GetWheelCount() const {
+    return m_wheelCount;
+}
+
+// FUNCTION: DRIVER 0x008ABB60
+void *VehicleDynamics::GetRigidBody() const {
+    return m_havokRigidBody;
+}
+
+// FUNCTION: DRIVER 0x008ABB70
+int32_t VehicleDynamics::GetSimState() const {
+    return m_dynamicsSimState;
+}
+
+// FUNCTION: DRIVER 0x008AD620
+void *VehicleDynamics::GetPowertrain() {
+    return m_powertrain;
+}
+
+// FUNCTION: DRIVER 0x008AD630
+const void *VehicleDynamics::GetPowertrainConst() const {
+    return m_powertrain;
+}
+
+// FUNCTION: DRIVER 0x008AD6D0
+float VehicleDynamics::GetThrottleMinusBrake() const {
+    return m_throttleMinusBrake;
+}
+
+// FUNCTION: DRIVER 0x008AD710
+float VehicleDynamics::GetSteeringInput() const {
+    return m_steeringInput;
+}
+
+// FUNCTION: DRIVER 0x008AD800
+float VehicleDynamics::GetThrottleInput() const {
+    return m_throttleInput;
+}
+
+// FUNCTION: DRIVER 0x008AD810
+float VehicleDynamics::GetThrottleMinusBrakeConst() const {
+    return m_throttleMinusBrake;
+}
+
+// FUNCTION: DRIVER 0x008AD9A0
+uint32_t VehicleDynamics::GetWheelsOnMovingBodyCount() const {
+    return m_wheelsOnMovingBodyCount;
+}
+
+// FUNCTION: DRIVER 0x008B7C00
+int32_t VehicleWheel::GetSurfaceMaterialId() const {
+    return m_surfaceMaterialId;
+}
+
+// FUNCTION: DRIVER 0x008B7C30
+float VehicleWheel::GetGroundLongitudinalSpeed() const {
+    return m_groundLongitudinalSpeed;
+}
+
+// FUNCTION: DRIVER 0x008B7C40
+void VehicleWheel::SetSurfaceSpeed(float speed) {
+    m_wheelSurfaceSpeed = speed;
+}
+
+// FUNCTION: DRIVER 0x008B7C60
+void *VehicleWheel::GetContactFrame() {
+    return this;
+}
+
+// FUNCTION: DRIVER 0x008BBD40
+float VehicleDynamics::GetSteerAngleScaled() const {
+    return m_steerAngleScaled;
+}
+
+// FUNCTION: DRIVER 0x008C2400
+VehiclePowertrain::VehiclePowertrain() { isInitialized = 0; }
+
+// FUNCTION: DRIVER 0x008C2410
+VehiclePowertrain::~VehiclePowertrain() {}
+
+// FUNCTION: DRIVER 0x008C27D0
+float VehiclePowertrain::GetEngineRpm() const { return engineRpm; }
+
+// FUNCTION: DRIVER 0x008C27E0
+void VehiclePowertrain::SetEngineRpm(float rpm) { engineRpm = rpm; }
+
+// FUNCTION: DRIVER 0x008C2810
+void VehiclePowertrain::SetSmoothedLoad(float load) { smoothedLoad = load; }
+
+// FUNCTION: DRIVER 0x008C2880
+float VehiclePowertrain::GetDrivetrainSpeed() const { return drivetrainRpm * (wheelRadiusScaled * finalDriveRatio * 0.10471976f); }
+
+// FUNCTION: DRIVER 0x008C28A0
+float VehiclePowertrain::ComputeSpeedForGearAndRpm(int gear, float rpm) const { return rpm * (gearRatios[gear] * wheelRadiusScaled * finalDriveRatio * 0.10471976f); }
+
+// FUNCTION: DRIVER 0x008C28C0
+float VehiclePowertrain::GetEngineAngularAccel() const { return engineAngularAccel; }
+
+// FUNCTION: DRIVER 0x008C2740
+void VehiclePowertrain::ResetState() {
+    engineRpm = idleRpm;
+    clutchDisengaged = 1;
+    currentGear = 1;
+    clutchEngagement = 0.0f;
+    drivetrainRpm = 0.0f;
+    throttleInput = 0.0f;
+    isReverseRequested = 0;
+    wheelGroundSpeed = 0.0f;
+    lockFlags = 0;
+}
+
+// FUNCTION: DRIVER 0x008C28D0
+void VehiclePowertrain::SetGearAndClutch(int gear, bool8_t clutch) {
+    currentGear = gear;
+    clutchDisengaged = clutch;
+    isShifting = clutch;
+    if (clutch) throttleInput = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008C2900
+float VehiclePowertrain::ComputeClutchSlipNorm() const {
+    float speed = wheelGroundSpeed / (gearRatios[currentGear] * wheelRadiusScaled * finalDriveRatio * 0.10471976f);
+    if (speed < idleRpm) speed = idleRpm;
+    return (engineRpm - speed) / (redlineRpm - idleRpm);
+}
+
+// FUNCTION: DRIVER 0x008B6F40
+void VehicleWheel::SetDrivenFlag(bool8_t driven) { m_isDriven = driven; }
+
+// FUNCTION: DRIVER 0x0062C910
+void CollisionSystem::Shutdown() {}
+
+// FUNCTION: DRIVER 0x0062C920
+void **CollisionSystem::GetCallbackList() {
+    return &callback_list_pool_head;
+}
+
+// FUNCTION: DRIVER 0x0062C930
+void CollisionSystem::OnCallbackRegistered() {}
+
+// FUNCTION: DRIVER 0x0062C940
+int32_t CollisionCallbackPayload::GetLuaFuncRef() {
+    return lua_func_ref;
+}
+
+// FUNCTION: DRIVER 0x0062C9A0
+GameVehicle **CollisionCallbackPayload::GetGameVehicle(GameVehicle **out) {
+    *out = game_vehicle;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0062C9B0
+bool CollisionCallbackPayload::MatchesWhereIWasHitMask(int zone) {
+    if (where_i_was_hit_mask & (1u << zone))
+        return true;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x004990D0
+bool __cdecl SurfaceMaterial_IsSparkableHard(int id) {
+    if (id == 2 || id == 3 || id == 4 || id == 17 || id == 6 || id == 0x86 || id == 15 ||
+        id == 0x8f || id == 10 || id == 0x8a || id == 18 || id == 0x92 || id == 12 || id == 0x8c)
+        return true;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00499130
+bool __cdecl SurfaceMaterial_IsSoftOrDusty(int id) {
+    if (id == 11 || id == 14 || id == 0x8b || id == 0x8e ||
+        id == 9 || id == 23 || id == 26 || id == 22)
+        return true;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x008E93E0
+float VehiclePulseOverlayComponent::GetIntensity() const {
+    return (1.0f - static_cast<float>(fabs(m_timer + m_timer - 1.0f))) * 0.75f;
+}
+
+// FUNCTION: DRIVER 0x008ED5B0
+bool VehicleSpatialRoadProxy::TickUpdateCountdown() {
+    if (!m_updateCountdown) {
+        m_updateCountdown = 4;
+        return true;
+    }
+    --m_updateCountdown;
+    return false;
 }

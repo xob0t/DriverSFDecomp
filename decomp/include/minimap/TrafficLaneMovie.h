@@ -42,13 +42,7 @@ public:
     void DestroyPlayer(BinkPlayer **playerPtr);
 };
 
-struct NameHash;
-
-class UidlManager {
-public:
-    uint64_t LookupUidByHash(const uint32_t *hash);
-    uint64_t LookupUidByHash(const NameHash *hash);
-};
+#include "core/UidlManager.h"
 
 struct SpeechChannel;
 
@@ -104,15 +98,6 @@ public:
 // =========================================================================
 // Global UID Table (0x00FEE178)
 // =========================================================================
-
-class UidTable {
-public:
-    uint64_t m_entries[1];
-
-    int32_t Insert(uint64_t uid);
-};
-
-extern UidTable g_UidTable;
 
 // =========================================================================
 // Fixed Containers
@@ -176,13 +161,7 @@ public:
 // RoadSegment, RoadOffsetCurve, RoadJunctionEndpoint, RoadJunctionCluster
 // =========================================================================
 
-class RoadOffsetCurve {
-public:
-    uint8_t m_pad_00[0x24];
-
-    RoadSegment *GetRoadSegment() const;
-    float GetRoadLength() const;
-};
+#include "common/RoadLane.h"
 
 struct RoadJunctionEndpoint {
     RoadSegment *m_segment;     // +0x00
@@ -277,82 +256,11 @@ public:
     void *ScalarDeletingDtor(uint8_t flags);
 };
 
-class MinimapRoadTile {
-public:
-    uint8_t  m_pad_08[0x08]; // +0x08 .. +0x10 (4B pad after vptr due to 8B align)
-    uint64_t m_meshUids[2];  // +0x10 .. +0x20 (total 0x20)
-
-    virtual ~MinimapRoadTile() {
-        ReleaseMeshes();
-    }
-
-    __declspec(noinline) void ReleaseMeshes();
-    void *ScalarDeletingDtor(uint8_t flags);
-};
-
-struct MinimapRoadTileList {
-    uint8_t  m_storage[1024 * 0x20]; // +0x0000 .. +0x8000
-    uint32_t m_count;                // +0x8000
-
-    MinimapRoadTile *Data() {
-        return reinterpret_cast<MinimapRoadTile *>(m_storage);
-    }
-
-    MinimapRoadTileList() : m_count(0) {}
-    __forceinline ~MinimapRoadTileList() {
-        MinimapRoadTile *it = Data();
-        MinimapRoadTile *end = it + m_count;
-        while (it != end) {
-            (it++)->~MinimapRoadTile();
-        }
-    }
-
-    __declspec(noinline) void Clear();
-};
-
-struct TileUidHandle {
-    int32_t m_index;
-
-    void Set(uint64_t uid) {
-        m_index = g_UidTable.Insert(uid);
-    }
-
-    uint64_t Get() const {
-        return g_UidTable.m_entries[m_index];
-    }
-};
-
-class MinimapRoadTileGrid {
-public:
-    enum { kGridSide = 29 };
-
-    uint32_t            m_pad_04;                // +0x0004
-    MinimapRoadTileList m_tiles;                 // +0x0008 .. +0x800C
-    uint32_t            m_pad_800C;              // +0x800C
-    TileUidHandle       m_tileUidIndices[kGridSide * kGridSide]; // +0x8010 .. +0x8D34
-    uint32_t            m_pad_8D34;              // +0x8D34
-
-    MinimapRoadTileGrid();
-    virtual ~MinimapRoadTileGrid();
-
-    __declspec(noinline) void Reset();
-    void LoadTileHashes(void *trafficTable, float width, bool flag1, uint32_t colour,
-                        bool flag2, uint32_t outlineColour, float outlineWidth);
-};
+#include "minimap/MinimapRoadTileGrid.h"
 
 // =========================================================================
 // TrafficLaneTrack, TrafficSplineIter, TrafficSplineEvalCache, TrafficRoadOverlay
 // =========================================================================
-
-// GetSegmentEndDist (0x00769AF0) reads the connector length at +0x10.
-// GetSourceLane (0x0090E330) indexes a different table, with 0x24-byte
-// lane entries. This file uses RoadOffsetCurve for the whole lane when
-// computing the index in TrafficLaneTrack_GetLaneMeta. In PipCivilianTraffic
-// the same address points to the 0x0C curve at the start of RoadLane.
-// Keep the connector shared and the two lane views local to their callers.
-#include "minimap/TrafficLaneConnector.h"
-
-class TrafficLaneTrack;
 
 struct TrafficLaneMeta {
     TrafficLaneTrack *m_laneTrack; // +0x00
@@ -369,7 +277,7 @@ struct TrafficSettingsTable {
     uint32_t               m_pad_00;          // +0x00
     RoadSegment           *m_roadSegments;    // +0x04
     uint8_t                m_pad_08[0x84];    // +0x08
-    const RoadOffsetCurve *m_lanes;           // +0x8C
+    const RoadLane *m_lanes;           // +0x8C
     uint8_t                m_pad_90[0x94];    // +0x90
     uint16_t              *m_trafficModelIds; // +0x124
 
@@ -377,7 +285,7 @@ struct TrafficSettingsTable {
 };
 
 extern TrafficSettingsTable *g_TrafficSettingsTable;
-extern TrafficLaneMeta       g_TrafficLaneMetaTable[1];
+extern TrafficLaneMeta       g_TrafficLaneMetaTable[9000];
 extern uint32_t              g_TrafficLaneMetaCount;
 
 struct TrafficLaneTrackPool {
@@ -387,15 +295,14 @@ struct TrafficLaneTrackPool {
 
 extern TrafficLaneTrackPool g_TrafficLaneTrackPool;
 
-__declspec(noinline) TrafficLaneMeta * __cdecl TrafficLaneTrack_GetLaneMeta(const RoadOffsetCurve *lane);
+__declspec(noinline) TrafficLaneMeta * __cdecl TrafficLaneTrack_GetLaneMeta(const RoadLane *lane);
 __declspec(noinline) TrafficLaneTrackPool * __cdecl TrafficLaneTrackPool_Get();
-extern TrafficLaneTrackPool * __cdecl TrafficLaneTrackPool_Get_Extern();
 TrafficLaneTrack * __cdecl TrafficLaneTrackPool_GetTrack(int32_t index);
 void __cdecl TrafficLaneTrack_ResetAll();
 
 #include "minimap/TrafficRoadOverlay.h"
 
-extern TrafficRoadOverlay g_TrafficRoadOverlayTable[1];
+extern TrafficRoadOverlay g_TrafficRoadOverlayTable[2000];
 extern uint32_t           g_TrafficRoadOverlayCount;
 
 TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntry(const RoadSegment *seg);
@@ -465,7 +372,8 @@ public:
     bool8_t          m_isPaused;                // +0x50F
     uint8_t          m_pad_510[2];              // +0x510..+0x511
     bool8_t          m_pendingConfigDirty;      // +0x512
-    uint8_t          m_pad_513[5];              // +0x513..+0x517
+    bool8_t          m_seekKeyframeFlag;        // +0x513
+    uint8_t          m_pad_514[4];              // +0x514..+0x517
     BinkFrameSlot    m_frameSlots[2];           // +0x518..+0x607
 
     bool IsFinished() const {
@@ -515,7 +423,6 @@ DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_subtitleManager) == 0x1E
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, Engine_m_minimapMarkerManager);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapPlayerMarker, m_colour) == 0x24, MinimapPlayerMarker_m_colour);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapPlayerMarker, m_markerHandle) == 0x28, MinimapPlayerMarker_m_markerHandle);
-DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(RoadOffsetCurve) == 0x24, RoadOffsetCurve_size);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadMeshBuilder) == 0x6800C, MinimapRoadMeshBuilder_size);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadTileGrid) == 0x8D38, MinimapRoadTileGrid_size);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(TrafficLaneMeta) == 0x3C, TrafficLaneMeta_size);
@@ -544,6 +451,8 @@ DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_isPlaying) == 0x50D,
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_isPaused) == 0x50F, BinkPlayer_m_isPaused);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_pendingConfigDirty) == 0x512, BinkPlayer_m_pendingConfigDirty);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_frameSlots) == 0x518, BinkPlayer_m_frameSlots);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_seekKeyframeFlag) == 0x513, BinkPlayer_seek_keyframe);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_seekTargetFrame1Based) == 0x4F4, BinkPlayer_seek_target);
 #undef DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TRAFFIC_LANE_MOVIE_H

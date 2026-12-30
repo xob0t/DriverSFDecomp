@@ -1,7 +1,10 @@
 #ifndef DSF_SPIKE_000F07D2_ASYNC_NET_UI_REPLAY_1HOP_H
 #define DSF_SPIKE_000F07D2_ASYNC_NET_UI_REPLAY_1HOP_H
 
+#include "ui/ProfileStatsDisplay.h"
+#include "network/ScriptedBuffer.h"
 #include "dsf_decomp.h"
+#include "audio/AudioEmitter.h"
 #include "network/NetBitStream.h"
 #include <stddef.h>
 #include <string.h>
@@ -30,12 +33,6 @@ struct BlockedLanePool144 {
     uint32_t  m_activeCount;  // +0x008
 
     IntrusiveNode<BlockedLaneEntry> *AllocNode(const BlockedLaneEntry &entry);
-};
-
-// 0x0084CDC0 (000F07C6): ?PostEventSimple@AudioEmitter@@QAEII@Z
-class AudioEmitter {
-public:
-    uint32_t PostEventSimple(uint32_t eventId);
 };
 
 // ============================================================================
@@ -103,41 +100,18 @@ public:
 // ProfileStatsDisplay (0x006DC050)
 // ============================================================================
 
-struct ProfileStatsDisplay {
-    char    m_entries[0x47][0x2D]; // +0x000..+0xC7A (71 * 45 = 0xC7B)
-    bool8_t m_isInitialized;       // +0xC7B
 
-    ProfileStatsDisplay();
-};
 
 // ============================================================================
 // ScriptedBuffer (0x004EE970)
 // ============================================================================
 
-class ScriptedBuffer {
-public:
-    uint32_t     m_field00;        // +0x00
-    uint32_t     m_isReading;      // +0x04
-    uint32_t     m_field08;        // +0x08
-    uint32_t     m_field0C;        // +0x0C
-    NetBitStream m_stream;         // +0x10..+0xA3 (0x94-byte embedded NetBitStream)
-    void        *m_ownerContainer; // +0xA4
-    uint8_t      m_pad_A8[0x40];   // +0xA8..+0xE7
-
-    void StopReading();
-};
 
 // ============================================================================
 // SoundProgressionService (0x0054BA60)
 // ============================================================================
 
-class SoundProgressionService {
-public:
-    uint8_t       m_pad_00[0x2C];
-    AudioEmitter *m_emitter; // +0x2C
-
-    void PlayBoundaryPushbackEvent();
-};
+#include "audio/SoundProgressionService.h"
 
 DSF_LAYOUT_ASSERT(sizeof(BlockedLaneEntry) == 0x0C, ble_size);
 DSF_LAYOUT_ASSERT(sizeof(AsyncSpoolTaskEntry) == 0x0C, aste_size);
@@ -151,7 +125,7 @@ DSF_LAYOUT_ASSERT(offsetof(ReplayClientKeyMap, m_index) == 0xFC, rckm_idx);
 DSF_LAYOUT_ASSERT(sizeof(ReplayClientKeyMap) == 0x134, rckm_size);
 DSF_LAYOUT_ASSERT(sizeof(ProfileStatsDisplay) == 0xC7C, psd_size);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatsDisplay, m_isInitialized) == 0xC7B, psd_init);
-DSF_LAYOUT_ASSERT(offsetof(ScriptedBuffer, m_isReading) == 0x04, sb_read);
+DSF_LAYOUT_ASSERT(offsetof(ScriptedBuffer, m_mode) == 0x04, sb_read);
 DSF_LAYOUT_ASSERT(offsetof(ScriptedBuffer, m_stream) == 0x10, sb_bs);
 DSF_LAYOUT_ASSERT(offsetof(ScriptedBuffer, m_ownerContainer) == 0xA4, sb_owner);
 DSF_LAYOUT_ASSERT(sizeof(ScriptedBuffer) == 0xE8, sb_size);

@@ -53,6 +53,7 @@ public:
     bool8_t      m_isInitialized;           // +0x69E
     uint8_t      m_pad_69F;                 // +0x69F
 
+    uint32_t GetAttachmentType(int32_t localId) const;
     void Init();
     void *GetClosestRoad(int32_t localId) const;
     AIMat44 *GetClosestTransformOnRoad(AIMat44 *outMat, int32_t localId) const;

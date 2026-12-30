@@ -83,6 +83,7 @@ struct UiTextCacheEntry {
         float wrapHeight,
         int32_t frameNum);
 
+    void ResetBuffers();
     bool PushGlyph(const UiPositionedGlyph &glyph);
     bool PushLine(const UiTextLine &line);
 };
@@ -90,6 +91,7 @@ struct UiTextCacheEntry {
 struct UiTextLayoutCache {
     FixedVector<UiTextCacheEntry, 128> m_entryVec; // +0x00000..+0x28A03
 
+    void Clear();
     UiTextCacheEntry *FindEntry(
         uint32_t textHash,
         uint32_t fontHash,

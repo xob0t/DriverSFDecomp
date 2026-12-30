@@ -9,6 +9,7 @@
 #include "common/RaceHandle.h"
 #include "common/RoadSegment.h"
 #include "lua/LuaVec4f.h"
+#include "lua/LuaScriptBindingManager.h"
 #include "network/CallbackTrackerList.h"
 #include "world/SpoolCentrePos.h"
 #include <stddef.h>
@@ -25,19 +26,6 @@ struct ShiftTerrainManager;
 // =========================================================================
 // 1. LuaScriptBindingManager (Engine+0x3D4, slot 0xF5)
 // =========================================================================
-class LuaScriptBindingManager {
-public:
-    ILuaReflectionModule *m_modules[256]; // +0x000..+0x3FF
-    uint32_t              m_count;        // +0x400
-
-    void AddModule(ILuaReflectionModule *mod);
-    void RemoveModule(ILuaReflectionModule *mod);
-};
-
-DSF_LAYOUT_ASSERT(offsetof(LuaScriptBindingManager, m_modules) == 0x000, lsbm_modules);
-DSF_LAYOUT_ASSERT(offsetof(LuaScriptBindingManager, m_count) == 0x400, lsbm_count);
-DSF_LAYOUT_ASSERT(sizeof(LuaScriptBindingManager) == 0x404, lsbm_size);
-
 // =========================================================================
 // 2. CallbackHandle (paired with network/CallbackTrackerList.h)
 // =========================================================================
@@ -165,6 +153,9 @@ struct SpoolCentreSlot {
     uint8_t      m_pad_19[3];      // +0x19..+0x1B
 };
 
+DSF_LAYOUT_ASSERT(offsetof(SpoolCentre, m_radiusScale) == 0x24, sc_radius_scale);
+DSF_LAYOUT_ASSERT(offsetof(SpoolCentreSlot, m_attachment) == 0x14, scs_attachment);
+DSF_LAYOUT_ASSERT(offsetof(SpoolCentreSlot, m_cameraTracking) == 0x18, scs_tracking);
 DSF_LAYOUT_ASSERT(sizeof(SpoolCentreSlot) == 0x1C, scs_size);
 DSF_LAYOUT_ASSERT(offsetof(SpoolCentreSlot, m_position) == 0x00, scs_pos);
 DSF_LAYOUT_ASSERT(offsetof(SpoolCentreSlot, m_centre) == 0x10, scs_centre);
@@ -177,6 +168,12 @@ public:
     void SetNonSimSpoolCentre(int32_t slot, bool nonSim);
     LuaVec4f GetPosition(int32_t slot);
     void UpdateSpoolCentre(float x, float y, float z, int32_t slot);
+    bool IsSlotActive(int32_t slot) const;
+    void SetRadiusScale(float scale, int32_t slot);
+    float GetRadiusScale(int32_t slot) const;
+    void SetSpoolCentreAttachment(GameVehicle *vehicle, int32_t slot);
+    void SetCameraTracking(uint8_t enabled, int32_t slot);
+    uint8_t IsCameraTrackingEnabled(int32_t slot) const;
 };
 
 DSF_LAYOUT_ASSERT(offsetof(SpoolCentreManager, m_slots) == 0x00, scm_slots);

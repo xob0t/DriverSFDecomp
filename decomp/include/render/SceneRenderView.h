@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_SCENE_RENDER_VIEW_H
 #define DSF_SPIKE_SCENE_RENDER_VIEW_H
 
+#include "render/LodThresholdTable.h"
 #include "common/dsf_base.h"
 #include "render/SkyCloudsRenderer.h"
 #include "render/GraphicsManagerService.h"
@@ -210,10 +211,10 @@ struct SharedParamSlotBankEntry {
     uint32_t        m_pad50;
 };
 
-extern SharedParamSlotBankEntry g_MainPassSharedParamBank[];
-extern SharedParamSlotBankEntry g_ShadowPassSharedParamBank[];
-extern int32_t g_SkinningBatchCountA;
-extern int32_t g_SkinningBatchCountB;
+extern SharedParamSlotBankEntry g_MainPassSharedParamBank[2];
+extern SharedParamSlotBankEntry g_ShadowPassSharedParamBank[2];
+extern uint32_t g_SkinningBatchCountA;
+extern uint32_t g_SkinningBatchCountB;
 
 void __cdecl RenderDrawJob_PushMainPassParamSlots(const SharedParamSlot *srcSlots);
 void __cdecl RenderDrawJob_PushShadowPassParamSlots(const SharedParamSlot *srcSlots);
@@ -418,13 +419,6 @@ struct EnvironmentLightingPtr {
     EnvironmentLightingPtr(const EnvironmentLightingPtr &other) : m_ptr(other.m_ptr) {}
 };
 
-class LodThresholdTable {
-public:
-    uint8_t m_data[1000];
-
-    LodThresholdTable();
-    ~LodThresholdTable();
-};
 
 class CityRenderView;
 

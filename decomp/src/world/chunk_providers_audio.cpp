@@ -1,4 +1,5 @@
 #include "world/ChunkProvidersAudio.h"
+#include "world/SpolProvider.h"
 
 // =========================================================================
 // Group 1: ANOD Provider & Wrapper (6 functions)
@@ -522,4 +523,13 @@ SfarEntry *SfarAudioProvider::FindSurfaceEntry(uint32_t surfaceIndex) const {
         }
     }
     return NULL;
+}
+
+// FUNCTION: DRIVER 0x004950F0
+uint16_t SpolProvider::FindPackageIndexByUid(uint64_t uid) {
+    for (uint16_t i = 0; i < m_count; ++i) {
+        if (static_cast<uint32_t>(uid) == m_uids[i].low &&
+            static_cast<uint32_t>(uid >> 32) == m_uids[i].high) return i;
+    }
+    return 0xFFFF;
 }

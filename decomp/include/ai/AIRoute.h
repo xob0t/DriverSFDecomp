@@ -23,6 +23,7 @@ struct AIRouteIterator {
     AIRouteNodeHandle GetCurrentNode() const;
     AIRouteIterator  &Advance();
     bool              operator!=(const AIRouteIterator &other) const;
+    bool              Equals(const AIRouteIterator *other) const;
 };
 
 extern void __cdecl GameAllocator_Free(void *ptr);
@@ -63,6 +64,7 @@ public:
 
     inline AIRouteIterator End() const;
 
+    AIRouteIterator GetAnchorIter() const;
     int32_t         GetNodeCount() const;
     AIRouteIterator FindNodeByRoad(const AIRoadHandle &road, int32_t dirMode, bool8_t flag) const;
     void            SetAnchorPos(const uint32_t *pos);

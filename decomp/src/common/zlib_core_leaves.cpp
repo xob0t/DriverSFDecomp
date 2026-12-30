@@ -695,3 +695,9 @@ int32_t Win32AsyncFile::SeekInternal(int32_t offset, int32_t origin) {
     }
     return static_cast<int32_t>(m_filePos);
 }
+
+// FUNCTION: DRIVER 0x0085A9E0
+uint32_t Win32AsyncFile::GetAlignedSize() const {
+    if (!m_isOpen) return 0xFFFFFFFFu;
+    return m_alignedFileSize;
+}

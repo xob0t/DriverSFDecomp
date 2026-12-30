@@ -6,11 +6,11 @@
 
 // FUNCTION: DRIVER 0x007AD5F0
 void ZapVehiclePreviewInfo::Reset() {
-    m_textureResource = 0;
-    m_isBound = 0;
-    m_needsRefresh = 1;
-    m_iconSlotId = -1;
-    m_alphaScale = 1.0f;
+    m_vehicle = 0;
+    m_gamertagCached = 0;
+    m_gamertagFlag = 1;
+    m_gamertagId = -1;
+    m_previewScale = 1.0f;
 }
 
 // FUNCTION: DRIVER 0x00839C10
@@ -49,4 +49,19 @@ void EvidenceBoardScene::StartFade(float targetAlpha, float duration) {
 
 // FUNCTION: DRIVER 0x0083E670
 EvidenceBoardScene::~EvidenceBoardScene() {
+}
+
+// FUNCTION: DRIVER 0x007AD590
+void ZapVehiclePreviewInfo::SetVehicle(GameVehicle *vehicle) {
+    m_vehicle = vehicle;
+}
+
+// FUNCTION: DRIVER 0x007AD5D0
+void ZapVehiclePreviewInfo::SetScale(float scale) {
+    m_previewScale = scale;
+}
+
+// FUNCTION: DRIVER 0x007AD6B0
+bool ZapVehiclePreviewInfo::IsSameVehicle(const GameVehicle *vehicle) const {
+    return vehicle == m_vehicle;
 }

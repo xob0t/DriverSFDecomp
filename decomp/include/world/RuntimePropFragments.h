@@ -48,14 +48,8 @@ extern const RenderBoundsBox *g_ModelBoundsTable[];
 
 #include "common/SimClock120Hz.h"
 
-#include "world/SpoolCentrePos.h"
+#include "world/ShiftTerrainManager.h"
 
-struct ShiftTerrainManager {
-    uint8_t         m_pad00000[0x165C0];
-    SpoolCentrePos *m_spoolCentres[2];    // +0x165C0
-    int32_t         m_spoolCentreCount;   // +0x165C8
-    SpoolCentrePos *m_primarySpoolCentre; // +0x165CC
-};
 
 class Engine {
 public:

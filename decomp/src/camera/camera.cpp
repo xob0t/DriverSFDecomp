@@ -1,6 +1,7 @@
+#include "camera/CameraActionLeaves.h"
 #include "camera/CameraSystem.h"
 
-// Translation Unit 2 of 2: Camera (0x005AB4B0..0x005AB680, 14 functions)
+// Camera transforms, targets and effects.
 
 // FUNCTION: DRIVER 0x005AB4B0
 void Camera::InterpolateRenderMatrix(float alpha) {
@@ -333,4 +334,154 @@ void SphericalCamera::SetAzimuthVelocity(float speed) {
 // FUNCTION: DRIVER 0x005BB0C0
 uint32_t __cdecl Int64_LessThan(int64_t a, int64_t b) {
     return (a < b) ? 1u : 0u;
+}
+
+// FUNCTION: DRIVER 0x005BF150
+void ICamShake::SetChannelEnabled(int index, bool8_t value) {
+    m_channelEnabled[index] = value;
+}
+
+// FUNCTION: DRIVER 0x005BF240
+void ICamShake::SetChannel0Params(float a, float b, float c, float d, float e) {
+    m_ch0AngleParams[0] = a;
+    m_ch0AngleParams[1] = b;
+    m_ch0AngleParams[2] = c;
+    m_ch0AngleParams[3] = d;
+    m_ch0AngleParams[4] = e;
+}
+
+// FUNCTION: DRIVER 0x005BF280
+void ICamShake::SetChannel1Params(float a, float b, float c, float d, float e) {
+    m_ch1SpeedParams[0] = a;
+    m_ch1SpeedParams[1] = b;
+    m_ch1SpeedParams[2] = c;
+    m_ch1SpeedParams[3] = d;
+    m_ch1SpeedParams[4] = e;
+}
+
+// FUNCTION: DRIVER 0x005BF2F0
+void ICamShake::SetChannel3Params(float a, float b, float c, float d, float e) {
+    m_ch3HandheldParams[0] = a;
+    m_ch3HandheldParams[1] = b;
+    m_ch3HandheldParams[2] = c;
+    m_ch3HandheldParams[3] = d;
+    m_ch3HandheldParams[4] = e;
+}
+
+// FUNCTION: DRIVER 0x005C2900
+bool ICamShot::IsTransitionActive() {
+    return m_flytoState.m_transitionActiveFlag != -1;
+}
+
+// FUNCTION: DRIVER 0x005D4720
+void CameraSceneAction::OnEnd() {
+    if (!m_isEnded) m_isEnded = 1;
+}
+
+// FUNCTION: DRIVER 0x005D4740
+void CameraSceneAction::SetStartTime(float v) {
+    m_startTime = v;
+}
+
+// FUNCTION: DRIVER 0x005D4750
+void CameraSceneAction::SetEndTime(float v) {
+    m_endTime = v;
+}
+
+// FUNCTION: DRIVER 0x005D4760
+float CameraSceneAction::GetStartTime() {
+    return m_startTime;
+}
+
+// FUNCTION: DRIVER 0x005D4770
+float CameraSceneAction::GetEndTime() {
+    return m_endTime;
+}
+
+// FUNCTION: DRIVER 0x005D4780
+float CameraSceneAction::GetDuration() {
+    return m_endTime - m_startTime;
+}
+
+// FUNCTION: DRIVER 0x005D4790
+bool8_t CameraSceneAction::IsParallelOrInstantFlag() {
+    return m_triggerFlag;
+}
+
+// FUNCTION: DRIVER 0x005D47B0
+bool8_t CameraSceneAction::GetFlag5A() {
+    return m_flag5a;
+}
+
+// FUNCTION: DRIVER 0x005D47E0
+void CameraSceneAction::SetTrackingBlock(CameraSceneTrackingBlock v) {
+    m_trackingBlock = v;
+}
+
+// FUNCTION: DRIVER 0x005D4800
+void CameraSceneAction::SetTargetBinding(const CameraSceneTarget *v) {
+    m_targetBinding = *v;
+}
+
+// FUNCTION: DRIVER 0x005C29B0
+void ICamShot::AdvanceElapsedTime(float seconds) {
+    shot_elapsed_sec += seconds;
+}
+
+// FUNCTION: DRIVER 0x005C2E40
+void ICamShot::SetQualityScoreClamped(float score) {
+    if (score > 1.0f) {
+        score = 1.0f;
+    } else if (score < -1.0f) {
+        quality_score = -1.0f;
+        return;
+    }
+    quality_score = score;
+}
+
+// FUNCTION: DRIVER 0x005BBBF0
+int32_t IntelligentCamera::GetTargetCount() const {
+    return m_targetCount;
+}
+
+// FUNCTION: DRIVER 0x005C6210
+void ICamRoadCandidatePool::Clear() {
+    m_count = 0;
+    m_cursor = 0;
+}
+
+// FUNCTION: DRIVER 0x005C6800
+void ICamTarget::SetUseCustomForward(bool8_t enabled) {
+    m_useCustomForward = enabled;
+}
+
+// FUNCTION: DRIVER 0x005D07D0
+bool8_t CameraEffectNitro::IsFinished() const {
+    return m_isFinished;
+}
+
+// FUNCTION: DRIVER 0x005D6E30
+void __cdecl ShiftRenderFlags_AndMask(uint8_t *flag, uint8_t mask) {
+    *flag &= mask;
+}
+
+// FUNCTION: DRIVER 0x005D02D0
+void CameraEffectPullBack::Stop(CameraEffectArgs) {
+    m_isActive = 0;
+}
+
+// FUNCTION: DRIVER 0x005D02E0
+void CameraEffectPullBack::Resume(CameraEffectArgs) {
+    m_isActive = 1;
+    m_isFinished = 0;
+}
+
+// FUNCTION: DRIVER 0x005D07B0
+void CameraEffectNitro::Stop(CameraEffectArgs) {
+    m_isStopping = 1;
+}
+
+// FUNCTION: DRIVER 0x005D0DA0
+void CameraEffectRam::Stop(CameraEffectArgs) {
+    m_isStopping = 1;
 }

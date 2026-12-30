@@ -525,6 +525,6 @@ void GameplayTracking::ResetSubTrackers() {
 }
 
 // FUNCTION: DRIVER 0x007D7430
-void GameplaySubTrackers::UnregisterDrivingVehicleListenerThunk() {
+__declspec(noinline) void GameplaySubTrackers::UnregisterDrivingVehicleListenerThunk() {
     m_drivingTracker.UnregisterCollidedVehicleListener();
 }

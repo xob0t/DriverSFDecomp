@@ -14,15 +14,39 @@ struct ProfileControllerConfig {
 };
 
 // Section 4 progression sub-blob (exact 0x1A58 bytes at ProfileBlob+0xA8)
+struct ProfileProgressionEntry { int id; uint32_t flags; };
 class ProfileProgression {
 public:
     uint8_t  m_data00[0x24];
     uint32_t m_activeMissionIndex; // +0x24, passed to SetSelectedIndex at 0x00792C70
     uint32_t m_eboardFlags;        // +0x28, bit 0 cleared at 0x00792CF0
-    uint8_t  m_data2C[0x1A58 - 0x2C];
-
+    uint8_t m_data2C[0x38 - 0x2C];
+    ProfileProgressionEntry vehicles[304];
+    ProfileProgressionEntry garages[10];
+    ProfileProgressionEntry abilities[30];
+    ProfileProgressionEntry missions[180];
+    ProfileProgressionEntry dares[80];
+    ProfileProgressionEntry challenges[100];
+    ProfileProgressionEntry collectables[130];
+    uint8_t m_pad1A48[8];
+    int32_t last_garage_or_tail_id;
+    bool8_t story_mode_complete;
+    uint8_t m_pad_1A55[3];
+    int32_t CountVehiclesWithFlagMask(uint32_t mask) const;
+    uint32_t CountGaragesWithFlagMask(uint32_t mask) const;
+    int32_t CountAbilitiesWithFlagMask(uint32_t mask) const;
+    int32_t CountDaresWithFlagMask(uint32_t mask) const;
+    int32_t CountChallengesWithFlagMask(uint32_t mask) const;
+    int32_t CountCollectablesWithFlagMask(uint32_t mask) const;
+    void ClearGaragesAndLastGarageId();
     ProfileProgression();
     void ResetStoryMode();
+    uint32_t GetMissionFlagsBySlot(int index) const;
+    uint32_t GetChallengeFlagsBySlot(int index) const;
+    uint32_t GetDareFlagsBySlot(int index) const;
+    int GetDareIdBySlot(int index) const;
+    int GetChallengeIdBySlot(int index) const;
+    int GetMissionIdBySlot(int index) const;
 };
 
 class ProfileBlob {
@@ -59,6 +83,16 @@ PROFILE_STATIC_ASSERT(offsetof(ProfileControllerConfig, m_inputDeviceType) == 0,
 PROFILE_STATIC_ASSERT(offsetof(ProfileControllerConfig, m_vibrationEnabled) == 4, vibration);
 PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_playerSettings) == 0x24, controller_start);
 PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_sentinel4) == 0xA4, sentinel4);
+PROFILE_STATIC_ASSERT(sizeof(ProfileProgressionEntry) == 8, progression_entry_size);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgressionEntry, flags) == 4, progression_entry_flags);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, vehicles) == 0x38, progression_vehicles);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, garages) == 0x9b8, progression_garages);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, abilities) == 0xa08, progression_abilities);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, collectables) == 0x1638, progression_collectables);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, missions) == 0xaf8, progression_missions);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, dares) == 0x1098, progression_dares);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, challenges) == 0x1318, progression_challenges);
+PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, last_garage_or_tail_id) == 0x1a50, progression_last_garage);
 PROFILE_STATIC_ASSERT(sizeof(ProfileProgression) == 0x1A58, progression_size);
 PROFILE_STATIC_ASSERT(__alignof(ProfileProgression) == 4, progression_align);
 PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, m_activeMissionIndex) == 0x24, mission);

@@ -457,7 +457,7 @@ void FilmDirectorUI::RequestUploadClip() {
         ShowConfirmDialog((void *)&FilmDirectorUI_OnSaveOverwriteConfirmed, 4, 2, 1);
         return;
     }
-    if (GetEngineSingleton()->m_platformUserService->GetLoginState(g_InvalidUserIndex) != 2) {
+    if (GetEngineSingleton()->m_platformUserService->GetLoginState(g_InvalidPlatformUserId.value) != 2) {
         ShowOkDialog(6, 0);
         return;
     }

@@ -47,35 +47,13 @@ class CivilianTrafficManager;
 // RoadSegment, RoadSplineSpan, CrossSection, TrafficRoadOverlay, Settings
 // =========================================================================
 
-struct RoadCrossSectionStrip {
-    float   m_leftEdgeOffset;  // +0x00
-    float   m_rightEdgeOffset; // +0x04
-    int16_t m_surfaceType;     // +0x08
-    int8_t  m_leftHeight4cm;   // +0x0A
-    int8_t  m_rightHeight4cm;  // +0x0B
-    uint8_t m_pad_0C[2];       // +0x0C
-    uint8_t m_flags;           // +0x0E
-    uint8_t m_pad_0F;          // +0x0F
-};
-
-struct RoadCrossSectionProfile {
-    uint16_t m_stripStartIndex; // +0x00
-    uint16_t m_stripCount;      // +0x02
-    uint32_t m_pad_04;          // +0x04
-};
-
-DSF_STATIC_ASSERT(sizeof(RoadCrossSectionProfile) == 8, rcsp_size);
-
-extern RoadCrossSectionProfile *g_RoadCrossSectionTable;
-
-class RoadOffsetCurve;
 struct RoadAtlasTrafficSetEntry;
 
 struct TrafficSettingsTable {
     uint32_t               m_pad_00;          // +0x00
     RoadSegment           *m_roadSegments;    // +0x04
     uint8_t                m_pad_08[0x84];    // +0x08
-    const RoadOffsetCurve *m_lanes;           // +0x8C
+    const RoadLane *m_lanes;           // +0x8C
     uint8_t                m_pad_90[0x94];    // +0x90
     uint16_t              *m_trafficModelIds; // +0x124
 

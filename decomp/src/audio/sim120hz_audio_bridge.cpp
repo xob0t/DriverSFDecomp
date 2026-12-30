@@ -601,3 +601,6 @@ bool SoundAudioStateService::EnterState(
     }
     return false;
 }
+
+// PC 1.04 zero-filled storage.
+RoadSegment *g_RoadNetworkSegmentTable = 0; // 0x016DA834

@@ -1428,3 +1428,227 @@ Commit `40f18dc` adds [racer queries, wheel contact and shared render layouts](r
 Six resolved names leave 2,111 unresolved names and 2,893 file and name pairs. The 27 landed address mismatches remain. All 428 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by six to 1,326. Two signature questions and one resolved alignment finding leave 993 uncertain ABI findings and 39 confirmed conflicts. Medium UB findings stayed at 83 with none high or critical. All 233 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration460/trial03/` and `build/spike/integration460/`.
 
 The full offline suite passed.
+
+## Pass 461
+
+Commit `a3a332c` adds [racer removal, driven tire heat and shared HUD and lighting layouts](racer-removal-and-wheel-heat-461.md). All 292 focused and 4,596 full relocation-masked matches passed. The five additions bring coverage to 403,731 bytes (9.8060%). Verification covers 331,075 bytes across 3,879 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
+
+The link has 2,109 unresolved names, 2,891 file and name pairs and 27 landed address mismatches. All 429 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by nine to 1,317 and warnings fell by 13 to 2,589. Uncertain ABI findings fell by three to 990. The 39 confirmed conflicts and 83 medium UB findings remain, with none high or critical. All 233 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration461/trial02/` and `build/spike/integration461/`.
+
+The full offline suite passed.
+
+## Pass 462
+
+Commit `14bca36` adds [input pools, traffic lookup, vehicle lights and surface release](input-pools-traffic-lights-462.md). All 360 focused and 4,602 full relocation-masked matches passed. Six additions bring coverage to 404,151 bytes (9.8162%). Verification covers 331,495 bytes across 3,885 functions. The dashboard counts 320 unproven and 397 failed. The raw verifier counts 338 unproven, 379 failed and 546 failed sites.
+
+The link has 2,105 unresolved names, 2,885 file and name pairs and 27 landed address mismatches. All 433 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by five to 1,312 and warnings rose by two to 2,591. Uncertain ABI findings rose by three to 993. There are 39 confirmed conflicts and 83 medium UB findings, with none high or critical. All 235 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration462/trial05/` and `build/spike/integration462/`.
+
+The full offline suite passed.
+
+## Pass 463
+
+Commits `067111a`, `317db69` and `396035b` cover [listener cleanup, input and rendering](listener-input-and-queue-463.md). The second excludes a menu setter outside the native bands. The third completes listener cleanup and adds logical AND evaluation. The focused checks covered 683 and 156 functions respectively. All 4,611 full relocation-masked matches passed, totaling 404,628 bytes (9.8278%). Verification covers 331,977 bytes across 3,895 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites, down two.
+
+The link has 2,104 unresolved names, 2,884 file and name pairs and 26 landed address mismatches. All 435 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions against pass 462. Registry errors fell by two to 1,310 with 2,591 warnings. There are 994 uncertain ABI findings, 39 confirmed conflicts and 83 medium UB findings, with none high or critical. All 235 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration463/trial11/` and `build/spike/integration463/verified/`.
+
+The full offline suite passed.
+
+## Pass 464
+
+Commit `fed69a0` adds [drift thresholds, ribbon bounds, HINF unload and evaluator ownership](drift-evaluators-and-listeners-464.md) and checks the platform listener sentinel. All 185 focused and 4,624 full relocation-masked matches passed. Thirteen additions bring coverage to 404,859 bytes (9.8334%). Verification covers 332,208 bytes across 3,908 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites.
+
+The link has 2,104 unresolved names, 2,884 file and name pairs and 26 landed address mismatches. All 437 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors remain at 1,310 and warnings rose by one to 2,592. There are 39 confirmed and 994 uncertain ABI findings, 83 medium UB findings and none high or critical. All 235 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration464/trial07/` and `build/spike/integration464/`.
+
+The full offline suite passed.
+
+## Pass 465
+
+Commit `84f37b0` adds [camera actions, vehicle controls, behaviour tree methods and bank pools](camera-controls-and-bank-pools-465.md). All 453 focused and 4,698 full relocation-masked matches passed. The 74 additions bring coverage to 406,134 bytes (9.8644%). Verification covers 333,483 bytes across 3,982 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites.
+
+The two commentary pool constructors now resolve. The link still has 2,102 unresolved names, 2,882 file and name pairs and 26 landed address mismatches. All 443 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Sharing GearArray reduced registry errors to 1,309. There are 2,605 registry warnings, 39 confirmed and 1,006 uncertain ABI findings, 83 medium and 270 low UB findings and none high or critical. All 237 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration465/trial07/` and `build/spike/integration465/`.
+
+The full offline suite passed.
+
+## Pass 466
+
+Commit `f4a6487` adds [road scoring, network state and lighting](road-scoring-and-shared-layouts-466.md). All 283 focused and 4,729 full relocation-masked matches passed. The 31 additions bring coverage to 406,584 bytes (9.8753%). Verification covers 333,933 bytes across 4,013 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites.
+
+Both simulation score predicates now resolve. The link still has 2,100 unresolved names, 2,880 file and name pairs and 26 landed address mismatches. All 445 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell to 1,307 and warnings to 2,603. The audit reports 39 confirmed and 1,010 uncertain ABI findings. Six new uncertain signatures and two removed alignment findings account for the change in uncertain findings. UB counts remain at 83 medium, 270 low and none high or critical. All 239 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration466/trial05/` and `build/spike/integration466/`.
+
+The full offline suite passed.
+
+## Pass 467
+
+Commit `94ea6a7` adds [profile, race and powertrain methods and fixes prop bindings](profile-race-and-prop-bindings-467.md). All 388 focused and 4,778 full relocation-masked matches passed. The 49 additions bring coverage to 407,839 bytes (9.9058%). The existing Lua prop-detachment wrapper is now verified at all eleven sites. Total verification covers 335,422 bytes across 4,063 functions. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+The link still has 2,097 unresolved names, 2,875 file and name pairs and 25 landed address mismatches. All 446 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. The registry reports 1,307 errors and 2,610 warnings. ABI findings include 39 confirmed and 1,022 uncertain. There are 83 medium and 273 low UB findings and none high or critical. All 239 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration467/trial03/` and `build/spike/integration467/`.
+
+The full offline suite passed.
+
+## Pass 468
+
+Commit `87ad789` adds [stunt scoring, minimap, junction, collision and surface methods](scoring-minimap-and-audio-layouts-468.md) and unifies locale and pending-load declarations. The focused gate matched 378 functions. The full gate matched all 4,841, covering 409,266 bytes (9.9405%). All 63 additions passed relocation verification. Verified coverage is 4,126 functions and 336,849 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 451 headers and 175 units compiled with nine existing warnings and zero duplicates. There are 2,097 unresolved names, 2,875 file and name pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Two layout conflicts and one interface conflict were removed. The registry reports 1,304 errors and 2,660 warnings. The ABI audit counts 39 confirmed and 1,064 uncertain findings. UB findings comprise 83 medium and 276 low, none high or critical. All 263 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration468/trial03/` and `build/spike/integration468/`.
+
+The full offline suite passed.
+
+## Pass 469
+
+Commit `d767344` adds [traffic events, party flags, marker controls and render resources](traffic-events-and-render-resources-469.md). All 368 focused functions and all 4,882 tracked functions matched. The 41 additions bring coverage to 409,656 bytes (9.9499%). Relocation verification covers 4,167 functions and 337,239 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 453 headers and 175 units compiled with nine existing warnings and zero duplicates. Four traffic methods remove seven unresolved file and name pairs, leaving 2,093 names, 2,868 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. The registry reports 1,303 errors and 2,667 warnings after sharing the sound progression service. ABI findings include 39 confirmed and 1,079 uncertain. UB findings include 83 medium and 280 low, none high or critical. All 270 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration469/trial04/` and `build/spike/integration469/`.
+
+The full offline suite passed.
+
+## Pass 470
+
+Commit `903c9e0` adds [character events, viewport and ability methods, cutscene controls and sound bank callbacks](particle-layout-and-character-events-470.md). All 559 focused functions and all 4,912 tracked functions matched. The 30 additions bring coverage to 410,107 bytes (9.9609%). Relocation verification covers 4,197 functions and 337,690 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 458 headers and 175 units compiled with nine existing warnings and zero duplicates. Three providers remove three unresolved file and name pairs, leaving 2,090 names, 2,865 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. The shared particle and shadow layouts leave 1,287 registry errors and 2,667 warnings. ABI findings include 39 confirmed and 1,084 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 272 size boundaries, 169 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration470/trial02/` and `build/spike/integration470/`.
+
+The full offline suite passed.
+
+## Pass 471
+
+Commit `940f242` adds [scripted buffers, zap state, profile queries and vehicle methods](scripted-buffer-and-zap-471.md). All 521 focused functions and all 4,936 tracked functions matched. The 24 additions bring coverage to 410,976 bytes (9.9820%). Relocation verification covers 4,221 functions and 338,559 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 462 headers and 175 units compiled with nine existing warnings and zero duplicates. Three zap providers remove four unresolved file and name pairs, leaving 2,087 names, 2,861 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts and corrected embedded buffer extents leave 1,274 registry errors and 2,665 warnings. ABI findings include 39 confirmed and 1,082 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 276 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration471/trial05/` and `build/spike/integration471/`.
+
+The full offline suite passed.
+
+## Pass 472
+
+Commit `962d105` adds [road link queries, vehicle detail slots and shared reservations](road-links-and-traffic-reservations-472.md). All 656 focused functions and all 4,951 tracked functions matched. The 15 additions bring coverage to 411,269 bytes (9.9891%). Relocation verification covers 4,236 functions and 338,852 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 469 headers and 175 units compiled with nine existing warnings and zero duplicates. The dynamic light comparator resolves one external, leaving 2,086 names, 2,860 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,268 registry errors and 2,671 warnings. ABI findings include 39 confirmed and 1,082 uncertain. UB findings include 83 medium and 280 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration472/trial06/` and `build/spike/integration472/`.
+
+The full offline suite passed.
+
+## Pass 473
+
+Commit `084c19b` adds [shared deformation snapshots and carrier control](vehicle-snapshots-and-carriers-473.md). All 657 focused functions and all 4,960 tracked functions matched. The nine additions bring coverage to 411,461 bytes (9.9938%). Relocation verification covers 4,245 functions and 339,044 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 475 headers and 175 units compiled with nine existing warnings and zero duplicates. The deformation constructor and damage reset resolve two externals, leaving 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,256 registry errors and 2,662 warnings. ABI findings include 39 confirmed and 1,079 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration473/trial14/` and `build/spike/integration473/`.
+
+The full offline suite passed.
+
+## Pass 474
+
+Commit `dcf6293` adds [streaming, input, audio and supporting methods](streaming-input-and-audio-474.md). All 351 focused functions and all 5,000 tracked functions matched. The 40 additions bring coverage to 412,672 bytes (10.0232%). Relocation verification covers 4,285 functions and 340,255 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 480 headers and 175 units compiled with nine existing warnings and zero duplicates. The link still has 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,256 registry errors and 2,666 warnings. ABI findings include 39 confirmed and 1,081 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration474/trial03/` and `build/spike/integration474/`.
+
+The full offline suite passed.
+
+## Pass 475
+
+Commit `ffef416` adds [shared traffic and LOD layouts and imposter rendering](traffic-and-imposter-rendering-475.md). All 702 focused functions and all 5,031 tracked functions matched. The 31 additions bring coverage to 414,086 bytes (10.0575%). Relocation verification covers 4,316 functions and 341,669 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 487 headers and 175 units compiled with nine existing warnings and zero duplicates. The link still has 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,253 registry errors and 2,671 warnings. ABI findings include 39 confirmed and 1,083 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration475/trial04/` and `build/spike/integration475/`.
+
+The full offline suite passed.
+
+## Pass 476
+
+Commit `61a333a` adds [the network directory, packet readers and matchmaking methods](network-directory-and-packets-476.md). All 304 focused functions and all 5,066 tracked functions matched. The 35 additions bring coverage to 415,258 bytes (10.0860%). Relocation verification covers 4,351 functions and 342,841 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 492 headers and 175 units compiled with nine existing warnings and zero duplicates. The link still has 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,250 registry errors and 2,678 warnings. ABI findings include 39 confirmed and 1,082 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration476/trial03/` and `build/spike/integration476/`.
+
+The full offline suite passed.
+
+## Pass 477
+
+Commit `97f8ff2` adds [player lookups, statistics and traffic lane reset](player-lookups-and-statistics-477.md). All 384 focused functions and all 5,096 tracked functions matched. The 30 additions bring coverage to 416,772 bytes (10.1228%). Relocation verification covers 4,381 functions and 344,355 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 493 headers and 176 units compiled with nine existing warnings and zero duplicates. The link has 2,082 unresolved names across 2,856 pairs, including 24 mismatches for already matched addresses. The reset now calls the existing pool getter and defines the metadata count, resolving two names. CI, paired comparisons and the dashboard found no regressions. The registry reports 1,250 errors and 2,682 warnings. ABI findings include 39 confirmed and 1,093 uncertain. UB findings include 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration477/trial02/` and `build/spike/integration477/`.
+
+The full offline suite passed.
+
+## Pass 478
+
+Commit `484cb36` adds [vehicle state, AI and global storage](vehicle-state-and-global-storage-478.md). All 1,338 focused functions and all 5,133 tracked functions matched. The 37 additions bring coverage to 417,342 bytes (10.1366%). Relocation verification covers 4,418 functions and 344,925 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
+
+All 495 headers and 176 units compiled with nine existing warnings and zero duplicates. Defining 31 zero-filled scalars removed 40 unresolved unit and symbol pairs. The link still has 2,051 unresolved names across 2,816 pairs, including 24 mismatches for already matched addresses. Both comparisons and the dashboard reported no regressions. The registry reports 1,249 errors and 2,680 warnings. The ABI report has 39 confirmed and 1,101 uncertain findings. Nine uncertain findings concern the packed damage fields, buffer types, follow controller parameters and Boolean returns. Unifying the pulse declarations cleared one alignment finding. The UB report lists 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration478/trial05/` and `build/spike/integration478/`.
+
+The full offline suite passed.
+
+## Pass 479
+
+Commit `4afaff7` unifies [occupant, camera directory and static prop layouts](shared-occupant-camera-prop-layouts-479.md). The nine focused units matched 378/378. The full tree matched 5,133/5,133 and the byte ledger is unchanged at 417,342 bytes (10.1366%). All 14,871 relocation sites agree with pass 478, with 4,418 verified functions covering 344,925 bytes. The dashboard counts 319 unproven and 396 failed functions. The raw verifier counts 337 unproven and 378 failed functions with 544 failed sites.
+
+All 498 headers and 176 units compiled with nine existing warnings and zero duplicates. There are 2,051 unresolved names across 2,816 pairs, including 24 mismatches for already matched addresses. No comparison reported a regression. The registry dropped five errors and two warnings to 1,244 errors and 2,678 warnings. ABI findings include 39 confirmed and 1,099 uncertain. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration479/trial07/` and `build/spike/integration479/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 480
+
+Commit `5aecff0` [unifies road segments and adds UI state and global storage](road-segments-ui-storage-480.md). The focused run matched 1,273/1,273 functions in 27 units. All 5,166 tracked functions matched. The 33 new functions add 490 bytes, bringing the total to 417,832 (10.1485%). All 22 added relocation sites verified. Verified coverage is 4,451 functions and 345,415 bytes. Of 14,893 sites, 544 still fail verification. The raw verifier reports 337 unproven and 378 failed functions. The dashboard reports 319 unproven and 396 failed.
+
+All 498 headers and 176 units compiled with nine existing warnings and no duplicates. The 51 global definitions and the endpoint lookup reduce the unresolved totals to 2,014 names and 2,778 pairs. There are 24 mismatches for matched addresses. No baseline regressions were reported. The registry has 1,243 errors and 2,674 warnings. The ABI report has 39 confirmed and 1,105 uncertain findings, including six new MmDk uncertainties. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Evidence is in `build/spike/integration480/trial04/` and `build/spike/integration480/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 481
+
+Commit `5f6b789` [adds behaviour tree execution, vehicle controls, replay byte swaps and audio methods](behaviour-controls-and-replay-481.md). The focused gate matched 563/563 functions in 11 units. The full gate matched all 5,206 functions. The 40 additions contribute 1,490 bytes, bringing coverage to 419,322 bytes (10.1847%). All 53 new relocation sites verified. Verified coverage is 4,491 functions and 346,905 bytes. Of 14,946 sites, 544 still fail verification. The raw verifier reports 337 unproven and 378 failed functions. The dashboard reports 319 unproven and 396 failed.
+
+All 498 headers and 176 units compiled with nine existing warnings and no duplicates. Nine global definitions reduced the unresolved totals to 2,005 names and 2,767 pairs. There are 24 mismatches for matched addresses. The dashboard recorded no regressions. The registry has 1,243 errors and 2,675 warnings, including one new warning for the more specific vehicle control pointer. The ABI report has 39 confirmed and 1,105 uncertain findings. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Evidence is in `build/spike/integration481/trial06/` and `build/spike/integration481/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 482
+
+Commit `1605c0f` [consolidates draw-list storage and pedestrian layouts](draw-list-and-pedestrians-482.md). The focused gate matched 764/764 functions in 17 units. All 5,236 tracked functions matched. The 30 additions contributed 1,423 bytes, bringing coverage to 420,745 bytes (10.2193%). All 30 new relocation sites verified. Verified coverage is 4,521 functions and 348,328 bytes. Of 14,976 sites, 544 still fail verification. The raw verifier reports 337 unproven and 378 failed functions. The dashboard reports 319 unproven and 396 failed.
+
+All 499 headers and 176 units compiled with nine existing warnings and no duplicates. Shared storage reduced unresolved externals to 1,996 names and 2,756 pairs, with 24 mismatches for matched addresses. The dashboard reported no regressions. The registry has 1,243 errors and 2,677 warnings, up two warnings. The ABI report has 39 confirmed and 1,110 uncertain findings, including five new uncertainties for Gear and array helper signatures. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Evidence is in `build/spike/integration482/trial05/` and `build/spike/integration482/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 483
+
+Commit `2fda6df` [consolidates road lanes, route weights and renderer state](road-lanes-and-route-weights-483.md). The focused gate matched 749/749 functions across 18 units. The 31 additions contributed 1,144 bytes. The full gate matched 5,267/5,267 functions covering 421,889 bytes (10.2471%). All 29 new relocation sites verified. The route weight corrections cleared four failed sites. Verified coverage is 4,554 functions and 349,697 bytes. Of 15,005 sites, 540 still fail. The raw verifier reports 337 unproven and 376 failed functions. The dashboard reports 319 unproven and 394 failed.
+
+All 502 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,972 unresolved names and 2,731 file/name pairs, including 24 names with mismatched addresses. Type registry errors fell by three to 1,240 and warnings by six to 2,671. ABI findings remain at 39 confirmed and 1,110 uncertain. The UB audit remains at 83 medium and 282 low. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration483/trial06/` and `build/spike/integration483/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 484
+
+Commit `878d3aa` [matches Gear callbacks and separates Lua storage](gear-and-lua-storage-484.md). The focused gate matched 556/556 functions across 13 units. The 31 additions contributed 1,609 bytes. The full gate matched 5,298/5,298 functions covering 423,498 bytes (10.2861%). Both new relocation sites verified. Separating Lua entry caches from registry references and identifying the shared empty property table cleared all 48 failed global sites and 77 unproven sites. Verified coverage is 4,614 functions and 356,011 bytes. Of 15,007 sites, 492 still fail. The raw verifier reports 320 unproven and 364 failed functions. The dashboard reports 302 unproven and 382 failed.
+
+All 503 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,921 unresolved names and 2,680 file/name pairs, including 24 names with mismatched addresses. Type registry counts remain at 1,240 errors and 2,671 warnings. ABI uncertainties fell by seven to 1,103 with 39 confirmed findings unchanged. The UB audit remains at 83 medium and 282 low. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration484/trial07/` and `build/spike/integration484/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 485
+
+Commit `ec3a819` [matches 33 functions and verifies engine cache and graphics storage](engine-cache-and-network-layouts-485.md). The focused gate matched 729/729 functions in 19 units. The additions contributed 1,910 bytes. The full gate matched 5,331/5,331 functions covering 425,408 bytes (10.3325%). All six new string references verified. Independent PC operands established 352 engine cache references and verified 143 additional graphics and constant references. Verified coverage is 4,687 functions and 364,412 bytes. Of 15,013 sites, 1,061 remain unproven and 492 still fail. The raw verifier reports 280 unproven and 364 failed functions. The dashboard reports 262 unproven and 382 failed.
+
+All 504 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,917 unresolved names and 2,673 file/name pairs, including 24 names with mismatched addresses. The type registry reports 1,240 errors and 2,670 warnings. ABI counts remain at 39 confirmed and 1,103 uncertain. The UB audit remains at 83 medium and 282 low. All 286 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration485/trial08/` and `build/spike/integration485/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 486
+
+Commit `333dd9c` [matches 31 functions and unifies garage, Orbit and render storage](profile-garages-and-shared-storage-486.md). The focused gate matched 585/585 functions in 14 units. The additions contributed 1,889 bytes. The full gate matched 5,362/5,362 functions covering 427,297 bytes (10.3784%). All 31 additions passed relocation verification. Shared storage and array operator evidence verified 35 previously unproven sites. Of 15,038 sites, 13,520 verify, 1,026 remain unproven and 492 fail. Verified coverage is 4,729 functions and 367,094 bytes. The raw verifier reports 269 unproven and 364 failed functions. The dashboard reports 251 unproven and 382 failed.
+
+All 505 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,911 unresolved names and 2,666 file/name pairs, including 24 names with mismatched addresses. The type registry reports 1,240 errors and 2,667 warnings. Confirmed ABI findings fell by two to 37, with 1,103 uncertain. The UB audit remains at 83 medium and 282 low. All 286 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration486/trial11/` and `build/spike/integration486/`.
+
+The v4 snapshot test now counts 11 Orbit pointer observations and six render list observations per caller alongside the shared vtable providers. It retains the zero count for the reviewed 93-unit snapshot and rejects unproven or failed initializer references. The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 487
+
+Commit `d5a1d70` [matches 32 functions and verifies Gear forwarding, entry thunks and shared data](gear-proxy-and-verified-thunks-487.md). The focused gate matched 579/579 functions in 11 units. The full gate matched 5,394/5,394 functions covering 428,761 bytes (10.4140%). All 32 additions passed relocation verification and contributed 1,464 bytes. The entry thunks resolved eight failed calls and the data definitions verified seven unproven references. Of 15,042 sites, 13,539 verify, 1,019 remain unproven and 484 fail. Verified coverage reached 4,768 functions and 369,636 bytes. The raw verifier reports 267 unproven and 359 failed functions. The dashboard reports 249 unproven and 377 failed.
+
+All 506 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,901 unresolved names and 2,656 file/name pairs, down ten each. There are 24 matched address mismatches. The type registry reports 1,240 errors and 2,666 warnings. The ABI audit reports 37 confirmed and 1,103 uncertain findings. The UB audit remains at 83 medium and 282 low. All 286 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration487/trial12/` and `build/spike/integration487/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.
+
+## Pass 488
+
+Commit `837a8a6` [matches 31 container and AI methods and unifies Shift levels and user IDs](character-pools-and-prediction-488.md). The focused gate matched 548/548 functions in 12 units. The full gate matched 5,425/5,425 functions covering 431,765 bytes (10.4869%). All 31 additions passed relocation verification and contributed 3,004 bytes. Seven previously unproven player ID references now verify. Of 15,042 sites, 13,546 verify, 1,012 remain unproven and 484 fail. Verified coverage reached 4,800 functions and 372,783 bytes. The raw verifier reports 266 unproven and 359 failed functions. The dashboard reports 248 unproven and 377 failed.
+
+All 509 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,882 unresolved names and 2,636 file/name pairs, down 19 and 20 respectively. There are 24 matched address mismatches. The type registry reports 1,240 errors and 2,665 warnings. The ABI audit reports 32 confirmed and 1,103 uncertain findings. The UB audit remains at 83 medium and 282 low. All 293 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration488/trial18/` and `build/spike/integration488/`.
+
+The full offline suite and all 105 tests across the two optional live suites passed.

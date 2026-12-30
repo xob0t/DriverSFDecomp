@@ -201,11 +201,8 @@ const char *__cdecl ReplayFmt_GetMultiplayerSlotFormat() {
 }
 
 // FUNCTION: DRIVER 0x0074BEB0
-ReplayVehicleSnapshotDeformHead::ReplayVehicleSnapshotDeformHead() {
-    memset(m_headerWords, 0, sizeof(m_headerWords));
-    m_word4 = 0;
-    m_word5 = 0;
-    m_deform.Construct();
+ReplayVehicleSnapshotDeformHead::ReplayVehicleSnapshotDeformHead()
+    : m_word4(0), m_word5(0) {
 }
 
 // FUNCTION: DRIVER 0x0074BEE0
@@ -488,4 +485,103 @@ void __cdecl ByteSwap_StructByFormat(void *data, uint32_t count, const char *fmt
             }
         }
     }
+}
+
+// FUNCTION: DRIVER 0x00569170
+bool8_t CharacterManagerSubobj::GetFreezePedsFlag() const {
+    return m_pedStateFlag22422;
+}
+
+// FUNCTION: DRIVER 0x00569180
+bool8_t CharacterManagerSubobj::GetPedsEnabledFlag() const {
+    return m_pedsEnabled;
+}
+
+// FUNCTION: DRIVER 0x0055E220
+void CharacterManagerSubobj::SetDensityCap(float cap) {
+    pedestrian_density_cap = cap;
+}
+
+// FUNCTION: DRIVER 0x0055E250
+void *CharacterManagerSubobj::GetPlayerGrid(int32_t index) {
+    return player_grids[index];
+}
+
+// FUNCTION: DRIVER 0x00757A60
+void __cdecl ReplaySwap_VehOpcode02_SetTrail(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "ttvtttb", count);
+}
+
+// FUNCTION: DRIVER 0x00757A80
+void __cdecl ReplaySwap_VehOpcode05_1C_U32Vec4(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "tttv", count);
+}
+
+// FUNCTION: DRIVER 0x00757AA0
+void __cdecl ReplaySwap_VehOpcode07_ApplyDamage(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "tttttt", count);
+}
+
+// FUNCTION: DRIVER 0x00757AC0
+void __cdecl ReplaySwap_VehOpcode09_ForceOpenPanels(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "tttttb", count);
+}
+
+// FUNCTION: DRIVER 0x00757AE0
+void __cdecl ReplaySwap_VehOpcode0B_ZapFlash(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "ttvssss", count);
+}
+
+// FUNCTION: DRIVER 0x00757B00
+void __cdecl ReplaySwap_VehOpcode_3Dwords(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "ttt", count);
+}
+
+// FUNCTION: DRIVER 0x00757B20
+void __cdecl ReplaySwap_VehOpcode0E_FlashColour(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "ttvt", count);
+}
+
+// FUNCTION: DRIVER 0x00757B40
+void __cdecl ReplaySwap_VehOpcode10_Softness(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "tttt", count);
+}
+
+// FUNCTION: DRIVER 0x00757B60
+void __cdecl ReplaySwap_VehOpcode16_SetOccupantModel(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "tttsb", count);
+}
+
+// FUNCTION: DRIVER 0x00757B80
+void __cdecl ReplaySwap_VehOpcode11_CollisionBody(void *data, uint32_t flags, uint32_t count) {
+    ByteSwap_StructByFormat(data, flags, "vvvvvv vvvvvvvvvvvvvvvvvvttt vvvvvvvvvvvvvvvvvvttt vvvttbb", count);
+}
+
+// FUNCTION: DRIVER 0x0055A220
+CharacterManagerSubobj *CharacterManager::GetPedestrianManager() {
+    return &m_pedestrianManager;
+}
+
+// FUNCTION: DRIVER 0x0055A390
+uint32_t CharacterManager::GetActivePedestrianCount() const {
+    return m_pedestrianPool.active_count;
+}
+
+// FUNCTION: DRIVER 0x0055E2A0
+bool8_t CharacterManagerSubobj::GetWorldActiveFlag() const {
+    return m_worldActiveFlag;
+}
+
+// FUNCTION: DRIVER 0x0055E160
+float CharacterManagerSubobj::ScaleByEffectiveDensity(float value) const {
+    float density = m_sampledZoneDensity * m_pedDensityMultiplier;
+    if (pedestrian_density_cap < density) density = pedestrian_density_cap;
+    return density * value * 0.063f;
+}
+
+// FUNCTION: DRIVER 0x0055E1A0
+float CharacterManagerSubobj::DivideByEffectiveDensity(float value) const {
+    float density = m_sampledZoneDensity * m_pedDensityMultiplier;
+    if (pedestrian_density_cap < density) density = pedestrian_density_cap;
+    return (1.0f / (density * 0.063f)) * value;
 }

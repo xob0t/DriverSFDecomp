@@ -18,8 +18,7 @@ class VehicleLightsComponent;
 class VehicleRenderDamageComponent;
 class VehiclePulseOverlayComponent;
 class TowingLink;
-struct TrafficAvoidanceTrackData;
-class CarrierTrajectory;
+class LaneTrackData;
 class GameVehicleManager;
 class VehicleComponentMgr;
 class TrafficAvoidanceManager;
@@ -46,11 +45,7 @@ struct VehicleHandle {
 
 #include "vehicle/PhysicsVehicleHandle.h"
 
-struct TrajectoryHandle {
-    CarrierTrajectory *ptr;
-    TrajectoryHandle() : ptr(0) {}
-    TrajectoryHandle(CarrierTrajectory *p) : ptr(p) {}
-};
+#include "vehicle/VehicleCarrierControlProxy.h"
 
 struct PulseOverlayHandle {
     VehiclePulseOverlayComponent *ptr;
@@ -65,10 +60,10 @@ struct RenderDamageHandle {
 };
 
 struct TrafficAvoidanceTrackHandle {
-    TrafficAvoidanceTrackData *ptr;
+    LaneTrackData *ptr;
     TrafficAvoidanceTrackHandle() : ptr(0) {}
-    TrafficAvoidanceTrackHandle(TrafficAvoidanceTrackData *p) : ptr(p) {}
-    TrafficAvoidanceTrackData *operator->() const { return ptr; }
+    TrafficAvoidanceTrackHandle(LaneTrackData *p) : ptr(p) {}
+    LaneTrackData *operator->() const { return ptr; }
 };
 
 struct GameVehicleManagerHandle {
@@ -94,10 +89,7 @@ struct OccupantModelNameHandle {
 
 #include "common/SimClock120Hz.h"
 
-struct TrafficAvoidanceTrackData {
-    uint8_t m_pad_000[0xC4A];
-    bool    m_flagC4A; // +0xC4A
-};
+#include "vehicle/LaneTrackData.h"
 
 // Init and SpawnOccupantSeat take VehicleSpec*. Their argument and the
 // CVehicleSpecification receiver in SetSiren are the same pointer at +0x5B4.
@@ -148,36 +140,13 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(TowingLink, m_combinedLength) == 0x64, tow_len
 DSF_DECOMP_STATIC_ASSERT(offsetof(TowingLink, m_coupledSpecMetric2C70) == 0x68, tow_2c70);
 DSF_DECOMP_STATIC_ASSERT(offsetof(TowingLink, m_isCoupled) == 0x75, tow_coupled);
 
-class VehicleCarrierControlProxy {
-public:
-    TrajectoryHandle GetTrajectory() const;
-    void SetTrajectory(TrajectoryHandle trajectory);
-    float GetSpeedAtTime(float time) const;
-};
 
-class VehicleLightsComponent {
-public:
-    uint8_t m_pad_000[0x2BF];
-    bool    m_sirenLightsActive; // +0x2BF
-
-    void SetLights(uint32_t mask, bool enable);
-    void SetAllLights(bool enable);
-    bool HasActiveLights() const;
-    void ResetAllLights();
-};
+#include "vehicle/VehicleLightsComponent.h"
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleLightsComponent, m_sirenLightsActive) == 0x2BF, lights_siren);
 
-class VehiclePulseOverlayComponent {
-public:
-    void Trigger(uint32_t effectId);
-};
+#include "vehicle/VehiclePulseOverlayComponent.h"
 
-class VehicleRenderDamageComponent {
-public:
-    void Init(VehicleSpec *spec, uint8_t colourIndex);
-    void SetPartState(int32_t partIndex, int32_t state);
-    void Reset();
-};
+#include "vehicle/VehicleRenderDamageComponent.h"
 
 struct GunTargetHandle;
 
@@ -240,18 +209,7 @@ public:
 
 class LaneTrackData;
 
-class TrafficAvoidanceManager {
-public:
-    TrafficAvoidanceTrackHandle FindVehicleTrackData(VehicleHandle veh);
-    bool RegisterVehicle(VehicleHandle veh);
-    bool UnregisterVehicle(VehicleHandle veh);
-    bool SwapCompletedTrackData(LaneTrackData *targetData, LaneTrackData *stagingData);
-};
-
-class ScoringSystemStunts {
-public:
-    void OnUnderTrailerState(bool isUnder, uint32_t param2, VehicleHandle tractor, int32_t param4);
-};
+#include "vehicle/TrafficAvoidanceManager.h"
 
 class SpoolSystem {
 public:
@@ -264,18 +222,7 @@ public:
     void SetSirenActive(VehicleHandle veh, int32_t active, uint32_t sirenVariant);
 };
 
-class OccupantModelIdSet {
-public:
-    void Add(int16_t modelId);
-};
-
-class CharacterOccupantModelMgr {
-public:
-    uint8_t            m_pad_00[0x14];
-    OccupantModelIdSet m_modelIdSet; // +0x14
-
-    const char *GetOccupantModelEntry(uint16_t modelId);
-};
+#include "vehicle/CharacterOccupantModelMgr.h"
 
 struct VehicleEngineDirectory {
     uint8_t                        m_pad_000[0x7C];
@@ -515,7 +462,7 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_hasDeletionListeners) == 0x5EF,
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_sirenActive) == 0x5F0, gv_siren);
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicle) == 0x5F4, gv_size);
 
-DSF_DECOMP_STATIC_ASSERT(offsetof(TrafficAvoidanceTrackData, m_flagC4A) == 0xC4A, tatd_flagC4A);
+
 DSF_DECOMP_STATIC_ASSERT(offsetof(CharacterOccupantModelMgr, m_modelIdSet) == 0x14, comm_modelIdSet);
 
 #endif // DSF_DECOMP_GAME_VEHICLE_EXT_H

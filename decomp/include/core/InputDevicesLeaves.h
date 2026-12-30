@@ -55,6 +55,8 @@ public:
     float GetButtonValue(uint32_t buttonCode) const;
     bool FindMovedAxis(uint32_t *outAxis, uint8_t *outPositive) const;
     int32_t HasAxisChanged(int32_t axisIdx) const;
+    bool8_t IsButtonDown(uint32_t code) const;
+    bool8_t WasButtonDown(uint32_t code) const;
 };
 
 DSF_LAYOUT_ASSERT(offsetof(DIJoystick, m_productName) == 0x28, DIJoystick_productName);
@@ -95,6 +97,7 @@ public:
     bool8_t IsButtonDown(int32_t buttonCode) const;
     bool WasButtonDown(int32_t buttonCode) const;
     float GetButtonValue(int32_t buttonCode) const;
+    float GetAxisValue(int32_t axis) const;
 };
 
 DSF_LAYOUT_ASSERT(offsetof(XInputPad, m_state) == 0x14, XInputPad_state);
@@ -128,6 +131,8 @@ public:
     float GetKeyValue(uint8_t dikCode) const;
     uint8_t *SetSyntheticKeyState(uint8_t dikCode, float value);
     bool FindNewlyPressedKey(uint32_t *outDikCode) const;
+    uint8_t IsKeyDown(uint8_t key) const;
+    uint8_t WasKeyDown(uint8_t key) const;
 };
 
 DSF_LAYOUT_ASSERT(offsetof(DIKeyboard, m_syntheticOverrideDirty) == 0x02, DIKeyboard_dirty);
@@ -152,6 +157,7 @@ public:
     float GetButtonValue(int32_t buttonCode) const;
     float GetAxisValue(int32_t axisCode) const;
     bool FindNewlyPressedButton(uint32_t *outCode) const;
+    DIMouse();
 };
 
 DSF_LAYOUT_ASSERT(offsetof(DIMouse, m_diDevice) == 0x04, DIMouse_diDevice);

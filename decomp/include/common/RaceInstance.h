@@ -67,6 +67,10 @@ public:
     bool8_t m_wrongWayEnabled;                            // +0x2985
     uint8_t m_pad_2986[2];
 
+    float GetBoostThreshold();
+    bool8_t IsLeading();
+    void SetLeading(bool8_t value);
+    float GetMaxSpeedReduction();
     bool HasRacer(GameVehicle *vehicle) const;
     void SetProgressPerformanceBoostThreshold(float threshold);
     void SetMaxSpeedReductionAfterLeading(float reduction);

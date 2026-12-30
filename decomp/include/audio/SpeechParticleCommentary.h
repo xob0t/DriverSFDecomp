@@ -98,30 +98,7 @@ public:
     void Render(void *renderCtx);
 };
 
-struct ParticleSystemDesc {
-    uint8_t            m_pad00[0x80];       // +0x000..+0x07F
-    Vec4Union          m_worldPos;          // +0x080..+0x08F
-    uint8_t            m_pad90[0x210];      // +0x090..+0x29F
-    ParticleRenderDesc render;              // +0x2A0..+0x46F
-    int32_t            solver_type;         // +0x470
-    uint32_t           enable_collisions;   // +0x474
-    uint32_t           extra_478;           // +0x478
-    AkUniqueID         m_startSoundEventId; // +0x47C
-    AkUniqueID         m_stopSoundEventId;  // +0x480
-    uint8_t            m_pad484[0x0C];      // +0x484..+0x48F
-};
-
-struct ParticleHandle {
-    uint32_t m_id;
-};
-
-class ParticleSystemManager {
-public:
-    bool IsSystemActive(uint32_t handle);
-    ParticleSystemDesc GetSystemDesc(uint32_t handle);
-    bool IsSystemActiveHandle(ParticleHandle handle);
-    ParticleSystemDesc GetSystemDescHandle(ParticleHandle handle);
-};
+#include "fx/ParticleSystemManager.h"
 
 #include "common/ServiceSlotRef.h"
 
@@ -360,11 +337,11 @@ extern ParticleSoundIter __cdecl StdCopyBackward_ParticleSound_Ext(
 #define DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(cond, name) typedef char dsf_speech_particle_comm_sa_##name[(cond) ? 1 : -1]
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(AudioManager, m_pipSpeechFlags) == 0x9C, AudioManager_m_pipSpeechFlags);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(ParticleSystemDesc) == 0x490, ParticleSystemDesc_size);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, m_worldPos) == 0x80, ParticleSystemDesc_m_worldPos);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, position) == 0x80, ParticleSystemDesc_m_worldPos);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, render) == 0x2A0, ParticleSystemDesc_render);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, solver_type) == 0x470, ParticleSystemDesc_solver_type);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, m_startSoundEventId) == 0x47C, ParticleSystemDesc_m_startSoundEventId);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, m_stopSoundEventId) == 0x480, ParticleSystemDesc_m_stopSoundEventId);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, start_sound_event_id) == 0x47C, ParticleSystemDesc_start_sound_event_id);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, stop_sound_event_id) == 0x480, ParticleSystemDesc_stop_sound_event_id);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_frameScheduler) == 0x2C, EngineDirectory_m_frameScheduler);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_subtitleManager) == 0x1E8, EngineDirectory_m_subtitleManager);

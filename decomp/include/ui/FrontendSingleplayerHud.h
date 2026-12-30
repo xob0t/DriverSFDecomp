@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_FRONTEND_SINGLEPLAYER_HUD_H
 #define DSF_SPIKE_FRONTEND_SINGLEPLAYER_HUD_H
 
+#include "ui/ProfileStatsDisplay.h"
 #include "ui/CallbackTrackerList.h"
 #include "common/SafeString.h"
 #include <stddef.h>
@@ -371,13 +372,7 @@ struct FrontEndMenuVars {
     void Bind(MmDkMenu *menu);
 };
 
-struct ProfileStatsDisplay {
-    uint8_t _pad_000[0xC7C];
 
-    ProfileStatsDisplay();
-    ~ProfileStatsDisplay();
-    void PopulateMmDkList(void *listObj);
-};
 
 struct MenuBackgroundMovie {
     uint8_t _pad_000[0x438];

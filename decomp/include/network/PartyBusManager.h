@@ -60,7 +60,10 @@ public:
     bool8_t                    m_optAllowImpulse;           // +0x079D
     uint8_t                    m_pad_79E[2];                // +0x079E..+0x079F
     LaggedFibRng               m_rng;                       // +0x07A0..+0x07E7
-    uint8_t                    m_pad_7E8[0x3C8];            // +0x07E8..+0x0BAF
+    uint8_t                    m_pad_7E8[0x288];
+    int32_t                    m_missionsOrder[20];         // +0x0A70
+    int32_t                    m_missionOrderInverse[20];   // +0x0AC0
+    uint8_t                    m_pad_B10[0xA0];
     char                       m_coopMissionNames[64][32];  // +0x0BB0..+0x13AF
     int32_t                    m_mpModeCount;               // +0x13B0
     int32_t                    m_coopMissionCount;          // +0x13B4
@@ -104,12 +107,27 @@ public:
     int32_t CountCustomPlaylistMissions() const;
     void ApplySyncedPlaylistPacket(const uint32_t *missionFlags20b, uint8_t playlistIdx, uint8_t optionsBitmask);
     void ResetSessionUiFlags();
+    void SetPartyBusActive(bool8_t value);
+    bool8_t IsPartyBusActive() const;
+    void SetInPartyBus(bool8_t value);
+    bool8_t IsInPartyBus() const;
+    void SetFlag15B7(bool8_t value);
+    bool8_t GetFlag15B7() const;
+    void SetFlag15B9(bool8_t value);
+    void SetPlayerListRefreshFlag(bool8_t value);
+    bool8_t GetPlayerListRefreshFlag() const;
+    void SetManageProfileAvailability(bool8_t value);
+    bool8_t GetManageProfileAvailability() const;
+    void SetConnectingParam(bool8_t value);
+    bool8_t GetConnectingParam() const;
     const char *GetCoopMissionKey(int32_t coopIdx) const;
     int32_t GetPlaylistMaxPlayers(int32_t playlistIdx) const;
     int32_t GetPlaylistMinPlayers(int32_t playlistIdx) const;
     int32_t GetPlaylistIdealPlayers(int32_t playlistIdx) const;
     void CopyPlaylistMissionMask(int32_t playlistIdx, uint8_t *outMask, uint32_t customCount) const;
     LanSessionEntryPtr GetLANSessionByIndex(int32_t index) const;
+    int32_t GetMissionIdByDisplayOrder(int32_t index) const;
+    int32_t GetDisplayOrderByMissionId(int32_t id) const;
 };
 
 void __cdecl PartyBusManager_BroadcastEvent0C();
@@ -141,8 +159,16 @@ PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_playlists) == 0x13DC, party_
 PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_customPlaylistMissions) == 0x15A0, party_custom);
 PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_flag15B5) == 0x15B5, party_flag15b5);
 PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_field15C6) == 0x15C6, party_hud_flag);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_missionsOrder) == 0xA70, party_order);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_missionOrderInverse) == 0xAC0, party_inverse);
 PARTY_BUS_STATIC_ASSERT(sizeof(PartyBusManager) == 0x15C8, party_view_size);
 PARTY_BUS_STATIC_ASSERT(sizeof(((PartyBusManager *)0)->m_field15C6) == 1, party_hud_width);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_isInPartyBus) == 0x15B6, party_m_isInPartyBus);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_flag15B7) == 0x15B7, party_m_flag15B7);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_flag15B9) == 0x15B9, party_m_flag15B9);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_playerListRefreshFlag) == 0x15BA, party_m_playerListRefreshFlag);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_flag15BB) == 0x15BB, party_m_flag15BB);
+PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_isConnectingParam) == 0x15BC, party_m_isConnectingParam);
 #undef PARTY_BUS_STATIC_ASSERT
 
 #endif

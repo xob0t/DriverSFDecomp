@@ -121,7 +121,7 @@ DSF_LAYOUT_ASSERT(sizeof(D3DLockedRect) == 0x08, d3dlr_size);
 struct IDirect3DSurface9 {
     virtual int32_t __stdcall vslot00() = 0; // +0x00
     virtual int32_t __stdcall vslot04() = 0; // +0x04
-    virtual int32_t __stdcall vslot08() = 0; // +0x08
+    virtual uint32_t __stdcall Release() = 0; // +0x08
     virtual int32_t __stdcall vslot0C() = 0; // +0x0C
     virtual int32_t __stdcall vslot10() = 0; // +0x10
     virtual int32_t __stdcall vslot14() = 0; // +0x14
@@ -221,20 +221,7 @@ DSF_LAYOUT_ASSERT(sizeof(ReplayDirectorHUD) == 0x418, rdhud_size);
 // 7. LocalePackageManager (0x008478F0) & OnlinePassManager (0x004DBA60)
 // =========================================================================
 
-class LocalePackageManager {
-public:
-    uint8_t m_pad_00[0x5C];    // +0x00..+0x5B
-    HANDLE  m_signalSemaphore; // +0x5C
-    uint8_t m_pad_60[0x1C];    // +0x60..+0x7B
-    bool8_t m_languageChanged; // +0x7C
-    uint8_t m_pad_7D[0x1F];    // +0x7D..+0x9B
-
-    void SignalLanguageChanged();
-};
-
-DSF_LAYOUT_ASSERT(sizeof(LocalePackageManager) == 0x9C, lpm_size);
-DSF_LAYOUT_ASSERT(offsetof(LocalePackageManager, m_signalSemaphore) == 0x5C, lpm_sem);
-DSF_LAYOUT_ASSERT(offsetof(LocalePackageManager, m_languageChanged) == 0x7C, lpm_flag);
+#include "common/LocalePackageManager.h"
 
 class OnlinePassManager {
 public:

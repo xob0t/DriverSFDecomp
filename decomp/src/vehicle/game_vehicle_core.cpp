@@ -1,3 +1,4 @@
+#include "vehicle/VehicleControlAndCallbacks.h"
 #include "vehicle/GameVehicleCore.h"
 #include "vehicle/VehicleDynamicsLeaves.h"
 
@@ -51,7 +52,7 @@ float GameVehicle::GetAverageDrivenWheelSlip() const {
 
 // FUNCTION: DRIVER 0x008CF1A0
 void GameVehicle::ClearCarrierSpline() {
-    m_controlProxyMode2->SetTrajectory(TrajectoryHandle());
+    m_controlProxyMode2->SetTrajectory(0);
     if (m_towingLink != 0) {
         m_towingLink->ClearTrailerPath();
     }
@@ -262,4 +263,110 @@ uint32_t GameVehicle::GetWheelsInContactCount() const {
         return m_dynamicActor->GetWheelsInContactCount();
     }
     return m_vehicleSpec->m_wheelCount;
+}
+
+// FUNCTION: DRIVER 0x008AC700
+VehicleWheel *VehicleDynamics::GetWheelThunk(uint32_t wheelIdx) {
+    return GetWheel(wheelIdx);
+}
+
+// FUNCTION: DRIVER 0x008DB560
+float DynamicVehicleActor::GetAverageDrivenTireHeat() const {
+    float heat = 0.0f;
+    float drivenCount = 0.0f;
+    uint32_t wheelCount = m_physicsVehicle->m_vehicleDynamics->GetWheelCount();
+    for (uint32_t i = 0; i != wheelCount; ++i) {
+        VehicleWheel *wheel = m_physicsVehicle->m_vehicleDynamics->GetWheelThunk(i);
+        if (wheel && wheel->m_isDriven) {
+            heat += wheel->m_tireHeat;
+            drivenCount += 1.0f;
+        }
+    }
+    if (drivenCount > 0.0f) {
+        return heat / drivenCount;
+    }
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008C4900
+VehicleDeletionCallbackNode::VehicleDeletionCallbackNode() {
+    callback_type = 0;
+    lua_ref = 0;
+    native_listener = 0;
+    next = 0;
+    prev = 0;
+}
+
+// FUNCTION: DRIVER 0x008C4920
+void VehicleDeletionCallbackNode::InitLuaRef(int32_t ref) {
+    lua_ref = ref;
+    callback_type = 1;
+    native_listener = 0;
+    next = 0;
+    prev = 0;
+}
+
+// FUNCTION: DRIVER 0x008C4940
+void VehicleDeletionCallbackNode::InitNativeListener(void *listener) {
+    native_listener = listener;
+    callback_type = 2;
+    lua_ref = 0;
+    next = 0;
+    prev = 0;
+}
+
+// FUNCTION: DRIVER 0x008E64B0
+VehicleLightSlot::VehicleLightSlot() {
+    flags = 0x200;
+    current_intensity = 0;
+    pattern_timer = 0;
+    light_type = 0;
+    pattern_index = 0;
+    color_index = 0;
+}
+
+// FUNCTION: DRIVER 0x008E4AA0
+void VehicleManualControlProxy::SetThrottle(float value) { input.throttle_minus_brake = value; }
+
+// FUNCTION: DRIVER 0x008E4AB0
+void VehicleManualControlProxy::SetSteering(float value) { input.steering = value; }
+
+// FUNCTION: DRIVER 0x008E4AC0
+void VehicleManualControlProxy::SetBrakeOrBurnout(float value) { input.dual_pedal_overlap = value; }
+
+// FUNCTION: DRIVER 0x008E4AD0
+void VehicleManualControlProxy::SetHandbrake(bool8_t value) { input.digital_action_4e = value; }
+
+// FUNCTION: DRIVER 0x008E4AE0
+void VehicleManualControlProxy::SetActionFlag10(bool8_t value) { input.handbrake_or_action_51 = value; }
+
+// FUNCTION: DRIVER 0x008E4AF0
+void VehicleManualControlProxy::SetActionFlag12(bool8_t value) { input.reserved_flags[0] = value; }
+
+// FUNCTION: DRIVER 0x008E4B00
+void VehicleManualControlProxy::CopyInput(const VehicleControlInput *value) { input = *value; }
+
+// FUNCTION: DRIVER 0x008E4B40
+VehicleControlInput *VehicleManualControlProxy::GetInputPtr() { return &input; }
+
+// FUNCTION: DRIVER 0x008AC8A0
+void VehicleDynamics::ClearTrailerMassRatio() {
+    m_trailerMassRatio = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008CD470
+int32_t GameVehicle::GetTrailerAttachLuaCallbackRef() const {
+    return m_trailerAttachLuaRef;
+}
+
+// FUNCTION: DRIVER 0x008CD480
+int32_t GameVehicle::GetTrailerDetachLuaCallbackRef() const {
+    return m_trailerDetachLuaRef;
+}
+
+// FUNCTION: DRIVER 0x008CEC90
+void GameVehicle::SetCarrierSplinePaused(bool8_t paused) {
+    if (m_controlProxyMode2) {
+        m_controlProxyMode2->SetFlag04(paused);
+    }
 }

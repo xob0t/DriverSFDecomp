@@ -1,3 +1,4 @@
+#include "profile/ProfileStatistics.h"
 #include "profile/ProfileExt.h"
 #include "ui/MmDkMenuController.h"
 
@@ -474,10 +475,9 @@ ProfileSection2MiscDefaults::ProfileSection2MiscDefaults() {
 // FUNCTION: DRIVER 0x00507010
 void PlatformUserService::BroadcastEvent(uint32_t p1, uint32_t p2, int32_t userId, uint32_t p4, uint32_t p5) {
     int32_t activeUserId = m_activeUserId;
-    IntrusiveNode<PlatformUserListenerPtr> *end =
-        reinterpret_cast<IntrusiveNode<PlatformUserListenerPtr> *>(&m_listeners.sentinel);
-    for (IntrusiveNode<PlatformUserListenerPtr> *it = m_listeners.sentinel.next; it != end; it = it->next) {
-        it->value.m_ptr->OnPlatformUserEvent(p1, p2, userId, p4, p5, userId == activeUserId);
+    ProfileListenerList::Link *end = &m_listeners.sentinel;
+    for (ProfileListenerList::Link *it = m_listeners.sentinel.next; it != end; it = it->next) {
+        static_cast<ProfileListenerList::Node *>(it)->value.m_ptr->OnPlatformUserEvent(p1, p2, userId, p4, p5, userId == activeUserId);
     }
 }
 
@@ -486,10 +486,9 @@ void PlatformUserService::BroadcastEventBatch(PlatformUserEventBatch *batch) {
     int32_t activeUserId = m_activeUserId;
     PlatformUserEvent *evEnd = batch->m_events + batch->m_count;
     for (PlatformUserEvent *ev = batch->m_events; ev != evEnd; ++ev) {
-        IntrusiveNode<PlatformUserListenerPtr> *end =
-            reinterpret_cast<IntrusiveNode<PlatformUserListenerPtr> *>(&m_listeners.sentinel);
-        for (IntrusiveNode<PlatformUserListenerPtr> *it = m_listeners.sentinel.next; it != end; it = it->next) {
-            it->value.m_ptr->OnPlatformUserEvent(ev->m_field00, ev->m_field04, ev->m_userId, ev->m_field0C, ev->m_field10, ev->m_userId == activeUserId);
+        ProfileListenerList::Link *end = &m_listeners.sentinel;
+        for (ProfileListenerList::Link *it = m_listeners.sentinel.next; it != end; it = it->next) {
+            static_cast<ProfileListenerList::Node *>(it)->value.m_ptr->OnPlatformUserEvent(ev->m_field00, ev->m_field04, ev->m_userId, ev->m_field0C, ev->m_field10, ev->m_userId == activeUserId);
         }
     }
 }
@@ -520,4 +519,49 @@ int32_t PlatformUserService::FindPadForUser(int32_t userId) {
         }
     }
     return -1;
+}
+
+// FUNCTION: DRIVER 0x005097B0
+int32_t ProfileStatistics::CountEntries2558(bool requireFlagB) const {
+    int32_t count = 0;
+    const ProfileActivityEntry12 *entry = activity_entries_40;
+    for (int32_t i = 0; i < 40; ++i, ++entry) {
+        if (entry->id != -1 && entry->flagA && (!requireFlagB || entry->flagB))
+            ++count;
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x00509920
+int32_t ProfileStatistics::CountCompletedEntries2738() const {
+    int32_t count = 0;
+    const ProfileChallengeEntry12 *entry = challenge_entries_50;
+    for (int32_t i = 0; i < 50; ++i, ++entry) {
+        if (entry->id != -1 && entry->completed)
+            ++count;
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x00509B30
+uint32_t ProfileStatistics::CountPopulatedSlots0A9C() const {
+    uint32_t count = 0;
+    for (int32_t i = 0; i < 10; ++i) {
+        if (usage_count_id_table[i].id != 0xFFFFFFFFu)
+            ++count;
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x00509C00
+int32_t ProfileStatistics::GetMostUsedVehicleIndex() const {
+    int32_t index = -1;
+    int32_t highest = 0;
+    for (int32_t i = 0; i < 304; ++i) {
+        if (vehicle_usage_counts[i] > highest) {
+            index = i;
+            highest = vehicle_usage_counts[i];
+        }
+    }
+    return index;
 }

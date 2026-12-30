@@ -1,6 +1,7 @@
 #ifndef DSF_NETWORKSMALLLEAVES_H
 #define DSF_NETWORKSMALLLEAVES_H
 
+#include "network/ScriptedBuffer.h"
 #include "common/dsf_integer_types.h"
 #include "network/NetReplicatedBase.h"
 #include <stddef.h>
@@ -16,6 +17,8 @@ struct ReadyListSentinel {
 };
 
 struct PartyReadyPool {
+    void Reset();
+
     void              *m_freeHead;      // +0x00 (+0x04 in PartySessionService)
     uint32_t           m_freeCount;     // +0x04 (+0x08)
     uint32_t           m_activeCount;   // +0x08 (+0x0C)
@@ -58,14 +61,6 @@ public:
     bool8_t HasPendingTasks();
 };
 
-class ScriptedBuffer {
-public:
-    uint32_t m_pad_00;       // +0x00
-    int32_t  m_mode;         // +0x04
-    uint8_t  m_pad_08[0xE0]; // +0x08..+0xE7
-
-    void StartReading();
-};
 
 class OnlineAccountService {
 public:

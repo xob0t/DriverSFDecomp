@@ -1,3 +1,4 @@
+#include "ui/DebugFontManager.h"
 #include "ui/UiFontDialog.h"
 #include "ui/MmDkMenuController.h"
 
@@ -655,4 +656,89 @@ int32_t ErrorMessageDialog::Close(MenuController *menuCtrl) {
         nextState = 5;
     }
     return nextState;
+}
+
+// FUNCTION: DRIVER 0x0085C110
+void DebugFontManager::SetGlobalScale(float value) {
+    global_scale = value;
+}
+
+// FUNCTION: DRIVER 0x0085C0B0
+void DebugFontManager::SetScale(float sx, float sy) {
+    scale[0] = global_scale * sx;
+    scale[1] = global_scale * sy;
+}
+
+// FUNCTION: DRIVER 0x0085C0E0
+void DebugFontManager::SetPositionAndWidth(float x, float y, float width) {
+    cursor_pos[0] = x;
+    cursor_pos[1] = y;
+    box_width = width;
+}
+
+// FUNCTION: DRIVER 0x0085C040
+void DebugFontManager::SetAlignment(int32_t value) {
+    alignment = value;
+    switch (value) {
+    case 1: cursor_pos[0] += box_width; break;
+    case 2: cursor_pos[0] += box_width * 0.5f; break;
+    }
+}
+
+// FUNCTION: DRIVER 0x0085BFF0
+void DebugFontManager::SetColorRGBAf(float r, float g, float b, float a) {
+    color_rgba[0] = static_cast<uint8_t>(r * 255.0f);
+    color_rgba[1] = static_cast<uint8_t>(g * 255.0f);
+    color_rgba[2] = static_cast<uint8_t>(b * 255.0f);
+    color_rgba[3] = static_cast<uint8_t>(a * 255.0f);
+}
+
+// PC 1.04 zero-filled storage.
+FontManager *g_FontManager = 0; // 0x0124A790
+
+// FUNCTION: DRIVER 0x007215D0
+FontManager *UiTextRenderer_GetFontManager() {
+    return g_FontManager;
+}
+
+// FUNCTION: DRIVER 0x0083FD70
+template <>
+void EvidenceBoardAnimPool::EmplaceBack(const EvidenceBoardAnimEvent &src) {
+    Node *node = pool_free_head;
+    if (free_count != 0) {
+        Node *nextFree = node->nextFree;
+        new (&node->value) EvidenceBoardAnimEvent(src);
+        --free_count;
+        pool_free_head = nextFree;
+    } else {
+        new (&node->value) EvidenceBoardAnimEvent(src);
+        ++pool_free_head;
+    }
+    ++active_count;
+    Link *end = &sentinel;
+    node->prev = sentinel.prev;
+    node->next = end;
+    sentinel.prev->next = node;
+    sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x0085C470
+template <>
+void DebugFontEntryPool::EmplaceBack(const DebugFontEntry &src) {
+    Node *node = pool_free_head;
+    if (free_count != 0) {
+        Node *nextFree = node->nextFree;
+        new (&node->value) DebugFontEntry(src);
+        --free_count;
+        pool_free_head = nextFree;
+    } else {
+        new (&node->value) DebugFontEntry(src);
+        ++pool_free_head;
+    }
+    ++active_count;
+    Link *end = &sentinel;
+    node->prev = sentinel.prev;
+    node->next = end;
+    sentinel.prev->next = node;
+    sentinel.prev = node;
 }

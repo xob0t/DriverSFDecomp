@@ -242,3 +242,23 @@ void Vec4MaskOps::MaskKeepX() {
     mask.u[0] = 0xFFFFFFFFu;
     static_cast<AIVec4 &>(*this) = Vec4_Select(mask, *this, zero);
 }
+
+// FUNCTION: DRIVER 0x005C2840
+float __cdecl Math_EaseInOutPow(float t, uint32_t exponent) {
+    if (t < 0.5f) {
+        float result = 1.0f;
+        t *= 2.0f;
+        for (; exponent; exponent >>= 1) {
+            if (exponent & 1) result *= t;
+            t *= t;
+        }
+        return result * 0.5f;
+    }
+    float x = (1.0f - t) * 2.0f;
+    float result = 1.0f;
+    for (; exponent; exponent >>= 1) {
+        if (exponent & 1) result *= x;
+        x *= x;
+    }
+    return 1.0f - result * 0.5f;
+}

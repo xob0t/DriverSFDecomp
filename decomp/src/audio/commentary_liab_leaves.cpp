@@ -1,4 +1,4 @@
-#include "audio/CommentaryLiabLeaves.h"
+#include "audio/CommentaryManagerCore.h"
 
 // FUNCTION: DRIVER 0x007360F0
 PendingLoadRequestIter __cdecl CommentaryLoadList_FindRequest(
@@ -92,4 +92,10 @@ CommentaryEvent *CommentaryLIABDebugger::FindXVariantEvent(CommentaryEvent *ev, 
         }
     }
     return 0;
+}
+
+// FUNCTION: DRIVER 0x00736200
+void CommentaryLIABDebugger::Stop() {
+    m_ownerMgr = 0;
+    m_flags.m_isActive = 0;
 }

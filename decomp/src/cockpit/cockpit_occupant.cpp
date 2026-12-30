@@ -1,4 +1,5 @@
-#include "cockpit/CockpitOccupant.h"
+#include "cockpit/PedestrianActors.h"
+#include "common/FastRand.h"
 #include <new>
 
 // FUNCTION: DRIVER 0x00561BF0
@@ -621,4 +622,42 @@ void DroppedAccessory::BuildRenderBounds(RenderBoundsBlock *outBounds) {
 void CharacterBase::DeactivateAnim() {
     m_animControl.ClearActiveHeaders();
     m_isActive = 0;
+}
+
+// FUNCTION: DRIVER 0x00569290
+void Pedestrian::UpdateBounds() {
+    const Vec4f &pos = world_matrix.row3;
+    Vec4f origin = { pos.x - 0.5f, pos.y - 0.2f, pos.z - 0.5f, pos.w };
+    Vec4f x = { 1, 0, 0, 0 };
+    Vec4f y = { 0, 2, 0, 0 };
+    Vec4f z = { 0, 0, 1, 0 };
+    cull_bounds_packet.SetOriginAndAxes(origin, x, y, z);
+}
+
+// FUNCTION: DRIVER 0x00559920
+uint32_t __cdecl CharacterOccupant_RandomizeFemaleVariationMask() {
+    float variant = FastRand_NextFloat01();
+    float group = FastRand_NextFloat01();
+    float accessory = FastRand_NextFloat01();
+    uint32_t mask;
+    if (group < 0.5f) {
+        mask = variant < 0.5f ? 1 : 2;
+    } else {
+        mask = variant < 0.5f ? 4 : 8;
+        float detail = FastRand_NextFloat01() * 4.0f;
+        if (detail < 1.0f) mask |= 0x10;
+        else if (detail < 2.0f) mask |= 0x20;
+        else if (detail < 3.0f) mask |= 0x40;
+        else mask |= 0x80;
+    }
+    if (!(mask & 4) || !(mask & 8)) {
+        if (accessory < 0.2f) mask |= 0x01000000;
+        else if (accessory < 0.4f) mask |= 0x02000000;
+        else if (accessory < 0.6f) mask |= 0x10000000;
+        else if (accessory < 0.8f) mask |= 0x20000000;
+        else mask |= 0x80000000;
+    } else if (accessory < 0.5f) {
+        mask |= 0x02000000;
+    }
+    return mask;
 }

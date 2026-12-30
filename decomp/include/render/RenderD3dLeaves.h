@@ -1,6 +1,7 @@
 #ifndef DSF_RENDERD3DLEAVES_H
 #define DSF_RENDERD3DLEAVES_H
 
+#include "render/LodThresholdTable.h"
 #include "render/D3D9BufferViews.h"
 #include "common/dsf_base.h"
 #include "render/ResourceSlotNode.h"
@@ -101,16 +102,6 @@ struct MaterialResource : GraphicsResourceBase {
 DSF_LAYOUT_ASSERT(offsetof(MaterialResource, pass_count) == 0x20, MaterialResource_pass_count);
 DSF_LAYOUT_ASSERT(offsetof(MaterialResource, pass_slots) == 0x24, MaterialResource_pass_slots);
 DSF_LAYOUT_ASSERT(offsetof(MaterialResource, cached_pass_pair) == 0x28, MaterialResource_cached_pass_pair);
-
-class LodThresholdTable {
-public:
-    uint8_t m_pad_00[0x54]; // +0x00..+0x53 (PC 1.04 SceneRenderView.h)
-
-    LodThresholdTable();
-    ~LodThresholdTable();
-};
-
-DSF_LAYOUT_ASSERT(sizeof(LodThresholdTable) == 0x54, LodThresholdTable_size);
 
 
 // ============================================================================

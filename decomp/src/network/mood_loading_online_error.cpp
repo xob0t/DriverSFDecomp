@@ -650,7 +650,7 @@ bool OnlineErrorManager::NotifyListenersPreDialog(int32_t errorCode) {
 
 // FUNCTION: DRIVER 0x004A2A90
 void OnlineErrorManager::ShowPendingErrorIfSignedIn() {
-    if (Engine::GetPlatformUserService().ptr->m_activeUserId == g_InvalidPlatformUserId ||
+    if (Engine::GetPlatformUserService().ptr->m_activeUserId == g_InvalidPlatformUserId.value ||
         m_pendingErrorCode == 3) {
         m_pendingErrorCode = 25;
         m_hasDeferredError = 0;

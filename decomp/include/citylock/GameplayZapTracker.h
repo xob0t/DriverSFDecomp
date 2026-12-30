@@ -51,6 +51,7 @@ public:
 
     void Reset();
     void ResetMissionCounters();
+    void SnapshotMissionStart();
     void OnSwapVehicle();
     void OnSpawnVehicle();
     void IncrementImpulseCount();

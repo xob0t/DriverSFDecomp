@@ -258,6 +258,7 @@ public:
     uint8_t              _pad_2A0[0x004];
     MmDkScriptContext   *m_scriptContext;   // +0x2A4
 
+    MmDkPage *GetActivePage() const;
     MmDkPage *FindPage(const char *pageName);
     void SetInputState(int32_t enabled);
     void Update(uint32_t timeMs);

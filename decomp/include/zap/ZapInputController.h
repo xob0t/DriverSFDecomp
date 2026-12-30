@@ -6,12 +6,6 @@
 
 class PlayerZapController;
 
-class IInputActionEvaluator {
-public:
-    virtual void vslot0() = 0;
-    virtual float GetValue() const = 0; // +0x04
-};
-
 struct InputActionHandle {
     IInputActionEvaluator *m_eval;
 
@@ -21,7 +15,7 @@ struct InputActionHandle {
 };
 
 struct DigitalActionState {
-    IInputActionEvaluator *m_eval;
+    IDigitalInputActionEvaluator *m_eval;
     bool8_t                m_prevPressed;
     uint8_t                m_pad_05[3];
 

@@ -48,17 +48,23 @@ const char *__cdecl ReplayFmt_GetCityPropSnapshotFormat();
 const char *__cdecl ReplayFmt_GetBlastCloudSnapshotFormat();
 const char *__cdecl ReplayFmt_GetMultiplayerSlotFormat();
 
-struct VehicleDeformSnapshot {
-    uint8_t m_data[0x6C];
-    void Construct();
+#include "vehicle/VehicleDeformSnapshot.h"
+
+struct ReplayVehicleSnapshotHeader {
+    uint32_t m_words[4];
+
+    ReplayVehicleSnapshotHeader() {
+        memset(m_words, 0, sizeof(m_words));
+    }
 };
 
 struct ReplayVehicleSnapshotDeformHead {
-    uint32_t              m_headerWords[4]; // +0x00..+0x0F
+    ReplayVehicleSnapshotHeader m_header;   // +0x00..+0x0F
     uint32_t              m_word4;          // +0x10
     uint32_t              m_word5;          // +0x14
     uint8_t               m_pad_18[0x14];
-    VehicleDeformSnapshot m_deform;         // +0x2C
+    VehicleDeformSnapshot m_deform;         // +0x2C..+0x94
+    uint8_t               m_pad_95[3];
 
     ReplayVehicleSnapshotDeformHead();
 };
@@ -77,16 +83,7 @@ public:
     void WriteAllClientKeyframes();
 };
 
-class CharacterManagerSubobj {
-public:
-    uint8_t m_pad_00000[0x22340];
-    float   m_pedDensityMultiplier; // +0x22340
-    uint8_t m_pad_22344[0xDC];
-    uint8_t m_pedFlag22420;         // +0x22420
-
-    float GetPedDensityMultiplier() const;
-    uint8_t GetPedFlag_22420() const;
-};
+#include "cockpit/CharacterManager.h"
 
 struct SkyDomeId {
     uint32_t m_id;
@@ -229,6 +226,9 @@ typedef char assert_prop_h_node_sz[sizeof(PropHandleToIdNode) == 0x10 ? 1 : -1];
 typedef char assert_gsclient_sz[sizeof(ReplayGameStateClient) == 0x28 ? 1 : -1];
 
 #define DSF_REPLAY_GAME_STATE_STATIC_ASSERT(cond, name) typedef char dsf_replay_game_state_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(CharacterManagerSubobj, m_pedsEnabled) == 0x22421, ped_enabled);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(CharacterManagerSubobj, m_pedStateFlag22422) == 0x22422, ped_frozen);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(sizeof(ReplayVehicleSnapshotHeader) == 0x10, replay_vehicle_header_size);
 DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayVehicleSnapshotDeformHead, m_word4) == 0x10, ReplayVehicleSnapshotDeformHead_m_word4);
 DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayVehicleSnapshotDeformHead, m_word5) == 0x14, ReplayVehicleSnapshotDeformHead_m_word5);
 DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayVehicleSnapshotDeformHead, m_deform) == 0x2C, ReplayVehicleSnapshotDeformHead_m_deform);

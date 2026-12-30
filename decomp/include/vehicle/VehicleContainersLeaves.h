@@ -146,6 +146,27 @@ struct VehicleFixedPoolList12 {
     }
 
     void PushBack(const T &val);
+    void RemoveValue(const T &val);
+
+    __forceinline void AppendValue(const T &val) {
+        IntrusiveNode<T> *node = m_freeHead;
+        T *dst = &node->value;
+        if (m_freeCount) {
+            IntrusiveNode<T> *nextFree = node->prev;
+            if (dst) *dst = val;
+            --m_freeCount;
+            m_freeHead = nextFree;
+        } else {
+            if (dst) *dst = val;
+            ++m_freeHead;
+        }
+        ++m_activeCount;
+        IntrusiveNode<T> *end = End();
+        node->prev = end->prev;
+        node->next = end;
+        end->prev->next = node;
+        end->prev = node;
+    }
 };
 
 // 16-byte node sorted KeyedMap (EqualRange instantiations at 0x008CA880, 0x008CA8D0, 0x008CA920)
@@ -242,6 +263,20 @@ typedef VehicleFixedPoolList12<GameVehicle *, 40>  VehiclePoolList40;
 typedef VehicleFixedPoolList12<GameVehicle *, 175> VehiclePoolList175;
 typedef VehicleFixedPoolList12<GameVehicle *, 700> VehiclePoolList700;
 typedef VehicleFixedPoolList12<float, 40>          FloatPoolList40;
+typedef VehicleFixedPoolList12<int32_t, 45> ProviderPool45;
+DSF_LAYOUT_ASSERT(offsetof(ProviderPool45, m_sentinel) == 0x228, provider_pool_sentinel);
+typedef VehicleFixedPoolList12<GameVehicle *, 48>  VehiclePoolList48;
+typedef VehicleFixedPoolList12<float, 48>          FloatPoolList48;
+typedef VehicleFixedPoolList12<void *, 100>        PointerPoolList100;
+typedef VehicleFixedPoolList12<float, 100>         FloatPoolList100;
+typedef VehicleFixedPoolList12<uint16_t, 32>       PooledU16List32;
+
+DSF_LAYOUT_ASSERT(offsetof(VehiclePoolList48, m_sentinel) == 0x24C, PoolList48_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(FloatPoolList48, m_sentinel) == 0x24C, PoolList48f_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(PointerPoolList100, m_sentinel) == 0x4BC, PoolList100_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(FloatPoolList100, m_sentinel) == 0x4BC, PoolList100f_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(PooledU16List32) == 0x194, PooledU16List32_size);
+DSF_LAYOUT_ASSERT(offsetof(PooledU16List32, m_sentinel) == 0x18C, PooledU16List32_sentinel);
 
 DSF_LAYOUT_ASSERT(offsetof(VehiclePoolList40, m_sentinel) == 0x1EC, PoolList40_sentinel);
 DSF_LAYOUT_ASSERT(offsetof(VehiclePoolList175, m_sentinel) == 0x840, PoolList175_sentinel);

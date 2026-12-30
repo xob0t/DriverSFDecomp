@@ -15,6 +15,14 @@ void ReplaySystemTail::WriteAllClientKeyframes() {
 // 2. D3D9 Render Primitives
 // =========================================================================
 
+// FUNCTION: DRIVER 0x00BB8BA0
+D3DSurfaceView::~D3DSurfaceView() {
+    if (d3d_surface != 0) {
+        d3d_surface->Release();
+        d3d_surface = 0;
+    }
+}
+
 // FUNCTION: DRIVER 0x00BB8C10
 void D3DSurfaceView::Lock(int32_t lock_mode) {
     D3DLockedRect rect;
@@ -112,4 +120,24 @@ typedef void (__cdecl *OnlinePassCallbackFn)(int32_t activated, int32_t arg1, in
 // FUNCTION: DRIVER 0x004DBA60
 void OnlinePassManager::InvokeCallbackActivated(void *callbackFn) {
     reinterpret_cast<OnlinePassCallbackFn>(callbackFn)(1, 0, 0, 0);
+}
+
+// FUNCTION: DRIVER 0x00847870
+void LocalePackageManager::RequestPackage(int32_t localeId, void (__cdecl *cb)(void *), void *userData) {
+    if (m_activeRequest.m_localeId != localeId) {
+        m_pendingRequest.m_localeId = localeId;
+        m_pendingRequest.m_callback = cb;
+        m_pendingRequest.m_userData = userData;
+    } else if (!m_loadState && cb) {
+        cb(userData);
+    }
+}
+
+// FUNCTION: DRIVER 0x008478C0
+void LocalePackageManager::RequestGlobalPackage(void (__cdecl *cb)(void *), void *userData) {
+    if (m_activeRequest.m_localeId != -2) {
+        m_pendingRequest.m_localeId = -2;
+        m_pendingRequest.m_callback = cb;
+        m_pendingRequest.m_userData = userData;
+    }
 }

@@ -1,6 +1,7 @@
 #ifndef DSF_AIVEHICLETRAFFICLEAVES_H
 #define DSF_AIVEHICLETRAFFICLEAVES_H
 
+#include "lua/LuaMat44f.h"
 #include "dsf_decomp.h"
 #include "zap/ZapVehiclePool.h"
 #include "minimap/TrafficTypes.h"
@@ -176,19 +177,6 @@ DSF_LAYOUT_ASSERT(sizeof(FixedKeyedMapStorageI32F32_6) == 0x6C, km_storage_size)
 // LuaMat44f::SetTransposedScalars (0x00519AB0)
 // =========================================================================
 
-class LuaMat44f {
-public:
-    Vec4f row0;
-    Vec4f row1;
-    Vec4f row2;
-    Vec4f row3;
-
-    void SetTransposedScalars(
-        float m00, float m01, float m02, float m03,
-        float m10, float m11, float m12, float m13,
-        float m20, float m21, float m22, float m23,
-        float m30, float m31, float m32, float m33);
-};
 
 DSF_LAYOUT_ASSERT(sizeof(LuaMat44f) == 0x40, lua_mat44_size);
 

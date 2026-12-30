@@ -62,7 +62,7 @@ DSF_LTDS_STATIC_ASSERT(sizeof(LaneTrackWorkerThread) == 0x2C, worker_size);
 // ============================================================================
 // RoadLocationTracker (0xA0 bytes)
 // ============================================================================
-struct RoadSegment;
+class RoadSegment;
 
 class RoadLocationTracker {
 public:

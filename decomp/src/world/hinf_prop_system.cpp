@@ -1,3 +1,4 @@
+#include "world/ChunkReader.h"
 #include "world/HinfPropSystem.h"
 
 // ============================================================================
@@ -231,18 +232,18 @@ void PropFragmentProxy::Init(PropResourceHeader *resource, PropFragmentRecord *f
     m_resource = resource;
     m_fragment = fragment;
     if (fragment->m_physicsMode != 2 && fragment->m_physicsMode != 3) {
-        m_massPtr = &g_PropMassPresetLight.m_mass;
+        m_massPtr = &g_PropMassPresetLight;
         return;
     }
     switch (fragment->m_massPreset) {
     case 0:
-        m_massPtr = &g_PropMassPresetLight.m_mass;
+        m_massPtr = &g_PropMassPresetLight;
         return;
     case 1:
-        m_massPtr = &g_PropMassPresetMedium.m_mass;
+        m_massPtr = &g_PropMassPresetMedium;
         return;
     case 2:
-        m_massPtr = &g_PropMassPresetHeavy.m_mass;
+        m_massPtr = &g_PropMassPresetHeavy;
         return;
     case 3:
         m_massPtr = &resource->m_fragmentMasses[fragment->m_massIndex].m_mass;
@@ -483,7 +484,9 @@ void PropSystem::UpdateActivePropVisuals() {
 }
 
 // FUNCTION: DRIVER 0x0058A270
-void PropSystem::DetachRuntimeProp(PropHandle *handle, uint32_t arg) {
+void PropSystem::DetachRuntimePropWithImpulse(const RuntimePropHandle *handle, const LuaVec4f *impulse) {
+    // Both downstream interfaces carry the optional impulse address in a 32-bit word.
+    uint32_t arg = reinterpret_cast<uint32_t>(impulse);
     DetachRuntimePropInternal(handle->m_prop, arg);
     if (m_replayPropEventRecorder != 0) {
         m_replayPropEventRecorder->OnDetachProp(handle->m_prop, handle->m_generation, arg);
@@ -554,3 +557,22 @@ void PropSystem::SubmitRenderPrimitives() {
         reqMgr->SubmitDynamicObject(&sub, &m_secondaryVftable);
     }
 }
+
+// FUNCTION: DRIVER 0x005860F0
+void HinfResourceWrapper::Unload() {
+    m_data = 0;
+}
+
+// FUNCTION: DRIVER 0x005860D0
+void HinfResourceWrapper::Load(ChunkReader *reader, uint32_t entryIndex) {
+    m_data = reader->GetPtr(entryIndex);
+}
+
+// Zero-filled .data in PC 1.04.
+float g_PropBreakThresholdPreset0 = 0.0f; // 0x01223FA0
+float g_PropBreakThresholdPreset1 = 0.0f; // 0x01223FA4
+
+// PropSystem::Initialize sets the three tuning values after startup.
+float g_PropMassPresetHeavy = 0.0f;  // 0x01223FA8
+float g_PropMassPresetMedium = 0.0f; // 0x01223FAC
+float g_PropMassPresetLight = 0.0f;  // 0x01223FB0
