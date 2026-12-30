@@ -30,4 +30,15 @@ public:
     static ZapShieldZoneMgr * __cdecl CreateInstance();
 };
 
+#include <stddef.h>
+#define DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(cond, name) typedef char dsf_zap_shield_zone_mgr_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(sizeof(ZapShieldZoneMgr) == 0x2C, ZapShieldZoneMgr_size);
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(offsetof(ZapShieldZoneMgr, m_center) == 0, ZapShieldZoneMgr_m_center);
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(offsetof(ZapShieldZoneMgr, m_colour) == 0x10, ZapShieldZoneMgr_m_colour);
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(offsetof(ZapShieldZoneMgr, m_radius) == 0x20, ZapShieldZoneMgr_m_radius);
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(offsetof(ZapShieldZoneMgr, m_blockZapEnabled) == 0x24, ZapShieldZoneMgr_m_blockZapEnabled);
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(offsetof(ZapShieldZoneMgr, m_isCreated) == 0x25, ZapShieldZoneMgr_m_isCreated);
+DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT(offsetof(ZapShieldZoneMgr, m_worldMarkerHandle) == 0x28, ZapShieldZoneMgr_m_worldMarkerHandle);
+#undef DSF_ZAP_SHIELD_ZONE_MGR_STATIC_ASSERT
+
 #endif

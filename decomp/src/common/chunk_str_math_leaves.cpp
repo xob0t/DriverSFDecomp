@@ -1,0 +1,345 @@
+#include "common/ChunkStrMathLeaves.h"
+#include <intrin.h>
+#include <math.h>
+#include <string.h>
+#include <wchar.h>
+
+#pragma intrinsic(sqrt, wcslen, _ReadWriteBarrier)
+
+static __forceinline const uint32_t &MaxU32Ref(const uint32_t &a, const uint32_t &b) {
+    return (a < b) ? b : a;
+}
+
+// =========================================================================
+// TrafficAvoidanceManager Containers (TU-28)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x008FAD10 SIZE 0x49
+TrafficAvoidanceOnlineMapRange *TrafficAvoidanceOnlineMap::EqualRange(
+    TrafficAvoidanceOnlineMapRange *out,
+    const int32_t &playerId) const
+{
+    TrafficAvoidanceOnlineMapNode *first = m_sentinel.m_next;
+    TrafficAvoidanceOnlineMapNode *end =
+        const_cast<TrafficAvoidanceOnlineMapNode *>(
+            reinterpret_cast<const TrafficAvoidanceOnlineMapNode *>(&m_sentinel));
+    while (first != end && first->m_entry.m_playerId < playerId) {
+        first = first->m_next;
+    }
+    TrafficAvoidanceOnlineMapNode *second = first;
+    while (second != end && !(playerId < second->m_entry.m_playerId)) {
+        second = second->m_next;
+    }
+    out->first = first;
+    out->second = second;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x008FAD60
+LaneObstacleBucket *LaneObstacleTable::AllocNode(const LaneObstacleBucketPayload &initPayload) {
+    LaneObstacleBucket *node = m_poolFreeHead;
+    if (m_poolFreeCount != 0) {
+        LaneObstacleBucket *nextFree = node->m_nextHash;
+        new (&node->m_payload) LaneObstacleBucketPayload(initPayload);
+        --m_poolFreeCount;
+        ++m_activeCount;
+        m_poolFreeHead = nextFree;
+    } else {
+        new (&node->m_payload) LaneObstacleBucketPayload(initPayload);
+        ++m_poolFreeHead;
+        ++m_activeCount;
+    }
+    return node;
+}
+
+// FUNCTION: DRIVER 0x008FAE80 SIZE 0x49
+TrafficAvoidanceVehicleMapRange *TrafficAvoidanceVehicleMap::EqualRange(
+    TrafficAvoidanceVehicleMapRange *out,
+    GameVehicle * const &vehicle) const
+{
+    TrafficAvoidanceVehicleMapNode *first = m_sentinel.m_next;
+    TrafficAvoidanceVehicleMapNode *end =
+        const_cast<TrafficAvoidanceVehicleMapNode *>(
+            reinterpret_cast<const TrafficAvoidanceVehicleMapNode *>(&m_sentinel));
+    while (first != end && first->m_entry.m_vehicle < vehicle) {
+        first = first->m_next;
+    }
+    TrafficAvoidanceVehicleMapNode *second = first;
+    while (second != end && !(vehicle < second->m_entry.m_vehicle)) {
+        second = second->m_next;
+    }
+    out->first = first;
+    out->second = second;
+    return out;
+}
+
+// =========================================================================
+// ChunkReader & ChunkWriter (TU-28)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x008FB0E0
+uint32_t __cdecl ChunkReader_HeaderVersion(const ChunkFileHeader *hdr) {
+    if (hdr->m_magic != 0x4B4E4843u) {
+        return 0xFFFFFFFFu;
+    }
+    uint32_t version = hdr->m_version;
+    uint32_t masked = version & 0x7FFFFFFFu;
+    if (masked < 1u) {
+        return 0xFFFFFFFFu;
+    }
+    if (masked > 3u) {
+        return 0xFFFFFFFFu;
+    }
+    return version;
+}
+
+// FUNCTION: DRIVER 0x008FB1C0
+void ChunkReader::FillPaddingPattern(void *dst, uint32_t byteCount) const {
+    const uint32_t patWord = 0x3E3E3E3Eu;
+    const uint8_t *patBytes = reinterpret_cast<const uint8_t *>(&patWord);
+    uint8_t *p = static_cast<uint8_t *>(dst);
+    uint32_t i = 0;
+    for (; i < (byteCount >> 2) * 4u; i += 4u) {
+        memcpy(p, &patWord, sizeof(patWord));
+        p += 4;
+    }
+    for (; i < byteCount; ++i, ++p) {
+        *p = patBytes[i & 3u];
+    }
+}
+
+// FUNCTION: DRIVER 0x008FB500
+uint32_t ChunkReader::MaxEntryAlignment() const {
+    uint32_t maxAlign = 1u;
+    for (uint32_t i = 0; i != m_entryCount; ++i) {
+        uint32_t entryAlign = 1u << m_entries[i].m_alignShift;
+        maxAlign = MaxU32Ref(entryAlign, maxAlign);
+    }
+    return maxAlign;
+}
+
+// FUNCTION: DRIVER 0x008FB570
+void ChunkReader::SetEntry(uint32_t entryIndex, uint32_t size, uint8_t isBorrowed, int32_t alignment) {
+    m_entries[entryIndex].m_size = size;
+    m_entries[entryIndex].m_isBorrowed = isBorrowed;
+
+    uint8_t alignShift = 0;
+    if (alignment > 0xFFFF) {
+        alignShift = 16;
+        alignment >>= 16;
+    }
+    if (alignment > 0xFF) {
+        alignShift += 8;
+        alignment >>= 8;
+    }
+    if (alignment > 0x0F) {
+        alignShift += 4;
+        alignment >>= 4;
+    }
+    if (alignment > 3) {
+        alignShift += 2;
+        alignment >>= 2;
+    }
+    if (alignment > 1) {
+        ++alignShift;
+    }
+    m_entries[entryIndex].m_alignShift = alignShift;
+    m_payloadPtrs.m_data[entryIndex] = 0;
+}
+
+// FUNCTION: DRIVER 0x008FB6F0
+uint32_t ChunkReader::AlignedSize(uint32_t entryIndex) const {
+    uint32_t align = 1u << m_entries[entryIndex].m_alignShift;
+    return (m_entries[entryIndex].m_size + align - 1u) & ~(align - 1u);
+}
+
+// FUNCTION: DRIVER 0x008FC7A0
+template <>
+void ChunkPtrArray::Resize(uint32_t newCount, void * const &fillValue) {
+    if (newCount < m_count) {
+    } else if (newCount > m_count) {
+        void **it = m_data + m_count;
+        void **end = m_data + newCount;
+        while (it != end) {
+            new (it) (void *)(fillValue);
+            ++it;
+        }
+    }
+    m_count = newCount;
+}
+
+// FUNCTION: DRIVER 0x008FC7E0
+template <>
+void ChunkByteArray::Resize(uint32_t newCount, const uint8_t &fillValue) {
+    if (newCount < m_count) {
+    } else if (newCount > m_count) {
+        uint8_t *it = m_data + m_count;
+        uint8_t *end = m_data + newCount;
+        while (it != end) {
+            new (it) uint8_t(fillValue);
+            ++it;
+        }
+    }
+    m_count = newCount;
+}
+
+// =========================================================================
+// Wide String Utilities (TU-28)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00903DA0
+int32_t __cdecl WStr_CatSafe(uint16_t *dst, uint32_t dstCount, const uint16_t *src) {
+    if (dst == 0 || dstCount == 0) {
+        return -1;
+    }
+    uint32_t len = static_cast<uint32_t>(wcslen(reinterpret_cast<const wchar_t *>(dst)));
+    if (len >= dstCount - 1u) {
+        return -1;
+    }
+    return WStr_CopySafe(dst + len, dstCount - len, src);
+}
+
+// =========================================================================
+// Vector & Quaternion Math Utilities (TU-28)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x009040D0
+void __cdecl Quat_FromEulerHalfAngles(Vec4f *outQuat, float halfX, float halfY, float halfZ) {
+    float sx = Math_FastSin(halfX);
+    float cx = Math_FastSin(halfX + 1.5707963705062866f);
+    float sy = Math_FastSin(halfY);
+    float cy = Math_FastSin(halfY + 1.5707963705062866f);
+    float sz = Math_FastSin(halfZ);
+    float cz = Math_FastSin(halfZ + 1.5707963705062866f);
+
+    Vec4f result;
+    result.x = cz * cy * sx - sz * sy * cx;
+    result.y = sz * cy * sx + cz * sy * cx;
+    result.z = sz * cy * cx - cz * sy * sx;
+    result.w = sz * sy * sx + cz * cy * cx;
+    *outQuat = result;
+}
+
+static __forceinline float GuardedSqrt(float v) {
+    return (v > 1.0e-5f) ? sqrtf(v) : 0.0f;
+}
+
+static __forceinline float GuardedInv(float v) {
+    return (v > 1.0e-5f) ? (1.0f / v) : 0.0f;
+}
+
+static __forceinline float GuardedSqrtRef(const float &v) {
+    return (v > 1.0e-5f) ? sqrtf(v) : 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00904310
+void __cdecl Vec4_NormalizeWithMetrics(
+    Vec4f *outUnit,
+    const Vec4f *inVec,
+    float *outLenSq,
+    float *outLen,
+    float *outInvLen)
+{
+    union {
+        Vec4f v;
+        volatile float sq;
+    } slot;
+    float lenSq = inVec->x * inVec->x + inVec->y * inVec->y + inVec->z * inVec->z + inVec->w * inVec->w;
+    slot.sq = lenSq;
+    *outLenSq = lenSq;
+    float len = (lenSq > 1.0e-5f) ? sqrtf(slot.sq) : 0.0f;
+    *outLen = len;
+    float invLen = (len > 1.0e-5f) ? (1.0f / len) : 0.0f;
+    *outInvLen = invLen;
+
+    slot.v.x = inVec->x * invLen;
+    slot.v.y = inVec->y * invLen;
+    slot.v.z = inVec->z * invLen;
+    slot.v.w = inVec->w * invLen;
+    *outUnit = slot.v;
+}
+
+// FUNCTION: DRIVER 0x00904400
+Vec2fAligned * __cdecl Vec2_NormalizeWithMetrics(
+    Vec2fAligned * volatile outUnit,
+    const Vec2fAligned *inVec,
+    float *outLenSq,
+    float *outLen,
+    float *outInvLen)
+{
+    Vec2fAligned stackAlignSlot;
+    (void)stackAlignSlot;
+    float lenSq = inVec->y * inVec->y;
+    lenSq += inVec->x * inVec->x;
+    *outLenSq = lenSq;
+    float len = GuardedSqrt(lenSq);
+    *outLen = len;
+    float invLen = GuardedInv(len);
+    *outInvLen = invLen;
+
+    float rx = inVec->x * invLen;
+    Vec2fAligned *dst = outUnit;
+    float ry = inVec->y * invLen;
+    _ReadWriteBarrier();
+    dst->x = rx;
+    dst->y = ry;
+    return dst;
+}
+
+// FUNCTION: DRIVER 0x00904530
+Vec2fAligned __cdecl Vec2_DirectionWithMetrics(
+    const Vec2fAligned *from,
+    const Vec2fAligned *to,
+    Vec2fAligned *outDelta,
+    float *outLenSq,
+    float *outLen,
+    float *outInvLen)
+{
+    Vec2fAligned delta(to->x - from->x, to->y - from->y);
+    *outDelta = delta;
+
+    float x = outDelta->x;
+    float y = outDelta->y;
+    float lenSq = y * y + x * x;
+    *outLenSq = lenSq;
+    float len = GuardedSqrt(lenSq);
+    *outLen = len;
+    float invLen = GuardedInv(len);
+    *outInvLen = invLen;
+
+    return Vec2fAligned(outDelta->x * invLen, outDelta->y * invLen);
+}
+
+// =========================================================================
+// RoadAtlas & RoadSegment (TU-28)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x00905E80
+int32_t RoadAtlas::GetGridCellIndex(int32_t cellX, int32_t cellZ) const {
+    return (cellZ - m_gridMinZ) * m_gridWidth + (cellX - m_gridMinX);
+}
+
+// FUNCTION: DRIVER 0x00905EA0
+bool8_t RoadAtlas::IsGridCellInBounds(int32_t cellX, int32_t cellZ) const {
+    if (cellX < m_gridMinX) {
+        return 0;
+    }
+    if (cellZ < m_gridMinZ) {
+        return 0;
+    }
+    if (cellX > m_gridMinX + m_gridWidth - 1) {
+        return 0;
+    }
+    return static_cast<bool8_t>(cellZ <= m_gridMinZ + m_gridHeight - 1);
+}
+
+// FUNCTION: DRIVER 0x00905FB0
+int32_t __cdecl RoadSegment_HasAnyEndpointLinks(const RoadSegment *road) {
+    if (road->GetAdjacentLinkCount(0) != 0 ||
+        road->GetJunctionLinkCount(0) != 0 ||
+        road->GetAdjacentLinkCount(1) != 0 ||
+        road->GetJunctionLinkCount(1) != 0) {
+        return 1;
+    }
+    return 0;
+}

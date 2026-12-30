@@ -18,34 +18,8 @@ static inline Vec4f Vec4MakeOrigin() {
     return v;
 }
 
-struct Vec4Point {
-    Vec4f value;
-    Vec4Point() : value(Vec4MakeOrigin()) {}
-};
-
-struct Vec4Vector {
-    Vec4f value;
-    Vec4Vector() : value(Vec4MakeZero()) {}
-};
-
-struct AsymmetricFloatFilter {
-    float m_current;  // +0x00
-    float m_target;   // +0x04
-    float m_lerpUp;   // +0x08
-    float m_lerpDown; // +0x0C
-
-    AsymmetricFloatFilter() {}
-    AsymmetricFloatFilter(float lerpUp, float lerpDown)
-        : m_current(0.0f), m_target(0.0f), m_lerpUp(lerpUp), m_lerpDown(lerpDown) {}
-
-    void SetTarget(const float &val) {
-        m_target = val;
-    }
-
-    void SnapToTarget() {
-        m_current = m_target;
-    }
-};
+#include "zap/ZapVec4Helpers.h"
+#include "zap/AsymmetricFloatFilter.h"
 
 class IVehicleListener {
 public:
@@ -83,6 +57,7 @@ class PlayerZapController {
 public:
     uint8_t        m_pad_00[0x04];
     ZapRoadTracker m_roadTracker; // +0x04..+0xC3
+    uint8_t        m_pad_C4[0xE20]; // +0xC4..+0xEE3 (PC 1.04 sizeof == 0xEE4)
 };
 
 class ZapCameraHeightController : public ZapComponentBase {
@@ -183,6 +158,7 @@ DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraYawController) == 0x30, ZapCa
 DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraRollController) == 0x24, ZapCameraRollController_size);
 DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraRoadBoundaryController) == 0x20, ZapCameraRoadBoundaryController_size);
 DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(ZapCameraTargetController) == 0x88, ZapCameraTargetController_size);
+DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
 #undef DSF_ZAP_CAMERA_CTRLS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_CAMERA_CTRLS_H

@@ -3,6 +3,7 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "common/HashCrc32.h"
+#include "common/SafeString.h"
 #include <stddef.h>
 #include <string.h>
 #include <intrin.h>
@@ -18,7 +19,6 @@
 extern "C" {
     void __cdecl GameAllocator_Free(void *ptr);
     int __cdecl _strnicmp(const char *s1, const char *s2, size_t n);
-    int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstSize, const char *src);
 }
 
 template <typename T>
@@ -186,10 +186,7 @@ struct AnimEventKey {
     ~AnimEventKey() {}
 };
 
-class AnimControlInstance {
-public:
-    bool HasTransitionForEvent(const AnimEventKey &eventKey);
-};
+#include "common/AnimControlInstance.h"
 
 class OccupantActor {
 public:
@@ -241,22 +238,16 @@ DSF_STATIC_ASSERT(__alignof(PIPMirror) == 8, pipm_alignment);
 // TrafficRoadOverlay & Road / Lane / Settings types
 // =========================================================================
 
-struct TrafficRoadOverlay {
-    bool8_t  m_isInitialized;      // +0x00
-    uint8_t  m_pad_01[3];          // +0x01
-    void    *m_directionNodes[2];  // +0x04
-    uint32_t m_overlayState[2];    // +0x0C
-    float    m_directionParams[2]; // +0x14
-};
+#include "minimap/TrafficTypes.h"
 
 extern TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntry(const RoadSegment *seg);
 // 0x0076EEA0 is CivilianTrafficManager::GetRoadOverlayStateForDirection (__thiscall)
 
 struct RoadSplineSpanCache {
-    uint32_t m_a;
-    uint32_t m_b;
-    uint32_t m_c;
-    uint32_t m_d;
+    void    *m_ptr0;
+    uint32_t m_val1;
+    void    *m_ptr2;
+    uint32_t m_val3;
 };
 
 class RoadOffsetCurve {
@@ -290,8 +281,12 @@ struct RoadAtlasTrafficSetEntry {
 };
 
 struct TrafficSettingsTable {
-    uint8_t   m_pad_000[0x124];
-    uint16_t *m_trafficModelIds; // +0x124
+    uint32_t               m_pad_00;          // +0x00
+    RoadSegment           *m_roadSegments;    // +0x04
+    uint8_t                m_pad_08[0x84];    // +0x08
+    const RoadOffsetCurve *m_lanes;           // +0x8C
+    uint8_t                m_pad_90[0x94];    // +0x90
+    uint16_t              *m_trafficModelIds; // +0x124
 
     RoadAtlasTrafficSetEntry *FindTrafficSet(uint32_t setHash);
 };
@@ -303,31 +298,9 @@ extern void __cdecl TrafficLaneTrack_RefreshAllSpeedLimits();
 // Civilian Traffic Slots, Vehicles, LaneTracks, Roads, Pools & Maps
 // =========================================================================
 
-struct TrafficSlot {
-    int32_t         m_slotType;       // +0x00
-    int32_t         m_vehicleId;      // +0x04
-    float           m_sPos;           // +0x08
-    float           m_baseSPos;       // +0x0C
-    float           m_speed;          // +0x10
-    TrafficVehicle *m_trafficVehicle; // +0x14
-    uint32_t        m_reservationId;  // +0x18
-};
-
-struct TrafficSlotHandle {
-    TrafficSlot      *m_slot;       // +0x00
-    TrafficLaneTrack *m_laneTrack;  // +0x04
-    bool8_t           m_isReserved; // +0x08
-    uint8_t           m_pad_09[3];  // +0x09
-    float             m_timestamp;  // +0x0C
-
-    TrafficSlotHandle() : m_slot(0), m_laneTrack(0), m_isReserved(0), m_timestamp(-1.0f) {}
-
-    bool IsValid() const {
-        return Engine::GetNetworkClock()->m_simTimeSec == m_timestamp;
-    }
-};
-
-DSF_STATIC_ASSERT(sizeof(TrafficSlotHandle) == 0x10, slot_handle_size);
+inline bool TrafficSlotHandle::IsValid() const {
+    return Engine::GetNetworkClock()->m_simTimeSec == m_timestamp;
+}
 
 struct TrafficVehicle {
     TrafficSlot *m_slot;         // +0x00
@@ -337,23 +310,7 @@ struct TrafficVehicle {
     uint8_t      m_pad_10[0x2E8];// total 0x2F8 (node = 0x300)
 };
 
-struct TrafficSpawnCandidateList {
-    void    *m_cur;         // +0x000
-    uint8_t  m_pad_004[0x308]; // +0x004 .. +0x30C (param_2 + 0xC3)
-    uint32_t m_endSentinel; // +0x30C
-
-    bool IsFull() const {
-        return m_cur == &m_endSentinel;
-    }
-};
-
-struct RoadDirPair {
-    RoadSegment *m_roadSegment; // +0x00
-    uint32_t     m_direction;   // +0x04
-
-    RoadDirPair() {}
-    RoadDirPair(RoadSegment *seg, uint32_t dir) : m_roadSegment(seg), m_direction(dir) {}
-};
+// TrafficSpawnCandidateList & RoadDirPair provided by minimap/TrafficTypes.h
 
 extern int32_t __cdecl TrafficRoadKey_Encode(const RoadDirPair *key);
 
@@ -363,6 +320,9 @@ class KeyedMap16;
 class TrafficReservationMap;
 
 #include "minimap/TrafficRoadLaneTrack.h"
+
+struct TrafficRoadPopulateDesc;
+struct TrafficSlotSearchFilter;
 
 class TrafficRoad {
 public:
@@ -376,10 +336,20 @@ public:
     float            m_maxLaneSpeed;             // +0x27FC
     float            m_oppositeDirectionMaxSpeed;// +0x2800 (total 0x2804)
 
+    TrafficRoad();
+    void PopulateLaneSlots(const TrafficRoadPopulateDesc *desc, void *slotPool);
+    void InitFlowWave(float simTime, bool8_t stopped, float stopTime);
+    void SpawnInitialVehicles(void *p1, void *p2, void *p3);
+    void UpdateLanes(
+        float p1, bool8_t p2, float p3, int32_t p4, void *p5, int32_t p6,
+        void *p7, void *p8, float p9, void *p10,
+        void *p12, void *p13, void *p14);
+    void TeardownLanes(TrafficSlotPool *slotPool, TrafficVehiclePool *vehPool, KeyedMap16 *cbMap, TrafficReservationMap *resMap);
+    TrafficSlotHandle FindNearestSlot(float sPos, const TrafficSlotSearchFilter *filter, float *outDist);
     TrafficSlotHandle FindSlotByLaneAndVehicleId(int32_t laneTrackId, int32_t vehicleIdx);
     TrafficSlotHandle FindSlotByTrafficVehicle(TrafficVehicle *veh);
     void CollectSpawnCandidates(TrafficSpawnCandidateList *outList, float param3);
-    void TeardownLanes(TrafficSlotPool *slotPool, TrafficVehiclePool *vehPool, KeyedMap16 *cbMap, TrafficReservationMap *resMap);
+    bool8_t IsOneWayOrDivided(const RoadSegment *seg);
 };
 
 DSF_STATIC_ASSERT(sizeof(TrafficRoad) == 0x2804, tr_size);
@@ -413,13 +383,7 @@ public:
 
 DSF_STATIC_ASSERT(sizeof(TrafficRoadSelector) == 0x1E0C, trs_size);
 
-class TrafficSlotPool {
-public:
-    uint8_t m_pad_00[0x69794];
-
-    void ResetOnInit();
-    void ResetOnShutdown();
-};
+#include "minimap/TrafficSlotPool.h"
 
 #include "minimap/TrafficVehiclePool.h"
 
@@ -531,14 +495,8 @@ DSF_STATIC_ASSERT(offsetof(TrafficReservationMap, m_listHead) == 0x420, trm_lh);
 
 extern uint32_t g_TrafficReservationNextId;
 
-struct TrafficRoadIter {
-    IntrusiveNode<TrafficRoad> *m_node;
-    TrafficRoadIter(IntrusiveNode<TrafficRoad> *n) : m_node(n) {}
-    TrafficRoad *operator->() const { return &m_node->value; }
-    bool operator!=(const TrafficRoadIter &o) const { return m_node != o.m_node; }
-    bool operator==(const TrafficRoadIter &o) const { return m_node == o.m_node; }
-    TrafficRoadIter &operator++() { m_node = m_node->next; return *this; }
-};
+inline TrafficRoad *TrafficRoadIter::operator->() const { return &m_node->value; }
+inline TrafficRoadIter &TrafficRoadIter::operator++() { m_node = m_node->next; return *this; }
 
 class CivilianTrafficManager {
 public:
@@ -622,5 +580,36 @@ DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_reservationMap) == 0x5CA418
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_trafficSetHash) == 0x5CA840, ctm_tsh);
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_trafficEnabled) == 0x5CA84C, ctm_te);
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_trafficAbandoned) == 0x5CA854, ctm_ta);
+
+#define DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(cond, name) typedef char dsf_pip_civ_traffic_sa_##name[(cond) ? 1 : -1]
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(Mat44fWords) == 0x40, Mat44fWords_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(Mat44fWords, row0) == 0, Mat44fWords_row0);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(Mat44fWords, row3) == 0x30, Mat44fWords_row3);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(TrafficRoadOverlay) == 0x1C, TrafficRoadOverlay_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_isInitialized) == 0, TrafficRoadOverlay_m_isInitialized);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionNodes) == 4, TrafficRoadOverlay_m_directionNodes);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionParams) == 0x14, TrafficRoadOverlay_m_directionParams);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(RoadOffsetCurve) == 0xC, RoadOffsetCurve_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(RoadLane) == 0x24, RoadLane_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(RoadLane, m_offsetCurve) == 0, RoadLane_m_offsetCurve);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(RoadLane, m_outgoingLinkStartIndex) == 0xC, RoadLane_m_outgoingLinkStartIndex);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(RoadLane, m_connectorCount) == 0x11, RoadLane_m_connectorCount);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(TrafficSlot) == 0x1C, TrafficSlot_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficSlot, m_slotType) == 0, TrafficSlot_m_slotType);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficSlot, m_trafficVehicle) == 0x14, TrafficSlot_m_trafficVehicle);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficSlot, m_reservationId) == 0x18, TrafficSlot_m_reservationId);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(TrafficVehicle) == 0x2F8, TrafficVehicle_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficVehicle, m_slot) == 0, TrafficVehicle_m_slot);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficVehicle, m_gameVehicle) == 0xC, TrafficVehicle_m_gameVehicle);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(TrafficSlotPool) == 0x69794, TrafficSlotPool_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0xC, NetworkClock_m_simTimeSec);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(AnimControlInstance) == 0x24C, AnimControlInstance_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(AnimControlInstance) == 0x24C, AnimControlInstance_size);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(OccupantActor, m_animControl) == 0xD0, OccupantActor_m_animControl);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(PipAnimEventRequest, m_name) == 0xC, PipAnimEventRequest_m_name);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_trafficModelIds) == 0x124, TrafficSettingsTable_m_trafficModelIds);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficSpawnCandidateList, m_cur) == 0, TrafficSpawnCandidateList_m_cur);
+DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(offsetof(TrafficSpawnCandidateList, m_endSentinel) == 0x30C, TrafficSpawnCandidateList_m_endSentinel);
+#undef DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT
 
 #endif // DSF_SPIKE_PIP_CIVILIAN_TRAFFIC_H

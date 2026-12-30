@@ -62,11 +62,7 @@ struct ScopedGraphicsPoolStack {
     }
 };
 
-struct FlowStatePtrArg {
-    void *ptr;
-    FlowStatePtrArg(void *p) : ptr(p) {}
-    FlowStatePtrArg(const FlowStatePtrArg &other) : ptr(other.ptr) {}
-};
+#include "common/FlowStatePtrArg.h"
 
 struct GameVehicleHandle {
     GameVehicle *ptr;
@@ -94,145 +90,7 @@ public:
     VehicleDynamics **GetVehicleDynamicsConst(VehicleDynamics **outDyn) const;
 };
 
-class GamerTagManager {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot1C() = 0;
-    virtual void vslot20() = 0;
-    virtual void vslot24() = 0;
-    virtual void vslot28() = 0;
-    virtual void vslot2C() = 0;
-    virtual void vslot30() = 0;
-    virtual void vslot34() = 0;
-    virtual void vslot38() = 0;
-    virtual void vslot3C() = 0;
-    virtual void vslot40() = 0;
-    virtual void vslot44() = 0;
-    virtual void vslot48() = 0;
-    virtual void vslot4C() = 0;
-    virtual void vslot50() = 0;
-    virtual void vslot54() = 0;
-    virtual void vslot58() = 0;
-    virtual void vslot5C() = 0;
-    virtual void vslot60() = 0;
-    virtual void vslot64() = 0;
-    virtual void vslot68() = 0;
-    virtual void vslot6C() = 0;
-    virtual void vslot70() = 0;
-    virtual void vslot74() = 0;
-    virtual void vslot78() = 0;
-    virtual void vslot7C() = 0;
-    virtual void vslot80() = 0;
-    virtual void vslot84() = 0;
-    virtual void vslot88() = 0;
-    virtual void vslot8C() = 0;
-    virtual void vslot90() = 0;
-    virtual void vslot94() = 0;
-    virtual void vslot98() = 0;
-    virtual void RemovePrompt(int32_t handle, int32_t flag) = 0; // +0x9C
-    virtual void vslotA0() = 0;
-    virtual void vslotA4() = 0;
-    virtual void vslotA8() = 0;
-    virtual void vslotAC() = 0;
-    virtual void vslotB0() = 0;
-    virtual void vslotB4() = 0;
-    virtual void vslotB8() = 0;
-    virtual void vslotBC() = 0;
-    virtual void vslotC0() = 0;
-    virtual void vslotC4() = 0;
-    virtual void vslotC8() = 0;
-    virtual void vslotCC() = 0;
-    virtual void vslotD0() = 0;
-    virtual void vslotD4() = 0;
-    virtual void vslotD8() = 0;
-    virtual void vslotDC() = 0;
-    virtual void vslotE0() = 0;
-    virtual void vslotE4() = 0;
-    virtual void vslotE8() = 0;
-    virtual void vslotEC() = 0;
-    virtual void vslotF0() = 0;
-    virtual void vslotF4() = 0;
-    virtual void vslotF8() = 0;
-    virtual void vslotFC() = 0;
-    virtual void vslot100() = 0;
-    virtual void vslot104() = 0;
-    virtual void vslot108() = 0;
-    virtual void vslot10C() = 0;
-    virtual void vslot110() = 0;
-    virtual void vslot114() = 0;
-    virtual void vslot118() = 0;
-    virtual void vslot11C() = 0;
-    virtual void vslot120() = 0;
-    virtual void vslot124() = 0;
-    virtual void vslot128() = 0;
-    virtual void vslot12C() = 0;
-    virtual void vslot130() = 0;
-    virtual void vslot134() = 0;
-    virtual void vslot138() = 0;
-    virtual void vslot13C() = 0;
-    virtual void vslot140() = 0;
-    virtual void vslot144() = 0;
-    virtual void vslot148() = 0;
-    virtual void vslot14C() = 0;
-    virtual void vslot150() = 0;
-    virtual void vslot154() = 0;
-    virtual void vslot158() = 0;
-    virtual void vslot15C() = 0;
-    virtual void vslot160() = 0;
-    virtual void vslot164() = 0;
-    virtual void vslot168() = 0;
-    virtual void vslot16C() = 0;
-    virtual void vslot170() = 0;
-    virtual void vslot174() = 0;
-    virtual void vslot178() = 0;
-    virtual void vslot17C() = 0;
-    virtual void vslot180() = 0;
-    virtual void vslot184() = 0;
-    virtual void vslot188() = 0;
-    virtual void vslot18C() = 0;
-    virtual void vslot190() = 0;
-    virtual void vslot194() = 0;
-    virtual void vslot198() = 0;
-    virtual void vslot19C() = 0;
-    virtual void vslot1A0() = 0;
-    virtual void vslot1A4() = 0;
-    virtual void vslot1A8() = 0;
-    virtual void vslot1AC() = 0;
-    virtual void vslot1B0() = 0;
-    virtual void vslot1B4() = 0;
-    virtual void vslot1B8() = 0;
-    virtual void vslot1BC() = 0;
-    virtual void vslot1C0() = 0;
-    virtual void vslot1C4() = 0;
-    virtual void vslot1C8() = 0;
-    virtual void vslot1CC() = 0;
-    virtual void vslot1D0() = 0;
-    virtual void vslot1D4() = 0;
-    virtual void vslot1D8() = 0;
-    virtual void vslot1DC() = 0;
-    virtual void vslot1E0() = 0;
-    virtual void vslot1E4() = 0;
-    virtual void vslot1E8() = 0;
-    virtual void vslot1EC() = 0;
-    virtual void vslot1F0() = 0;
-    virtual void vslot1F4() = 0;
-    virtual void vslot1F8() = 0;
-    virtual void vslot1FC() = 0;
-    virtual void vslot200() = 0;
-    virtual void vslot204() = 0;
-    virtual void vslot208() = 0;
-    virtual void vslot20C() = 0;
-    virtual void vslot210() = 0;
-    virtual void vslot214() = 0;
-    virtual void vslot218() = 0;
-    virtual void SetHudVariable(const char *screen, const char *varName, int32_t value) = 0; // +0x21C
-};
+#include "common/GamerTagManager.h"
 
 struct ScoringVec4 {
     float x;
@@ -385,8 +243,12 @@ class PauseMenuFlowManager {
 public:
     virtual void vslot00() = 0;
     virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void UnregisterState(FlowStatePtrArg stateMember) = 0; // +0x0C
+    virtual void RegisterListener(FlowStatePtrArg listener) = 0;                                 // +0x08
+    virtual void UnregisterListener(FlowStatePtrArg listener) = 0;                               // +0x0C
+    virtual void BroadcastEvent(int32_t eventId, const char *arg, FlowStatePtrArg userdata) = 0; // +0x10
+
+    void UnregisterState(void *stateMember) { UnregisterListener(stateMember); }
+    void RequestState(int32_t state, const char *arg1, const FlowStatePtrArg &arg2) { BroadcastEvent(state, arg1, arg2); }
 };
 
 class OnlineNewsService {
@@ -426,6 +288,7 @@ public:
 
 class PresenceService {
 public:
+    void RequestUserPresence(uint32_t userId);
     void SetLocalUserRawPresence(int32_t presenceId, PresenceParams params);
 };
 
@@ -448,9 +311,19 @@ public:
 
 class PauseMapFlowState;
 
+struct LuaVec2f;
+struct LuaVec4f;
+
 class SpoolCentreManager {
 public:
     ~SpoolCentreManager();
+    bool IsLocationResident(const LuaVec2f *xz);
+    void AddSpoolCentre(LuaVec4f pos, int32_t slot);
+    void SetNonSimSpoolCentre(int32_t slot, bool nonSim);
+    void GetPositionRaw(LuaVec4f *out, int32_t slot);
+    LuaVec4f GetPosition(int32_t slot);
+    void UpdateSpoolCentre(float x, float y, float z, int32_t slot);
+    bool IsSlotActive(int32_t slot) const;
 };
 
 class EngineServiceNoOp {
@@ -523,20 +396,7 @@ typedef char assert_scoring_engine_board[offsetof(Engine, m_eboardManager) == 0x
 // FlowState Base & Subclasses
 // =========================================================================
 
-class IFlowOwner {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot1C() = 0;
-    virtual void vslot20() = 0;
-    virtual void OnChildTransition24() = 0; // +0x24
-    virtual void OnChildFinishExit28() = 0; // +0x28
-};
+#include "scoring/FlowStateHelpers.h"
 
 class IActiveLifeBehaviour {
 public:
@@ -545,10 +405,10 @@ public:
     virtual ~IActiveLifeBehaviour() {} // +0x00
     virtual void vslot04() {}
     virtual void Update() {}
-    virtual void vslot0C() {}
-    virtual void vslot10() {}
-    virtual void vslot14() {}
-    virtual void vslot18() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual void RequestShutdown() {}
+    virtual bool CanPause() { return false; }
 };
 
 class PauseMapFlowState : public IActiveLifeBehaviour {
@@ -577,27 +437,28 @@ public:
     uint8_t         m_pad_0C[4];     // +0x0C
     CreditsRenderer m_credits;       // +0x10
     uint32_t        m_playbackState; // +0xF0
+    uint8_t         m_pad_F4[4];     // +0xF4..+0xF7 (PC 1.04 0x0078E2A1: new(0xF8))
 
     CreditsFlowState();
     virtual ~CreditsFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
     void Stop();
     CreditsFlowState *ScalarDeletingDtor(uint8_t flags);
 };
 
-class FlowStateMachine {
-public:
-    uint8_t m_data[0x158]; // +0x08..+0x15F
-
-    FlowStateMachine();
-    void **RegisterStateService(void **outHandle, int32_t slot, FlowStatePtrArg owner);
-    void UnregisterStateService(int32_t slot);
-    void ExitCurrentState();
-};
+// FlowStateMachine provided by scoring/FlowStateHelpers.h
 
 class FlowStateBase : public IActiveLifeBehaviour {
 public:
     FlowStateMachine m_fsm; // +0x08
 
+    virtual void Update() {}                                      // +0x08
+    virtual void OnEnter() {}                                     // +0x0C
+    virtual void OnExit() {}                                      // +0x10
+    virtual void RequestShutdown() {}                             // +0x14
+    virtual bool CanPause() { return false; }                     // +0x18
     virtual int32_t GetCurrentStateId() { return 0; }             // +0x1C
     virtual bool HasActiveState() { return false; }               // +0x20
     virtual void RequestNextState() {}                            // +0x24
@@ -616,6 +477,10 @@ public:
 
     FrontEndFlowState();
     virtual ~FrontEndFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual void RequestShutdown() {}
     __forceinline bool IsSpoolReadyInner();
     bool IsSpoolReady();
     void UnloadGuiFrontEndChunk();
@@ -626,6 +491,8 @@ public:
 class LuaSessionFlowState : public IActiveLifeBehaviour {
 public:
     virtual ~LuaSessionFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
     LuaSessionFlowState *ScalarDeletingDtor(uint8_t flags);
 };
 
@@ -633,7 +500,7 @@ class FrontEndMenuFlowState : public FlowStateBase {
 public:
     uint32_t m_pauseRegistrationMember; // +0x160 (dword 0x58)
 
-    void OnExit();
+    virtual void OnExit();
 };
 
 // =========================================================================
@@ -644,6 +511,7 @@ class MenuController {
 public:
     uint8_t m_pad_04[0x19];
     bool8_t m_flag1D; // +0x1D
+    uint8_t m_pad_1E[0x12]; // +0x1E..+0x2F (PC 1.04 sizeof == 0x30)
 
     virtual void vslot00() = 0;
     virtual void vslot04() = 0;
@@ -677,6 +545,7 @@ public:
     FrontEndMenuController *m_menuController; // +0x4C
     uint32_t                m_state50;        // +0x50
     bool8_t                 m_enteredFlag;    // +0x54
+    uint8_t                 m_pad_55[0x47];   // +0x55..+0x9B (PC 1.04 0x00790670: new(0x9C))
 
     void OnEnter();
 };
@@ -727,6 +596,7 @@ struct ReplayCallbackHandle {
 
 class ProfileTaskManager {
 public:
+    bool8_t HasPendingTasks();
     uint8_t EnqueueProfileSignIn(ReplayCallbackHandle *handle, uint32_t signInArg);
     uint8_t EnqueueSignInCallback(CallbackTrackerList *cbList, void *cbObj, void *cbFn, uint32_t signInArg);
 };
@@ -744,6 +614,8 @@ public:
         : m_field4C(0)
         , m_field50(6)
         , m_flag54(0) {}
+    virtual void Update() {}
+    virtual void OnEnter() {}
     ScriptLoadTask *ScalarDeletingDtor(uint8_t flags);
 };
 
@@ -822,13 +694,7 @@ public:
 // PauseMenuFlowState
 // =========================================================================
 
-class WorldPauseGuard {
-public:
-    uint8_t m_flags[5];
-
-    WorldPauseGuard();
-    ~WorldPauseGuard();
-};
+// WorldPauseGuard provided by scoring/FlowStateHelpers.h
 
 class PauseMenuFlowState : public FlowStateBase {
 public:
@@ -847,6 +713,10 @@ public:
 
     PauseMenuFlowState();
     virtual ~PauseMenuFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual bool CanPause() { return true; }
     void FinishExit();
     void CloseSubmenuAndResume(bool8_t notifyOwner);
     void TriggerGarageOrShop(int32_t garageOrShopId);
@@ -854,6 +724,64 @@ public:
     void EnterEvidenceBoard(bool8_t modeFlag);
     void EnterEvidenceBoardActiveMission(bool8_t modeFlag);
     void ExitEvidenceBoard();
+    PauseMenuFlowState *ScalarDeletingDestroy(uint8_t flags);
 };
+
+#define DSF_FLOW_STATES_SCORING_STATIC_ASSERT(cond, name) typedef char dsf_flow_states_scoring_sa_##name[(cond) ? 1 : -1]
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(PresenceParams) == 0xC, PresenceParams_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(PresenceParams, m_flags) == 0x8, PresenceParams_m_flags);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(JTurnScoring) == 0x14, JTurnScoring_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(JTurnScoring, m_prevHeading) == 0, JTurnScoring_m_prevHeading);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(JTurnScoring, m_active) == 0x10, JTurnScoring_m_active);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(HandbrakeTurnScoring) == 0x10, HandbrakeTurnScoring_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(HandbrakeTurnScoring, m_angleTurned) == 0x4, HandbrakeTurnScoring_m_angleTurned);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(HandbrakeTurnScoring, m_active) == 0xC, HandbrakeTurnScoring_m_active);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(SpinTurnScoring) == 0x18, SpinTurnScoring_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(SpinTurnScoring, m_active) == 0x14, SpinTurnScoring_m_active);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(SpinTurnScoring, m_isSliding) == 0x15, SpinTurnScoring_m_isSliding);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(BarrelRollScoring) == 0x24, BarrelRollScoring_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(BarrelRollScoring, m_prevRoll) == 0x10, BarrelRollScoring_m_prevRoll);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(BarrelRollScoring, m_active) == 0x20, BarrelRollScoring_m_active);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(StuntManeuverScoring) == 0x80, StuntManeuverScoring_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_jturn) == 0, StuntManeuverScoring_m_jturn);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_handbrakeTurn) == 0x14, StuntManeuverScoring_m_handbrakeTurn);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_spinTurn) == 0x24, StuntManeuverScoring_m_spinTurn);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_barrelRoll) == 0x3C, StuntManeuverScoring_m_barrelRoll);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_boost) == 0x60, StuntManeuverScoring_m_boost);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_burnout) == 0x6C, StuntManeuverScoring_m_burnout);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_isUnderTrailer) == 0x78, StuntManeuverScoring_m_isUnderTrailer);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(StuntManeuverScoring, m_trailerVehicle) == 0x7C, StuntManeuverScoring_m_trailerVehicle);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(AsyncFChunkLoader, m_isBusy) == 0x568C, AsyncFChunkLoader_m_isBusy);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_pendingInviteUserId) == 0xC, OnlineSessionBaseManager_m_pendingInviteUserId);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_inviteState) == 0x30, OnlineSessionBaseManager_m_inviteState);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(EvidenceBoardFlowState, m_pendingBoardIdx) == 0x2DD4, EvidenceBoardFlowState_m_pendingBoardIdx);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(EvidenceBoardFlowState, m_playDebriefIntro) == 0x2DE0, EvidenceBoardFlowState_m_playDebriefIntro);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(EvidenceBoardFlowState, m_flag2DE1) == 0x2DE1, EvidenceBoardFlowState_m_flag2DE1);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(CommentaryManagerStub, m_eboardActiveFlag) == 0x1C3DC, CommentaryManagerStub_m_eboardActiveFlag);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(ShiftAsrdAtrdOwner) == 0x91F4, ShiftAsrdAtrdOwner_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(FrontEndFlowState) == 0x168, FrontEndFlowState_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(TitleScreenSubState, m_menuController) == 0x8, TitleScreenSubState_m_menuController);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(TitleScreenSubState, m_activated) == 0xC, TitleScreenSubState_m_activated);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(CallbackTrackerList) == 0x44, CallbackTrackerList_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(CallbackTrackerList, m_freeHead) == 0, CallbackTrackerList_m_freeHead);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(CallbackTrackerList, m_nodes) == 0xC, CallbackTrackerList_m_nodes);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(CallbackTrackerList, m_sentinelPrev) == 0x3C, CallbackTrackerList_m_sentinelPrev);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(CallbackTrackerList, m_sentinelNext) == 0x40, CallbackTrackerList_m_sentinelNext);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(ReplayCallbackHandle) == 0x14, ReplayCallbackHandle_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(ReplayCallbackHandle, m_target) == 0, ReplayCallbackHandle_m_target);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(ReplayCallbackHandle, m_fnPtr) == 0x4, ReplayCallbackHandle_m_fnPtr);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(ReplayCallbackHandle, m_invoker) == 0xC, ReplayCallbackHandle_m_invoker);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(ReplayCallbackHandle, m_ownerList) == 0x10, ReplayCallbackHandle_m_ownerList);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(ScriptLoadTask) == 0x9C, ScriptLoadTask_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(offsetof(InitialiseState, m_allLoadingComplete) == 0x14, InitialiseState_m_allLoadingComplete);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(PauseFlowWatcherBase) == 0x14, PauseFlowWatcherBase_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(PauseFlowWatcher) == 0x18, PauseFlowWatcher_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(PauseMenuFlowState) == 0x204, PauseMenuFlowState_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(PlatformUserService) == 0x94, PlatformUserService_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(FrontEndMenuFlowState) == 0x164, FrontEndMenuFlowState_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(CreditsFlowState) == 0xF8, CreditsFlowState_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+DSF_FLOW_STATES_SCORING_STATIC_ASSERT(sizeof(TitleScreenFlowState) == 0x9C, TitleScreenFlowState_size);
+#undef DSF_FLOW_STATES_SCORING_STATIC_ASSERT
 
 #endif // DSF_DECOMP_FLOW_STATES_SCORING_H

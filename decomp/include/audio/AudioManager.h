@@ -2,12 +2,14 @@
 #define DSF_SPIKE_AUDIO_MANAGER_H
 
 #include "dsf_decomp.h"
+#include "common/SafeString.h"
 #include "audio/ChunkSoundBankPtr.h"
 #include "audio/AudioEmitterPtr.h"
 #include "audio/WwiseMotionManager.h"
 #include <stddef.h>
 #include <string.h>
 #include <malloc.h>
+#include <wchar.h>
 
 typedef uint32_t AkUInt32;
 typedef int32_t  AkInt32;
@@ -24,17 +26,7 @@ struct AkExternalSourceInfo;
 struct AkEnvironmentValue;
 typedef void (__cdecl *AkCallbackFunc)(int32_t, void *);
 
-struct AkVector {
-    float x;
-    float y;
-    float z;
-};
-
-struct AkListenerPosition {
-    AkVector orientationFront;
-    AkVector orientationTop;
-    AkVector position;
-};
+#include "audio/AkTypes.h"
 
 namespace AK {
 namespace SoundEngine {
@@ -64,8 +56,6 @@ extern "C" {
     );
 }
 
-extern void __cdecl Str_CopySafe(char *dst, uint32_t dstSize, const char *src);
-extern void __cdecl Str_CatSafe(char *dst, uint32_t dstSize, const char *src);
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 extern void __cdecl WwiseFileLayer_CloseFile(int32_t fileHandle);
@@ -77,61 +67,14 @@ inline void * __cdecl operator new(size_t, void *p) {
 inline void __cdecl operator delete(void *, void *) {
 }
 
-class PlatformHost {
-public:
-    virtual void VSlot00() = 0;
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void VSlot0C() = 0;
-    virtual void VSlot10() = 0;
-    virtual void VSlot14() = 0;
-    virtual void VSlot18() = 0;
-    virtual void VSlot1C() = 0;
-    virtual void VSlot20() = 0;
-    virtual void VSlot24() = 0;
-    virtual void VSlot28() = 0;
-    virtual void VSlot2C() = 0;
-    virtual void VSlot30() = 0;
-    virtual void VSlot34() = 0;
-    virtual void VSlot38() = 0;
-    virtual void VSlot3C() = 0;
-    virtual void VSlot40() = 0;
-    virtual void VSlot44() = 0;
-    virtual void VSlot48() = 0;
-    virtual void VSlot4C() = 0;
-    virtual void VSlot50() = 0;
-    virtual int32_t GetAudioLanguageId() = 0;        // +0x54
-    virtual void VSlot58() = 0;
-    virtual const char *GetAudioLanguageName() = 0;  // +0x5C
-};
+#include "common/PlatformHost.h"
 
-struct IntrusiveTaskLink {
-    IntrusiveTaskLink *prev;
-    IntrusiveTaskLink *next;
-
-    ~IntrusiveTaskLink() {
-        next->prev = prev;
-        prev->next = next;
-        prev = this;
-        next = this;
-    }
-};
-
-class CommonInterfaceBase {
-public:
-    virtual ~CommonInterfaceBase() {}
-};
+#include "audio/FrameSchedulerTaskBase.h"
 
 class __declspec(novtable) SystemEventListener : public CommonInterfaceBase {
 };
 
 class __declspec(novtable) PauseMenuListener : public CommonInterfaceBase {
-};
-
-class __declspec(novtable) FrameSchedulerTaskBase : public CommonInterfaceBase {
-public:
-    IntrusiveTaskLink m_taskLink;      // +0x04..+0x0B
-    uint8_t           m_basePad[0x1C]; // +0x0C..+0x27
 };
 
 struct SystemEventListenerPtr {
@@ -142,9 +85,13 @@ struct SystemEventListenerPtr {
     SystemEventListenerPtr(T *p) : m_ptr(p) {}
 };
 
+class IAsyncSpoolTask;
+template <typename T> struct ObjectHandle;
+
 class AsyncSpoolTaskQueue {
 public:
     void EnqueueCallback(SystemEventListenerPtr listener, int32_t mode);
+    void EnqueueTask(ObjectHandle<IAsyncSpoolTask> task);
 };
 
 struct AudioEngineDirectory {
@@ -163,51 +110,7 @@ static inline AudioEngineDirectory *GetEngine() {
     return g_Engine;
 }
 
-struct AudioPlayingEvent {
-    uint32_t m_eventId;
-    uint32_t m_playingId;
-    uint32_t m_field08;
-    uint32_t m_field0C;
-    uint32_t m_state;
-};
-
-struct AudioPlayingEventArray {
-    AudioPlayingEvent m_data[16]; // +0x000..+0x13F
-    uint32_t          m_count;    // +0x140
-
-    AudioPlayingEventArray() {}
-    AudioPlayingEventArray(const AudioPlayingEventArray &rhs) {
-        uint32_t count = rhs.m_count;
-        m_count = count;
-        const AudioPlayingEvent *begin = rhs.m_data;
-        const AudioPlayingEvent *end = rhs.m_data + count;
-        if (begin != end) {
-            memcpy(m_data, begin, reinterpret_cast<const char *>(end) - reinterpret_cast<const char *>(begin));
-        }
-    }
-};
-
-struct AudioEmitter {
-    uint32_t               m_gameObjId;      // +0x000
-    bool8_t                m_dopplerEnabled; // +0x004
-    uint8_t                m_pad05[3];       // +0x005
-    Vec4f                  m_velocity;       // +0x008
-    Vec4f                  m_position;       // +0x018
-    bool8_t                m_pendingDestroy; // +0x028
-    uint8_t                m_pad29[3];       // +0x029
-    AudioPlayingEventArray m_activeEvents;   // +0x02C..+0x16F
-
-    AudioEmitter();
-    AudioEmitter(const AudioEmitter &rhs);
-    ~AudioEmitter();
-
-    bool HasActiveEvents() const;
-    void StopAll();
-    void Unregister();
-    void Register(const char *debugName);
-    void SetEnvironments(AkEnvironmentValue *envs, uint32_t count);
-    void SetActiveListeners(uint32_t mask);
-};
+#include "audio/AudioEmitter.h"
 
 template <typename T, int Capacity>
 struct AudioPoolList {
@@ -358,6 +261,33 @@ struct AkListBarePackages {
         RemoveItem(in_rIter.pItem, in_rIter.pPrevItem);
         return returnedIt;
     }
+
+    void AddFirst(CAkFilePackage *in_pItem);
+};
+
+struct AkFilePackageHeader {
+    uint32_t m_tag;              // +0x00 ("AKPK")
+    uint32_t m_headerSize;       // +0x04
+    uint32_t m_version;          // +0x08
+    uint32_t m_languageMapSize;  // +0x0C
+    uint32_t m_soundBanksLutSize;// +0x10
+    uint32_t m_stmFilesLutSize;  // +0x14
+};
+
+class CAkFilePackageLUT {
+public:
+    struct StringMap {
+        static void __cdecl ToLower(wchar_t *str);
+    };
+
+    void       *m_vftable;     // +0x00
+    uint16_t    m_curLangID;   // +0x04
+    uint16_t    m_pad06;       // +0x06
+    const void *m_pLangMap;    // +0x08
+    const void *m_pSoundBanks; // +0x0C
+    const void *m_pStmFiles;   // +0x10
+
+    AKRESULT Setup(const void *headerData, uint32_t headerSize);
 };
 
 class CAkFilePackageLowLevelIO : public CAkDefaultIOHookBlocking {
@@ -423,7 +353,7 @@ public:
     AudioPoolList<ChunkSoundBank *, 50> m_streamedBankPool;    // +0x92DC..+0x9547
     bool8_t              m_soundEngineInitialized;      // +0x9548
     bool8_t              m_musicEngineInitialized;      // +0x9549
-    uint8_t              m_pad954A[2];
+    uint8_t              m_pad954A[6];                  // +0x954A..+0x954F (PC 1.04 0x0084AF90: new(0x9550))
 
     virtual ~AudioManager();
     AudioManager *ScalarDeletingDtor(uint32_t flags);
@@ -464,6 +394,7 @@ public:
     void SetMixDuckVolumesMasked(uint32_t mask, const float *volumes);
     void SetAllMixDuckVolumes(float volume);
     AudioEmitterPtr CreateEmitter(const char *debugName);
+    void GetListenerBasis(Vec4f *outPos, Vec4f *outFwd, Vec4f *outVel, int32_t listenerIdx);
 };
 
 // Wrapper helper for AudioEmitterPool_DestroyEmitter (0x0084AC20)
@@ -482,7 +413,7 @@ DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEvent, m_eventId) == 0, Aud
 DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEvent, m_playingId) == 4, AudioPlayingEvent_m_playingId);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEvent, m_state) == 0x10, AudioPlayingEvent_m_state);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AudioPlayingEventArray) == 0x144, AudioPlayingEventArray_size);
-DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEventArray, m_data) == 0, AudioPlayingEventArray_m_data);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEventArray, m_storage) == 0, AudioPlayingEventArray_m_storage);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioPlayingEventArray, m_count) == 0x140, AudioPlayingEventArray_m_count);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AudioEmitter) == 0x170, AudioEmitter_size);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEmitter, m_gameObjId) == 0, AudioEmitter_m_gameObjId);
@@ -491,6 +422,26 @@ DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEmitter, m_activeEvents) == 0x2C, 
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFileLocationBase) == 0x824, CAkFileLocationBase_size);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkDefaultIOHookBlocking) == 0x838, CAkDefaultIOHookBlocking_size);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFilePackageLowLevelIO) == 0x83C, CAkFilePackageLowLevelIO_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEngineDirectory, m_platformHost) == 0x1C, AudioEngineDirectory_m_platformHost);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEngineDirectory, m_asyncSpoolTaskQueue) == 0x20, AudioEngineDirectory_m_asyncSpoolTaskQueue);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFilePackage) == 0x30, CAkFilePackage_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, pNextItem) == 4, CAkFilePackage_pNextItem);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, m_fileHandle) == 0x1C, CAkFilePackage_m_fileHandle);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, m_packageId) == 0x20, CAkFilePackage_m_packageId);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, m_poolId) == 0x24, CAkFilePackage_m_poolId);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, m_pToRelease) == 0x28, CAkFilePackage_m_pToRelease);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, m_bIsSharedPool) == 0x2C, CAkFilePackage_m_bIsSharedPool);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AudioManager) == 0x9550, AudioManager_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(AkFilePackageHeader) == 0x18, AkFilePackageHeader_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkFilePackageHeader, m_version) == 0x08, AkFilePackageHeader_version);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkFilePackageHeader, m_languageMapSize) == 0x0C, AkFilePackageHeader_langSize);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkFilePackageHeader, m_soundBanksLutSize) == 0x10, AkFilePackageHeader_banksSize);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AkFilePackageHeader, m_stmFilesLutSize) == 0x14, AkFilePackageHeader_stmSize);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFilePackageLUT) == 0x14, CAkFilePackageLUT_size);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackageLUT, m_curLangID) == 0x04, CAkFilePackageLUT_curLangID);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackageLUT, m_pLangMap) == 0x08, CAkFilePackageLUT_pLangMap);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackageLUT, m_pSoundBanks) == 0x0C, CAkFilePackageLUT_pSoundBanks);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackageLUT, m_pStmFiles) == 0x10, CAkFilePackageLUT_pStmFiles);
 #undef DSF_AUDIO_MANAGER_STATIC_ASSERT
 
 #endif // DSF_SPIKE_AUDIO_MANAGER_H

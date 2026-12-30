@@ -323,111 +323,292 @@ The registry covers compiler controls, ABI helpers, suspect idioms and explicit 
 
 | `0x00410150`, `0x00410680` | AI vehicle controller | `decomp/src/ai/ai_vehicle_pathfinder.cpp` | Keep the volatile vehicle read at +0xF98 and the existing deleting destructor declaration. Both path views use the same 0x10E8 prefix. The allocation extends beyond it. |
 | `0x007CEB10`, `0x007CEB50` | City lock focus | `decomp/src/zap/citylock_autopilot.cpp` | The focus vector occupies +0xA38 in the 8-aligned barrier view. Keep the barrier include at the old declaration block to preserve inline procedure order. |
+| `0x00813EC0..0x00817F00` | `MinimapMarkerManager` & `MarkerHashPool` leaves | `decomp/src/minimap/minimap_marker_manager.cpp` | `SIZE 0x115` (`0x00815050`) and `SIZE 0x72` (`0x00815660`) restore 3-byte `ret 8` epilogs before `0xCC` padding; `FindMarkerNodeReturn` vs `FindMarkerNodeBreak` force-inlined hash lookups reproduce VC9 tail duplication vs merged null-check paths; `Vec2f() {}` enables hidden sret on `0x008166E0`; `volatile float m_nameplateScale` and local `GameVehicle * volatile &` preserve `0x00816830` store ordering; `/alternatename:` directives reconcile multi-signature caller declarations on `SetWorldMarkerVisible` and `SetWorldMarkerScale`. |
+| `0x004085D0..0x0040B630` | Core math, matrix, quaternion & version leaves | `decomp/src/common/core_math_leaves.cpp` | VMX128 scalar-emulated `SplatIdx` and `Nmsub` (`-(a*b - c)`) reproduce `/arch:SSE` `TransformVec4` (`0x00408F70`) and `QuatMultiply` (`0x0040B490`); Estrin polynomial grouping matches `Math_FastSin` (`0x0040B110`); Aliases bind the `SetIdentity` and `TransformVec4` variants. The sine callers use C++ linkage directly. |
+| `0x005A6F20`, `0x007F30F0` | `TrafficSpooler` & `DamageFakerVehicleList` leaves | `decomp/src/vehicle/traffic_spooler_leaves.cpp` | `SIZE 0x10C` (`0x007F30F0`) restores 3-byte epilog before `0xCC` padding; `0x005A6F20` uses `_HAS_EXCEPTIONS 0` `std::find` and preserves retail `m_retainedMissionList.end()` quirk. |
+| `0x0086FF70`, `0x008C6880`, `0x008DAFF0`, `0x00906E80` | `PhysicsVehicle`, `GameVehicleManager`, `DynamicVehicleActor` & `RoadSegment` leaves | `decomp/src/vehicle/vehicle_actors_leaves.cpp` | `KeyedMap16::FindNode`/`EraseNode` force-inlined helpers match role-owner operations; `/alternatename:` directives reconcile `SetTrailComponent` and `RegisterRoleOwner` caller overloads. |
+| `0x008C5030`, `0x008C59D0`, `0x008C5DA0` | `GameVehicleManager` listener & pool leaves | `decomp/src/vehicle/vehicle_manager_leaves.cpp` | `_ReadWriteBarrier()` in `0x008C59D0` preserves next-node load order across `FLT_MAX` stores; `PodVehicleHandle` matches `VehicleSimArbiter` ABI. |
+| `0x008CA1D0`, `0x008CA290`, `0x008CA880`, `0x008CA8D0`, `0x008CA920` | `VehicleFixedHashMap`, `VehicleFixedPoolList12`, `VehicleKeyedMap16` & `TowedRenderBounds` leaves | `decomp/src/vehicle/vehicle_containers_leaves.cpp` | `SIZE` overrides (`0x008CA290=0x45`, `0x008CA880=0x49`, `0x008CA8D0=0x49`, `0x008CA920=0x49`) restore truncated 3-byte `ret 8` epilogs before `0xCC` padding. |
+| `0x008CBC10`, `0x008CBF40`, `0x008CC150`, `0x008CCB60` | `VehicleSpatialGrid` & `TrackedNearbyVehicleSet` leaves | `decomp/src/vehicle/vehicle_spatial_grid_leaves.cpp` | `0x008CBE30` is binary-proven `__stdcall`; `FindCell` (`0x008CC150`) uses force-inlined `FindNodeInline` with `result = 0` pre-init to preserve `push edi; xor edi, edi`. |
+| `0x008CCDC0`, `0x008CE240`, `0x008CE4E0`, `0x008D06B0` | `GameVehicle` extended leaves (Part 2) | `decomp/src/vehicle/game_vehicle_leaves_p2.cpp` | `0x008CE4E0` uses 4-byte `VehicleSpecPtrArg` wrapper preserving stack-frame layout; `0x008CE240` uses strict-aliasing-safe `memcpy`; `0x008D06B0` uses left-scalar `Vec4ScaleLeft` CSE. |
+| `0x008D9DE0`, `0x008D9F30`, `0x008DACA0`, `0x008DAD00` | `VehicleSwapMgr` & `SwapPoolList` leaves | `decomp/src/vehicle/vehicle_swap_leaves.cpp` | `SwapPoolList` uses `dsf::PoolListLink<T>` base-class links for zero-alias intrusive pool traversal. |
+| `0x008DB1B0`, `0x008DC840`, `0x008DEB10`, `0x008DEC10` | `DynamicVehicleActor` & `Vec4RampOps` leaves | `decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp` | `0x008DB1B0` is binary-proven `__stdcall` and `0x008DEB10` `param2` is `uint32_t`; two `_ReadWriteBarrier()` barriers in `0x008DC840` preserve store scheduling; `ZeroInitVec4` member ctor preserves `0x008DEC10` stack order. |
+| `0x00730360` | `StdSort_ParticleSound_Median` | `decomp/src/audio/particle_sound_median.cpp` | Shares `SpeechParticleCommentary.h` (`_HAS_EXCEPTIONS 0` + `ParticleSoundIter` / comparator) cleanly in a dedicated TU. |
+| `0x007360F0`, `0x00736230`, `0x00736470` | `CommentaryLIABDebugger` leaves | `decomp/src/audio/commentary_liab_leaves.cpp` | POD `PendingLoadRequestIter` preserves `EAX` return on `0x007360F0`; `bool hasFollowUp = true; while (hasFollowUp)` prevents loop rotation on `0x00736230`. |
+| `0x008FAD10`, `0x008FAE80`, `0x00903DA0`, `0x00904310`, `0x00904400` | `ChunkReader`, `TrafficAvoidanceMap`, `WStr_CatSafe` & math leaves | `decomp/src/common/chunk_str_math_leaves.cpp` | `SIZE 0x49` (`0x008FAD10`, `0x008FAE80`) restores 3-byte `ret 8` before `0xCC` padding; `#pragma intrinsic(wcslen)` matches `0x00903DA0`; union slot + `_ReadWriteBarrier()` preserve `0x00904310`/`0x00904400` spill/store ordering. |
+| `0x008651A0`, `0x00869A90`, `0x00869B90`, `0x00869BE0`, `0x00641540` | `CoreUtils` & `LuaBinding` leaves | `decomp/src/common/core_utils_leaves.cpp` | `SIZE` overrides (`0x008651A0=0x3C`, `0x00869B90=0x4F`, `0x00869BE0=0x4F`) restore truncated loop/pop tails before `0xCC` padding; 4-byte POD `AsyncSpoolObjPtr`/`ObjectPoolSpecPtr` match VC9 parameter write-back. |
+| `0x008FCC30`, `0x008FDB30`, `0x008FEDF0`, `0x009018D0` | ZLib 1.2.5 internal static leaves | `decomp/src/common/zlib_core_leaves.cpp` | `static __declspec(noinline)` + `ZLibCore_AnchorStaticCallers` reproduces VC9 custom register-passing IPA across 11 internal zlib 1.2.5 helpers; `SIZE 0x213` (`0x008FEDF0`) restores 3-byte epilog tail. |
+| `0x0073D4A0`, `0x0073DC20`, `0x0073F120`, `0x0073F7A0` | `ReplayDirectorTrack` & `ReplayZLibScratchHeap` leaves | `decomp/src/replay/replay_director_leaves.cpp` | `SIZE` overrides (`0x0073DC20=0x5B`, `0x0073F120=0xCE`) restore truncated epilog/outer-loop tails; `KeyedIntrusiveLink` base inheritance avoids alias casts; `_ReadWriteBarrier()` preserves ctor store ordering. |
+| `0x00737990`, `0x007379B0`, `0x00737E00` | `ReplaySystem` stream/trim leaves | `decomp/src/replay/replay_system_leaves.cpp` | `SIZE 0x63` (`0x00737E00`) restores 6-byte epilog before `0xCC` padding; `_ReadWriteBarrier()` preserves load order in `0x007379B0`. |
+| `0x00744E80`, `0x00744FC0`, `0x00745A70`, `0x00745B50`, `0x00745B80` | `ErrorMessageManager` ASCII dialogs & `ReplayPlayerTracker` leaves | `decomp/src/replay/replay_ui_player_leaves.cpp` | `SIZE` overrides (`0x00744E80=0x134`, `0x00745A70=0x23`, `0x00745B50=0x28`) restore truncated epilogs; `/alternatename:` binds `FilmDirectorUI.h` `ShowWideDialog2/3` aliases. |
+| `0x00749980`, `0x0074A600`, `0x0074AED0`, `0x0074AF80` | `ReplayVehicleManager` map & effect leaves | `decomp/src/replay/replay_vehicle_leaves.cpp` | `__declspec(align(4))` on `ReplayVehicleRecord` and `__declspec(align(8))` on `InsertResult` preserve VC9 `and esp, -8` frame in `0x0074A600`; `ReplayVehicleSampleLeaf` prevents `LNK2005` with `replay_vehicle.cpp`. |
+| `0x006D4120`, `0x006D71C0` | UI HUD pure leaves (`UI_HUD_p1`) | `decomp/src/ui/ui_hud_leaves.cpp` | `SIZE 0xF7` (`0x006D71C0`) restores truncated epilog before `0xCC` padding; `#pragma intrinsic` matches string length scan. |
+| `0x006DAFD0`, `0x006EB450`, `0x006EB540` | UI Screens pure leaves (`UI_HUD_p1`) | `decomp/src/ui/ui_screens_leaves.cpp` | `SIZE` overrides (`0x006DAFD0=0x3A`, `0x006EB450=0xEC`, `0x006EB540=0xEC`) restore truncated epilog and verified in-COMDAT switch jump tables before `0xCC` padding. |
+| `0x0064E130`, `0x0040FDC0`, `0x0077D840` | AI/vehicle traffic high-fan-in leaves | `decomp/src/ai/ai_vehicle_traffic_leaves.cpp` | The `SetIndicators(uint,uint)` alias remains. The two unlink callers ignore the result and now declare the matched provider?s `bool` return. The original return type remains uncertain. `MakeVec4fLocal` matches `0x00519AB0` scalar packing. |
+| `0x00903B70`, `0x00903BB0`, `0x00903CF0` | `ChunkReader`, `LaggedFibRng`, `Str_CopySafe` & `WStr_CopySafe` leaves | `decomp/src/common/chunk_rng_str_leaves.cpp` | `SIZE 0x10F` (`0x00866370`) restores 6-byte epilog before `0xCC` padding; `FixedArray8Cap48::EraseAt` uses direct `GameVehicle *` member. |
+| `0x00407000`, `0x0085C990`, `0x0085DC50` | Core/flow/cutscene high-fan-in leaves | `decomp/src/common/core_flow_cutscene_leaves.cpp` | `SIZE 0x52` (`0x00407000`) restores 3-byte epilog before `0xCC` padding; `#pragma optimize` and intrinsic scan reproduce `Gear_StrLen` byte-exact. |
+| `0x0063EA50`, `0x0063EA70`, `0x00835A50` | `LuaScriptBindingManager`, `CallbackTrackerList`, `SpoolCentreManager` & infra leaves | `decomp/src/common/lua_cb_race_infra_leaves.cpp` | `SIZE 0xBD` (`0x00494390`) restores truncated epilog; `LuaSpoolPropsModules.h` declares `SpoolCentreManager::GetPosition` out-of-line to prevent `LNK2005`; `/alternatename:` reconciles `UnregisterHandle`/`AllocNode`/`GetPositionRaw` aliases. |
+| `0x00773220`, `0x008CCAA0`, `0x005A8C70` | High-fan-in pool, median & class-factory leaves | `decomp/src/common/misc_high_fanin_leaves.cpp` | Local `Node *curFree` increment preserves `m_poolFreeHead` reload in `0x0073B4A0`; `/alternatename:` binds `ClassFactory_GetClassInfo` and pool allocator aliases. |
+| `0x00850810`, `0x0085D9B0`, `0x004E52F0` | `InputManager`, `FrameScheduler`, `NetworkController` & `UidlManager` leaves | `decomp/src/core/core_input_scheduler_leaves.cpp` | `/alternatename:` reconciles caller `PadBinding`, `ScheduledTask`, and `NameHash` parameter types on identical PC 1.04 ABI. |
+| `0x005E33E0`, `0x00697CF0`, `0x0051E930` | Shift/input/particle/overlay high-fan-in leaves | `decomp/src/fx/shift_input_particle_leaves.cpp` | `/alternatename:` binds `IsSystemActiveHandle`, `RemoveOverlay` and `AudioEmitter_FindPlayingEventById` aliases. The three `InputMgr::CheckControllerStatus` calls bind directly. `InputMgr` keeps 4-byte alignment matching `PhysicsAndInput.h`. |
+| `0x0077BC20`, `0x0077BC40`, `0x007588D0` | Minimap, citylock, zap & race-route small leaves | `decomp/src/minimap/minimap_citylock_zap_small_leaves.cpp` | `Mspace_SetThreadSafe` uses C linkage matching `minimap_mspace.cpp` callers. |
+| `0x004CB050`, `0x00839490`, `0x004EEEB0` | Network & Orbit small leaves | `decomp/src/network/network_small_leaves.cpp` | Preserves exact register allocation across `OnlineSession` / `SNO` leaf setters. |
+| `0x00BB8B90`, `0x00BAFD90`, `0x00BAFDF0` | Render & D3D9 resource leaves | `decomp/src/render/render_d3d_leaves.cpp` | `ResourceHashMap::Find` and `MaterialResource::FindPassIndex` preserve 64-bit hash and cached-pass bit-packing. |
+| `0x006D9810`, `0x006D98E0`, `0x006D9D30` | Replay, gameplay tracking, zap & audio high-fan-in leaves | `decomp/src/replay/replay_gameplay_leaves.cpp` | `SIZE` overrides (`0x00737E70=0x6E`, `0x0073D520=0x176`) restore truncated epilogs; `/alternatename:` binds `PlayerZapController::GetTargetedVehicle` `WeakHandle`/`GameVehicleHandle` views; `PlayerZapController` keeps 4-byte alignment. |
+| `0x0079DB50`, `0x0049E460` | Scoring, profile & replay small leaves | `decomp/src/scoring/scoring_profile_replay_small_leaves.cpp` | Unrolled 2-iteration loop matches `WorldPauseGuard` zero-init byte-exact. |
+| `0x0071C2C0`, `0x0071C460`, `0x0071C4C0` | `MmDkMatrix2D/3D`, `MmDkVec2/3` & `MmDkColorArgb` leaves (`UI_HUD_p3`) | `decomp/src/ui/mmdk_math.cpp` | Force-inlined flag helpers and `volatile` temporaries reproduce VC9 SSE/x87 ordering across 19 `MmDk` math leaves. |
+| `0x0071D350`, `0x0071E010`, `0x0071E070` | `MmDk` UI & `Utf16_CopyBounded` leaves (`UI_HUD_p3`) | `decomp/src/ui/mmdk_ui_helpers.cpp` | `SIZE 0x4F` (`0x00720B20`) restores 3-byte epilog before `0xCC` padding. |
+| `0x00723170`, `0x00724700`, `0x00724850` | UI text, localization & font-atlas leaves (`UI_HUD_p3`) | `decomp/src/ui/ui_text_and_atlas.cpp` | `volatile` guards and `noinline` boundary match 10 UI text/atlas leaves with 0 warnings and 0 UB. |
+| `0x00436160`, `0x0064E200`, `0x007D7F60` | Vehicle pool, shadow & route leaves | `decomp/src/vehicle/vehicle_pool_route_leaves.cpp` | Preserves exact intrusive list reset and LOD-tree traversal order. |
+| `0x0059C5A0`, `0x004968B0`, `0x00596A00` | World & streaming small leaves | `decomp/src/world/world_small_leaves.cpp` | Preserves exact inline destructor and field-accessor codegen. |
+| `0x005C27A0`, `0x0040A480`, `0x00903C00` | Core math & string 1-hop leaves (`000F07D2`) | `decomp/src/common/core_math_1hop.cpp` | `/alternatename:` binds `Mat4_ConstructFrom16Floats` and `AIVec4::SetWZeroFromSelect`. The narrow string helpers share `common/SafeString.h`. `Gear_MemFree` matches `GearCore.h` ABI. |
+| `0x004083E0`, `0x00408520`, `0x00408550` | `CoreVec4` & scalar math band leaves (`000F07D7`) | `decomp/src/common/core_math_band_leaves.cpp` | Force-inlined SSE helpers and exact register ordering match 36 CoreMath band leaves byte-exact. |
+| `0x006BE930` | `Mat44f::SetIdentity` leaf (`000F07D4`) | `decomp/src/common/mat4_identity_leaf.cpp` | Preserves exact SSE constant-load matrix identity initialization. |
+| `0x00737C20`, `0x00BB8C10`, `0x0071DBA0` | Virtual-call & D3D9 2-hop leaves (`000F07D4`) | `decomp/src/common/vcall_two_hop_leaves.cpp` | `SIZE 0x23` (`0x00737C20`) restores truncated epilog; byte-stepped `uint8_t *` loop in `Array_CopyConstructRange` (`0x0071DBA0`) avoids raw pointer-cast addition while preserving 55B exact codegen. |
+| `0x00869040`, `0x007471A0`, `0x006DC050` | Async spool queue, replay key map & UI 1-hop leaves (`000F07D2`) | `decomp/src/network/async_net_ui_replay_1hop.cpp` | `memcpy` word-packing matches `BlockedLaneEntry` 12B pool payload without aliasing UB. |
+| `0x007A5360`, `0x007A56C0` | `SNVMgr` band leaves (`000F07DF`) | `decomp/src/network/snv_mgr_leaves.cpp` | Preserves exact intrusive hash/list traversal and lookup codegen. |
+| `0x008ED6B0`, `0x008CEA10`, `0x008C6600` | Vehicle, towing & felony spawn 1-hop leaves (`000F07D2`) | `decomp/src/vehicle/vehicle_1hop.cpp` | `volatile` store in `RoadPoint4` preserves zero-init order; `PhysicsVehicle` preserves 4-byte alignment matching `PhysicsAndInput.h`. |
+| `0x00592680`, `0x005AE5E0` | `BallisticPropFragment` & `CameraSceneOutput` 1-hop leaves (`000F07D2`) | `decomp/src/world/world_cutscene_fx_1hop.cpp` | `ScalarFloatInVec` setters and `volatile` store preserve exact SSE/scalar store ordering. |
+| `0x007A8090`, `0x007A8DC0`, `0x007AABA0` | `AbilityController`, `AbilityPhysicsSnapshot` & `RamAbility` leaves (`000F07DF`) | `decomp/src/zap/ability_leaves.cpp` | Preserves exact reset and override-restoration codegen. |
+| `0x007AC120`, `0x007AC1E0` | `GhostCar` band leaves (`000F07DF`) | `decomp/src/zap/ghost_car_leaves.cpp` | Preserves exact ghost-car state accessors and reset loops. |
+| `0x007A7340`, `0x007A7480` | `PlayerVehicleManager` band leaves (`000F07DF`) | `decomp/src/zap/player_vehicle_mgr_leaves.cpp` | Preserves exact handle-return and manager lookup codegen. |
+| `0x007ADC30`, `0x007ADC70`, `0x007ADC90` | `ZapController` & `ZapTransition` band leaves (`000F07E0`) | `decomp/src/zap/zap_controller_band_leaves.cpp` | Preserves exact Shift level, camera, and controller leaf codegen. |
+| `0x007AD420`, `0x007AD680` | `ZapController` facade leaves (`000F07DF`) | `decomp/src/zap/zap_facade_leaves.cpp` | Preserves exact per-player `ZapController` forwarding wrappers. |
+| `0x007AF1A0`, `0x007DF340`, `0x007D7690` | `ZapAutoPilot`, `OnlineRaceManager` & `GameplayMissionTracker` 1-hop leaves (`000F07D2`) | `decomp/src/zap/zap_gameplay_1hop.cpp` | Preserves exact intrusive-pool `Clear()` and vehicle lookahead codegen. |
+| `0x007BDC90`, `0x007C1580` | `ZapMath` & `ZapSettings` band leaves (`000F07E0`) | `decomp/src/zap/zap_math_settings_leaves.cpp` | Preserves exact Shift math/interpolation and settings accessors. |
+| `0x004375C0`, `0x00437810`, `0x0043D5E0` | AI grid and vector operations (`000F07E2`) | `decomp/src/ai/ai_small_leaves.cpp` | Compiler barriers keep loads ahead of stores and mask tests. Unsigned lane subtraction preserves the zero tests without signed overflow. Direct comparisons emitted 94 bytes instead of 89. The lane switch includes its four targets. |
+| `0x00BB8AF0`, `0x00BB9A60`, `0x00BB9DB0` | D3D9 formats, geometry and material defaults (`000F07E8`) | `decomp/src/render/render_small_leaves.cpp` | Volatile reads of typed arguments preserve the parser's reload order. Intrinsic memset and strlen preserve code generation for the usage table and parameter name length. SIZE includes switch data where present. |
+| `0x0042A6C0`, `0x0042C2D0` | Takedown mode and trajectory (`000F07F6`) | `decomp/src/ai/ai_small_leaves.cpp` | Signed range comparisons keep the branch order for the unsigned mode field. The trajectory uses the 52 recorded waypoints at +0x16B8. |
+| `0x00887580`, `0x008AB060`, `0x008B6640` | Vehicle rendering, interpolation and dynamics (`000F07ED`, `000F07EF`) | `decomp/src/vehicle/vehicle_small_leaves.cpp` | Inlined min and max preserve clamp ordering. Explicit vector initialization retains the simulation defaults. |
+| `0x0088C150`, `0x0088C770`, `0x00899030` | Vehicle specification and shader selection (`000F07ED`) | `decomp/src/vehicle/vehicle_spec_vsct.cpp` | Reuse the existing vector constructor. Copy the shader value through memcpy to avoid a typed store through an unrelated pointer. |
+| `0x007F65D0`, `0x007F66F0` | Garage timers and entries | `decomp/src/core/vehicle_shadow_engine_slots.cpp` | Use the existing garage service type. Placement construction copies the full entry, including both timers. |
+| `0x007F2B90`, `0x007F5F30` | Self-right initialization and player analysis | `decomp/src/vehicle/player_analysis_felony.cpp` | Reuse the player slot reset and specialize the existing four-entry pool. The free-list case saves the next pointer before construction. |
+| `0x00809F30`, `0x0080AB80` | Parked vehicles and collision queries | `decomp/src/vehicle/vehicle_1hop.cpp` | Copy the matrix by value before applying the local bumper offset. The rear query and collision routines reuse the shared vector and handle types. |
+| `0x0087EA60`, `0x0087EDE0` | Physics parts and cached state | `decomp/src/vehicle/game_vehicle_ext.cpp` | The wheel switch covers nine targets and 112 index bytes. The damage query reads the shared lifecycle flags and normalized damage field. |
+| `0x00BBECC0`, `0x00BC5160`, `0x00BC51B0` | Render profile maps | `decomp/src/render/d3d9_profiler.cpp` | The metric copy uses its inline allocator. The 37-bucket lookup spans 69 bytes. |
+| `0x00899420`, `0x0089A8E0`, `0x0089AAE0`, `0x0089AD20` | Vehicle part and shader queries | `decomp/src/vehicle/vehicle_spatial_grid_leaves.cpp` | Three switch tables have 7, 6 and 2 branch targets respectively. The extents include the index bytes. |
+| `0x0089FAB0`, `0x0089FC10` | Trail ring initialization | `decomp/src/vehicle/vehicle_swap_leaves.cpp` | The inlined helper takes a matrix by value to preserve the ring fill sequence. |
+| `0x0089E550`, `0x0089E8F0`, `0x0089EA10` | Collision configuration | `decomp/src/vehicle/vehicle_containers_leaves.cpp` | Two 24 by 24 multiplier arrays share the layout used by the calibration code. |
+| `0x0087E5A0` | Vector lane mask | `decomp/src/common/core_math_leaves.cpp` | Use the existing vector selection routine with only the first mask lane set. |
+| `0x00831560`, `0x008315A0`, `0x00831630` | `PartyBusManager` & `LanSession` leaves (`000F0804`) | `decomp/src/network/party_bus_manager.cpp` | `SIZE` overrides (`0x008315A0=0x3B`, `0x00831FE0=0x58`) restore verified epilog tails before `0xCC` padding; shares `network/PartyBusManager.h` cleanly. |
+| `0x00837A50` | Profile device task leaves (`000F0804`) | `decomp/src/profile/profile_device_task.cpp` | Uses `ProfileTaskLeaves.h` with `_HAS_EXCEPTIONS 0` and clean POD layout assertions. |
+| `0x00836180`, `0x008361B0`, `0x00836210` | Profile task leaves (`000F0804`) | `decomp/src/profile/profile_task_leaves.cpp` | Uses `ProfileTaskLeaves.h` and preserves exact register allocation across profile task helpers. |
+| `0x00BC07B0`, `0x00BC1020`, `0x00BC1320` | D3D9 state cache & display mode leaves (`000F0807`) | `decomp/src/render/d3d9_state_and_display_modes.cpp` | Reconciles `D3D9RenderStateCache` (`0x120` B) and `D3D9SamplerStateCache` (`0x314` B) with binary-proven layouts using `_HAS_EXCEPTIONS 0` STL range helpers. |
+| `0x00BBDD70`, `0x00BBDE50`, `0x00BBDFA0` | D3D9 recycle pool leaves (`000F080E`) | `decomp/src/render/d3d9_recycle_pool_ops.cpp` | `SIZE` overrides (`0x00BBDE50=0xE1`, `0x00BBE080=0xE1`) restore verified epilog tails before `0xCC` padding; zero externals. |
+| `0x00BBFDE0`, `0x00BC04E0`, `0x00BC1F60` | D3D9 texture & vertex declaration leaves (`000F080E`) | `decomp/src/render/d3d9_texture_and_vertex_decl.cpp` | Uses `D3D9TextureAndVertexDecl.h` with `g_VertexElementUsageTable`/`g_VertexElementTypeTable` globals and zero unresolved externals. |
+| `0x007D48D0` | Clear route arrows | `decomp/src/citylock/route_arrows_tracking.cpp` | The caller rejects the signed sentinel before passing a 32-bit handle and false. Use the landed `DeleteWorldMarker(uint32_t, bool)`. |
+| `0x0087EC50`, `0x0087ECE0`, `0x00880520`, `0x008809A0` | Vehicle parts and deformation | `decomp/src/vehicle/vehicle_actors_leaves.cpp` | Keep the camera mask at +0xC23. The side panel switch extends through its table (`SIZE 0x1A7`). |
+| `0x00887640` | Scrape direction | `decomp/src/vehicle/vehicle_manager_leaves.cpp` | Copy the four vector lanes with intrinsic memcpy. The switch occupies `SIZE 0xC5` including its table. |
+| `0x00891EA0`, `0x00891F60` | Scaled projections | `decomp/src/vehicle/vehicle_spec_vsct.cpp` | Accumulate the dot product in XYZW order. Select the positive scale only for a strictly positive result. |
+| `0x008A3300`, `0x008B7F90`, `0x008BA760` | Panel damage and wheel properties | `decomp/src/vehicle/vehicle_small_leaves.cpp` | The inline lane reference preserves the panel packing order. All 128 material records in the physics table were checked, including the 70 zero-initialized records. |
+| `0x007F9090`, `0x007F93F0`, `0x007FB5A0`, `0x007FC720` | Road spawn scoring | `decomp/src/citylock/citylock_barriers.cpp` | Keep the lane heap push out of line. The two explicit extents are 155 and 123 bytes. The compiler barrier preserves the four origin stores before the ring loop, which expects one to ten target points. |
+| `0x0045E3F0`, `0x00462A20` | AI math and spline targets | `decomp/src/ai/ai_small_leaves.cpp` | Use the sign-specific arccosine evaluation order and copy the complete target transform. |
+| `0x004EC2B0` | Skip input bits | `decomp/src/common/misc_high_fanin_leaves.cpp` | Advance by whole 32-bit words first, then carry the residual offset. |
+| `0x00845EE0` | Particle sound copy | `decomp/src/audio/speech_particle_commentary.cpp` | The backward copy retains all three VC9 iterator tags from its caller. |
+| `0x0084EB00` | End frame | `decomp/src/minimap/traffic_lane_movie.cpp` | Keep the setter out of line to retain the original call instruction. |
+| `0x00BBC9D0` | Primitive type conversion | `decomp/src/render/d3d9_primitive_type.cpp` | The 76-byte span includes 49 bytes of instructions, three alignment bytes and six switch entries. Use the graphics manager's C linkage declaration. |
+| `0x004031B0` | Gear buffer comparison | `decomp/src/core/gear_core.cpp` | Preserve frame pointers as in the rest of Gear. Advance both cursors before comparing lengths, with an early return for two empty inputs. |
+| `0x0041CCD0` | Unit vector | `decomp/src/audio/speech_particle_commentary.cpp` | Initialize all four components in a temporary before assigning the result. |
+| `0x00580B70` | Sector visibility run length | `decomp/src/world/world_streaming.cpp` | Inline each nibble read. Advance the cursor only after the low half. |
+| `0x006BDCA0` | Generic resource resolution | `decomp/src/render/graphics_resource_mgr.cpp` | Copy the UID before testing its tag. Keep the pointer and sentinel stores separate to avoid accessing the UID through an incompatible type. |
+| `0x0073DA60` | Director shot selection | `decomp/src/replay/replay_director_leaves.cpp` | A const list reference selects the same end iterator type as the lookup. |
+| `0x0073F0E0` | Replay effects erasure | `decomp/src/replay/replay_vehicle.cpp` | Splice the range out before returning each node to the free list. |
+| `0x00746310` | Replay write service | `decomp/src/replay/replay_stream.cpp` | Wrap the x86 address before forming the next flush pointer. Each completed write advances by one 32 KiB block. |
+| `0x008400F0`, `0x0085C7D0` | Board lookup and flow exit | `decomp/src/scoring/flow_states_tail.cpp` | Hash the name at the start of each 48-byte record. Keep ExitCurrentState out of line to preserve the direct call from TimeMgr::OnExit. The shared state machine exposes the active pointer at offset zero. |
+| `0x00859640` | Replay byte swapping | `decomp/src/replay/replay_game_state.cpp` | Use inline unsigned swaps and byte copies for unaligned fields. The 373-byte extent includes the dispatch table. Repeat controls the outer loop. |
+| `0x00BAEEA0` | Resource hash removal | `decomp/src/render/render_d3d_leaves.cpp` | Unlink the first matching entry, then prepend it to the free list. |
+| `0x00420490` | Quaternion and translation | `decomp/src/common/core_math_leaves.cpp` | Preserve the multiply and swizzle order, bit-copy the lane masks, and pass the translation in the vector type already used by Vec4_Select. All ten calls target the same selector. |
+| `0x0052A4C0`, `0x007F66E0` | Service destructors | `decomp/src/core/engine_service_trivial_dtors.cpp` | Include the canonical service declarations. Compile separately from the slot release routines to keep the two garage destructor calls distinct from the tail jump to ResetTimers. |
+| `0x00562890` | Accessory bounds | `decomp/src/cockpit/cockpit_occupant.cpp` | Build and scale the three basis vectors separately. The shared 64-byte OBB starts the render packet. Flags and owner follow at offsets 64 and 68. |
+| `0x0059C5C0` | Package bucket capacity | `decomp/src/world/world_small_leaves.cpp` | Query the package only when the unsigned state is 2. The garage uses package 12 and bucket zero. |
+| `0x005A0AD0` | Package limit | `decomp/src/world/spool_package_capacity.cpp` | Keep the byte lookup in a separate unit so VC9 preserves the call. The byte is zero-extended to the 32-bit result. |
+| `0x0081EEA0`, `0x008201D0` | Character upgrades | `decomp/src/cutscene/cutscene_track_core.cpp` | Use a two-link sentinel and downcast only live entries. The compiler barrier after the search preserves the second iterator comparison. Check capacity before duplicate detection. |
+| `0x008509E0`, `0x00850A20`, `0x00854550`, `0x00854560` | Joystick identifiers | `decomp/src/core/core_input_scheduler_leaves.cpp` | Keep the profile caller's 32-bit parameter and select the slot using its low 16 bits. The two device getters stay out of line. |
+| `0x0059C560`, `0x005A0F60` | Package eviction | `decomp/src/world/world_small_leaves.cpp`, `decomp/src/world/spool_package_capacity.cpp` | Keep the package scan out of the dispatcher unit. Keep the 64 nodes in the package map. Test the link-only sentinel before downcasting and comparing unsigned 16-bit IDs. |
+| `0x008CE160`, `0x008DAFC0` | Spline deviation | `decomp/src/vehicle/game_vehicle_leaves_p2.cpp`, `decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp` | Return the actor byte through both declarations. Converting it to C++ bool adds normalization and loses the tail jump. Return early outside mode 3. |
+| `0x008CE300`, `0x008DB290` | Const physics handle | `decomp/src/vehicle/game_vehicle_leaves_p2.cpp`, `decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp` | Use the caller's nontrivial ObjPtrHandle return type and keep the accessor in the actor unit. The hidden return slot receives a null pointer outside mode 3. |
+| `0x007DA0E0`, `0x007DA1C0` | Zap mission counters | `decomp/src/replay/replay_gameplay_leaves.cpp` | Initialize a named, 0x78-byte local counter block in the observed order before assignment. The following block stays untouched. Keep the forwarding reset as a tail jump. |
+| `0x007DE8B0`, `0x007DF510` | Online race player removal | `decomp/src/zap/zap_gameplay_1hop.cpp` | Keep EqualRange out of line. Its 0x49 bytes include the three-byte return. Test the link sentinel before inspecting a key. RemovePlayer relinks a found entry and returns it to the pool. |
+| `0x008A1C60`, `0x008A0E70` | Intercepting trail count | `decomp/src/vehicle/vehicle_swap_leaves.cpp`, `decomp/src/vehicle/felony_vehicle_core.cpp` | Keep the predicate in a separate translation unit to preserve register allocation. Compare vehicle pointers directly at 0x860. Returning bool8_t instead of bool shortens the predicate by two bytes. |
+| `0x005731E0`, `0x0085E110` | Character animation deactivation | `decomp/src/cockpit/cockpit_occupant.cpp`, `decomp/src/minimap/pip_civilian_traffic.cpp` | Keep DeactivateAnim out of line to preserve the 143-byte caller at 0x00567400. Clear only the first four bytes of each 56-byte block with fixed-size memset. |
+| `0x0048FEC0`, `0x0048FF50` | Global lookup table | `decomp/src/world/skydome_animated_prop.cpp` | Keep both lookups out of line. Initialize the provider result to zero. Compare the full index with each 16-bit ID and use a fixed-size memcpy for the potentially unaligned UID. |
+| `0x008A1CA0` | Intercepted trail color | `decomp/src/vehicle/vehicle_swap_leaves.cpp` | Include the seven-byte epilogue after the indexed loop for a total of 0x58 bytes. Copy the full four-lane color only when the predicate matches the target pointer. |
+| `0x008C4E30`, `0x008C4C40`, `0x008C5140` | Vehicle deletion listener lookup | `decomp/src/vehicle/game_vehicle_kinematics.cpp` | The 0x49-byte equal-range search includes the final ret 8. Return the output range pointer, compare unsigned x86 pointer values and check for the sentinel before accessing either key. Keep both lookups and the manager wrapper out of line to preserve the two vehicle callers. |
+| `0x007E8510`, `0x007E8110`, `0x007E7E10`, `0x007E77D0`, `0x007E8380` | Racer lookup, position and flags | `decomp/src/common/lua_cb_race_infra_leaves.cpp` | The 0x49-byte equal-range search includes ret 8. Keep it out of line and compare pointer values as unsigned x86 addresses. Pass the vehicle pointer by const reference to the inline lookup, test the link-only sentinel before downcasting and use explicit true and false returns for membership. |
+| `0x008BBE20`, `0x008AD990`, `0x008DB450`, `0x008CE530` | Wheels in contact | `decomp/src/vehicle/vehicle_small_leaves.cpp`, `decomp/src/vehicle/game_vehicle_core.cpp` | Keep the dynamics getter, forwarding thunk and actor query out of line. The actor uses the physics vehicle's specification if dynamics is absent. The game vehicle uses its own specification outside simulation mode 3. |
 
 ## Steering registry
 
 | Translation unit | Markers | SIZE by VA | Site digest |
+
 |---|---|---|---|
-| `decomp/src/ai/ai_path_manager_stuck.cpp` | `dtor=3 forceinline=16 noinline=22 stl=1 union=1 volatile=4` | `0x00415C70=0xD8 0x00416E20=0x54` | `7e7a93cce137` |
+
+| `decomp/src/ai/ai_path_manager_stuck.cpp` | `dtor=3 forceinline=16 noinline=22 stl=1 union=1 volatile=6` | `0x00415C70=0xD8 0x00416E20=0x54` | `9cc9ef416033` |
+| `decomp/src/ai/ai_small_leaves.cpp` | `dtor=7 forceinline=4 helper=3 noinline=7 rw=3 union=2 volatile=6` | `0x0043D5E0=0x98` | `b561ddec949a` |
 | `decomp/src/ai/ai_vehicle_pathfinder.cpp` | `dtor=2 forceinline=3 noinline=13 rw=5 stl=1 union=2 volatile=9` | `-` | `fc4c69e234a5` |
+| `decomp/src/ai/ai_vehicle_traffic_leaves.cpp` | `forceinline=1 noinline=1` | `-` | `2fca3592de17` |
 | `decomp/src/audio/audio_manager.cpp` | `dtor=4 noinline=1 union=1` | `0x00849D70=0x92` | `d8bfa4f5bd8b` |
 | `decomp/src/audio/audio_subsystems.cpp` | `dtor=1 noinline=7 stl=1 union=1 volatile=5` | `0x0084BAD0=0x8D 0x0084C330=0x3B` | `a381c4d39c29` |
 | `decomp/src/audio/commentary_event_accessors.cpp` | `dtor=3 forceinline=3 ipa=11 noinline=10 stl=1 union=3` | `-` | `e45188441cb4` |
+| `decomp/src/audio/commentary_liab_leaves.cpp` | `forceinline=2 ipa=6 noinline=2 stl=1` | `-` | `8d59d35110ca` |
 | `decomp/src/audio/commentary_manager_core.cpp` | `dtor=5 forceinline=3 ipa=14 noinline=10 stl=1 union=3 volatile=1` | `0x00731690=0x5C 0x00731750=0x5C 0x00732520=0x379` | `e07dd9cfaf7d` |
 | `decomp/src/audio/dialogs_leaderboard_oneshot.cpp` | `dtor=3 forceinline=3 rw=3 union=2 volatile=4` | `0x0072B800=0x69 0x0072BA20=0x85 0x0072D9B0=0x79 0x0072DC90=0x97 0x0072DD80=0x65` | `5c30d2c5e899` |
+| `decomp/src/audio/particle_sound_median.cpp` | `forceinline=3 ipa=5 noinline=7 stl=1 union=1 volatile=1` | `-` | `cfcfc2b34c2b` |
 | `decomp/src/audio/sim120hz_audio_bridge.cpp` | `dtor=4 forceinline=18 helper=2 noinline=5 stl=1 union=1 volatile=5` | `0x0053A330=0x6B 0x0053C060=0x28` | `71d445daf172` |
-| `decomp/src/audio/speech_particle_commentary.cpp` | `forceinline=3 ipa=6 noinline=7 rw=2 stl=1 union=1 volatile=1` | `0x00730480=0xD5 0x00730970=0xED` | `19fc64bd1f6d` |
-| `decomp/src/camera/camera.cpp` | `dtor=3 noinline=5 volatile=2` | `-` | `7b3d0c6b9b63` |
+| `decomp/src/audio/speech_particle_commentary.cpp` | `forceinline=3 ipa=7 noinline=7 rw=2 stl=1 union=1 volatile=1` | `0x00730480=0xD5 0x00730970=0xED` | `fb5adc5f0111` |
+| `decomp/src/camera/camera.cpp` | `dtor=4 forceinline=8 noinline=9 union=1 volatile=2` | `0x005B5B20=0x58` | `0cdb968454d1` |
 | `decomp/src/camera/camera_controller_scene.cpp` | `dtor=7 forceinline=1 noinline=7 volatile=4` | `0x005AC500=0x34` | `b48056e233df` |
 | `decomp/src/camera/camera_scene_cross_tu.cpp` | `dtor=4 forceinline=1 noinline=7 volatile=4` | `-` | `c8e41520495c` |
-| `decomp/src/camera/camera_system.cpp` | `dtor=4 noinline=5 volatile=2` | `-` | `d34b558ae5f7` |
-| `decomp/src/citylock/citylock_active_barrier.cpp` | `assume=1 helper=1 noinline=11 volatile=2` | `-` | `028c9afcbb8a` |
-| `decomp/src/citylock/citylock_barrier_builder.cpp` | `assume=1 helper=1 noinline=11 volatile=2` | `-` | `028c9afcbb8a` |
-| `decomp/src/citylock/citylock_barriers.cpp` | `assume=1 helper=1 noinline=11 volatile=2` | `-` | `028c9afcbb8a` |
-| `decomp/src/citylock/route_arrow_array.cpp` | `forceinline=1 helper=1 ipa=1 stl=1 union=1 volatile=3` | `-` | `8913e789e960` |
-| `decomp/src/citylock/route_arrows_tracking.cpp` | `forceinline=1 helper=1 ipa=1 stl=1 union=1 volatile=6` | `0x007D5360=0x56 0x007D5A70=0xB4 0x007D7220=0x49` | `bc4b3e23a1f1` |
-| `decomp/src/cockpit/cockpit_occupant.cpp` | `dtor=4 float_control=2 forceinline=12 noinline=6 volatile=2` | `0x00563EC0=0x6A 0x00564330=0xAB 0x005668E0=0xAB 0x005669B0=0xB1 0x00566BE0=0xB6 0x00566CC0=0xAB 0x00566D90=0xB1 0x00567840=0x5F` | `bb034f39a885` |
-| `decomp/src/cockpit/pedestrian_accessories.cpp` | `dtor=2 forceinline=9 noinline=6 volatile=2` | `-` | `4a6ef902e214` |
-| `decomp/src/core/gear_core.cpp` | `dtor=46 forceinline=2 intrinsic=2 noinline=11 optimize=2 union=1 volatile=3` | `-` | `02ab7956aed8` |
-| `decomp/src/core/vehicle_shadow_engine_slots.cpp` | `dtor=2 forceinline=18 helper=1 noinline=15 rw=1 stl=1 union=2 volatile=5` | `0x00535ED0=0x5C 0x005361A0=0x3F 0x00536490=0x76` | `b8ced00590d4` |
+| `decomp/src/camera/camera_system.cpp` | `dtor=5 forceinline=2 noinline=9 union=1 volatile=2` | `-` | `b0a84b9e4413` |
+| `decomp/src/citylock/citylock_active_barrier.cpp` | `assume=1 helper=1 noinline=12 stl=1 union=1 volatile=2` | `-` | `879a5878d677` |
+| `decomp/src/citylock/citylock_barrier_builder.cpp` | `assume=1 helper=1 noinline=12 stl=1 union=1 volatile=2` | `-` | `879a5878d677` |
+| `decomp/src/citylock/citylock_barriers.cpp` | `assume=1 forceinline=3 helper=1 noinline=13 rw=1 stl=1 union=1 volatile=2` | `0x007F93F0=0x9B 0x007FB5A0=0x7B` | `7e473d566baa` |
+| `decomp/src/citylock/route_arrow_array.cpp` | `forceinline=3 helper=1 ipa=1 noinline=1 stl=1 union=1 volatile=3` | `-` | `0b8584729f7e` |
+| `decomp/src/citylock/route_arrows_tracking.cpp` | `forceinline=3 helper=1 ipa=1 noinline=1 stl=1 union=1 volatile=6` | `0x007D5360=0x56 0x007D5A70=0xB4 0x007D7220=0x49` | `3a8e5b322f7b` |
+| `decomp/src/cockpit/cockpit_occupant.cpp` | `dtor=4 float_control=2 forceinline=16 noinline=8 volatile=2` | `0x00563EC0=0x6A 0x00564330=0xAB 0x005668E0=0xAB 0x005669B0=0xB1 0x00566BE0=0xB6 0x00566CC0=0xAB 0x00566D90=0xB1 0x00567840=0x5F` | `1cbe45c9924e` |
+| `decomp/src/cockpit/pedestrian_accessories.cpp` | `dtor=2 forceinline=11 noinline=8 volatile=2` | `-` | `7bcff507c972` |
+| `decomp/src/common/chunk_rng_str_leaves.cpp` | `forceinline=6 volatile=1` | `0x00866370=0x10F` | `0117e4a13318` |
+| `decomp/src/common/chunk_str_math_leaves.cpp` | `forceinline=6 intrinsic=1 rw=1 union=2 volatile=2` | `0x008FAD10=0x49 0x008FAE80=0x49` | `629cbe56ad95` |
+| `decomp/src/common/core_flow_cutscene_leaves.cpp` | `forceinline=5 intrinsic=1 noinline=1 optimize=2` | `0x00407000=0x52` | `f9e01dcd83f7` |
+| `decomp/src/common/core_math_1hop.cpp` | `forceinline=1 intrinsic=2 optimize=2 union=1 variadic_ctor=2 volatile=3` | `0x00403900=0x73` | `4ec97e539817` |
+| `decomp/src/common/core_math_band_leaves.cpp` | `forceinline=7 union=1` | `-` | `36bef559c2ae` |
+| `decomp/src/common/core_math_leaves.cpp` | `dtor=1 forceinline=42 noinline=1 stl=1 union=3` | `-` | `3a02268a7ba9` |
+| `decomp/src/common/core_utils_leaves.cpp` | `forceinline=19` | `0x008651A0=0x3C 0x00869B90=0x4F 0x00869BE0=0x4F` | `d4621da6fea1` |
+| `decomp/src/common/lua_cb_race_infra_leaves.cpp` | `forceinline=17 noinline=1 stl=1` | `0x00494390=0xBD 0x007E8510=0x49` | `9078b46df6db` |
+| `decomp/src/common/mat4_identity_leaf.cpp` | `forceinline=1 stl=1` | `-` | `3cd1c629d1fe` |
+| `decomp/src/common/misc_high_fanin_leaves.cpp` | `dtor=1 forceinline=7 noinline=2 union=2` | `0x00845E10=0x45 0x00845F20=0x49` | `757fefc50dad` |
+| `decomp/src/common/vcall_two_hop_leaves.cpp` | `forceinline=2 stl=1` | `0x00737C20=0x23` | `81e88fbeae93` |
+| `decomp/src/common/zlib_core_leaves.cpp` | `forceinline=6 noinline=11 union=2` | `0x008FEDF0=0x213` | `b2bc5a771dbc` |
+| `decomp/src/core/core_input_scheduler_leaves.cpp` | `forceinline=7 intrinsic=1 noinline=2 union=1` | `-` | `bffe03983053` |
+| `decomp/src/core/engine_service_trivial_dtors.cpp` | `dtor=1 forceinline=22 helper=1 noinline=14 stl=1 union=2 volatile=5` | `-` | `19d789f5a417` |
+| `decomp/src/core/gear_core.cpp` | `dtor=46 forceinline=2 intrinsic=2 noinline=11 optimize=2 union=1 volatile=3` | `-` | `3fe265ea2afd` |
+| `decomp/src/core/vehicle_shadow_engine_slots.cpp` | `dtor=2 forceinline=18 helper=1 noinline=15 rw=1 stl=1 union=2 volatile=5` | `0x00535ED0=0x5C 0x005361A0=0x3F 0x00536490=0x76 0x007F65D0=0x4F` | `8bf4a0d16fe7` |
 | `decomp/src/cutscene/cutscene_director_audio.cpp` | `dtor=3 forceinline=21 helper=3 ipa=3 noinline=11 read=1 rw=1 union=3 volatile=6 write=2` | `0x00822990=0x38 0x008229D0=0x40 0x00823C10=0xCC 0x008267A0=0x49` | `7e547b7bea70` |
-| `decomp/src/cutscene/cutscene_track_core.cpp` | `dtor=6 forceinline=7 ipa=8 noinline=3 write=1` | `0x00821BF0=0x6A 0x008223A0=0x7B` | `050712019af7` |
-| `decomp/src/cutscene/cutscene_track_types.cpp` | `dtor=13 forceinline=16 noinline=6 read=1 rw=3 volatile=2` | `0x00829A90=0x56` | `b097c38b90c2` |
+| `decomp/src/cutscene/cutscene_track_core.cpp` | `dtor=6 forceinline=7 ipa=9 noinline=3 rw=1 write=1` | `0x00821BF0=0x6A 0x008223A0=0x7B` | `318e673fcdba` |
+| `decomp/src/cutscene/cutscene_track_types.cpp` | `dtor=13 forceinline=16 noinline=6 read=1 rw=3 volatile=2` | `0x00829A90=0x56 0x0082E0C0=0x50` | `5e21c7e2deb5` |
 | `decomp/src/fx/dynamic_light_pool.cpp` | `forceinline=2 noinline=18 union=1 volatile=1` | `0x0050F410=0x104` | `7083f0acc65c` |
 | `decomp/src/fx/particle_explosions.cpp` | `dtor=12 forceinline=1 helper=7 noinline=1 rw=1 union=1 volatile=6` | `-` | `5fbc6b4d477b` |
+| `decomp/src/fx/shift_input_particle_leaves.cpp` | `forceinline=10 volatile=1` | `-` | `fcd6f4ee4cf8` |
 | `decomp/src/lua/lua_host.cpp` | `dtor=2 forceinline=3 noinline=3 union=1 volatile=3` | `-` | `eaf6eff76f0b` |
 | `decomp/src/lua/lua_markers_props.cpp` | `dtor=10 forceinline=9 helper=5 noinline=11 union=2 volatile=3` | `0x006628E0=0x100 0x00663180=0x100 0x00664420=0x10C 0x00668500=0x49` | `a4f8d64c2a5b` |
 | `decomp/src/lua/lua_modules_felony_shop.cpp` | `dtor=11 forceinline=4 helper=4 noinline=2 union=1 volatile=2` | `-` | `fd24fe9ac63e` |
-| `decomp/src/lua/lua_race_atlas_modules.cpp` | `dtor=8 forceinline=5` | `-` | `32fd6a0e677c` |
+| `decomp/src/lua/lua_race_atlas_modules.cpp` | `dtor=8 forceinline=7 noinline=1` | `-` | `8ab1a0e047af` |
 | `decomp/src/lua/lua_spawn_routes_modules.cpp` | `dtor=10 forceinline=11 helper=1 ipa=8 noinline=1 rw=3 union=3 volatile=1` | `-` | `ec462546e85e` |
-| `decomp/src/lua/lua_spool_props_modules.cpp` | `dtor=10 forceinline=26 noinline=7 union=1 volatile=1` | `-` | `ce715966b981` |
+| `decomp/src/lua/lua_spool_props_modules.cpp` | `dtor=10 forceinline=25 noinline=7 union=1 volatile=1` | `-` | `d1c7a2e8effd` |
+| `decomp/src/minimap/minimap_citylock_zap_small_leaves.cpp` | `forceinline=3 helper=1 volatile=1` | `-` | `d291d3b9b62a` |
+| `decomp/src/minimap/minimap_marker_manager.cpp` | `forceinline=14 volatile=3` | `0x00815050=0x115 0x00815660=0x72` | `163c72a5a0af` |
 | `decomp/src/minimap/minimap_mspace.cpp` | `dtor=7 forceinline=2 noinline=4 union=1 volatile=7` | `0x0075C9F0=0x53` | `032a63ec2d37` |
-| `decomp/src/minimap/pip_civilian_traffic.cpp` | `dtor=6 forceinline=11 helper=3 noinline=14 stl=1 trap=2 volatile=1` | `0x0076FDF0=0xC6 0x0076FFE0=0xE9 0x00770FD0=0x45 0x00771020=0xD5 0x00771100=0x49` | `98c463ccd361` |
-| `decomp/src/minimap/traffic_lane_movie.cpp` | `dtor=5 forceinline=7 helper=6 intrinsic=1 ipa=2 noinline=7 rw=2 stl=1 union=1 volatile=3` | `0x00768670=0x76` | `0b9f340e4b89` |
-| `decomp/src/minimap/traffic_road_selector.cpp` | `assume=1 dtor=2 forceinline=7 ipa=10 noinline=13 stl=1 trap=1 union=2 write=2` | `0x00772B80=0xA7 0x00772DA0=0xD1 0x00772F30=0x4B 0x00773EC0=0x48 0x00773FC0=0x6D` | `a5ac29a23340` |
+| `decomp/src/minimap/pip_civilian_traffic.cpp` | `dtor=6 forceinline=11 helper=3 noinline=15 stl=1 trap=2 volatile=1` | `0x0076FDF0=0xC6 0x0076FFE0=0xE9 0x00770FD0=0x45 0x00771020=0xD5 0x00771100=0x49` | `73964e9fa600` |
+| `decomp/src/minimap/traffic_lane_movie.cpp` | `dtor=5 forceinline=7 helper=6 intrinsic=1 ipa=2 noinline=8 rw=2 stl=1 union=1 volatile=3` | `0x00768670=0x76` | `f74b4cf7cc5a` |
+| `decomp/src/minimap/traffic_road_selector.cpp` | `assume=1 dtor=2 forceinline=7 ipa=11 noinline=13 stl=1 trap=1 union=2 write=2` | `0x00772B80=0xA7 0x00772DA0=0xD1 0x00772F30=0x4B 0x00773EC0=0x48 0x00773FC0=0x6D` | `a4ab6f80331d` |
+| `decomp/src/network/async_net_ui_replay_1hop.cpp` | `forceinline=1` | `-` | `5fafd93686c2` |
 | `decomp/src/network/mood_loading_online_error.cpp` | `dtor=4 forceinline=22 noinline=26 stl=1 union=1` | `0x004A0AC0=0xD1 0x004A0D60=0x5F 0x004A2340=0x12C 0x004A2470=0x98 0x004A2510=0x78 0x004A2B00=0xC0` | `5e957c3a3614` |
-| `decomp/src/network/network_event_sno.cpp` | `dtor=6 forceinline=21 noinline=3 union=1 volatile=8` | `0x007A1320=0x49 0x007A15F0=0x54 0x007A1760=0x68` | `6cd1487021b0` |
+| `decomp/src/network/network_event_sno.cpp` | `dtor=6 forceinline=21 noinline=3 union=1 volatile=8` | `0x007A1320=0x49 0x007A15F0=0x54 0x007A1760=0x68` | `99dc207dc6d8` |
+| `decomp/src/network/network_small_leaves.cpp` | `forceinline=1` | `-` | `e832a701eee3` |
 | `decomp/src/network/online_session_base.cpp` | `dtor=4 forceinline=12 helper=4 noinline=5 rw=2 stl=1 union=1 volatile=4` | `0x004A6C10=0x25` | `61617dd6f960` |
 | `decomp/src/network/orbit_string_online_access.cpp` | `dtor=1 forceinline=25 helper=2 intrinsic=1 noinline=23 rw=1 stl=1 volatile=11` | `0x004A3CC0=0x50 0x004A3D10=0x50 0x004A3D60=0x50 0x004A3DB0=0x50 0x004A3E20=0x50 0x004A3E70=0x50 0x004A3EC0=0x50 0x004A3F10=0x50 0x004A3F60=0x50 0x004A3FB0=0x9C 0x004A4060=0x70 0x004A4180=0x54 0x004A4420=0x83` | `ce2b7bacd8b7` |
-| `decomp/src/network/sno_snv_managers.cpp` | `dtor=2 forceinline=21 noinline=7 volatile=2` | `0x007A3940=0x60 0x007A5630=0x5A` | `d2b418734f23` |
-| `decomp/src/network/snv_vehicle.cpp` | `dtor=1 forceinline=19 noinline=7` | `-` | `6cf125a0e556` |
-| `decomp/src/network/traffic_event_ids.cpp` | `dtor=3 forceinline=21 noinline=3 union=1 volatile=5` | `-` | `7c8ca7a301af` |
+| `decomp/src/network/party_bus_manager.cpp` | `forceinline=2` | `0x008315A0=0x3B 0x00831FE0=0x58` | `28f569f13fdd` |
+| `decomp/src/network/sno_snv_managers.cpp` | `dtor=2 forceinline=20 noinline=7 volatile=2` | `0x007A3940=0x60 0x007A5630=0x5A` | `8d14cf7b000b` |
+| `decomp/src/network/snv_mgr_leaves.cpp` | `forceinline=12` | `0x007A5360=0x10D 0x007A5BC0=0xAD` | `fe016c08a5a9` |
+| `decomp/src/network/snv_vehicle.cpp` | `dtor=1 forceinline=18 noinline=7` | `-` | `707151f3c7e8` |
+| `decomp/src/network/traffic_event_ids.cpp` | `dtor=3 forceinline=21 noinline=3 union=1 volatile=5` | `-` | `732ca740b7a6` |
 | `decomp/src/profile/input_control_sets.cpp` | `union=1` | `0x00500E00=0x142 0x00500F50=0xDE 0x00501030=0x102 0x00501140=0xCE 0x00501210=0xDE 0x005012F0=0xDE 0x005013D0=0xDE 0x005014B0=0xDE 0x00501590=0xCE 0x00501660=0xCE 0x00501D80=0xD4 0x00501EF0=0xB8 0x005028D0=0x134` | `e992fd5f2299` |
+| `decomp/src/profile/profile_device_task.cpp` | `stl=1 union=1` | `-` | `6c0d723342d9` |
 | `decomp/src/profile/profile_ext.cpp` | `dtor=3 forceinline=3 intrinsic=1 noinline=3 stl=1 union=1 volatile=9` | `-` | `772cfe093a15` |
 | `decomp/src/profile/profile_manager.cpp` | `stl=1 union=1` | `-` | `6c0d723342d9` |
-| `decomp/src/render/graphics_manager_core.cpp` | `dtor=6 forceinline=2 intrinsic=2 rw=4 union=1 volatile=9` | `0x00BA9D90=0xF2 0x00BA9EC0=0x103 0x00BAACB0=0xE8 0x00BAB020=0xA` | `0fa30af2475c` |
-| `decomp/src/render/graphics_resource_mgr.cpp` | `dtor=4 forceinline=9 intrinsic=3 noinline=36 rw=3 stl=1 trap=4 union=1 volatile=13` | `0x00BAC3A0=0xDF 0x00BAC530=0xE2 0x00BAD410=0xF8 0x00BAD8A0=0xBC 0x00BAE930=0x7D` | `30dfed6d694a` |
-| `decomp/src/render/renderer_math_params.cpp` | `forceinline=2 noinline=1 union=1 variadic_ctor=1 volatile=6` | `0x00BA9A90=0xCF` | `9350455caae1` |
+| `decomp/src/profile/profile_task_leaves.cpp` | `dtor=3 forceinline=2 helper=1 noinline=1 union=1 volatile=3` | `-` | `a8f32a3f6176` |
+| `decomp/src/render/d3d9_primitive_type.cpp` | `dtor=3 forceinline=2 union=1 volatile=4` | `0x00BBC9D0=0x4C` | `74a6709a8f9c` |
+| `decomp/src/render/d3d9_profiler.cpp` | `forceinline=3` | `0x00BC5160=0x45` | `effc5f6291ec` |
+| `decomp/src/render/d3d9_recycle_pool_ops.cpp` | `forceinline=4` | `0x00BBDE50=0xE1 0x00BBE080=0xE1` | `e7c28985df07` |
+| `decomp/src/render/d3d9_state_and_display_modes.cpp` | `dtor=2 forceinline=3 noinline=16 stl=2 union=1 volatile=11` | `-` | `aae2a85528d4` |
+| `decomp/src/render/d3d9_texture_and_vertex_decl.cpp` | `forceinline=4` | `-` | `915c3876ad32` |
+| `decomp/src/render/graphics_manager_core.cpp` | `dtor=6 forceinline=2 intrinsic=5 rw=4 trap=2 union=1 volatile=8` | `0x00BA9D90=0xF2 0x00BA9EC0=0x103 0x00BAACB0=0xE8 0x00BAB020=0xA 0x00BAFFF0=0xE0` | `1f39393dc7b6` |
+| `decomp/src/render/graphics_resource_mgr.cpp` | `dtor=4 forceinline=11 intrinsic=3 noinline=36 rw=3 stl=1 trap=4 union=1 volatile=13` | `0x00BAC3A0=0xDF 0x00BAC530=0xE2 0x00BAD410=0xF8 0x00BAD8A0=0xBC 0x00BAE930=0x7D` | `aeeb92528929` |
+| `decomp/src/render/render_d3d_leaves.cpp` | `forceinline=2 stl=2` | `0x00BB3110=0x48` | `b80d5aaa7667` |
+| `decomp/src/render/render_small_leaves.cpp` | `forceinline=2 intrinsic=2 union=2 volatile=3` | `0x00BB89E0=0x35 0x00BB8AF0=0x94 0x00BB8C70=0xA8 0x00BB9A60=0xE4 0x00BB9DB0=0x14B` | `05854614da52` |
+| `decomp/src/render/renderer_math_params.cpp` | `forceinline=13 noinline=1 union=1 variadic_ctor=1 volatile=7` | `0x00BA9A90=0xCF 0x00BB4750=0x72` | `479da893e2eb` |
 | `decomp/src/render/scene_render_view.cpp` | `dtor=4 forceinline=4 intrinsic=1 ipa=4 noinline=2 rw=2 union=2 volatile=1` | `-` | `692d716e1e3a` |
 | `decomp/src/replay/film_director_ui.cpp` | `noinline=3 union=1 volatile=5` | `0x00741B80=0x76` | `1e1291d6f591` |
-| `decomp/src/replay/replay_game_state.cpp` | `forceinline=5 noinline=2 optimize=2 union=2` | `-` | `a0455571f51c` |
-| `decomp/src/replay/replay_spooler_snap.cpp` | `dtor=2 forceinline=3 union=2` | `-` | `a6289ac03c10` |
+| `decomp/src/replay/replay_director_leaves.cpp` | `forceinline=1 rw=3 stl=1` | `0x0073DC20=0x5B 0x0073F120=0xCE` | `c0acbf9eab1c` |
+| `decomp/src/replay/replay_game_state.cpp` | `forceinline=8 noinline=2 optimize=2 union=2` | `0x00859640=0x175` | `9c001f66069b` |
+| `decomp/src/replay/replay_gameplay_leaves.cpp` | `forceinline=2 ipa=5 noinline=2 stl=1` | `0x00737E70=0x6E 0x0073D520=0x176` | `f26433c651df` |
+| `decomp/src/replay/replay_spooler_snap.cpp` | `dtor=2 forceinline=3 union=2` | `-` | `ebc1b06d9ced` |
 | `decomp/src/replay/replay_stream.cpp` | `dtor=2 forceinline=1 noinline=1` | `-` | `a402e50bc3bc` |
 | `decomp/src/replay/replay_system.cpp` | `volatile=1` | `-` | `5e262daa5b5d` |
-| `decomp/src/replay/replay_vehicle.cpp` | `noinline=3 union=2` | `0x0074A4F0=0x2F` | `74c3ff2eef16` |
-| `decomp/src/scoring/flow_states_scoring.cpp` | `dtor=9 forceinline=8 noinline=4 stl=1 union=1 volatile=3` | `-` | `b9cc1569c77d` |
-| `decomp/src/scoring/flow_states_tail.cpp` | `dtor=10 forceinline=23 helper=11 ipa=2 noinline=8 union=4 volatile=6` | `-` | `b5542aaad62f` |
+| `decomp/src/replay/replay_system_leaves.cpp` | `forceinline=2 rw=1` | `0x00737E00=0x63` | `db1883534e33` |
+| `decomp/src/replay/replay_ui_player_leaves.cpp` | `forceinline=4` | `0x00744E80=0x134 0x00745A70=0x23 0x00745B50=0x28` | `d87202111f65` |
+| `decomp/src/replay/replay_vehicle.cpp` | `noinline=3 union=2` | `0x0074A4F0=0x2F` | `73e2c83d6ccf` |
+| `decomp/src/replay/replay_vehicle_leaves.cpp` | `noinline=1 union=2` | `-` | `68605be9f3b4` |
+| `decomp/src/scoring/flow_states_scoring.cpp` | `dtor=9 forceinline=13 noinline=5 stl=1 union=1 volatile=3` | `-` | `3a1d5cc72ded` |
+| `decomp/src/scoring/flow_states_tail.cpp` | `dtor=10 forceinline=26 helper=11 ipa=2 noinline=9 union=4 volatile=6` | `-` | `f178353e5ec0` |
 | `decomp/src/scoring/player_gameplay.cpp` | `forceinline=3 intrinsic=1 volatile=6` | `0x00781CC0=0x5C 0x00781DA0=0x54 0x00782540=0x40` | `ea0744c4365e` |
+| `decomp/src/scoring/scoring_profile_replay_small_leaves.cpp` | `forceinline=5 noinline=1 union=1` | `-` | `3b914f53aeec` |
 | `decomp/src/ui/frontend_singleplayer_hud.cpp` | `dtor=2 forceinline=11 noinline=2 rw=1 volatile=2` | `0x006CC860=0x8C 0x006CF070=0x45` | `c9348b7e5871` |
 | `decomp/src/ui/garage_frontend.cpp` | `dtor=4 forceinline=14 helper=6 noinline=2 rw=3 union=1 volatile=6` | `0x006C81D0=0x3F 0x006C8460=0x68` | `5a3d375e8f75` |
 | `decomp/src/ui/menu_controller_ops.cpp` | `dtor=2 forceinline=9 noinline=11 rw=3` | `0x006CC4F0=0xD2 0x006CC7C0=0x9C` | `46cf5811b5c9` |
+| `decomp/src/ui/mmdk_math.cpp` | `dtor=2 forceinline=3 noinline=2 union=1 volatile=3` | `-` | `fbc6200058de` |
 | `decomp/src/ui/mmdk_menu_controller.cpp` | `dtor=2 forceinline=3 intrinsic=1 noinline=1 rw=2 volatile=8` | `0x006C9D40=0x5E` | `1c60a538012f` |
+| `decomp/src/ui/mmdk_ui_helpers.cpp` | `forceinline=2` | `0x00720B20=0x4F` | `7d2de7b90e05` |
 | `decomp/src/ui/multiplayer_online_hud.cpp` | `forceinline=8 helper=9 intrinsic=1 noinline=7 volatile=12` | `0x006D60F0=0x86` | `03bd4668c0a9` |
 | `decomp/src/ui/singleplayer_hud_online.cpp` | `dtor=2 forceinline=41 helper=5 intrinsic=1 noinline=11 rw=1 stl=1 union=1 volatile=6` | `0x006D0450=0xE4 0x006D2890=0xAC` | `8b2687673650` |
 | `decomp/src/ui/ui_font_dialog.cpp` | `dtor=7 forceinline=3 helper=2 intrinsic=1 noinline=4 rw=1 union=1 volatile=11` | `0x00729130=0xB8` | `4e872546043a` |
-| `decomp/src/vehicle/felony_events_lists.cpp` | `dtor=6 forceinline=1` | `0x007F1DA0=0xA6` | `1123b06eda48` |
-| `decomp/src/vehicle/game_vehicle_core.cpp` | `dtor=1 forceinline=2 noinline=4` | `-` | `d5d27c2adf0a` |
-| `decomp/src/vehicle/game_vehicle_ext.cpp` | `dtor=1 forceinline=3 noinline=10 volatile=3` | `0x008D3700=0x39` | `5c9962a5289a` |
-| `decomp/src/vehicle/game_vehicle_kinematics.cpp` | `forceinline=1 noinline=13 rw=1 stl=2 volatile=3` | `-` | `6332c0b5b4da` |
+| `decomp/src/ui/ui_hud_leaves.cpp` | `forceinline=3 intrinsic=1 noinline=1` | `0x006D71C0=0xF7` | `6c12cbf1596e` |
+| `decomp/src/ui/ui_screens_leaves.cpp` | `forceinline=6 union=1` | `0x006DAFD0=0x3A 0x006EB450=0xEC 0x006EB540=0xEC` | `cf352660d8c5` |
+| `decomp/src/ui/ui_text_and_atlas.cpp` | `dtor=3 forceinline=3 helper=1 noinline=1 union=1 volatile=3` | `-` | `0691bc2eac5d` |
+| `decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp` | `forceinline=3 rw=2` | `-` | `774cdbffbaf1` |
+| `decomp/src/vehicle/felony_events_lists.cpp` | `dtor=6 forceinline=3 union=1` | `0x007F1DA0=0xA6 0x008027A0=0xB7` | `680d815b4e2e` |
+| `decomp/src/vehicle/game_vehicle_core.cpp` | `dtor=1 forceinline=2 noinline=7 union=1` | `-` | `bf984aaba7bb` |
+| `decomp/src/vehicle/game_vehicle_ext.cpp` | `dtor=1 forceinline=3 noinline=10 union=1 volatile=3` | `0x008D3700=0x39 0x0087EA60=0xDC` | `99b9d9e8b4bb` |
+| `decomp/src/vehicle/game_vehicle_kinematics.cpp` | `forceinline=1 noinline=16 rw=1 stl=2 volatile=3` | `0x008C4E30=0x49` | `a35cb1040004` |
+| `decomp/src/vehicle/game_vehicle_leaves_p2.cpp` | `forceinline=4 union=1` | `-` | `a5bf6b0c8121` |
 | `decomp/src/vehicle/lane_track_trajectory.cpp` | `forceinline=9 noinline=13 rw=1 stl=2 union=1 volatile=1` | `0x008F0870=0x3C 0x008F4420=0x61` | `5dc71676ac97` |
 | `decomp/src/vehicle/lane_track_trajectory_entries.cpp` | `forceinline=9 noinline=13 stl=2 union=1 volatile=1` | `-` | `3b086de7c064` |
 | `decomp/src/vehicle/player_analysis_felony.cpp` | `dtor=2 forceinline=3 noinline=16 union=1` | `0x007F2F80=0x5A 0x007F5330=0x5B` | `c2ad74a08b35` |
-| `decomp/src/vehicle/vehicle_sim_anchor_getters.cpp` | `forceinline=24 ipa=55 noinline=27 stl=1 volatile=1` | `-` | `9a1d6ba3f21e` |
-| `decomp/src/vehicle/vehicle_sim_arbiter.cpp` | `forceinline=25 ipa=117 noinline=43 stl=1 volatile=6` | `0x008F6A10=0x49 0x008F7B50=0x76 0x008F7BD0=0xC3 0x008F7CA0=0x87 0x008F7D30=0xC3 0x008F7E90=0xC3` | `9c957ec9308b` |
-| `decomp/src/vehicle/vehicle_spec_vsct.cpp` | `dtor=2 forceinline=6 noinline=5` | `0x0086C500=0x6 0x0086C540=0xD 0x0086C600=0x21 0x0086C670=0x2D 0x0088CFB0=0x12 0x0088D3B0=0x83 0x0088D930=0x62` | `356b11af965b` |
-| `decomp/src/world/assist_manager_ctor.cpp` | `dtor=4 forceinline=2 helper=2 ipa=1 noinline=8 stl=1 union=2 volatile=6` | `-` | `3d2d207bfbfe` |
+| `decomp/src/vehicle/traffic_spooler_leaves.cpp` | `forceinline=1 stl=1` | `0x007F30F0=0x10C 0x005A8640=0x1C` | `a7d660431712` |
+| `decomp/src/vehicle/vehicle_1hop.cpp` | `forceinline=7 union=1 volatile=6` | `0x00809F30=0x55` | `5d157dc12546` |
+| `decomp/src/vehicle/vehicle_actors_leaves.cpp` | `dtor=1 forceinline=4 noinline=10 stl=1 union=1` | `0x00880520=0x1A7` | `940ccf83c959` |
+| `decomp/src/vehicle/vehicle_containers_leaves.cpp` | `forceinline=4 noinline=1 read=1 stl=1` | `0x008CA290=0x45 0x008CA880=0x49 0x008CA8D0=0x49 0x008CA920=0x49` | `cb99e029689f` |
+| `decomp/src/vehicle/vehicle_manager_leaves.cpp` | `forceinline=6 intrinsic=1 ipa=4 noinline=2 rw=1 stl=1 union=1` | `0x00887640=0xC5` | `d51312792528` |
+| `decomp/src/vehicle/vehicle_pool_route_leaves.cpp` | `forceinline=8` | `-` | `569baee1bc6e` |
+| `decomp/src/vehicle/vehicle_sim_anchor_getters.cpp` | `forceinline=23 ipa=51 noinline=27 stl=1 volatile=1` | `-` | `35d7d6e63a70` |
+| `decomp/src/vehicle/vehicle_sim_arbiter.cpp` | `forceinline=24 ipa=113 noinline=43 stl=1 volatile=6` | `0x008F6A10=0x49 0x008F7B50=0x76 0x008F7BD0=0xC3 0x008F7CA0=0x87 0x008F7D30=0xC3 0x008F7E90=0xC3` | `66a03a3cf693` |
+| `decomp/src/vehicle/vehicle_small_leaves.cpp` | `forceinline=31 noinline=4 union=1` | `-` | `099f45fe5c6f` |
+| `decomp/src/vehicle/vehicle_spatial_grid_leaves.cpp` | `forceinline=7 noinline=1 stl=1 union=1` | `0x00899420=0xCA 0x0089A8E0=0x1F2 0x0089AAE0=0x20D 0x0089AD20=0xBC 0x0089B980=0xCE` | `3c5b289f3ffc` |
+| `decomp/src/vehicle/vehicle_spec_vsct.cpp` | `dtor=2 forceinline=10 intrinsic=1 noinline=5 union=2` | `0x0086C500=0x6 0x0086C540=0xD 0x0086C600=0x21 0x0086C670=0x2D 0x0088CFB0=0x12 0x0088D3B0=0x83 0x0088D930=0x62 0x0088C150=0x4B 0x0088C770=0xAC` | `8a3514a662fc` |
+| `decomp/src/vehicle/vehicle_swap_leaves.cpp` | `dtor=1 forceinline=3 noinline=4 stl=1 union=2` | `0x008A1CA0=0x58` | `f05f18c97692` |
+| `decomp/src/world/assist_manager_ctor.cpp` | `dtor=4 forceinline=2 helper=2 ipa=1 noinline=10 stl=1 union=2 volatile=6` | `-` | `13f45f9eda21` |
 | `decomp/src/world/atrd_record.cpp` | `dtor=1 forceinline=25 noinline=1 stl=1 union=2` | `-` | `e7394e3125de` |
-| `decomp/src/world/chunk_providers_async.cpp` | `dtor=2 forceinline=26 noinline=9 stl=1 union=2` | `0x00488F00=0x1E 0x00488F90=0x1E 0x00489B00=0xD4 0x00489BE0=0xD4` | `87f426658a7b` |
+| `decomp/src/world/chunk_providers_async.cpp` | `dtor=2 forceinline=26 noinline=9 stl=1 union=3` | `0x00488F00=0x1E 0x00488F90=0x1E 0x00489B00=0xD4 0x00489BE0=0xD4` | `832ad6768fa7` |
 | `decomp/src/world/chunk_providers_audio.cpp` | `dtor=2 forceinline=26 noinline=5 stl=1 union=4 volatile=1` | `0x0048E440=0x1E` | `caaef0330cf4` |
 | `decomp/src/world/chunk_providers_prop_bill.cpp` | `dtor=2 forceinline=50 noinline=13 stl=1 union=9` | `0x0048C630=0x75 0x0048D060=0xB4` | `3e1f52727f40` |
 | `decomp/src/world/hinf_prop_system.cpp` | `dtor=2 forceinline=16 noinline=2 rw=4 union=3 volatile=8` | `0x00588550=0x74 0x005892E0=0x61` | `4f039ef79398` |
-| `decomp/src/world/orphanage_assist.cpp` | `dtor=6 forceinline=2 helper=2 ipa=1 noinline=8 stl=1 union=2 volatile=7` | `0x00487540=0xCE 0x00488990=0x98` | `3950a4d2c4a8` |
+| `decomp/src/world/orphanage_assist.cpp` | `dtor=6 forceinline=2 helper=2 ipa=1 noinline=10 stl=1 union=2 volatile=7` | `0x00487540=0xCE 0x00488990=0x98` | `7ee70258a023` |
 | `decomp/src/world/runtime_prop_fragments.cpp` | `dtor=3 forceinline=38 noinline=17 rw=4 union=2 volatile=3` | `0x00592080=0x74 0x00592100=0x61` | `00758e009241` |
-| `decomp/src/world/skydome_animated_prop.cpp` | `dtor=4 forceinline=30 noinline=5 rw=2 union=1 volatile=7` | `0x00592400=0x4C 0x00596060=0x50 0x00596130=0x8C` | `209b782c5a82` |
+| `decomp/src/world/skydome_animated_prop.cpp` | `dtor=4 forceinline=30 noinline=7 rw=2 union=1 volatile=7` | `0x00592400=0x4C 0x00596060=0x50 0x00596130=0x8C` | `0692b9c34831` |
 | `decomp/src/world/speech_chunk_data.cpp` | `dtor=1 forceinline=25 noinline=2 stl=1 union=4 volatile=1` | `-` | `0ccbd1afa0df` |
-| `decomp/src/world/world_streaming.cpp` | `dtor=5 forceinline=16 noinline=11 rw=3 union=2 volatile=6` | `0x005805F0=0x55 0x00583E70=0xB7 0x00583F30=0x4C` | `805b46df84df` |
+| `decomp/src/world/world_cutscene_fx_1hop.cpp` | `forceinline=3 volatile=1` | `-` | `3c95352fd397` |
+| `decomp/src/world/spool_package_capacity.cpp` | `dtor=1 forceinline=4 noinline=1` | `-` | `bbd0d25dc384` |
+| `decomp/src/world/world_small_leaves.cpp` | `dtor=1 forceinline=6 noinline=1` | `-` | `feb0f8ec0d31` |
+| `decomp/src/world/world_streaming.cpp` | `dtor=5 forceinline=17 noinline=11 rw=3 union=2 volatile=6` | `0x005805F0=0x55 0x00583E70=0xB7 0x00583F30=0x4C` | `aa3880da1500` |
+| `decomp/src/zap/ability_leaves.cpp` | `forceinline=2 volatile=1` | `-` | `19282a63c0f9` |
 | `decomp/src/zap/citylock_autopilot.cpp` | `assume=1 noinline=8 union=1 volatile=1` | `-` | `fc3b43b8ea29` |
+| `decomp/src/zap/ghost_car_leaves.cpp` | `forceinline=10` | `-` | `a63f4f2ca88d` |
+| `decomp/src/zap/player_vehicle_mgr_leaves.cpp` | `forceinline=2` | `-` | `c48fd423f091` |
 | `decomp/src/zap/player_zap_controller.cpp` | `dtor=3 forceinline=1 noinline=1 volatile=3` | `-` | `0a552d112cbf` |
 | `decomp/src/zap/zap_attack_shield.cpp` | `dtor=2 forceinline=1 intrinsic=1 noinline=9 volatile=5` | `-` | `e545c14ea09c` |
 | `decomp/src/zap/zap_camera_ctrls.cpp` | `dtor=12 forceinline=1 noinline=1 volatile=2` | `-` | `b1a88161d647` |
+| `decomp/src/zap/zap_controller_band_leaves.cpp` | `dtor=1 forceinline=1 noinline=1 volatile=3` | `-` | `d87e4560da63` |
 | `decomp/src/zap/zap_core.cpp` | `forceinline=1 noinline=1 volatile=3` | `-` | `5c222dba667e` |
 | `decomp/src/zap/zap_core_extended.cpp` | `assume=1 dtor=8 forceinline=2 intrinsic=1 noinline=12 volatile=8` | `0x007B5070=0xFC` | `ad7da4b21e99` |
 | `decomp/src/zap/zap_events_tasks.cpp` | `dtor=13 forceinline=1 noinline=6 volatile=2` | `-` | `f28a0cf2297d` |
+| `decomp/src/zap/zap_facade_leaves.cpp` | `forceinline=2` | `-` | `c48fd423f091` |
+| `decomp/src/zap/zap_gameplay_1hop.cpp` | `forceinline=4 noinline=2 volatile=5` | `0x007DF510=0x49` | `5e0a2a4386fa` |
 | `decomp/src/zap/zap_input_controller.cpp` | `dtor=2 intrinsic=1` | `-` | `5945fa656c53` |
 | `decomp/src/zap/zap_lists_settings.cpp` | `forceinline=1 noinline=1 volatile=2` | `-` | `f56cc11974fc` |
+| `decomp/src/zap/zap_math_settings_leaves.cpp` | `union=1 volatile=1` | `-` | `e0d085ca827f` |
 | `decomp/src/zap/zap_selector_spawn.cpp` | `dtor=4 forceinline=3 noinline=1 union=1 volatile=2` | `-` | `7890990ea355` |
 | `decomp/src/zap/zap_state.cpp` | `dtor=1 forceinline=2 noinline=1 volatile=2` | `0x007BB1E0=0x88` | `68a5150ca02b` |
-| `decomp/src/zap/zap_transition_enter_l0.cpp` | `dtor=6 forceinline=5 ipa=4 noinline=4 union=1 volatile=7` | `-` | `5fa4c6d01cfc` |
+| `decomp/src/zap/zap_transition_enter_l0.cpp` | `dtor=6 forceinline=5 ipa=5 noinline=4 union=2 volatile=7` | `-` | `9c766d42b7e9` |
 | `decomp/src/zap/zap_transition_tasks_l5.cpp` | `dtor=10 forceinline=1 noinline=6 volatile=2` | `-` | `c1e4762b902b` |
 | `decomp/src/zap/zap_visual_controller.cpp` | `dtor=2 forceinline=1 noinline=1 volatile=2` | `-` | `b8b61b0d5d52` |
 
@@ -437,16 +618,19 @@ Each row records a reviewed layout operation or unresolved debt. Its 16-digit di
 
 | File | Lines | Decision | Review digest | Reason |
 |---|---|---|---|---|
-| `decomp/include/cutscene/CutsceneDirectorAudio.h` | 424 | debt | `b030d07267a2ca99` | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
-| `decomp/include/network/OrbitStringOnlineAccess.h` | 49 56 | layout | `7fad1e05d6d6aef0` | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
+| `decomp/include/cutscene/CutsceneDirectorAudio.h` | 424 | debt | `bb5ee58e9748786d` | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
+| `decomp/include/network/OrbitStringOnlineAccess.h` | 50 57 | layout | `3767434fc062266c` | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
 | `decomp/include/world/ChunkProvidersAudio.h` | 240 251 | layout | `b618df69614c75b4` | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
 | `decomp/include/world/HinfPropSystem.h` | 507 | layout | `4e79eeff704c97d5` | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
-| `decomp/src/cockpit/cockpit_occupant.cpp` | 338 | layout | `93078fbf6601d47f` | GetEntryPtr adds a signed byte offset to the animation table base and returns null for zero. |
-| `decomp/src/core/gear_core.cpp` | 23 24 | debt | `4a510ef0ca1715cf` | Unannotated GearHashDevice_DtorInternal passes two raw words to Gear_OpaqueExternal. The x86 model implies a vptr at +0 and declares no storage at +4. |
+| `decomp/src/audio/audio_manager.cpp` | 554 556 | layout | `e089ced783267b01` | CAkFilePackageLUT::Setup advances headerData past AkFilePackageHeader, m_languageMapSize, and m_soundBanksLutSize after validating headerSize against the sum of all header and LUT section sizes. |
+| `decomp/src/cockpit/cockpit_occupant.cpp` | 338 | layout | `6a9d57ab2eda6b1c` | GetEntryPtr adds a signed byte offset to the animation table base and returns null for zero. |
+| `decomp/src/core/gear_core.cpp` | 23 24 | debt | `16e5e9f9eceddf64` | Unannotated GearHashDevice_DtorInternal passes two raw words to Gear_OpaqueExternal. The x86 model implies a vptr at +0 and declares no storage at +4. |
 | `decomp/src/cutscene/cutscene_director_audio.cpp` | 197 | layout | `cd4f3e60f43acf6d` | Skip the preloaded file's 32-bit count word to reach the first offset. |
 | `decomp/src/cutscene/cutscene_director_audio.cpp` | 334 | layout | `dcaba05b7d17fc4a` | Add the selected byte offset to the preloaded file base. The following offset supplies the exclusive end. |
 | `decomp/src/network/mood_loading_online_error.cpp` | 732 | debt | `b0ca569437ac181c` | GetCapacity at 0x004A3420 returns zero for the sentinel and otherwise duplicates the four-byte prefix read outside the typed header. |
-| `decomp/src/render/renderer_math_params.cpp` | 354 | layout | `b463062a8c6f51d7` | Advance one checked 0x24-byte ShaderParamBlock and align the value array to 16 bytes in the frame arena. |
+| `decomp/src/render/graphics_resource_mgr.cpp` | 745 | layout | `0a2a2faf09f04fd5` | ResolveInPlaceAny receives an eight-byte texture UID. The second copy writes the four-byte sentinel at offsetof(ResolvedHandle, sentinel), immediately after the x86 pointer. |
+| `decomp/src/render/renderer_math_params.cpp` | 354 | layout | `8e7e259d96d78c2d` | Advance one checked 0x24-byte ShaderParamBlock and align the value array to 16 bytes in the frame arena. |
+| `decomp/src/replay/replay_stream.cpp` | 357 358 | layout | `b917f3983b0c2a49` | ServiceWrite advances the flush address by one completed 0x8000-byte block. The 0x40000 and 0x80000 byte rings start at the base and require at most one subtraction before pointer conversion. |
 | `decomp/src/render/scene_render_view.cpp` | 205 | layout | `b0141b93356eb5ca` | PatchOffsets adds the head offset to the list base and saves the next link before overwriting the current record. |
 | `decomp/src/scoring/player_gameplay.cpp` | 203 | layout | `3ebd65e4b4c73117` | Pack copies bytes 1 through 3 of the local high word into payload bytes 4 through 6 on little-endian x86. |
 | `decomp/src/world/chunk_providers_audio.cpp` | 158 160 | layout | `f3a45e64c2e6bda0` | FindRangeByUid adds each ASRD offset to its own entry. The exclusive end requires a readable successor. |

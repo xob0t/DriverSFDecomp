@@ -140,16 +140,6 @@ struct DeferredFreeArray {
         --m_count;
         return it;
     }
-
-    void PushBack(LaneTrackData *ptr) {
-        if (m_count != 1) {
-            LaneTrackData **slot = &m_data[m_count];
-            if (slot != 0) {
-                *slot = ptr;
-            }
-            ++m_count;
-        }
-    }
 };
 
 DSF_LTDS_STATIC_ASSERT(sizeof(DeferredFreeArray) == 8, def_arr_size);

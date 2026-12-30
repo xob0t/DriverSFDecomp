@@ -23,20 +23,7 @@ struct GameVehicleHandle {
     GameVehicleHandle(const GameVehicleHandle &other) : ptr(other.ptr) {}
 };
 
-struct TowingLink {
-    GameVehicle *m_tractor;
-};
-
-struct TowingLinkHandle {
-    TowingLink *ptr;
-};
-
-struct ZapRayHitResult {
-    float   m_param0;
-    float   m_score;
-    bool8_t m_hit;
-    uint8_t m_pad_09[3];
-};
+#include "zap/ZapHelperTypes.h"
 
 struct EngineDirectory {
     uint8_t               m_pad_00[0x764];
@@ -66,10 +53,7 @@ public:
     void SetWorldMarkerFadeState(uint32_t markerId, bool state);
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class GameVehicle {
 public:
@@ -110,9 +94,7 @@ public:
     Vec4f GetTargetPos() const;
 };
 
-struct ZapSelectorRangeTable {
-    float m_values[7];
-};
+// ZapSelectorRangeTable provided by zap/ZapHelperTypes.h
 
 struct ZapSettings {
     ZapLevelSettings      m_levels[9];          // +0x000..+0x2F3
@@ -131,6 +113,7 @@ public:
     ZapSettings               m_settings;          // +0xB58 (0x380)
     int32_t                   m_localId;           // +0xED8
     ZapCamera                *m_zapCamera;         // +0xEDC
+    uint8_t                   m_pad_EE0[0x04];     // +0xEE0..+0xEE3 (PC 1.04 sizeof == 0xEE4)
 
     ZapCamera *GetZapCamera() const { return m_zapCamera; }
 };
@@ -140,8 +123,8 @@ public:
     virtual void Init(PlayerZapController *owner);
     virtual ~ZapSpawnValidator();
     virtual void Update();
-    virtual void vslot4();
-    virtual void vslot5();
+    virtual void SetOwnerController(PlayerZapController *owner) {}
+    virtual bool IsTargetNearValidRoad() { return false; }
 
     bool8_t  m_spawnActiveFlag;     // +0x14
     bool8_t  m_spawnInProgress;     // +0x15
@@ -226,6 +209,15 @@ DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapCameraTargetController, m_targe
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapCameraTargetController, m_groundHeightOffset) == 0x50, ZapCameraTargetController_m_groundHeightOffset);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapSpawnValidator) == 0x2C, ZapSpawnValidator_size);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapTargetSelector) == 0x2C, ZapTargetSelector_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapRayHitResult) == 0xC, ZapRayHitResult_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapRayHitResult, m_param0) == 0, ZapRayHitResult_m_param0);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapRayHitResult, m_score) == 4, ZapRayHitResult_m_score);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapRayHitResult, m_hit) == 8, ZapRayHitResult_m_hit);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(EngineDirectory, m_minimapMarkerManager) == 0x764, EngineDirectory_m_minimapMarkerManager);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapSettings) == 0x380, ZapSettings_size);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapSettings, m_levels) == 0, ZapSettings_m_levels);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapSettings, m_selectorRangeTable) == 0x2F4, ZapSettings_m_selectorRangeTable);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
 #undef DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_SELECTOR_SPAWN_H

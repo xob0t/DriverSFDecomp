@@ -22,9 +22,7 @@ class ZapController;
 class PlayerVehicleMgr;
 class ZapAIPresenceMgr;
 
-struct SplitScreenManager {
-    bool8_t m_isSplitScreen; // +0x00
-};
+#include "common/SplitScreenManager.h"
 
 struct CityLockEngineDirectory {
     uint8_t             m_pad_000[0x3B0];
@@ -71,25 +69,26 @@ public:
     T *ptr;
     WeakHandle() {}
     WeakHandle(T *p) : ptr(p) {}
+    WeakHandle(const WeakHandle &o) : ptr(o.ptr) {}
     T *operator->() const { return ptr; }
     operator T *() const { return ptr; }
 };
 
-struct SpatialRoadProxy {
-    uint8_t      m_pad_00[0x78];
-    RoadSegment *m_roadSegment; // +0x78
-};
+#include "ai/PtrHandleArg.h"
+#include "world/SpatialRoadProxy.h"
 
 class GameVehicle {
 public:
     void *m_vftable; // +0x00
-    WeakHandle<SpatialRoadProxy> GetSpatialRoadProxy() const;
+    PtrHandleArg<SpatialRoadProxy> GetSpatialRoadProxy() const;
     bool IsActive() const;
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t flags);
 };
 
 class ZapController {
 public:
+    ~ZapController();
+    bool8_t IsInZapOrTransitioning(int32_t playerIdx);
     WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
     void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
@@ -135,15 +134,7 @@ extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 extern void __cdecl lua_gettable(lua_State *L, int32_t idx);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 
-struct Color4f {
-    float r, g, b, a;
-    Color4f() {}
-    Color4f(float _r, float _g, float _b, float _a) : r(_r), g(_g), b(_b), a(_a) {}
-    Color4f &operator=(const Color4f &o) {
-        memcpy(this, &o, sizeof(Color4f));
-        return *this;
-    }
-};
+#include "common/Color4f.h"
 
 class ZapAIPresenceConfig {
 public:
@@ -195,5 +186,21 @@ public:
 };
 
 extern float __cdecl CityLockManager_ScaleBarrierDistanceByPlayerSpeed(float baseDistance);
+
+#define DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(cond, name) typedef char dsf_citylock_autopilot_sa_##name[(cond) ? 1 : -1]
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_splitScreenManager) == 0x3B0, CityLockEngineDirectory_m_splitScreenManager);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_zapController) == 0x678, CityLockEngineDirectory_m_zapController);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_playerVehicleMgr) == 0x684, CityLockEngineDirectory_m_playerVehicleMgr);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_localPlayerCount) == 0x744, CityLockEngineDirectory_m_localPlayerCount);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(SpatialRoadProxy, m_roadSegment) == 0x78, SpatialRoadProxy_m_roadSegment);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(sizeof(ZapAIPresenceConfig) == 0x38, ZapAIPresenceConfig_size);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(ZapAIPresenceConfig, m_flashLightParams) == 0, ZapAIPresenceConfig_m_flashLightParams);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(ZapAIPresenceConfig, m_totalDuration) == 0x20, ZapAIPresenceConfig_m_totalDuration);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(ZapAIPresenceConfig, m_effectDuration) == 0x24, ZapAIPresenceConfig_m_effectDuration);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(ZapAIPresenceConfig, m_delayBeforeFx) == 0x28, ZapAIPresenceConfig_m_delayBeforeFx);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(ZapAIPresenceConfig, m_attachFxToVehicle) == 0x35, ZapAIPresenceConfig_m_attachFxToVehicle);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(sizeof(ZapAIPresence) == 0x30, ZapAIPresence_size);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(sizeof(ZapAIPresenceMgr) == 0x1B8, ZapAIPresenceMgr_size);
+#undef DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT
 
 #endif // DSF_DECOMP_CITYLOCK_AUTOPILOT_H

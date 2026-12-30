@@ -1,3 +1,4 @@
+#include <string.h>
 #include "replay/ReplayGameState.h"
 
 // ============================================================================
@@ -264,7 +265,7 @@ void ReplayGameStateClient::ResetKeyframeTimer() {
 
 // FUNCTION: DRIVER 0x0074C300
 bool __cdecl ReplayGameStateClient::IsEndMarkerEvent(const ReplayEventEnvelope *env) {
-    return env->m_eventType == 1;
+    return static_cast<const ReplayGameStateEvent *>(env)->m_eventType == 1;
 }
 
 // FUNCTION: DRIVER 0x0074D600
@@ -406,3 +407,85 @@ void __cdecl ReplaySwap_MoodLayerTail(void *data, uint32_t count, uint32_t repea
 }
 
 #pragma optimize("", on)
+
+static __forceinline uint16_t SwapU16(uint16_t v) {
+    return static_cast<uint16_t>((v >> 8) | (v << 8));
+}
+
+static __forceinline uint32_t SwapU32(uint32_t v) {
+    return (static_cast<uint32_t>(SwapU16(static_cast<uint16_t>(v))) << 16) |
+           static_cast<uint32_t>(SwapU16(static_cast<uint16_t>(v >> 16)));
+}
+
+static __forceinline uint64_t SwapU64(uint64_t v) {
+    return (static_cast<uint64_t>(SwapU32(static_cast<uint32_t>(v))) << 32) |
+           static_cast<uint64_t>(SwapU32(static_cast<uint32_t>(v >> 32)));
+}
+
+// FUNCTION: DRIVER 0x00859640 SIZE 0x175
+void __cdecl ByteSwap_StructByFormat(void *data, uint32_t count, const char *fmt, uint32_t repeat) {
+    (void)count;
+    uint8_t *p = static_cast<uint8_t *>(data);
+    for (uint32_t r = 0; r != repeat; ++r) {
+        for (const char *f = fmt; *f != '\0'; ++f) {
+            switch (*f) {
+            case 'b':
+                p += 1;
+                break;
+            case 'c':
+                p += 4;
+                break;
+            case 's': {
+                uint16_t v;
+                memcpy(&v, p, sizeof(v));
+                v = SwapU16(v);
+                memcpy(p, &v, sizeof(v));
+                p += 2;
+                break;
+            }
+            case 't': {
+                uint32_t v;
+                memcpy(&v, p, sizeof(v));
+                v = SwapU32(v);
+                memcpy(p, &v, sizeof(v));
+                p += 4;
+                break;
+            }
+            case 'd': {
+                uint64_t v;
+                memcpy(&v, p, sizeof(v));
+                v = SwapU64(v);
+                memcpy(p, &v, sizeof(v));
+                p += 8;
+                break;
+            }
+            case 'v': {
+                int32_t n = 4;
+                do {
+                    uint32_t v;
+                    memcpy(&v, p, sizeof(v));
+                    v = SwapU32(v);
+                    memcpy(p, &v, sizeof(v));
+                    p += 4;
+                    --n;
+                } while (n != 0);
+                break;
+            }
+            case 'm': {
+                int32_t n = 16;
+                do {
+                    uint32_t v;
+                    memcpy(&v, p, sizeof(v));
+                    v = SwapU32(v);
+                    memcpy(p, &v, sizeof(v));
+                    p += 4;
+                    --n;
+                } while (n != 0);
+                break;
+            }
+            default:
+                break;
+            }
+        }
+    }
+}

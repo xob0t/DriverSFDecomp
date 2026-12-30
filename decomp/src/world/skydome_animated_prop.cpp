@@ -1,5 +1,27 @@
 #include "world/SkyDomeAnimatedProp.h"
 #include "cockpit/DroppedAccessory.h"
+#include <string.h>
+
+// FUNCTION: DRIVER 0x0048FEC0
+uint64_t GlutTable::FindUidByIndex(uint32_t index) const {
+    for (uint32_t i = 0; i < m_count; ++i) {
+        if (m_ids[i] == index) {
+            uint64_t uid;
+            // Packed UIDs follow the 16-bit ID array without alignment padding.
+            const uint8_t *bytes = reinterpret_cast<const uint8_t *>(m_uids);
+            memcpy(&uid, bytes + i * sizeof(uid), sizeof(uid));
+            return uid;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0048FF50
+uint64_t GlutProvider::LookupUidByIndex(uint32_t index) {
+    uint64_t result = 0;
+    if (m_isLoaded) result = m_table->FindUidByIndex(index);
+    return result;
+}
 
 // Keep the lifetime check separate from PedestrianPropManager so VC9 reloads
 // the accessory pointer before calling its destructor.

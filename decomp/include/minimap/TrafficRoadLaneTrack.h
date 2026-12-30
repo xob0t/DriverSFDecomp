@@ -59,7 +59,7 @@ public:
     void CollectSpawnCandidates(TrafficSpawnCandidateList *outList, float param3);
     float WrapDistance(float d) const;
     float SignedWrapDelta(float a, float b) const;
-    void UnlinkVehicleFromActiveList(TrafficSlot *slot);
+    bool UnlinkVehicleFromActiveList(TrafficSlot *slot);
 };
 
 #define ROAD_TRACK_STATIC_ASSERT(cond, name) typedef char name[(cond) ? 1 : -1]

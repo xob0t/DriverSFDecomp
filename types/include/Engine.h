@@ -19,7 +19,7 @@ typedef struct dsf_Engine {
     uint8_t _pad_010[0x4];
     ptr32_t shift_render_owner; /* +0x014 [confirmed-static] */
     ptr32_t imposterManager; /* +0x018 [confirmed-runtime] */
-    ptr32_t command_line_and_platform_host; /* +0x01C [confirmed-static] */
+    ptr32_t platform_host; /* +0x01C [confirmed-static] */
     ptr32_t async_spool_task_queue; /* +0x020 [confirmed-static] */
     ptr32_t debug_font_manager; /* +0x024 [confirmed-static] */
     ptr32_t win32_application; /* +0x028 [confirmed-static] */
@@ -31,7 +31,7 @@ typedef struct dsf_Engine {
     ptr32_t win32_display_host; /* +0x040 [confirmed-static] */
     ptr32_t anim_resource_bank_a; /* +0x044 [confirmed-static] */
     ptr32_t anim_resource_bank_b; /* +0x048 [confirmed-static] */
-    ptr32_t engine_slot_0x04C; /* +0x04C [confirmed-static] */
+    ptr32_t anim_entry_lookup; /* +0x04C [confirmed-static] */
     ptr32_t audio_manager; /* +0x050 [confirmed-static] */
     ptr32_t music_manager; /* +0x054 [confirmed-static] */
     uint8_t _pad_058[0x4];
@@ -39,7 +39,7 @@ typedef struct dsf_Engine {
     ptr32_t bink_manager; /* +0x060 [confirmed-static] */
     ptr32_t wwise_motion_manager; /* +0x064 [confirmed-static] */
     ptr32_t inputMgr; /* +0x068 [confirmed-runtime] */
-    ptr32_t engine_slot_0x06C; /* +0x06C [confirmed-static] */
+    ptr32_t save_system; /* +0x06C [confirmed-static] */
     ptr32_t force_feedback_manager; /* +0x070 [confirmed-static] */
     ptr32_t engine_slot_0x074; /* +0x074 [confirmed-static] */
     ptr32_t engine_slot_0x078; /* +0x078 [confirmed-static] */
@@ -52,7 +52,7 @@ typedef struct dsf_Engine {
     uint8_t _pad_0A4[0xC];
     ptr32_t engine_slot_0x0B0; /* +0x0B0 [confirmed-static] */
     uint8_t _pad_0B4[0xC];
-    ptr32_t engine_slot_0x0C0; /* +0x0C0 [confirmed-static] */
+    ptr32_t split_screen_flow_owner; /* +0x0C0 [confirmed-static] */
     uint8_t _pad_0C4[0x4];
     ptr32_t engine_slot_0x0C8; /* +0x0C8 [confirmed-static] */
     ptr32_t timeMgr; /* +0x0CC [confirmed-runtime] */
@@ -60,7 +60,7 @@ typedef struct dsf_Engine {
     ptr32_t engine_slot_0x0E8; /* +0x0E8 [confirmed-static] */
     ptr32_t cutscene_override_camera_mgr; /* +0x0EC [confirmed-static] */
     ptr32_t world_map_3d_renderer; /* +0x0F0 [confirmed-static] */
-    ptr32_t engine_slot_0x0F4; /* +0x0F4 [confirmed-static] */
+    ptr32_t pause_map_flow_state; /* +0x0F4 [confirmed-static] */
     ptr32_t eboard_manager; /* +0x0F8 [confirmed-static] */
     uint8_t _pad_0FC[0x20];
     ptr32_t string_manager; /* +0x11C [confirmed-static] */
@@ -135,7 +135,7 @@ typedef struct dsf_Engine {
     ptr32_t city_init_data; /* +0x238 [confirmed-static] */
     ptr32_t engine_slot_0x23C; /* +0x23C [confirmed-static] */
     ptr32_t world_sector_pool; /* +0x240 [confirmed-static] */
-    ptr32_t prop_system_244; /* +0x244 [confirmed-static] */
+    ptr32_t prop_system; /* +0x244 [confirmed-static] */
     ptr32_t prop_fragment_manager; /* +0x248 [confirmed-static] */
     ptr32_t animated_prop_manager; /* +0x24C [confirmed-static] */
     ptr32_t shift_scene_tracking; /* +0x250 [confirmed-static] */
@@ -166,7 +166,7 @@ typedef struct dsf_Engine {
     ptr32_t engine_slot_0x2B4; /* +0x2B4 [confirmed-static] */
     ptr32_t outdoor_atrd_spawner; /* +0x2B8 [confirmed-static] */
     ptr32_t controller; /* +0x2BC [confirmed-static] */
-    ptr32_t camera_sub_controller_0x2C0; /* +0x2C0 [confirmed-static] */
+    ptr32_t camera_sub_controller; /* +0x2C0 [confirmed-static] */
     ptr32_t minimap_legend_ui_manager; /* +0x2C4 [hypothesis] */
     ptr32_t sky_dome_manager; /* +0x2C8 [confirmed-static] */
     ptr32_t ambient_path_object_manager; /* +0x2CC [confirmed-static] */
@@ -212,7 +212,7 @@ typedef struct dsf_Engine {
     ptr32_t platform_user_service; /* +0x370 [confirmed-static] */
     ptr32_t profile_task_manager; /* +0x374 [confirmed-static] */
     ptr32_t sfx_misc_chunk_service; /* +0x378 [confirmed-static] */
-    ptr32_t engine_slot_0x37C; /* +0x37C [confirmed-static] */
+    ptr32_t front_end_splash_controller; /* +0x37C [confirmed-static] */
     ptr32_t pause_dialog_prompt_manager; /* +0x380 [confirmed-static] */
     ptr32_t online_vehicle_small_img_spooler; /* +0x384 [confirmed-static] */
     ptr32_t online_vehicle_large_img_spooler; /* +0x388 [confirmed-static] */
@@ -361,7 +361,7 @@ typedef struct dsf_Engine {
     ptr32_t driver_unlock_service; /* +0x5C8 [confirmed-static] */
     ptr32_t party_session_service; /* +0x5CC [confirmed-static] */
     ptr32_t session_member_op_manager; /* +0x5D0 [confirmed-static] */
-    ptr32_t online_locale_service; /* +0x5D4 [confirmed-static] */
+    ptr32_t online_locale; /* +0x5D4 [confirmed-static] */
     ptr32_t uplay_win_services; /* +0x5D8 [confirmed-static] */
     ptr32_t uplay_manager; /* +0x5DC [confirmed-static] */
     ptr32_t social_networks_manager; /* +0x5E0 [confirmed-static] */
@@ -378,7 +378,7 @@ typedef struct dsf_Engine {
     ptr32_t online_sandbox_config; /* +0x60C [confirmed-static] */
     ptr32_t social_media_ui; /* +0x610 [confirmed-static] */
     ptr32_t challenge_stat_sync; /* +0x614 [confirmed-static] */
-    ptr32_t engine_slot_0x618; /* +0x618 [confirmed-static] */
+    ptr32_t matchmaking_telemetry; /* +0x618 [confirmed-static] */
     ptr32_t online_store_manager; /* +0x61C [confirmed-static] */
     ptr32_t online_pass_manager; /* +0x620 [confirmed-static] */
     ptr32_t online_pass_flow_controller; /* +0x624 [confirmed-static] */
@@ -418,7 +418,7 @@ typedef struct dsf_Engine {
     ptr32_t online_race_manager; /* +0x6AC [confirmed-static] */
     ptr32_t checkpoint_tracker; /* +0x6B0 [confirmed-static] */
     ptr32_t gameplay_tracking_manager; /* +0x6B4 [confirmed-static] */
-    ptr32_t gameplay_tracking_manager_0x6B8; /* +0x6B8 [confirmed-static] */
+    ptr32_t gameplay_tracking; /* +0x6B8 [confirmed-static] */
     ptr32_t radius_callback_manager; /* +0x6BC [confirmed-static] */
     ptr32_t ghost_car_manager; /* +0x6C0 [confirmed-static] */
     ptr32_t follow_vehicle_controller; /* +0x6C4 [confirmed-static] */
@@ -468,7 +468,7 @@ typedef struct dsf_Engine {
     ptr32_t credits_manager; /* +0x774 [confirmed-static] */
     ptr32_t vehicle_spec_manager; /* +0x778 [confirmed-runtime] */
     ptr32_t scene_model_provider_slot_0x77C; /* +0x77C [confirmed-static] */
-    ptr32_t vedit_manager; /* +0x780 [confirmed-static] */
+    ptr32_t vehicle_provider; /* +0x780 [confirmed-static] */
     ptr32_t scene_model_provider_slot_0x784; /* +0x784 [confirmed-static] */
     ptr32_t vehicle_shader_override_mask_mgr; /* +0x788 [confirmed-static] */
     ptr32_t vehicle_manager; /* +0x78C [confirmed-static] */
@@ -483,7 +483,7 @@ typedef struct dsf_Engine {
     ptr32_t vehicleCollisionConfigMgr; /* +0x7B0 [confirmed-static] */
     ptr32_t traffic_avoidance_mgr; /* +0x7B4 [confirmed-static] */
     ptr32_t trailer_path_pool_mgr; /* +0x7B8 [confirmed-static] */
-    ptr32_t alley_chaser_manager; /* +0x7BC [confirmed-static] */
+    ptr32_t alley_chaser; /* +0x7BC [confirmed-static] */
     ptr32_t shift_secondary_frame_slot_0x7C0; /* +0x7C0 [confirmed-static] */
     ptr32_t snv_physics_sync_component_mgr; /* +0x7C4 [confirmed-static] */
     ptr32_t snv_event_sync_component_mgr; /* +0x7C8 [confirmed-static] */

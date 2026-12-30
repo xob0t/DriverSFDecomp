@@ -214,4 +214,11 @@ bool __cdecl Lua_GetVectorFieldFromStackKey(lua_State *L, LuaVec4f *out, int tab
 bool __cdecl Lua_GetMatrixFieldFromStackKey(lua_State *L, LuaMat44f *out);
 bool __cdecl Lua_GetMatrixFieldTransposedFromStackKey(lua_State *L, LuaMat44f *out);
 
+#include <stddef.h>
+#define DSF_LUA_HOST_STATIC_ASSERT(cond, name) typedef char dsf_lua_host_sa_##name[(cond) ? 1 : -1]
+DSF_LUA_HOST_STATIC_ASSERT(sizeof(LuaMat44f) == 0x40, LuaMat44f_size);
+DSF_LUA_HOST_STATIC_ASSERT(offsetof(LuaMat44f, row0) == 0, LuaMat44f_row0);
+DSF_LUA_HOST_STATIC_ASSERT(offsetof(LuaMat44f, row3) == 0x30, LuaMat44f_row3);
+#undef DSF_LUA_HOST_STATIC_ASSERT
+
 #endif // DSF_SPIKE_LUA_HOST_H

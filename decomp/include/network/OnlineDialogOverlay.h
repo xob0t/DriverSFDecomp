@@ -80,4 +80,8 @@ public:
     ErrorMessageManager *GetErrorMessageManager() { return &m_errorMsgMgr; }
 };
 
+#define DSF_ONLINE_DIALOG_OVL_STATIC_ASSERT(cond, name) typedef char dsf_online_dialog_ovl_sa_##name[(cond) ? 1 : -1]
+DSF_ONLINE_DIALOG_OVL_STATIC_ASSERT(offsetof(FrontendOverlayManager, m_errorMsgMgr) == 0x04, FrontendOverlayManager_m_errorMsgMgr);
+#undef DSF_ONLINE_DIALOG_OVL_STATIC_ASSERT
+
 #endif

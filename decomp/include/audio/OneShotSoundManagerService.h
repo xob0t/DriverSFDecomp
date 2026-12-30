@@ -20,4 +20,16 @@ public:
     void UpdatePosition(uint32_t handle, const Vec4f *pos, const Vec4f *fwd, const Vec4f *vel);
 };
 
+#include <stddef.h>
+#ifndef DSF_LAYOUT_ASSERT
+#define DSF_LAYOUT_ASSERT(condition, name) \
+    typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
+#define DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+DSF_LAYOUT_ASSERT(offsetof(OneShotSoundManager, m_vftable) == 0, oneshot_sound_mgr_svc_vftable);
+#ifdef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#undef DSF_LAYOUT_ASSERT
+#undef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+
 #endif

@@ -1,4 +1,5 @@
 #include "network/OrbitStringOnlineAccess.h"
+#include "network/SlrrTable.h"
 #include "ui/MmDkMenuController.h"
 
 // =========================================================================
@@ -752,4 +753,36 @@ void __cdecl OnlineConnectListeners_Broadcast(OnlineConnectEvent *ev) {
         }
         cursor.Unlink();
     }
+}
+
+// FUNCTION: DRIVER 0x008357E0
+SlrrEntry *SlrrTable::BinarySearchEntry(uint32_t stringId) const {
+    int32_t count = *m_headerPtr;
+    if (count > 0) {
+        int32_t lo = 0;
+        int32_t hi = count;
+        int32_t mid = count >> 1;
+        while (lo < hi) {
+            if (mid < 0) {
+                return 0;
+            }
+            if (mid >= count) {
+                break;
+            }
+            int64_t diff = static_cast<int64_t>(m_entriesPtr[mid].m_stringId) - static_cast<int64_t>(stringId);
+            if (diff == 0) {
+                return &m_entriesPtr[mid];
+            }
+            if (diff < 0) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+            mid = (lo + hi) >> 1;
+        }
+        if (mid >= 0 && mid < count && m_entriesPtr[mid].m_stringId == stringId) {
+            return &m_entriesPtr[mid];
+        }
+    }
+    return 0;
 }

@@ -203,7 +203,7 @@ public:
     virtual void vslot210() = 0;
     virtual void vslot214() = 0;
     virtual void vslot218() = 0;
-    virtual void SetHudBoolParam(const char *category, const char *name, int32_t value) = 0; // +0x21C
+    virtual int32_t SetHudIntParam(const char *menuName, const char *varName, int32_t val) = 0; // +0x21C
 };
 
 class ISaveSystem {
@@ -216,21 +216,21 @@ public:
     virtual int32_t GetLastError() = 0; // +0x14
     virtual void vslot18() = 0; // +0x18
     virtual bool IsStorageReady() = 0; // +0x1C
-    virtual void vslot20() = 0; // +0x20
+    virtual void SelectSaveDevice(uint32_t userOrDevice) = 0; // +0x20
     virtual void vslot24() = 0; // +0x24
     virtual void vslot28() = 0; // +0x28
     virtual void vslot2C() = 0; // +0x2C
     virtual void vslot30() = 0; // +0x30
     virtual bool IsSecondaryReady() = 0; // +0x34
-    virtual void vslot38() = 0; // +0x38
+    virtual void BeginMountOrCheckDevice(uint32_t param1, uint32_t param2) = 0; // +0x38
     virtual void vslot3C() = 0; // +0x3C
-    virtual void vslot40() = 0; // +0x40
+    virtual void EnumerateSecondary() = 0; // +0x40
     virtual void vslot44() = 0; // +0x44
-    virtual void vslot48() = 0; // +0x48
-    virtual void vslot4C() = 0; // +0x4C
+    virtual void BeginLoadSecondaryA(uint32_t param1, void *param2) = 0; // +0x48
+    virtual void BeginLoadSecondaryB(uint32_t param1, void *param2) = 0; // +0x4C
     virtual void BeginSaveSecondary3Arg(uint32_t p1, uint32_t p2, void *p3, const wchar_t *title, const wchar_t *subtitle, const wchar_t *desc) = 0; // +0x50
     virtual void BeginSaveSecondary2Arg(uint32_t p1, void *p2, const wchar_t *title, const wchar_t *subtitle, const wchar_t *desc) = 0; // +0x54
-    virtual void vslot58() = 0; // +0x58
+    virtual void BeginDeleteSecondary(uint32_t param1) = 0; // +0x58
 };
 
 struct PlatformUserListenerPtr {
@@ -361,5 +361,21 @@ class IfstreamMatch : public std::ifstream {
 public:
     void Close();
 };
+
+#define DSF_PROFILE_EXT_STATIC_ASSERT(cond, name) typedef char dsf_profile_ext_sa_##name[(cond) ? 1 : -1]
+DSF_PROFILE_EXT_STATIC_ASSERT(sizeof(PlatformUserEvent) == 0x14, PlatformUserEvent_size);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(PlatformUserEvent, m_userId) == 8, PlatformUserEvent_m_userId);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(PlatformUserEvent, m_field10) == 0x10, PlatformUserEvent_m_field10);
+DSF_PROFILE_EXT_STATIC_ASSERT(sizeof(PlatformUserEventBatch) == 0x144, PlatformUserEventBatch_size);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(PlatformUserEventBatch, m_events) == 0, PlatformUserEventBatch_m_events);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(PlatformUserEventBatch, m_count) == 0x140, PlatformUserEventBatch_m_count);
+DSF_PROFILE_EXT_STATIC_ASSERT(sizeof(PlatformUserService) == 0x94, PlatformUserService_size);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(InputManager, m_diCount) == 0x654, InputManager_m_diCount);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(InputManager, m_xiCount) == 0x656, InputManager_m_xiCount);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_inputMgr) == 0x68, Engine_m_inputMgr);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_saveSystem) == 0x6C, Engine_m_saveSystem);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_platformUserService) == 0x370, Engine_m_platformUserService);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_hudManager) == 0x718, Engine_m_hudManager);
+#undef DSF_PROFILE_EXT_STATIC_ASSERT
 
 #endif // DSF_SPIKE_PROFILE_EXT_H

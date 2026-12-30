@@ -197,7 +197,7 @@ void VehicleInfoRecord::SetUnlockMission(const char *missionName) {
 // FUNCTION: DRIVER 0x006C5740
 void GarageManager::GroupAddCar(GarageVehicleGroup &group, int32_t vehicleId) {
     uint32_t *it = group.m_vehicles.m_ids;
-    uint32_t *end = &group.m_vehicles.m_ids[group.m_vehicles.m_count];
+    uint32_t *end = group.m_vehicles.m_ids + group.m_vehicles.m_count;
     while (it != end) {
         if (*it <= 0x12F && m_vehicleSortKeys[vehicleId] < m_vehicleSortKeys[*it]) {
             end = it;
@@ -307,7 +307,7 @@ void __cdecl GarageChallengeEntry_CopyRange(
 GarageChallengeEntryList &GarageChallengeEntryList::operator=(const GarageChallengeEntryList &rhs) {
     if (this != &rhs) {
         m_count = 0;
-        GarageChallengeEntry_CopyRange(rhs.m_entries, &rhs.m_entries[rhs.m_count], m_entries);
+        GarageChallengeEntry_CopyRange(rhs.m_entries, rhs.m_entries + rhs.m_count, m_entries);
         m_count = rhs.m_count;
     }
     return *this;

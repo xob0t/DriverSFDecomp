@@ -136,13 +136,10 @@ struct ReplayCtorUnusedScope8 {
     uint32_t m_reserved1;
 };
 
-struct ReplayEventEnvelope {
-    uint16_t             m_clientId;    // +0x00
-    uint16_t             m_flags;       // +0x02
-    float                m_timestamp;   // +0x04
-    uint32_t             m_payloadSize; // +0x08
-    ReplayEventEnvelope *m_next;        // +0x0C
-    uint32_t             m_eventType;   // +0x10
+#include "replay/ReplayEventEnvelope.h"
+
+struct ReplayGameStateEvent : public ReplayEventEnvelope {
+    uint32_t m_eventType; // +0x10 (first payload word following 16-byte envelope)
 };
 
 // Non-inlined placement operator new (Core_ReturnSecondArg @ 0x004082A0)
@@ -230,5 +227,19 @@ typedef char assert_effpool_sz[sizeof(ReplayEffectsPoolList) == 0x0B14 ? 1 : -1]
 typedef char assert_prop_id_node_sz[sizeof(PropIdToHandleNode) == 0x14 ? 1 : -1];
 typedef char assert_prop_h_node_sz[sizeof(PropHandleToIdNode) == 0x10 ? 1 : -1];
 typedef char assert_gsclient_sz[sizeof(ReplayGameStateClient) == 0x28 ? 1 : -1];
+
+#define DSF_REPLAY_GAME_STATE_STATIC_ASSERT(cond, name) typedef char dsf_replay_game_state_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayVehicleSnapshotDeformHead, m_word4) == 0x10, ReplayVehicleSnapshotDeformHead_m_word4);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayVehicleSnapshotDeformHead, m_word5) == 0x14, ReplayVehicleSnapshotDeformHead_m_word5);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayVehicleSnapshotDeformHead, m_deform) == 0x2C, ReplayVehicleSnapshotDeformHead_m_deform);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplaySystemTail, m_system) == 0, ReplaySystemTail_m_system);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplaySystemTail, m_filmDirectorCurState) == 0x4EA10, ReplaySystemTail_m_filmDirectorCurState);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplaySystemTail, m_filmDirectorNextState) == 0x4EA14, ReplaySystemTail_m_filmDirectorNextState);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(CharacterManagerSubobj, m_pedDensityMultiplier) == 0x22340, CharacterManagerSubobj_m_pedDensityMultiplier);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(CharacterManagerSubobj, m_pedFlag22420) == 0x22420, CharacterManagerSubobj_m_pedFlag22420);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(SkyManager, m_currentSkyDomeId) == 0x34, SkyManager_m_currentSkyDomeId);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(sizeof(ReplayGameStateEvent) == 0x14, ReplayGameStateEvent_size);
+DSF_REPLAY_GAME_STATE_STATIC_ASSERT(offsetof(ReplayGameStateEvent, m_eventType) == 0x10, ReplayGameStateEvent_m_eventType);
+#undef DSF_REPLAY_GAME_STATE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_GAME_STATE_H

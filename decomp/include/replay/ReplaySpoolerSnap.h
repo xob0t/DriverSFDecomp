@@ -8,17 +8,17 @@
 
 #include <stddef.h>
 
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-};
+#include "common/Vec3f.h"
 
 struct FloatInVec {
     float x;
     float y;
     float z;
     float w;
+
+    FloatInVec() {}
+    FloatInVec(float v) : x(v), y(v), z(v), w(v) {}
+    FloatInVec(float ix, float iy, float iz, float iw) : x(ix), y(iy), z(iz), w(iw) {}
 
     static inline FloatInVec Splat(float v) {
         FloatInVec r;
@@ -27,6 +27,19 @@ struct FloatInVec {
         r.z = v;
         r.w = v;
         return r;
+    }
+
+    FloatInVec operator-(const FloatInVec &rhs) const {
+        FloatInVec out;
+        out.x = x - rhs.x;
+        out.y = y - rhs.y;
+        out.z = z - rhs.z;
+        out.w = w - rhs.w;
+        return out;
+    }
+
+    FloatInVec operator/(const FloatInVec &rhs) const {
+        return FloatInVec(x / rhs.x, y / rhs.y, z / rhs.z, w / rhs.w);
     }
 
     inline float ToFloat() const {
@@ -187,5 +200,24 @@ struct ReplayGameStateFooter {
 };
 
 extern "C" int __cdecl _finite(double x);
+
+#define DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(cond, name) typedef char dsf_replay_spooler_snap_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayEngineDirectory, m_trafficSpooler) == 0x214, ReplayEngineDirectory_m_trafficSpooler);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(sizeof(TrafficSpoolerSnapshot) == 0x264, TrafficSpoolerSnapshot_size);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(TrafficSpoolerSnapshot, m_trafficVehicleCount) == 0, TrafficSpoolerSnapshot_m_trafficVehicleCount);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(TrafficSpoolerSnapshot, m_missionVehicleCount) == 0xCC, TrafficSpoolerSnapshot_m_missionVehicleCount);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(TrafficSpoolerSnapshot, m_playerVehicleModelId) == 0x260, TrafficSpoolerSnapshot_m_playerVehicleModelId);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayCityPropSnapshot, m_stateData) == 0x24, ReplayCityPropSnapshot_m_stateData);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameVehicle, m_hideReasonMask) == 0x5D8, ReplayGameVehicle_m_hideReasonMask);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameVehicle, m_variant5D9) == 0x5D9, ReplayGameVehicle_m_variant5D9);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameVehicle, m_forceOpenPanels) == 0x5E9, ReplayGameVehicle_m_forceOpenPanels);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(PropSystem, m_disabledPropTypes) == 0x120, PropSystem_m_disabledPropTypes);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(PropSystem, m_disabledPropTypeCount) == 0x148, PropSystem_m_disabledPropTypeCount);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(sizeof(ReplayGameStateFooter) == 0x44, ReplayGameStateFooter_size);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameStateFooter, m_vehicleCount) == 0, ReplayGameStateFooter_m_vehicleCount);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameStateFooter, m_skyDomeId) == 0x34, ReplayGameStateFooter_m_skyDomeId);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameStateFooter, m_pedDensityMultiplier) == 0x3C, ReplayGameStateFooter_m_pedDensityMultiplier);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayGameStateFooter, m_pedFlags) == 0x40, ReplayGameStateFooter_m_pedFlags);
+#undef DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_SPOOLER_SNAP_H

@@ -98,21 +98,21 @@ public:
 // ---------------------------------------------------------------------------
 // External Engine Services
 // ---------------------------------------------------------------------------
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-};
+#include "common/SimClock120Hz.h"
 
 class ActiveVehicles {
 public:
     void OnPlayerLeft(uint8_t playerId);
 };
 
+struct TextureSlotRef;
+
 class OnlineIconSpooler {
 public:
     void OnPlayerLeft(uint8_t playerId);
     void SetPlayerIcon(uint8_t playerId, int32_t iconId);
+    uint32_t FindIconIdForPlayer(uint8_t playerIdx);
+    void BindIconToTextureSlot(TextureSlotRef slot, uint32_t iconId);
 };
 
 class NetMsgBase {
@@ -130,9 +130,22 @@ public:
     virtual void DummyVMethod();
 };
 
+class NetObjectMgrBase;
+class NetReplicatedObject;
+template <typename T> struct ObjPtrHandle;
+
 class NetworkController {
 public:
+    void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
+    void UnregisterObjectManager(uint8_t typeTag);
+    void UnregisterObjectByPointer(NetReplicatedObject *obj);
+    void DestroyObjectImmediate(NetReplicatedObject *obj);
+    void DestroyObjectQueued(NetReplicatedObject *obj);
+    void MigrateSNOToLocal(int32_t snoId);
+    void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
+    void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
     void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
+    void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
 };
 
 class OnlineSessionBaseManager {
@@ -157,12 +170,7 @@ public:
     void ClearVehicle(uint8_t playerId);
 };
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-    T *operator->() { return ptr; }
-};
+#include "common/ServiceProxy.h"
 
 struct ScoringEngineDirectory {
     uint8_t                          m_pad_000[0x7C];
@@ -376,6 +384,17 @@ DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(OnlinePlayerManagerBase) == 0x18, Onlin
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(OnlinePlayerSlot) == 0x78, OnlinePlayerSlot_size);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlinePlayerSlot, m_vehicleSyncState) == 0, OnlinePlayerSlot_m_vehicleSyncState);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlinePlayerSlot, m_handshakeAckFlag) == 0x77, OnlinePlayerSlot_m_handshakeAckFlag);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(NetMsg_CoreStatsSnapshot) == 0x14, NetMsg_CoreStatsSnapshot_size);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_sessionState) == 0x38, OnlineSessionBaseManager_m_sessionState);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_simClock120Hz) == 0x7C, ScoringEngineDirectory_m_simClock120Hz);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_activeVehiclesManager) == 0x150, ScoringEngineDirectory_m_activeVehiclesManager);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_onlineIconSpooler) == 0x390, ScoringEngineDirectory_m_onlineIconSpooler);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_netzNetworkController) == 0x588, ScoringEngineDirectory_m_netzNetworkController);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_onlineSessionBaseMgr) == 0x630, ScoringEngineDirectory_m_onlineSessionBaseMgr);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_statisticsManager) == 0x638, ScoringEngineDirectory_m_statisticsManager);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_playerVehicleRegistry) == 0x660, ScoringEngineDirectory_m_playerVehicleRegistry);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(PlayerCoreStats) == 0x80, PlayerCoreStats_size);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(PlayerGamePlay) == 0x57C, PlayerGamePlay_size);
 #undef DSF_PLAYER_GAMEPLAY_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU19_PLAYER_GAMEPLAY_H

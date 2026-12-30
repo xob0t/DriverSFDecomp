@@ -505,6 +505,25 @@ int read() {
         self.assertEqual([f["line"] for f in unchecked], [3, 6, 8, 12])
         self.assertIn("B::Pair", unchecked[0]["evidence"])
 
+    def test_dsf_layout_assert_recognizes_sizeof_and_offsetof_only(self):
+        result = scan("", header="""
+            #define DSF_LAYOUT_ASSERT(cond, name) typedef char dsf_layout_assert_##name[(cond) ? 1 : -1]
+            struct BySize { char pad[16]; int value; };
+            DSF_LAYOUT_ASSERT(sizeof(BySize) == 20, by_size);
+            struct ByOffset { char pad[16]; int value; };
+            DSF_LAYOUT_ASSERT(offsetof(ByOffset, value) == 16, by_offset);
+            struct AlignOnly { char pad[16]; int value; };
+            DSF_LAYOUT_ASSERT(__alignof(AlignOnly) == 4, align_only);
+            struct PtrOnly { char pad[16]; int value; };
+            DSF_LAYOUT_ASSERT(sizeof(PtrOnly *) == 4, ptr_only);
+        """)
+        self.assertEqual(result["parse_errors"], {})
+        self.assertNotIn("assume", rules(result))
+        unchecked = [f for f in result["findings"] if f["rule"] == "unchecked-layout"]
+        self.assertEqual([f["line"] for f in unchecked], [7, 9])
+        self.assertIn("AlignOnly", unchecked[0]["evidence"])
+        self.assertIn("PtrOnly", unchecked[1]["evidence"])
+
     def test_include_in_namespace_keeps_file_and_layout_scope(self):
         result = scan("""namespace Lib {
             #include "sub/a.h"
@@ -792,6 +811,158 @@ class SymbolTests(unittest.TestCase):
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     self.assertEqual(audit.main(["--markdown"]), 0)
                 self.assertIn("Override boundaries", out.getvalue())
+
+
+
+class RangeIntervalTests(unittest.TestCase):
+    def assert_range_findings(self, source, expected):
+        result = scan(source)
+        self.assertEqual(result["parse_errors"], {})
+        actual = sorted((f["line"], f["rule"]) for f in result["findings"]
+                        if f["rule"] in ("shift-range", "signed-range"))
+        self.assertEqual(actual, sorted(expected), result["findings"])
+
+    def test_bounded_for_loop_shifts_and_muls(self):
+        self.assert_range_findings("""
+            #include <stdint.h>
+            void sink(int32_t);
+            void mutate(int32_t &);
+            uint32_t good_shift() {
+                uint32_t m = 0;
+                for (int32_t i = 0; i < 12; ++i) {
+                    m |= (1u << i);
+                    sink(i);
+                }
+                return m;
+            }
+            int32_t good_mul(const int32_t *a) {
+                int32_t s = 0;
+                for (int32_t i = 0; i < 2; ++i) s += a[i * 2];
+                return s;
+            }
+            uint32_t bad_upper() {
+                uint32_t m = 0;
+                for (int32_t i = 0; i < 33; ++i) m |= (1u << i);
+                return m;
+            }
+            uint32_t bad_neg() {
+                uint32_t m = 0;
+                for (int32_t i = -1; i < 3; ++i) m |= (1u << i);
+                return m;
+            }
+            uint32_t bad_mutated(int32_t n) {
+                uint32_t m = 0;
+                for (int32_t i = 0; i < 12; ++i) { i = n; m |= (1u << i); }
+                return m;
+            }
+            uint32_t bad_ref() {
+                uint32_t m = 0;
+                for (int32_t i = 0; i < 12; ++i) { mutate(i); m |= (1u << i); }
+                return m;
+            }
+            uint32_t bad_goto(bool flag) {
+                uint32_t m = 0;
+                if (flag) goto inside;
+                for (int32_t i = 0; i < 12; ++i) { inside: m |= (1u << i); }
+                return m;
+            }
+            int32_t bad_signed_shift31() {
+                int32_t m = 0;
+                for (int32_t i = 0; i < 32; ++i) m |= (1 << i);
+                return m;
+            }
+        """, [
+            (20, "shift-range"),
+            (25, "shift-range"),
+            (30, "shift-range"),
+            (35, "shift-range"),
+            (41, "shift-range"),
+            (46, "signed-range"),
+        ])
+
+    def test_masked_and_local_shift_ranges(self):
+        self.assert_range_findings("""
+            #include <stdint.h>
+            uint8_t good_rle(int32_t bitIdx, bool bitVal, uint8_t cur) {
+                int32_t shift = 7 - (bitIdx & 7);
+                return (uint8_t)((cur & ~(1 << shift)) | ((uint8_t)bitVal << shift));
+            }
+            uint32_t good_mask31(int32_t n) { return 1u << (n & 31); }
+            uint64_t good_mask63(int32_t n) { return 1ULL << (n & 63); }
+            uint32_t bad_mask32(int32_t n) { return 1u << (n & 32); }
+            uint32_t bad_plus1(int32_t n) { return 1u << ((n & 31) + 1); }
+            int32_t bad_signed_lhs(int32_t x, int32_t k) {
+                int32_t shift = 7 - (k & 7);
+                return x << shift;
+            }
+            int32_t bad_signed_one_31(int32_t k) {
+                int32_t shift = k & 31;
+                return 1 << shift;
+            }
+            uint32_t bad_addr_escape(int32_t k, int32_t *&out) {
+                int32_t shift = 7 - (k & 7);
+                out = &shift;
+                return 1u << shift;
+            }
+            uint32_t bad_cond_mutate(int32_t k, bool c) {
+                int32_t shift = 7 - (k & 7), other = 40;
+                (c ? shift : other) = 40;
+                return 1u << shift;
+            }
+        """, [
+            (9, "shift-range"),
+            (10, "shift-range"),
+            (13, "signed-range"),
+            (17, "signed-range"),
+            (22, "shift-range"),
+            (27, "shift-range"),
+        ])
+
+    def test_division_and_narrow_promotion_signed_muls(self):
+        self.assert_range_findings("""
+            #include <stdint.h>
+            struct Iter {
+                int32_t *p;
+                Iter operator+(int32_t n) const;
+                Iter operator-(int32_t n) const;
+                int32_t operator-(Iter o) const;
+            };
+            struct Time { uint8_t hour, minute, second; };
+            Iter good_median(Iter first, Iter last) {
+                int32_t step = (last - first + 1) / 8;
+                return first + 2 * step;
+            }
+            int32_t good_time(Time t) {
+                return t.second + (t.minute + t.hour * 60) * 60;
+            }
+            int32_t bad_factor(int32_t x) {
+                int32_t step = x / 8;
+                return 9 * step;
+            }
+            int32_t bad_mutated(int32_t x, int32_t y) {
+                int32_t step = x / 8;
+                step = y;
+                return 2 * step;
+            }
+            int32_t bad_wide_uint16(uint16_t a) {
+                return a * 65536;
+            }
+            int32_t bad_unbounded(int32_t hole) {
+                return 2 * hole;
+            }
+            struct RefMut { RefMut(int32_t &r) { r = 0x40000000; } };
+            int32_t bad_ctor_ref(int32_t x) {
+                int32_t step = x / 8;
+                RefMut m(step);
+                return 2 * step;
+            }
+        """, [
+            (19, "signed-range"),
+            (24, "signed-range"),
+            (27, "signed-range"),
+            (30, "signed-range"),
+            (36, "signed-range"),
+        ])
 
 
 if __name__ == "__main__":

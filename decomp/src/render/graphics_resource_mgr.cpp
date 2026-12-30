@@ -588,30 +588,28 @@ static __forceinline uint32_t *UidHashMap_GetOrInsertImpl(UidHashMap<Buckets, Ca
     return &node->value;
 }
 
-// In-TU definitions (unannotated; match targets 0x00BAE180 / 0x00BAE280 live in wip.cpp)
-// Required in this TU so VC9 interprocedural alias analysis proves Find(&uid) does not mutate uid
-// for 0x00BAC3A0 (ReleaseDynamicMesh) and 0x00BAC530 (ReleaseDynamicTexture).
+static __forceinline uint32_t UidHashMap_HashKey(uint64_t k) {
+    return static_cast<uint32_t>(k) ^ static_cast<uint32_t>(k >> 32);
+}
+
 template <int Buckets, int Capacity>
-static __forceinline UidHashIter UidHashMap_FindImpl_InTu(UidHashMap<Buckets, Capacity> *self, const uint64_t *key) {
-    uint64_t k = *key;
-    uint32_t lo = static_cast<uint32_t>(k);
-    uint32_t hi = static_cast<uint32_t>(k >> 32);
-    uint32_t bucket = (hi ^ lo) % static_cast<uint32_t>(Buckets);
+static __forceinline UidHashIter UidHashMap_FindImpl(UidHashMap<Buckets, Capacity> *self, const uint64_t *key) {
+    uint32_t bucket = UidHashMap_HashKey(*key) % static_cast<uint32_t>(Buckets);
     UidHashNode *cur = self->buckets[bucket];
-    for (; cur != 0; cur = cur->bucket_next) {
-        if (cur->key == k) {
-            break;
-        }
+    while (cur != 0 && cur->key != *key) {
+        cur = cur->bucket_next;
     }
     return UidHashIter(cur);
 }
 
+// FUNCTION: DRIVER 0x00BAE180
 template <> __declspec(noinline) UidHashIter UidHashMap<257, 256>::Find(const uint64_t *key) {
-    return UidHashMap_FindImpl_InTu(this, key);
+    return UidHashMap_FindImpl(this, key);
 }
 
+// FUNCTION: DRIVER 0x00BAE280
 template <> __declspec(noinline) UidHashIter UidHashMap<1031, 1024>::Find(const uint64_t *key) {
-    return UidHashMap_FindImpl_InTu(this, key);
+    return UidHashMap_FindImpl(this, key);
 }
 
 // FUNCTION: DRIVER 0x00BAE0D0
@@ -731,5 +729,19 @@ __declspec(noinline) void ResourceManager::ReleaseHandlePair(uint64_t uid) {
             }
             hash_map.Remove(uid);
         }
+    }
+}
+
+// FUNCTION: DRIVER 0x006BDCA0
+void ResourceManager::ResolveInPlaceAny(void *handle_pair) {
+    uint64_t uid;
+    memcpy(&uid, handle_pair, sizeof(uid));
+    if ((uid >> 63) != 1ULL) {
+        ResourceSlotNode *slot = FindTyped(uid, 0x594E415Fu);
+        void *resolved = (slot == 0) ? static_cast<void *>(slot) : *slot->holder;
+        struct ResolvedHandle { void *ptr; uint32_t sentinel; };
+        const uint32_t sentinel = 0xFFFFFFFFu;
+        memcpy(handle_pair, &resolved, sizeof(resolved));
+        memcpy(static_cast<unsigned char *>(handle_pair) + offsetof(ResolvedHandle, sentinel), &sentinel, sizeof(sentinel));
     }
 }

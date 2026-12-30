@@ -39,9 +39,14 @@ typedef struct dsf_mat44f {
     dsf_vec4f row[4];
 } dsf_mat44f;
 
+typedef struct dsf_ZapLevel {
+    int32_t m_value;
+} dsf_ZapLevel;
+
 DSF_STATIC_ASSERT(sizeof(ptr32_t) == 4, "ptr32_t must be 4 bytes");
 DSF_STATIC_ASSERT(sizeof(dsf_vec3f) == 12, "dsf_vec3f must be 12 bytes");
 DSF_STATIC_ASSERT(sizeof(dsf_vec4f) == 16, "dsf_vec4f must be 16 bytes");
 DSF_STATIC_ASSERT(sizeof(dsf_mat44f) == 64, "dsf_mat44f must be 64 bytes");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapLevel) == 4, "dsf_ZapLevel must be 4 bytes");
 
 #endif /* DSF_RE_TYPES_H */

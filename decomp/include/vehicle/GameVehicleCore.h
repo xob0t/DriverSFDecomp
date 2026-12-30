@@ -9,18 +9,9 @@
 class GameVehicle;
 class CarrierTrajectory;
 
-struct VehicleHandle {
-    GameVehicle *ptr;
-    VehicleHandle() : ptr(0) {}
-    VehicleHandle(GameVehicle *p) : ptr(p) {}
-};
+#include "vehicle/VehicleHandle.h"
 
-struct VehicleRefHandle {
-    GameVehicle *ptr;
-    VehicleRefHandle() : ptr(0) {}
-    VehicleRefHandle(GameVehicle *p) : ptr(p) {}
-    VehicleRefHandle(const VehicleRefHandle &o) : ptr(o.ptr) {}
-};
+#include "vehicle/VehicleTrailComponent.h"
 
 struct TrajectoryHandle {
     CarrierTrajectory *ptr;
@@ -30,27 +21,19 @@ struct TrajectoryHandle {
 };
 
 struct GunTargetHandle {
-    uint32_t id;
+    int32_t id;
     GunTargetHandle() : id(0) {}
-    GunTargetHandle(uint32_t v) : id(v) {}
+    GunTargetHandle(uint32_t v) : id(static_cast<int32_t>(v)) {}
+    bool operator==(const GunTargetHandle &rhs) const { return id == rhs.id; }
 };
 
-struct PhysicsVehicleHandle {
-    PhysicsVehicle *ptr;
-    PhysicsVehicleHandle() : ptr(0) {}
-    PhysicsVehicleHandle(PhysicsVehicle *p) : ptr(p) {}
-};
-
-class VehicleTrailComponent {
-public:
-    void SetTrailColor(VehicleRefHandle veh, int32_t ownerId, const Vec4f *color);
-    void SetInterceptedTrailsColor(VehicleHandle veh, const Vec4f *color);
-    void SnapTransform(Mat44f worldMatrix);
-};
+#include "vehicle/PhysicsVehicleHandle.h"
 
 class VehicleCarrierControlProxy {
 public:
+    TrajectoryHandle GetTrajectory() const;
     void SetTrajectory(TrajectoryHandle trajectory);
+    float GetSpeedAtTime(float time) const;
 };
 
 class TowingLink {
@@ -69,32 +52,7 @@ struct VehicleAlertFxComponent {
     uint8_t      m_activeFlagMask;  // +0x04
 };
 
-struct GameVehicleTuningOverrides {
-    float    m_softnessOverride;                // +0x00 (+0xB0)
-    float    m_damageReceivedMultiplier;        // +0x04 (+0xB4)
-    float    m_damageDealtMultiplier;           // +0x08 (+0xB8)
-    float    m_criticalDamageThresholdOverride; // +0x0C (+0xBC)
-    float    m_maxAllowedDamage;                // +0x10 (+0xC0)
-    float    m_singleImpactDamageCap;           // +0x14 (+0xC4)
-    float    m_forcedSteeringOverride;          // +0x18 (+0xC8)
-    float    m_forwardSpeedCap;                 // +0x1C (+0xCC)
-    float    m_performanceMultiplier;           // +0x20 (+0xD0)
-    float    m_physicsParam1;                   // +0x24 (+0xD4)
-    float    m_physicsParam2;                   // +0x28 (+0xD8)
-    float    m_emergencyBrakeDecelTime;         // +0x2C (+0xDC)
-    float    m_emergencyBrakePrevSpeed;         // +0x30 (+0xE0)
-    float    m_collisionDampingScale;           // +0x34 (+0xE4)
-    float    m_postCollisionSpinDamping;        // +0x38 (+0xE8)
-    uint16_t m_hasSoftnessOverride : 1;         // +0x3C bit 0
-    uint16_t m_bit1 : 1;                        // +0x3C bit 1
-    uint16_t m_hasMaxAllowedDamage : 1;         // +0x3C bit 2
-    uint16_t m_bits3_7 : 5;                     // +0x3C bits 3..7
-    uint16_t m_disableVisualDeformation : 1;    // +0x3C bit 8
-    uint16_t m_bits9_15 : 7;                    // +0x3C bits 9..15
-    uint8_t  m_pad_3E[0x02];
-
-    bool HasMaxAllowedDamage() const { return m_hasMaxAllowedDamage != 0; }
-};
+#include "vehicle/GameVehicleTuningOverrides.h"
 
 struct RenderPoseBlock {
     uint32_t m_data;
@@ -137,6 +95,7 @@ public:
     bool8_t                     m_isCutscenePhysicsLocked;  // +0x5EB
     uint8_t                     m_pad_5EC[0x08];
 
+    uint32_t GetWheelsInContactCount() const;
     void SetTrailColour(int32_t ownerId, const Vec4f *color);
     void SetTrailColourForVehicle(VehicleHandle veh, const Vec4f *color);
     bool8_t IsZappableType() const;
@@ -178,5 +137,16 @@ public:
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_dynamicActor) == 0x53C, gv_core_dynamic_actor);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_simMode) == 0x544, gv_core_sim_mode);
 #undef DSF_DECOMP_STATIC_ASSERT
+
+#include <stddef.h>
+#define DSF_GAME_VEH_CORE_STATIC_ASSERT(cond, name) typedef char dsf_game_veh_core_sa_##name[(cond) ? 1 : -1]
+DSF_GAME_VEH_CORE_STATIC_ASSERT(sizeof(GameVehicleTuningOverrides) == 0x40, GameVehicleTuningOverrides_size);
+DSF_GAME_VEH_CORE_STATIC_ASSERT(offsetof(GameVehicleTuningOverrides, m_softnessOverride) == 0, GameVehicleTuningOverrides_m_softnessOverride);
+DSF_GAME_VEH_CORE_STATIC_ASSERT(offsetof(GameVehicleTuningOverrides, m_postCollisionSpinDamping) == 0x38, GameVehicleTuningOverrides_m_postCollisionSpinDamping);
+DSF_GAME_VEH_CORE_STATIC_ASSERT(sizeof(TowingLink) == 0x78, TowingLink_size);
+DSF_GAME_VEH_CORE_STATIC_ASSERT(offsetof(TowingLink, m_tractor) == 0, TowingLink_m_tractor);
+DSF_GAME_VEH_CORE_STATIC_ASSERT(offsetof(TowingLink, m_trailer) == 4, TowingLink_m_trailer);
+DSF_GAME_VEH_CORE_STATIC_ASSERT(offsetof(TowingLink, m_isCoupled) == 0x75, TowingLink_m_isCoupled);
+#undef DSF_GAME_VEH_CORE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_GAME_VEHICLE_CORE_H

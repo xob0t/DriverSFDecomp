@@ -147,7 +147,7 @@ VisMaskCursor ShiftSectorVisibility::ResolveSelection() {
 // FUNCTION: DRIVER 0x00580F40
 VisMaskCursor ShiftSectorVisibility::GetExpandedMask(int32_t slotIndex) {
     if (m_hasExpandedMask != 0 && g_ShiftSectorVisibility_UseExpandedCache != 0 && g_ShiftSectorVisibility_Enabled != 0) {
-        return VisMaskCursor(&g_ShiftVisExpandedMaskCache[(slotIndex * 0x20 + m_selectedNeighborIndex) * 0x100]);
+        return VisMaskCursor(&g_ShiftVisExpandedMaskCache[(static_cast<uint32_t>(slotIndex) * 0x20u + m_selectedNeighborIndex) * 0x100u]);
     }
     return VisMaskCursor(g_ShiftSectorVisibility_AllOnesPtr);
 }
@@ -633,4 +633,34 @@ ShiftSceneTracking *ShiftSceneTracking::ScalarDeletingDtor(uint8_t flags) {
         GameAllocator_Free(this);
     }
     return this;
+}
+
+static __forceinline uint32_t DecodeNextNibble(const uint8_t **cursor, int32_t *phase) {
+    uint32_t r;
+    if (*phase == 0) {
+        *phase = 1;
+        r = static_cast<uint32_t>(**cursor) >> 4;
+    } else {
+        r = static_cast<uint32_t>(**cursor) & 0xFu;
+        ++(*cursor);
+        *phase = 0;
+    }
+    return r;
+}
+
+// FUNCTION: DRIVER 0x00580B70
+uint32_t __fastcall ShiftSectorVisibility_DecodeRleNibbleCount(const uint8_t **cursor, int32_t *nibblePhase) {
+    uint32_t n0 = DecodeNextNibble(cursor, nibblePhase);
+    if (n0 == 0xEu) {
+        uint32_t hi = DecodeNextNibble(cursor, nibblePhase);
+        uint32_t lo = DecodeNextNibble(cursor, nibblePhase);
+        return (hi << 4) + lo + 0xEu;
+    }
+    if (n0 == 0xFu) {
+        uint32_t acc = DecodeNextNibble(cursor, nibblePhase);
+        acc = (acc << 4) + DecodeNextNibble(cursor, nibblePhase);
+        acc = (acc << 4) + DecodeNextNibble(cursor, nibblePhase);
+        return acc + 0x10Du;
+    }
+    return n0;
 }

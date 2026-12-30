@@ -540,3 +540,38 @@ CutsceneTrackPtr __cdecl CutsceneParticleTrack_Create(uint32_t trackUid, Cutscen
 uint32_t CutsceneParticleTrack::GetFieldCC() {
     return m_fieldCC;
 }
+
+// FUNCTION: DRIVER 0x0082CB90
+Vec4fOps CutscenePropTrack::GetStartVelocity() const {
+    Vec4fOps out;
+    out = Vec4fOps(m_startVelocity[0], m_startVelocity[1], m_startVelocity[2], 0.0f);
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0082E0C0 SIZE 0x50
+uint16_t CutsceneVehicleTrack::GetPassengerModelId(int32_t seatIndex) const {
+    uint16_t result = 5;
+    switch (seatIndex) {
+    case 0:
+        result = static_cast<uint16_t>(m_passengerModels[0]);
+        break;
+    case 1:
+        result = static_cast<uint16_t>(m_passengerModels[1]);
+        break;
+    case 2:
+        result = static_cast<uint16_t>(m_passengerModels[2]);
+        break;
+    case 3:
+        result = static_cast<uint16_t>(m_passengerModels[3]);
+        break;
+    default:
+        break;
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00830EA0
+void CutsceneCoronaTrack::Activate() {
+    CutsceneTrackBase::Activate();
+    m_coronaHandle = -1;
+}

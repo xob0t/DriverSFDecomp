@@ -35,3 +35,9 @@ inline DamageFakerVehicleList::~DamageFakerVehicleList() {
 // in their owning TU as well as in the scalar deleting wrappers.
 template SelfRightVehicleList *DeleteVehicleList(SelfRightVehicleList *, uint32_t);
 template DamageFakerVehicleList *DeleteVehicleList(DamageFakerVehicleList *, uint32_t);
+
+// Kept in this TU so the manager count in vehicle_swap_leaves.cpp calls it out of line.
+// FUNCTION: DRIVER 0x008A0E70
+bool InterceptingVehicleTrail::IsInterceptedBy(GameVehicle *veh) const {
+    return m_interceptingVehicle == veh;
+}

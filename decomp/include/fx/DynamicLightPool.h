@@ -225,35 +225,7 @@ struct GameVehicle {
 };
 
 // RenderView virtual interface
-struct RenderView {
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void vslot24();
-    virtual void vslot28();
-    virtual void vslot2C();
-    virtual void vslot30();
-    virtual void vslot34();
-    virtual void vslot38();
-    virtual void vslot3C();
-    virtual void vslot40();
-    virtual void vslot44();
-    virtual void vslot48();
-    virtual void vslot4C();
-    virtual void vslot50(); // +0x50
-    virtual void vslot54();
-    virtual void vslot58();
-    virtual void vslot5C();
-    virtual void vslot60();
-    virtual void vslot64();
-    virtual uint32_t GetRenderTargetHandle(); // +0x68
-};
+#include "render/RenderView.h"
 
 // 20-byte draw state struct used in ProjectedQuadPool::Draw
 struct QuadDrawOptions {
@@ -359,5 +331,50 @@ struct DebrisManager {
     void RaycastClusterGround(int32_t clusterIdx, void *param2, DebrisTransformBuffer **param3);
     void UpdateGroundRaycasts(void *param2, DebrisTransformBuffer **param3);
 };
+
+#define DSF_DYN_LIGHT_POOL_STATIC_ASSERT(cond, name) typedef char dsf_dyn_light_pool_sa_##name[(cond) ? 1 : -1]
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(Engine, graphics_manager) == 0xC, Engine_graphics_manager);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightDesc) == 0x44, DynamicLightDesc_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, light_id) == 0, DynamicLightDesc_light_id);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, local_position) == 0x4, DynamicLightDesc_local_position);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, color_rgba) == 0x14, DynamicLightDesc_color_rgba);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, direction_or_params) == 0x24, DynamicLightDesc_direction_or_params);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, attached_vehicle) == 0x34, DynamicLightDesc_attached_vehicle);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, intensity_or_radius) == 0x38, DynamicLightDesc_intensity_or_radius);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, duration_seconds) == 0x3C, DynamicLightDesc_duration_seconds);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightDesc, bucket_index) == 0x40, DynamicLightDesc_bucket_index);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightEntry) == 0x58, DynamicLightEntry_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightEntry, desc) == 0, DynamicLightEntry_desc);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightEntry, world_position) == 0x44, DynamicLightEntry_world_position);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightEntry, remaining_ticks) == 0x54, DynamicLightEntry_remaining_ticks);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(QuadDrawOptions) == 0x14, QuadDrawOptions_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, mode) == 0, QuadDrawOptions_mode);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, flags) == 0x4, QuadDrawOptions_flags);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, b08) == 0x8, QuadDrawOptions_b08);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, w0A) == 0xA, QuadDrawOptions_w0A);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, w0C) == 0xC, QuadDrawOptions_w0C);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, w0E) == 0xE, QuadDrawOptions_w0E);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, w10) == 0x10, QuadDrawOptions_w10);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, b12) == 0x12, QuadDrawOptions_b12);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightGeometryBuilder) == 0x1C, DynamicLightGeometryBuilder_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightBucket) == 0x598, DynamicLightBucket_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightBucket, entries) == 0, DynamicLightBucket_entries);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightBucket, count) == 0x580, DynamicLightBucket_count);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightBucket, resource_uid) == 0x588, DynamicLightBucket_resource_uid);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightBucket, needs_sort) == 0x590, DynamicLightBucket_needs_sort);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightPoolManager) == 0x10E8, DynamicLightPoolManager_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(RenderBoundsBox, origin) == 0, RenderBoundsBox_origin);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(RenderBoundsBox, axis_extents) == 0x10, RenderBoundsBox_axis_extents);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DebrisTransformBuffer) == 0x6820, DebrisTransformBuffer_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisTransformBuffer, cluster_counts) == 0, DebrisTransformBuffer_cluster_counts);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisTransformBuffer, transforms) == 0x20, DebrisTransformBuffer_transforms);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DebrisManager) == 0x191A0, DebrisManager_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisManager, pending_spawn_origin) == 0x58E0, DebrisManager_pending_spawn_origin);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisManager, pending_spawn_queued) == 0x5918, DebrisManager_pending_spawn_queued);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisManager, reset_requested) == 0x5929, DebrisManager_reset_requested);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisManager, has_active_debris) == 0x592A, DebrisManager_has_active_debris);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DebrisManager, buffers) == 0x5940, DebrisManager_buffers);
+#undef DSF_DYN_LIGHT_POOL_STATIC_ASSERT
 
 #endif // DSF_DECOMP_DYNAMIC_LIGHT_POOL_H

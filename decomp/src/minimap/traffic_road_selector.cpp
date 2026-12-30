@@ -84,18 +84,14 @@ FixedPoolIntrusiveList<TrafficVehicle *, 50>::FixedPoolIntrusiveList(
 KeyedMap16Val &KeyedMap16::OperatorIndex(const int32_t &key) {
     union {
         KeyedMap16Range range;
-        struct {
-            int32_t m_key;
-            void   *m_value;
-        } entry;
+        uint8_t         entryStorage[sizeof(KeyedMap16Entry)];
     } u;
     EqualRange(&u.range, key);
     KeyedMap16Node *it = u.range.first;
     if (it == u.range.second) {
         KeyedMap16Val v;
-        u.entry.m_key = key;
-        u.entry.m_value = v.m_ptr;
-        it = Insert(it, *reinterpret_cast<const KeyedMap16Entry *>(&u.entry)).node;
+        KeyedMap16Entry *entry = new (&u.entryStorage) KeyedMap16Entry(key, v);
+        it = Insert(it, *entry).node;
     }
     return it->entry.m_value;
 }
@@ -169,7 +165,7 @@ TrafficRoadIter TrafficRoadPool::InsertBefore(TrafficRoadIter pos, const Traffic
 
 // FUNCTION: DRIVER 0x00771690
 int32_t __cdecl TrafficRoadKey_Encode(const RoadDirPair *pair) {
-    return pair->second + static_cast<int32_t>(pair->first - g_TrafficSettingsTable->m_roadSegments) * 2;
+    return static_cast<int32_t>(pair->second + static_cast<uint32_t>(pair->first - g_TrafficSettingsTable->m_roadSegments) * 2u);
 }
 
 // FUNCTION: DRIVER 0x00771720
@@ -273,7 +269,7 @@ static __forceinline PinnedRoadNode *FindInBucket(PinnedRoadNode *cur, uint32_t 
 
 // FUNCTION: DRIVER 0x00772270
 bool TrafficRoadSelector::PinRoad(const RoadDirPair *pair) {
-    uint32_t key = static_cast<uint32_t>(pair->second + static_cast<int32_t>(pair->first - g_TrafficSettingsTable->m_roadSegments) * 2);
+    uint32_t key = pair->second + static_cast<uint32_t>(pair->first - g_TrafficSettingsTable->m_roadSegments) * 2u;
     PinnedRoadNode *node = FindInBucket(m_pinnedRoads.m_index.m_buckets[key % 37u], key);
     if (node != 0) {
         ++node->m_value;
@@ -716,7 +712,7 @@ TrafficByteHelper::TrafficByteHelper() : m_flag(0) {
 
 // FUNCTION: DRIVER 0x00774570
 int32_t __cdecl TrafficVehicle_ComputeSeed(int32_t a, int32_t b) {
-    return (a + 1) * (b + 1) * 0x3067;
+    return static_cast<int32_t>((static_cast<uint32_t>(a) + 1u) * (static_cast<uint32_t>(b) + 1u) * 0x3067u);
 }
 
 // FUNCTION: DRIVER 0x007750E0
@@ -770,3 +766,7 @@ void TrafficVehicle::SetHiddenState(bool8_t hidden) {
         m_gameVehicle->ClearTrailerSyncFlags(1);
     }
 }
+
+#define DSF_TRAFFIC_ROAD_SEL_CPP_STATIC_ASSERT(cond, name) typedef char dsf_traffic_road_sel_cpp_sa_##name[(cond) ? 1 : -1]
+DSF_TRAFFIC_ROAD_SEL_CPP_STATIC_ASSERT(sizeof(TrafficRoadCopyAnchor) == 0x2804, TrafficRoadCopyAnchor_size);
+#undef DSF_TRAFFIC_ROAD_SEL_CPP_STATIC_ASSERT

@@ -296,6 +296,27 @@ Vec4 VehicleTrajectoryBuffer::ComputeFiniteDiffVelocityAtIndex(int32_t index) co
     return vel;
 }
 
+// FUNCTION: DRIVER 0x008F1920
+Vec4 VehicleTrajectoryBuffer::ComputeLinearAccelAtIndex(uint32_t index) const {
+    Vec4 vCur;
+    Vec4 vNext;
+    uint32_t lastIdx = m_sampleCount - 2;
+    if (index >= lastIdx) {
+        vNext = ComputeFiniteDiffVelocityAtIndex(lastIdx);
+        if (m_sampleCount > 2) {
+            vCur = ComputeFiniteDiffVelocityAtIndex(m_sampleCount - 3);
+        } else {
+            vCur = Vec4(0.0f, 0.0f, 0.0f, 0.0f);
+        }
+    } else {
+        vNext = ComputeFiniteDiffVelocityAtIndex(index + 1);
+        vCur = ComputeFiniteDiffVelocityAtIndex(index);
+    }
+    Vec4 accel;
+    accel = (vNext - vCur) * m_invSampleDt;
+    return accel;
+}
+
 // FUNCTION: DRIVER 0x008F24D0
 Vec4 VehicleTrajectoryBuffer::SampleTangentAtIndex(int32_t index, float alpha) const {
     if (g_TrajectoryUseCubicTangent && m_flags[5]) {

@@ -19,6 +19,16 @@ public:
     VehicleManager *m_gameVehicleManager; // +0x794
 };
 
+#define DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(cond, name) typedef char dsf_replay_system_cpp_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, Engine_m_simClock120Hz);
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, Engine_m_spoolSystem);
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_replaySystem) == 0x22C, Engine_m_replaySystem);
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, Engine_m_cameraSystem);
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_profileManager) == 0x36C, Engine_m_profileManager);
+DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, Engine_m_gameVehicleManager);
+#undef DSF_REPLAY_SYSTEM_CPP_STATIC_ASSERT
+
 inline VehicleManager *GetGameVehicleManager() {
     return GetEngineSingleton()->m_gameVehicleManager;
 }
@@ -37,7 +47,7 @@ void ReplaySystem::TrimClipEnd(float endTime) {
     if (header != 0) {
         m_directorTrack.DeserializeRecordedEntries(
             header->m_metadataPayload,
-            header->m_seekPoints[0].m_time
+            header->m_seekPoints[0].m_timeKey
         );
     }
     m_directorTrack.TrimStart(GetActiveStartTime());
@@ -115,11 +125,11 @@ float ReplaySystem::GetPrevSeekTime(float time, bool inclusive) const {
     uint32_t endIdx = m_trimEndSeekIdx;
     for (uint32_t i = m_trimStartSeekIdx + 1; i <= endIdx; ++i) {
         const ReplaySeekPoint *pt = &GetActiveStreamHeader()->m_seekPoints[i];
-        if ((inclusive ? (pt->m_time <= time) : (pt->m_time < time)) && pt->m_time > best->m_time) {
+        if ((inclusive ? (pt->m_timeKey <= time) : (pt->m_timeKey < time)) && pt->m_timeKey > best->m_timeKey) {
             best = pt;
         }
     }
-    return best->m_time;
+    return best->m_timeKey;
 }
 
 // FUNCTION: DRIVER 0x00738C10
@@ -138,11 +148,11 @@ float ReplaySystem::GetNextSeekTime(float time, bool inclusive) const {
     const ReplaySeekPoint *best = &m_activeStream->m_header.m_seekPoints[endIdx];
     for (uint32_t i = startIdx; i < endIdx; ++i) {
         const ReplaySeekPoint *pt = &GetActiveStreamHeader()->m_seekPoints[i];
-        if ((inclusive ? (pt->m_time >= time) : (pt->m_time > time)) && pt->m_time < best->m_time) {
+        if ((inclusive ? (pt->m_timeKey >= time) : (pt->m_timeKey > time)) && pt->m_timeKey < best->m_timeKey) {
             best = pt;
         }
     }
-    return best->m_time;
+    return best->m_timeKey;
 }
 
 // FUNCTION: DRIVER 0x00738CE0

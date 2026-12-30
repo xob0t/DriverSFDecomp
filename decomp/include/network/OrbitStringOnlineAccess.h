@@ -7,6 +7,7 @@
 
 #include "ui/PauseMenuState.h"
 #include "common/dsf_base.h"
+#include "common/MspaceTable.h"
 #include "network/NetworkEvent.h"
 #include "network/OnlineDialogOverlay.h"
 #include "network/CallbackTrackerList.h"
@@ -214,18 +215,8 @@ typedef char assert_CallbackHandle_size[sizeof(CallbackHandle) == 0x14 ? 1 : -1]
 typedef char assert_CallbackHandle_tracker[offsetof(CallbackHandle, m_tracker) == 0x10 ? 1 : -1];
 
 // =========================================================================
-// MspaceTable & NetworkMemoryAllocator
+// NetworkMemoryAllocator
 // =========================================================================
-
-class MspaceTable {
-public:
-    void *m_mspaces[7];
-
-    bool CreateSlot(uint32_t capacity, int32_t slot, bool threadSafe);
-    void SetSlotThreadSafe(int32_t slot, bool threadSafe);
-};
-
-extern MspaceTable *g_HeapManager;
 
 typedef void *(__cdecl *AllocFn)(size_t);
 typedef void *(__cdecl *ReallocFn)(void *, size_t);

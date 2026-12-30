@@ -1,4 +1,5 @@
 #include "vehicle/GameVehicleCore.h"
+#include "vehicle/VehicleDynamicsLeaves.h"
 
 // TODO(match): DRIVER 0x008CF000 (currently fz=89.8% in spike)
 
@@ -158,7 +159,7 @@ VehicleHandle GameVehicle::GetRecentAggressorVehicle() const {
     if (m_dynamicActor != 0) {
         return m_dynamicActor->GetCollisionBlameAttacker();
     }
-    return VehicleHandle();
+    return VehicleHandle(0);
 }
 
 // FUNCTION: DRIVER 0x008CF520
@@ -193,12 +194,12 @@ float GameVehicle::GetSpecParam_2EA4() const {
 
 // FUNCTION: DRIVER 0x008CFB10
 float GameVehicle::GetSoftness() const {
-    return m_tuning.m_hasSoftnessOverride ? m_tuning.m_softnessOverride : 1.0f;
+    return m_tuning.m_flags.GetBit(0) ? m_tuning.m_softnessOverride : 1.0f;
 }
 
 // FUNCTION: DRIVER 0x008CFEF0
 float GameVehicle::GetMaxAllowedDamage() const {
-    const uint8_t hasOverride = m_tuning.m_hasMaxAllowedDamage;
+    const uint8_t hasOverride = static_cast<uint8_t>(m_tuning.m_flags.GetBit2Shift());
     return hasOverride ? m_tuning.m_maxAllowedDamage : 1.0f;
 }
 
@@ -239,10 +240,26 @@ void GameVehicle::ResetDamageDealtMultiplier() {
 
 // FUNCTION: DRIVER 0x008D00C0
 bool GameVehicle::IsVisualDeformationDisabled() const {
-    return m_tuning.m_disableVisualDeformation != 0;
+    return m_tuning.m_flags.GetBit(8);
 }
 
 // FUNCTION: DRIVER 0x008D0380
 GameVehicleTuningOverrides *GameVehicle::GetTuningOverrides() {
     return &m_tuning;
+}
+
+// FUNCTION: DRIVER 0x008DB450
+__declspec(noinline) uint32_t DynamicVehicleActor::GetWheelsInContactCount() const {
+    if (m_physicsVehicle->m_vehicleDynamics != 0) {
+        return m_physicsVehicle->m_vehicleDynamics->GetWheelsInContactCountThunk();
+    }
+    return m_physicsVehicle->m_vehicleSpec->m_wheelCount;
+}
+
+// FUNCTION: DRIVER 0x008CE530
+uint32_t GameVehicle::GetWheelsInContactCount() const {
+    if (m_simMode == 3) {
+        return m_dynamicActor->GetWheelsInContactCount();
+    }
+    return m_vehicleSpec->m_wheelCount;
 }

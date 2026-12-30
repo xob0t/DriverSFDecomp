@@ -35,11 +35,7 @@ class MenuScreenListProvider;
 // Basic Math & Pending Resource Types
 // =========================================================================
 
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-};
+#include "common/Vec3f.h"
 
 struct MmDkPropMode {
     int32_t m_mode;
@@ -55,10 +51,7 @@ struct TextureInfo {
     uint32_t m_unk14;
 }; // size = 0x18
 
-struct PendingUidPair {
-    uint32_t lo;
-    uint32_t hi;
-};
+#include "common/PendingUidPair.h"
 
 // =========================================================================
 // External Globals & Free Functions
@@ -95,19 +88,11 @@ public:
     bool8_t Find(uint64_t uid, TextureInfo *outInfo);
 };
 
-class PlatformHost {
-public:
-    DSF_VSLOT_PAD_4(p0);
-    DSF_VSLOT_PAD_4(p1);
-    DSF_VSLOT_PAD_4(p2);
-    virtual void p3_0(); // +0x30
-    virtual void p3_1(); // +0x34
-    virtual void p3_2(); // +0x38
-    virtual int32_t GetRegionCode(); // +0x3C (slot 15)
-};
+#include "common/PlatformHost.h"
 
 class UplayManager {
 public:
+    void ResetRewardsSyncState();
     bool8_t IsUplayEnabledForRegion();
 };
 
@@ -115,6 +100,7 @@ class FrontendOverlayManager {
 public:
     uint8_t  _pad_04[0x1277C];
     uint32_t m_inputBlockLayerMask; // +0x12780
+    uint8_t  _pad_12784[0x13C];     // +0x12784..+0x128BF (PC 1.04 0x006C9160: new(0x128C0))
 
     DSF_VSLOT_PAD_16(f0);
     DSF_VSLOT_PAD_4(f1);
@@ -201,20 +187,14 @@ struct MmDkResourceEntry {
     MmDkIResBase *m_resource; // +0x1C
 };
 
-class MmDkResourceManager {
-public:
-    virtual void VSlot00();
-    virtual void VSlot01();
-    virtual void VSlot02();
-    virtual void VSlot03();
-    virtual void VSlot04();
-    virtual MmDkResourceEntry *FindResource(const char *name, int32_t resType, int32_t flags); // +0x14
-};
+#include "ui/MmDkResourceManager.h"
 
 class MmDkScriptContext {
 public:
-    uint8_t  _pad_000[0x7C8];
+    uint8_t  m_pad_000[0x7C8];
     uint32_t m_activeFlag; // +0x7C8
+
+    void SetActiveFlag(uint32_t flag);
 };
 
 class MmDkTimelineController {
@@ -303,10 +283,10 @@ public:
 
 class MenuScreenListProvider {
 public:
-    virtual void VSlot00();
-    virtual void VSlot01();
-    virtual void VSlot02();
-    virtual void VSlot03();
+    virtual void VSlot00();                   // +0x00
+    virtual void VSlot01();                   // +0x04
+    virtual void Release();                   // +0x08 (slot 2)
+    virtual void VSlot03();                   // +0x0C (slot 3)
     virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
 };
 
@@ -341,12 +321,15 @@ public:
     virtual void OnPreUnload();                                     // +0x10 (slot 4)
     virtual ~MenuController();                                      // +0x14 (slot 5)
     virtual void SetMasterVar(const char *name, int32_t value);     // +0x18 (slot 6)
-    virtual void VSlot07();                                         // +0x1C (slot 7)
-    DSF_VSLOT_PAD_4(mc1);                                           // +0x20..+0x2C (slots 8..11)
-    virtual void mc2_0();                                           // +0x30 (slot 12)
-    virtual void mc2_1();                                           // +0x34 (slot 13)
-    virtual int32_t IsPageAnimationStopped(const char *pageName, const char *animName); // +0x38 (slot 14)
-    virtual void mc2_3();                                           // +0x3C (slot 15)
+    virtual int32_t SetVarFloat(const char *name, float value) { return 0; }               // +0x1C (slot 7)
+    virtual int32_t GetVarInt(const char *name, int32_t *outValue) { return 0; }           // +0x20 (slot 8)
+    virtual int32_t GetVarFloat(const char *name, float *outValue) { return 0; }           // +0x24 (slot 9)
+    virtual int32_t SetTextWidgetWideText(const char *name, const uint16_t *s) { return 0; } // +0x28 (slot 10)
+    virtual void SetTextWidgetText(const char *name, const char *s) {}                       // +0x2C (slot 11)
+    virtual int32_t CheckImageWidget(const char *name, void *arg) { return 0; }            // +0x30 (slot 12)
+    virtual int32_t PlayAnimation(const char *name, bool8_t play) { return 0; }            // +0x34 (slot 13)
+    virtual int32_t IsPageAnimationStopped(const char *pageName, const char *animName);    // +0x38 (slot 14)
+    virtual int32_t IsCurrentPageAnimationStopped(const char *animName) { return 0; }      // +0x3C (slot 15)
     virtual void InitMenu() {}                                      // +0x40 (slot 16)
     virtual void DestroyMenu() {}                                   // +0x44 (slot 17)
     virtual void RegisterCallbacks();                               // +0x48 (slot 18)
@@ -424,5 +407,27 @@ public:
     bool8_t LoadFromChunk(void *chunkPtr, uint32_t chunkSize);
     MenuController *ScalarDeletingDtor(uint8_t flags);
 };
+
+#define DSF_MENU_CTRL_OPS_STATIC_ASSERT(cond, name) typedef char dsf_menu_ctrl_ops_sa_##name[(cond) ? 1 : -1]
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(sizeof(TextureInfo) == 0x18, TextureInfo_size);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(TextureInfo, m_width) == 0, TextureInfo_m_width);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(TextureInfo, m_height) == 0x4, TextureInfo_m_height);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(Engine, m_textureManager) == 0xC, Engine_m_textureManager);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(Engine, m_uplayManager) == 0x5DC, Engine_m_uplayManager);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkResourceEntry, m_resource) == 0x1C, MmDkResourceEntry_m_resource);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkScriptContext, m_activeFlag) == 0x7C8, MmDkScriptContext_m_activeFlag);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkScriptHolder, m_scriptData) == 0x10, MmDkScriptHolder_m_scriptData);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkSubWidget, m_object) == 0xC0, MmDkSubWidget_m_object);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkMenu, m_activePage) == 0x1B8, MmDkMenu_m_activePage);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkMenu, m_nextPage) == 0x1BC, MmDkMenu_m_nextPage);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkMenu, m_transitionState) == 0x250, MmDkMenu_m_transitionState);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkMenu, m_resourceManager) == 0x280, MmDkMenu_m_resourceManager);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkMenu, m_varTable) == 0x29C, MmDkMenu_m_varTable);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(offsetof(MmDkMenu, m_scriptContext) == 0x2A4, MmDkMenu_m_scriptContext);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+DSF_MENU_CTRL_OPS_STATIC_ASSERT(sizeof(FrontendOverlayManager) == 0x128C0, FrontendOverlayManager_size);
+#undef DSF_MENU_CTRL_OPS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_MENU_CONTROLLER_OPS_H

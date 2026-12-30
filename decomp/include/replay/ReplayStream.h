@@ -33,10 +33,7 @@ public:
 extern void __cdecl ReplayLog_WriteError(const char *file, const char *fmt, ...);
 extern uint32_t __cdecl Replay_Compress(const void *src, uint32_t srcSize, void *dst, uint32_t dstCap);
 
-struct ReplaySeekPoint {
-    float    m_timeKey;      // +0x00
-    uint32_t m_streamOffset; // +0x04
-};
+#include "replay/ReplayStreamHeader.h"
 
 struct ReplayHeaderPage {
     uint32_t        m_endianFlag;             // +0x0000
@@ -53,13 +50,7 @@ struct ReplayBlockHeader {
     uint32_t m_uncompressedSize; // +0x04
 };
 
-struct ReplayEventEnvelope {
-    uint16_t             m_clientId;    // +0x00
-    uint16_t             m_flags;       // +0x02
-    float                m_timestamp;   // +0x04
-    uint32_t             m_payloadSize; // +0x08
-    ReplayEventEnvelope *m_next;        // +0x0C
-};
+#include "replay/ReplayEventEnvelope.h"
 
 struct ReplaySeekTrackEntry {
     uint32_t m_streamOffset; // +0x00
@@ -288,6 +279,11 @@ DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_iterNext) == 4, 
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_clientId) == 8, ReplayClientKeyNode_m_clientId);
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_tail) == 0x10, ReplayClientKeyNode_m_tail);
 DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayStream) == 0x8598, ReplayStream_size);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayStreamEngine, m_platformHost) == 0x1C, ReplayStreamEngine_m_platformHost);
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayClientKeyInsertResult) == 8, ReplayClientKeyInsertResult_size);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyInsertResult, m_node) == 0, ReplayClientKeyInsertResult_m_node);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyInsertResult, m_inserted) == 4, ReplayClientKeyInsertResult_m_inserted);
+DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayMemStream) == 0x95B4, ReplayMemStream_size);
 #undef DSF_REPLAY_STREAM_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_STREAM_H

@@ -361,4 +361,49 @@ extern void *g_ShiftSceneTrackingVftable;
 extern void *g_IPropSystemListenerBaseVftable;
 extern void *g_TerrainPatchWallBodies[2];
 
+#define DSF_WORLD_STREAMING_STATIC_ASSERT(cond, name) typedef char dsf_world_streaming_sa_##name[(cond) ? 1 : -1]
+DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(InputControlMap) == 0x1414, InputControlMap_size);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_header) == 0, InputControlMap_m_header);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_slots) == 0x10, InputControlMap_m_slots);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_slotCount) == 0x1410, InputControlMap_m_slotCount);
+DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(VisMaskBuffer) == 0x104, VisMaskBuffer_size);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(VisMaskBuffer, m_data) == 0, VisMaskBuffer_m_data);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(VisMaskBuffer, m_size) == 0x100, VisMaskBuffer_m_size);
+DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(ShiftSectorVisibility) == 0x38, ShiftSectorVisibility_size);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ShiftSectorVisibility, m_visBlobHeader) == 0, ShiftSectorVisibility_m_visBlobHeader);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ShiftSectorVisibility, m_selectedNeighborIndex) == 0x1C, ShiftSectorVisibility_m_selectedNeighborIndex);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ShiftSectorVisibility, m_isEnabled) == 0x30, ShiftSectorVisibility_m_isEnabled);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ShiftSectorVisibility, m_visMode) == 0x34, ShiftSectorVisibility_m_visMode);
+DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(StaticPropInstance) == 0x14, StaticPropInstance_size);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_packedPos) == 0, StaticPropInstance_m_packedPos);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_modelIndex) == 0xA, StaticPropInstance_m_modelIndex);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(StaticPropInstance, m_field10) == 0x10, StaticPropInstance_m_field10);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_instances) == 0x4, GebiHeader_m_instances);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_instanceCountFlags) == 0xC, GebiHeader_m_instanceCountFlags);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_range0Begin) == 0x10, GebiHeader_m_range0Begin);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_range0End) == 0x12, GebiHeader_m_range0End);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_range1Begin) == 0x14, GebiHeader_m_range1Begin);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_range1End) == 0x16, GebiHeader_m_range1End);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GebiHeader, m_range2Begin) == 0x18, GebiHeader_m_range2Begin);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ScndSpatialHeader, m_sectorCoordX) == 0x20, ScndSpatialHeader_m_sectorCoordX);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(ScndSpatialHeader, m_sectorCoordZ) == 0x24, ScndSpatialHeader_m_sectorCoordZ);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdProvider, m_listeners) == 0x54, GrtdProvider_m_listeners);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(Engine, m_grtdProvider) == 0x16C, Engine_m_grtdProvider);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(Engine, m_propSystem) == 0x244, Engine_m_propSystem);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(Engine, m_animatedPropManager) == 0x24C, Engine_m_animatedPropManager);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTerrainQuery, m_bestPlane) == 0, GrtdTerrainQuery_m_bestPlane);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTerrainQuery, m_queryHeight) == 0x10, GrtdTerrainQuery_m_queryHeight);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTerrainQuery, m_bestHeight) == 0x14, GrtdTerrainQuery_m_bestHeight);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTerrainQuery, m_bestSurfaceType) == 0x1C, GrtdTerrainQuery_m_bestSurfaceType);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTerrainQuery, m_bestFlags) == 0x20, GrtdTerrainQuery_m_bestFlags);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTile, m_originX) == 0x10, GrtdTile_m_originX);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTile, m_originZ) == 0x18, GrtdTile_m_originZ);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTile, m_cellCountX) == 0x1C, GrtdTile_m_cellCountX);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTile, m_cellCountZ) == 0x20, GrtdTile_m_cellCountZ);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTile, m_cellSizeX) == 0x24, GrtdTile_m_cellSizeX);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdTile, m_cellSizeZ) == 0x28, GrtdTile_m_cellSizeZ);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdLeafCell, m_sizeX) == 0x8, GrtdLeafCell_m_sizeX);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(GrtdLeafCell, m_sizeZ) == 0xC, GrtdLeafCell_m_sizeZ);
+#undef DSF_WORLD_STREAMING_STATIC_ASSERT
+
 #endif // DSF_SPIKE_WORLD_STREAMING_H

@@ -1,9 +1,12 @@
 #include "render/GraphicsManagerCore.h"
 #include "common/ReadWriteBarrier.h"
+#include <intrin.h>
 #include <string.h>
 
-extern "C" long __cdecl _InterlockedExchange(long volatile *Target, long Value);
 #pragma intrinsic(_InterlockedExchange)
+#pragma intrinsic(_InterlockedExchangeAdd)
+#pragma intrinsic(_InterlockedCompareExchange)
+#pragma intrinsic(__debugbreak)
 
 // FUNCTION: DRIVER 0x00BA9CE0
 void ShaderParamBlock::AddVec4ArrayCopy(const uint32_t *param_id, const Vec4Ex *vecs, int32_t vec_count) {
@@ -374,8 +377,8 @@ void DrawListThread_WaitIdle() {
 void RenderQueue_FilterAndConsume() {
     DrawQueue *q = g_ShiftRenderQueueHolder->consumer_queue;
     DrawQueueRange range;
-    range.begin = q->items;
-    range.end = range.begin + q->count * 0x20;
+    range.begin = q->entries;
+    range.end = range.begin + q->count;
     if (g_RenderQueue_DeferredResetPending == 1) {
         g_RenderQueueFacade.SortQueue(1);
         g_RenderQueue_DeferredResetPending = 0;
@@ -595,4 +598,211 @@ void GraphicsManager::UpdateDynamicMeshBuffers(const uint64_t *mesh_uid, uint32_
         vb->Unlock();
         g_Graphics_ResourceMutationBusy = 0;
     }
+}
+
+// ============================================================================
+// RenderViewport, D3D9Device & DrawQueue / RenderQueueManager Leaves (000F07E7)
+// ============================================================================
+
+struct VertexUsagePair {
+    uint8_t usage;
+    uint8_t index;
+};
+
+DSF_LAYOUT_ASSERT(sizeof(VertexUsagePair) == 2, VertexUsagePair_size);
+
+static const VertexUsagePair g_D3D9VertexUsageLut[21] = {
+    { 0, 0 }, { 0, 1 }, { 0, 2 }, { 1, 0 }, { 2, 0 },
+    { 3, 0 }, { 3, 1 }, { 4, 0 }, { 5, 0 }, { 5, 1 },
+    { 5, 2 }, { 5, 3 }, { 5, 4 }, { 5, 5 }, { 5, 6 },
+    { 5, 7 }, { 6, 0 }, { 7, 0 }, { 8, 0 }, { 10, 0 },
+    { 10, 1 }
+};
+
+// FUNCTION: DRIVER 0x00BAF120
+RenderViewportRect::RenderViewportRect() {
+    rect_x = 0.0f;
+    rect_y = 0.0f;
+    rect_w = 0.0f;
+    rect_h = 0.0f;
+    target_width = 640.0f;
+    target_height = 480.0f;
+    flag_34 = 0;
+    flag_35 = 0;
+}
+
+// FUNCTION: DRIVER 0x00BAF380
+void D3D9Device::InitDefaultDisplaySettings() {
+    default_settings.vsync_enable = 1;
+    default_settings.vsync_interval_flag = 0;
+    default_settings.msaa_enable = 0;
+    default_settings.tex_filter_mode = 1;
+    default_settings.gamma_rgb[0] = 1.0f;
+    default_settings.gamma_rgb[1] = 1.0f;
+    default_settings.gamma_rgb[2] = 1.0f;
+    default_settings.width = 1280;
+    default_settings.height = 720;
+    default_settings.refresh_hz = 60;
+    default_settings.bits_per_pixel = 32;
+}
+
+// FUNCTION: DRIVER 0x00BAF700
+void D3D9Device::SetCachedRenderState(int32_t state_index, uint32_t value, uint8_t unused_flag) {
+    (void)unused_flag;
+    render_state_cache.slots[state_index].value = value;
+    render_state_cache.slots[state_index].dirty = 1;
+}
+
+// FUNCTION: DRIVER 0x00BAF720
+void D3D9Device::SetPixelSamplerState(int32_t sampler, int32_t state_index, uint32_t value, uint8_t force) {
+    if (force != 0 || ps_sampler_cache.sampler_states[sampler][state_index] != value) {
+        ps_sampler_cache.sampler_states[sampler][state_index] = value;
+        ps_sampler_cache.dirty_samplers_mask |= (1u << sampler);
+        ps_sampler_cache.per_sampler_dirty_mask[sampler] |= (1u << state_index);
+    }
+}
+
+// FUNCTION: DRIVER 0x00BAF780
+void D3D9Device::SetVertexSamplerState(int32_t sampler, int32_t state_index, uint32_t value, uint8_t force) {
+    if (force != 0 || vs_sampler_cache.sampler_states[sampler][state_index] != value) {
+        vs_sampler_cache.sampler_states[sampler][state_index] = value;
+        vs_sampler_cache.dirty_samplers_mask |= (1u << sampler);
+        vs_sampler_cache.per_sampler_dirty_mask[sampler] |= (1u << state_index);
+    }
+}
+
+// FUNCTION: DRIVER 0x00BAF830
+void D3D9Device::SetVertexDeclaration(uint32_t unused_slot, const VertexDeclHolder *vdecl) {
+    (void)unused_slot;
+    device->lpVtbl->SetVertexDeclaration(device, vdecl->d3d_decl);
+}
+
+// FUNCTION: DRIVER 0x00BAFB80
+int32_t D3D9Device::SetMultisampleEnabled(uint8_t enabled) {
+    if (msaa_level == 0) {
+        return static_cast<int32_t>(0x80004005u);
+    }
+    if (enabled != 0) {
+        present_multisample_quality = msaa_max_quality;
+        switch (msaa_level) {
+        case 1:
+            present_multisample_type = 2;
+            break;
+        case 2:
+            present_multisample_type = 4;
+            break;
+        default:
+            break;
+        }
+    } else {
+        present_multisample_type = 0;
+        present_multisample_quality = 0;
+    }
+    needs_device_reset = 1;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00BAFDB0
+void *D3D9Device::GraphicsParentArenaSuballocate(int32_t lane, uint32_t byte_size, uint32_t flags) {
+    (void)flags;
+    void *result = 0;
+    if (lane == 0) {
+        if (parent_arena_remaining < byte_size) {
+            __debugbreak();
+        }
+        result = parent_arena_cursor;
+        parent_arena_remaining -= byte_size;
+        parent_arena_cursor += byte_size;
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00BAFFD0
+uint8_t D3D9Device::GetVertexUsageAndIndex(const int32_t *semantic_ptr, uint8_t *out_usage_index) const {
+    *out_usage_index = g_D3D9VertexUsageLut[*semantic_ptr].index;
+    return g_D3D9VertexUsageLut[*semantic_ptr].usage;
+}
+
+// FUNCTION: DRIVER 0x00BAFFF0 SIZE 0xE0
+uint8_t D3D9Device::GetVertexDeclType(const VertexElementDesc *element_desc) const {
+    uint8_t decl_type = 17;
+    switch (element_desc->type) {
+    case 1:
+        if (element_desc->count == 2) {
+            decl_type = 6;
+        } else if (element_desc->count == 4) {
+            decl_type = 7;
+        }
+        break;
+    case 2:
+        if (element_desc->count == 4) {
+            decl_type = 5;
+        }
+        break;
+    case 5:
+        if (element_desc->count == 2) {
+            decl_type = 9;
+        } else if (element_desc->count == 4) {
+            decl_type = 10;
+        }
+        break;
+    case 6:
+        if (element_desc->count == 4) {
+            decl_type = 8;
+        }
+        break;
+    case 7:
+        if (element_desc->count == 2) {
+            decl_type = 11;
+        } else if (element_desc->count == 4) {
+            decl_type = 12;
+        }
+        break;
+    case 8:
+        if (element_desc->count == 2) {
+            decl_type = 15;
+        } else if (element_desc->count == 4) {
+            decl_type = 16;
+        }
+        break;
+    case 9:
+        if (element_desc->count == 1) {
+            decl_type = 0;
+        } else if (element_desc->count == 2) {
+            decl_type = 1;
+        } else if (element_desc->count == 3) {
+            decl_type = 2;
+        } else if (element_desc->count == 4) {
+            decl_type = 3;
+        }
+        break;
+    default:
+        break;
+    }
+    return decl_type;
+}
+
+// FUNCTION: DRIVER 0x00BB5710
+void DrawQueue::Push(const DrawQueueEntry *entry) {
+    long idx;
+    do {
+        idx = _InterlockedExchangeAdd(&count, 0);
+    } while (_InterlockedCompareExchange(&count, idx + 1, idx) != idx);
+    DrawQueueEntry &dst = entries[idx];
+    dst.sort_key = entry->sort_key;
+    dst.command_type = entry->command_type;
+    dst.submodel_record = entry->submodel_record;
+    dst.draw_instance = entry->draw_instance;
+    dst.field_14 = entry->field_14;
+    dst.gpu_shader_resource = entry->gpu_shader_resource;
+    dst.technique_data = entry->technique_data;
+}
+
+// FUNCTION: DRIVER 0x00BB5780
+void RenderQueueManager::SwapBuffers() {
+    active_buffer_index = (active_buffer_index - 1u) & 1u;
+    producer_queue = queue_ptrs[active_buffer_index];
+    public_queue = producer_queue;
+    consumer_queue = queue_ptrs[(active_buffer_index - 1u) & 1u];
+    producer_queue->ResetDirtyFlags();
 }

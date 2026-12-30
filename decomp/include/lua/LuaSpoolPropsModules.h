@@ -31,10 +31,7 @@ enum {
 
 #define lua_pop(L, n) lua_settop((L), -(n) - 1)
 
-struct luaL_Reg {
-    const char   *name;
-    lua_CFunction func;
-};
+#include "lua/LuaReg.h"
 
 extern "C" {
     void __cdecl lua_settop(lua_State *L, int idx);
@@ -168,55 +165,9 @@ static inline ServiceSlotRef<SpoolSystem> GetSpoolSystem() {
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
 // ---------------------------------------------------------------------------
-struct ModuleNameBuf {
-    char data[33];
+#include "lua/ModuleNameBuf.h"
 
-    ModuleNameBuf() {}
-    ModuleNameBuf(const char *s) {
-        int i = 0;
-        char c;
-        do {
-            c = s[i];
-            data[i] = c;
-            ++i;
-        } while (c != '\0');
-    }
-};
-
-// The final vptr store in the deleting destructor selects 0x00EA5C30.
-// Only its first slot belongs to the lifetime base.
-class LuaModuleLifetime {
-public:
-    virtual ~LuaModuleLifetime() {}
-};
-
-class ILuaReflectionModule : public LuaModuleLifetime {
-public:
-    virtual void BindToLua(lua_State *L) = 0;       // +0x04
-    virtual void UnbindFromLua(lua_State *L) = 0;   // +0x08
-    virtual void vslot3() = 0;                      // +0x0C
-    virtual const char *GetName() = 0;              // +0x10
-    virtual void InitMetadata(lua_State *L) = 0;    // +0x14
-    virtual void OnUnbindCleanup(lua_State *L) = 0; // +0x18
-};
-
-class LuaReflectionModuleBase : public ILuaReflectionModule {
-public:
-    ModuleNameBuf            m_moduleName;              // +0x04
-    const ReflectedLuaEntry *m_methodsTable;            // +0x28
-    const ReflectedLuaEntry *m_propertiesTable;         // +0x2C
-    const ReflectedLuaEntry *m_instanceMethodsTable;    // +0x30
-    const ReflectedLuaEntry *m_instancePropertiesTable; // +0x34
-    const luaL_Reg          *m_metatableRegs;           // +0x38
-    const luaL_Reg          *m_instanceMetatableRegs;   // +0x3C
-    bool8_t                  m_isBound;                 // +0x40
-    uint8_t                  m_pad_41[3];
-
-    void BindToLua(lua_State *L);
-    void vslot3();
-    const char *GetName();
-    void OnUnbindCleanup(lua_State *L);
-};
+#include "lua/LuaReflectionModuleBase.h"
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 
@@ -295,13 +246,7 @@ struct WorldSector {
 
 DSF_STATIC_ASSERT(offsetof(WorldSector, m_smashedPropBits) == 0x24, ws_bits);
 
-struct RuntimePropHandle {
-    RuntimeProp *m_prop;
-    uint32_t     m_generation;
-
-    RuntimePropHandle() : m_prop(0), m_generation(0) {}
-    RuntimePropHandle(RuntimeProp *p, uint32_t g) : m_prop(p), m_generation(g) {}
-};
+#include "world/RuntimePropHandle.h"
 
 struct PropVehiclePtrArg {
     void *m_ptr;
@@ -343,34 +288,7 @@ public:
 
 DSF_STATIC_ASSERT(offsetof(PropSystem, m_runtimePropPool) == 0x198, ps_pool);
 
-struct PropModelLookupEntry {
-    uint32_t m_key;
-    uint64_t m_modelUid;
-};
-
-// The sentinel contains just the links. Only pool nodes carry an entry.
-struct PropModelLookupLink {
-    PropModelLookupLink *prev;
-    PropModelLookupLink *next;
-
-    PropModelLookupEntry &Entry();
-};
-
-struct PropModelLookupNode : PropModelLookupLink {
-    PropModelLookupEntry entry;
-};
-
-inline PropModelLookupEntry &PropModelLookupLink::Entry() {
-    return static_cast<PropModelLookupNode *>(this)->entry;
-}
-
-DSF_STATIC_ASSERT(sizeof(PropModelLookupNode) == 24, pml_node_size);
-DSF_STATIC_ASSERT(offsetof(PropModelLookupNode, entry.m_modelUid) == 0x10, pml_node_uid);
-
-struct PropModelLookupRange {
-    PropModelLookupLink *first;
-    PropModelLookupLink *second;
-};
+#include "lua/PropModelLookupTypes.h"
 
 class PropModelLookupMap {
 public:
@@ -401,18 +319,22 @@ public:
 
 class BillboardManager {
 public:
+    ~BillboardManager();
     void BlendBillBoardOut(int32_t id, float a, float b);
 };
 
+struct LuaVec2f;
+
 class SpoolCentreManager {
 public:
+    ~SpoolCentreManager();
+    bool IsLocationResident(const LuaVec2f *xz);
+    void AddSpoolCentre(LuaVec4f pos, int32_t slot);
+    void SetNonSimSpoolCentre(int32_t slot, bool nonSim);
     void GetPositionRaw(LuaVec4f *out, int32_t slot);
-    __forceinline LuaVec4f GetPosition(int32_t slot) {
-        LuaVec4f out;
-        GetPositionRaw(&out, slot);
-        return out;
-    }
+    LuaVec4f GetPosition(int32_t slot);
     void UpdateSpoolCentre(float x, float y, float z, int32_t slot);
+    bool IsSlotActive(int32_t slot) const;
 };
 
 class SpoolSystem {

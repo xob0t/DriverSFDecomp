@@ -42,15 +42,26 @@ public:
     void DestroyPlayer(BinkPlayer **playerPtr);
 };
 
+struct NameHash;
+
 class UidlManager {
 public:
     uint64_t LookupUidByHash(const uint32_t *hash);
+    uint64_t LookupUidByHash(const NameHash *hash);
 };
+
+struct SpeechChannel;
 
 class SubtitleManager {
 public:
+    void Initialize();
+    void Shutdown();
+    void ClearCompletionCallback(SpeechChannel *channel);
+    void Update();
     bool IsMovieTrackPlaying(uint32_t trackCrc32);
     void StopTrack(uint32_t trackCrc32);
+    void SetPaused(bool paused);
+    void Render(void *renderCtx);
 };
 
 class MinimapMarkerManager {
@@ -58,12 +69,7 @@ public:
     void SetPlayerMarkerColour(uint32_t markerHandle, const uint32_t *colour);
 };
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-    T *operator->() { return ptr; }
-};
+#include "common/ServiceProxy.h"
 
 class Engine {
 public:
@@ -162,6 +168,7 @@ public:
     uint32_t m_colour;       // +0x24
     uint32_t m_markerHandle; // +0x28
 
+    void BindViewport(int32_t viewportId);
     void SetColour(const uint32_t *colour);
 };
 
@@ -345,18 +352,28 @@ public:
 // Keep the connector shared and the two lane views local to their callers.
 #include "minimap/TrafficLaneConnector.h"
 
+class TrafficLaneTrack;
+
 struct TrafficLaneMeta {
-    uint32_t m_pad_00;     // +0x00
-    float    m_startDist;  // +0x04
-    float    m_endDist;    // +0x08
-    uint8_t  m_pad_0C[0x30]; // total 0x3C (60B)
+    TrafficLaneTrack *m_laneTrack; // +0x00
+    float             m_startDist; // +0x04
+    float             m_endDist;   // +0x08
+    uint8_t           m_pad_0C[0x24];
+    float             m_speed;     // +0x30
+    uint8_t           m_pad_34[0x08]; // total 0x3C (60B)
 };
 
+struct RoadAtlasTrafficSetEntry;
+
 struct TrafficSettingsTable {
-    uint32_t               m_pad_00;
-    const RoadSegment     *m_segments; // +0x04
-    uint8_t                m_pad_08[0x84];
-    const RoadOffsetCurve *m_lanes;    // +0x8C
+    uint32_t               m_pad_00;          // +0x00
+    RoadSegment           *m_roadSegments;    // +0x04
+    uint8_t                m_pad_08[0x84];    // +0x08
+    const RoadOffsetCurve *m_lanes;           // +0x8C
+    uint8_t                m_pad_90[0x94];    // +0x90
+    uint16_t              *m_trafficModelIds; // +0x124
+
+    RoadAtlasTrafficSetEntry *FindTrafficSet(uint32_t setHash);
 };
 
 extern TrafficSettingsTable *g_TrafficSettingsTable;
@@ -376,15 +393,7 @@ extern TrafficLaneTrackPool * __cdecl TrafficLaneTrackPool_Get_Extern();
 TrafficLaneTrack * __cdecl TrafficLaneTrackPool_GetTrack(int32_t index);
 void __cdecl TrafficLaneTrack_ResetAll();
 
-struct TrafficRoadOverlay {
-    bool8_t  m_isInitialized;      // +0x00
-    uint8_t  m_pad_01[3];          // +0x01
-    void    *m_directionNodes[2];  // +0x04
-    uint32_t m_overlayState[2];    // +0x0C
-    float    m_directionParams[2]; // +0x14 (total 0x1C)
-
-    void *GetDirectionNode(int32_t dir) const;
-};
+#include "minimap/TrafficRoadOverlay.h"
 
 extern TrafficRoadOverlay g_TrafficRoadOverlayTable[1];
 extern uint32_t           g_TrafficRoadOverlayCount;
@@ -397,12 +406,67 @@ void __cdecl TrafficRoadOverlay_ResetAll();
 // MoviePlayer & BinkPlayer
 // =========================================================================
 
+struct BinkVideoHandle {
+    uint32_t m_width;        // +0x00
+    uint32_t m_height;       // +0x04
+    uint32_t m_frames;       // +0x08
+    uint32_t m_frameNum;     // +0x0C
+    uint32_t m_lastFrameNum; // +0x10
+    uint32_t m_frameRate;    // +0x14
+    uint32_t m_frameRateDiv; // +0x18
+};
+
+struct BinkPlaneTextureHandles {
+    uint64_t m_planeY;     // +0x00
+    uint64_t m_planeCR;    // +0x08
+    uint64_t m_planeCB;    // +0x10
+    uint64_t m_planeAlpha; // +0x18
+};
+
+struct BinkRenderFrameInfo {
+    float                   m_frameRate;        // +0x00
+    uint32_t                m_frameIndex0Based; // +0x04
+    uint32_t                m_videoWidth;       // +0x08
+    uint32_t                m_videoHeight;      // +0x0C
+    uint32_t                m_decodeWidth;      // +0x10
+    uint32_t                m_decodeHeight;     // +0x14
+    uint32_t                m_chromaWidth;      // +0x18
+    uint32_t                m_chromaHeight;     // +0x1C
+    BinkPlaneTextureHandles m_textures;         // +0x20..+0x3F
+};
+
+struct BinkFrameSlot {
+    uint8_t  m_planeLockDescs[4][20];   // +0x00..+0x4F
+    uint64_t m_planeTextureHandles[4];  // +0x50..+0x6F
+    bool8_t  m_isUnlocked;              // +0x70
+    uint8_t  m_pad_71[7];               // +0x71..+0x77
+};
+
 class BinkPlayer {
 public:
-    uint8_t  m_pad_000[0x4FC];
-    uint32_t m_playbackState; // +0x4FC
-    uint8_t  m_pad_500[0x00F];
-    bool8_t  m_isPaused;      // +0x50F
+    uint8_t          m_pad_000[0x18];           // +0x000..+0x017
+    uint32_t         m_activeFrameSlotIdx;      // +0x018
+    uint8_t          m_pad_01C[0x4A0];          // +0x01C..+0x4BB
+    BinkVideoHandle *m_hbink;                   // +0x4BC
+    uint32_t         m_localizedSpeechTrackId;  // +0x4C0
+    uint32_t         m_activeTrackIds[5];       // +0x4C4..+0x4D7
+    uint32_t         m_activeTrackCount;        // +0x4D8
+    uint32_t         m_decodeWidth;             // +0x4DC
+    uint32_t         m_decodeHeight;            // +0x4E0
+    uint32_t         m_pad_4E4;                 // +0x4E4
+    uint64_t         m_openFrameCounter64;      // +0x4E8
+    int32_t          m_currentFrame1Based;      // +0x4F0
+    int32_t          m_seekTargetFrame1Based;   // +0x4F4
+    uint32_t         m_endFrame1Based;          // +0x4F8
+    uint32_t         m_playbackState;           // +0x4FC
+    uint8_t          m_pad_500[0x0D];           // +0x500..+0x50C
+    bool8_t          m_isPlaying;               // +0x50D
+    uint8_t          m_pad_50E;                 // +0x50E
+    bool8_t          m_isPaused;                // +0x50F
+    uint8_t          m_pad_510[2];              // +0x510..+0x511
+    bool8_t          m_pendingConfigDirty;      // +0x512
+    uint8_t          m_pad_513[5];              // +0x513..+0x517
+    BinkFrameSlot    m_frameSlots[2];           // +0x518..+0x607
 
     bool IsFinished() const {
         return m_playbackState == 8;
@@ -417,6 +481,10 @@ public:
     bool Update();
     bool8_t StartPlayback(bool8_t loopFlag);
     void StopAndClearFlag512();
+    void SetDecodeHeight(uint32_t unusedWidth, uint32_t decodeHeight);
+    int32_t HasReachedEndFrame() const;
+    bool GetRenderFrameInfo(BinkRenderFrameInfo *outInfo) const;
+    void InitDefaultSoundTracks();
 };
 
 void __cdecl MoviePlayer_InitStub();
@@ -440,6 +508,42 @@ DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(TrafficRoadOverlay) == 0x1C, Traffic
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_isInitialized) == 0, TrafficRoadOverlay_m_isInitialized);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionNodes) == 4, TrafficRoadOverlay_m_directionNodes);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficRoadOverlay, m_directionParams) == 0x14, TrafficRoadOverlay_m_directionParams);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_graphicsManager) == 0xC, Engine_m_graphicsManager);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_binkManager) == 0x60, Engine_m_binkManager);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_uidlManager) == 0x198, Engine_m_uidlManager);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_subtitleManager) == 0x1E8, Engine_m_subtitleManager);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, Engine_m_minimapMarkerManager);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapPlayerMarker, m_colour) == 0x24, MinimapPlayerMarker_m_colour);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(MinimapPlayerMarker, m_markerHandle) == 0x28, MinimapPlayerMarker_m_markerHandle);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(RoadOffsetCurve) == 0x24, RoadOffsetCurve_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadMeshBuilder) == 0x6800C, MinimapRoadMeshBuilder_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadTileGrid) == 0x8D38, MinimapRoadTileGrid_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(TrafficLaneMeta) == 0x3C, TrafficLaneMeta_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficLaneMeta, m_startDist) == 0x4, TrafficLaneMeta_m_startDist);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficLaneMeta, m_endDist) == 0x8, TrafficLaneMeta_m_endDist);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_roadSegments) == 0x4, TrafficSettingsTable_m_roadSegments);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_lanes) == 0x8C, TrafficSettingsTable_m_lanes);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkVideoHandle) == 0x1C, BinkVideoHandle_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkPlaneTextureHandles) == 0x20, BinkPlaneTextureHandles_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkRenderFrameInfo) == 0x40, BinkRenderFrameInfo_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkFrameSlot) == 0x78, BinkFrameSlot_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkFrameSlot, m_planeTextureHandles) == 0x50, BinkFrameSlot_textures);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkFrameSlot, m_isUnlocked) == 0x70, BinkFrameSlot_isUnlocked);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkPlayer) == 0x608, BinkPlayer_size);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_activeFrameSlotIdx) == 0x18, BinkPlayer_activeFrameSlotIdx);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_hbink) == 0x4BC, BinkPlayer_hbink);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_localizedSpeechTrackId) == 0x4C0, BinkPlayer_localizedSpeechTrackId);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_activeTrackIds) == 0x4C4, BinkPlayer_activeTrackIds);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_activeTrackCount) == 0x4D8, BinkPlayer_activeTrackCount);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_decodeWidth) == 0x4DC, BinkPlayer_decodeWidth);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_decodeHeight) == 0x4E0, BinkPlayer_decodeHeight);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_currentFrame1Based) == 0x4F0, BinkPlayer_currentFrame1Based);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_endFrame1Based) == 0x4F8, BinkPlayer_endFrame1Based);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_playbackState) == 0x4FC, BinkPlayer_m_playbackState);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_isPlaying) == 0x50D, BinkPlayer_m_isPlaying);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_isPaused) == 0x50F, BinkPlayer_m_isPaused);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_pendingConfigDirty) == 0x512, BinkPlayer_m_pendingConfigDirty);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(BinkPlayer, m_frameSlots) == 0x518, BinkPlayer_m_frameSlots);
 #undef DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TRAFFIC_LANE_MOVIE_H

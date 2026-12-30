@@ -6,6 +6,7 @@
 #endif
 
 #include "dsf_decomp.h"
+#include "common/SafeString.h"
 #include "citylock/RouteArrowsManager.h"
 #include "citylock/GameplayTracking.h"
 #include "common/LocalPlayerCountService.h"
@@ -19,7 +20,6 @@
 // ============================================================================
 // External C helpers & engine globals
 // ============================================================================
-extern int32_t __cdecl Str_CopySafe(char *dst, size_t dstSize, const char *src);
 extern int32_t __cdecl Game_Snprintf(char *buf, size_t bufSize, const char *fmt, ...);
 extern const char * __cdecl debugOptions_versionString();
 
@@ -38,9 +38,10 @@ struct EngineDirectory {
     uint32_t                        m_localPlayerCount;      // +0x744, service address
     uint8_t                         m_pad_748[0x1C];
     MinimapMarkerManager * volatile m_minimapMarkerManager;  // +0x764
-    uint8_t                         m_pad_768[0x100];
+    uint8_t                         m_pad_768[0x98];
 };
 
+typedef char assert_engine_dir_size[sizeof(EngineDirectory) == 0x800 ? 1 : -1];
 typedef char assert_player_count_slot[offsetof(EngineDirectory, m_localPlayerCount) == 0x744 ? 1 : -1];
 
 extern EngineDirectory *g_Engine;
@@ -63,30 +64,23 @@ public:
     const Mat44f *GetWorldMatrix();
 };
 
-class RaceInstance {
-public:
-    bool HasRacer(GameVehicle *vehicle) const;
-};
+#include "common/RaceInstance.h"
 
-struct GameVehicleHandle {
-    GameVehicle *m_ptr;
-    GameVehicleHandle() {}
-    GameVehicleHandle(GameVehicle *p) : m_ptr(p) {}
-};
+#include "vehicle/GameVehicleHandle.h"
 
-struct RaceHandle {
-    RaceInstance *m_ptr;
-    RaceHandle() {}
-};
+#include "common/RaceHandle.h"
 
 class RaceManager {
 public:
+    ~RaceManager();
     RaceHandle FindRaceById(const int32_t &raceId) const;
+    RaceHandle FindRaceById(const uint32_t &raceId) const;
+    void RemoveRace(const uint32_t &raceId);
 };
 
 class MinimapMarkerManager {
 public:
-    void DeleteWorldMarker(int32_t markerId, bool8_t immediate);
+    void DeleteWorldMarker(uint32_t markerId, bool immediate);
     void SetWorldMarkerVisible(int32_t markerId, bool8_t visible);
 };
 
@@ -209,5 +203,19 @@ struct GameplayTrackingEventData {
 
     GameplayTrackingEventData();
 };
+
+#define DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(cond, name) typedef char dsf_route_arrows_tracking_sa_##name[(cond) ? 1 : -1]
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineLocale) == 0x5D4, EngineDirectory_m_onlineLocale);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_raceManager) == 0x6A8, EngineDirectory_m_raceManager);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_localPlayerCount) == 0x744, EngineDirectory_m_localPlayerCount);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_minimapMarkerManager) == 0x764, EngineDirectory_m_minimapMarkerManager);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(sizeof(GameplayTrackingEventData) == 0x90, GameplayTrackingEventData_size);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_pos) == 0, GameplayTrackingEventData_m_pos);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_terrainTimeSpent) == 0x10, GameplayTrackingEventData_m_terrainTimeSpent);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_matchId) == 0x24, GameplayTrackingEventData_m_matchId);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_mpMode) == 0x68, GameplayTrackingEventData_m_mpMode);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_lvlName) == 0x6C, GameplayTrackingEventData_m_lvlName);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_inShift) == 0x8C, GameplayTrackingEventData_m_inShift);
+#undef DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT
 
 #endif // DSF_SPIKE_ROUTE_ARROWS_TRACKING_H

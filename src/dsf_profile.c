@@ -42,11 +42,11 @@ void dsf_profile_init_defaults(dsf_ProfileBlob *blob) {
     blob->sentinel_8 = DSF_PROFILE_SENTINEL_MAGIC;
     blob->sentinel_9 = DSF_PROFILE_SENTINEL_MAGIC;
 
-    /* 0x00506C80: 4 default audio volumes = 70% (0x46); 0x00507000: s2_misc[0] = 0x46 */
+    /* 0x00506C80: 4 default audio volumes = 70% (0x46); 0x00507000: brightness_level = 0x46 */
     for (size_t i = 0; i < 4; ++i) {
         blob->s1_audio_volumes[i] = (int8_t)0x46;
     }
-    blob->s2_misc[0] = 0x46u;
+    blob->brightness_level = (int8_t)0x46;
 
     /* 0x00508760: Section 4 header defaults u32[5]=-1, u32[6]=1, u32[9]=-1 and tail u32[2]=-1 */
     {
@@ -75,8 +75,8 @@ void dsf_profile_init_defaults(dsf_ProfileBlob *blob) {
     }
 
     /* 0x00506C90 (Audit C6-02): Section 3 controller slots runtime_flag = 1 at slot+0x3C */
-    blob->s3_controllers[0x3C] = 1u;
-    blob->s3_controllers[0x7C] = 1u;
+    blob->controller_configs[0]._pad_05[0x37] = 1u;
+    blob->controller_configs[1]._pad_05[0x37] = 1u;
 
     /* 0x005073A0 (Audit C6-02): Section 7 4 x 10-byte Unix-epoch DateTime structs at s7_data+0x100..+0x127 + flags +0x128..+0x12B = 1 */
     for (size_t i = 0; i < 4u; ++i) {

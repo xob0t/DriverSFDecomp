@@ -16,15 +16,7 @@ inline void * __cdecl operator new(size_t, void *p) {
 inline void __cdecl operator delete(void *, void *) {
 }
 
-template <typename T>
-struct IsTrivialDtor {
-    static const bool value = __has_trivial_destructor(T);
-};
-
-template <typename T>
-struct IsTrivialDtor<T *> {
-    static const bool value = true;
-};
+#include "network/IsTrivialDtor.h"
 
 // =========================================================================
 // Helper Value Types
@@ -36,6 +28,12 @@ struct TrafficVehicleId {
 
     TrafficVehicleId() {}
     TrafficVehicleId(int32_t lane, int32_t veh) : lane_track_id(lane), vehicle_index(veh) {}
+
+    inline TrafficVehicleId &operator=(const TrafficVehicleId &rhs) {
+        lane_track_id = rhs.lane_track_id;
+        vehicle_index = rhs.vehicle_index;
+        return *this;
+    }
 
     __forceinline bool operator==(const TrafficVehicleId &other) const {
         return lane_track_id == other.lane_track_id && vehicle_index == other.vehicle_index;
@@ -58,12 +56,7 @@ struct TrafficClaimEntry {
 // Intrusive Fixed-Pool Doubly-Linked List
 // =========================================================================
 
-template <typename T>
-struct PoolNode {
-    PoolNode<T> *prev;  // +0x00 (also next-free when on free list)
-    PoolNode<T> *next;  // +0x04
-    T            value; // +0x08
-};
+#include "network/NetReplicatedBase.h"
 
 template <typename T>
 struct SnoPoolIter {
@@ -71,29 +64,6 @@ struct SnoPoolIter {
 
     SnoPoolIter() : node(0) {}
     SnoPoolIter(PoolNode<T> *n) : node(n) {}
-};
-
-template <typename T>
-struct PoolListBase {
-    PoolNode<T> *prev; // +0x00
-    PoolNode<T> *next; // +0x04
-};
-
-struct NoInitTag {};
-
-template <typename T, int Capacity>
-struct PoolStorageBase {
-    PoolNode<T> *pool_free_head;  // +0x00
-    uint32_t     free_count;      // +0x04
-    uint32_t     active_count;    // +0x08
-    uint8_t      storage[Capacity * sizeof(PoolNode<T>)]; // +0x0C
-
-    PoolStorageBase()
-        : pool_free_head(reinterpret_cast<PoolNode<T> *>(storage))
-        , free_count(0)
-        , active_count(0) {}
-
-    PoolStorageBase(const NoInitTag *) {}
 };
 
 template <typename T, int Capacity>
@@ -106,7 +76,7 @@ struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListB
         this->prev = End();
     }
 
-    __forceinline FixedPoolListTU20(const NoInitTag *tag) : PoolStorageBase<T, Capacity>(tag) {}
+    __forceinline FixedPoolListTU20(PoolNoInitTag tag) : PoolStorageBase<T, Capacity>(tag) {}
 
     __forceinline void InitEmpty() {
         this->pool_free_head = reinterpret_cast<Node *>(this->storage);
@@ -219,11 +189,7 @@ public:
     uint32_t m_simTimeMs;  // +0x18
 };
 
-class NetZSessionManager {
-public:
-    uint8_t m_pad_00[0x179];
-    bool8_t m_bShuttingDown; // +0x179
-};
+#include "network/NetZSessionManager.h"
 
 class OnlineSessionBaseManager {
 public:
@@ -235,6 +201,8 @@ class NetObjectMgrBase;
 class NetReplicatedObject;
 class TrafficEventNetObj;
 
+class NetMsgBase;
+
 class NetworkController {
 public:
     void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
@@ -242,7 +210,11 @@ public:
     void UnregisterObjectByPointer(NetReplicatedObject *obj);
     void DestroyObjectImmediate(NetReplicatedObject *obj);
     void DestroyObjectQueued(NetReplicatedObject *obj);
+    void MigrateSNOToLocal(int32_t snoId);
+    void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
     void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
+    void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
+    void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
 };
 
 #include "common/ServiceSlotRef.h"
@@ -284,20 +256,14 @@ public:
 
 struct TrafficLaneMeta {
     TrafficLaneTrack *m_laneTrack; // +0x00
-    uint8_t           m_pad_04[0x2C];
+    float             m_startDist; // +0x04
+    float             m_endDist;   // +0x08
+    uint8_t           m_pad_0C[0x24];
     float             m_speed;     // +0x30
+    uint8_t           m_pad_34[0x08]; // total 0x3C (60B)
 };
 
-class ScriptedBufferContainer {
-public:
-    ScriptedBufferContainer();
-    virtual ~ScriptedBufferContainer();
-
-    void DeserializeAllSlots(NetBitStream *stream);
-    static int32_t __cdecl MeasureSerializedSize(NetBitStream *stream);
-
-    int8_t m_bufferPoolIndices[24]; // +0x04
-};
+// ScriptedBufferContainer provided by network/NetReplicatedBase.h
 
 extern void __cdecl CallLuaFunction(const char *funcName, const char *fmt, ...);
 
@@ -305,10 +271,16 @@ extern void __cdecl CallLuaFunction(const char *funcName, const char *fmt, ...);
 // TrafficPromotionArbiter (0x007A0050 .. 0x007A0D40)
 // =========================================================================
 
+class NetPromotionMsg;
+
 class OnlinePlayerManagerBase {
 public:
     OnlinePlayerManagerBase();
-    virtual ~OnlinePlayerManagerBase();
+    virtual void OnPlayerJoined(uint8_t playerId, uint32_t stationId) = 0; // +0x00
+    virtual void OnPlayerLeft(uint8_t playerId) = 0;                       // +0x04
+    virtual void Update() = 0;                                             // +0x08
+    virtual ~OnlinePlayerManagerBase();                                    // +0x0C
+    virtual void OnNetworkMessage(uint32_t senderId, NetPromotionMsg *msg) = 0; // +0x10
 
     uint8_t m_localPlayerIds[2]; // +0x04
     bool8_t m_playerActive[8];   // +0x06
@@ -342,7 +314,11 @@ public:
     FixedPoolListTU20<LoopbackMsgEntry, 10>  m_localLoopbackMsgPool;    // +0xB34
 
     TrafficPromotionArbiter();
+    virtual void OnPlayerJoined(uint8_t playerId, uint32_t stationId) {}
+    virtual void OnPlayerLeft(uint8_t playerId) {}
+    virtual void Update() {}
     virtual ~TrafficPromotionArbiter();
+    virtual void OnNetworkMessage(uint32_t senderId, NetPromotionMsg *msg) {}
 
     void SendOrEnqueueLocal(NetPromotionMsg *msg, uint32_t targetPlayerId);
     TrafficPromotionArbiter *ScalarDeletingDtor(uint8_t flags);
@@ -352,29 +328,15 @@ public:
 // Shared Virtual Base (models ICF-folded pure/base vtable 0x00EA5C30)
 // =========================================================================
 
-class INetBase {
-public:
-    virtual ~INetBase() {}
-};
+#include "network/INetBase.h"
 
 // =========================================================================
 // NetReplicatedObject / TrafficEventNetObj / SNO
 // =========================================================================
 
-class NetComponent {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void SetNetId(int32_t netId) = 0;          // +0x10
-    virtual void vslot14() = 0;
-    virtual void SetIsLocal(bool8_t isLocal) = 0;      // +0x18
+// NetComponent provided by network/NetReplicatedBase.h
 
-    NetReplicatedObject *m_owner; // +0x04
-};
-
-struct SNOInitTag {};
+enum SNOInitTag { kSNOInit };
 
 class NetReplicatedObject : public INetBase {
 public:
@@ -394,16 +356,16 @@ public:
         , m_ownerPlayerId(-1)
         , m_replicationState(3)
         , m_netId(0)
-        , m_components(static_cast<const NoInitTag *>(0)) {
+        , m_components(kPoolNoInit) {
         m_isLocal = 1;
         m_migrationType = 1;
         m_netReplicaHandle = 0;
         m_components.InitEmpty();
     }
 
-    __forceinline NetReplicatedObject(const SNOInitTag *)
+    __forceinline NetReplicatedObject(SNOInitTag)
         : INetBase()
-        , m_components(static_cast<const NoInitTag *>(0)) {
+        , m_components(kPoolNoInit) {
         *const_cast<volatile uint8_t *>(&m_unk05) = 0;
         *const_cast<volatile int8_t *>(&m_ownerPlayerId) = -1;
         m_replicationState = 3;
@@ -544,6 +506,19 @@ DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetReplicatedObject) == 0x44, NetReplicat
 DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(TrafficEventNetObj) == 0x68, TrafficEventNetObj_size);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(SNO) == 0x64, SNO_size);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetObjectMgrBase) == 0x24, NetObjectMgrBase_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0xC, NetworkClock_m_simTimeSec);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeMs) == 0x18, NetworkClock_m_simTimeMs);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetZSessionManager, m_bShuttingDown) == 0x179, NetZSessionManager_m_bShuttingDown);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_onlineSessionActive) == 0x3C, OnlineSessionBaseManager_m_onlineSessionActive);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(Engine, m_netzSessionManager) == 0x57C, Engine_m_netzSessionManager);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(Engine, m_networkClock) == 0x584, Engine_m_networkClock);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(Engine, m_netzNetworkController) == 0x588, Engine_m_netzNetworkController);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseManager) == 0x630, Engine_m_onlineSessionBaseManager);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(Engine, m_snvManager) == 0x658, Engine_m_snvManager);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(TrafficLaneMeta, m_laneTrack) == 0, TrafficLaneMeta_m_laneTrack);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(TrafficLaneMeta, m_speed) == 0x30, TrafficLaneMeta_m_speed);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(TrafficPromotionArbiter) == 0x1200, TrafficPromotionArbiter_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetworkEventMgr) == 0x2674, NetworkEventMgr_size);
 #undef DSF_NET_EVENT_SNO_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU20_NETWORK_EVENT_SNO_H

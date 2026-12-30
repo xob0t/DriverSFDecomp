@@ -1,4 +1,6 @@
 #include "zap/ZapCameraCtrls.h"
+#include "common/Vec4fInit.h"
+#include <intrin.h>
 
 // FUNCTION: DRIVER 0x007B5FC0
 ZapCameraHeightController::ZapCameraHeightController()
@@ -143,4 +145,32 @@ ZapCameraTargetController *ZapCameraTargetController::ScalarDeletingDtor(uint32_
         operator delete(this);
     }
     return this;
+}
+
+// ===========================================================================
+// AsymmetricFloatFilter & ZapCamera leaves (TU-10: 4 functions)
+// ===========================================================================
+
+// FUNCTION: DRIVER 0x005B3770
+void AsymmetricFloatFilter::Update(const float &targetVal) {
+    float target = targetVal;
+    float cur = m_current;
+    m_target = target;
+    float rate = (target - cur > 0.0f) ? m_lerpUp : m_lerpDown;
+    m_current = cur - (cur - target) * rate;
+}
+
+// FUNCTION: DRIVER 0x005B9150
+Vec4f ZapCamera::GetPosition() const {
+    return m_matrix.row3;
+}
+
+
+// FUNCTION: DRIVER 0x005B91B0
+Vec4f ZapCamera::GetSmoothedPosition() const {
+    return Vec4fInit(
+        m_eyePosFilters[0][0],
+        m_eyePosFilters[1][0],
+        m_eyePosFilters[2][0],
+        1.0f);
 }

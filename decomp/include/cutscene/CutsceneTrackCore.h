@@ -33,26 +33,7 @@ inline void ClassFactory_Delete(T *obj) {
 // Math helpers
 // ============================================================================
 
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-
-    Vec3f() {}
-    Vec3f(float vx, float vy, float vz) {
-        z = vz;
-        y = vy;
-        x = vx;
-    }
-
-    Vec3f operator*(float s) const {
-        Vec3f r;
-        r.x = x * s;
-        r.y = y * s;
-        r.z = z * s;
-        return r;
-    }
-};
+#include "common/Vec3f.h"
 
 struct Vec4fOps {
     float x;
@@ -111,6 +92,28 @@ struct CutsceneFixedPoolList {
     void Remove(const T &val);
     void PushBack(const T &val);
 };
+
+// Four-node character upgrade list: the sentinel is a link, never a node.
+struct CutsceneUpgradeLink {
+    CutsceneUpgradeLink *prev;
+    CutsceneUpgradeLink *next;
+};
+struct CutsceneUpgradeNode : CutsceneUpgradeLink {
+    uint16_t value;
+};
+template <>
+struct CutsceneFixedPoolList<uint16_t, 4> {
+    CutsceneUpgradeNode *pool_free_head;
+    uint32_t free_count;
+    uint32_t active_count;
+    CutsceneUpgradeNode nodes[4];
+    CutsceneUpgradeLink sentinel;
+    void Remove(const uint16_t &val);
+    void PushBack(const uint16_t &val);
+};
+typedef char CutsceneUpgradeLink_size[(sizeof(CutsceneUpgradeLink) == 8) ? 1 : -1];
+typedef char CutsceneUpgradeNode_size[(sizeof(CutsceneUpgradeNode) == 12) ? 1 : -1];
+typedef CutsceneFixedPoolList<uint16_t, 4> CutsceneUpgradeList;
 
 // ============================================================================
 // CutsceneResourceMap (32-node pair pool + 37-bucket open hash table)
@@ -186,10 +189,7 @@ public:
 // CutsceneScene & subobject at +0x83C
 // ============================================================================
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class CutsceneSceneSubobj83C {
 public:
@@ -200,8 +200,10 @@ public:
 };
 
 class CutsceneTrackBase;
+class CutsceneKeyframeStream;
 
 typedef PtrHandle<CutsceneTrackBase> CutsceneTrackPtr;
+typedef PtrHandle<CutsceneKeyframeStream> CutsceneKeyframeStreamPtr;
 
 class CutsceneScene : public IActiveLifeBehaviour {
 public:
@@ -216,20 +218,25 @@ public:
     bool8_t               m_forceTrafficOff;   // +0x849
     uint8_t               m_pad84A[2];         // +0x84A..+0x84B
     CutsceneResourceMap   m_resourceMap;       // +0x84C..+0xAEF
+    uint8_t               m_padAF0[0x1C];      // +0xAF0..+0xB0B
+    uint32_t              m_maxCharUpgrades;    // +0xB0C
+    CutsceneFixedPoolList<uint16_t, 4> m_charUpgrades; // +0xB10..+0xB53
+    uint8_t               m_padB54[0x3AC];     // +0xB54..+0xEFF
 
-    virtual void VSlot04() {}
-    virtual void VSlot08() {}
-    virtual void VSlot0C() {}
-    virtual void VSlot10() {}
-    virtual void VSlot14() {}
-    virtual void VSlot18() {}
-    virtual void VSlot1C() {}
-    virtual void VSlot20() {}
-    virtual void VSlot24() {}
-    virtual void VSlot28() {}
-    virtual void VSlot2C() {}
-    virtual ICutsceneStringTable *GetStringTable() { return 0; } // +0x30
+    virtual void RemoveEventListener(void *listener) {}               // +0x04
+    virtual void CreateTrack(void *outHandle, int32_t typeId, uint32_t uid) {} // +0x08
+    virtual void DestroyTrackByUid(uint32_t uid) {}                   // +0x0C
+    virtual void ClearAllTracks() {}                                  // +0x10
+    virtual void Start() {}                                           // +0x14
+    virtual void Stop() {}                                            // +0x18
+    virtual bool IsReady() { return false; }                          // +0x1C
+    virtual void UpdateStreamingAndCharacters() {}                    // +0x20
+    virtual void StepSimTick() {}                                     // +0x24
+    virtual void PostPhysicsUpdate() {}                               // +0x28
+    virtual CutsceneKeyframeStreamPtr AllocKeyframeStream() { CutsceneKeyframeStreamPtr p; p.m_ptr = 0; return p; } // +0x2C
+    virtual ICutsceneStringTable *GetStringTable() { return 0; }      // +0x30
 
+    bool QueueCharacterUpgrade(uint16_t charId);
     void ClearTracks();
     CutsceneTrackPtr FindActiveTrackByUid(uint32_t uid);
     void *FindResourceByName(const char *name) {
@@ -252,6 +259,7 @@ struct CutsceneChannelDesc {
     uint32_t    m_kind;           // +0x04
     uint32_t    m_unk08;          // +0x08
     uint32_t    m_componentCount; // +0x0C
+    uint32_t    m_unk10;          // +0x10
 };
 
 class CutsceneKeyframeStream {
@@ -282,12 +290,10 @@ public:
 
     CutsceneChannelBase();
     virtual ~CutsceneChannelBase();
-    virtual void VSlot04() {}
+    virtual void Init(const CutsceneChannelDesc *desc, CutsceneKeyframeStream *stream);
     virtual void VSlot08() {}
     virtual void Activate() {}  // +0x0C
     virtual void Reset() {}     // +0x10
-
-    void Init(const CutsceneChannelDesc *desc, CutsceneKeyframeStream *stream);
     uint32_t BinarySearchKeyframe(float time);
 
     CutsceneChannelBase *ScalarDeletingDtor(uint32_t flags);
@@ -304,11 +310,11 @@ public:
 
     CutsceneChannelBaseExtern();
     virtual ~CutsceneChannelBaseExtern();
-    virtual void VSlot04() {}
+    virtual void Init(const CutsceneChannelDesc *desc, CutsceneKeyframeStream *stream) {}
     virtual void VSlot08() {}
     virtual void Activate() {}
     virtual void Reset() {}
-    virtual void PureSlot() = 0;
+    virtual void EvaluateAtTime(float time) = 0;
 };
 
 class CutsceneChannelInterpolated : public CutsceneChannelBase {
@@ -355,14 +361,18 @@ public:
     uint32_t m_unk24;          // +0x24
     int32_t  m_unk28;          // +0x28
     int32_t  m_unk2C;          // +0x2C
+    uint8_t  m_pad30[0x20];    // +0x30..+0x4F (PC 1.04 0x00DA6801: pool 0x34 size 0x50)
 
     CutsceneEventChannel();
-    virtual void PureSlot() {}
+    virtual void Init(const CutsceneChannelDesc *desc, CutsceneKeyframeStream *stream) {}
+    virtual void Activate() {}
+    virtual void Reset() {}
+    virtual void EvaluateAtTime(float time) {}
 };
 
 class CutsceneChannelDerived : public CutsceneChannelBaseExtern {
 public:
-    virtual void PureSlot() {}
+    virtual void EvaluateAtTime(float time) {}
     CutsceneChannelDerived *ScalarDeletingDtor(uint32_t flags);
 };
 
@@ -370,15 +380,7 @@ public:
 // CutsceneTrackBase, CutsceneTransformTrackBase, CutsceneCameraTrackBase
 // ============================================================================
 
-struct TrackPropertyDesc {
-    const char *m_name; // +0x00
-    int32_t     m_type; // +0x04
-};
-
-struct TrackPropertyTable {
-    uint32_t                 m_count;   // +0x00
-    const TrackPropertyDesc *m_entries; // +0x04
-};
+#include "cutscene/TrackPropertyTable.h"
 
 struct CutsceneStepTime {
     float m_unk00;         // +0x00
@@ -405,14 +407,14 @@ public:
     CutsceneTrackBase();
     virtual ~CutsceneTrackBase();
     virtual bool IsTransformTrack() { return false; }
-    virtual void VSlot08() {}
+    virtual void Activate();
     virtual void Deactivate() {}
     virtual void VSlot10() {}
-    virtual void VSlot14() {}
+    virtual void PreStepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
-    virtual void VSlot1C() {}
+    virtual void Update(const CutsceneStepTime &stepTime) {}
     virtual void SyncAtFrameTime(const CutsceneStepTime &stepTime) {}
-    virtual void VSlot24() {}
+    virtual void SetProperty(uint32_t index, int32_t type, const uint32_t *value);
     virtual void SetPropertiesBulk(uint32_t count, const uint32_t *values);
     virtual bool IsParentReady() { return true; }
     virtual void VSlot30() {}
@@ -429,8 +431,6 @@ public:
     const char *ResolveStringId(uint32_t stringId);
     void *ResolveAnimResource(uint32_t stringId);
     void InvalidateChannels();
-    void SetProperty(uint32_t index, int32_t type, const uint32_t *value);
-    void Activate();
 
     __forceinline CutsceneChannelBase *GetChannelAt(uint32_t index) const {
         if (index < m_channelCount) {
@@ -451,7 +451,7 @@ public:
 class ICutsceneTransformProvider {
 public:
     virtual ~ICutsceneTransformProvider() {}
-    virtual void VSlot04() {}
+    virtual Vec4fOps GetPosition() const { return Vec4fOps(0.0f, 0.0f, 0.0f, 0.0f); }
     virtual Mat44fOps GetWorldMatrix() const = 0;
 };
 
@@ -464,6 +464,7 @@ public:
     virtual bool IsParentReady();
     virtual uint32_t GetParentTrackUid() { return 0; }            // +0x34
     virtual void VSlot38() {}                                     // +0x38
+    virtual Vec4fOps GetPosition() const { return m_worldMatrix.row[3]; }
     virtual Mat44fOps GetWorldMatrix() const { return m_worldMatrix; }
 };
 
@@ -532,5 +533,30 @@ float __cdecl Ease_Smoothstep(float t);
 struct IcfBoolStub {
     bool8_t ReturnFalse();
 };
+
+#define DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(cond, name) typedef char dsf_cutscene_track_core_sa_##name[(cond) ? 1 : -1]
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneResourceInsertResult) == 0x8, CutsceneResourceInsertResult_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneResourceInsertResult, node) == 0, CutsceneResourceInsertResult_node);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneResourceInsertResult, inserted) == 0x4, CutsceneResourceInsertResult_inserted);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneResourceMap) == 0x2A4, CutsceneResourceMap_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneResourceMap, m_pool) == 0, CutsceneResourceMap_m_pool);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneResourceMap, m_buckets) == 0x20C, CutsceneResourceMap_m_buckets);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneResourceMap, m_allHead) == 0x2A0, CutsceneResourceMap_m_allHead);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneChannelDesc, m_componentCount) == 0xC, CutsceneChannelDesc_m_componentCount);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneChannelBase) == 0x18, CutsceneChannelBase_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneChannelBaseExtern) == 0x18, CutsceneChannelBaseExtern_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneStepTime, m_frameTime) == 0x4, CutsceneStepTime_m_frameTime);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneStepTime, m_prevFrameTime) == 0x8, CutsceneStepTime_m_prevFrameTime);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneTrackBase) == 0x84, CutsceneTrackBase_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneTransformTrackBase) == 0xC8, CutsceneTransformTrackBase_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneChannelInterpolated) == 0x4C, CutsceneChannelInterpolated_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneCameraTrackBase) == 0xD0, CutsceneCameraTrackBase_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneUpgradeList) == 0x44, CutsceneUpgradeList_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneUpgradeList, sentinel) == 0x3C, CutsceneUpgradeList_sentinel);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneScene) == 0xF00, CutsceneScene_size);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneScene, m_maxCharUpgrades) == 0xB0C, CutsceneScene_maxCharUpgrades);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(offsetof(CutsceneScene, m_charUpgrades) == 0xB10, CutsceneScene_charUpgrades);
+DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT(sizeof(CutsceneEventChannel) == 0x50, CutsceneEventChannel_size);
+#undef DSF_CUTSCENE_TRACK_CORE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CUTSCENE_TRACK_CORE_H

@@ -28,10 +28,7 @@ enum {
 
 #define lua_pop(L, n) lua_settop((L), -(n) - 1)
 
-struct luaL_Reg {
-    const char   *name;
-    lua_CFunction func;
-};
+#include "lua/LuaReg.h"
 
 extern "C" {
     void __cdecl lua_settop(lua_State *L, int idx);
@@ -110,12 +107,7 @@ static __forceinline EngineDirectory *GetEngine() {
 
 #include "common/ServiceSlotRef.h"
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-    T *operator->() { return ptr; }
-};
+#include "common/ServiceProxy.h"
 
 static inline ServiceSlotRef<PropSystem> GetPropSystem() {
     ServiceSlotRef<PropSystem> ref;
@@ -144,55 +136,9 @@ extern MarkerManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
 // ---------------------------------------------------------------------------
-struct ModuleNameBuf {
-    char data[33];
+#include "lua/ModuleNameBuf.h"
 
-    ModuleNameBuf() {}
-    ModuleNameBuf(const char *s) {
-        int i = 0;
-        char c;
-        do {
-            c = s[i];
-            data[i] = c;
-            ++i;
-        } while (c != '\0');
-    }
-};
-
-// The final vptr store in the deleting destructor selects 0x00EA5C30.
-// Only its first slot belongs to the lifetime base.
-class LuaModuleLifetime {
-public:
-    virtual ~LuaModuleLifetime() {}
-};
-
-class ILuaReflectionModule : public LuaModuleLifetime {
-public:
-    virtual void BindToLua(lua_State *L) = 0;       // +0x04
-    virtual void UnbindFromLua(lua_State *L) = 0;   // +0x08
-    virtual void vslot3() = 0;                      // +0x0C
-    virtual const char *GetName() = 0;              // +0x10
-    virtual void InitMetadata(lua_State *L) = 0;    // +0x14
-    virtual void OnUnbindCleanup(lua_State *L) = 0; // +0x18
-};
-
-class LuaReflectionModuleBase : public ILuaReflectionModule {
-public:
-    ModuleNameBuf            m_moduleName;              // +0x04 (33B + 3B pad -> +0x28)
-    const ReflectedLuaEntry *m_methodsTable;            // +0x28
-    const ReflectedLuaEntry *m_propertiesTable;         // +0x2C
-    const ReflectedLuaEntry *m_instanceMethodsTable;    // +0x30
-    const ReflectedLuaEntry *m_instancePropertiesTable; // +0x34
-    const luaL_Reg          *m_metatableRegs;           // +0x38
-    const luaL_Reg          *m_instanceMetatableRegs;   // +0x3C
-    bool8_t                  m_isBound;                 // +0x40
-    uint8_t                  m_pad_41[3];
-
-    void BindToLua(lua_State *L);
-    void vslot3();
-    const char *GetName();
-    void OnUnbindCleanup(lua_State *L);
-};
+#include "lua/LuaReflectionModuleBase.h"
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 
@@ -289,12 +235,7 @@ extern const LuaEnumEntry g_MarkerEventEnumEntries[];
 // ---------------------------------------------------------------------------
 // VehicleHandle, MarkerUserdata, GamerTagManager, MinimapMarkerManager
 // ---------------------------------------------------------------------------
-struct VehicleHandle {
-    GameVehicle *m_ptr;
-    VehicleHandle() {}
-    VehicleHandle(GameVehicle *p) : m_ptr(p) {}
-    VehicleHandle(const VehicleHandle &rhs) : m_ptr(rhs.m_ptr) {}
-};
+#include "vehicle/VehicleHandle.h"
 
 extern int32_t __cdecl Lua_IsGameVehicleUserdata(lua_State *L, int32_t idx);
 extern VehicleHandle *__cdecl Lua_UnwrapGameVehicleOut(VehicleHandle *out, lua_State *L, int32_t idx);
@@ -309,40 +250,7 @@ struct GamerTagMarkerParam {
     uint16_t m_pad;
 };
 
-class GamerTagManager {
-public:
-    virtual void vslot000() = 0; virtual void vslot004() = 0; virtual void vslot008() = 0; virtual void vslot00C() = 0;
-    virtual void vslot010() = 0; virtual void vslot014() = 0; virtual void vslot018() = 0; virtual void vslot01C() = 0;
-    virtual void vslot020() = 0; virtual void vslot024() = 0; virtual void vslot028() = 0; virtual void vslot02C() = 0;
-    virtual void vslot030() = 0; virtual void vslot034() = 0; virtual void vslot038() = 0; virtual void vslot03C() = 0;
-    virtual void vslot040() = 0; virtual void vslot044() = 0; virtual void vslot048() = 0; virtual void vslot04C() = 0;
-    virtual void vslot050() = 0; virtual void vslot054() = 0; virtual void vslot058() = 0; virtual void vslot05C() = 0;
-    virtual void vslot060() = 0; virtual void vslot064() = 0; virtual void vslot068() = 0; virtual void vslot06C() = 0;
-    virtual void vslot070() = 0; virtual void vslot074() = 0; virtual void vslot078() = 0; virtual void vslot07C() = 0;
-    virtual void vslot080() = 0; virtual void vslot084() = 0; virtual void vslot088() = 0; virtual void vslot08C() = 0;
-    virtual void vslot090() = 0; virtual void vslot094() = 0; virtual void vslot098() = 0; virtual void vslot09C() = 0;
-    virtual void vslot0A0() = 0; virtual void vslot0A4() = 0; virtual void vslot0A8() = 0; virtual void vslot0AC() = 0;
-    virtual void vslot0B0() = 0; virtual void vslot0B4() = 0; virtual void vslot0B8() = 0; virtual void vslot0BC() = 0;
-    virtual void vslot0C0() = 0; virtual void vslot0C4() = 0; virtual void vslot0C8() = 0; virtual void vslot0CC() = 0;
-    virtual void vslot0D0() = 0; virtual void vslot0D4() = 0; virtual void vslot0D8() = 0; virtual void vslot0DC() = 0;
-    virtual void vslot0E0() = 0; virtual void vslot0E4() = 0; virtual void vslot0E8() = 0; virtual void vslot0EC() = 0;
-    virtual void vslot0F0() = 0; virtual void vslot0F4() = 0; virtual void vslot0F8() = 0; virtual void vslot0FC() = 0;
-    virtual void vslot100() = 0; virtual void vslot104() = 0; virtual void vslot108() = 0; virtual void vslot10C() = 0;
-    virtual void vslot110() = 0; virtual void vslot114() = 0; virtual void vslot118() = 0; virtual void vslot11C() = 0;
-    virtual void vslot120() = 0; virtual void vslot124() = 0; virtual void vslot128() = 0; virtual void vslot12C() = 0;
-    virtual void vslot130() = 0; virtual void vslot134() = 0; virtual void vslot138() = 0; virtual void vslot13C() = 0;
-    virtual void vslot140() = 0; virtual void vslot144() = 0; virtual void vslot148() = 0; virtual void vslot14C() = 0;
-    virtual void vslot150() = 0; virtual void vslot154() = 0; virtual void vslot158() = 0; virtual void vslot15C() = 0;
-    virtual void vslot160() = 0; virtual void vslot164() = 0; virtual void vslot168() = 0; virtual void vslot16C() = 0;
-    virtual void vslot170() = 0; virtual void vslot174() = 0; virtual void vslot178() = 0; virtual void vslot17C() = 0;
-    virtual void vslot180() = 0; virtual void vslot184() = 0; virtual void vslot188() = 0; virtual void vslot18C() = 0;
-    virtual void vslot190() = 0; virtual void vslot194() = 0; virtual void vslot198() = 0; virtual void vslot19C() = 0;
-    virtual void vslot1A0() = 0; virtual void vslot1A4() = 0; virtual void vslot1A8() = 0; virtual void vslot1AC() = 0;
-    virtual void vslot1B0() = 0; virtual void vslot1B4() = 0; virtual void vslot1B8() = 0; virtual void vslot1BC() = 0;
-    virtual void vslot1C0() = 0; virtual void vslot1C4() = 0; virtual void vslot1C8() = 0; virtual void vslot1CC() = 0;
-    virtual void vslot1D0() = 0; virtual void vslot1D4() = 0; virtual void vslot1D8() = 0; virtual void vslot1DC() = 0;
-    virtual void SetMarkerParam(const GamerTagMarkerParam *param) = 0; // +0x1E0
-};
+#include "common/GamerTagManager.h"
 
 class MinimapMarkerManager {
 public:
@@ -385,13 +293,7 @@ public:
 // ---------------------------------------------------------------------------
 // PropSystem, RuntimeProp, PropModelLookupMap, PropSmashContext
 // ---------------------------------------------------------------------------
-struct RuntimePropHandle {
-    RuntimeProp *m_prop;
-    uint32_t     m_generation;
-
-    RuntimePropHandle() : m_prop(0), m_generation(0) {}
-    RuntimePropHandle(RuntimeProp *p, uint32_t g) : m_prop(p), m_generation(g) {}
-};
+#include "world/RuntimePropHandle.h"
 
 extern RuntimePropHandle g_InvalidPropHandle;
 
@@ -399,34 +301,7 @@ struct RuntimePropTransformAccessor {
     Mat44fEx GetTransformCopy(RuntimePropHandle handle);
 };
 
-struct PropModelLookupEntry {
-    uint32_t m_key;
-    uint64_t m_modelUid;
-};
-
-// The sentinel contains just the links. Only pool nodes carry an entry.
-struct PropModelLookupLink {
-    PropModelLookupLink *prev;
-    PropModelLookupLink *next;
-
-    PropModelLookupEntry &Entry();
-};
-
-struct PropModelLookupNode : PropModelLookupLink {
-    PropModelLookupEntry entry;
-};
-
-inline PropModelLookupEntry &PropModelLookupLink::Entry() {
-    return static_cast<PropModelLookupNode *>(this)->entry;
-}
-
-DSF_STATIC_ASSERT(sizeof(PropModelLookupNode) == 24, pml_node_size);
-DSF_STATIC_ASSERT(offsetof(PropModelLookupNode, entry.m_modelUid) == 0x10, pml_node_uid);
-
-struct PropModelLookupRange {
-    PropModelLookupLink *first;
-    PropModelLookupLink *second;
-};
+#include "lua/PropModelLookupTypes.h"
 
 class PropModelLookupMap {
 public:
@@ -463,5 +338,11 @@ public:
 };
 
 DSF_STATIC_ASSERT(offsetof(PropSystem, m_runtimePropPool) == 0x198, ps_pool);
+
+#define DSF_LUA_MARKERS_PROPS_STATIC_ASSERT(cond, name) typedef char dsf_lua_markers_props_sa_##name[(cond) ? 1 : -1]
+DSF_LUA_MARKERS_PROPS_STATIC_ASSERT(sizeof(GamerTagMarkerParam) == 4, GamerTagMarkerParam_size);
+DSF_LUA_MARKERS_PROPS_STATIC_ASSERT(offsetof(GamerTagMarkerParam, m_id) == 0, GamerTagMarkerParam_m_id);
+DSF_LUA_MARKERS_PROPS_STATIC_ASSERT(offsetof(GamerTagMarkerParam, m_pad) == 2, GamerTagMarkerParam_m_pad);
+#undef DSF_LUA_MARKERS_PROPS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_LUA_MARKERS_PROPS_H

@@ -18,6 +18,7 @@ public:
     ReplayTrafficSpoolerProxy *m_replaySpoolerProxy;      // +0xE68
 
     bool AllTrafficVehiclesLoaded();
+    bool HasPendingWork() const;
     bool IsRequestedOrLoaded(int32_t modelId);
     bool IsMissionVehicleLoaded(int32_t modelId);
     void RequestTrafficVehicles(const uint32_t *modelIds, int32_t count);

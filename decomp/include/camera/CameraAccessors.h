@@ -15,4 +15,16 @@ public:
     const Mat44f &GetViewProjMatrix();
 };
 
+#include <stddef.h>
+#ifndef DSF_LAYOUT_ASSERT
+#define DSF_LAYOUT_ASSERT(condition, name) \
+    typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
+#define DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+DSF_LAYOUT_ASSERT(offsetof(Camera, m_vftable) == 0, camera_accessors_vftable);
+#ifdef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#undef DSF_LAYOUT_ASSERT
+#undef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+
 #endif // DSF_DECOMP_CAMERA_ACCESSORS_H

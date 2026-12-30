@@ -345,3 +345,35 @@ ReplayEventEnvelope *ReplayStream::PopEventKey() {
     }
     return 0;
 }
+
+// FUNCTION: DRIVER 0x00746310
+void ReplayStream::ServiceWrite() {
+    if (IsBusy()) {
+        return;
+    }
+
+    if (m_pendingIOBytes > 0) {
+        // Wrap the x86 address before forming a pointer into the ring.
+        uintptr_t p = reinterpret_cast<uintptr_t>(m_ringFlushPtr) + m_pendingIOBytes;
+        if (p >= reinterpret_cast<uintptr_t>(m_ringBufBase) + m_ringBufSize) {
+            p -= m_ringBufSize;
+        }
+        m_ringFlushPtr = reinterpret_cast<uint8_t *>(p);
+        m_pendingIOBytes = 0;
+    }
+
+    if (GetRingDistance(m_ringFlushPtr, m_ringWritePtr) < 0x8000u) {
+        return;
+    }
+
+    if (m_streamBytePos >= GetMaxStreamSize()) {
+        m_streamBytePos = 0x8000u;
+        SeekRaw(0x8000u);
+    }
+
+    m_streamBytePos += 0x8000u;
+    EvictOverwrittenSeekPoints(m_streamBytePos - 0x8000u, m_streamBytePos);
+    MarkSeekPointsCommitted(m_streamBytePos - 0x8000u, m_streamBytePos);
+    WriteRaw(m_ringFlushPtr, 0x8000u);
+    m_pendingIOBytes = 0x8000u;
+}

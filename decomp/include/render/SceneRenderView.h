@@ -13,15 +13,7 @@
 
 #include "common/ReadWriteBarrier.h"
 
-struct Vec4fInit : public Vec4f {
-    Vec4fInit() {}
-    Vec4fInit(float vx, float vy, float vz, float vw) {
-        x = vx;
-        y = vy;
-        z = vz;
-        w = vw;
-    }
-};
+#include "common/Vec4fInit.h"
 
 struct Vec4fUnion {
     union {
@@ -48,18 +40,7 @@ struct Mat44fOps : public Mat44f {
 
 extern "C" void __cdecl _aligned_free(void *memblock);
 
-class PlatformHost {
-public:
-    virtual void VSlot0() = 0;
-    virtual void VSlot1() = 0;
-    virtual void VSlot2() = 0;
-    virtual void VSlot3() = 0;
-    virtual void VSlot4() = 0;
-    virtual void VSlot5() = 0;
-    virtual void VSlot6() = 0;
-    virtual void VSlot7() = 0;
-    virtual int32_t IsWidescreen() = 0; // +0x20
-};
+#include "common/PlatformHost.h"
 
 struct VertexDeclPosOnly {
     uint8_t m_data[184];
@@ -76,10 +57,7 @@ struct DynamicMeshOwnerRef {
     DynamicMeshOwnerRef(const DynamicMeshOwnerRef &other) : m_ptr(other.m_ptr) {}
 };
 
-class SplitScreenManager {
-public:
-    bool IsSplitScreenActive();
-};
+#include "common/SplitScreenManager.h"
 
 struct SceneEngineDirectory {
     uint8_t                     m_pad_000[0x0C];        // +0x000..+0x00B
@@ -93,13 +71,7 @@ struct SceneEngineDirectory {
 extern SceneEngineDirectory *g_Engine;
 extern SceneEngineDirectory * __cdecl Engine_GetSingleton();
 
-template <typename T>
-struct ServiceProxy {
-    T *m_ptr;
-
-    ServiceProxy(T *p) : m_ptr(p) {}
-    T *operator->() { return m_ptr; }
-};
+#include "common/ServiceProxy.h"
 
 static __forceinline SceneEngineDirectory *GetEngine() {
     if (g_Engine == 0) {
@@ -116,22 +88,9 @@ static inline ServiceProxy<GraphicsManager> GetGraphicsManager() {
 // Base interfaces
 // ============================================================================
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
-class ICameraRenderListener {
-public:
-    virtual void OnCameraEvent() = 0;
-};
-
-struct CameraRegistry {
-    ICameraRenderListener *m_entries[128];
-    uint32_t               m_count;
-
-    bool8_t Remove(ICameraRenderListener *listener);
-};
+#include "camera/CameraRegistry.h"
 
 extern CameraRegistry g_CameraRegistry;
 
@@ -182,7 +141,7 @@ public:
     void *m_defaultStateBlockB;          // +0x148
 
     virtual ~SceneRenderCameraView();
-    virtual void OnCameraEvent() {}
+    virtual void OnResolutionChanged(uint32_t width, uint32_t height) {}
 
     SceneRenderCameraView *ScalarDeletingDtor(uint32_t flags);
 };
@@ -426,11 +385,7 @@ RenderPassHash __cdecl RenderPass_ResolveJobPassHash(const RenderPassContext *ct
 // CityRenderView, SplitScreenViewport, CityRenderViewPair
 // ============================================================================
 
-struct ClassFactoryHandle {
-    void *m_ptr;
-    ClassFactoryHandle() {}
-    ClassFactoryHandle(void *p) : m_ptr(p) {}
-};
+#include "common/ClassFactoryHandle.h"
 
 extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
@@ -453,13 +408,7 @@ public:
     void ClearOwnedTargets();
 };
 
-class EnvironmentLightingState {
-public:
-    uint8_t m_data[0x6FC];
-
-    EnvironmentLightingState();
-    void ResetDefaults();
-};
+#include "render/EnvironmentLightingState.h"
 
 struct EnvironmentLightingPtr {
     EnvironmentLightingState *m_ptr;
@@ -571,6 +520,72 @@ DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(CityRenderView) == 0x2EB0, CityRender
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_viewportIndex) == 0, CityRenderView_m_viewportIndex);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_playerRenderParams) == 0x2E60, CityRenderView_m_playerRenderParams);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_flag2EA8) == 0x2EA8, CityRenderView_m_flag2EA8);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneEngineDirectory, m_graphicsManager) == 0xC, SceneEngineDirectory_m_graphicsManager);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneEngineDirectory, m_platformHost) == 0x1C, SceneEngineDirectory_m_platformHost);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneEngineDirectory, m_splitScreenManager) == 0x3B0, SceneEngineDirectory_m_splitScreenManager);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(CameraRegistry) == 0x204, CameraRegistry_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CameraRegistry, m_entries) == 0, CameraRegistry_m_entries);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CameraRegistry, m_count) == 0x200, CameraRegistry_m_count);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(SceneRenderCamera) == 0x114, SceneRenderCamera_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_viewMatrix) == 0, SceneRenderCamera_m_viewMatrix);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_projMatrix) == 0x40, SceneRenderCamera_m_projMatrix);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_viewProjMatrix) == 0x80, SceneRenderCamera_m_viewProjMatrix);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_worldMatrix) == 0xC0, SceneRenderCamera_m_worldMatrix);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_nearClip) == 0x100, SceneRenderCamera_m_nearClip);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_farClip) == 0x104, SceneRenderCamera_m_farClip);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_fovXRad) == 0x108, SceneRenderCamera_m_fovXRad);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_aspectRatio) == 0x10C, SceneRenderCamera_m_aspectRatio);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_dirtyFlag) == 0x110, SceneRenderCamera_m_dirtyFlag);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneRenderCamera, m_scaleNearByFov) == 0x111, SceneRenderCamera_m_scaleNearByFov);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(SceneRenderCameraView) == 0x14C, SceneRenderCameraView_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(ScreenQuadBlendState) == 0x14, ScreenQuadBlendState_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field00) == 0, ScreenQuadBlendState_m_field00);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field04) == 0x4, ScreenQuadBlendState_m_field04);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_enableFlag) == 0x8, ScreenQuadBlendState_m_enableFlag);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field0A) == 0xA, ScreenQuadBlendState_m_field0A);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field0C) == 0xC, ScreenQuadBlendState_m_field0C);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field0E) == 0xE, ScreenQuadBlendState_m_field0E);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field10) == 0x10, ScreenQuadBlendState_m_field10);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(ScreenQuadBlendState, m_field12) == 0x12, ScreenQuadBlendState_m_field12);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(ScreenQuadRenderer) == 0x10, ScreenQuadRenderer_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(RenderParamBlockHeader) == 0x24, RenderParamBlockHeader_size);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_maxParams) == 0, RenderParamBlockHeader_m_maxParams);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_count) == 0x4, RenderParamBlockHeader_m_count);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_dataPtr) == 0x8, RenderParamBlockHeader_m_dataPtr);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_metaPtr) == 0xC, RenderParamBlockHeader_m_metaPtr);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_field10) == 0x10, RenderParamBlockHeader_m_field10);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_field14) == 0x14, RenderParamBlockHeader_m_field14);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_field18) == 0x18, RenderParamBlockHeader_m_field18);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_flag1C) == 0x1C, RenderParamBlockHeader_m_flag1C);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderParamBlockHeader, m_writer) == 0x20, RenderParamBlockHeader_m_writer);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderScratchHeader, m_relocBlock) == 0, RenderScratchHeader_m_relocBlock);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderScratchHeader, m_paramWriterSlot) == 0x4, RenderScratchHeader_m_paramWriterSlot);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderScratchHeader, m_relocListA) == 0x8, RenderScratchHeader_m_relocListA);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderScratchHeader, m_relocListB) == 0xC, RenderScratchHeader_m_relocListB);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderScratchHeader, m_paramBlockCursor) == 0x14, RenderScratchHeader_m_paramBlockCursor);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderScratchHeader, m_drawRecordsBegin) == 0x1C, RenderScratchHeader_m_drawRecordsBegin);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobHeader, m_maxItems) == 0, RenderDrawJobHeader_m_maxItems);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobHeader, m_maxParams) == 0x4, RenderDrawJobHeader_m_maxParams);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobHeader, m_extraQwords) == 0x8, RenderDrawJobHeader_m_extraQwords);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobHeader, m_drawRecordsOffset) == 0xC, RenderDrawJobHeader_m_drawRecordsOffset);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobHeader, m_activeParamWriter) == 0x80, RenderDrawJobHeader_m_activeParamWriter);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobHeader, m_scratchHeader) == 0x88, RenderDrawJobHeader_m_scratchHeader);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobBuffer, m_alignedBuffer) == 0, RenderDrawJobBuffer_m_alignedBuffer);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobBuffer, m_jobHeader) == 0x10, RenderDrawJobBuffer_m_jobHeader);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobBuffer, m_maxItems) == 0x20, RenderDrawJobBuffer_m_maxItems);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobBuffer, m_maxParams) == 0x24, RenderDrawJobBuffer_m_maxParams);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobBuffer, m_extraQwords) == 0x28, RenderDrawJobBuffer_m_extraQwords);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawJobBuffer, m_bufferByteSize) == 0x2C, RenderDrawJobBuffer_m_bufferByteSize);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field00) == 0, RenderSortKey_m_field00);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field04) == 0x4, RenderSortKey_m_field04);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field0A) == 0xA, RenderSortKey_m_field0A);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field0C) == 0xC, RenderSortKey_m_field0C);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field0E) == 0xE, RenderSortKey_m_field0E);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field10) == 0x10, RenderSortKey_m_field10);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderSortKey, m_field12) == 0x12, RenderSortKey_m_field12);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderPassContext, m_passHash) == 0x8, RenderPassContext_m_passHash);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderPassContext, m_litSubPassEn) == 0xC, RenderPassContext_m_litSubPassEn);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderPassContext, m_skyOverride) == 0x10, RenderPassContext_m_skyOverride);
 #undef DSF_SCENE_RENDER_VIEW_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SCENE_RENDER_VIEW_H

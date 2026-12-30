@@ -6,6 +6,7 @@
 #endif
 
 #include "profile/ProfilePath.h"
+#include "common/SafeString.h"
 #include "dsf_decomp.h"
 #include "profile/ProfileBlob.h"
 #include "profile/InputControlSetManager.h"
@@ -21,26 +22,11 @@
 #include <stddef.h>
 
 // Forward declarations & external helpers
-extern int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstCap, const char *src);
 extern int32_t __cdecl WStr_CopySafe(wchar_t *dst, uint32_t dstCap, const wchar_t *src);
 extern void __cdecl CallLuaFunction(const char *fn, const char *sig, ...);
 
 // Fixed-capacity 68-byte string used for profile names (stride 0x48)
-struct FixedString68 {
-    char     m_buf[68];
-    uint32_t m_len;
-
-    const char *c_str() {
-        m_buf[m_len] = '\0';
-        return m_buf;
-    }
-
-    FixedString68 &operator=(const FixedString68 &rhs) {
-        memcpy_s(m_buf, rhs.m_len, rhs.m_buf, rhs.m_len);
-        m_len = rhs.m_len;
-        return *this;
-    }
-};
+#include "common/FixedString68.h"
 
 extern InputControlSetManager g_InputControlSetManagerA;
 extern const char *g_ActionsCtrlFilename;
@@ -50,7 +36,7 @@ public:
     virtual void vslot00() = 0; // +0x00
     virtual void vslot04() = 0; // +0x04
     virtual void vslot08() = 0; // +0x08
-    virtual void vslot0C() = 0; // +0x0C
+    virtual void Shutdown() = 0; // +0x0C
     virtual void vslot10() = 0; // +0x10
     virtual int32_t GetLastError() = 0; // +0x14
     virtual void vslot18() = 0; // +0x18
@@ -67,44 +53,12 @@ public:
     virtual void vslot44() = 0; // +0x44
     virtual void BeginLoadSecondaryA(uint32_t param1, void *param2) = 0; // +0x48
     virtual void BeginLoadSecondaryB(uint32_t param1, void *param2) = 0; // +0x4C
-    virtual void vslot50() = 0; // +0x50
-    virtual void vslot54() = 0; // +0x54
+    virtual void BeginSaveSecondary3Arg(uint32_t p1, uint32_t p2, void *p3, const wchar_t *title, const wchar_t *subtitle, const wchar_t *desc) = 0; // +0x50
+    virtual void BeginSaveSecondary2Arg(uint32_t p1, void *p2, const wchar_t *title, const wchar_t *subtitle, const wchar_t *desc) = 0; // +0x54
     virtual void BeginDeleteSecondary(uint32_t param1) = 0; // +0x58
 };
 
-class IPlatformHost {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot1C() = 0;
-    virtual void vslot20() = 0;
-    virtual void vslot24() = 0;
-    virtual void vslot28() = 0;
-    virtual void vslot2C() = 0;
-    virtual void vslot30() = 0;
-    virtual void vslot34() = 0;
-    virtual void vslot38() = 0;
-    virtual void vslot3C() = 0;
-    virtual void vslot40() = 0;
-    virtual void vslot44() = 0;
-    virtual void vslot48() = 0;
-    virtual void vslot4C() = 0;
-    virtual void vslot50() = 0;
-    virtual void vslot54() = 0;
-    virtual void vslot58() = 0;
-    virtual void vslot5C() = 0;
-    virtual void vslot60() = 0;
-    virtual void vslot64() = 0;
-    virtual void vslot68() = 0;
-    virtual void vslot6C() = 0;
-    virtual void vslot70() = 0;
-    virtual void OnInitDefaultProfile() = 0; // +0x74
-};
+#include "common/IPlatformHost.h"
 
 class InputManager {
 public:
@@ -120,11 +74,13 @@ public:
 class StringManager {
 public:
     const wchar_t *LookupByStr(const char *str);
+    bool8_t ParseIdStr(const char *str, int32_t *outId) const;
 };
 
 class UplayManager {
 public:
     void ResetRewardsSyncState();
+    bool8_t IsUplayEnabledForRegion();
 };
 
 class UniqueKeysManager {
@@ -229,5 +185,41 @@ public:
     bool SelectProfileByName(const char *profileName);
     bool DeleteProfileByIndex(uint32_t profileIndex);
 };
+
+
+class SelectSaveDeviceTask {
+public:
+    void    **m_vftable;       // +0x00
+    bool8_t   m_isFinished;    // +0x04
+    uint8_t   m_pad_05[0x0B];  // +0x05..+0x0F
+    uint32_t  m_deviceParam;   // +0x10
+    uint8_t   m_pad_14[0x58];  // +0x14..+0x6B
+    bool8_t   m_flag6C;        // +0x6C
+    bool8_t   m_flag6D;        // +0x6D
+    bool8_t   m_flag6E;        // +0x6E
+    bool8_t   m_flag6F;        // +0x6F
+
+    void BeginDeviceOperation(ProfileManager **profileMgrSlot);
+};
+
+#define DSF_PROFILE_MANAGER_STATIC_ASSERT(cond, name) typedef char dsf_profile_manager_sa_##name[(cond) ? 1 : -1]
+DSF_PROFILE_MANAGER_STATIC_ASSERT(sizeof(FixedString68) == 0x48, FixedString68_size);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(FixedString68, m_buf) == 0, FixedString68_m_buf);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(FixedString68, m_len) == 0x44, FixedString68_m_len);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(InputManager, m_diCount) == 0x654, InputManager_m_diCount);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(InputManager, m_xiCount) == 0x656, InputManager_m_xiCount);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(UniqueKeysManager, m_luaRewardsSynced) == 0x1FC, UniqueKeysManager_m_luaRewardsSynced);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(Engine, m_inputMgr) == 0x68, Engine_m_inputMgr);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(Engine, m_saveSystem) == 0x6C, Engine_m_saveSystem);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(Engine, m_stringManager) == 0x11C, Engine_m_stringManager);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(Engine, m_uplayManager) == 0x5DC, Engine_m_uplayManager);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(Engine, m_uniqueKeysManager) == 0x5E8, Engine_m_uniqueKeysManager);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(sizeof(ProfileManager) == 0x9BF8, ProfileManager_size);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(SelectSaveDeviceTask, m_deviceParam) == 0x10, SelectSaveDeviceTask_param);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(SelectSaveDeviceTask, m_flag6C) == 0x6C, SelectSaveDeviceTask_f6c);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(offsetof(SelectSaveDeviceTask, m_flag6F) == 0x6F, SelectSaveDeviceTask_f6f);
+DSF_PROFILE_MANAGER_STATIC_ASSERT(sizeof(SelectSaveDeviceTask) == 0x70, SelectSaveDeviceTask_size);
+#undef DSF_PROFILE_MANAGER_STATIC_ASSERT
 
 #endif // DSF_DECOMP_PROFILE_MGR_H

@@ -3,6 +3,7 @@
 
 #include "dsf_decomp.h"
 #include <stddef.h>
+#include <string.h>
 #include "audio/AudioEmitterCallback.h"
 
 typedef uint32_t AkUInt32;
@@ -39,6 +40,17 @@ struct AudioPlayingEventArray {
     uint8_t  m_storage[16 * sizeof(AudioPlayingEvent)]; // +0x000..+0x13F
     uint32_t m_count;                                   // +0x140
 
+    AudioPlayingEventArray() {}
+    AudioPlayingEventArray(const AudioPlayingEventArray &rhs) {
+        uint32_t count = rhs.m_count;
+        m_count = count;
+        const AudioPlayingEvent *begin = rhs.Begin();
+        const AudioPlayingEvent *end = begin + count;
+        if (begin != end) {
+            memcpy(m_storage, begin, reinterpret_cast<const char *>(end) - reinterpret_cast<const char *>(begin));
+        }
+    }
+
     inline AudioPlayingEvent *Begin() {
         return reinterpret_cast<AudioPlayingEvent *>(m_storage);
     }
@@ -68,6 +80,7 @@ struct AudioEmitter {
     AudioPlayingEventArray m_activeEvents;   // +0x02C..+0x16F
 
     AudioEmitter();
+    AudioEmitter(const AudioEmitter &rhs);
 
     bool SetSwitch(AkSwitchGroupID switchGroup, AkSwitchStateID switchState);
     bool SetRTPC(AkRtpcID rtpcId, AkRtpcValue value);

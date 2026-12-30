@@ -330,7 +330,7 @@ void __cdecl Engine_DestroySlot_0x7C4(int32_t slotIndex) {
 
 // FUNCTION: DRIVER 0x00539C50
 void __cdecl Engine_DestroyTrivialServiceSlot(int32_t slotIndex) {
-    TrivialServiceSlot *obj = static_cast<TrivialServiceSlot *>(Engine::GetSingleton()->m_serviceSlots[slotIndex]);
+    uint8_t *obj = static_cast<uint8_t *>(Engine::GetSingleton()->m_serviceSlots[slotIndex]);
     uint32_t classId = ClassFactory_ClassOf(obj);
     if (classId != 0x5B) {
         ClassFactory_FreeObject(classId, obj);
@@ -388,4 +388,55 @@ void __cdecl Engine_DestroySlot_ZapController(int32_t slotIndex) {
 // FUNCTION: DRIVER 0x0053A130
 void __cdecl Engine_DestroySlot_PlayerVehicleMgr(int32_t slotIndex) {
     ReleaseEngineServiceSlotImpl<PlayerVehicleMgr>(slotIndex);
+}
+
+// =========================================================================
+// Consolidated from 000F07F0/resume30 (Garages: 0x007F65D0, 0x007F66B0, 0x007F66F0, 0x007F6780)
+// =========================================================================
+
+// FUNCTION: DRIVER 0x007F65D0 SIZE 0x4F
+void Garages::ResetTimers() {
+    for (GarageEntry *it = m_entries; it != m_entries + m_garageCount; ++it) {
+        it->m_stayInGarageTimer = 0.0f;
+        it->m_repairCooldownTimer = m_repairCooldownDuration;
+    }
+    m_activeGarage = 0;
+}
+
+// FUNCTION: DRIVER 0x007F66B0
+int32_t Garages::GetOwnedCount() const {
+    int32_t count = 0;
+    const GarageEntry *end = m_entries + m_garageCount;
+    for (const GarageEntry *it = m_entries; it != end; ++it) {
+        if (it->m_ownershipState == 2) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x007F66F0
+void Garages::AddGarage(int32_t garageId, Vec4f position, int32_t price, bool owned) {
+    GarageEntry entry;
+    entry.m_garageId = garageId;
+    entry.m_position = position;
+    entry.m_ownershipState = owned ? 1 : 0;
+    entry.m_stayInGarageTimer = 0.0f;
+    entry.m_repairCooldownTimer = m_repairCooldownDuration;
+    entry.m_price = price;
+    GarageEntry *dst = m_entries + m_garageCount;
+    if (dst != 0) {
+        new (dst) GarageEntry(entry);
+    }
+    ++m_garageCount;
+}
+
+// FUNCTION: DRIVER 0x007F6780
+int32_t Garages::GetPriceById(int32_t garageId) const {
+    for (const GarageEntry *it = m_entries; it != m_entries + m_garageCount; ++it) {
+        if (it->m_garageId == garageId) {
+            return it->m_price;
+        }
+    }
+    return 0;
 }

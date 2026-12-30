@@ -102,11 +102,7 @@ public:
     void SetTransitionTargetPoint(const Vec4f *pt, float param);
 };
 
-struct GameVehicleHandle {
-    GameVehicle *ptr;
-    GameVehicleHandle() {}
-    GameVehicleHandle(GameVehicle *p) : ptr(p) {}
-};
+#include "vehicle/GameVehicleHandle.h"
 
 class ZapComponentBaseV {
 public:
@@ -141,5 +137,26 @@ public:
     void              SetTarget(GameVehicle *veh, bool isOverride);
     GameVehicleHandle GetTarget() const;
 };
+
+#include <stddef.h>
+#define DSF_ZAP_CORE_STATIC_ASSERT(cond, name) typedef char dsf_zap_core_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_CORE_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapAttackController, m_postAttackCooldownTicks) == 0xA4, ZapAttackController_m_postAttackCooldownTicks);
+DSF_ZAP_CORE_STATIC_ASSERT(sizeof(ZapVehicleListMgr) == 0x4E4, ZapVehicleListMgr_size);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapVehicleListMgr, m_destructionListenerVtbl) == 0x14, ZapVehicleListMgr_m_destructionListenerVtbl);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapVehicleListMgr, m_challengePoolA) == 0x18, ZapVehicleListMgr_m_challengePoolA);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapVehicleListMgr, m_lockedPool) == 0x340, ZapVehicleListMgr_m_lockedPool);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapVehicleListMgr, m_unlockedPool) == 0x408, ZapVehicleListMgr_m_unlockedPool);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapVehicleListMgr, m_allVehiclesLockedByDefault) == 0x4E0, ZapVehicleListMgr_m_allVehiclesLockedByDefault);
+DSF_ZAP_CORE_STATIC_ASSERT(sizeof(ZapTimeController) == 0x2C, ZapTimeController_size);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapTimeController, m_slowMotionMultiplier) == 0x14, ZapTimeController_m_slowMotionMultiplier);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapTimeController, m_appliedSimSpeed) == 0x1C, ZapTimeController_m_appliedSimSpeed);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapTimeController, m_timeControlDisabled) == 0x28, ZapTimeController_m_timeControlDisabled);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(ZapTimeController, m_forceSlowMoAtLevel0) == 0x2A, ZapTimeController_m_forceSlowMoAtLevel0);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(PlayerZapTransitionMgr, m_activeTask) == 0x18, PlayerZapTransitionMgr_m_activeTask);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(PlayerZapTransitionMgr, m_savedCameraType) == 0x20, PlayerZapTransitionMgr_m_savedCameraType);
+DSF_ZAP_CORE_STATIC_ASSERT(offsetof(PlayerZapTransitionMgr, m_overrideCameraType) == 0x24, PlayerZapTransitionMgr_m_overrideCameraType);
+DSF_ZAP_CORE_STATIC_ASSERT(sizeof(ZapComponentBaseV) == 0x14, ZapComponentBaseV_size);
+#undef DSF_ZAP_CORE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_CORE_H

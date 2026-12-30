@@ -67,9 +67,9 @@ void SpoolSystemLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -125,7 +125,7 @@ void TrafficSpoolerLuaModule::UnbindFromLua(lua_State *L) {
 
 // FUNCTION: DRIVER 0x0066E3D0
 bool TrafficSpooler::HasPendingWork() const {
-    return m_playerSwapState != 0 || m_pendingOpQueue.active_count != 0 || m_pendingQueueA != 0;
+    return m_playerSwapState != 0 || m_pendingOpCount != 0 || m_pendingQueueA != 0;
 }
 
 // FUNCTION: DRIVER 0x0066E560
@@ -151,9 +151,9 @@ void TrafficSpoolerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = 0;
     m_metatableRegs = 0;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -225,9 +225,9 @@ void VehicleLodSpoolerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -365,7 +365,7 @@ bool __cdecl Spawn_IsLocationClearOfVehicles(Mat44f transform, float radius) {
     _ReadWriteBarrier();
     GameVehicleHandle found = mgr->FindNearestVehicleInRadius(
         transform.row3, radius, &filter, true, false);
-    if (found.m_ptr != 0) {
+    if (found.ptr != 0) {
         isClear = false;
         goto done;
     }
@@ -539,9 +539,9 @@ void RouteArrowsManagerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -601,9 +601,9 @@ void IntelligentCameraLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = 0;
     m_metatableRegs = 0;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -675,9 +675,9 @@ void ChaseManagerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);

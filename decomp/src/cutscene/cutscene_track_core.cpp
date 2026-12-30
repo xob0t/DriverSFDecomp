@@ -37,11 +37,10 @@ void CutsceneFixedPoolList<uint32_t, 64>::Remove(const uint32_t &val) {
 }
 
 // FUNCTION: DRIVER 0x008201D0
-template <>
 void CutsceneFixedPoolList<uint16_t, 4>::PushBack(const uint16_t &val) {
-    IntrusiveNode<uint16_t> *node = pool_free_head;
+    CutsceneUpgradeNode *node = pool_free_head;
     if (free_count != 0) {
-        IntrusiveNode<uint16_t> *nextFree = node->prev;
+        CutsceneUpgradeNode *nextFree = static_cast<CutsceneUpgradeNode *>(node->prev);
         new (&node->value) uint16_t(val);
         --free_count;
         pool_free_head = nextFree;
@@ -50,11 +49,34 @@ void CutsceneFixedPoolList<uint16_t, 4>::PushBack(const uint16_t &val) {
         ++pool_free_head;
     }
     ++active_count;
-    IntrusiveNode<uint16_t> *end = reinterpret_cast<IntrusiveNode<uint16_t> *>(&sentinel);
+    CutsceneUpgradeLink *end = &sentinel;
     node->prev = sentinel.prev;
     node->next = end;
     sentinel.prev->next = node;
     sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x0081EEA0
+bool CutsceneScene::QueueCharacterUpgrade(uint16_t charId) {
+    if (charId != 0xFFFFu && m_charUpgrades.active_count < m_maxCharUpgrades) {
+        CutsceneUpgradeLink *end = &m_charUpgrades.sentinel;
+        CutsceneUpgradeLink *it = m_charUpgrades.sentinel.next;
+        if (it != end) {
+            do {
+                if (static_cast<CutsceneUpgradeNode *>(it)->value == charId) {
+                    break;
+                }
+                it = it->next;
+            } while (it != end);
+            _ReadWriteBarrier();
+            if (it != end) {
+                return true;
+            }
+        }
+        m_charUpgrades.PushBack(charId);
+        return true;
+    }
+    return false;
 }
 
 // FUNCTION: DRIVER 0x00820230
@@ -334,7 +356,7 @@ void CutsceneTrackBase::SetProperty(uint32_t index, int32_t type, const uint32_t
 // FUNCTION: DRIVER 0x008222B0
 void CutsceneTrackBase::SetPropertiesBulk(uint32_t count, const uint32_t *values) {
     for (uint32_t i = 0; i < count; ++i) {
-        SetProperty(i, GetPropertyDesc(i)->m_type, &values[i]);
+        CutsceneTrackBase::SetProperty(i, GetPropertyDesc(i)->m_type, &values[i]);
     }
 }
 

@@ -50,4 +50,14 @@ typedef char assert_static_prop_sector[offsetof(StaticPropSmashContext, m_handle
 typedef char assert_static_prop_index[offsetof(StaticPropSmashContext, m_handle.m_propIndex) == 0x44 ? 1 : -1];
 typedef char assert_static_prop_smash_size[sizeof(StaticPropSmashContext) == 0x48 ? 1 : -1];
 
+#define DSF_PROP_SMASH_CTX_STATIC_ASSERT(cond, name) typedef char dsf_prop_smash_ctx_sa_##name[(cond) ? 1 : -1]
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(sizeof(PropSmashContext) == 0x40, PropSmashContext_size);
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(offsetof(PropSmashContext, m_hitPos) == 0, PropSmashContext_m_hitPos);
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(offsetof(PropSmashContext, m_impulse) == 0x10, PropSmashContext_m_impulse);
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(offsetof(PropSmashContext, m_forceSmash) == 0x2C, PropSmashContext_m_forceSmash);
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(offsetof(PropSmashContext, m_flag38) == 0x38, PropSmashContext_m_flag38);
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(offsetof(PropSmashContext, m_field3C) == 0x3C, PropSmashContext_m_field3C);
+DSF_PROP_SMASH_CTX_STATIC_ASSERT(sizeof(StaticPropSmashContext) == 0x48, StaticPropSmashContext_size);
+#undef DSF_PROP_SMASH_CTX_STATIC_ASSERT
+
 #endif

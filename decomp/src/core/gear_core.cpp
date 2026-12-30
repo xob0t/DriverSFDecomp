@@ -539,4 +539,28 @@ uint32_t GearCore_AnchorDeviceInvoke(GearDeviceEventListeners *dev, uint32_t ch,
          + GearDeviceEventListeners_Invoke(dev, ch + 1, ev);
 }
 
+// FUNCTION: DRIVER 0x004031B0
+int32_t GearString::CompareBuffers(const char *a, uint32_t lenA, const char *b, uint32_t lenB) const {
+    if (lenA == 0 && lenB == 0) {
+        return 0;
+    }
+    while (lenA != 0 && lenB != 0) {
+        if (*a++ != *b++) {
+            break;
+        }
+        --lenA;
+        --lenB;
+    }
+    if (lenA != 0) {
+        if (lenB != 0) {
+            return static_cast<int32_t>(a[-1]) - static_cast<int32_t>(b[-1]);
+        }
+        return 1;
+    }
+    if (lenB != 0) {
+        return -1;
+    }
+    return static_cast<int32_t>(a[-1]) - static_cast<int32_t>(b[-1]);
+}
+
 #pragma optimize("y", on)

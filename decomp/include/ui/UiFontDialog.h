@@ -332,11 +332,7 @@ public:
     virtual void Init(FixedVector<void *, 8>::Iterator begin, FixedVector<void *, 8>::Iterator end, int32_t mode, const char *path, const void *tag, int32_t flags) = 0; // +0x04
 };
 
-struct FChunkRequestFlags {
-    uint32_t m_flags;
-    FChunkRequestFlags() : m_flags(0) {}
-    FChunkRequestFlags(const FChunkRequestFlags &other) : m_flags(other.m_flags) {}
-};
+#include "world/FChunkRequestFlags.h"
 
 class ChunkBatchLoader : public FChunkRequest {
 };
@@ -347,7 +343,6 @@ struct ObjectHandle {
     ObjectHandle() : ptr(0) {}
     explicit ObjectHandle(T *p) : ptr(p) {}
     ObjectHandle(const ObjectHandle &rhs) : ptr(rhs.ptr) {}
-    ~ObjectHandle() {}
 };
 
 class AsyncFChunkLoader {
@@ -382,6 +377,7 @@ class FontChunkResource : public ResourceWrapperBase {
 public:
     uint8_t m_pad04[0x2C]; // +0x04..+0x2F
     void   *m_buffer;      // +0x30
+    uint8_t m_pad34[0x08]; // +0x34..+0x3B (PC 1.04 0x00729BC0: new(0x3C))
 
     void *ScalarDeletingDtor(uint8_t flags);
 };
@@ -488,20 +484,23 @@ extern const uint16_t k_EmptyWideString;
 
 class SystemMessageDialog {
 public:
-    uint32_t       m_field00;       // +0x000
     CallbackHandle m_callback;      // +0x004..+0x017
     uint16_t       m_titleWide[256];// +0x018..+0x217
     uint16_t       m_bodyWide[1024];// +0x218..+0xA17
     int32_t        m_responseCode;  // +0xA18
     uint32_t       m_dialogId;      // +0xA1C
-    uint32_t m_textDirty;     // +0xA20
-    uint32_t m_cbDismissFlag; // +0xA24
+    uint32_t       m_textDirty;     // +0xA20
+    uint32_t       m_cbDismissFlag; // +0xA24
+
+    SystemMessageDialog();
+    virtual int32_t SetConfirmButtonText(const uint16_t *text) { return 0; }
 
     uint32_t SetBody(const uint16_t *bodyWide);
     uint32_t SetTitle(const uint16_t *titleWide);
     void SetResponseAndDismiss(int32_t responseCode);
     void Init(const CallbackHandle *cbDesc, uint32_t dialogId, const uint16_t *titleWide, const uint16_t *bodyWide);
     uint32_t InvokeCallback(int32_t eventCode);
+    uint32_t InvokeCallbackInline(int32_t eventCode);
 };
 
 class MenuController;
@@ -519,15 +518,30 @@ public:
     int32_t  m_dialogType;          // +0xF30
     int32_t  m_state;               // +0xF34
 
+    ErrorMessageDialog();
+    virtual int32_t SetConfirmButtonText(const uint16_t *text) { return 0; }
+    void ForceAbort();
+
     void InitSimple(const CallbackHandle *cbDesc, uint32_t dialogId, const uint16_t *title, const uint16_t *body, const uint16_t *confirmBtn, const uint16_t *cancelBtn);
     void InitSelection(const CallbackHandle *cbDesc, uint32_t dialogId, const uint16_t *title, const uint16_t *body, const uint16_t *opt1, const uint16_t *opt2, const uint16_t *confirmBtn, int32_t defaultHighlight, const uint16_t *cancelBtn);
+    int32_t Tick(MenuController *menuCtrl, bool replaceTop);
     int32_t Close(MenuController *menuCtrl);
+
+    inline bool IsActive() const {
+        return m_dialogType != -1 && m_state != 5;
+    }
 };
 
 class ConnectingDialog : public SystemMessageDialog {
 public:
-    int32_t m_state; // +0xA28 (slot +0x1960)
-    int32_t m_padA2C;// +0xA2C (slot +0x1964)
+    int32_t m_state;       // +0xA28 (slot +0x1960)
+    bool8_t m_allowCancel; // +0xA2C (slot +0x1964)
+    uint8_t m_padA2D[3];   // +0xA2D..+0xA2F
+
+    ConnectingDialog();
+    void ForceAbort();
+    int32_t Tick(MenuController *menuCtrl, bool replaceTop);
+    bool IsActive() const;
     void PushOrJumpScreen(MenuController *menuHost, const char *screenName, bool8_t replaceTop);
 };
 
@@ -536,6 +550,12 @@ public:
     ErrorMessageDialog m_errorDialog;      // +0x0000..+0x0F37
     ConnectingDialog   m_connectingDialog; // +0x0F38..+0x1967
 
+    uint32_t OpenSimple(const CallbackHandle &cbDesc, const uint16_t *title, const uint16_t *body, const uint16_t *confirmBtn);
+    uint32_t OpenSelection(const CallbackHandle &cbDesc, const uint16_t *title, const uint16_t *body, const uint16_t *opt1, const uint16_t *opt2, const uint16_t *confirmBtn, const uint16_t *cancelBtn, int32_t defaultHighlight);
+    uint32_t OpenConnecting(const CallbackHandle &cbDesc, const uint16_t *title, const uint16_t *body, bool8_t allowCancel);
+    int32_t Tick(MenuController *menuCtrl, bool replaceTop);
+    void ForceAbortAll();
+    int32_t IsActive() const;
     void RequestCloseById(uint32_t dialogId);
 };
 
@@ -594,6 +614,22 @@ DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageSlot, m_connectingDialog) 
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(ErrorMessageManager) == 0x117B0, ErrorMessageManager_size);
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageManager, m_activePriorityQueue) == 0x11778, ErrorMessageManager_m_activePriorityQueue);
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(ErrorMessageManager, m_menuHost) == 0x117A8, ErrorMessageManager_m_menuHost);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(Font) == 0x38, Font_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_fontHashId) == 0, Font_m_fontHashId);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_glyphCount) == 4, Font_m_glyphCount);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_kerningCount) == 8, Font_m_kerningCount);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_glyphTable) == 0x20, Font_m_glyphTable);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_kerningTable) == 0x24, Font_m_kerningTable);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_fallbackGlyph) == 0x28, Font_m_fallbackGlyph);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_pageTextures) == 0x2C, Font_m_pageTextures);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontManager) == 0x34, FontManager_size);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(FontManager, m_fontsChunkHandle) == 4, FontManager_m_fontsChunkHandle);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(FontManager, m_fonts) == 8, FontManager_m_fonts);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_graphicsManager) == 0x0C, UiEngineDirectory_m_graphicsManager);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_stringManager) == 0x11C, UiEngineDirectory_m_stringManager);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_asyncFChunkLoader) == 0x1F4, UiEngineDirectory_m_asyncFChunkLoader);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_frontendOverlayManager) == 0x71C, UiEngineDirectory_m_frontendOverlayManager);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontChunkResource) == 0x3C, FontChunkResource_size);
 #undef DSF_UI_FONT_DIALOG_STATIC_ASSERT
 
 #endif // DSF_SPIKE_UI_FONT_DIALOG_H

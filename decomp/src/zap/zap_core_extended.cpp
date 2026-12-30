@@ -131,7 +131,7 @@ void ZapAttackController::SetLocalAttackTargetAndBroadcast(GameVehicleHandle tar
             uint32_t snvId = (snv.ptr != 0) ? (uint32_t)snv.ptr->m_snvId : 0;
             msg.m_targetSnvId = snvId;
             msg.m_stateByte = (uint8_t)state;
-            Engine::Get()->GetNetzNetworkController()->DBGSendMSG(&msg, true, 0xFF);
+            Engine::Get()->GetNetzNetworkController()->DBGSendMSG(static_cast<const void *>(&msg), true, 0xFF);
         }
     }
 }
@@ -214,7 +214,7 @@ ZapLevel ZapLevel::operator--() {
 
 // FUNCTION: DRIVER 0x007B6860
 void ZapCameraYawController::StartTimedTransition(float targetYawRad, float duration) {
-    Camera *cam = m_owner->ReadZapCamera();
+    ZapCamera *cam = static_cast<ZapCamera *>(m_owner->ReadZapCamera());
     const float twoPi = 6.2831855f;
     float a0 = (float)fmod((double)cam->m_orbitYawRad, (double)twoPi);
     float a1 = (float)fmod((double)targetYawRad, (double)twoPi);

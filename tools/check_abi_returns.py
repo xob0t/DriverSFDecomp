@@ -108,8 +108,61 @@ def walk_leaf(start, decode, max_steps=128):
     return sorted(ends.items()) if ends else None
 
 
+def is_msvc_cdecl_export(name):
+    """Accept plain MSVC C++ non-member __cdecl PE export names (?A@B@@YA...Z)."""
+    if not name or not name.startswith("?") or not name.endswith("Z"):
+        return False
+    head, sep, tail = name[1:].partition("@@")
+    if not sep or not tail.startswith("YA") or len(tail) < 5:
+        return False
+    parts = head.split("@")
+    return all(p and (p[0].isalpha() or p[0] == "_")
+               and all(c.isalnum() or c == "_" for c in p) for p in parts)
+
+
+def verify_cdecl_export(start, decode, max_steps=512):
+    """Cross-check a PE-exported MSVC @@YA (__cdecl) function's own bounded CFG."""
+    pending = [start]
+    ends = {}
+    occupied = set()
+    seen = set()
+    while pending:
+        pc = pending.pop()
+        if pc in seen:
+            continue
+        if len(seen) >= max_steps:
+            return None
+        seen.add(pc)
+        instruction = decode(pc)
+        if instruction is None:
+            return None
+        length, kind, operand = instruction
+        if length <= 0:
+            return None
+        span = range(pc, pc + length)
+        if not occupied.isdisjoint(span):
+            return None
+        occupied.update(span)
+        if kind == "return":
+            if operand != 0:
+                return None
+            ends[pc] = 0
+        elif kind in ("next", "call"):
+            pending.append(pc + length)
+        elif kind in ("branch", "jump"):
+            if operand is None:
+                return None
+            pending.append(operand)
+            if kind != "jump":
+                pending.append(pc + length)
+        else:
+            return None
+    return sorted(ends.items()) if ends else None
+
+
 def walk_unlanded(start, decode, known_cleanups=None, resolve_switch=None,
-                  max_steps=512, max_depth=16, _memo=None, _active=None, _depth=0):
+                  max_steps=512, max_depth=16, _memo=None, _active=None, _depth=0,
+                  known_exits=None):
     """Walk an unlanded tail target with exact ESP/EBP stack-balance proof.
 
     `decode(pc)` returns `(length, kind, operand, stack_op)`:
@@ -132,6 +185,8 @@ def walk_unlanded(start, decode, known_cleanups=None, resolve_switch=None,
     def inner(addr, depth):
         if addr in known_cleanups:
             return [(addr, known_cleanups[addr])], False
+        if known_exits and addr in known_exits:
+            return known_exits[addr], False
         if addr in _memo:
             return _memo[addr], False
         if addr in _active or depth > max_depth:
@@ -459,7 +514,10 @@ def measure(path, digest, ranges, switches):
         raise ValueError("unexpected executable digest")
     pe = pefile.PE(data=data, fast_load=True)
     pe.parse_data_directories(
-        directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"]]
+        directories=[
+            pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_IMPORT"],
+            pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_EXPORT"],
+        ]
     )
     base = pe.OPTIONAL_HEADER.ImageBase
     if base != 0x400000 or pe.FILE_HEADER.Machine != 0x14C:
@@ -828,6 +886,22 @@ def measure(path, digest, ranges, switches):
             if len(pops) == 1:
                 known_cleanups[int(key, 16)] = next(iter(pops))
 
+    # Tier 4 Rule G: PE-exported MSVC non-member __cdecl (?...@...@@YA...Z) symbols
+    # in executable sections, cross-checked against their own bounded x86 ret-0 CFG.
+    landed_starts = {int(k, 16) for k in ranges}
+    export_cdecl_exits = {}
+    if hasattr(pe, "DIRECTORY_ENTRY_EXPORT"):
+        for sym in pe.DIRECTORY_ENTRY_EXPORT.symbols:
+            if not sym.name or sym.forwarder:
+                continue
+            name = sym.name.decode("utf-8", errors="replace")
+            va = base + sym.address
+            if (is_msvc_cdecl_export(name) and is_exec(va)
+                    and va not in landed_starts and va not in export_cdecl_exits):
+                exits = verify_cdecl_export(va, decode_exec)
+                if exits is not None:
+                    export_cdecl_exits[va] = exits
+
     unlanded_memo = {}
 
     def walk_target(addr):
@@ -835,7 +909,7 @@ def measure(path, digest, ranges, switches):
         if leaf is not None:
             return leaf
         return walk_unlanded(addr, decode_stack, known_cleanups, resolve_local_switch,
-                             _memo=unlanded_memo)
+                             _memo=unlanded_memo, known_exits=export_cdecl_exits)
 
     rows = resolve_tails(rows, tails_by_key, walk_target)
     print(json.dumps(rows, sort_keys=True))
@@ -844,8 +918,8 @@ def measure(path, digest, ranges, switches):
 def collect(config, ranges, switches):
     compiler = config["compiler"]
     script = "\n".join(inspect.getsource(f)
-                       for f in (walk, walk_leaf, walk_unlanded, check_switch, expand,
-                                 resolve_tails, measure))
+                       for f in (walk, walk_leaf, is_msvc_cdecl_export, verify_cdecl_export,
+                                 walk_unlanded, check_switch, expand, resolve_tails, measure))
     args = (compiler["remote_binary"], config["sha256"].lower(), ranges, switches)
     script += f"\nmeasure(*{args!r})\n"
     command = ["ssh", "-T", compiler["remote_host"], compiler["remote_python"], "-B", "-"]

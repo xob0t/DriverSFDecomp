@@ -67,6 +67,7 @@ public:
     uint8_t                             m_pad_236[2];              // +0x236
     uint32_t                            m_currentOverrideHash;     // +0x238
     AmbienceZoneRecord                 *m_activeOverrideEntry;     // +0x23C
+    uint8_t                             m_pad_240[8];              // +0x240..+0x247 (PC 1.04 0x0053BFF0: new(0x248))
 
     ~SoundAmbienceOverrideService();
     __declspec(noinline) uint32_t QueryZonesAtXZ(const Vec4f *pos, AmbienceZoneQueryHit *outHits) const;
@@ -82,5 +83,16 @@ public:
     void UpdateCameraAmbienceRTPC();
     void Init();
 };
+
+#include <stddef.h>
+#define DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(cond, name) typedef char dsf_sound_ambience_ovr_sa_##name[(cond) ? 1 : -1]
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(offsetof(SoundAmbienceOverrideService, m_isInitialized) == 0, SoundAmbienceOverrideService_m_isInitialized);
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(offsetof(SoundAmbienceOverrideService, m_fsmState) == 0x04, SoundAmbienceOverrideService_m_fsmState);
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(offsetof(SoundAmbienceOverrideService, m_spatialZones) == 0x30, SoundAmbienceOverrideService_m_spatialZones);
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(offsetof(SoundAmbienceOverrideService, m_spooledBankId) == 0x234, SoundAmbienceOverrideService_m_spooledBankId);
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(offsetof(SoundAmbienceOverrideService, m_currentOverrideHash) == 0x238, SoundAmbienceOverrideService_m_currentOverrideHash);
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(offsetof(SoundAmbienceOverrideService, m_activeOverrideEntry) == 0x23C, SoundAmbienceOverrideService_m_activeOverrideEntry);
+DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT(sizeof(SoundAmbienceOverrideService) == 0x248, SoundAmbienceOverrideService_size);
+#undef DSF_SOUND_AMBIENCE_OVR_STATIC_ASSERT
 
 #endif

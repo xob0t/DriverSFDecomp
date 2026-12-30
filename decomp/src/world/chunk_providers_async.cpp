@@ -1,4 +1,5 @@
 #include "world/ChunkProvidersAsync.h"
+#include "ai/AIVec4.h"
 #include <string.h>
 
 // =========================================================================
@@ -117,8 +118,8 @@ Vec4fVal AtrdPackedScale10x3::UnpackVec4() const {
 Mat44fEx *AtrdPackedQuat::UnpackRotationMat4(Mat44fEx *outMat) const {
     Vec4f quat;
     Quat_UnpackSmallestThree32(&quat, (static_cast<uint32_t>(m_hi) << 16) | m_lo);
-    Vec4fVal trans;
-    trans = Vec4fVal(0.0f, 0.0f, 0.0f, 1.0f);
+    AIVec4 trans;
+    trans = AIVec4(0.0f, 0.0f, 0.0f, 1.0f);
     outMat->FromQuatAndTranslation(&quat, &trans);
     return outMat;
 }
@@ -266,7 +267,14 @@ __declspec(noinline) void __cdecl Engine_DestroySlot_ExplosionManager(int32_t sl
 
 // FUNCTION: DRIVER 0x0048B190
 __declspec(noinline) void __cdecl Engine_DestroyPodServiceSlot(int32_t slotIndex) {
-    ReleaseEngineServiceSlotImpl<PodServiceSlot>(slotIndex);
+    void *obj = Engine::GetSingleton()->m_serviceSlots[slotIndex];
+    uint32_t classId = ClassFactory_ClassOf(obj);
+    if (classId != 0x5B) {
+        ClassFactory_FreeObject(classId, obj);
+    } else if (obj != NULL) {
+        operator delete(obj);
+    }
+    Engine::GetSingleton()->m_serviceSlots[slotIndex] = NULL;
 }
 
 // =========================================================================

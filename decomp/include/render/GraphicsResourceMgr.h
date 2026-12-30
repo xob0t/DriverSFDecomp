@@ -1,6 +1,8 @@
 #ifndef GRAPHICS_RESOURCE_MGR_H
 #define GRAPHICS_RESOURCE_MGR_H
 
+#include "render/D3D9BufferViews.h"
+
 #define _HAS_EXCEPTIONS 0
 #include "common/WaitForSingleObject.h"
 #include "render/GraphicsGlobals.h"
@@ -39,12 +41,7 @@ extern "C" {
     uint32_t __cdecl DDS_ParseHeader(TextureDesc48 *out_desc, const void *dds_data);
 }
 
-struct Vec4Ex {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+#include "render/Vec4Ex.h"
 
 struct Uid64Parts {
     uint32_t lo;
@@ -55,12 +52,7 @@ struct Uid64Parts {
 // ResourceHashMap & ResourceManager
 // ============================================================================
 
-struct ResourceSlotNode {
-    typedef void **Holder;
-    Holder holder;      // +0x00: points to a resource pointer
-    uint32_t type_tag;  // +0x04: FourCC tag
-    void *ref_head;     // +0x08: head of in-place ref chain
-};
+#include "render/ResourceSlotNode.h"
 
 struct ResourceHashNode {
     uint64_t uid;          // +0x00
@@ -81,7 +73,7 @@ struct ResourceHashMap {
 
     void Initialize();
     ResourceSlotNode *Find(uint64_t uid);
-    void Acquire(uint64_t uid, const ResourceSlotNode *init_slot);
+    ResourceHashNode *Acquire(uint64_t uid, const ResourceSlotNode *init_slot);
     void Remove(uint64_t uid);
 };
 
@@ -141,6 +133,7 @@ struct ResourceManager {
     __declspec(noinline) void DrainReleaseQueue();
     __declspec(noinline) ResourceSlotNode *FindTyped(uint64_t uid, uint32_t fourcc_tag);
     __declspec(noinline) ResourceHandlePtr ResolveHandlePtr(uint64_t *uid_ptr, uint32_t fourcc_tag);
+    void ResolveInPlaceAny(void *handle_pair);
     void AddRef(uint64_t uid);
     void Register(uint32_t type_tag, void **holder);
     void Replace(uint32_t type_tag, void **holder);
@@ -176,20 +169,6 @@ struct MaterialResource : GraphicsResource {
     uint32_t cached_pass_index;             // +0x2C
 
     uint32_t FindPassIndex(uint32_t pass_id);
-};
-
-struct D3DSurfaceView {
-    uint8_t pad_00[0x20];
-    void *d3d_surface;    // +0x20
-    int32_t locked_pitch; // +0x24
-    void *locked_bits;    // +0x28
-
-    D3DSurfaceView();
-    ~D3DSurfaceView();
-    void Lock(int32_t lock_mode);
-    int32_t GetLockedPitch() const;
-    void Unlock();
-    void UploadRows(const void *src_pixels);
 };
 
 struct D3DTextureWrapper {
@@ -313,14 +292,6 @@ struct BufferRecyclePool {
 struct ViewportLayerFlagList {
     uint32_t items[128];
     uint32_t count;
-
-    __forceinline void PushBack(const uint32_t &v) {
-        uint32_t *dst = &items[count];
-        if (dst != 0) {
-            *dst = v;
-        }
-        count += 1;
-    }
 };
 
 struct GraphicsProfiler {
@@ -329,9 +300,16 @@ struct GraphicsProfiler {
     void Reset();
 };
 
+struct RenderViewport;
+
 struct RenderQueueFacade {
-    void ResetFrameBanks();
-    bool8_t Shutdown();
+    void            ResetFrameBanks();
+    void            SortQueue(int32_t arg);
+    void            ResetDeviceState();
+    void            ExecuteConsumerQueue();
+    void            EnsureStatsAndPresent();
+    RenderViewport *GetSlotValue(int32_t slot_index);
+    bool8_t         Shutdown();
 };
 
 struct GpuQueryTracker {
@@ -342,9 +320,12 @@ struct DrawListSyncObj {
     void Release();
 };
 
-struct AsyncTaskGroup {
+class AsyncTaskGroup {
+public:
     void Wait();
+    void Release();
     void Destruct();
+    void Destroy();
 };
 
 struct AsyncTaskGroupHolder {
@@ -363,12 +344,7 @@ struct ResourceObjectPoolOwner {
     void Shutdown();
 };
 
-struct D3D9Device {
-    void Shutdown();
-    uint32_t CheckAndResetDevice(uint8_t flag);
-    void CreateTextureFromMemory(D3DTextureWrapper **tex_slot, const void *dds_data, const TextureDesc48 *desc, int32_t skip_mips);
-    void GraphicsParentArena_Shutdown();
-};
+#include "render/D3D9Device.h"
 
 struct ShiftRenderCache {
     uint8_t pad_00[0xDA5C]; // +0x0430..+0xDE8B
@@ -406,31 +382,20 @@ struct RenderTargetHandle {
 };
 
 struct RenderTargetBind2D {
-    RenderTargetHandle target;
+    RenderTarget *target;
     uint32_t mip_level;
 };
 
-struct RenderView {
-    uint8_t pad_00[0x38];
-    GraphicsManager *graphics_manager; // +0x38
-    uint8_t layer_flag;                // +0x3C
-    uint8_t pad_3d[3];                 // +0x3D
-    uint32_t field_40;                 // +0x40
-    int32_t slot_id;                   // +0x44
-
-    RenderView *Initialize(RenderTarget *target, uint32_t param3, uint8_t param4);
-    void SetDimensions(float w, float h);
-    void Unregister();
-};
+#include "render/RenderView.h"
 
 struct MdxnWrapperBase : MdxnWrapper {
-    virtual void Stub0();
-    virtual void Stub1();
-    virtual void Stub2();
-    virtual void Stub3();
-    virtual void Stub4();
-    virtual ~MdxnWrapperBase(); // +0x14
-    virtual void Stub6();
+    virtual void SetDeferredLoadSpec(uint32_t specA, uint32_t specB) {} // +0x00
+    virtual void ApplyFormatAndDispatch(uint32_t a, uint32_t b, uint32_t c) {} // +0x04
+    virtual void BeginDelayedRelease() {}               // +0x08
+    virtual bool PollDelayedRelease() { return false; } // +0x0C
+    virtual uint32_t GetType() { return 0; }            // +0x10
+    virtual ~MdxnWrapperBase();                         // +0x14
+    virtual void SetDirectLoadSpec(uint32_t spec) {}    // +0x18
     virtual void Stub7();
     virtual void Bind(int32_t param1, uint32_t param2); // +0x20
     virtual void Release();                             // +0x24
@@ -459,6 +424,8 @@ struct MdxnResource : MdxnWrapperBase {
         RequestLoad(-1);
     }
     virtual ~MdxnResource() {}
+    virtual void Bind(int32_t param1, uint32_t param2) {}
+    virtual void Release() {}
     MdxnResource *ScalarDeletingDtor(uint8_t flags);
 };
 
@@ -574,5 +541,85 @@ struct ResourceReleaseDebug {
 };
 
 extern ResourceReleaseDebug g_ResourceReleaseDebug;
+
+#define DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(cond, name) typedef char dsf_graphics_res_mgr_sa_##name[(cond) ? 1 : -1]
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ResourceHashMap) == 0x127AC8, ResourceHashMap_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceHashMap, buckets) == 0, ResourceHashMap_buckets);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceHashMap, nodes) == 0x20000, ResourceHashMap_nodes);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceHashMap, free_head) == 0x127AC0, ResourceHashMap_free_head);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceHashMap, bump_cursor) == 0x127AC4, ResourceHashMap_bump_cursor);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(GraphicsResource) == 0x20, GraphicsResource_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ResourceReleaseList) == 0x20004, ResourceReleaseList_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseList, items) == 0, ResourceReleaseList_items);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseList, count) == 0x20000, ResourceReleaseList_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ResourceManager) == 0x27E098, ResourceManager_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, hash_map) == 0, ResourceManager_hash_map);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, deferred_ptrs) == 0x127AC8, ResourceManager_deferred_ptrs);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, pending_uids) == 0x137AC8, ResourceManager_pending_uids);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, pending_ref_count) == 0x157AC8, ResourceManager_pending_ref_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, transient_id_links) == 0x157ACC, ResourceManager_transient_id_links);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, transient_id_free_head) == 0x15E08C, ResourceManager_transient_id_free_head);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, release_list) == 0x15E090, ResourceManager_release_list);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, ref_slots) == 0x17E094, ResourceManager_ref_slots);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceManager, ref_slot_free_head) == 0x27E094, ResourceManager_ref_slot_free_head);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(SubMeshResource) == 0x60, SubMeshResource_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(MaterialTextureSlot, uid) == 0x8, MaterialTextureSlot_uid);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(MaterialTextureSlot, param_value) == 0x14, MaterialTextureSlot_param_value);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(D3DSurfaceView) == 0x2C, D3DSurfaceView_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DSurfaceView, d3d_surface) == 0x20, D3DSurfaceView_d3d_surface);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DSurfaceView, locked_pitch) == 0x24, D3DSurfaceView_locked_pitch);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(D3DSurfaceView, locked_bits) == 0x28, D3DSurfaceView_locked_bits);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(TextureResource) == 0x28, TextureResource_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(TextureDesc48) == 0x30, TextureDesc48_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, width) == 0, TextureDesc48_width);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, height) == 0x4, TextureDesc48_height);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, mip_levels) == 0xC, TextureDesc48_mip_levels);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, format) == 0x18, TextureDesc48_format);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, dimension) == 0x1C, TextureDesc48_dimension);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, is_dynamic) == 0x2A, TextureDesc48_is_dynamic);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(TextureDesc48, pool_flag) == 0x2B, TextureDesc48_pool_flag);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(UidHashKeyVal) == 0x10, UidHashKeyVal_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashKeyVal, key) == 0, UidHashKeyVal_key);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashKeyVal, value) == 0x8, UidHashKeyVal_value);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(UidHashNode) == 0x18, UidHashNode_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashNode, bucket_next) == 0, UidHashNode_bucket_next);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashNode, iter_next) == 0x4, UidHashNode_iter_next);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashNode, key) == 0x8, UidHashNode_key);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashNode, value) == 0x10, UidHashNode_value);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(UidHashPool) == 0x10, UidHashPool_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashPool, free_head) == 0, UidHashPool_free_head);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashPool, free_count) == 0x4, UidHashPool_free_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(UidHashPool, active_count) == 0x8, UidHashPool_active_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ExpiredTextureUidList) == 0xC008, ExpiredTextureUidList_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ExpiredTextureUidList, uids) == 0, ExpiredTextureUidList_uids);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ExpiredTextureUidList, count) == 0xC000, ExpiredTextureUidList_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ExpiredMeshUidList) == 0x32008, ExpiredMeshUidList_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ExpiredMeshUidList, uids) == 0, ExpiredMeshUidList_uids);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ExpiredMeshUidList, count) == 0x32000, ExpiredMeshUidList_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(TextureRecyclePool) == 0x183B0, TextureRecyclePool_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(BufferRecyclePool) == 0x648E8, BufferRecyclePool_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ViewportLayerFlagList) == 0x204, ViewportLayerFlagList_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ViewportLayerFlagList, items) == 0, ViewportLayerFlagList_items);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ViewportLayerFlagList, count) == 0x200, ViewportLayerFlagList_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ShiftRenderCache) == 0xDA5C, ShiftRenderCache_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(RenderTarget) == 0x1F8, RenderTarget_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(RenderView) == 0x48, RenderView_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(RenderView, graphics_manager) == 0x38, RenderView_graphics_manager);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(RenderView, layer_flag) == 0x3C, RenderView_layer_flag);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(RenderView, slot_id) == 0x44, RenderView_slot_id);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(MdxnWrapperBase) == 0x70, MdxnWrapperBase_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(MdxnInnerObj) == 0x28, MdxnInnerObj_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(MdxnResource) == 0x98, MdxnResource_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(GraphicsPoolHeapEntry) == 0x5C, GraphicsPoolHeapEntry_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(GraphicsPoolHeapEntry, heap_flag) == 0, GraphicsPoolHeapEntry_heap_flag);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(GraphicsManager) == 0x939C0, GraphicsManager_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(sizeof(ResourceReleaseDebug) == 0x28, ResourceReleaseDebug_size);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, last_uid) == 0, ResourceReleaseDebug_last_uid);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, last_drain_frame) == 0x8, ResourceReleaseDebug_last_drain_frame);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, last_used_frame) == 0x10, ResourceReleaseDebug_last_used_frame);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, drained_index) == 0x18, ResourceReleaseDebug_drained_index);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, last_ref_count) == 0x1C, ResourceReleaseDebug_last_ref_count);
+DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, drain_batch_count) == 0x20, ResourceReleaseDebug_drain_batch_count);
+#undef DSF_GRAPHICS_RES_MGR_STATIC_ASSERT
 
 #endif // GRAPHICS_RESOURCE_MGR_H

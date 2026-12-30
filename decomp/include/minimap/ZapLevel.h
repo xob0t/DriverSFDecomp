@@ -40,4 +40,17 @@ struct ZapLevel {
     bool operator!=(const ZapLevel &rhs) const { return m_value != rhs.m_value; }
 };
 
+#include <stddef.h>
+#ifndef DSF_LAYOUT_ASSERT
+#define DSF_LAYOUT_ASSERT(condition, name) \
+    typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
+#define DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+DSF_LAYOUT_ASSERT(sizeof(ZapLevel) == 4, zap_level_size);
+DSF_LAYOUT_ASSERT(offsetof(ZapLevel, m_value) == 0, zap_level_m_value);
+#ifdef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#undef DSF_LAYOUT_ASSERT
+#undef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+
 #endif

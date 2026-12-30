@@ -37,9 +37,7 @@ struct VehiclePtr {
     __forceinline GameVehicle *operator->() const { return m_ptr; }
 };
 
-struct OwnerTag {
-    uint32_t m_id;
-};
+#include "world/PropFragmentCommon.h"
 
 
 struct NameHash {
@@ -111,24 +109,15 @@ extern UidTable g_UidTable;
 
 #include "common/ServiceSlotRef.h"
 
-struct __declspec(align(8)) SpoolCentrePos {
-    float x;
-    float z;
-};
+#include "world/SpoolCentrePos.h"
 
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-};
+#include "common/SimClock120Hz.h"
 
 struct ShiftRenderOwner {
     int32_t GetActiveViewportIndexClamped();
 };
 
-struct EnvironmentLightingState {
-    void GetFogShaderParams(Vec4f *outA, Vec4f *outB);
-};
+#include "render/EnvironmentLightingState.h"
 
 struct CityViewportSlot {
     uint32_t                            m_pad00;
@@ -145,7 +134,9 @@ struct CityState {
 #include "world/AnodProvider.h"
 #undef DSF_WORLD_HAS_PLACEMENT_NEW
 
-struct UidlManager {
+class UidlManager {
+public:
+    uint64_t LookupUidByHash(const uint32_t *hash);
     uint64_t LookupUidByHash(const NameHash *hash);
 };
 
@@ -173,8 +164,19 @@ struct CityInitData {
     static CityInitData * __cdecl GetSingleton();
 };
 
+struct GlutTable {
+    uint32_t m_count;
+    uint16_t *m_ids;
+    uint64_t *m_uids;
+    __declspec(noinline) uint64_t FindUidByIndex(uint32_t index) const;
+};
+
 struct GlutProvider {
-    uint64_t LookupUidByIndex(uint32_t index);
+    uint8_t m_pad_00[0x0C];
+    uint8_t m_isLoaded;
+    uint8_t m_pad_0D[3];
+    GlutTable *m_table;
+    __declspec(noinline) uint64_t LookupUidByIndex(uint32_t index);
 };
 
 class PropFragmentManager;
@@ -255,17 +257,9 @@ struct ListenerPairArray {
 // Prop Fragments & Pools
 // ============================================================================
 
-struct RenderListSentinel {
-    RenderListSentinel *m_next;
-    RenderListSentinel *m_prev;
-};
+#include "world/RenderListSentinel.h"
 
 extern RenderListSentinel g_VehicleShadowManager_ListHead;
-
-class IPropSystemListenerBase {
-public:
-    virtual ~IPropSystemListenerBase() {}
-};
 
 class __declspec(novtable) ShiftRenderableNodeBase {
 public:
@@ -330,6 +324,8 @@ VEHICLE_PART_FRAGMENT_STATIC_ASSERT(sizeof(VehiclePartFragment) == 0x118, size);
 #undef VEHICLE_PART_FRAGMENT_STATIC_ASSERT
 
 struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5> {
+    VehiclePartFragmentPool() {}
+    void ClearVehicleParts();
     Node *AllocVehiclePartNodeCopy(const VehiclePartFragment &val);
     void SpliceNodeBefore(Iter pos, VehiclePartFragmentPool *src, Iter node);
 };
@@ -405,6 +401,13 @@ public:
 };
 
 #define DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(cond, name) typedef char dsf_skydome_anim_prop_sa_##name[(cond) ? 1 : -1]
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(GlutTable) == 0x0C, GlutTable_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutTable, m_count) == 0, GlutTable_m_count);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutTable, m_ids) == 4, GlutTable_m_ids);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutTable, m_uids) == 8, GlutTable_m_uids);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(GlutProvider) == 0x14, GlutProvider_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutProvider, m_isLoaded) == 0x0C, GlutProvider_m_isLoaded);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutProvider, m_table) == 0x10, GlutProvider_m_table);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_origin) == 0, RenderBoundsBox_m_origin);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisX) == 0x10, RenderBoundsBox_m_axisX);
@@ -417,6 +420,34 @@ DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(ListenerPairArray, m_count) == 0x10
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(VehicleDamagePartList) == 0x13C, VehicleDamagePartList_size);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(VehicleDamagePartList, m_entries) == 0, VehicleDamagePartList_m_entries);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(VehicleDamagePartList, m_count) == 0x138, VehicleDamagePartList_m_count);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(FragmentRenderSubmission, m_bounds) == 0, FragmentRenderSubmission_m_bounds);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(FragmentRenderSubmission, m_flags) == 0x40, FragmentRenderSubmission_m_flags);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(FragmentRenderSubmission, m_userPtr) == 0x44, FragmentRenderSubmission_m_userPtr);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(ShiftTerrainManager, m_spoolCentres) == 0x165C0, ShiftTerrainManager_m_spoolCentres);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(ShiftTerrainManager, m_spoolCentreCount) == 0x165C8, ShiftTerrainManager_m_spoolCentreCount);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(ShiftTerrainManager, m_primarySpoolCentre) == 0x165CC, ShiftTerrainManager_m_primarySpoolCentre);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(CityInitData, m_defaultSkyDomeName) == 0x450, CityInitData_m_defaultSkyDomeName);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_shiftRenderOwner) == 0x14, Engine_m_shiftRenderOwner);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, Engine_m_simClock120Hz);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_anodProvider) == 0x170, Engine_m_anodProvider);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_uidlManager) == 0x198, Engine_m_uidlManager);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_spolProvider) == 0x1D8, Engine_m_spolProvider);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_shiftTerrainManager) == 0x200, Engine_m_shiftTerrainManager);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, Engine_m_spoolSystem);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_propFragmentManager) == 0x248, Engine_m_propFragmentManager);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_cityState) == 0x334, Engine_m_cityState);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(Engine, m_cityGlutProvider) == 0x3BC, Engine_m_cityGlutProvider);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragmentDesc, m_worldMat) == 0, StaticPropFragmentDesc_m_worldMat);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragmentDesc, m_modelUid) == 0x40, StaticPropFragmentDesc_m_modelUid);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragmentDesc, m_ownerTag) == 0x48, StaticPropFragmentDesc_m_ownerTag);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(StaticPropFragment) == 0x58, StaticPropFragment_size);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragment, m_worldMat) == 0, StaticPropFragment_m_worldMat);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragment, m_modelUid) == 0x40, StaticPropFragment_m_modelUid);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragment, m_modelUidIndex) == 0x48, StaticPropFragment_m_modelUidIndex);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragment, m_flag4C) == 0x4C, StaticPropFragment_m_flag4C);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragment, m_ownerTag) == 0x50, StaticPropFragment_m_ownerTag);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(StaticPropFragment, m_isExpired) == 0x54, StaticPropFragment_m_isExpired);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(SkyDomeManager) == 0x48, SkyDomeManager_size);
 #undef DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SKYDOME_ANIMATED_PROP_H

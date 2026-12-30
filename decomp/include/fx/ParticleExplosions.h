@@ -95,6 +95,8 @@ class AsyncTaskGroup {
 public:
     void Wait();
     void Release();
+    void Destruct();
+    void Destroy();
 };
 
 class AsyncTaskManager {
@@ -595,10 +597,7 @@ public:
 // ---------------------------------------------------------------------------
 // ParticleSystemBase8 / 16 & WireParticleSystem
 // ---------------------------------------------------------------------------
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class IActiveLifeBehaviourB {
 public:
@@ -656,6 +655,7 @@ public:
     float              m_particleSize;      // +0x118
     uint8_t            m_pad11C[0x44];      // +0x11C .. +0x15F
     uint32_t           m_isVisible;         // +0x160
+    uint8_t            m_pad164[0x2CC];     // +0x164..+0x42F (PC 1.04 0x00D33591: pool 0x1E size 0x430)
 
     virtual ~WireParticleSystem();
     WireParticleSystem *ScalarDeletingDtor(uint8_t flags);
@@ -767,5 +767,28 @@ public:
     void            ClearAll();
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(BlastCloudManager, m_slots) == 0x04, off_bcm_slots);
+
+#define DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(cond, name) typedef char dsf_particle_explosions_sa_##name[(cond) ? 1 : -1]
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(DustRestingParticleSystem) == 0x870, DustRestingParticleSystem_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(DustVortexParticleSystem) == 0x458, DustVortexParticleSystem_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(FluidParticleSystem) == 0x440, FluidParticleSystem_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(GenericParticleSystem) == 0x518, GenericParticleSystem_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(RainParticleSystem) == 0x660, RainParticleSystem_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(SandParticleSystem) == 0x420, SandParticleSystem_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(BlastCloudDesc) == 0x5C, BlastCloudDesc_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, graphics_manager) == 0xC, ParticleEngineDirectory_graphics_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, replay_manager) == 0x22C, ParticleEngineDirectory_replay_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, dynamic_light_pool_manager) == 0x314, ParticleEngineDirectory_dynamic_light_pool_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, movie_player) == 0x748, ParticleEngineDirectory_movie_player);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, game_vehicle_manager) == 0x794, ParticleEngineDirectory_game_vehicle_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(ParticleSystemDesc) == 0x490, ParticleSystemDesc_size);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, emitter) == 0, ParticleSystemDesc_emitter);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, render) == 0x2A0, ParticleSystemDesc_render);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, solver_type) == 0x470, ParticleSystemDesc_solver_type);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, enable_collisions) == 0x474, ParticleSystemDesc_enable_collisions);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, extra_47C) == 0x47C, ParticleSystemDesc_extra_47C);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, extra_480) == 0x480, ParticleSystemDesc_extra_480);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(WireParticleSystem) == 0x430, WireParticleSystem_size);
+#undef DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_PARTICLE_EXPLOSIONS_H

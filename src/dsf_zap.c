@@ -112,7 +112,7 @@ bool dsf_city_lock_is_point_permitted(const dsf_CityLockManager *clm) {
         return true;
     }
     if (clm->city_lock_enabled != 0u && clm->boundary_active != 0u) {
-        return clm->boundary_distance > 0.0f;
+        return clm->boundary_distance_metric > 0.0f;
     }
     return true;
 }

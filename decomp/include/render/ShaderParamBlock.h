@@ -11,10 +11,7 @@ struct ShaderParamAllocator {
     virtual void *Alloc(uint32_t size, uint32_t align);
 };
 
-struct ShaderParamKey {
-    uint32_t type;
-    uint32_t id;
-};
+#include "render/ShaderParamKey.h"
 
 struct ShaderParamValue {
     union {

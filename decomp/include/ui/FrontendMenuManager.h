@@ -13,10 +13,7 @@ class MmDkFsAdapter;
 class MmDkResourceBridge;
 struct AsyncTaskGroupHolder;
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 template <typename T, int Capacity>
 struct FixedVector {
@@ -141,9 +138,13 @@ public:
     uint32_t       m_cbDismissFlag; // +0xA24
 
     SystemMessageDialog();
-    virtual void VSlot00() {}
+    virtual int32_t SetConfirmButtonText(const uint16_t *text) { return 0; }
 
+    uint32_t SetBody(const uint16_t *bodyWide);
+    uint32_t SetTitle(const uint16_t *titleWide);
+    void SetResponseAndDismiss(int32_t responseCode);
     void Init(const CallbackHandle *cbDesc, uint32_t dialogId, const uint16_t *titleWide, const uint16_t *bodyWide);
+    uint32_t InvokeCallback(int32_t eventCode);
 
     inline uint32_t InvokeCallbackInline(int32_t eventCode) {
         m_cbDismissFlag = 0;
@@ -167,12 +168,13 @@ public:
     int32_t  m_state;               // +0xF34
 
     ErrorMessageDialog();
-    virtual void VSlot00() {}
+    virtual int32_t SetConfirmButtonText(const uint16_t *text) { return 0; }
     void ForceAbort();
 
     void InitSimple(const CallbackHandle *cbDesc, uint32_t dialogId, const uint16_t *title, const uint16_t *body, const uint16_t *confirmBtn, const uint16_t *cancelBtn);
     void InitSelection(const CallbackHandle *cbDesc, uint32_t dialogId, const uint16_t *title, const uint16_t *body, const uint16_t *opt1, const uint16_t *opt2, const uint16_t *confirmBtn, int32_t defaultHighlight, const uint16_t *cancelBtn);
     int32_t Tick(MenuController *menuCtrl, bool replaceTop);
+    int32_t Close(MenuController *menuCtrl);
 
     inline bool IsActive() const {
         return m_dialogType != -1 && m_state != 5;
@@ -193,6 +195,7 @@ public:
     inline bool IsActive() const {
         return m_state != 5;
     }
+    void PushOrJumpScreen(MenuController *menuHost, const char *screenName, bool8_t replaceTop);
 };
 
 class ErrorMessageSlot {
@@ -209,6 +212,7 @@ public:
     inline int32_t IsActive() const {
         return (m_errorDialog.IsActive() || m_connectingDialog.IsActive()) ? 1 : 0;
     }
+    void RequestCloseById(uint32_t dialogId);
 };
 
 typedef FixedVector<uint32_t, 11> ErrorMessagePriorityQueue;

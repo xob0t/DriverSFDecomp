@@ -58,4 +58,16 @@ void FixedPoolList<GameVehicle *, 15>::Remove(GameVehicle *const &val);
 template <>
 void FixedPoolList<GameVehicle *, 16>::Remove(GameVehicle *const &val);
 
+#ifndef DSF_LAYOUT_ASSERT
+#define DSF_LAYOUT_ASSERT(condition, name) \
+    typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
+#define DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+DSF_LAYOUT_ASSERT(sizeof(FixedPoolList<GameVehicle *, 15>) == 0xC8, zap_vehicle_pool_15_size);
+DSF_LAYOUT_ASSERT(sizeof(FixedPoolList<GameVehicle *, 16>) == 0xD4, zap_vehicle_pool_16_size);
+#ifdef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#undef DSF_LAYOUT_ASSERT
+#undef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
+#endif
+
 #endif

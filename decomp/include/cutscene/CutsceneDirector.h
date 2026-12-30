@@ -13,14 +13,7 @@ struct GameVehicleCopyHandle;
 
 typedef PtrHandle<CutsceneScene> CutsceneScenePtr;
 
-template <typename K, typename V>
-struct KeyedMapPair {
-    K key;
-    V value;
-
-    KeyedMapPair() {}
-    KeyedMapPair(const K &k, const V &v) : key(k), value(v) {}
-};
+#include "common/KeyedMapPair.h"
 
 // The insert routines take typed list positions, including the two-link end
 // sentinel. Only a non-end position has a key and a payload.

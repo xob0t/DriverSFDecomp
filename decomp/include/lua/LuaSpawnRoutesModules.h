@@ -30,10 +30,7 @@ enum {
 
 #define lua_pop(L, n) lua_settop((L), -(n) - 1)
 
-struct luaL_Reg {
-    const char   *name;
-    lua_CFunction func;
-};
+#include "lua/LuaReg.h"
 
 __declspec(align(8)) struct LuaVec2f {
     float x;
@@ -182,57 +179,21 @@ static inline ServiceSlotRef<LuaScriptBindingManager> GetLuaScriptBindingManager
 
 class LuaFunctionTable {
 public:
-    const ReflectedLuaEntry *m_entries;
+    int32_t m_tableRef;
     void Register(lua_State *L, const ReflectedLuaEntry *entries);
+    int32_t Call(lua_State *L, const char *funcName, int32_t argCount);
 };
 
-struct ModuleNameBuf {
-    char data[33];
+#include "lua/ModuleNameBuf.h"
 
-    ModuleNameBuf() {}
-    ModuleNameBuf(const char *s) {
-        int i = 0;
-        char c;
-        do {
-            c = s[i];
-            data[i] = c;
-            ++i;
-        } while (c != '\0');
-    }
-};
-
-class ILuaReflectionModule {
-public:
-    virtual ~ILuaReflectionModule() {}
-    virtual void BindToLua(lua_State *L) = 0;       // +0x04
-    virtual void UnbindFromLua(lua_State *L) = 0;   // +0x08
-    virtual void vslot3() = 0;                      // +0x0C
-    virtual const char *GetName() = 0;              // +0x10
-    virtual void InitMetadata(lua_State *L) = 0;    // +0x14
-    virtual void OnUnbindCleanup(lua_State *L) = 0; // +0x18
-};
-
-class LuaReflectionModuleBase : public ILuaReflectionModule {
-public:
-    ModuleNameBuf            m_moduleName;              // +0x04
-    const ReflectedLuaEntry *m_methodsTable;            // +0x28
-    const ReflectedLuaEntry *m_propertiesTable;         // +0x2C
-    const ReflectedLuaEntry *m_instanceMethodsTable;    // +0x30
-    const ReflectedLuaEntry *m_instancePropertiesTable; // +0x34
-    const luaL_Reg          *m_metatableRegs;           // +0x38
-    const luaL_Reg          *m_instanceMetatableRegs;   // +0x3C
-    bool8_t                  m_isBound;                 // +0x40
-    uint8_t                  m_pad_41[3];
-
-    void BindToLua(lua_State *L);
-    void vslot3();
-    const char *GetName();
-    void OnUnbindCleanup(lua_State *L);
-};
+#include "lua/LuaReflectionModuleBase.h"
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 
-#define DECLARE_LUA_MODULE_CLASS(ClassName) \
+#define LUA_MODULE_BIND_INHERITED
+#define LUA_MODULE_BIND_OVERRIDE virtual void BindToLua(lua_State *L) {}
+
+#define DECLARE_LUA_MODULE_CLASS(ClassName, BindDecl) \
 class ClassName : public LuaReflectionModuleBase { \
 public: \
     static const char             *s_aliasName; \
@@ -246,19 +207,20 @@ public: \
     static const luaL_Reg          s_instanceMetatableReg[]; \
     ClassName(); \
     virtual ~ClassName(); \
+    BindDecl \
     virtual void UnbindFromLua(lua_State *L); \
     virtual void InitMetadata(lua_State *L); \
     ClassName *ScalarDeletingDtor(uint8_t flags); \
 };
 
-DECLARE_LUA_MODULE_CLASS(SpoolSystemLuaModule)
-DECLARE_LUA_MODULE_CLASS(TrafficSpoolerLuaModule)
-DECLARE_LUA_MODULE_CLASS(VehicleLodSpoolerLuaModule)
-DECLARE_LUA_MODULE_CLASS(SpawnLuaModuleBase)
-DECLARE_LUA_MODULE_CLASS(RouteArrowsManagerLuaModule)
-DECLARE_LUA_MODULE_CLASS(IntelligentCameraLuaModule)
-DECLARE_LUA_MODULE_CLASS(ChaseManagerLuaModule)
-DECLARE_LUA_MODULE_CLASS(OnlineRaceManagerLuaModule)
+DECLARE_LUA_MODULE_CLASS(SpoolSystemLuaModule, LUA_MODULE_BIND_INHERITED)
+DECLARE_LUA_MODULE_CLASS(TrafficSpoolerLuaModule, LUA_MODULE_BIND_INHERITED)
+DECLARE_LUA_MODULE_CLASS(VehicleLodSpoolerLuaModule, LUA_MODULE_BIND_OVERRIDE)
+DECLARE_LUA_MODULE_CLASS(SpawnLuaModuleBase, LUA_MODULE_BIND_INHERITED)
+DECLARE_LUA_MODULE_CLASS(RouteArrowsManagerLuaModule, LUA_MODULE_BIND_OVERRIDE)
+DECLARE_LUA_MODULE_CLASS(IntelligentCameraLuaModule, LUA_MODULE_BIND_OVERRIDE)
+DECLARE_LUA_MODULE_CLASS(ChaseManagerLuaModule, LUA_MODULE_BIND_OVERRIDE)
+DECLARE_LUA_MODULE_CLASS(OnlineRaceManagerLuaModule, LUA_MODULE_BIND_OVERRIDE)
 
 class SpawnLuaModuleBaseForDerived : public LuaReflectionModuleBase {
 public:
@@ -289,32 +251,21 @@ public:
 
 class SpoolCentreManager {
 public:
+    ~SpoolCentreManager();
     bool IsLocationResident(const LuaVec2f *xz);
     void AddSpoolCentre(LuaVec4f pos, int32_t slot);
     void SetNonSimSpoolCentre(int32_t slot, bool nonSim);
+    void GetPositionRaw(LuaVec4f *out, int32_t slot);
+    LuaVec4f GetPosition(int32_t slot);
     void UpdateSpoolCentre(float x, float y, float z, int32_t slot);
+    bool IsSlotActive(int32_t slot) const;
 };
 
 struct TrafficOpPlaceholder {
     uint32_t m_data[3];
 };
 
-class TrafficSpooler {
-public:
-    uint32_t m_queuedTrafficModels[50]; // +0x000
-    int32_t  m_pendingQueueA;           // +0x0C8
-    uint8_t  m_pad_0CC[0x8D4];
-    FixedPoolList<TrafficOpPlaceholder, 50> m_pendingOpQueue; // +0x9A0 (size at +0x9A8)
-    uint8_t  m_pad_D9C[0x10];
-    int32_t  m_playerSwapState;         // +0xDAC
-
-    bool HasPendingWork() const;
-    void RequestTrafficVehicles(const uint32_t *vehicleIds, int32_t count);
-};
-
-DSF_STATIC_ASSERT(offsetof(TrafficSpooler, m_pendingQueueA) == 0xC8, ts_pending_a);
-DSF_STATIC_ASSERT(offsetof(TrafficSpooler, m_pendingOpQueue) == 0x9A0, ts_pending_op);
-DSF_STATIC_ASSERT(offsetof(TrafficSpooler, m_playerSwapState) == 0xDAC, ts_swap_state);
+#include "vehicle/TrafficSpooler.h"
 
 // ---------------------------------------------------------------------------
 // Spawn & RoadSpawn types
@@ -403,11 +354,7 @@ struct PooledList12Cap5_Float : public PooledList12<float, 5> {
     Iterator InsertBeforeAnchor(Iterator pos, const float &val);
 };
 
-struct GameVehicleHandle {
-    GameVehicle *m_ptr;
-    GameVehicleHandle() {}
-    GameVehicleHandle(GameVehicle *p) : m_ptr(p) {}
-};
+#include "vehicle/GameVehicleHandle.h"
 
 class IVehicleSearchFilter {
 public:
@@ -443,6 +390,7 @@ DSF_STATIC_ASSERT(sizeof(RoadSpawnCandidateArray) == 2804, rsca_size);
 
 class RoadSpawnSearchManager {
 public:
+    ~RoadSpawnSearchManager();
     void CollectCandidates(
         LuaVec4f origin,
         float maxRadius,
@@ -450,7 +398,6 @@ public:
         RoadSpawnScorerBase *scorer,
         uint32_t flags,
         RoadSpawnCandidateArray *outCandidates);
-
     bool SelectBestCandidate(
         RoadSpawnScorerBase *scorer,
         RoadSpawnCandidateArray *candidates,

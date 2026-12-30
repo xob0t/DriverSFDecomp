@@ -26,4 +26,10 @@ public:
     }
 };
 
+#include <stddef.h>
+#define DSF_MMDK_VAR_TABLE_STATIC_ASSERT(cond, name) typedef char dsf_mmdk_var_table_sa_##name[(cond) ? 1 : -1]
+DSF_MMDK_VAR_TABLE_STATIC_ASSERT(offsetof(MmDkVarTable, m_slots) == 0x04, MmDkVarTable_m_slots);
+DSF_MMDK_VAR_TABLE_STATIC_ASSERT(offsetof(MmDkVarTable, m_overflow) == 0x39C, MmDkVarTable_m_overflow);
+#undef DSF_MMDK_VAR_TABLE_STATIC_ASSERT
+
 #endif

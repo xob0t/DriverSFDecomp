@@ -371,12 +371,12 @@ void *TrafficRoadOverlay::GetDirectionNode(int32_t dir) const {
 
 // FUNCTION: DRIVER 0x0076B9F0
 TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntry(const RoadSegment *seg) {
-    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_segments];
+    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_roadSegments];
 }
 
 // FUNCTION: DRIVER 0x0076BA20
 const TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntryConst(const RoadSegment *seg) {
-    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_segments];
+    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_roadSegments];
 }
 
 // FUNCTION: DRIVER 0x0076BA50
@@ -544,4 +544,59 @@ MoviePlayer::~MoviePlayer() {
     StopAndClose();
     m_binkPlayer->StopAndClearFlag512();
     Engine::Get()->m_binkManager->DestroyPlayer(&m_binkPlayer);
+}
+
+// FUNCTION: DRIVER 0x0084EA80
+void BinkPlayer::SetDecodeHeight(uint32_t unusedWidth, uint32_t decodeHeight) {
+    (void)unusedWidth;
+    m_decodeHeight = decodeHeight;
+    m_pendingConfigDirty = 1;
+}
+
+// FUNCTION: DRIVER 0x0084EB30
+int32_t BinkPlayer::HasReachedEndFrame() const {
+    uint32_t totalFrames = (m_hbink != 0) ? m_hbink->m_frames : 0;
+    if (m_endFrame1Based <= totalFrames && static_cast<uint32_t>(m_currentFrame1Based) >= m_endFrame1Based) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0084ECC0
+bool BinkPlayer::GetRenderFrameInfo(BinkRenderFrameInfo *outInfo) const {
+    if (m_isPlaying != 0 && m_currentFrame1Based != -1) {
+        BinkVideoHandle *hbink = m_hbink;
+        uint32_t slotIdx = m_activeFrameSlotIdx;
+        outInfo->m_frameRate = static_cast<float>(hbink->m_frameRate) / static_cast<float>(hbink->m_frameRateDiv);
+        outInfo->m_frameIndex0Based = static_cast<uint32_t>(m_currentFrame1Based) - 1;
+        outInfo->m_videoWidth = m_hbink->m_width;
+        outInfo->m_videoHeight = m_hbink->m_height;
+        outInfo->m_decodeWidth = m_decodeWidth;
+        outInfo->m_decodeHeight = m_decodeHeight;
+        outInfo->m_chromaWidth = m_decodeWidth >> 1;
+        outInfo->m_chromaHeight = m_decodeHeight >> 1;
+        outInfo->m_textures.m_planeY = m_frameSlots[slotIdx].m_planeTextureHandles[0];
+        outInfo->m_textures.m_planeCR = m_frameSlots[slotIdx].m_planeTextureHandles[1];
+        outInfo->m_textures.m_planeCB = m_frameSlots[slotIdx].m_planeTextureHandles[2];
+        outInfo->m_textures.m_planeAlpha = m_frameSlots[slotIdx].m_planeTextureHandles[3];
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x008501B0
+void BinkPlayer::InitDefaultSoundTracks() {
+    m_activeTrackIds[0] = m_localizedSpeechTrackId;
+    m_activeTrackIds[1] = 1;
+    m_activeTrackCount = 2;
+}
+
+// FUNCTION: DRIVER 0x0084EB00
+__declspec(noinline) void BinkPlayer::SetEndFrame(uint32_t endFrame) {
+    uint32_t numFrames = (m_hbink != 0) ? m_hbink->m_frames : 0;
+    if (endFrame < numFrames) {
+        m_endFrame1Based = endFrame + 1;
+    } else {
+        m_endFrame1Based = 0xFFFFFFFFu;
+    }
 }

@@ -76,8 +76,12 @@ public:
     void ReleaseEmitter(AudioEmitter **emitterPtr);
 };
 
+class ScheduledTask;
+
 class FrameScheduler {
 public:
+    void RegisterTask(ScheduledTask *task, float rateHz);
+    void UnregisterTask(ScheduledTask *task);
     void RegisterTask(FrameSchedulerTaskBase *task, float priority);
     void UnregisterTask(FrameSchedulerTaskBase *task);
 };
@@ -88,6 +92,10 @@ public:
     void Shutdown();
     void ClearCompletionCallback(SpeechChannel *channel);
     void Update();
+    bool IsMovieTrackPlaying(uint32_t trackCrc32);
+    void StopTrack(uint32_t trackCrc32);
+    void SetPaused(bool paused);
+    void Render(void *renderCtx);
 };
 
 struct ParticleSystemDesc {
@@ -214,6 +222,7 @@ public:
     uint8_t            m_pad40[0x40];         // +0x040..+0x07F
     OneShotSoundPool13 m_activeSounds;        // +0x080..+0x197
     OneShotSoundPool4  m_auxSounds;           // +0x198..+0x1FB
+    uint8_t            m_pad1FC[0x0C];        // +0x1FC..+0x207 (PC 1.04 0x0072ED20: new(0x208))
 
     OneShotSoundManager();
     virtual ~OneShotSoundManager() {}
@@ -236,13 +245,14 @@ class VoiceAudioStream {
 public:
     bool8_t        m_initialized;           // +0x00000
     uint8_t        m_pad01[3];              // +0x00001..+0x00003
-    AkGameObjectID m_gameObjId;             // +0x00004
-    AkPlayingID    m_playingId;             // +0x00008
+    uint32_t       m_gameObjId;             // +0x00004
+    uint32_t       m_playingId;             // +0x00008
     uint8_t        m_pcmRingBuffer[0x18000];// +0x0000C..+0x1800B
     uint32_t       m_writeIndex;            // +0x1800C
     uint32_t       m_readIndex;             // +0x18010
     int32_t        m_availableWriteSamples; // +0x18014
 
+    ~VoiceAudioStream();
     void Initialize();
     void Shutdown();
     void Stop();
@@ -346,5 +356,37 @@ extern ParticleSoundIter __cdecl StdCopyBackward_ParticleSound_Ext(
     std::forward_iterator_tag,
     std::_Nonscalar_ptr_iterator_tag,
     std::_Range_checked_iterator_tag);
+
+#define DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(cond, name) typedef char dsf_speech_particle_comm_sa_##name[(cond) ? 1 : -1]
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(AudioManager, m_pipSpeechFlags) == 0x9C, AudioManager_m_pipSpeechFlags);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(ParticleSystemDesc) == 0x490, ParticleSystemDesc_size);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, m_worldPos) == 0x80, ParticleSystemDesc_m_worldPos);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, render) == 0x2A0, ParticleSystemDesc_render);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, solver_type) == 0x470, ParticleSystemDesc_solver_type);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, m_startSoundEventId) == 0x47C, ParticleSystemDesc_m_startSoundEventId);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, m_stopSoundEventId) == 0x480, ParticleSystemDesc_m_stopSoundEventId);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_frameScheduler) == 0x2C, EngineDirectory_m_frameScheduler);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_subtitleManager) == 0x1E8, EngineDirectory_m_subtitleManager);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_particleSystemManager) == 0x2FC, EngineDirectory_m_particleSystemManager);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(OneShotSoundPool13) == 0x118, OneShotSoundPool13_size);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(OneShotSoundPool13, m_nodes) == 0x0C, OneShotSoundPool13_m_nodes);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(OneShotSoundPool13, m_sentinel) == 0x110, OneShotSoundPool13_m_sentinel);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(OneShotSoundPool4) == 0x64, OneShotSoundPool4_size);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(OneShotSoundPool4, m_nodes) == 0x0C, OneShotSoundPool4_m_nodes);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(OneShotSoundPool4, m_sentinel) == 0x5C, OneShotSoundPool4_m_sentinel);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(VoiceAudioStream) == 0x18018, VoiceAudioStream_size);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(VoiceAudioStream, m_gameObjId) == 0x04, VoiceAudioStream_m_gameObjId);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(VoiceAudioStream, m_playingId) == 0x08, VoiceAudioStream_m_playingId);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(VoiceAudioStream, m_pcmRingBuffer) == 0x0C, VoiceAudioStream_m_pcmRingBuffer);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(VoiceAudioStream, m_writeIndex) == 0x1800C, VoiceAudioStream_m_writeIndex);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(VoiceAudioStream, m_availableWriteSamples) == 0x18014, VoiceAudioStream_m_availableWriteSamples);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(ParticleSoundVector) == 0x204, ParticleSoundVector_size);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSoundVector, m_data) == 0, ParticleSoundVector_m_data);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSoundVector, m_count) == 0x200, ParticleSoundVector_m_count);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(ParticleSoundManager) == 0x210, ParticleSoundManager_size);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSoundManager, m_emitters) == 0x0C, ParticleSoundManager_m_emitters);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(OneShotSoundManager) == 0x208, OneShotSoundManager_size);
+#undef DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SPEECH_PARTICLE_COMMENTARY_H

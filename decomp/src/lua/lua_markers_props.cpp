@@ -297,16 +297,16 @@ int32_t __cdecl LuaWrap_Marker_AttachVehicle(lua_State *L) {
         Lua_UnwrapGameVehicleOut(&veh, L, 3);
         switch (ud->m_type) {
         case 0:
-            Engine_GetSlot(0x1D9)->AttachMinimapMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->AttachMinimapMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 1:
-            Engine_GetSlot(0x1D9)->AttachWorldMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->AttachWorldMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 2:
-            Engine_GetSlot(0x1D9)->AttachTargetMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->AttachTargetMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 3:
-            Engine_GetSlot(0x1D9)->SetShiftMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->SetShiftMarkerVehicle(ud->m_id, veh.ptr);
             break;
         }
     }
@@ -335,16 +335,16 @@ int32_t __cdecl LuaProp_Marker_SetGameVehicle(lua_State *L) {
         Lua_UnwrapGameVehicleOut(&veh, L, 2);
         switch (ud->m_type) {
         case 0:
-            Engine_GetSlot(0x1D9)->AttachMinimapMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->AttachMinimapMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 1:
-            Engine_GetSlot(0x1D9)->AttachWorldMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->AttachWorldMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 2:
-            Engine_GetSlot(0x1D9)->AttachTargetMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->AttachTargetMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 3:
-            Engine_GetSlot(0x1D9)->SetShiftMarkerVehicle(ud->m_id, veh.m_ptr);
+            Engine_GetSlot(0x1D9)->SetShiftMarkerVehicle(ud->m_id, veh.ptr);
             break;
         }
     }

@@ -638,3 +638,27 @@ void CommentaryCharacterBank::Clear() {
     m_field390 = 0;
     m_field398 = -1;
 }
+
+// FUNCTION: DRIVER 0x00845EE0
+ParticleSoundIter __cdecl StdCopyBackward_ParticleSound_Ext(
+    ParticleSoundIter first,
+    ParticleSoundIter last,
+    ParticleSoundIter dest,
+    std::forward_iterator_tag,
+    std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag) {
+    while (first != last) {
+        *--dest = *--last;
+    }
+    return dest;
+}
+
+// FUNCTION: DRIVER 0x0041CCD0
+void __cdecl Vec4_InitUnitX(Vec4f *out) {
+    Vec4f tmp;
+    tmp.x = 1.0f;
+    tmp.y = 0.0f;
+    tmp.z = 0.0f;
+    tmp.w = 0.0f;
+    *out = tmp;
+}

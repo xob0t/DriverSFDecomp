@@ -56,10 +56,7 @@ public:
     virtual ~IPlatformUserListener() {}
 };
 
-class IOnlineErrorListener {
-public:
-    virtual ~IOnlineErrorListener() {}
-};
+#include "network/IOnlineErrorListener.h"
 
 class IOnlinePassScreenListener {
 public:
@@ -183,10 +180,10 @@ static __forceinline float Qpc_GetCachedFreqFloat() {
     return s_qpcFreqFloat;
 }
 
-class QpcTimestamp {
-public:
+struct QpcTimestamp {
     int64_t m_ticks; // +0x00
 
+    QpcTimestamp() {}
     QpcTimestamp(float seconds);
 };
 
@@ -196,8 +193,11 @@ public:
     int64_t m_baselineTicks;   // +0x08
     int64_t m_lastSampleTicks; // +0x10
 
+    RepeatTimer();
     RepeatTimer(float intervalSeconds);
+    void Reset(bool immediate);
     void Reset(int32_t flag);
+    bool Tick();
 };
 
 // =========================================================================
@@ -209,7 +209,7 @@ public:
     uint8_t m_code; // +0x04
     uint8_t m_pad_05[3];
 
-    virtual void DummyVirtual() {}
+    virtual uint32_t SerializePayload(uint8_t *outBuf) { return 0; }
 
     __forceinline NetMsgPeerKick() : m_code(0x65) {}
 };
@@ -227,15 +227,21 @@ struct OnlineInviteSenderIdBase {
     uint32_t m_hi; // +0x08
 
     virtual void DummyVirtual() {}
+
+    OnlineInviteSenderIdBase() : m_lo(0), m_hi(0) {}
 };
 
 struct OnlineInviteSenderId : public OnlineInviteSenderIdBase {
     virtual void DummyVirtual() {}
+
+    OnlineInviteSenderId() {}
 };
 
 struct OnlineInviteSessionDesc {
     uint32_t m_data[8]; // size 0x20
 
+    OnlineInviteSessionDesc();
+    ~OnlineInviteSessionDesc();
     OnlineInviteSessionDesc &operator=(const OnlineInviteSessionDesc &rhs);
 };
 
@@ -243,6 +249,8 @@ struct OnlineSessionInviteData {
     OnlineInviteSenderId    m_senderId;    // +0x00 (size 0x0C)
     int32_t                 m_userId;      // +0x0C (size 0x04)
     OnlineInviteSessionDesc m_sessionDesc; // +0x10 (size 0x20)
+
+    OnlineSessionInviteData();
 };
 
 // =========================================================================
@@ -256,24 +264,18 @@ public:
     int32_t  m_tickCount120Hz;      // +0x08
 };
 
+struct ReplayCallbackHandle;
+
 class ProfileTaskManager {
 public:
     bool8_t HasPendingTasks();
+    uint8_t EnqueueProfileSignIn(ReplayCallbackHandle *handle, uint32_t signInArg);
+    uint8_t EnqueueSignInCallback(CallbackTrackerList *cbList, void *cbObj, void *cbFn, uint32_t signInArg);
 };
 
-class SplitScreenManager {
-public:
-    bool8_t m_splitscreenEnabled; // +0x00
-};
+#include "common/SplitScreenManager.h"
 
-class NetZSessionManager {
-public:
-    uint8_t m_pad_000[0x179];
-    bool8_t m_bShuttingDown; // +0x179
-
-    bool8_t LoadSyncConfigFromLua();
-    void ShutdownSession();
-};
+#include "network/NetZSessionManager.h"
 
 class QuazalSessionBrowser {
 public:
@@ -449,6 +451,7 @@ public:
     bool8_t                 m_isBusyTransitioning;        // +0xA1
     bool8_t                 m_cancelMatchmakingRequested; // +0xA2
     bool8_t                 m_flagA3;                     // +0xA3
+    uint8_t                 m_pad_A4[0x34];               // +0xA4..+0xD7 (PC 1.04 0x004A9E00: new(0xD8))
 
     void ResetInvite();
 
@@ -483,5 +486,49 @@ public:
     int32_t GetSearchResultCount();
     void SetConnection(int32_t mode, bool8_t shutdownIfActive);
 };
+
+#define DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(cond, name) typedef char dsf_online_session_base_sa_##name[(cond) ? 1 : -1]
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(CallbackHandle) == 0x14, CallbackHandle_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(CallbackHandle, m_target) == 0, CallbackHandle_m_target);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(CallbackHandle, m_context) == 0x4, CallbackHandle_m_context);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(CallbackHandle, m_thunk) == 0xC, CallbackHandle_m_thunk);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(CallbackHandle, m_tracker) == 0x10, CallbackHandle_m_tracker);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(QuazalScopedLock) == 0x8, QuazalScopedLock_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(QuazalScopedLock, m_locked) == 0, QuazalScopedLock_m_locked);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(QuazalScopedLock, m_mutex) == 0x4, QuazalScopedLock_m_mutex);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(QuazalObjectWithSubobjects, m_subobject150) == 0x150, QuazalObjectWithSubobjects_m_subobject150);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(QuazalObjectWithSubobjects, m_subobject2A0) == 0x2A0, QuazalObjectWithSubobjects_m_subobject2A0);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(RepeatTimer) == 0x18, RepeatTimer_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(RepeatTimer, m_intervalTicks) == 0, RepeatTimer_m_intervalTicks);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(RepeatTimer, m_baselineTicks) == 0x8, RepeatTimer_m_baselineTicks);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(RepeatTimer, m_lastSampleTicks) == 0x10, RepeatTimer_m_lastSampleTicks);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(NetMsgPeerKick) == 0x8, NetMsgPeerKick_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(OnlineSessionInviteData) == 0x30, OnlineSessionInviteData_size);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetZSessionManager, m_bShuttingDown) == 0x179, NetZSessionManager_m_bShuttingDown);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(QuazalSessionBrowser, m_browserState) == 0x5D88, QuazalSessionBrowser_m_browserState);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeMs) == 0x18, NetworkClock_m_simTimeMs);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, m_opState) == 0x488, MatchmakingSearchMgr_m_opState);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(MatchmakingSearchMgr, m_searchResultCount) == 0x4F0, MatchmakingSearchMgr_m_searchResultCount);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(PartySessionService, m_partyState) == 0x16C, PartySessionService_m_partyState);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(PartySessionService, m_isPartyLeader) == 0x51A, PartySessionService_m_isPartyLeader);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, Engine_m_simClock120Hz);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_loadingScreenManager) == 0x368, Engine_m_loadingScreenManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_profileTaskManager) == 0x374, Engine_m_profileTaskManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_partyBusManager) == 0x3AC, Engine_m_partyBusManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_splitScreenManager) == 0x3B0, Engine_m_splitScreenManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_netZSessionManager) == 0x57C, Engine_m_netZSessionManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_quazalSessionBrowser) == 0x580, Engine_m_quazalSessionBrowser);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_networkClock) == 0x584, Engine_m_networkClock);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_netMessenger) == 0x598, Engine_m_netMessenger);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_matchmakingSearchMgr) == 0x5BC, Engine_m_matchmakingSearchMgr);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_partySessionService) == 0x5CC, Engine_m_partySessionService);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_replayCloudUploader) == 0x600, Engine_m_replayCloudUploader);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_onlineGameConfig) == 0x604, Engine_m_onlineGameConfig);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_matchmakingTelemetry) == 0x618, Engine_m_matchmakingTelemetry);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_onlineAccessManager) == 0x648, Engine_m_onlineAccessManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_gameplayTracking) == 0x6B8, Engine_m_gameplayTracking);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
+DSF_ONLINE_SESSION_BASE_STATIC_ASSERT(sizeof(OnlineSessionBaseManager) == 0xD8, OnlineSessionBaseManager_size);
+#undef DSF_ONLINE_SESSION_BASE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU04_ONLINE_SESSION_BASE_H

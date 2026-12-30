@@ -47,41 +47,17 @@ struct CityStateSlot {
     uint8_t              m_pad_00[0x0C];
     ShiftCoronaRenderer *m_coronaRenderer; // +0x0C
     uint8_t              m_pad_10[0x2EA0];
+
+    ShiftCoronaRenderer *GetCoronaRenderer() const;
 };
 
-class GamerTagManager {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot01() = 0;
-    virtual void vslot02() = 0;
-    virtual void vslot03() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot05() = 0;
-    virtual void vslot06() = 0;
-    virtual void vslot07() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot09() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot11() = 0;
-    virtual void vslot12() = 0;
-    virtual void vslot13() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot15() = 0;
-    virtual void vslot16() = 0;
-    virtual void vslot17() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot19() = 0;
-    virtual void vslot20() = 0;
-    virtual void vslot21() = 0;
-    virtual void vslot22() = 0;
-    virtual void vslot23() = 0;
-    virtual void vslot24() = 0;
-    virtual void SetZapHUDVisibility(bool visible, bool blocked, int32_t localPlayerId) = 0; // +0x64
-};
+#include "common/GamerTagManager.h"
 
 class SoundTransitionAmbienceService {
 public:
     void PlayZapZoomDeniedSound(bool isZoomOut);
+    void OnZapTargetLevelChanged(int32_t level, int32_t localId);
+    void OnZapModeChanged(bool8_t isPointTracking, int32_t localId);
 };
 
 class OneShotSoundManager;
@@ -157,5 +133,17 @@ typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE4) ? 1 : -1
 #if defined(_MSC_VER) && !defined(__clang__)
 typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
 #endif
+
+#define DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(cond, name) typedef char dsf_zap_visual_ctrl_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(sizeof(CityStateSlot) == 0x2EB0, CityStateSlot_size);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(offsetof(CityStateSlot, m_coronaRenderer) == 0x0C, CityStateSlot_m_coronaRenderer);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(offsetof(Engine, m_soundTransitionAmbienceService) == 0x284, Engine_m_soundTransitionAmbienceService);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(offsetof(Engine, m_cityState) == 0x334, Engine_m_cityState);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(offsetof(Engine, m_gamerTagManager) == 0x718, Engine_m_gamerTagManager);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(offsetof(Engine, m_oneShotSoundManager) == 0x728, Engine_m_oneShotSoundManager);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(sizeof(ZapInputController) == 0x44, ZapInputController_size);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);
+DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
+#undef DSF_ZAP_VISUAL_CTRL_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_VISUAL_CONTROLLER_H

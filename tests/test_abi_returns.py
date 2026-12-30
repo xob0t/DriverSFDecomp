@@ -427,5 +427,82 @@ class ReturnTests(unittest.TestCase):
                                     lambda addr: returns.walk_unlanded(addr, iat_ok.get))
         self.assertEqual(res[a], {"exits": [(108, 4)], "issues": [], "tails": [100]})
 
+    def test_pe_cdecl_export_name_and_cfg_verification(self):
+        # Positive: plain MSVC non-member __cdecl export names.
+        for name in (
+            "?ClearPreparedEvents@SoundEngine@AK@@YA?AW4AKRESULT@@XZ",
+            "?SetActiveListeners@SoundEngine@AK@@YA?AW4AKRESULT@@IK@Z",
+            "?SimpleFunc@@YAXXZ",
+        ):
+            with self.subTest(good=name):
+                self.assertTrue(returns.is_msvc_cdecl_export(name))
+
+        # Negative: stdcall, fastcall, thiscall, data exports, templates, constructors, C names.
+        for name in (
+            "",
+            "QueryPerformanceCounter",
+            "_BinkSetVideoOnOff@8",
+            "?Foo@@YGXXZ",
+            "?Foo@@YIXXZ",
+            "?Foo@Bar@@QAEXXZ",
+            "?Foo@Bar@@UAEXXZ",
+            "?m_pStreamMgr@IAkStreamMgr@AK@@1PAV12@A",
+            "?Foo@?$Bar@H@@YAXXZ",
+            "??0Foo@@QAE@XZ",
+            "?Foo@@YAZ",
+            "?Foo@@YAXX",
+            "?Foo@@YAXXZ ",
+        ):
+            with self.subTest(bad=name):
+                self.assertFalse(returns.is_msvc_cdecl_export(name))
+
+        # Positive CFG cross-check: calls allowed, every reachable return pops 0.
+        clean_export = {
+            200: (3, "next", None),
+            203: (2, "branch", 215),
+            205: (5, "call", None),
+            210: (4, "next", None),
+            214: (1, "return", 0),
+            215: (1, "return", 0),
+        }
+        exits = returns.verify_cdecl_export(200, clean_export.get)
+        self.assertEqual(exits, [(214, 0), (215, 0)])
+
+        # Negative CFG cross-checks: non-zero ret, mixed ret, trap, indirect jmp, loop, overlap, decode, steps.
+        for label, bad in [
+            ("nonzero-ret", {200: (5, "call", None), 205: (3, "return", 4)}),
+            ("mixed-ret", {200: (2, "branch", 205), 202: (1, "return", 0), 205: (3, "return", 4)}),
+            ("trap-int3", {200: (2, "branch", 203), 202: (1, "return", 0), 203: (1, "unsupported", None)}),
+            ("indirect-jmp", {200: (2, "jump", None)}),
+            ("no-return-loop", {200: (2, "jump", 200)}),
+            ("overlap", {200: (2, "branch", 203), 202: (3, "return", 0), 203: (1, "return", 0)}),
+            ("decode-miss", {200: (5, "call", None)}),
+        ]:
+            with self.subTest(label=label):
+                self.assertIsNone(returns.verify_cdecl_export(200, bad.get))
+        self.assertIsNone(returns.verify_cdecl_export(200, clean_export.get, max_steps=2))
+
+        # Integration with walk_unlanded: direct tail-jump and caller calling verified export.
+        known_exits = {200: exits}
+        # Tail-jump directly to verified export returns its verified ret-0 PCs.
+        self.assertEqual(returns.walk_unlanded(200, {}.get, known_exits=known_exits),
+                         [(214, 0), (215, 0)])
+        # Unlanded caller calls verified __cdecl export, cleans 8 bytes, and balances to ret 4.
+        caller = {
+            100: (1, "next", None, ("delta", -4)),
+            101: (1, "next", None, ("delta", -4)),
+            102: (5, "call", ("direct", 200), None),
+            107: (3, "next", None, ("delta", 8)),
+            110: (3, "return", 4, None),
+        }
+        self.assertEqual(returns.walk_unlanded(100, caller.get, known_exits=known_exits),
+                         [(110, 4)])
+        # Negative: caller forgets to clean stack after __cdecl export call -> unbalanced ESP fails.
+        caller_unbal = dict(caller)
+        caller_unbal[107] = (3, "next", None, ("delta", 4))
+        self.assertIsNone(returns.walk_unlanded(100, caller_unbal.get, known_exits=known_exits))
+        # Negative: conflicting exits in known_exits cannot be used as a unique callee cleanup.
+        self.assertIsNone(returns.walk_unlanded(100, caller.get, known_exits={200: [(214, 0), (215, 4)]}))
+
 if __name__ == "__main__":
     unittest.main()

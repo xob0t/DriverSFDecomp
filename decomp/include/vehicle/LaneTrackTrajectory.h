@@ -28,6 +28,7 @@ struct FloatInVec {
     float w;
 
     FloatInVec() {}
+    FloatInVec(float v) : x(v), y(v), z(v), w(v) {}
     FloatInVec(float ix, float iy, float iz, float iw) : x(ix), y(iy), z(iz), w(iw) {}
 
     static __forceinline FloatInVec Splat(float v) {
@@ -89,11 +90,7 @@ extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t poolId, void *obj);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
-struct ClassFactoryHandle {
-    void *m_ptr;
-    ClassFactoryHandle() {}
-    ClassFactoryHandle(void *p) : m_ptr(p) {}
-};
+#include "common/ClassFactoryHandle.h"
 
 extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 
@@ -246,8 +243,14 @@ __forceinline bool LaneTrackDataService::TryFreeLaneTrackData(LaneTrackData *ptr
 // ============================================================================
 // TrafficAvoidanceManager (external callee)
 // ============================================================================
+struct TrafficAvoidanceTrackHandle;
+struct VehicleHandle;
+
 class TrafficAvoidanceManager {
 public:
+    TrafficAvoidanceTrackHandle FindVehicleTrackData(VehicleHandle veh);
+    bool RegisterVehicle(VehicleHandle veh);
+    bool UnregisterVehicle(VehicleHandle veh);
     bool SwapCompletedTrackData(LaneTrackData *targetData, LaneTrackData *stagingData);
 };
 
@@ -313,6 +316,7 @@ DSF_STATIC_ASSERT(offsetof(VehicleTrajectoryFullStorage, m_controls) == 0x1E00, 
 class VehicleTrajectoryCompactBuffer : public VehicleTrajectoryBuffer {
 public:
     VehicleTrajectoryKeyframe m_storage[20];
+    uint8_t                   m_pad_668[8]; // +0x668..+0x66F (PC 1.04 0x00DBEFF1: pool 0x4B size 0x670)
 
     __forceinline VehicleTrajectoryCompactBuffer()
         : VehicleTrajectoryBuffer()
@@ -323,6 +327,7 @@ public:
 class VehicleTrajectoryFullBuffer : public VehicleTrajectoryBuffer {
 public:
     VehicleTrajectoryFullStorage m_storage;
+    uint8_t                      m_pad_25A8[8]; // +0x25A8..+0x25AF (PC 1.04 0x00DBF021: pool 0x4C size 0x25B0)
 
     __forceinline VehicleTrajectoryFullBuffer()
         : VehicleTrajectoryBuffer()
@@ -359,5 +364,7 @@ DSF_STATIC_ASSERT(offsetof(VehicleCarrierCallbackMgr, m_mountCallbacksSentinel.p
 DSF_STATIC_ASSERT(offsetof(VehicleCarrierCallbackMgr, m_mountCallbacksSentinel.next) == 0x40, vccm_next);
 DSF_STATIC_ASSERT(offsetof(VehicleCarrierCallbackMgr, m_luaUnlinkCallbackRef) == 0x44, vccm_ref);
 DSF_STATIC_ASSERT(sizeof(VehicleCarrierCallbackMgr) == 0x48, vccm_size);
+DSF_STATIC_ASSERT(sizeof(VehicleTrajectoryCompactBuffer) == 0x670, compact_buf_size);
+DSF_STATIC_ASSERT(sizeof(VehicleTrajectoryFullBuffer) == 0x25B0, full_buf_size);
 
 #endif // DSF_SPIKE_LANE_TRACK_TRAJECTORY_H

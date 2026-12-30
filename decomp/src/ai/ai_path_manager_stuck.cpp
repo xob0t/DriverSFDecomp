@@ -474,3 +474,52 @@ AIVec4 __cdecl Vec4_Square_Impl(const AIVec4 &v) {
     out *= v;
     return out;
 }
+
+// FUNCTION: DRIVER 0x00428F30
+AIRoadVisitEntry * __cdecl AIRoadVisitList_FindByHandle_Impl(
+    AIRoadVisitEntry * volatile first,
+    AIRoadVisitEntry *last,
+    AIRoadHandle key)
+{
+    AIRoadVisitEntry *it = first;
+    while (it != last) {
+        if (it->m_road == key) {
+            break;
+        }
+        ++it;
+        first = it;
+    }
+    return it;
+}
+
+// FUNCTION: DRIVER 0x0044EF30
+AIRoute::AIRoute()
+    : m_nodeCount(0)
+    , m_anchorPos()
+{
+    m_anchorIter = AIRouteIterator(this, -1, 0);
+    m_anchorLocalDist = 0.0f;
+    m_totalLength = 0.0f;
+    m_loopIndex = -1;
+    m_hash = 0x80000000u;
+    m_flag230 = 0;
+    m_isLooping = 0;
+}
+
+// FUNCTION: DRIVER 0x00450710
+AIRoadConnEntry * __cdecl AIRoadConnArray_FindByRoadAndDir_Impl(
+    AIRoadConnEntry * volatile first,
+    AIRoadConnEntry *last,
+    AIRoadHandle roadId,
+    int32_t dir)
+{
+    AIRoadConnEntry *it = first;
+    while (it != last) {
+        if (it->m_road == roadId && it->m_dir == dir) {
+            break;
+        }
+        ++it;
+        first = it;
+    }
+    return it;
+}

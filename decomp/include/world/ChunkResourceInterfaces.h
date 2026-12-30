@@ -1,15 +1,18 @@
 #ifndef DSF_WORLD_CHUNK_RESOURCE_INTERFACES_H
 #define DSF_WORLD_CHUNK_RESOURCE_INTERFACES_H
 
+#include "dsf_decomp.h"
+class ChunkReader;
+
 // Async and prop chunks share these slots. Audio has different virtual methods.
 class IResourceWrapper {
 public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual ~IResourceWrapper() {} // vtable +0x14
+    virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex) {} // +0x00
+    virtual void vslot04() {}                                                          // +0x04
+    virtual void UnloadAndDispatchRemove() {}                                          // +0x08
+    virtual void vslot0C() {}                                                          // +0x0C
+    virtual uint32_t GetType() { return 0; }                                           // +0x10
+    virtual ~IResourceWrapper() {}                                                     // +0x14
 };
 
 class IResourceProvider {

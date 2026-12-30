@@ -56,13 +56,7 @@ struct AnimatedPropInstance : public AnimatedPropListNode {
     void Update(const SpoolCentrePos *centre, float maxDistSq);
 };
 
-class IPropSmashCallback {
-public:
-    virtual ~IPropSmashCallback() {}
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void OnDestroy(PropHandle handle, AnimatedPropInstance *userData) = 0; // +0x0C
-};
+#include "world/IPropSmashCallback.h"
 
 class AnimatedPropManager : public IPropSmashCallback {
 public:

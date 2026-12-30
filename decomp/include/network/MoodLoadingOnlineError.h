@@ -50,12 +50,7 @@ public:
 // ReplayVec4 & ReplayMoodState
 // =========================================================================
 
-struct FloatInVec {
-    float v;
-    FloatInVec() {}
-    FloatInVec(float f) : v(f) {}
-    operator float() const { return v; }
-};
+#include "common/ScalarFloatInVec.h"
 
 struct ReplayVec4 {
     float x;
@@ -63,10 +58,10 @@ struct ReplayVec4 {
     float z;
     float w;
 
-    void SetX(FloatInVec f) { x = f; }
-    void SetY(FloatInVec f) { y = f; }
-    void SetZ(FloatInVec f) { z = f; }
-    void SetW(FloatInVec f) { w = f; }
+    void SetX(ScalarFloatInVec f) { x = f; }
+    void SetY(ScalarFloatInVec f) { y = f; }
+    void SetZ(ScalarFloatInVec f) { z = f; }
+    void SetW(ScalarFloatInVec f) { w = f; }
 
     __declspec(noinline) Vec4f UnpackToVec4() const;
 };
@@ -307,8 +302,13 @@ struct OverlayPtrArg {
     OverlayPtrArg(const OverlayPtrArg &rhs) : ptr(rhs.ptr) {}
 };
 
+class IOverlayRenderable;
+template <typename T> struct CopyPtrHandle;
+
 class OverlayRenderLayer {
 public:
+    void AddOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
+    void RemoveOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
     void RemoveOverlay(OverlayPtrArg overlay);
 };
 
@@ -322,11 +322,7 @@ public:
     void ResetInvite();
 };
 
-struct FlowStatePtrArg {
-    void *ptr;
-    FlowStatePtrArg(void *p) : ptr(p) {}
-    FlowStatePtrArg(const FlowStatePtrArg &rhs) : ptr(rhs.ptr) {}
-};
+#include "common/FlowStatePtrArg.h"
 
 class IPauseMenuFlowManager {
 public:
@@ -460,6 +456,7 @@ extern HermesLANService * __cdecl Hermes_GetLANService();
 
 class HermesSessionSubObj {
 public:
+    uint8_t m_pad_00[0x20]; // PC 1.04 0x009E61F5 / 0x006E4CD1: 0x20 B
     ~HermesSessionSubObj();
 };
 
@@ -482,13 +479,7 @@ public:
 // OnlineErrorManager
 // =========================================================================
 
-class IOnlineErrorListener {
-public:
-    virtual ~IOnlineErrorListener() {}
-    virtual bool OnError(int32_t errorCode) { return false; }      // +0x04
-    virtual bool OnPreDialog(int32_t errorCode) { return false; }  // +0x08
-    virtual bool SuppressesError(int32_t errorCode) { return false; } // +0x0C
-};
+#include "network/IOnlineErrorListener.h"
 
 struct OnlineErrorListenerPtr {
     IOnlineErrorListener *m_ptr;
@@ -568,5 +559,35 @@ public:
     void FlushDeferredError();
 };
 
+
+#define DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(cond, name) typedef char dsf_mood_loading_online_err_sa_##name[(cond) ? 1 : -1]
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(sizeof(ReplayMoodState) == 0x248, ReplayMoodState_size);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(ReplayMoodState, vec4_params) == 0, ReplayMoodState_vec4_params);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(ReplayMoodState, scalar_params) == 0x140, ReplayMoodState_scalar_params);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(ReplayMoodState, blend_slots) == 0x200, ReplayMoodState_blend_slots);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(ReplayMoodState, group_weights) == 0x210, ReplayMoodState_group_weights);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(FrontendMenuManager, m_dialogHost) == 0x04, FrontendMenuManager_m_dialogHost);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_onlineSessionActive) == 0x3C, OnlineSessionBaseManager_m_onlineSessionActive);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_isSessionReady) == 0x9C, OnlineSessionBaseManager_m_isSessionReady);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(PlatformUserService, m_activeUserId) == 0x90, PlatformUserService_m_activeUserId);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(NetworkManager, m_lobbyState) == 0x488, NetworkManager_m_lobbyState);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_pauseMenuFlowManager) == 0x30, Engine_m_pauseMenuFlowManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_audioManager) == 0x50, Engine_m_audioManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_asyncFChunkLoader) == 0x1F4, Engine_m_asyncFChunkLoader);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_gameSoundManager) == 0x25C, Engine_m_gameSoundManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_controller) == 0x2BC, Engine_m_controller);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_cameraSubController) == 0x2C0, Engine_m_cameraSubController);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_overlayRenderLayer) == 0x330, Engine_m_overlayRenderLayer);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_platformUserService) == 0x370, Engine_m_platformUserService);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_networkManager) == 0x5BC, Engine_m_networkManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseManager) == 0x630, Engine_m_onlineSessionBaseManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, Engine_m_playerVehicleMgr);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_hudManager) == 0x718, Engine_m_hudManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(offsetof(MmDkMenu, m_varTable) == 0x50, MmDkMenu_m_varTable);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(sizeof(OnlineErrorManager) == 0xE4, OnlineErrorManager_size);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(sizeof(HermesSessionSubObj) == 0x20, HermesSessionSubObj_size);
+DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT(sizeof(HermesSessionDescriptor) == 0x30, HermesSessionDescriptor_size);
+#undef DSF_MOOD_LOADING_ONLINE_ERR_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU04_MOOD_LOADING_ONLINE_ERROR_H

@@ -118,6 +118,7 @@ typedef PtrHandle<CutsceneKeyframeStream> CutsceneKeyframeStreamPtr;
 typedef PtrHandle<CutsceneChannelBase>    CutsceneChannelPtr;
 typedef PtrHandle<CutsceneTrackBase>      CutsceneTrackPtr;
 typedef PtrHandle<CutsceneScene>          CutsceneScenePtr;
+DSF_STATIC_ASSERT(sizeof(CutsceneScenePtr) == 4, CutsceneScenePtr_size);
 typedef PtrHandle<AnimEntryA>             AnimEntryAPtr;
 typedef PtrHandle<AnimEntryB>             AnimEntryBPtr;
 
@@ -178,10 +179,13 @@ public:
     virtual ~IOverlayRenderable() {}
 };
 
+struct OverlayPtrArg;
+
 class OverlayRenderLayer {
 public:
     void AddOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
     void RemoveOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
+    void RemoveOverlay(OverlayPtrArg overlay);
 };
 
 class __declspec(align(8)) MoviePlayer {
@@ -305,15 +309,7 @@ struct CutsceneChannelDesc {
 
 DSF_STATIC_ASSERT(sizeof(CutsceneChannelDesc) == 0x14, chdesc_sz);
 
-struct TrackPropertyDesc {
-    const char *m_name; // +0x00
-    int32_t     m_type; // +0x04
-};
-
-struct TrackPropertyTable {
-    uint32_t                 m_count;   // +0x00
-    const TrackPropertyDesc *m_entries; // +0x04
-};
+#include "cutscene/TrackPropertyTable.h"
 
 class CutsceneKeyframeStream {
 public:
@@ -355,6 +351,8 @@ public:
     float                   m_spanStartTime;   // +0x1C
 
     CutsceneSpanScanner();
+    bool AdvanceToNextTransition();
+    void Init(CutsceneKeyframeStream *stream, uint32_t compIdx, uint32_t targetVal, float defaultEndTime);
 };
 
 DSF_STATIC_ASSERT(sizeof(CutsceneSpanScanner) == 0x20, scanner_sz);
@@ -408,14 +406,14 @@ public:
     CutsceneTrackBase();
     virtual ~CutsceneTrackBase();
     virtual bool IsTransformTrack() { return false; }
-    virtual void VSlot08() {}
+    virtual void Activate();
     virtual void Deactivate() {}
     virtual void VSlot10() {}
-    virtual void VSlot14() {}
+    virtual void PreStepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
-    virtual void VSlot1C() {}
+    virtual void Update(const CutsceneStepTime &stepTime) {}
     virtual void SyncAtFrameTime(const CutsceneStepTime &stepTime) {}
-    virtual void VSlot24() {}
+    virtual void SetProperty(uint32_t index, int32_t type, const uint32_t *value);
     virtual void SetPropertiesBulk(uint32_t count, const uint32_t *values);
     virtual bool IsParentReady() { return true; }
     virtual void VSlot30() {}
@@ -429,7 +427,6 @@ public:
     );
     void AddChannel(CutsceneChannelBase *channel);
     CutsceneChannelPtr GetChannel(uint32_t index);
-    void Activate();
     void *EvaluateChannelValuePtr(uint32_t channelIndex, float time);
 
     CutsceneTrackBase *ScalarDeletingDtor(uint32_t flags);
@@ -522,7 +519,8 @@ public:
 
     CutsceneCameraTrack();
     void ResetShake();
-    void Activate();
+    virtual void Activate();
+    virtual void PreStepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual bool IsParentReady();
     void StepShakeLayer(CameraShakeLayer *layer, CutsceneChannelPtr channel, int32_t valueOffset);
 };
@@ -570,7 +568,11 @@ public:
 
     void DespawnCharacter();
     uint32_t CheckAssetsLoaded();
-    void Deactivate();
+    virtual void Activate() {}
+    virtual void Deactivate();
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
+    virtual void Update(const CutsceneStepTime &stepTime) {}
+    virtual void SetProperty(uint32_t index, int32_t type, const uint32_t *value) {}
 
     CutsceneCharacterTrack *ScalarDeletingDtor(uint32_t flags);
 };
@@ -628,7 +630,9 @@ public:
     virtual ~CutsceneMovieTrack();
 
     void StopMovie();
+    virtual void Activate() {}
     virtual void Deactivate();
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     void OpenMovie(const char *filename, float timeSec, bool8_t videoEnabled);
 
     CutsceneMovieTrack *ScalarDeletingDtor(uint32_t flags);
@@ -664,8 +668,10 @@ public:
 
     void DeactivateMood();
     void ActivateMood();
-    void Activate();
+    virtual void Activate();
     virtual void Deactivate();
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
+    virtual void SetProperty(uint32_t index, int32_t type, const uint32_t *value) {}
 
     CutsceneMoodTrack *ScalarDeletingDtor(uint32_t flags);
 };
@@ -688,9 +694,15 @@ DSF_STATIC_ASSERT(offsetof(GameVehicle, m_dynamicActor) == 0x53C, gv_dyn);
 
 class CutsceneVehicleTrack : public CutsceneTransformTrackBase {
 public:
-    uint8_t      m_pad_0C8[0x4C];
-    GameVehicle *m_gameVehicle; // +0x114
+    uint8_t      m_pad_0C8[0x10];       // +0xC8..+0xD7
+    int32_t      m_passengerModels[4];  // +0xD8..+0xE7
+    uint8_t      m_pad_0E8[0x2C];       // +0xE8..+0x113
+    GameVehicle *m_gameVehicle;         // +0x114
+
+    uint16_t GetPassengerModelId(int32_t seatIndex) const;
 };
+
+DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_passengerModels) == 0xD8, vt_pass);
 
 DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_gameVehicle) == 0x114, vt_gv);
 
@@ -706,6 +718,8 @@ public:
 
     CutsceneVehicleOccupantTrack();
     virtual ~CutsceneVehicleOccupantTrack() {}
+    virtual void Update(const CutsceneStepTime &stepTime) {}
+    virtual bool IsParentReady() { return true; }
 
     OccupantAnimController *GetOccupantAnimController();
     CutsceneVehicleOccupantTrack *ScalarDeletingDtor(uint32_t flags);
@@ -752,7 +766,10 @@ class CutsceneEffectTrack : public CutsceneTrackBase {
 public:
     CutsceneEffectTrack();
     virtual ~CutsceneEffectTrack() {}
+    virtual void Activate() {}
     virtual void Deactivate() {}
+    virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
+    virtual void Update(const CutsceneStepTime &stepTime) {}
 
     CutsceneTrackBase *BuildEventMatrix(Mat44fOps *outMat, const CutsceneEffectEvent *evt);
     CutsceneEffectTrack *ScalarDeletingDtor(uint32_t flags);
@@ -775,5 +792,39 @@ public:
 
 DSF_STATIC_ASSERT(offsetof(CutsceneParticleTrack, m_effectTableIndex) == 0xC8, pt_idx);
 DSF_STATIC_ASSERT(offsetof(CutsceneParticleTrack, m_fieldCC) == 0xCC, pt_cc);
+
+
+// ============================================================================
+// CutscenePropTrack & CutsceneCoronaTrack (0x0082CB90, 0x00830EA0)
+// ============================================================================
+
+class CutscenePropTrack : public CutsceneTransformTrackBase {
+public:
+    void    *m_propProxyVftable; // +0xC8
+    int32_t  m_modelIndex;       // +0xCC
+    float    m_startVelocity[3]; // +0xD0..+0xDB
+
+    Vec4fOps GetStartVelocity() const;
+};
+
+DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_propProxyVftable) == 0xC8, prop_proxy);
+DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_modelIndex) == 0xCC, prop_model);
+DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_startVelocity) == 0xD0, prop_vel);
+
+class CutsceneCoronaTrack : public CutsceneTrackBase {
+public:
+    int32_t m_coronaHandle; // +0x84
+
+    virtual void Activate();
+};
+
+DSF_STATIC_ASSERT(offsetof(CutsceneCoronaTrack, m_coronaHandle) == 0x84, corona_handle);
+DSF_STATIC_ASSERT(sizeof(CutsceneCoronaTrack) == 0x88, corona_size);
+
+#define DSF_CUTSCENE_TRACK_TYPES_STATIC_ASSERT(cond, name) typedef char dsf_cutscene_track_types_sa_##name[(cond) ? 1 : -1]
+DSF_CUTSCENE_TRACK_TYPES_STATIC_ASSERT(sizeof(CutsceneChannelBase) == 0x18, CutsceneChannelBase_size);
+DSF_CUTSCENE_TRACK_TYPES_STATIC_ASSERT(sizeof(CutsceneTriggerTrack) == 0x88, CutsceneTriggerTrack_size);
+DSF_CUTSCENE_TRACK_TYPES_STATIC_ASSERT(sizeof(CutsceneCharacterPreloadTrack) == 0x88, CutsceneCharacterPreloadTrack_size);
+#undef DSF_CUTSCENE_TRACK_TYPES_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CUTSCENE_TRACK_TYPES_H

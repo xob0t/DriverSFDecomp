@@ -149,5 +149,24 @@ class ProviderInventoryTests(unittest.TestCase):
                     ci.validate_baseline(old)
 
 
+    def test_paired_ownership_refinement_preserves_baseline_coff_invariants(self):
+        old = report(cycle=True)
+        record = old["unresolved"]["_weak"]
+        self.assertEqual((record["evidence"], record["targets"]), ("name_only", []))
+        # Paired relocation refinement may upgrade estimated_owner/ownership_reason
+        # without altering COFF-derived evidence, targets, or coverage.
+        record["estimated_owner"] = "internal"
+        record["ownership_reason"] = "registered_engine_or_data"
+        old["summary"].update(ci.unresolved_diagnostics(old["unresolved"]))
+        ci.validate_baseline(old)
+        # Negative: claiming COFF recovered a target or evidence="relocation" must still fail.
+        for mutation in (dict(evidence="relocation", targets=[dict(va="0x00401000")]),
+                         dict(targets=[dict(va="0x00401000")])):
+            with self.subTest(mutation=mutation):
+                broken = json.loads(json.dumps(old))
+                broken["unresolved"]["_weak"].update(mutation)
+                with self.assertRaisesRegex(ValueError, "targets"):
+                    ci.validate_baseline(broken)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,9 @@
+# Pass 444 | Vehicle physics, garages and shared handles
+
+The selected 23 functions add 1,888 bytes. All 28 new relocation observations verified, including seven calls and one vtable reference. The full check preserves all earlier function statuses and adds no unresolved name or file/name pair. CI resolved 1,367 names and still cannot link with 2,154 unresolved.
+
+* Ten functions from `000F07ED` and the `000F07F8` review use the existing vehicle view for cached velocities, explosion state and normalized damage. The new header covers the gauge slots and part queries. Three other methods need stronger type evidence for the vehicle specification, node and deformation pointers.
+* Thirteen functions from `000F07F0` and `000F07F1` use the `000F07FA` consolidation in existing garage, player analysis and vehicle units. The two getaway methods and suspicious vehicle insertion remain outside the build. Those container views disagree with the array extents in the registry. Insertion also introduced an unchecked index.
+* The `000F07FE` fixes replace two garage end subscripts with pointer arithmetic and share the four-byte PodVehicleHandle definition. The mixed comparison stays next to VehicleHandle. One wrapper observation remains for the shared definition. The signed model size calculation now accumulates modulo 2^32 before returning the original signed type on VC9.
+
+The UB audit dropped from 86 to 83 medium findings. The low count stays at 249 as the wheel switch adds a table observation and model size arithmetic drops a signed-range observation. Critical and high counts remain zero. Registry errors fell from 1,376 to 1,374 and warnings increased from 2,526 to 2,529. ABI findings are 40 confirmed, 9 safe and 814 uncertain. The full relocation command still exits 1 for existing failures. Evidence and excluded trials are in `build/spike/integration444/`.

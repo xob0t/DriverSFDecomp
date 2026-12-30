@@ -77,14 +77,13 @@ class BillResourceWrapper : public IResourceWrapper {
 public:
     BillPositionMap m_positionMap; // +0x0004 (size 0x20E8, total 0x20EC)
 
-    virtual void vslot00() {}
+    virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex) {}
     virtual void vslot04() {}
-    virtual void vslot08() {}
+    virtual void UnloadAndDispatchRemove() {}
     virtual void vslot0C() {}
-    virtual void vslot10() {}
+    virtual uint32_t GetType() { return 0; }
 
     bool GetBillboardPosition(int16_t id, Vec4f *outPos);
-    void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
 };
 
 class BillProvider : public ListenerProviderBase<1> {

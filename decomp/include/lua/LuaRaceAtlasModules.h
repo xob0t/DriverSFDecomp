@@ -26,10 +26,7 @@ enum {
     LUA_TFUNCTION     = 6
 };
 
-struct luaL_Reg {
-    const char   *name;
-    lua_CFunction func;
-};
+#include "lua/LuaReg.h"
 
 extern "C" {
     int __cdecl lua_type(lua_State *L, int idx);
@@ -56,11 +53,7 @@ extern void __cdecl Lua_PushMatrix(lua_State *L, const Mat44f &mat);
 // ---------------------------------------------------------------------------
 class GameVehicle;
 
-struct VehicleHandle {
-    GameVehicle *m_ptr;
-    VehicleHandle() : m_ptr(0) {}
-    VehicleHandle(GameVehicle *p) : m_ptr(p) {}
-};
+#include "vehicle/VehicleHandle.h"
 
 extern int32_t __cdecl Lua_IsGameVehicleUserdata(lua_State *L, int32_t idx);
 extern VehicleHandle __cdecl Lua_UnwrapGameVehicle(lua_State *L, int32_t idx);
@@ -123,11 +116,7 @@ static __forceinline ServiceSlotRef<OnlineRaceManager> GetOnlineRaceManager() {
     return ref;
 }
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-};
+#include "common/ServiceProxy.h"
 
 static inline ServiceProxy<OnlineRaceManager> GetOnlineRaceManagerProxy() {
     return ServiceProxy<OnlineRaceManager>(GetEngine()->m_onlineRaceManager);
@@ -149,53 +138,14 @@ extern RaceManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
 
 class LuaFunctionTable {
 public:
-    const ReflectedLuaEntry *m_entries;
+    int32_t m_tableRef;
     void Register(lua_State *L, const ReflectedLuaEntry *entries);
+    int32_t Call(lua_State *L, const char *funcName, int32_t argCount);
 };
 
-struct ModuleNameBuf {
-    char data[33];
+#include "lua/ModuleNameBuf.h"
 
-    ModuleNameBuf() {}
-    ModuleNameBuf(const char *s) {
-        int i = 0;
-        char c;
-        do {
-            c = s[i];
-            data[i] = c;
-            ++i;
-        } while (c != '\0');
-    }
-};
-
-class ILuaReflectionModule {
-public:
-    virtual ~ILuaReflectionModule() {}
-    virtual void BindToLua(lua_State *L) = 0;       // +0x04
-    virtual void UnbindFromLua(lua_State *L) = 0;   // +0x08
-    virtual void vslot3() = 0;                      // +0x0C
-    virtual const char *GetName() = 0;              // +0x10
-    virtual void InitMetadata(lua_State *L) = 0;    // +0x14
-    virtual void OnUnbindCleanup(lua_State *L) = 0; // +0x18
-};
-
-class LuaReflectionModuleBase : public ILuaReflectionModule {
-public:
-    ModuleNameBuf            m_moduleName;              // +0x04
-    const ReflectedLuaEntry *m_methodsTable;            // +0x28
-    const ReflectedLuaEntry *m_propertiesTable;         // +0x2C
-    const ReflectedLuaEntry *m_instanceMethodsTable;    // +0x30
-    const ReflectedLuaEntry *m_instancePropertiesTable; // +0x34
-    const luaL_Reg          *m_metatableRegs;           // +0x38
-    const luaL_Reg          *m_instanceMetatableRegs;   // +0x3C
-    bool8_t                  m_isBound;                 // +0x40
-    uint8_t                  m_pad_41[3];
-
-    void BindToLua(lua_State *L);
-    void vslot3();
-    const char *GetName();
-    void OnUnbindCleanup(lua_State *L);
-};
+#include "lua/LuaReflectionModuleBase.h"
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 
@@ -213,6 +163,7 @@ public: \
     static const luaL_Reg          s_instanceMetatableReg[]; \
     ClassName(); \
     virtual ~ClassName(); \
+    virtual void BindToLua(lua_State *L) {} \
     virtual void UnbindFromLua(lua_State *L); \
     virtual void InitMetadata(lua_State *L); \
     ClassName *ScalarDeletingDtor(uint8_t flags); \
@@ -228,6 +179,7 @@ DECLARE_LUA_MODULE_CLASS(InterestingVehicleManagerLuaModule)
 class AtlasLuaModuleBaseForDerived : public LuaReflectionModuleBase {
 public:
     virtual ~AtlasLuaModuleBaseForDerived();
+    virtual void BindToLua(lua_State *L) {}
     virtual void UnbindFromLua(lua_State *L);
     virtual void InitMetadata(lua_State *L);
 };
@@ -253,6 +205,7 @@ extern const ReflectedLuaEnumEntry g_LuaReflEnum_ProfileUnits[];
 // ---------------------------------------------------------------------------
 class OnlineRaceManager {
 public:
+    ~OnlineRaceManager();
     void AddPlayer(uint32_t playerId);
     void RemovePlayer(uint32_t playerId);
     void SetCurrentCheckpoint(uint32_t playerId, uint32_t checkpointIndex);
@@ -262,31 +215,14 @@ public:
     void PlayerCrossedFinishLine(uint32_t playerId, uint32_t lap);
 };
 
-class RaceInstance {
-public:
-    void SetProgressPerformanceBoostThreshold(float threshold);
-    void SetMaxSpeedReductionAfterLeading(float reduction);
-    void AddRacer(GameVehicle *vehicle);
-    void RemoveRacer(GameVehicle *vehicle);
-    void SwapRacer(GameVehicle *oldVehicle, GameVehicle *newVehicle);
-    void FreezeRacer(GameVehicle *vehicle, bool freeze);
-    uint32_t GetStartCheckpointIndex();
-    int32_t GetRacerPosition(GameVehicle *vehicle);
-    void SetWrongWayTimer(float seconds);
-    void SetOffRouteTimer(float seconds);
-    void EnableWrongWay(bool enable);
-    void EnableOffRoute(bool enable);
-    void RacerCrossedFinishLine(GameVehicle *vehicle);
-};
+#include "common/RaceInstance.h"
 
-struct RaceHandle {
-    RaceInstance *m_ptr;
-    RaceHandle() {}
-    RaceInstance *operator->() const { return m_ptr; }
-};
+#include "common/RaceHandle.h"
 
 class RaceManager {
 public:
+    ~RaceManager();
+    RaceHandle FindRaceById(const int32_t &raceId) const;
     RaceHandle FindRaceById(const uint32_t &raceId) const;
     void RemoveRace(const uint32_t &raceId);
 };

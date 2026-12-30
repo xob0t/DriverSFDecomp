@@ -32,4 +32,7 @@ DSF_LAYOUT_ASSERT(offsetof(FixedFloatList10, m_sentinel) == 0x84, zap_float_sent
 DSF_LAYOUT_ASSERT(sizeof(FixedVehicleList10) == 0x8C, zap_vehicle_list);
 DSF_LAYOUT_ASSERT(sizeof(FixedFloatList10) == 0x8C, zap_float_list);
 
+DSF_LAYOUT_ASSERT(sizeof(FixedList<GameVehicle *, 10>) == 0x8C, fixed_list_veh10_size);
+DSF_LAYOUT_ASSERT(sizeof(FixedList<float, 10>) == 0x8C, fixed_list_flt10_size);
+
 #endif

@@ -462,3 +462,279 @@ void ShaderParamBlock::AddNamedVec4Copy(const uint32_t *param_id, int index, Sha
     keys_array[count].id = *param_id;
     count += 1;
 }
+
+// ============================================================================
+// Render Math Leaves (000F07E7)
+// ============================================================================
+
+static __forceinline int32_t ClampToInt16(int32_t v) {
+    int32_t r = (v > 32767) ? 32767 : v;
+    return (r < -32768) ? -32768 : r;
+}
+
+// FUNCTION: DRIVER 0x00BA1EA0
+int16_t * __cdecl PackedInt16Vec8_ClampAndStore(
+    int16_t *out,
+    int32_t v0, int32_t v1, int32_t v2, int32_t v3,
+    int32_t v4, int32_t v5, int32_t v6, int32_t v7)
+{
+    out[0] = static_cast<int16_t>(ClampToInt16(v0));
+    out[1] = static_cast<int16_t>(ClampToInt16(v1));
+    out[2] = static_cast<int16_t>(ClampToInt16(v2));
+    out[3] = static_cast<int16_t>(ClampToInt16(v3));
+    out[4] = static_cast<int16_t>(ClampToInt16(v4));
+    out[5] = static_cast<int16_t>(ClampToInt16(v5));
+    out[6] = static_cast<int16_t>(ClampToInt16(v6));
+    out[7] = static_cast<int16_t>(ClampToInt16(v7));
+    return out;
+}
+
+static __forceinline Vec4Ex Vec4Ex_Min(const Vec4Ex &a, const Vec4Ex &b) {
+    Vec4Ex r;
+    r.x = (a.x < b.x) ? a.x : b.x;
+    r.y = (a.y < b.y) ? a.y : b.y;
+    r.z = (a.z < b.z) ? a.z : b.z;
+    r.w = (a.w < b.w) ? a.w : b.w;
+    return r;
+}
+
+static __forceinline Vec4Ex Vec4Ex_Max(const Vec4Ex &a, const Vec4Ex &b) {
+    Vec4Ex r;
+    r.x = (a.x > b.x) ? a.x : b.x;
+    r.y = (a.y > b.y) ? a.y : b.y;
+    r.z = (a.z > b.z) ? a.z : b.z;
+    r.w = (a.w > b.w) ? a.w : b.w;
+    return r;
+}
+
+// FUNCTION: DRIVER 0x00BA4780
+void AABB::Union(const AABB *a, const AABB *b) {
+    min = Vec4Ex_Min(a->min, b->min);
+    max = Vec4Ex_Max(a->max, b->max);
+}
+
+static __forceinline Vec4Ex V4_Make(float x, float y, float z, float w) {
+    Vec4Ex r;
+    r.x = x;
+    r.y = y;
+    r.z = z;
+    r.w = w;
+    return r;
+}
+
+static __forceinline Vec4Ex V4_YZX(const Vec4Ex &v) {
+    return V4_Make(v.y, v.z, v.x, v.w);
+}
+
+static __forceinline Vec4Ex V4_Mul(const Vec4Ex &a, const Vec4Ex &b) {
+    return V4_Make(a.x * b.x, a.y * b.y, a.z * b.z, a.w * b.w);
+}
+
+static __forceinline Vec4Ex V4_Nmsub(const Vec4Ex &a, const Vec4Ex &b, const Vec4Ex &c) {
+    return V4_Make(
+        -(a.x * b.x - c.x),
+        -(a.y * b.y - c.y),
+        -(a.z * b.z - c.z),
+        -(a.w * b.w - c.w));
+}
+
+static __forceinline Vec4Ex V4_Cross3(const Vec4Ex &a, const Vec4Ex &b) {
+    Vec4Ex a_yzx = V4_YZX(a);
+    Vec4Ex b_yzx = V4_YZX(b);
+    return V4_YZX(V4_Nmsub(b, a_yzx, V4_Mul(a, b_yzx)));
+}
+
+static __forceinline Vec4Ex V4_Dot3_xyz(const Vec4Ex &a, const Vec4Ex &b) {
+    float d = a.x * b.x + a.y * b.y + a.z * b.z;
+    return V4_Make(d, d, d, d);
+}
+
+// FUNCTION: DRIVER 0x00BA61E0
+float __cdecl Mat4_DeterminantUpper3x3(const Mat44Ex *mat) {
+    Vec4Ex c = V4_Cross3(mat->row1, mat->row2);
+    return V4_Dot3_xyz(mat->row0, c).x;
+}
+
+// FUNCTION: DRIVER 0x00BA6BE0
+float __cdecl FastMath_Exp(float x) {
+    if (x < -0.75f) {
+        return 1.0f / FastMath_Exp(-x);
+    }
+    if (x < 1.0f) {
+        return ((((0.00833333283662796f * x + 0.0416666716337204f) * x + 0.16666670143604279f) * x + 0.5f) * x + 1.0f) * x + 1.0f;
+    }
+    if (x < 2.0f) {
+        return FastMath_Exp(x - 1.0f) * 2.7182817459106445f;
+    }
+    if (x < 4.0f) {
+        return FastMath_Exp(x - 2.0f) * 7.389056205749512f;
+    }
+    if (x < 8.0f) {
+        return FastMath_Exp(x - 4.0f) * 54.598148345947266f;
+    }
+    if (x < 16.0f) {
+        return FastMath_Exp(x - 8.0f) * 2980.9580078125f;
+    }
+    if (x < 32.0f) {
+        return FastMath_Exp(x - 16.0f) * 8886111.0f;
+    }
+    if (x < 64.0f) {
+        return FastMath_Exp(x - 32.0f) * 78962956959744.0f;
+    }
+    return FastMath_Exp(x - 64.0f) * 6.235148841753849e+27f;
+}
+
+// FUNCTION: DRIVER 0x00BA7290
+uint32_t __cdecl Math_IntersectRayCircle2D(
+    const Vec2f *origin, const Vec2f *dir, float radius_sq, float *out_t0, float *out_t1)
+{
+    float a = dir->x * dir->x + dir->y * dir->y;
+    float b = (origin->x * dir->x + origin->y * dir->y) * 2.0f;
+    float c = (origin->x * origin->x + origin->y * origin->y) - radius_sq;
+    float disc = b * b - 4.0f * a * c;
+    if (disc < 0.0f || fabsf(a) <= 0.0f) {
+        return 0;
+    }
+    float inv2a = 1.0f / (2.0f * a);
+    if (fabsf(disc) <= 1.0e-5f) {
+        *out_t0 = -(b * inv2a);
+        return 1;
+    }
+    float s = sqrtf(disc);
+    *out_t0 = (s - b) * inv2a;
+    *out_t1 = (-s - b) * inv2a;
+    if (*out_t0 > *out_t1) {
+        float tmp = *out_t0;
+        *out_t0 = *out_t1;
+        *out_t1 = tmp;
+    }
+    return 2;
+}
+
+static __forceinline float MinFloat(float a, float b) {
+    return (a > b) ? b : a;
+}
+
+static __forceinline float MaxFloat(float a, float b) {
+    return (a < b) ? b : a;
+}
+
+// FUNCTION: DRIVER 0x00BA8900
+uint32_t __cdecl Quat_PackSmallestThree32(MathQuat4f q) {
+    uint32_t max_idx = 0;
+    for (uint32_t i = 1; i != 4; ++i) {
+        if (fabsf(q.c[max_idx]) < fabsf(q.c[i])) {
+            max_idx = i;
+        }
+    }
+    if (q.c[max_idx] < 0.0f) {
+        q.c[0] = -q.c[0];
+        q.c[1] = -q.c[1];
+        q.c[2] = -q.c[2];
+        q.c[3] = -q.c[3];
+    }
+    uint32_t second_idx = (max_idx == 0) ? 1u : 0u;
+    for (uint32_t i = 0; i != 4; ++i) {
+        if (i != max_idx && fabsf(q.c[second_idx]) < fabsf(q.c[i])) {
+            second_idx = i;
+        }
+    }
+    float f10 = MaxFloat(
+        MinFloat(static_cast<float>(static_cast<int32_t>(q.c[second_idx] * 723.3709716796875f + 511.0f)), 1023.0f),
+        0.0f);
+    uint32_t packed = ((((max_idx << 2) | second_idx) << 10) | static_cast<uint32_t>(f10)) << 18;
+    uint32_t shift = 9;
+    for (uint32_t i = 0; i != 4; ++i) {
+        if (i != max_idx && i != second_idx) {
+            float f9 = MaxFloat(
+                MinFloat(static_cast<float>(static_cast<int32_t>(q.c[i] * 442.5390930175781f + 255.0f)), 511.0f),
+                0.0f);
+            packed |= (static_cast<uint32_t>(f9) << shift);
+            shift = 0;
+        }
+    }
+    return packed;
+}
+
+// ============================================================================
+// GraphicsRangePool & ResourceObjectPoolOwner Leaves (000F07E7)
+// ============================================================================
+
+// FUNCTION: DRIVER 0x00BB4750 SIZE 0x72
+int32_t GraphicsRangePool::FindFirstFit(uint32_t size, uint32_t alignment) {
+    int32_t cur = links[head_sentinel_idx].next_free;
+    while (cur != tail_sentinel_idx) {
+        uint32_t end = reinterpret_cast<uint32_t>(slot_freelist.slots_base[links[cur].next_addr]);
+        uint32_t aligned = (reinterpret_cast<uint32_t>(slot_freelist.slots_base[cur]) + alignment - 1u) & ~(alignment - 1u);
+        if (end - aligned >= size && aligned < end) {
+            return cur;
+        }
+        cur = links[cur].next_free;
+    }
+    return -1;
+}
+
+// FUNCTION: DRIVER 0x00BB47D0
+int32_t GraphicsRangePool::AcquireNode(int32_t prev_node_idx, uint32_t split_addr) {
+    int32_t next_addr = links[prev_node_idx].next_addr;
+    int32_t next_free = links[prev_node_idx].next_free;
+    void **slot = slot_freelist.free_head;
+    slot_freelist.free_head = static_cast<void **>(*slot);
+    *slot = reinterpret_cast<void *>(split_addr);
+    ++slot_freelist.used_count;
+    int32_t new_idx = static_cast<int32_t>(slot - slot_freelist.slots_base);
+    links[prev_node_idx].next_addr = new_idx;
+    links[prev_node_idx].next_free = new_idx;
+    links[new_idx].prev_addr = prev_node_idx;
+    links[new_idx].next_addr = next_addr;
+    links[new_idx].prev_free = prev_node_idx;
+    links[new_idx].next_free = next_free;
+    links[next_addr].prev_addr = new_idx;
+    links[next_free].prev_free = new_idx;
+    return new_idx;
+}
+
+// FUNCTION: DRIVER 0x00BB4E30
+void ResourceObjectPoolOwner::LocateHandle(
+    void * const *handle_addr,
+    uint32_t *out_set,
+    uint32_t *out_slot,
+    uint32_t *out_lane)
+{
+    *out_slot = 0xFFFFFFFFu;
+    *out_lane = 0xFFFFFFFFu;
+    for (uint32_t set_idx = 0; set_idx < 21u; ++set_idx) {
+        for (uint32_t slot_idx = 0; slot_idx < pool_sets[set_idx].slot_count; ++slot_idx) {
+            const GraphicsRangePool *lanes = &pool_sets[set_idx].slots[slot_idx].sys_pool;
+            for (uint32_t lane_idx = 0; lane_idx < 2u; ++lane_idx) {
+                const GraphicsRangePool &pool = lanes[lane_idx];
+                if (handle_addr >= pool.slot_freelist.slots_base &&
+                    (handle_addr - pool.slot_freelist.slots_base) < static_cast<int32_t>(pool.slot_freelist.capacity)) {
+                    *out_set = set_idx;
+                    *out_slot = slot_idx;
+                    *out_lane = lane_idx;
+                    return;
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00BB4F40
+void **ResourceObjectPoolOwner::AcquireAuxHandle(void *ptr, void *unused_owner) {
+    (void)unused_owner;
+    PointerFreeList *pool = aux_handle_pool;
+    void **slot = pool->free_head;
+    pool->free_head = static_cast<void **>(*slot);
+    *slot = ptr;
+    ++pool->used_count;
+    return slot;
+}
+
+// FUNCTION: DRIVER 0x00BB4F60
+void ResourceObjectPoolOwner::ReleaseAuxHandle(void **handle) {
+    PointerFreeList *pool = aux_handle_pool;
+    *handle = pool->free_head;
+    --pool->used_count;
+    pool->free_head = handle;
+}

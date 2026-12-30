@@ -1,4 +1,5 @@
 #include "citylock/CityLockBarriers.h"
+#include <intrin.h>
 
 // FUNCTION: DRIVER 0x007D01B0
 void CityLockManager::TriggerProgressionBoundaryPushback(Vec4f pos, int32_t localId) {
@@ -410,4 +411,240 @@ void RouteArrowsManager::SetDistanceToShowArrowsInFront(int32_t playerIdx, float
 // FUNCTION: DRIVER 0x007D4330
 void RouteArrowsManager::SetDistanceToShowArrowsBehind(int32_t playerIdx, float distanceM) {
     m_slots[playerIdx].m_distanceBehind = distanceM;
+}
+
+// ===========================================================================
+// Road spawn scoring, chase parameters and timers
+// ===========================================================================
+
+// FUNCTION: DRIVER 0x007F9090
+__declspec(noinline) void __cdecl LaneIntervalSort_PushHeap(
+    LaneIntervalEventHeapIter first,
+    ptrdiff_t holeIdx,
+    ptrdiff_t topIdx,
+    LaneIntervalEventHeap val) {
+    for (ptrdiff_t idx = (holeIdx - 1) / 2;
+         topIdx < holeIdx && *(first + idx) < val;
+         idx = (holeIdx - 1) / 2) {
+        *(first + holeIdx) = *(first + idx);
+        holeIdx = idx;
+    }
+    *(first + holeIdx) = val;
+}
+
+// FUNCTION: DRIVER 0x007F9110
+LaneIntervalEventCopyIter __cdecl Pair8_CopyBackward(
+    LaneIntervalEventCopyIter first,
+    LaneIntervalEventCopyIter last,
+    LaneIntervalEventCopyIter destEnd) {
+    while (first != last) {
+        *--destEnd = *--last;
+    }
+    return destEnd;
+}
+
+// FUNCTION: DRIVER 0x007F9310
+void __cdecl LaneIntervalSort_Median3(
+    LaneIntervalEventIter first,
+    LaneIntervalEventIter mid,
+    LaneIntervalEventIter last) {
+    if (*mid < *first) {
+        std::iter_swap(mid, first);
+    }
+    if (*last < *mid) {
+        std::iter_swap(last, mid);
+    }
+    if (*mid < *first) {
+        std::iter_swap(mid, first);
+    }
+}
+
+// FUNCTION: DRIVER 0x007F93F0 SIZE 0x9B
+void __cdecl LaneIntervalSort_AdjustHeap(
+    LaneIntervalEventHeapIter first,
+    ptrdiff_t holeIdx,
+    ptrdiff_t count,
+    LaneIntervalEventHeap val) {
+    ptrdiff_t topIdx = holeIdx;
+    ptrdiff_t idx = holeIdx + holeIdx + 2;
+    for (; idx < count; idx = idx + idx + 2) {
+        if (*(first + idx) < *(first + (idx - 1))) {
+            --idx;
+        }
+        *(first + holeIdx) = *(first + idx);
+        holeIdx = idx;
+    }
+    if (idx == count) {
+        *(first + holeIdx) = *(first + (count - 1));
+        holeIdx = count - 1;
+    }
+    LaneIntervalSort_PushHeap(first, holeIdx, topIdx, val);
+}
+
+// FUNCTION: DRIVER 0x007FB5A0 SIZE 0x7B
+void __cdecl RoadSpawnCandidate_PushHeap(
+    RoadSpawnCandidateIter first,
+    ptrdiff_t holeIdx,
+    ptrdiff_t topIdx,
+    RoadSpawnCandidate val) {
+    for (ptrdiff_t idx = (holeIdx - 1) / 2;
+         topIdx < holeIdx && *(first + idx) < val;
+         idx = (holeIdx - 1) / 2) {
+        *(first + holeIdx) = *(first + idx);
+        holeIdx = idx;
+    }
+    *(first + holeIdx) = val;
+}
+
+// FUNCTION: DRIVER 0x007FB620
+RoadSpawnCandidateIter __cdecl RoadSpawnCandidate_CopyBackward(
+    RoadSpawnCandidateIter first,
+    RoadSpawnCandidateIter last,
+    RoadSpawnCandidateIter destEnd) {
+    while (first != last) {
+        *--destEnd = *--last;
+    }
+    return destEnd;
+}
+
+// FUNCTION: DRIVER 0x007FB660
+void __cdecl RoadSpawnCandidate_MedianOf3(
+    RoadSpawnCandidateIter first,
+    RoadSpawnCandidateIter mid,
+    RoadSpawnCandidateIter last) {
+    if (*mid < *first) {
+        std::iter_swap(mid, first);
+    }
+    if (*last < *mid) {
+        std::iter_swap(last, mid);
+    }
+    if (*mid < *first) {
+        std::iter_swap(mid, first);
+    }
+}
+
+// FUNCTION: DRIVER 0x007FC5E0
+void RoadSpawnRandomScorer::SetParams(float paramA, float paramB) {
+    m_paramA = paramA;
+    m_paramB = paramB;
+}
+
+static __forceinline void RingRotMat44_SetRotationY(Mat44fOps &m, float angle) {
+    m.SetIdentity();
+    float c = Math_FastSin(angle + 1.5707963705062866f);
+    float s = Math_FastSin(angle);
+    m.row0.x = c;
+    m.row0.z = -s;
+    m.row2.x = s;
+    m.row2.z = c;
+}
+
+static __forceinline AIVec4 RingRotMat44_RotateVec(const Mat44fOps &m, const AIVec4 &v) {
+    AIVec4 r0(m.row0.x, m.row0.y, m.row0.z, m.row0.w);
+    AIVec4 r1(m.row1.x, m.row1.y, m.row1.z, m.row1.w);
+    AIVec4 r2(m.row2.x, m.row2.y, m.row2.z, m.row2.w);
+    return (r0 * v.x + r1 * v.y) + r2 * v.z;
+}
+
+// FUNCTION: DRIVER 0x007FC720
+void RoadSpawnRingScorer::BuildTargetRing(
+    AIVec4 center,
+    float radius,
+    float startAngle,
+    bool halfStepOffset) {
+    float step = 6.2831854820251465f / static_cast<float>(static_cast<uint32_t>(m_maxResults));
+    float angle = startAngle;
+    if (halfStepOffset) {
+        angle += step;
+    }
+    uint32_t i = 0;
+    if (static_cast<uint32_t>(m_maxResults) > 0) {
+        AIVec4 origin;
+        origin.x = center.x;
+        origin.y = center.y;
+        origin.z = center.z;
+        origin.w = center.w;
+        _ReadWriteBarrier();
+        do {
+            Mat44fOps rot;
+            rot.SetIdentity();
+            RingRotMat44_SetRotationY(rot, angle);
+            angle += step;
+            AIVec4 dir = RingRotMat44_RotateVec(rot, AIVec4(radius, 0.0f, 0.0f, 0.0f));
+            Vec4f pt;
+            pt.x = dir.x + origin.x;
+            pt.y = dir.y + origin.y;
+            pt.z = dir.z + origin.z;
+            pt.w = dir.w + origin.w;
+            m_ringTargetPoints[i] = pt;
+            ++i;
+        } while (i < static_cast<uint32_t>(m_maxResults));
+    }
+}
+
+// FUNCTION: DRIVER 0x007FD670
+FelonyEventRecord *FelonyEventRecordList::FindByKeyPair(int32_t key0, int32_t key1) {
+    FelonyEventRecord *it = m_records;
+    FelonyEventRecord *end = m_records + m_count;
+    for (; it != end; ++it) {
+        if (key0 == it->m_key0 && key1 == it->m_key1) {
+            return it;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x007FD7F0
+int32_t FelonyTimer::IsFull() const {
+    return (m_remaining / m_duration == 1.0f) ? 1 : 0;
+}
+
+static __forceinline float ClampFloat(float v, float lo, float hi) {
+    float r = (v > hi) ? hi : v;
+    return (r < lo) ? lo : r;
+}
+
+// FUNCTION: DRIVER 0x007FFB10
+void FelonyTimer::Tick() {
+    if (m_isPaused == 0) {
+        m_remaining -= m_stepRate;
+        m_remaining = ClampFloat(m_remaining, 0.0f, m_remaining);
+        if (m_remaining == 0.0f) {
+            m_hasExpired = 1;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x007FFBF0
+AIDrivingParams FelonyChase::BuildGetawayDrivingParams() const {
+    AIDrivingParams out = m_baseGetawayDrivingParams;
+    if (m_catchupWindowTicks == 0 && m_getawayHelperTicks != 0) {
+        out.m_rubberBandPlayerFollowDistance = m_normalRbRadiusFollowDistMult * m_radius;
+    } else {
+        out.m_flag2E = 0;
+        out.m_rubberBandVelocity0 = m_fullPaRbVelocity0;
+        out.m_rubberBandVelocity1 = m_fullPaRbVelocity1;
+        out.m_rubberBandPlayerStrength = m_fullPaRbPlayerStrength;
+        out.m_rubberBandPlayerFollowDistance = m_fullPaRbPlayerFollowDistance;
+        out.m_rubberBandPlayerFollowRange = m_fullPaRbPlayerFollowRange;
+        out.m_rubberBandCatchupPerformanceTweak = m_fullPaRbCatchupPerformanceTweak;
+    }
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00801760
+FelonyActiveMapIter FelonyActiveMap::Find(const uint32_t &keyVehicle) {
+    FelonyActiveMapLink *lb = m_sentinel.next;
+    FelonyActiveMapLink *end = &m_sentinel;
+    while (lb != end && static_cast<FelonyActiveMapNode *>(lb)->key < keyVehicle) {
+        lb = lb->next;
+    }
+    FelonyActiveMapLink *ub = lb;
+    while (ub != end && !(keyVehicle < static_cast<FelonyActiveMapNode *>(ub)->key)) {
+        ub = ub->next;
+    }
+    if (lb != ub) {
+        return FelonyActiveMapIter(lb);
+    }
+    return FelonyActiveMapIter(end);
 }

@@ -30,42 +30,80 @@ typedef struct dsf_MinimapHighlightEntry {
     uint8_t  _pad_05[3]; /* +0x05..+0x07 uninitialized stack padding */
 } dsf_MinimapHighlightEntry;
 
+typedef struct dsf_MinimapPlayerMarker {
+    uint8_t  _pad_00[0x24];
+    uint32_t colour;        /* +0x24 */
+    uint32_t marker_handle; /* +0x28 */
+} dsf_MinimapPlayerMarker;
+
 /* Exact 0x1A120-byte per-player minimap viewport embedded at Engine+0x760 + 0x08 (0x0075A510..0x0075AF40) */
 typedef struct dsf_MinimapViewport {
-    uint8_t                   _pad_00000[0x1091C];
-    dsf_MinimapHighlightEntry highlighted_vehicle_models[64]; /* +0x1091C..+0x10B1B */
-    uint32_t                  highlighted_vehicle_count;      /* +0x10B1C */
-    uint8_t                   _pad_10B20[0x9430];
-    dsf_mat44f                camera_transform_matrix;        /* +0x19F50 */
-    uint8_t                   _pad_19F90[0x10];
-    uint32_t                  marker_handle_a;                /* +0x19FA0 Audit A4-008: mgr+0x19FA8 for vp[0] */
-    uint32_t                  marker_handle_b;                /* +0x19FA4 Audit A4-008: mgr+0x19FAC for vp[0] */
-    uint8_t                   _pad_19FA8[0x10];
-    float                     camera_param_height;            /* +0x19FB8 */
+    dsf_mat44f                regular_vehicle_matrices[512];     /* +0x00000..+0x07FFF */
+    uint32_t                  regular_vehicle_count;             /* +0x08000 */
+    dsf_mat44f                highlighted_vehicle_matrices[512]; /* +0x08004..+0x10003 */
+    uint32_t                  highlighted_vehicle_matrix_count;  /* +0x10004 */
+    uint8_t                   _pad_10008[0x914];
+    dsf_MinimapHighlightEntry highlighted_vehicle_models[64];    /* +0x1091C..+0x10B1B */
+    uint32_t                  highlighted_vehicle_count;         /* +0x10B1C */
+    ptr32_t                   excluded_highlight_vehicles[64];   /* +0x10B20..+0x10C1F */
+    uint32_t                  excluded_highlight_vehicle_count;  /* +0x10C20 */
+    uint8_t                   _pad_10C24[0x53C];
+    uint32_t                  render_view_handle;                /* +0x11160 */
+    dsf_mat44f                computed_camera_matrix;            /* +0x11164..+0x111A3 */
+    uint8_t                   _pad_111A4[0x8D80];
+    dsf_MinimapPlayerMarker   player_marker;                     /* +0x19F24..+0x19F4F */
+    dsf_mat44f                target_matrix;                     /* +0x19F50 */
+    float                     map_heading_rad;                   /* +0x19F90 */
+    uint8_t                   _pad_19F94[0x04];
+    uint64_t                  vehicle_quad_mesh_uid;             /* +0x19F98 */
+    uint32_t                  marker_handle_a;                   /* +0x19FA0 Audit A4-008: mgr+0x19FA8 for vp[0] */
+    uint32_t                  marker_handle_b;                   /* +0x19FA4 Audit A4-008: mgr+0x19FAC for vp[0] */
+    uint8_t                   _pad_19FA8[0x08];
+    float                     viewport_aspect_ratio;             /* +0x19FB0 */
+    float                     viewport_fov;                      /* +0x19FB4 */
+    float                     camera_height;                     /* +0x19FB8 */
     uint8_t                   _pad_19FBC[0x08];
-    float                     camera_param_distance_behind;   /* +0x19FC4 */
+    float                     camera_distance_behind;            /* +0x19FC4 */
     uint8_t                   _pad_19FC8[0x08];
-    float                     camera_param_pitch;             /* +0x19FD0 */
+    float                     camera_pitch;                      /* +0x19FD0 */
     uint8_t                   _pad_19FD4[0x14];
-    dsf_vec4f                 viewport_rect_params;           /* +0x19FE8 */
-    uint8_t                   _pad_19FF8[0x108];
-    uint32_t                  road_colour;                    /* +0x1A100 */
-    uint32_t                  road_outline_colour;            /* +0x1A104 */
+    float                     viewport_width;                    /* +0x19FE8 */
+    float                     viewport_height;                   /* +0x19FEC */
+    float                     viewport_center_x;                 /* +0x19FF0 */
+    float                     viewport_center_y;                 /* +0x19FF4 */
+    float                     viewport_top_y;                    /* +0x19FF8 */
+    float                     viewport_radius;                   /* +0x19FFC */
+    uint8_t                   _pad_1A000[0x08];
+    float                     viewport_radius_sq;                /* +0x1A008 */
+    float                     viewport_param7;                   /* +0x1A00C */
+    float                     viewport_param8;                   /* +0x1A010 */
+    float                     viewport_scale_factor;             /* +0x1A014 */
+    uint8_t                   _pad_1A018[0xD8];
+    bool8_t                   is_visible;                        /* +0x1A0F0 */
+    uint8_t                   _pad_1A0F1[0x02];
+    bool8_t                   is_pause_map_override;             /* +0x1A0F3 */
+    uint8_t                   _pad_1A0F4[0x0C];
+    uint32_t                  road_colour;                       /* +0x1A100 */
+    uint32_t                  road_outline_colour;               /* +0x1A104 */
     uint8_t                   _pad_1A108[0x18];
 } dsf_MinimapViewport;
 
 typedef struct dsf_MinimapManager {
     uint8_t             _pad_00000[0x08];
-    dsf_MinimapViewport viewports[2];          /* +0x00008..+0x34247 (2 * 0x1A120) */
-    uint32_t            shared_render_handles[2]; /* +0x34248 */
-    uint8_t             _pad_34250[0x04];
-    int32_t             local_player_count;    /* +0x34254 Audit A4-006: signed int32_t */
-    uint8_t             _pad_34258[0x08];
-    uint64_t            icon_uid_0xAE;         /* +0x34260 */
-    uint8_t             _pad_34268[0x09];
-    bool8_t             init_started;          /* +0x34271 */
-    bool8_t             init_complete;         /* +0x34272 */
-    uint8_t             _pad_34273[0x05];
+    dsf_MinimapViewport viewports[2];               /* +0x00008..+0x34247 (2 * 0x1A120) */
+    uint32_t            shared_render_handles[2];   /* +0x34248 */
+    float               last_zone_prompt_time_sec;  /* +0x34250 */
+    int32_t             local_player_count;         /* +0x34254 Audit A4-006: signed int32_t */
+    uint8_t             current_city_zone_id;       /* +0x34258 */
+    uint8_t             _pad_34259[0x07];
+    uint64_t            icon_uid_ae;                /* +0x34260 */
+    uint8_t             _pad_34268[0x08];
+    bool8_t             location_prompts_enabled;   /* +0x34270 */
+    bool8_t             init_started;               /* +0x34271 */
+    bool8_t             init_complete;              /* +0x34272 */
+    uint8_t             _pad_34273[0x105];          /* +0x34273..+0x34377 deletion listener vector */
+    ptr32_t             mmdk_var_current_city_zone; /* +0x34378 */
+    ptr32_t             mmdk_var_road_sign;         /* +0x3437C */
 } dsf_MinimapManager;
 
 /* Exact 0x5C-byte remote player nameplate slot (Engine+0x770, 0x006D5100) */
@@ -108,6 +146,8 @@ typedef struct dsf_HudMenuVars {
     ptr32_t iSS_p1_zap_cursor;       /* +0x58 */
     ptr32_t iSS_p2_zap_cursor;       /* +0x5C */
     ptr32_t PC_OfflineMode;          /* +0x60 */
+    bool8_t m_flags64[2];            /* +0x64..+0x65 zeroed in HudMenuVars::HudMenuVars (0x006CE380) */
+    uint8_t _pad_66[0x02];           /* sizeof = 0x68 */
 } dsf_HudMenuVars;
 
 /* =========================================================================
@@ -126,38 +166,80 @@ typedef struct dsf_HudMenuVars {
 #define DSF_FOURCC_CMMS                    0x534D4D43u /* Speech_%05d */
 #define DSF_FOURCC_CMFD                    0x44464D43u /* Speech_%02d */
 
+typedef struct dsf_AkVector {
+    float x;
+    float y;
+    float z;
+} dsf_AkVector;
+
+typedef struct dsf_AkListenerPosition {
+    dsf_AkVector orientation_front; /* +0x00 */
+    dsf_AkVector orientation_top;   /* +0x0C */
+    dsf_AkVector position;          /* +0x18 */
+} dsf_AkListenerPosition;
+
+typedef struct dsf_MixDuckFadeRamp {
+    float step;   /* +0x00 */
+    float target; /* +0x04 */
+} dsf_MixDuckFadeRamp;
+
+typedef struct dsf_AkListBarePackages {
+    ptr32_t p_first; /* +0x00 */
+} dsf_AkListBarePackages;
+
+typedef struct dsf_CAkFilePackageLowLevelIO {
+    uint8_t                _pad_000[0x624];
+    wchar_t                cur_language_path_w[260]; /* +0x624..+0x82B */
+    int32_t                file_packages_pool_id;    /* +0x82C */
+    uint8_t                _pad_830[0x08];
+    dsf_AkListBarePackages packages;                 /* +0x838 */
+} dsf_CAkFilePackageLowLevelIO;
+
 /* AudioManager singleton at Engine+0x050 / g_AudioManager (0x0143D0FC) */
 typedef struct dsf_AudioManager {
-    uint8_t   _pad_0000[0x28];
-    uint8_t   pause_menu_listener_subobj[8];  /* +0x0028 Audit A4-003: embedded listener subobject (addr passed) */
-    bool8_t   is_wwise_initialized;           /* +0x0030 */
-    uint8_t   _pad_0031[0x03];
-    uint32_t  active_listener_mask;           /* +0x0034 Wave D2 tu25_part1: 1=SP, 0xF=2P split-screen */
-    uint8_t   _pad_0038[0x18];
-    float     user_volumes[4];                /* +0x0050..+0x005F default 0.7f */
-    float     mix_duck_volumes[3];            /* +0x0060..+0x006B */
-    uint32_t  pending_duck_rtpc_hashes[3];    /* +0x006C..+0x0077 */
-    uint8_t   _pad_0078[0x24];
-    bool8_t   rtpc_731ca47e_enable_flags[2];  /* +0x009C..+0x009D */
-    uint8_t   _pad_009E[0x02];
-    dsf_vec4f default_transform_vecs[2];      /* +0x00A0..+0x00BF */
-    uint8_t   _pad_00C0[0x40];
-    float     master_scale;                   /* +0x0100 */
-    uint8_t   locale_package_io_subobj[0x82C];/* +0x0104..+0x092F */
-    int32_t   file_packages_pool_id_io;       /* +0x0930 */
-    uint8_t   _pad_0934[0x10];
-    uint8_t   default_pck_handle[0xA0];       /* +0x0944..+0x09E3 WWiseDefault.pck */
-    uint8_t   listener_positions[72];         /* +0x09E4..+0x0A2B AkListenerPosition[2] */
-    int32_t   file_packages_pool_id;          /* +0x0A2C (544 KB) */
-    int32_t   prepare_event_pool_id;          /* +0x0A30 (300 KB) */
-    int32_t   static_banks_pool_id;           /* +0x0A34 (~4.17 MB) */
-    int32_t   reserved_pool_ids[2];           /* +0x0A38..+0x0A3F */
-    uint32_t  default_game_obj_id;            /* +0x0A40 == 0xFFFFFFFE */
-    uint8_t   _pad_0A44[0x8B04];
-    bool8_t   sound_engine_initialized;       /* +0x9548 */
-    bool8_t   music_engine_initialized;       /* +0x9549 */
-    uint8_t   _pad_954A[0x02];
+    uint8_t                      _pad_0000[0x28];
+    uint8_t                      pause_menu_listener_subobj[8]; /* +0x0028 Audit A4-003: embedded listener subobject (addr passed) */
+    bool8_t                      is_wwise_initialized;          /* +0x0030 */
+    uint8_t                      _pad_0031[0x03];
+    uint32_t                     active_listener_mask;          /* +0x0034 Wave D2 tu25_part1: 1=SP, 0xF=2P split-screen */
+    ptr32_t                      platform_service_ptr;          /* +0x0038 */
+    uint32_t                     initial_locale_id;             /* +0x003C */
+    int32_t                      channel_mute_refcounts[3];     /* +0x0040..+0x004B */
+    uint8_t                      _pad_004C[0x04];
+    float                        user_volumes[4];               /* +0x0050..+0x005F default 0.7f */
+    float                        mix_duck_volumes[3];           /* +0x0060..+0x006B */
+    uint32_t                     pending_duck_rtpc_hashes[3];   /* +0x006C..+0x0077 */
+    uint8_t                      _pad_0078[0x04];
+    dsf_MixDuckFadeRamp          mix_duck_fade_ramps[3];        /* +0x007C..+0x0093 */
+    uint8_t                      _pad_0094[0x08];
+    bool8_t                      pip_speech_flags[2];           /* +0x009C..+0x009D */
+    uint8_t                      _pad_009E[0x02];
+    dsf_vec4f                    default_transform_vecs[2];     /* +0x00A0..+0x00BF */
+    dsf_mat44f                   cached_listener_matrix;        /* +0x00C0..+0x00FF */
+    float                        master_scale;                  /* +0x0100 */
+    dsf_CAkFilePackageLowLevelIO locale_package_io;             /* +0x0104..+0x093F */
+    uint8_t                      _pad_0940[0x04];
+    uint8_t                      default_pck_handle[0xA0];      /* +0x0944..+0x09E3 WWiseDefault.pck */
+    dsf_AkListenerPosition       listener_positions[2];         /* +0x09E4..+0x0A2B AkListenerPosition[2] */
+    int32_t                      file_packages_pool_id;         /* +0x0A2C (544 KB) */
+    int32_t                      prepare_event_pool_id;         /* +0x0A30 (300 KB) */
+    int32_t                      static_banks_pool_id;          /* +0x0A34 (~4.17 MB) */
+    int32_t                      reserved_pool_ids[2];          /* +0x0A38..+0x0A3F */
+    uint32_t                     default_game_obj_id;           /* +0x0A40 == 0xFFFFFFFE */
+    ptr32_t                      cached_environments;           /* +0x0A44 */
+    uint32_t                     cached_environment_count;      /* +0x0A48 */
+    uint8_t                      _pad_0A4C[0x8AFC];
+    bool8_t                      sound_engine_initialized;      /* +0x9548 */
+    bool8_t                      music_engine_initialized;      /* +0x9549 */
+    uint8_t                      _pad_954A[0x06];               /* +0x954A..+0x954F (PC 1.04 0x0084AF90: new(0x9550)) */
 } dsf_AudioManager;
+
+typedef struct dsf_BinkFrameSlot {
+    uint8_t  plane_lock_descs[4][20]; /* +0x00..+0x4F */
+    uint64_t plane_texture_handles[4];/* +0x50..+0x6F */
+    bool8_t  is_unlocked;             /* +0x70 */
+    uint8_t  _pad_71[0x07];           /* +0x71..+0x77 */
+} dsf_BinkFrameSlot;
 
 /* BinkPlayer managed by BinkManager at Engine+0x060 (ClassFactory 10, vtable 0x00E36E50, 0x0084EFF0; Audit E0 D2-02/D2-03) */
 typedef struct dsf_BinkPlayer {
@@ -172,39 +254,95 @@ typedef struct dsf_BinkPlayer {
     uint8_t  _pad_04E4[0x04];
     uint64_t open_frame_counter64;          /* +0x04E8 Audit E0 D2-03 (DAT_016F49A0/4) */
     int32_t  current_frame_1based;          /* +0x04F0 Audit E0 D2-03 */
-    uint8_t  _pad_04F4[0x10];
+    uint8_t  _pad_04F4[0x08];
+    uint32_t playback_state;                /* +0x04FC */
+    uint8_t  _pad_0500[0x04];
     float    audio_volume_a;                /* +0x0504 [hypothesis: default 0.553f, Audit A4-005] */
     float    audio_volume_b;                /* +0x0508 [hypothesis: default 0.7f, Audit A4-005] */
     bool8_t  playback_state_flags[10];      /* +0x050C..+0x0515 */
     uint8_t  _pad_0516[0x02];
-    uint8_t  frame_slots[2][0x78];          /* +0x0518..+0x0607 double-buffered YUVA slots */
+    dsf_BinkFrameSlot frame_slots[2];       /* +0x0518..+0x0607 double-buffered YUVA slots */
 } dsf_BinkPlayer;
+
+typedef struct dsf_SavedSpoolCentre {
+    uint8_t data[0x20];
+} dsf_SavedSpoolCentre;
+
+typedef struct dsf_CutsceneHiddenVehicle {
+    ptr32_t  vehicle;            /* +0x00 */
+    uint32_t saved_control_mode; /* +0x04 */
+} dsf_CutsceneHiddenVehicle;
+
+typedef struct dsf_KeyedMap16_64_Int {
+    uint8_t data[0x414];
+} dsf_KeyedMap16_64_Int;
+
+typedef struct dsf_KeyedMap16_64_Scene {
+    uint8_t data[0x414];
+} dsf_KeyedMap16_64_Scene;
 
 /* CutsceneDirector at Engine+0x754 (0x00824210) */
 typedef struct dsf_CutsceneDirector {
-    ptr32_t  active_scene;              /* +0x000 */
-    uint32_t state;                     /* +0x004 */
-    uint8_t  _pad_008[0x160];
-    int32_t  saved_vehicle_ids[2];      /* +0x168 */
-    uint32_t saved_vehicle_count;       /* +0x170 */
-    uint32_t saved_vehicle_lod_states[2]; /* +0x174 */
-    uint8_t  _pad_17C[0x04];
-    bool8_t  saved_vehicle_locked[2];   /* +0x180 */
-    uint8_t  _pad_182[0x06];
-    uint8_t  saved_spool_centres[2][0x20]; /* +0x188 */
-    uint8_t  _pad_1C8[0x04];
-    int32_t  saved_sim_clock_120hz_ticks; /* +0x1CC */
-    uint8_t  _pad_1D0[0x04];
-    float    saved_mix_duck_volumes[3]; /* +0x1D4 */
+    ptr32_t                   active_scene;                 /* +0x000 */
+    uint32_t                  state;                        /* +0x004 */
+    int32_t                   on_complete_lua_cb_ref;       /* +0x008 */
+    int32_t                   on_hold_end_lua_cb_ref;       /* +0x00C */
+    int32_t                   on_dispose_lua_cb_ref;        /* +0x010 */
+    uint8_t                   _pad_014[0x154];
+    int32_t                   saved_vehicle_ids[2];         /* +0x168 */
+    uint32_t                  saved_vehicle_count;          /* +0x170 */
+    uint32_t                  saved_vehicle_lod_states[2];  /* +0x174 */
+    uint8_t                   _pad_17C[0x04];
+    bool8_t                   saved_vehicle_locked[2];      /* +0x180 */
+    uint8_t                   _pad_182[0x06];
+    dsf_SavedSpoolCentre      saved_spool_centres[2];       /* +0x188 */
+    uint8_t                   _pad_1C8[0x04];
+    int32_t                   saved_sim_clock_120hz_ticks;  /* +0x1CC */
+    uint8_t                   _pad_1D0[0x04];
+    float                     saved_mix_duck_volumes[3];    /* +0x1D4 */
+    uint8_t                   _pad_1E0[0x04];
+    uint32_t                  hidden_vehicle_count;         /* +0x1E4 */
+    dsf_CutsceneHiddenVehicle hidden_vehicles[32];          /* +0x1E8..+0x2E7 */
+    bool8_t                   saved_self_right_enabled;     /* +0x2E8 */
+    uint8_t                   _pad_2E9[0x03];
+    dsf_KeyedMap16_64_Int     preload_callback_map;         /* +0x2EC..+0x6FF */
+    uint8_t                   _pad_700[0x04];
+    dsf_KeyedMap16_64_Scene   loaded_cutscene_map;          /* +0x704..+0xB17 */
+    uint8_t                   _pad_B18[0x04];
+    ptr32_t                   preloaded_bin_buffer;         /* +0xB1C */
+    uint32_t                  preloaded_bin_size;           /* +0xB20 */
+    ptr32_t                   preloaded_offset_table;       /* +0xB24 */
+    uint32_t                  preloaded_cutscene_count;     /* +0xB28 */
+    int32_t                   requested_cutscene_id;        /* +0xB2C */
+    int32_t                   ready_callback_cutscene_id;   /* +0xB30 */
+    int32_t                   hinted_next_cutscene_id;      /* +0xB34 */
+    float                     playback_time_cur;            /* +0xB38 */
+    float                     playback_time_step;           /* +0xB3C */
+    float                     playback_time_sim;            /* +0xB40 */
+    bool8_t                   hold_on_end_flag;             /* +0xB44 */
+    bool8_t                   keep_secondary_frame_veh_flag;/* +0xB45 */
+    bool8_t                   is_paused_for_camera_scene;   /* +0xB46 */
+    uint8_t                   _pad_B47;
 } dsf_CutsceneDirector;
+
+typedef struct dsf_AudioStateSlot {
+    ptr32_t  enter_callback;      /* +0x00 */
+    ptr32_t  exit_callback;       /* +0x04 */
+    ptr32_t  user_data;           /* +0x08 */
+    uint32_t enter_event_id;      /* +0x0C */
+    uint32_t exit_event_id;       /* +0x10 */
+    bool8_t  persist_in_cutscene; /* +0x14 */
+    bool8_t  ignore_cutscene;     /* +0x15 */
+    uint8_t  _pad_16[0x02];       /* +0x16 */
+} dsf_AudioStateSlot;
 
 /* SoundAudioStateService at Engine+0x29C (0x0053D1E0) */
 typedef struct dsf_SoundAudioStateService {
-    uint8_t  _pad_000;
-    bool8_t  suppress_exit_callbacks; /* +0x001 */
-    uint8_t  _pad_002[0x02];
-    uint8_t  state_slots[12][0x18];   /* +0x004..+0x123 */
-    uint32_t active_state_mask;       /* +0x124 */
+    bool8_t            is_initialized;          /* +0x000 */
+    bool8_t            suppress_exit_callbacks; /* +0x001 */
+    uint8_t            _pad_002[0x02];
+    dsf_AudioStateSlot state_slots[12];         /* +0x004..+0x123 */
+    uint32_t           active_state_mask;       /* +0x124 */
 } dsf_SoundAudioStateService;
 
 /* =========================================================================
@@ -254,64 +392,125 @@ typedef struct dsf_SNO {
     int8_t  owner_player_id; /* +0x06 -1 = host/lowest-station */
     uint8_t _pad_07[0x09];
     int32_t sno_id;          /* +0x10 */
-    uint8_t _pad_14[0x50];
+    uint8_t _pad_14[0x4C];
+    uint8_t sno_type;        /* +0x60 */
+    bool8_t is_initialised;  /* +0x61 */
+    uint8_t _pad_62[0x02];
 } dsf_SNO;
+
+typedef struct dsf_SNVPeerSyncEntry {
+    uint32_t peer_id;    /* +0x00 */
+    bool8_t  flag;       /* +0x04 */
+    uint8_t  _pad_05[3];
+    uint32_t value;      /* +0x08 */
+} dsf_SNVPeerSyncEntry;
 
 /* Scripted Network Vehicle (0x138 bytes inline in SNVMgr node+0x08, Engine+0x658) */
 typedef struct dsf_SNV {
-    ptr32_t   vftable;                   /* +0x00 */
-    bool8_t   is_local;                  /* +0x04 */
-    uint8_t   _pad_05[0x0B];
-    int32_t   snv_id;                    /* +0x10 */
-    uint8_t   _pad_14[0xA0];
-    uint32_t  creation_pulse_time_ms;    /* +0xB4 */
-    bool8_t   is_scripted_or_local_init; /* +0xB8 */
-    uint8_t   _pad_B9[0x13];
-    dsf_vec4f flash_colour;              /* +0xCC..+0xDB */
-    uint8_t   _pad_DC[0x5C];
+    ptr32_t              vftable;                   /* +0x00 */
+    bool8_t              is_local;                  /* +0x04 */
+    uint8_t              _pad_05[0x0B];
+    int32_t              snv_id;                    /* +0x10 */
+    uint8_t              _pad_14[0x4C];
+    ptr32_t              game_vehicle;              /* +0x60 */
+    dsf_mat44f           cached_transform;          /* +0x64..+0xA3 */
+    dsf_vec4f            cached_velocity;           /* +0xA4..+0xB3 */
+    uint32_t             creation_pulse_time_ms;    /* +0xB4 */
+    bool8_t              is_scripted_or_local_init; /* +0xB8 */
+    bool8_t              is_initialised;            /* +0xB9 */
+    uint8_t              _pad_BA[0x06];
+    int32_t              traffic_vehicle_index;     /* +0xC0 */
+    bool8_t              is_scripted;               /* +0xC4 */
+    uint8_t              _pad_C5[0x07];
+    dsf_vec4f            flash_colour;              /* +0xCC..+0xDB */
+    uint8_t              _pad_DC[0x04];
+    dsf_SNVPeerSyncEntry peer_sync_states[7];       /* +0xE0..+0x133 */
+    uint8_t              _pad_134[0x04];
 } dsf_SNV;
 
 /* Exact 0x78-byte per-player online slot inside dsf_PlayerGamePlay (Engine+0x73C) */
 typedef struct dsf_OnlinePlayerSlot {
-    int32_t  zap_state;                 /* +0x00 */
-    int32_t  zap_level;                 /* +0x04 */
-    uint8_t  _pad_08[0x0C];
-    int32_t  current_snv_id;            /* +0x14 */
-    uint32_t vehicle_attach_param;      /* +0x18 */
-    uint8_t  _pad_1C[0x58];
-    bool8_t  is_ghost_or_remote_detached;/* +0x74 */
-    uint8_t  _pad_75[0x03];
+    int32_t      vehicle_sync_state;          /* +0x00 */
+    dsf_ZapLevel zap_level;                   /* +0x04 */
+    dsf_ZapLevel prev_zap_level;              /* +0x08 */
+    uint32_t     target_state;                /* +0x0C */
+    int32_t      target_snv_id;               /* +0x10 */
+    int32_t      current_snv_id;              /* +0x14 */
+    uint32_t     vehicle_attach_param;        /* +0x18 */
+    uint32_t     last_zap_transition_sim_ms;  /* +0x1C */
+    int32_t      team_id;                     /* +0x20 */
+    dsf_vec4f    world_pos;                   /* +0x24..+0x33 */
+    dsf_vec4f    prev_world_pos;              /* +0x34..+0x43 */
+    dsf_vec4f    secondary_pos;               /* +0x44..+0x53 */
+    char         player_name[32];             /* +0x54..+0x73 */
+    bool8_t      is_ghost_or_detached;        /* +0x74 */
+    bool8_t      requesting_team_switch;      /* +0x75 */
+    bool8_t      gameplay_ready_flag;         /* +0x76 */
+    bool8_t      handshake_ack_flag;          /* +0x77 */
 } dsf_OnlinePlayerSlot;
 
 /* PlayerGamePlay singleton at Engine+0x73C (0x007823D0 / 0x00783130) */
 typedef struct dsf_PlayerGamePlay {
     uint8_t              _pad_000[0x04];
-    uint8_t              local_player_ids[2];         /* +0x004 Audit A4-007: per-splitscreen local player ID (0xFF sentinel) */
+    uint8_t              local_player_ids[2];            /* +0x004 Audit A4-007: per-splitscreen local player ID (0xFF sentinel) */
     uint8_t              _pad_006[0x12];
-    dsf_OnlinePlayerSlot players[8];                  /* +0x018..+0x3D7 (8 * 0x78) */
-    int32_t              prev_local_snv_id;           /* +0x3D8 */
-    uint32_t             prev_local_attach_param;     /* +0x3DC */
-    int32_t              pending_zap_out_lock_action; /* +0x3E0 */
-    uint8_t              _pad_3E4[0x54];
-    float                player_metric_a[8];          /* +0x438 */
-    uint8_t              _pad_458[0x80];
-    float                player_metric_b[8];          /* +0x4D8 */
+    dsf_OnlinePlayerSlot players[8];                     /* +0x018..+0x3D7 (8 * 0x78) */
+    int32_t              prev_local_snv_id;              /* +0x3D8 */
+    uint32_t             prev_local_attach_param;        /* +0x3DC */
+    int32_t              pending_zap_out_lock_action;    /* +0x3E0 */
+    bool8_t              ownership_transfer_retry_flag;  /* +0x3E4 */
+    bool8_t              pending_zap_takeover_flag;      /* +0x3E5 */
+    bool8_t              pending_zap_reclaim_same_owner; /* +0x3E6 */
+    bool8_t              pending_zap_is_passenger;       /* +0x3E7 */
+    bool8_t              zap_transfer_in_progress;       /* +0x3E8 */
+    uint8_t              pending_zap_prev_owner_id;      /* +0x3E9 */
+    uint8_t              _pad_3EA[0x02];
+    int32_t              last_seq_3c[8];                 /* +0x3EC..+0x40B */
+    uint32_t             outgoing_seq_3c;                /* +0x40C */
+    int32_t              last_seq_3d[8];                 /* +0x410..+0x42F */
+    uint32_t             outgoing_seq_3d;                /* +0x430 */
+    int32_t              pos_broadcast_countdown;        /* +0x434 */
+    float                cached_pos_3d_time[8];          /* +0x438..+0x457 */
+    dsf_vec4f            cached_pos_3d[8];               /* +0x458..+0x4D7 */
+    float                cached_pos_2d_time[8];          /* +0x4D8..+0x4F7 */
+    dsf_vec4f            cached_pos_2d[8];               /* +0x4F8..+0x577 */
+    bool8_t              remote_player_left_dirty;       /* +0x578 */
+    uint8_t              _pad_579[0x03];
 } dsf_PlayerGamePlay;
 
+DSF_STATIC_ASSERT(sizeof(dsf_MinimapHighlightEntry) == 0x08, "dsf_MinimapHighlightEntry size");
+DSF_STATIC_ASSERT(sizeof(dsf_MinimapPlayerMarker) == 0x2C, "dsf_MinimapPlayerMarker size");
+DSF_STATIC_ASSERT(sizeof(dsf_MixDuckFadeRamp) == 0x08, "dsf_MixDuckFadeRamp size");
+DSF_STATIC_ASSERT(sizeof(dsf_AkListBarePackages) == 0x04, "dsf_AkListBarePackages size");
+DSF_STATIC_ASSERT(sizeof(dsf_CAkFilePackageLowLevelIO) == 0x83C, "dsf_CAkFilePackageLowLevelIO size");
+DSF_STATIC_ASSERT(sizeof(dsf_CutsceneHiddenVehicle) == 0x08, "dsf_CutsceneHiddenVehicle size");
+DSF_STATIC_ASSERT(sizeof(dsf_KeyedMap16_64_Int) == 0x414, "dsf_KeyedMap16_64_Int size");
+DSF_STATIC_ASSERT(sizeof(dsf_KeyedMap16_64_Scene) == 0x414, "dsf_KeyedMap16_64_Scene size");
+DSF_STATIC_ASSERT(sizeof(dsf_SNVPeerSyncEntry) == 0x0C, "dsf_SNVPeerSyncEntry size");
 DSF_STATIC_ASSERT(sizeof(dsf_MinimapViewport) == 0x1A120, "dsf_MinimapViewport stride must be 0x1A120");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, highlighted_vehicle_models) == 0x1091C, "highlighted_vehicle_models");
+DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, vehicle_quad_mesh_uid) == 0x19F98, "vehicle_quad_mesh_uid");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, road_colour) == 0x1A100, "road_colour");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, local_player_count) == 0x34254, "MinimapManager::local_player_count");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, init_complete) == 0x34272, "MinimapManager::init_complete");
+DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, mmdk_var_road_sign) == 0x3437C, "MinimapManager::mmdk_var_road_sign");
+DSF_STATIC_ASSERT(sizeof(dsf_MinimapManager) == 0x34380, "dsf_MinimapManager size");
 DSF_STATIC_ASSERT(sizeof(dsf_OnlineNameplateSlot) == 0x5C, "dsf_OnlineNameplateSlot stride must be 0x5C");
-DSF_STATIC_ASSERT(sizeof(dsf_HudMenuVars) == 0x64, "dsf_HudMenuVars size (25 ptrs)");
+DSF_STATIC_ASSERT(sizeof(dsf_HudMenuVars) == 0x68, "dsf_HudMenuVars size (25 ptrs + 2 flags)");
+DSF_STATIC_ASSERT(sizeof(dsf_AkVector) == 0x0C, "dsf_AkVector size");
+DSF_STATIC_ASSERT(sizeof(dsf_AkListenerPosition) == 0x24, "dsf_AkListenerPosition size");
+DSF_STATIC_ASSERT(sizeof(dsf_BinkFrameSlot) == 0x78, "dsf_BinkFrameSlot size");
+DSF_STATIC_ASSERT(sizeof(dsf_AudioStateSlot) == 0x18, "dsf_AudioStateSlot size");
 DSF_STATIC_ASSERT(offsetof(dsf_AudioManager, mix_duck_volumes) == 0x0060, "AudioManager::mix_duck_volumes");
 DSF_STATIC_ASSERT(offsetof(dsf_AudioManager, default_game_obj_id) == 0x0A40, "AudioManager::default_game_obj_id");
 DSF_STATIC_ASSERT(offsetof(dsf_AudioManager, sound_engine_initialized) == 0x9548, "AudioManager::sound_engine_initialized");
+DSF_STATIC_ASSERT(sizeof(dsf_AudioManager) == 0x9550, "dsf_AudioManager size");
 DSF_STATIC_ASSERT(offsetof(dsf_BinkPlayer, decode_width) == 0x4DC, "BinkPlayer::decode_width");
 DSF_STATIC_ASSERT(offsetof(dsf_BinkPlayer, frame_slots) == 0x518, "BinkPlayer::frame_slots");
+DSF_STATIC_ASSERT(sizeof(dsf_SavedSpoolCentre) == 0x20, "dsf_SavedSpoolCentre size");
 DSF_STATIC_ASSERT(offsetof(dsf_CutsceneDirector, saved_sim_clock_120hz_ticks) == 0x1CC, "CutsceneDirector::saved_sim_clock");
 DSF_STATIC_ASSERT(offsetof(dsf_CutsceneDirector, saved_mix_duck_volumes) == 0x1D4, "CutsceneDirector::saved_mix_duck");
+DSF_STATIC_ASSERT(sizeof(dsf_CutsceneDirector) == 0xB48, "dsf_CutsceneDirector size");
 DSF_STATIC_ASSERT(offsetof(dsf_SoundAudioStateService, active_state_mask) == 0x124, "SoundAudioStateService::active_state_mask");
 DSF_STATIC_ASSERT(sizeof(dsf_NetworkEventListenerNode) == 0x0C, "NetworkEventListenerNode size");
 DSF_STATIC_ASSERT(offsetof(dsf_QuazalConnectionInfo, m_uiOutputLatency) == 0x28, "QuazalConnectionInfo::m_uiOutputLatency");
@@ -321,6 +520,7 @@ DSF_STATIC_ASSERT(sizeof(dsf_SNV) == 0x138, "dsf_SNV size");
 DSF_STATIC_ASSERT(offsetof(dsf_SNV, flash_colour) == 0xCC, "dsf_SNV::flash_colour");
 DSF_STATIC_ASSERT(sizeof(dsf_OnlinePlayerSlot) == 0x78, "dsf_OnlinePlayerSlot stride must be 0x78");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerGamePlay, prev_local_snv_id) == 0x3D8, "PlayerGamePlay::prev_local_snv_id");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerGamePlay, player_metric_b) == 0x4D8, "PlayerGamePlay::player_metric_b");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerGamePlay, cached_pos_2d_time) == 0x4D8, "PlayerGamePlay::cached_pos_2d_time");
+DSF_STATIC_ASSERT(sizeof(dsf_PlayerGamePlay) == 0x57C, "dsf_PlayerGamePlay size");
 
 #endif /* DSF_RE_UI_AUDIO_NETWORK_H */

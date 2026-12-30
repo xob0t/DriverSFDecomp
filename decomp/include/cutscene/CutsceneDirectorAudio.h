@@ -300,7 +300,7 @@ public:
     uint8_t  m_pad_558[0x60];
     int32_t  m_state5B8;      // +0x5B8
 
-    bool8_t IsActive();
+    bool IsActive() const;
     void SetControlMode(uint32_t mode);
     void SetHideFlagBit1(bool8_t hidden);
     bool SetCutscenePhysicsLock();

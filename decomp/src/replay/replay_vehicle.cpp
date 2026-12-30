@@ -16,6 +16,10 @@ struct Engine {
     IPlatformHost *m_platformHost; // +0x1C
 };
 
+#define DSF_REPLAY_VEHICLE_CPP_STATIC_ASSERT(cond, name) typedef char dsf_replay_vehicle_cpp_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_VEHICLE_CPP_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+#undef DSF_REPLAY_VEHICLE_CPP_STATIC_ASSERT
+
 extern Engine *g_EngineSingleton;
 extern Engine *__cdecl Engine_GetSingleton();
 
@@ -57,14 +61,14 @@ void ReplayPackedTransform::ToMatrix(Mat44f *outMat) const {
 void ReplayPackedTransform::PackFromQuatPos(const Mat34f *rot, const Vec4f *pos) {
     Vec4f q = Mat3x3_ToQuaternion(*rot);
     m_rot = PackVec4(q);
-    m_pos.Set(pos->x, pos->y, pos->z);
+    m_pos.SetScalars(pos->x, pos->y, pos->z);
 }
 
 // FUNCTION: DRIVER 0x00749750
 void ReplayPackedTransform::PackFromMatrix(const Mat44f *mat) {
     Vec4f q = Mat4_ExtractQuaternion(*mat);
     m_rot = PackVec4(q);
-    m_pos.Set(mat->row3.x, mat->row3.y, mat->row3.z);
+    m_pos.SetScalars(mat->row3.x, mat->row3.y, mat->row3.z);
 }
 
 // FUNCTION: DRIVER 0x00749800
@@ -276,4 +280,24 @@ ReplayVehicleEffectIterator __cdecl ReplayVehicleEffects_CompactCopy(
         }
     }
     return dst;
+}
+
+// FUNCTION: DRIVER 0x0073F0E0
+EffectListIterator FixedPoolEffectsList::EraseRange(EffectListIterator first, EffectListIterator last) {
+    ReplayVehicleEffectLink *end = last.m_node;
+    ReplayVehicleEffectLink *prev = first.m_node->prev;
+    prev->next = end;
+    end->prev = prev;
+    ReplayVehicleEffectLink *it = first.m_node;
+    while (it != end) {
+        Node *node = static_cast<Node *>(it);
+        it = it->next;
+        node->prev = m_poolFreeHead;
+        ++m_poolFreeCount;
+        --m_activeCount;
+        m_poolFreeHead = node;
+    }
+    EffectListIterator res;
+    res.m_node = end;
+    return res;
 }

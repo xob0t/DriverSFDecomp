@@ -163,7 +163,7 @@ size_t dsf_replay_event_write(
     env.flags = is_keyframe ? 1u : 0u;
     env.timestamp = timestamp;
     env.payload_size = payload_size;
-    env.reserved = 0u;
+    env.next = 0u;
 
     memcpy(dst, &env, sizeof(env));
     if (payload_size > 0u) {

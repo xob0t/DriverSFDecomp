@@ -71,8 +71,10 @@ typedef struct dsf_SimTask120Hz {
 } dsf_SimTask120Hz;
 
 typedef struct dsf_TimeMgr {
-    uint8_t          _pad_000[0x168];
-    dsf_SimTask120Hz sim_task;     /* +0x168..+0x197 (sim_task.base.is_paused == +0x188) */
+    uint8_t          _pad_000[0x160];
+    ptr32_t          pause_flow_listener[2]; /* +0x160..+0x167 */
+    dsf_SimTask120Hz sim_task;               /* +0x168..+0x197 (sim_task.base.is_paused == +0x188) */
+    uint8_t          _pad_198[0x08];         /* +0x198..+0x19F (PC 1.04 0x007977C0: new(0x1A0)) */
 } dsf_TimeMgr;
 
 /* Complete Camera Behaviour Taxonomy (dsf_Camera+0x1F0, Band 1B 0x005AA4C0..0x005AAA50) */
@@ -104,20 +106,20 @@ typedef struct dsf_CameraSystem {
 /* 32-byte camera effect broadcast packet (Ram=2, Nitro=3, Type4=4; 0x005AB260/0x005AB310/0x005AB3B0)
  * Audit D0 C1-01 fix: effect_type is at +0x1C, NOT +0x00! */
 typedef struct dsf_CameraEffectParams {
-    float    param_0;      /* +0x00 */
-    float    param_1;      /* +0x04 */
-    float    param_2;      /* +0x08 */
-    float    param_3;      /* +0x0C */
-    float    param_4;      /* +0x10 */
-    float    param_5;      /* +0x14 */
-    uint32_t flags;        /* +0x18 */
-    int32_t  effect_type;  /* +0x1C 1..4 (2=Ram, 3=Nitro, 4=Type4) */
+    float    param_0;       /* +0x00 */
+    float    param_1;       /* +0x04 */
+    float    param_2;       /* +0x08 */
+    float    param_3;       /* +0x0C */
+    int32_t  state_or_mode; /* +0x10 */
+    float    param_5;       /* +0x14 */
+    uint32_t flags;         /* +0x18 */
+    int32_t  effect_type;   /* +0x1C 1..4 (2=Ram, 3=Nitro, 4=Type4) */
 } dsf_CameraEffectParams;
 
 /* Core Camera object (vtable 0x00DE50B8, Band 1B + 1C + Audit D0 C1-07/C1-19) */
 typedef struct dsf_Camera {
-    ptr32_t    vftable;            /* +0x000 0x00DE50B8 */
-    ptr32_t    registry_vftable;   /* +0x004 0x00DE50B4 (g_CameraRegistry 0x016ED53C[128]) */
+    ptr32_t    vftable;                 /* +0x000 0x00DE50B8 */
+    ptr32_t    render_listener_vftable; /* +0x004 0x00DE50B4 (g_CameraRegistry 0x016ED53C[128]) */
     dsf_mat44f view_matrix;        /* +0x008 (row-vector view) */
     dsf_mat44f proj_matrix;        /* +0x048 */
     dsf_mat44f view_proj_matrix;   /* +0x088 view_matrix * proj_matrix (row-vector order, C1-13) */
@@ -144,12 +146,15 @@ typedef struct dsf_Camera {
 } dsf_Camera;
 
 DSF_STATIC_ASSERT(sizeof(dsf_FrameScheduler) == 0x08, "dsf_FrameScheduler size");
+DSF_STATIC_ASSERT(sizeof(dsf_SimTask120Hz) == 0x30, "dsf_SimTask120Hz size");
+DSF_STATIC_ASSERT(sizeof(dsf_CameraSystem) == 0x08, "dsf_CameraSystem size");
 DSF_STATIC_ASSERT(offsetof(dsf_Win32Application, message_pump_task) == 0x18, "Win32App::message_pump_task");
 DSF_STATIC_ASSERT(offsetof(dsf_Win32Application, quit_requested) == 0x44, "Win32App::quit_requested");
 DSF_STATIC_ASSERT(offsetof(dsf_Win32Application, force_quit_flag) == 0x48, "Win32App::force_quit_flag");
 DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, sim_task) == 0x168, "TimeMgr::sim_task");
 DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, sim_task.speed_scale) == 0x190, "TimeMgr::speed_scale");
 DSF_STATIC_ASSERT(offsetof(dsf_TimeMgr, sim_task.base_rate_hz) == 0x194, "TimeMgr::base_rate_hz");
+DSF_STATIC_ASSERT(sizeof(dsf_TimeMgr) == 0x1A0, "dsf_TimeMgr size");
 DSF_STATIC_ASSERT(sizeof(dsf_CameraEffectParams) == 0x20, "dsf_CameraEffectParams size");
 DSF_STATIC_ASSERT(offsetof(dsf_CameraEffectParams, effect_type) == 0x1C, "CameraEffectParams::effect_type @ +0x1C (C1-01)");
 DSF_STATIC_ASSERT(offsetof(dsf_Camera, view_matrix) == 0x008, "Camera::view_matrix");

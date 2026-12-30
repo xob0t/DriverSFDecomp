@@ -28,45 +28,16 @@ struct DigitalActionState {
     DigitalActionState() {}
 };
 
-struct ClassFactoryHandle {
-    void *m_ptr;
-
-    ClassFactoryHandle() {}
-    ClassFactoryHandle(void *p) : m_ptr(p) {}
-};
+#include "common/ClassFactoryHandle.h"
 
 extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 
-template <typename T>
-class ClassFactoryPtr {
-public:
-    T *m_ptr;
+#include "common/ClassFactoryPtr.h"
 
-    ClassFactoryPtr() : m_ptr(0) {}
-
-    T *operator->() const { return m_ptr; }
-    operator T *() const { return m_ptr; }
-    ClassFactoryPtr &operator=(T *p) {
-        m_ptr = p;
-        return *this;
-    }
-
-    void Release() {
-        T *obj = m_ptr;
-        int32_t classId = ClassFactory_ClassOf(obj);
-        if (classId != 0x5B) {
-            obj->~T();
-            ClassFactory_FreeObject(classId, obj);
-        } else {
-            delete obj;
-        }
-    }
-};
-
-class ZapInputComponentBase {
+class __declspec(novtable) ZapInputComponentBase {
 public:
     PlayerZapController *m_owner;         // +0x04
     bool8_t              m_enabled;       // +0x08
@@ -130,5 +101,14 @@ public:
     void DestroyActionMap();
     ZapInputController *ScalarDeletingDtor(uint32_t flags);
 };
+
+#include <stddef.h>
+#define DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(cond, name) typedef char dsf_zap_input_ctrl_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(sizeof(DigitalActionState) == 0x08, DigitalActionState_size);
+DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(offsetof(DigitalActionState, m_eval) == 0, DigitalActionState_m_eval);
+DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(offsetof(DigitalActionState, m_prevPressed) == 0x04, DigitalActionState_m_prevPressed);
+DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(sizeof(ZapInputComponentBase) == 0x14, ZapInputComponentBase_size);
+DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(sizeof(ZapInputController) == 0x44, ZapInputController_size);
+#undef DSF_ZAP_INPUT_CTRL_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_INPUT_CONTROLLER_H

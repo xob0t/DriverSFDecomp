@@ -46,19 +46,14 @@ extern const RenderBoundsBox *g_ModelBoundsTable[];
 
 #include "common/ServiceSlotRef.h"
 
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-};
+#include "common/SimClock120Hz.h"
 
-struct __declspec(align(8)) SpoolCentrePos {
-    float x;
-    float z;
-};
+#include "world/SpoolCentrePos.h"
 
 struct ShiftTerrainManager {
-    uint8_t         m_pad00000[0x165CC];
+    uint8_t         m_pad00000[0x165C0];
+    SpoolCentrePos *m_spoolCentres[2];    // +0x165C0
+    int32_t         m_spoolCentreCount;   // +0x165C8
     SpoolCentrePos *m_primarySpoolCentre; // +0x165CC
 };
 
@@ -130,15 +125,7 @@ struct RuntimePropRenderSubmission {
     uint32_t                m_pad48[2];
 };
 
-struct AnimatedPropInstance;
-
-class IPropSmashCallback {
-public:
-    virtual void VSlot00() = 0;
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void OnDestroy(PropHandle handle, AnimatedPropInstance *userData) = 0; // +0x0C
-};
+#include "world/IPropSmashCallback.h"
 
 struct RuntimeProp : public RuntimePropLink {
     Mat44fEx            m_currentWorldMat;        // +0x008
@@ -195,9 +182,11 @@ RUNTIME_PROP_STATIC_ASSERT(sizeof(RuntimeProp) == 0x1B0, stride);
 // PropSystem Listeners, Damage Ring Buffer, Attached Prop List & PropSystem
 // ============================================================================
 
+struct PropSmashContext;
+
 struct PropEventPayload {
-    uint32_t m_eventType;
-    void    *m_context;
+    uint32_t          m_eventType;
+    PropSmashContext *m_context;
 };
 
 class IPropEventListener {
@@ -298,6 +287,7 @@ public:
     AttachedPropList          m_attachedPropList;        // +0x77C8 (0x35C bytes -> ends at +0x7B24)
     void                     *m_attachedPropCallbackVt;  // +0x7B24
     IReplayPropEventRecorder *m_replayPropEventRecorder; // +0x7B28
+    uint8_t                   m_pad7B2C[0xC3C];          // +0x7B2C..+0x8767 (PC 1.04 0x0058EA30: new(0x8768))
 
     ~PropSystem();
     PropSystem *ScalarDeletingDtor(uint8_t flags);
@@ -322,5 +312,30 @@ public:
     virtual void VSlot00() = 0;
     virtual bool OnFragment(PhysicsPropFragment *frag) = 0; // +0x04
 };
+
+#define DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(cond, name) typedef char dsf_runtime_prop_frags_sa_##name[(cond) ? 1 : -1]
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_origin) == 0, RenderBoundsBox_m_origin);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisX) == 0x10, RenderBoundsBox_m_axisX);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisZ) == 0x30, RenderBoundsBox_m_axisZ);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(sizeof(PropEventListenerList) == 0x10C, PropEventListenerList_size);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropEventListenerList, m_entries) == 0, PropEventListenerList_m_entries);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropEventListenerList, m_count) == 0x108, PropEventListenerList_m_count);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(ShiftTerrainManager, m_primarySpoolCentre) == 0x165CC, ShiftTerrainManager_m_primarySpoolCentre);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, Engine_m_simClock120Hz);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(Engine, m_propProvider) == 0x174, Engine_m_propProvider);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(Engine, m_shiftTerrainManager) == 0x200, Engine_m_shiftTerrainManager);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(Engine, m_worldSectorPool) == 0x240, Engine_m_worldSectorPool);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropTypeRecord, m_localMat) == 0, PropTypeRecord_m_localMat);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropTypeRecord, m_uid64) == 0x40, PropTypeRecord_m_uid64);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RuntimePropRenderSubmission, m_bounds) == 0, RuntimePropRenderSubmission_m_bounds);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RuntimePropRenderSubmission, m_flags) == 0x40, RuntimePropRenderSubmission_m_flags);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RuntimePropRenderSubmission, m_prop) == 0x44, RuntimePropRenderSubmission_m_prop);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropDamageRingBuffer, m_entries) == 0, PropDamageRingBuffer_m_entries);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropDamageRingBuffer, m_head) == 0x40, PropDamageRingBuffer_m_head);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropDamageRingBuffer, m_tail) == 0x44, PropDamageRingBuffer_m_tail);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropDamageRingBuffer, m_end) == 0x48, PropDamageRingBuffer_m_end);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(sizeof(PropSystem) == 0x8768, PropSystem_size);
+#undef DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_RUNTIME_PROP_FRAGMENTS_H

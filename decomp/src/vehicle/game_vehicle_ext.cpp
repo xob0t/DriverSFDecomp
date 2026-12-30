@@ -1,4 +1,5 @@
 #include "vehicle/GameVehicleExt.h"
+#include "vehicle/VehiclePhysicsPartsCore.h"
 
 // FUNCTION: DRIVER 0x008D03D0
 void GameVehicle::SetBoostActive(bool active) {
@@ -139,7 +140,7 @@ void GameVehicle::ApplyLinearAndAngularImpulse(const Vec4f *linear, const Vec4f 
 
 // FUNCTION: DRIVER 0x008D11C0
 void GameVehicle::SetDamage(float damage) {
-    float maxDmg = m_tuning.m_flags.GetBitShift(2) ? m_tuning.m_maxAllowedDamage : 1.0f;
+    float maxDmg = m_tuning.m_flags.GetBit2Shift() ? m_tuning.m_maxAllowedDamage : 1.0f;
     float clamped = (damage < maxDmg) ? damage : maxDmg;
     m_cachedDamage = clamped;
     if (m_simMode == 3) {
@@ -219,7 +220,7 @@ bool GameVehicle::IsRegisteredTrafficAvoidance() const {
 
 // FUNCTION: DRIVER 0x008D2680
 void GameVehicle::SetSoftness(float softness) {
-    m_tuning.m_flags.SetBitConst(0);
+    m_tuning.m_flags.m_bits = static_cast<uint16_t>(m_tuning.m_flags.m_bits | 1u);
     m_tuning.m_softnessOverride = softness;
     IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
@@ -229,7 +230,7 @@ void GameVehicle::SetSoftness(float softness) {
 
 // FUNCTION: DRIVER 0x008D26E0
 void GameVehicle::ResetSoftness() {
-    m_tuning.m_flags.ClearBitConst(0);
+    m_tuning.m_flags.m_bits = static_cast<uint16_t>(m_tuning.m_flags.m_bits & 0xFFFEu);
     m_tuning.m_softnessOverride = 1.0f;
     IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
@@ -455,4 +456,123 @@ void GameVehicle::UnregisterDeletionListener(DeletionListenerPtr listener, int32
             m_hasDeletionListeners = 0;
         }
     }
+}
+
+// FUNCTION: DRIVER 0x0087E790
+void DashGaugeStateArray::UnbindVehicle(int32_t viewportIdx, PhysicsVehicle *vehicle) {
+    DashGaugeState *slot = &m_slots[viewportIdx];
+    if (slot->m_attachedVehicle == vehicle) {
+        slot->m_attachedVehicle = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x0087E9C0
+int32_t __cdecl VehiclePart_IsProtectedExplosionPart(int32_t partType, int32_t partId) {
+    if (partType == 1 && partId >= 0x42 && partId <= 0x45) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0087E9E0
+bool8_t __cdecl VehiclePart_IsSideDoorOrWindow(int32_t partId) {
+    if (partId == 0x1F || partId == 0x20 || (partId >= 0x34 && partId <= 0x39)) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0087EA00
+int32_t __cdecl VehiclePart_CanHingeOpen(int32_t partId, uint32_t partFlags) {
+    (void)partId;
+    if ((partFlags & 0x3F0000u) != 0 && (partFlags & 1u) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0087EA20
+bool8_t __cdecl VehiclePart_CanBreakLoose(int32_t partType, int32_t partId, uint32_t partFlags) {
+    if (VehiclePart_IsSideDoorOrWindow(partId) || partId == 0x21 || partId == 0x22) {
+        return 0;
+    }
+    return static_cast<bool8_t>(VehiclePart_CanHingeOpen(partType, partFlags));
+}
+
+// FUNCTION: DRIVER 0x0087EA60 SIZE 0xDC
+int32_t __cdecl VehiclePart_MapWheelPartIdToIndex(int32_t partId) {
+    switch (partId) {
+    case 0x1B:
+        return 2;
+    case 0x1E:
+        return 1;
+    case 0x1D:
+        return 3;
+    case 0x2B:
+        return 4;
+    case 0x2A:
+        return 5;
+    case 0x8A:
+        return 7;
+    case 0x89:
+        return 6;
+    case 0x1C:
+        return 0;
+    default:
+        return 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x0087EBA0
+Vec4f PhysicsVehicle::GetPrevAngularVelocity() const {
+    return m_cachedVelocities[1];
+}
+
+// FUNCTION: DRIVER 0x0087EBD0
+Vec4f PhysicsVehicle::GetCachedLinearVelocity() const {
+    return m_cachedVelocities[0];
+}
+
+// FUNCTION: DRIVER 0x0087EDB0
+bool8_t PhysicsVehicle::IsWreckedOrExploded() const {
+    if (m_fakeVisualDamageOnly) {
+        return 0;
+    }
+    if (m_isExploded || m_lifecycleAndCrushFlags.m_isWrecked) {
+        return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0087EDE0
+float PhysicsVehicle::GetNormalizedDamage() const {
+    if (m_fakeVisualDamageOnly) {
+        return 0.0f;
+    }
+    if (m_isExploded || m_lifecycleAndCrushFlags.m_isWrecked) {
+        return 1.0f;
+    }
+    return m_normalizedDamage;
+}
+
+// ===========================================================================
+// VehicleSpec::GetWheelGroundRestPosition (TU-10: 0x005B3B30, 1 function)
+// ===========================================================================
+
+// FUNCTION: DRIVER 0x005B3B30
+AIVec4 VehicleSpec::GetWheelGroundRestPosition(int32_t wheelIdx, const VehicleSpecConfig *cfg) const {
+    AIVec4 pos = ComputeCollisionBoxHalfExtents(wheelIdx, cfg);
+    AIVec4 offset = m_data.m_wheelGroundOffsets[wheelIdx];
+    AIVec4 drop;
+    AIVec4 res;
+    drop.u[0] = 0;
+    res.x = pos.x - drop.x;
+    drop.u[1] = offset.u[1];
+    res.y = pos.y - drop.y;
+    drop.u[2] = 0;
+    res.z = pos.z - drop.z;
+    drop.u[3] = 0;
+    res.w = pos.w - drop.w;
+    pos = res;
+    return pos;
 }

@@ -18,7 +18,7 @@
 // Forward declarations
 class Engine;
 class MenuController;
-struct FlowStateMachine;
+class FlowStateMachine;
 struct EvidenceBoardDef;
 class EvidenceBoardDatabase;
 class MoviePlayer;
@@ -59,27 +59,9 @@ extern void __cdecl OnlineConnectionFlowState_OnNetworkEvent();
 
 #include "common/ServiceSlotRef.h"
 
-struct FlowStatePtrArg {
-    void *ptr;
-    FlowStatePtrArg(void *p) : ptr(p) {}
-    FlowStatePtrArg(const FlowStatePtrArg &other) : ptr(other.ptr) {}
-};
+#include "common/FlowStatePtrArg.h"
 
-class IFlowOwner {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot1C() = 0;
-    virtual void vslot20() = 0;
-    virtual void OnChildTransition24() = 0;      // +0x24
-    virtual void OnChildFinishExit28() = 0;      // +0x28
-    virtual void ChangeSubState(int32_t id) = 0; // +0x2C
-};
+#include "scoring/FlowStateHelpers.h"
 
 class IActiveLifeBehaviour {
 public:
@@ -88,29 +70,29 @@ public:
     virtual ~IActiveLifeBehaviour() {} // +0x00
     virtual void vslot04() {}
     virtual void Update() {}
-    virtual void vslot0C() {}
-    virtual void vslot10() {}
-    virtual void vslot14() {}
-    virtual void vslot18() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual void RequestShutdown() {}
+    virtual bool CanPause() { return false; }
 };
 
 class ICameraEffectListener {
 public:
     virtual ~ICameraEffectListener() {}
-    virtual void OnCameraEvent() {}
+    virtual void OnCameraEvent(int32_t eventId, void *arg) {}
 };
 
-struct FlowStateMachine {
-    uint8_t m_data[0x158];
-
-    void UnregisterStateService(int32_t slot);
-    void ExitCurrentState();
-};
+// FlowStateMachine provided by scoring/FlowStateHelpers.h
 
 class FlowStateBase : public IActiveLifeBehaviour {
 public:
     FlowStateMachine m_fsm; // +0x08
 
+    virtual void Update() {}                                      // +0x08
+    virtual void OnEnter() {}                                     // +0x0C
+    virtual void OnExit() {}                                      // +0x10
+    virtual void RequestShutdown() {}                             // +0x14
+    virtual bool CanPause() { return false; }                     // +0x18
     virtual int32_t GetCurrentStateId() { return 0; }             // +0x1C
     virtual bool HasActiveState() { return false; }               // +0x20
     virtual void RequestNextState() {}                            // +0x24
@@ -121,12 +103,7 @@ public:
     virtual void UnregisterMenuEvent(int32_t eventId) {}          // +0x38
 };
 
-struct WorldPauseGuard {
-    uint8_t m_flags[5];
-
-    WorldPauseGuard();
-    ~WorldPauseGuard();
-};
+// WorldPauseGuard provided by scoring/FlowStateHelpers.h
 
 struct InputButtonWatcher {
     InputControlSlot *m_slot;       // +0x00
@@ -177,9 +154,12 @@ class PauseMenuFlowManager {
 public:
     virtual void vslot00() = 0;
     virtual void vslot04() = 0;
-    virtual void RegisterListener(FlowStatePtrArg listener) = 0;                                // +0x08
-    virtual void UnregisterListener(FlowStatePtrArg listener) = 0;                              // +0x0C
+    virtual void RegisterListener(FlowStatePtrArg listener) = 0;                                 // +0x08
+    virtual void UnregisterListener(FlowStatePtrArg listener) = 0;                               // +0x0C
     virtual void BroadcastEvent(int32_t eventId, const char *arg, FlowStatePtrArg userdata) = 0; // +0x10
+
+    void UnregisterState(void *stateMember) { UnregisterListener(stateMember); }
+    void RequestState(int32_t state, const char *arg1, const FlowStatePtrArg &arg2) { BroadcastEvent(state, arg1, arg2); }
 };
 
 class AudioManager {
@@ -190,24 +170,25 @@ public:
     uint32_t PostDefaultEvent(uint32_t eventId);
 };
 
-struct MusicSubController {
-    void SetCutsceneDuck(int32_t enable);
-};
-
-class MusicManager {
-public:
-    uint8_t            m_pad_00[0x34];
-    MusicSubController m_subController; // +0x34 (embedded)
-};
+#include "audio/MusicManager.h"
 
 class InputMgr {
 public:
-    uint32_t CheckControllerStatus(int32_t padIndex, int32_t *outStatus);
+    bool CheckControllerStatus(int32_t padIndex, int32_t *outStatus);
 };
+
+struct SpeechChannel;
 
 class SubtitleManager {
 public:
+    void Initialize();
+    void Shutdown();
+    void ClearCompletionCallback(SpeechChannel *channel);
+    void Update();
+    bool IsMovieTrackPlaying(uint32_t trackCrc32);
+    void StopTrack(uint32_t trackCrc32);
     void SetPaused(bool paused);
+    void Render(void *renderCtx);
 };
 
 class SpoolSystem {
@@ -215,13 +196,7 @@ public:
     void Update(int32_t flags);
 };
 
-class GameSoundManager {
-public:
-    uint32_t m_pad_00[3];
-    bool8_t  m_pauseMapFlag0C; // +0x0C
-
-    void SetSimTimeScale(float scale);
-};
+#include "audio/GameSoundManager.h"
 
 class FmvOverlayBase;
 
@@ -232,8 +207,13 @@ struct OverlayPtrArg {
     OverlayPtrArg(const OverlayPtrArg &other) : ptr(other.ptr) {}
 };
 
+class IOverlayRenderable;
+template <typename T> struct CopyPtrHandle;
+
 class OverlayRenderLayer {
 public:
+    void AddOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
+    void RemoveOverlay(CopyPtrHandle<IOverlayRenderable> overlay);
     void RemoveOverlay(OverlayPtrArg overlay);
 };
 
@@ -250,145 +230,7 @@ public:
     virtual bool IsPlatformServiceBusy() = 0; // +0x20
 };
 
-class GamerTagManager {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot1C() = 0;
-    virtual void vslot20() = 0;
-    virtual void vslot24() = 0;
-    virtual void vslot28() = 0;
-    virtual void vslot2C() = 0;
-    virtual void vslot30() = 0;
-    virtual void vslot34() = 0;
-    virtual void vslot38() = 0;
-    virtual void vslot3C() = 0;
-    virtual void vslot40() = 0;
-    virtual void vslot44() = 0;
-    virtual void vslot48() = 0;
-    virtual void vslot4C() = 0;
-    virtual void vslot50() = 0;
-    virtual void vslot54() = 0;
-    virtual void vslot58() = 0;
-    virtual void vslot5C() = 0;
-    virtual void vslot60() = 0;
-    virtual void vslot64() = 0;
-    virtual void vslot68() = 0;
-    virtual void vslot6C() = 0;
-    virtual void vslot70() = 0;
-    virtual void vslot74() = 0;
-    virtual void vslot78() = 0;
-    virtual void vslot7C() = 0;
-    virtual void vslot80() = 0;
-    virtual void vslot84() = 0;
-    virtual void vslot88() = 0;
-    virtual void vslot8C() = 0;
-    virtual void vslot90() = 0;
-    virtual void vslot94() = 0;
-    virtual void vslot98() = 0;
-    virtual void vslot9C() = 0;
-    virtual void vslotA0() = 0;
-    virtual void vslotA4() = 0;
-    virtual void vslotA8() = 0;
-    virtual void vslotAC() = 0;
-    virtual void vslotB0() = 0;
-    virtual void vslotB4() = 0;
-    virtual void vslotB8() = 0;
-    virtual void vslotBC() = 0;
-    virtual void vslotC0() = 0;
-    virtual void vslotC4() = 0;
-    virtual void vslotC8() = 0;
-    virtual void vslotCC() = 0;
-    virtual void vslotD0() = 0;
-    virtual void vslotD4() = 0;
-    virtual void vslotD8() = 0;
-    virtual void vslotDC() = 0;
-    virtual void vslotE0() = 0;
-    virtual void vslotE4() = 0;
-    virtual void vslotE8() = 0;
-    virtual void vslotEC() = 0;
-    virtual void vslotF0() = 0;
-    virtual void vslotF4() = 0;
-    virtual void vslotF8() = 0;
-    virtual void vslotFC() = 0;
-    virtual void vslot100() = 0;
-    virtual void vslot104() = 0;
-    virtual void vslot108() = 0;
-    virtual void vslot10C() = 0;
-    virtual void vslot110() = 0;
-    virtual void vslot114() = 0;
-    virtual void vslot118() = 0;
-    virtual void vslot11C() = 0;
-    virtual void vslot120() = 0;
-    virtual void vslot124() = 0;
-    virtual void vslot128() = 0;
-    virtual void vslot12C() = 0;
-    virtual void vslot130() = 0;
-    virtual void vslot134() = 0;
-    virtual void vslot138() = 0;
-    virtual void vslot13C() = 0;
-    virtual void vslot140() = 0;
-    virtual void vslot144() = 0;
-    virtual void vslot148() = 0;
-    virtual void vslot14C() = 0;
-    virtual void vslot150() = 0;
-    virtual void vslot154() = 0;
-    virtual void vslot158() = 0;
-    virtual void vslot15C() = 0;
-    virtual void vslot160() = 0;
-    virtual void vslot164() = 0;
-    virtual void vslot168() = 0;
-    virtual void vslot16C() = 0;
-    virtual void vslot170() = 0;
-    virtual void vslot174() = 0;
-    virtual void vslot178() = 0;
-    virtual void vslot17C() = 0;
-    virtual void vslot180() = 0;
-    virtual void vslot184() = 0;
-    virtual void vslot188() = 0;
-    virtual void vslot18C() = 0;
-    virtual void vslot190() = 0;
-    virtual void vslot194() = 0;
-    virtual void vslot198() = 0;
-    virtual void vslot19C() = 0;
-    virtual void vslot1A0() = 0;
-    virtual void vslot1A4() = 0;
-    virtual void vslot1A8() = 0;
-    virtual void vslot1AC() = 0;
-    virtual void vslot1B0() = 0;
-    virtual void vslot1B4() = 0;
-    virtual void vslot1B8() = 0;
-    virtual void vslot1BC() = 0;
-    virtual void vslot1C0() = 0;
-    virtual void vslot1C4() = 0;
-    virtual void vslot1C8() = 0;
-    virtual void vslot1CC() = 0;
-    virtual void vslot1D0() = 0;
-    virtual void vslot1D4() = 0;
-    virtual void vslot1D8() = 0;
-    virtual void vslot1DC() = 0;
-    virtual void vslot1E0() = 0;
-    virtual void vslot1E4() = 0;
-    virtual void vslot1E8() = 0;
-    virtual void vslot1EC() = 0;
-    virtual void vslot1F0() = 0;
-    virtual void vslot1F4() = 0;
-    virtual void vslot1F8() = 0;
-    virtual void vslot1FC() = 0;
-    virtual void vslot200() = 0;
-    virtual void vslot204() = 0;
-    virtual void vslot208() = 0;
-    virtual void vslot20C() = 0;
-    virtual void vslot210() = 0;
-    virtual void vslot214() = 0;
-    virtual void vslot218() = 0;
-    virtual void SetHudVariable(const char *screen, const char *varName, int32_t value) = 0; // +0x21C
-};
+#include "common/GamerTagManager.h"
 
 struct FrontendOverlaySubSystem {
     uint8_t m_pad_00[0x117AC];
@@ -578,14 +420,36 @@ static __forceinline void InitButtonWatcher(InputActionManager *iam, InputButton
 
 class PauseMenuFlowState : public FlowStateBase {
 public:
-    WorldPauseGuard m_pauseGuard; // +0x160
+    WorldPauseGuard m_pauseGuard;              // +0x160 (5 bytes)
+    uint8_t         m_pad_165[3];
+    Mat44f          m_savedCamPrevMatrix;      // +0x168
+    Mat44f          m_savedCamMatrix;          // +0x1A8
+    float           m_savedCamFov;             // +0x1E8
+    float           m_savedCamAspectRatio;     // +0x1EC
+    float           m_savedCamNearZ;           // +0x1F0
+    float           m_savedCamFarZ;            // +0x1F4
+    uint32_t        m_savedViewport[2];        // +0x1F8
+    bool8_t         m_savedShiftMapEnabled[2]; // +0x200
+    bool8_t         m_isPausedActive;          // +0x202
+    bool8_t         m_returnToPauseMenuFlag;   // +0x203 (PC 1.04 0x00792DB0: new(0x204))
 
+    PauseMenuFlowState();
     virtual ~PauseMenuFlowState() {
         m_fsm.UnregisterStateService(0x3E);
         m_fsm.UnregisterStateService(0x3D);
         m_fsm.UnregisterStateService(0x3C);
     }
-
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual bool CanPause() { return true; }
+    void FinishExit();
+    void CloseSubmenuAndResume(bool8_t notifyOwner);
+    void TriggerGarageOrShop(int32_t garageOrShopId);
+    void EnterGarageShop(int32_t unused);
+    void EnterEvidenceBoard(bool8_t modeFlag);
+    void EnterEvidenceBoardActiveMission(bool8_t modeFlag);
+    void ExitEvidenceBoard();
     PauseMenuFlowState *ScalarDeletingDestroy(uint8_t flags);
 };
 
@@ -594,7 +458,8 @@ public:
 // =========================================================================
 
 struct EvidenceBoardDef {
-    uint8_t m_data[0x30];
+    const char *m_name;
+    uint8_t m_pad_04[0x2C];
 };
 
 class EvidenceBoardDatabase {
@@ -684,10 +549,13 @@ public:
     bool8_t                m_playDebriefIntro; // +0x2DE0
     bool8_t                m_flag2DE1;         // +0x2DE1
     bool8_t                m_audioMuted;       // +0x2DE2
-    uint8_t                m_pad_2DE3;
+    uint8_t                m_pad_2DE3[5];      // +0x2DE3..+0x2DE7 (PC 1.04 0x00793BC0: new(0x2DE8))
 
     EvidenceBoardFlowState();
     virtual ~EvidenceBoardFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
     void SetSelectedIndex(uint32_t itemIndex);
     void SelectBoardByName(const char *boardName);
     void SetLuaCallbackRef(int32_t ref);
@@ -704,7 +572,7 @@ public:
 
 class WorldMap3DRenderer {
 public:
-    uint8_t m_pad_04[0xFC]; // Partial 0x100-byte view including the vfptr.
+    uint8_t m_pad_04[0x8E84]; // +0x04..+0x8E87 (PC 1.04 0x007950E1: PauseMapFlowState 0x8E98 - 0x10 = 0x8E88)
     virtual ~WorldMap3DRenderer();
     void Render(void * volatile renderCtx);
 };
@@ -736,6 +604,10 @@ public:
 
     SplitScreenFlowState();
     virtual ~SplitScreenFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual void OnCameraEvent(int32_t eventId, void *arg) {}
     SplitScreenFlowState *ScalarDeletingDtor(uint8_t flags);
 };
 
@@ -798,9 +670,10 @@ class TimeMgr : public FlowStateBase {
 public:
     void          *m_pauseFlowListener[2]; // +0x160
     SimTask120Hz   m_simTask;              // +0x168
+    uint8_t        m_pad_198[0x08];        // +0x198..+0x19F (PC 1.04 0x007977C0: new(0x1A0))
 
     virtual ~TimeMgr();
-    void OnExit();
+    virtual void OnExit();
     void SetRate(float rate);
     TimeMgr *ScalarDeletingDtor(uint8_t flags);
 };
@@ -853,10 +726,12 @@ public:
     bool8_t  m_field50;            // +0x50
     bool8_t  m_isPlaying;          // +0x51
     bool8_t  m_startCallbackFired; // +0x52
-    uint8_t  m_pad_53;
+    uint8_t  m_pad_53[5];          // +0x53..+0x57 (PC 1.04 0x00798010: new(0x58))
 
     virtual ~FmvFlowState();
     void StopAndCleanup();
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
     void OnExit(int32_t reason);
     virtual void Update();
     FmvFlowState *ScalarDeletingDtor(uint8_t flags);
@@ -877,6 +752,9 @@ public:
     uint8_t             m_pad_22[2];
 
     SplitScreenLobbyFlowState();
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual bool CanPause() { return false; }
     __declspec(noinline) bool IsControllerConnected(int32_t padIndex);
     bool CheckDisconnect();
     bool CheckPauseInput();
@@ -888,6 +766,9 @@ public:
 
     OnlinePauseFlowState();
     virtual void Update();
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual void OnCameraEvent(int32_t eventId, void *arg) {}
 };
 
 struct NetworkEventListenerNode {
@@ -930,5 +811,45 @@ public:
 
     void CancelToFreedrive();
 };
+
+#define DSF_FLOW_STATES_TAIL_STATIC_ASSERT(cond, name) typedef char dsf_flow_states_tail_sa_##name[(cond) ? 1 : -1]
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(InputButtonWatcher) == 0x8, InputButtonWatcher_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(InputButtonWatcher, m_slot) == 0, InputButtonWatcher_m_slot);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(InputButtonWatcher, m_wasPressed) == 0x4, InputButtonWatcher_m_wasPressed);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(MusicManager, m_subController) == 0x34, MusicManager_m_subController);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(GameSoundManager, m_pauseMapFlag0C) == 0xC, GameSoundManager_m_pauseMapFlag0C);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(FrontendOverlaySubSystem) == 0x117B0, FrontendOverlaySubSystem_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(FrontendOverlaySubSystem, m_activeOverlayCount) == 0x117AC, FrontendOverlaySubSystem_m_activeOverlayCount);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(FrontendOverlayManager, m_sub) == 0x4, FrontendOverlayManager_m_sub);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(MovieDrawParams) == 0x14, MovieDrawParams_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(MovieDrawParams, m_mode) == 0, MovieDrawParams_m_mode);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(MoviePlayer, m_shaderUid) == 0x18, MoviePlayer_m_shaderUid);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(MoviePlayer, m_isPreparing) == 0xA9, MoviePlayer_m_isPreparing);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(MoviePlayer, m_isPlaying) == 0xAA, MoviePlayer_m_isPlaying);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(MoviePlayer, m_completedNaturally) == 0xAC, MoviePlayer_m_completedNaturally);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardDatabase, m_boardCount) == 0x13C, EvidenceBoardDatabase_m_boardCount);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardDatabase, m_boards) == 0x14C, EvidenceBoardDatabase_m_boards);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(EvidenceBoardFloatTween) == 0x20, EvidenceBoardFloatTween_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardFloatTween, m_active) == 0x1C, EvidenceBoardFloatTween_m_active);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardVec2Tween, m_active) == 0x28, EvidenceBoardVec2Tween_m_active);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(EvidenceBoardDef) == 0x30, EvidenceBoardDef_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardDef, m_name) == 0, EvidenceBoardDef_m_name);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(EvidenceBoardScene) == 0x2B00, EvidenceBoardScene_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardScene, m_boardDef) == 0, EvidenceBoardScene_m_boardDef);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardScene, m_activeAnimCount) == 0x1610, EvidenceBoardScene_m_activeAnimCount);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardScene, m_zoomTween) == 0x2A28, EvidenceBoardScene_m_zoomTween);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(EvidenceBoardScene, m_panTween) == 0x2A48, EvidenceBoardScene_m_panTween);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(SplitScreenFlowState) == 0x20, SplitScreenFlowState_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(offsetof(SimTask120Hz, m_isPaused) == 0x20, SimTask120Hz_m_isPaused);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(FmvOverlayBase) == 0x38, FmvOverlayBase_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(SplitScreenLobbyFlowState) == 0x24, SplitScreenLobbyFlowState_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(OnlineConnectionFlowState) == 0x20, OnlineConnectionFlowState_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(PauseMenuFlowState) == 0x204, PauseMenuFlowState_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(EvidenceBoardFlowState) == 0x2DE8, EvidenceBoardFlowState_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(WorldMap3DRenderer) == 0x8E88, WorldMap3DRenderer_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(PauseMapFlowState) == 0x8E98, PauseMapFlowState_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(TimeMgr) == 0x1A0, TimeMgr_size);
+DSF_FLOW_STATES_TAIL_STATIC_ASSERT(sizeof(FmvFlowState) == 0x58, FmvFlowState_size);
+#undef DSF_FLOW_STATES_TAIL_STATIC_ASSERT
 
 #endif // DSF_DECOMP_FLOW_STATES_TAIL_H

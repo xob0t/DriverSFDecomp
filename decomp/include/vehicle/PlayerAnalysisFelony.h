@@ -106,18 +106,7 @@ public:
 // ---------------------------------------------------------------------------
 // Pool containers & KeyedMap templates
 // ---------------------------------------------------------------------------
-template <typename T>
-struct PoolListNode {
-    PoolListNode<T> *prev;
-    PoolListNode<T> *next;
-    T                value;
-};
-
-template <typename T>
-struct PoolListSentinelBase {
-    PoolListNode<T> *prev;
-    PoolListNode<T> *next;
-};
+#include "common/PoolListBase.h"
 
 template <typename T, int Capacity>
 struct PoolNodeStorage {
@@ -159,6 +148,8 @@ public:
         this->next = end;
         this->prev = end;
     }
+
+    FixedPoolContainer(const FixedPoolContainer<T, Capacity> &rhs);
 
     void ClearPtrList() {
         this->m_freeHead = this->m_nodesStorage;
@@ -230,16 +221,11 @@ public:
         this->prev->next = node;
         this->prev = node;
     }
+
+    void PushBack(const T &val);
 };
 
-template <typename K, typename V>
-struct KeyedMapPair {
-    K key;
-    V value;
-
-    KeyedMapPair() {}
-    KeyedMapPair(const K &k, const V &v) : key(k), value(v) {}
-};
+#include "common/KeyedMapPair.h"
 
 template <typename T>
 struct KeyedMapLink {
@@ -307,10 +293,7 @@ public:
 // ---------------------------------------------------------------------------
 // Interfaces & GameVehicle
 // ---------------------------------------------------------------------------
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 struct Vec4fOps : public Vec4f {
     Vec4fOps() {}
@@ -357,6 +340,11 @@ public:
     uint32_t                         m_pad_190;         // +0x190
     LaggedFibRng                     m_rng;             // +0x194
 
+    TrafficEventSpawner();
+    virtual ~TrafficEventSpawner();
+
+    int32_t SelectWeightedEventType();
+    void SpawnAndRegisterEvent(int32_t eventType, uint32_t spawnParam);
     void RegisterActiveEvent(TrafficEventHandle evt);
 
     virtual void AddEntry(int32_t key, uint32_t value);
@@ -396,7 +384,8 @@ struct SelfRightVehicleState {
     bool8_t m_flag;    // +0x08
     uint8_t m_pad[3];  // +0x09..+0x0B
 
-    SelfRightVehicleState() {}
+    SelfRightVehicleState()
+        : m_timer(FLT_MAX), m_state(0), m_flag(0) {}
     SelfRightVehicleState(float timer, int32_t state, bool8_t flag)
         : m_timer(timer), m_state(state), m_flag(flag) {}
 
@@ -411,6 +400,8 @@ DSF_STATIC_ASSERT(sizeof(SelfRightVehicleState) == 0x0C, sr_state_sz);
 struct SelfRightPlayerSlot {
     GameVehicle           *m_vehicle; // +0x00
     SelfRightVehicleState  m_state;   // +0x04
+
+    SelfRightPlayerSlot() {}
 };
 
 DSF_STATIC_ASSERT(sizeof(SelfRightPlayerSlot) == 0x10, sr_slot_sz);
@@ -430,6 +421,11 @@ public:
     FixedPoolContainer<GameVehicle *, 24>         m_trackedVehicles; // +0x28
     FixedPoolContainer<SelfRightVehicleState, 24> m_trackedStates;   // +0x15C
     SelfRightPlayerSlot                           m_playerSlots[2];  // +0x350
+
+    SelfRightVehicleList();
+    virtual ~SelfRightVehicleList() {
+        UnregisterAndClearLists();
+    }
 
     __declspec(noinline) void DetachPlayerSlot(int32_t slotIndex);
     void UnregisterAndClearLists();
@@ -647,5 +643,9 @@ DSF_STATIC_ASSERT(offsetof(PlayerAnalysis, m_safeDrivingTracker) == 0x08, pa_sdt
 DSF_STATIC_ASSERT(offsetof(PlayerAnalysis, m_highSpeedTracker) == 0xB8, pa_hst);
 DSF_STATIC_ASSERT(offsetof(PlayerAnalysis, m_alleyDrivingTracker) == 0xBC, pa_adt);
 DSF_STATIC_ASSERT(offsetof(PlayerAnalysis, m_channelsMap) == 0xC0, pa_cm);
+
+#define DSF_PLAYER_ANALYSIS_FELONY_STATIC_ASSERT(cond, name) typedef char dsf_player_analysis_felony_sa_##name[(cond) ? 1 : -1]
+DSF_PLAYER_ANALYSIS_FELONY_STATIC_ASSERT(sizeof(TrafficEventSpawner) == 0x1DC, TrafficEventSpawner_size);
+#undef DSF_PLAYER_ANALYSIS_FELONY_STATIC_ASSERT
 
 #endif // DSF_SPIKE_PLAYER_ANALYSIS_FELONY_H

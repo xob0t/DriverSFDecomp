@@ -52,4 +52,11 @@ typedef char SpawnerProbabilityOffset[(offsetof(TrafficEventSpawnerBase, m_spawn
 typedef char SpawnerCooldownOffset[(offsetof(TrafficEventSpawnerBase, m_cooldownOrTimestamp) == 0x24) ? 1 : -1];
 typedef char SpawnerFlagOffset[(offsetof(TrafficEventSpawnerBase, m_eventFlag28) == 0x28) ? 1 : -1];
 
+#define DSF_TRAFFIC_SPAWNER_BASE_STATIC_ASSERT(cond, name) typedef char dsf_traffic_spawner_base_sa_##name[(cond) ? 1 : -1]
+DSF_TRAFFIC_SPAWNER_BASE_STATIC_ASSERT(sizeof(SpawnerEntries) == 0x18, SpawnerEntries_size);
+DSF_TRAFFIC_SPAWNER_BASE_STATIC_ASSERT(offsetof(SpawnerEntries, values) == 0, SpawnerEntries_values);
+DSF_TRAFFIC_SPAWNER_BASE_STATIC_ASSERT(offsetof(SpawnerEntries, count) == 0x14, SpawnerEntries_count);
+DSF_TRAFFIC_SPAWNER_BASE_STATIC_ASSERT(sizeof(TrafficEventSpawnerBase) == 0x2C, TrafficEventSpawnerBase_size);
+#undef DSF_TRAFFIC_SPAWNER_BASE_STATIC_ASSERT
+
 #endif

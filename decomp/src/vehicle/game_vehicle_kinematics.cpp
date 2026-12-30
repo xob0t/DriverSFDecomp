@@ -255,7 +255,7 @@ float GameVehicle::GetHeading() {
 
 // FUNCTION: DRIVER 0x008D5430
 void GameVehicle::ResetDamageLocal() {
-    float maxDmg = m_tuning.m_flags.GetBitShift(2) ? m_tuning.m_maxAllowedDamage : 1.0f;
+    float maxDmg = m_tuning.m_flags.GetBit2Shift() ? m_tuning.m_maxAllowedDamage : 1.0f;
     float clamped = (0.0f < maxDmg) ? 0.0f : maxDmg;
     m_cachedDamage = clamped;
     if (m_simMode == 3) {
@@ -279,7 +279,7 @@ bool GameVehicle::DowngradeOccupants(bool force) {
     if (m_occupantsUpgraded != 0) {
         m_occupantsUpgraded = 0;
         if (m_dynamicActor != 0) {
-            bool hasSaved = m_occupantSlotFlags.GetBitShift(4);
+            bool hasSaved = ((m_occupantSlotFlags.m_bits >> 4) & 1) != 0;
             uint16_t saved = m_savedOccupantSlots[0];
             if (hasSaved && saved != 0xFFFF && !force) {
                 m_occupantsUpgraded = 1;
@@ -674,4 +674,37 @@ int32_t VehicleSwapMgr::ShouldCancelSwapLua(VehicleHandle veh) {
     int32_t res = lua_toboolean(g_lua_State, -1);
     lua_settop(g_lua_State, -2);
     return res;
+}
+
+// FUNCTION: DRIVER 0x008C4E30 SIZE 0x49
+ListenerRange *VehicleDeletionCallbackMap::EqualRange(ListenerRange *range, GameVehicle *const *key) const {
+    ListenerMapLink *first = sentinel.next;
+    const ListenerMapLink *end = &sentinel;
+    while (first != end &&
+           reinterpret_cast<uintptr_t>(static_cast<ListenerMapNode *>(first)->key) < reinterpret_cast<uintptr_t>(*key)) {
+        first = first->next;
+    }
+    ListenerMapLink *last = first;
+    while (last != end &&
+           !(reinterpret_cast<uintptr_t>(*key) < reinterpret_cast<uintptr_t>(static_cast<ListenerMapNode *>(last)->key))) {
+        last = last->next;
+    }
+    range->first = first;
+    range->last = last;
+    return range;
+}
+
+// FUNCTION: DRIVER 0x008C4C40
+bool VehicleDeletionCallbackMap::HasListeners(GameVehicle *vehicle) const {
+    ListenerRange range;
+    EqualRange(&range, &vehicle);
+    const ListenerMapLink *found = range.first;
+    if (range.first == range.last) found = &sentinel;
+    if (found != &sentinel) return true;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x008C5140
+bool GameVehicleManager::HasDeletionListeners(VehicleHandle vehicle) const {
+    return m_deletionCallbacks.HasListeners(vehicle.ptr);
 }

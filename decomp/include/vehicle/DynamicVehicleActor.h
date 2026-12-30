@@ -5,6 +5,7 @@
 #include <stddef.h>
 
 class GameVehicle;
+class PhysicsVehicle;
 class OccupantAnimController;
 class VehicleSpec;
 struct PhysicsVehicleHandle;
@@ -14,7 +15,9 @@ struct VehicleHandle;
 // 0x008D0CD0 clears +0x48/+0x55 and 0x008CFA10 reads +0x57.
 class DynamicVehicleActor {
 public:
-    uint8_t m_pad_00[0x48];
+    uint8_t m_pad_00[0x08];
+    PhysicsVehicle *m_physicsVehicle; // +0x08
+    uint8_t m_pad_0C[0x3C];
     float   m_stuckTimer;          // +0x48
     uint8_t m_pad_4C[0x09];
     bool8_t m_stuckTrackingActive; // +0x55
@@ -54,6 +57,7 @@ public:
 };
 
 #define DSF_DECOMP_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
+DSF_DECOMP_STATIC_ASSERT(offsetof(DynamicVehicleActor, m_physicsVehicle) == 0x08, dva_physics);
 DSF_DECOMP_STATIC_ASSERT(offsetof(DynamicVehicleActor, m_stuckTimer) == 0x48, dva_stuck_timer);
 DSF_DECOMP_STATIC_ASSERT(offsetof(DynamicVehicleActor, m_stuckTrackingActive) == 0x55, dva_stuck_flag);
 DSF_DECOMP_STATIC_ASSERT(offsetof(DynamicVehicleActor, m_splineStoppedFlag) == 0x57, dva_spline_stopped);

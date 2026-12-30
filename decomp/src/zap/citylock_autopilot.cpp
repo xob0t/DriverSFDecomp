@@ -262,7 +262,7 @@ Vec4f CityLockManager::GetActiveFocusOrDefault() const {
 float __cdecl CityLockManager_ScaleBarrierDistanceByPlayerSpeed(float baseDistance) {
     float scale = 1.0f;
     CityLockEngineDirectory *eng = GetEngine();
-    if (!eng->GetSplitScreenManager()->m_isSplitScreen) {
+    if (!eng->GetSplitScreenManager()->m_splitscreenEnabled) {
         if (eng->GetLocalPlayerCountService()->m_count == 1) {
             Vec4f vel = eng->GetPlayerVehicleMgr()->GetPlayerVelocity(0);
             float speed = sqrtf(vel.w * vel.w + vel.y * vel.y + vel.z * vel.z + vel.x * vel.x);

@@ -235,3 +235,96 @@ RaceCheckpointList::~RaceCheckpointList() {
     m_checkpointCount = 0;
     m_routePtr = 0;
 }
+
+// ===========================================================================
+// Consolidated from 000F07F1 (TU23_p2: Felony Spawn & Collision, 3 functions)
+// ===========================================================================
+
+static __forceinline Vec4Ex MakeVec4Ex(float x, float y, float z, float w) {
+    Vec4Ex v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    v.w = w;
+    return v;
+}
+
+static __forceinline Vec4Ex AddVec4Ex(const Vec4Ex &a, const Vec4Ex &b) {
+    Vec4Ex r;
+    r.x = b.x + a.x;
+    r.y = b.y + a.y;
+    r.z = b.z + a.z;
+    r.w = b.w + a.w;
+    return r;
+}
+
+// FUNCTION: DRIVER 0x008027A0 SIZE 0xB7
+void FelonySpawnModelHashTable::CopyFrom(const FelonySpawnModelHashTable &src) {
+    FelonySpawnModelNode *listHead = 0;
+    FelonySpawnModelNode **dstBucket = m_buckets.m_items;
+    for (FelonySpawnModelNode * const *srcBucket = src.m_buckets.m_items,
+             * const *srcEnd = srcBucket + 67;
+         srcBucket != srcEnd;
+         ++srcBucket, ++dstBucket) {
+        for (FelonySpawnModelNode *srcNode = *srcBucket; srcNode != 0; srcNode = srcNode->m_bucketNext) {
+            FelonySpawnModelNode *node = m_poolFreeHead;
+            if (m_poolFreeCount != 0) {
+                FelonySpawnModelNode *nextFree = node->m_bucketNext;
+                new (&node->m_pair) FelonySpawnModelPair(srcNode->m_pair);
+                --m_poolFreeCount;
+                m_poolFreeHead = nextFree;
+            } else {
+                new (&node->m_pair) FelonySpawnModelPair(srcNode->m_pair);
+                ++m_poolFreeHead;
+            }
+            ++m_activeCount;
+            node->m_bucketNext = *dstBucket;
+            node->m_listNext = listHead;
+            *dstBucket = node;
+            listHead = node;
+        }
+    }
+    m_listHead = listHead;
+}
+
+// FUNCTION: DRIVER 0x00804DB0
+GroupTakedownParams FelonyGetaway::BuildGroupTakedownParams() const {
+    GroupTakedownParams out;
+    memcpy(&out, m_groupTakedownParams, sizeof(out));
+    if (m_disableBustingFlag == 0) {
+        if (m_groupTakedownBoostTicks != 0) {
+            out.m_profile = 2;
+            out.m_cooldown = 2.0f;
+        } else {
+            out.m_profile = 1;
+        }
+    } else {
+        if (m_groupTakedownBoostTicks != 0) {
+            out.m_profile = 6;
+            out.m_cooldown = 2.0f;
+        } else {
+            out.m_profile = 5;
+        }
+    }
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0080AA70
+Vec4Ex VehicleFrontBumperQuery::GetFrontBumperWorldPos() {
+    GameVehicle *veh = m_vehicle;
+    Mat44Ex mat;
+    memcpy(&mat, veh->GetWorldMatrixWithMaxAge(1.0f / 30.0f), sizeof(mat));
+    Vec4Ex pos = mat.row3;
+    Vec4Ex localOffset = MakeVec4Ex(0.0f, 0.0f, m_vehicle->GetLength() * 0.5f, 0.0f);
+    pos = AddVec4Ex(pos, mat.TransformVec4(localOffset));
+    return pos;
+}
+
+#include <stddef.h>
+namespace {
+#define DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT(cond, name) typedef char dsf_felony_events_lists_cpp_sa_##name[(cond) ? 1 : -1]
+DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT(sizeof(ExcludedModelList) == 0x18, ExcludedModelList_size);
+DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT(offsetof(ExcludedModelList, m_arr) == 0, ExcludedModelList_m_arr);
+DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT(offsetof(ExcludedModelList, m_count) == 0x14, ExcludedModelList_m_count);
+#undef DSF_FELONY_EVENTS_LISTS_CPP_STATIC_ASSERT
+} // namespace

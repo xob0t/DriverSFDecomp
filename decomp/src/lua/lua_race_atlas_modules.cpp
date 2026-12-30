@@ -72,9 +72,9 @@ void OnlineRaceManagerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -173,10 +173,10 @@ int32_t __cdecl LuaWrap_RaceManager_SetRaceMaxSpeedReductionAfterLeading(lua_Sta
 int32_t __cdecl LuaWrap_RaceManager_AddRacer(lua_State *L) {
     if (Lua_IsGameVehicleUserdata(L, 2) != 0 && lua_isnumber(L, 1) != 0) {
         VehicleHandle veh = Lua_UnwrapGameVehicle(L, 2);
-        if (veh.m_ptr != 0) {
+        if (veh.ptr != 0) {
             uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
             RaceHandle race = GetRaceManager().ptr->FindRaceById(raceId);
-            race.m_ptr->AddRacer(veh.m_ptr);
+            race.m_ptr->AddRacer(veh.ptr);
         }
     }
     return 0;
@@ -186,11 +186,11 @@ int32_t __cdecl LuaWrap_RaceManager_AddRacer(lua_State *L) {
 int32_t __cdecl LuaWrap_RaceManager_RemoveRacer(lua_State *L) {
     if (Lua_IsGameVehicleUserdata(L, 2) != 0 && lua_isnumber(L, 1) != 0) {
         VehicleHandle veh = Lua_UnwrapGameVehicle(L, 2);
-        if (veh.m_ptr != 0) {
+        if (veh.ptr != 0) {
             uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
             RaceHandle race = GetRaceManager().ptr->FindRaceById(raceId);
             if (race.m_ptr != 0) {
-                race.m_ptr->RemoveRacer(veh.m_ptr);
+                race.m_ptr->RemoveRacer(veh.ptr);
             }
         }
     }
@@ -203,12 +203,12 @@ int32_t __cdecl LuaWrap_RaceManager_SwapRacer(lua_State *L) {
         Lua_IsGameVehicleUserdata(L, 2) != 0 &&
         lua_isnumber(L, 1) != 0) {
         VehicleHandle oldVeh = Lua_UnwrapGameVehicle(L, 2);
-        if (oldVeh.m_ptr != 0) {
+        if (oldVeh.ptr != 0) {
             VehicleHandle newVeh = Lua_UnwrapGameVehicle(L, 3);
-            if (newVeh.m_ptr != 0) {
+            if (newVeh.ptr != 0) {
                 uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
                 RaceHandle race = Engine_GetSlot(0x1AA)->FindRaceById(raceId);
-                race.m_ptr->SwapRacer(oldVeh.m_ptr, newVeh.m_ptr);
+                race.m_ptr->SwapRacer(oldVeh.ptr, newVeh.ptr);
             }
         }
     }
@@ -221,10 +221,10 @@ int32_t __cdecl LuaWrap_RaceManager_FreezeRacer(lua_State *L) {
         Lua_IsGameVehicleUserdata(L, 2) != 0 &&
         lua_isnumber(L, 1) != 0) {
         VehicleHandle veh = Lua_UnwrapGameVehicle(L, 2);
-        if (veh.m_ptr != 0) {
+        if (veh.ptr != 0) {
             uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
             RaceHandle race = GetRaceManager().ptr->FindRaceById(raceId);
-            race->FreezeRacer(veh.m_ptr, lua_toboolean(L, 3) != 0);
+            race->FreezeRacer(veh.ptr, lua_toboolean(L, 3) != 0);
         }
     }
     return 0;
@@ -247,10 +247,10 @@ int32_t __cdecl LuaWrap_RaceManager_GetStartCheckpointIndex(lua_State *L) {
 int32_t __cdecl LuaWrap_RaceManager_GetRacerPosition(lua_State *L) {
     if (Lua_IsGameVehicleUserdata(L, 2) != 0 && lua_isnumber(L, 1) != 0) {
         VehicleHandle veh = Lua_UnwrapGameVehicle(L, 2);
-        if (veh.m_ptr != 0) {
+        if (veh.ptr != 0) {
             uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
             RaceHandle race = GetRaceManager().ptr->FindRaceById(raceId);
-            lua_pushinteger(L, race->GetRacerPosition(veh.m_ptr));
+            lua_pushinteger(L, race->GetRacerPosition(veh.ptr));
             return 1;
         }
     }
@@ -302,10 +302,10 @@ int32_t __cdecl LuaWrap_RaceManager_EnableOffRoute(lua_State *L) {
 int32_t __cdecl LuaWrap_RaceManager_RacerCrossedFinishLine(lua_State *L) {
     if (Lua_IsGameVehicleUserdata(L, 2) != 0 && lua_isnumber(L, 1) != 0) {
         VehicleHandle veh = Lua_UnwrapGameVehicle(L, 2);
-        if (veh.m_ptr != 0) {
+        if (veh.ptr != 0) {
             uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
             RaceHandle race = GetRaceManager().ptr->FindRaceById(raceId);
-            race.m_ptr->RacerCrossedFinishLine(veh.m_ptr);
+            race.m_ptr->RacerCrossedFinishLine(veh.ptr);
         }
     }
     return 0;
@@ -318,9 +318,9 @@ void RaceManagerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -454,9 +454,9 @@ void AtlasLuaModuleBase::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -562,9 +562,9 @@ void ProfileSettingsLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = 0;
     m_metatableRegs = 0;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -637,9 +637,9 @@ void DemoLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);
@@ -663,9 +663,9 @@ void InterestingVehicleManagerLuaModule::InitMetadata(lua_State *L) {
     m_propertiesTable = s_propertiesReg;
     m_metatableRegs = s_metatableReg;
     m_instanceMetatableRegs = 0;
-    s_instanceMethods.m_entries = 0;
+    s_instanceMethods.m_tableRef = 0;
     m_instanceMethodsTable = 0;
-    s_instanceProperties.m_entries = 0;
+    s_instanceProperties.m_tableRef = 0;
     m_instancePropertiesTable = 0;
     if (m_instanceMethodsTable != 0) {
         s_instanceMethods.Register(L, m_instanceMethodsTable);

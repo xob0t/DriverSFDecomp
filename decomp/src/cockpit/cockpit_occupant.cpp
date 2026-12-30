@@ -592,3 +592,33 @@ VehicleOccupant::VehicleOccupant() {
     m_cutsceneBlendDur = 0.0f;
     m_field38A = 1;
 }
+
+static __forceinline Vec4f MakeVec4fCtor(float x, float y, float z, float w) {
+    Vec4f v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    v.w = w;
+    return v;
+}
+
+static __forceinline Vec4f ScaleVec(const Vec4f &v, float s) {
+    return MakeVec4fCtor(v.x * s, v.y * s, v.z * s, v.w * s);
+}
+
+// FUNCTION: DRIVER 0x00562890
+void DroppedAccessory::BuildRenderBounds(RenderBoundsBlock *outBounds) {
+    Vec4f axisX = ScaleVec(MakeVec4fCtor(1.0f, 0.0f, 0.0f, 0.0f), 0.2f);
+    Vec4f axisY = ScaleVec(MakeVec4fCtor(0.0f, 1.0f, 0.0f, 0.0f), 0.2f);
+    Vec4f axisZ = ScaleVec(MakeVec4fCtor(0.0f, 0.0f, 1.0f, 0.0f), 0.2f);
+    Vec4f origin = MakeVec4fCtor(m_position.x - 0.1f, m_position.y - 0.1f, m_position.z - 0.1f, m_position.w);
+    outBounds->m_obb.SetOriginAndAxes(origin, axisX, axisY, axisZ);
+    outBounds->m_owner = this;
+    outBounds->m_flags = 0x10u;
+}
+
+// FUNCTION: DRIVER 0x005731E0
+void CharacterBase::DeactivateAnim() {
+    m_animControl.ClearActiveHeaders();
+    m_isActive = 0;
+}

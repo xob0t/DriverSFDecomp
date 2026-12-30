@@ -432,6 +432,307 @@ class FixtureTests(unittest.TestCase):
         issue = next(i for i in self.check()["issues"] if i["code"] == "odr.layout")
         self.assertEqual(issue["type"], "Outer")
 
+    def test_explicit_template_specializations_do_not_collide_in_odr(self):
+        self.write("decomp/include/a.h", """
+            template<class T, int N> struct Pool {
+                typedef T Entry;
+                T items[N];
+            };
+            template<class T> struct Box { T value; };
+        """)
+        self.write("decomp/include/b.h", """
+            template<class T, int N> struct Pool;
+            template<> struct Pool<int, 4> {
+                typedef int Entry;
+                int items[4];
+            };
+            static_assert(sizeof(Pool<int, 4>) == 16, "pool4");
+            template<class T> struct Box;
+            template<> struct Box<short> { short value; };
+            static_assert(offsetof(Box<short>, value) == 0, "box_short");
+        """)
+        self.write("decomp/include/c.h", """
+            template<class T, int N> struct Pool;
+            template<> struct Pool<short, 2> {
+                typedef short Entry;
+                short items[2];
+            };
+            static_assert(sizeof(Pool<short, 2>) == 4, "pool2");
+        """)
+        data = self.check(0)
+        self.assertIn("Pool<int, 4>", data["types"])
+        self.assertIn("Pool<short, 2>", data["types"])
+        self.assertIn("Box<short>", data["types"])
+        self.assertEqual(data["types"]["Pool<int, 4>"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["Box<short>"]["definitions"][0]["checks"], ["value"])
+        self.assertFalse([i for i in data["issues"] if i["code"].startswith("odr.")])
+        # Negative check: conflicting definitions of the same explicit specialization still report ODR.
+        self.write("decomp/include/d.h", """
+            template<class T, int N> struct Pool;
+            template<> struct Pool<int, 4> {
+                typedef int Entry;
+                int items[8];
+            };
+            static_assert(sizeof(Pool<int, 4>) == 32, "pool4_conflict");
+        """)
+        conflict = [i for i in self.check(1)["issues"] if i["code"] == "odr.layout"]
+        self.assertEqual([i["type"] for i in conflict], ["Pool<int, 4>"])
+
+    def test_nested_template_arguments_in_layout_checks(self):
+        self.write("decomp/include/nested.h", """
+            template<class T> struct Node { T value; };
+            template<class T, int N, class NodeT> struct Ring { NodeT nodes[N]; };
+            static_assert(sizeof(Ring<int, 4, Node<int> >) == 16, "ring");
+            static_assert(offsetof(Node<int>, value) == 0, "node");
+        """)
+        data = self.check(0)
+        self.assertEqual(data["types"]["Ring"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["Node"]["definitions"][0]["checks"], ["value"])
+        self.assertNotIn("assert.missing", data["summary"]["counts"])
+
+    def test_dsf_check_size_and_direct_typedef_predicate_enforcement(self):
+        self.write("decomp/include/checks.h", """
+            #include <stddef.h>
+            #define DSF_CHECK_SIZE(T, sz) typedef char dsf_chk_sz_##T[(sizeof(T) == (sz)) ? 1 : -1]
+            #define DSF_CHECK_OFF(T, f, off) typedef char dsf_chk_off_##T##_##f[(offsetof(T, f) == (off)) ? 1 : -1]
+            struct Plain { int x; };
+            struct PlainExpr { int x; int y; };
+            template<class T> struct Box { T value; };
+            struct MsgOk { int x; };
+            struct UncheckedBuf { int x; };
+            template<class T> struct UncheckedTpl { T x; };
+            struct Commented { int x; };
+            struct PtrOnly { int x; };
+            struct AlignOnly { int x; };
+            DSF_CHECK_SIZE(Plain, 4);
+            DSF_CHECK_OFF(Plain, x, 0);
+            DSF_CHECK_SIZE(PlainExpr, (4 + 4));
+            typedef char dsf_chk_box_sz[(sizeof(Box<int>) == (2 + 2)) ? 1 : -1];
+            typedef char dsf_chk_box_off[(offsetof(Box<int>, value) == 0) ? 1 : -1];
+            static_assert(sizeof(MsgOk) == 4, "msg);still_valid");
+            typedef char plain_buf[sizeof(UncheckedBuf)];
+            typedef char tpl_buf[sizeof(UncheckedTpl<int>)];
+            // DSF_CHECK_SIZE(Commented, 4);
+            typedef char ptr_only_chk[(sizeof(PtrOnly *) == 4) ? 1 : -1];
+            typedef char align_only_chk[(__alignof(AlignOnly) == 4) ? 1 : -1];
+        """)
+        data = self.check(0)
+        self.assertEqual(data["types"]["Plain"]["definitions"][0]["checks"], ["sizeof", "x"])
+        self.assertEqual(data["types"]["PlainExpr"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["Box"]["definitions"][0]["checks"], ["sizeof", "value"])
+        self.assertEqual(data["types"]["MsgOk"]["definitions"][0]["checks"], ["sizeof"])
+        missing = {i["type"] for i in data["issues"] if i["code"] == "assert.missing"}
+        self.assertEqual(missing, {"UncheckedBuf", "UncheckedTpl", "Commented", "PtrOnly", "AlignOnly"})
+
+    def test_header_scoped_assertion_typedefs_excluded_without_hiding_real_char1(self):
+        self.write("decomp/include/a.h", """
+            #define DSF_MOD_A_STATIC_ASSERT(cond, name) typedef char dsf_mod_a_sa_##name[(cond) ? 1 : -1]
+            #define DSF_CHECK_SIZE(T, sz) typedef char dsf_chk_sz_##T[(sizeof(T) == (sz)) ? 1 : -1]
+            struct Alpha { int x; };
+            template<class T> struct DepBox {
+                T x;
+                typedef char dep_assert[sizeof(T) == 4 ? 1 : -1];
+            };
+            DSF_MOD_A_STATIC_ASSERT(sizeof(Alpha) == 4, alpha_size);
+            DSF_CHECK_SIZE(Alpha, 4);
+            typedef char SharedAssertName[(sizeof(Alpha) == 4) ? 1 : -1];
+            typedef char FlippedAssert[!(sizeof(Alpha) == 4) ? -1 : 1];
+            typedef char check_real[1];
+            typedef char real_plus[true ? +1 : +1];
+            typedef char real_zero[true ? 1 : 0];
+        """)
+        self.write("decomp/include/b.h", """
+            struct Beta { short x; };
+            typedef char SharedAssertName[(sizeof(Beta) == 2) ? 1 : -1];
+            typedef char check_real[2];
+        """)
+        data = self.check(1)
+        assert_names = {d["name"] for d in data["assertion_typedefs"]}
+        self.assertTrue({"dsf_mod_a_sa_alpha_size", "dsf_chk_sz_Alpha",
+                         "SharedAssertName", "FlippedAssert", "DepBox::dep_assert"} <= assert_names)
+        for hidden in ("dsf_mod_a_sa_alpha_size", "dsf_chk_sz_Alpha",
+                       "SharedAssertName", "FlippedAssert", "DepBox::dep_assert"):
+            self.assertNotIn(hidden, data["types"])
+        for kept in ("check_real", "real_plus", "real_zero"):
+            self.assertIn(kept, data["types"])
+        odr = [i for i in data["issues"] if i["code"].startswith("odr.")]
+        self.assertEqual([(i["code"], i["type"]) for i in odr], [("odr.typedef", "check_real")])
+
+    def test_same_header_typedef_alias_layout_checks(self):
+        self.write("decomp/include/base.h", "struct CrossHdr { int x; };")
+        self.write("decomp/include/aliases.h", """
+            #include <stddef.h>
+            #include "base.h"
+            #define DSF_ALIAS_STATIC_ASSERT(cond, name) typedef char dsf_alias_sa_##name[(cond) ? 1 : -1]
+            template<class T, int N> struct FixedList { T items[N]; int count; };
+            typedef FixedList<int, 4> IntList4;
+            struct Holder {
+                int tag;
+                typedef FixedList<short, 2> ShortList2;
+            };
+            DSF_ALIAS_STATIC_ASSERT(sizeof(Holder) == 4, holder_sz);
+            DSF_ALIAS_STATIC_ASSERT(sizeof(IntList4) == 20, list_sz);
+            DSF_ALIAS_STATIC_ASSERT(offsetof(IntList4, count) == 16, list_cnt);
+            DSF_ALIAS_STATIC_ASSERT(sizeof(Holder::ShortList2) == 8, short_list_sz);
+
+            struct Named { int x; };
+            typedef Named NamedAlias;
+            DSF_ALIAS_STATIC_ASSERT(sizeof(NamedAlias) == 4, named_sz);
+
+            struct PtrOnly { int x; };
+            typedef PtrOnly *PtrAlias;
+            DSF_ALIAS_STATIC_ASSERT(sizeof(PtrAlias) == 4, ptr_sz);
+
+            struct ArrOnly { int x; };
+            typedef ArrOnly ArrAlias[2];
+            DSF_ALIAS_STATIC_ASSERT(sizeof(ArrAlias) == 8, arr_sz);
+
+            struct GlobalDup { int x; };
+            namespace ns {
+                struct GlobalDup { short x; };
+                typedef GlobalDup NsAlias;
+            }
+            DSF_ALIAS_STATIC_ASSERT(sizeof(ns::NsAlias) == 2, ns_dup_sz);
+
+            template<class T> struct SpecBox { T v; };
+            template<> struct SpecBox<short> { short v; };
+            typedef SpecBox<short> ShortSpecBox;
+            DSF_ALIAS_STATIC_ASSERT(sizeof(ShortSpecBox) == 2, spec_sz);
+
+            typedef CrossHdr CrossAlias;
+            DSF_ALIAS_STATIC_ASSERT(sizeof(CrossAlias) == 4, cross_sz);
+        """)
+        data = self.check(0)
+        self.assertEqual(data["types"]["FixedList"]["definitions"][0]["checks"], ["count", "sizeof"])
+        self.assertEqual(data["types"]["Named"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["ns::GlobalDup"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["SpecBox<short>"]["definitions"][0]["checks"], ["sizeof"])
+        missing = {i["type"] for i in data["issues"] if i["code"] == "assert.missing"}
+        self.assertEqual(missing, {"PtrOnly", "ArrOnly", "GlobalDup", "SpecBox", "CrossHdr"})
+
+    def test_void_pointer_array_refinements_and_negative_bounds(self):
+        self.write("decomp/include/arrays.h", """
+            #include <stdint.h>
+            struct Node;
+            typedef int *IntPtr;
+            struct View {
+                Node *items[4];
+                Node *grid[2][4];
+                void *raw_items[4];
+                Node **double_ptrs[4];
+                IntPtr *hidden_double[4];
+                Node (*ptr_to_arr)[4];
+                uint32_t scalars[4];
+                Node *wrong_len[2];
+                Node *flat_len[8];
+            };
+            static_assert(sizeof(View) == 156, "view");
+        """)
+        self.symbols(
+            field("View", "items", 0, "void *[4]", 16),
+            field("View", "grid", 16, "void *[0x2][0x4]", 32),
+            field("View", "raw_items", 48, "Node *[4]", 16),
+            field("View", "double_ptrs", 64, "void *[4]", 16),
+            field("View", "hidden_double", 80, "void *[4]", 16),
+            field("View", "ptr_to_arr", 96, "void *[4]", 16),
+            field("View", "scalars", 100, "void *[4]", 16),
+            field("View", "wrong_len", 116, "void *[4]", 16),
+            field("View", "flat_len", 124, "void *[2][4]", 32),
+        )
+        data = self.check(1)
+        by_field = [(i["field"], i["code"], i["severity"])
+                    for i in data["issues"] if i["code"].startswith("field.")]
+        self.assertCountEqual(by_field, [
+            ("items", "field.refinement", "warning"),
+            ("grid", "field.refinement", "warning"),
+            ("raw_items", "field.refinement", "warning"),
+            ("double_ptrs", "field.type", "error"),
+            ("hidden_double", "field.type", "error"),
+            ("ptr_to_arr", "field.type", "error"),
+            ("ptr_to_arr", "field.size", "error"),
+            ("scalars", "field.type", "error"),
+            ("wrong_len", "field.type", "error"),
+            ("wrong_len", "field.size", "error"),
+            ("flat_len", "field.type", "error"),
+        ])
+
+    def test_partial_specialization_layout_checks_and_negative_controls(self):
+        self.write("decomp/include/primary.h", """
+            template<class T, int N> struct Pool { T items[N]; int count; };
+            template<class T> struct Box { T value; int tag; };
+        """)
+        # Checked partial specialization (mirrors ZapVehiclePool.h): must NOT be in headers_without_checks.
+        self.write("decomp/include/checked_partial.h", """
+            #include "primary.h"
+            #define DSF_LAYOUT_ASSERT(cond, name) typedef char dsf_la_##name[(cond) ? 1 : -1]
+            struct Vehicle;
+            template<int Capacity> struct Pool<Vehicle *, Capacity> {
+                Vehicle *items[Capacity];
+                int count;
+            };
+            DSF_LAYOUT_ASSERT(sizeof(Pool<Vehicle *, 15>) == 64, veh_pool_15);
+            DSF_LAYOUT_ASSERT(sizeof(Pool<Vehicle *, 16>) == 68, veh_pool_16);
+        """)
+        # Unchecked partial specialization: MUST stay flagged in headers_without_checks & assert.missing.
+        self.write("decomp/include/unchecked_partial.h", """
+            #include "primary.h"
+            struct Ghost;
+            template<int Capacity> struct Pool<Ghost *, Capacity> {
+                Ghost *items[Capacity];
+                int count;
+            };
+            typedef char plain_buf[sizeof(Pool<Ghost *, 4>)];
+            typedef char ptr_only[(sizeof(Pool<Ghost *, 4> *) == 4) ? 1 : -1];
+            // static_assert(sizeof(Pool<Ghost *, 4>) == 20, "commented");
+            #if 0
+            static_assert(sizeof(Pool<Ghost *, 4>) == 20, "disabled");
+            #endif
+        """)
+        # Partial ordering, explicit spec, primary-only assert, typedef alias, and namespaces.
+        self.write("decomp/include/ordering_partial.h", """
+            #include <stddef.h>
+            #include "primary.h"
+            template<class T, int N> struct Pool<T *, N> { T *items[N]; int count; };
+            template<int N> struct Pool<int *, N> { int *items[N]; int count; };
+            template<int N> struct Pool<short *, N> { short *items[N]; int count; };
+            template<int N> struct Pool<char *, N> { char *items[N]; int count; };
+            template<> struct Pool<char *, 4> { char *items[4]; int count; };
+            // Instantiates Pool<int *, N> ONLY (more specialized than Pool<T *, N>).
+            static_assert(sizeof(Pool<int *, 4>) == 20, "int_ptr_partial");
+            // Instantiates primary Pool<float, 4> ONLY (no partial specialization).
+            static_assert(sizeof(Pool<float, 4>) == 20, "primary_only");
+            // Instantiates explicit specialization Pool<char *, 4> ONLY (not Pool<char *, N>).
+            static_assert(sizeof(Pool<char *, 4>) == 20, "explicit_only");
+            // Typedef alias to partial specialization.
+            typedef Pool<short *, 3> ShortPool3;
+            static_assert(sizeof(ShortPool3) == 16, "short_alias");
+            // Namespaced partial specialization with offsetof check vs unchecked global sibling.
+            template<class T> struct Box<T *> { T *value; int tag; };
+            namespace ns {
+                template<class T> struct Box { T value; int tag; };
+                template<class T> struct Box<T *> { T *value; int tag; };
+                static_assert(offsetof(Box<int *>, tag) == 4, "ns_box_off");
+            }
+        """)
+        data = self.check(0)
+        self.assertEqual(data["summary"]["headers_without_checks"],
+                         ["decomp/include/primary.h", "decomp/include/unchecked_partial.h"])
+        self.assertEqual(data["types"]["Pool<Vehicle *, Capacity>"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["Pool<int *, N>"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["Pool<short *, N>"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["Pool<char *, 4>"]["definitions"][0]["checks"], ["sizeof"])
+        self.assertEqual(data["types"]["ns::Box<T *>"]["definitions"][0]["checks"], ["tag"])
+        missing = {i["type"] for i in data["issues"] if i["code"] == "assert.missing"}
+        self.assertTrue({
+            "Pool<Ghost *, Capacity>",
+            "Pool<T *, N>",
+            "Pool<char *, N>",
+            "Box<T *>",
+        } <= missing, missing)
+        for checked in ("Pool<Vehicle *, Capacity>", "Pool<int *, N>", "Pool<short *, N>",
+                        "Pool<char *, 4>", "ns::Box<T *>"):
+            self.assertNotIn(checked, missing)
+
     def test_parse_errors_fail_closed(self):
         self.write("decomp/include/broken.h", 'struct X { int value; }; static_assert(sizeof(X)==8, "x");')
         data = json.loads(self.cli("--check", "--json", status=1))
@@ -459,6 +760,12 @@ class RepositoryTests(unittest.TestCase):
             entry = self.data["types"][name]
             self.assertTrue(entry["symbols"], name)
             self.assertTrue(any(d["path"].startswith("decomp/") for d in entry["definitions"]), name)
+
+        self.assertEqual(self.data["summary"]["headers_without_checks"], [])
+        self.assertEqual(
+            self.data["types"]["FixedPoolList<GameVehicle *, Capacity>"]["definitions"][0]["checks"],
+            ["sizeof"],
+        )
 
     def test_all_engine_slots_and_constants(self):
         engine = self.data["types"]["Engine"]

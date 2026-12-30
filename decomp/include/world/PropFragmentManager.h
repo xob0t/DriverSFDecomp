@@ -11,22 +11,11 @@ struct VehiclePtr {
     void *m_ptr;
 };
 
-struct OwnerTag {
-    uint32_t m_id;
-};
-
-struct RenderListSentinel {
-    RenderListSentinel *m_next;
-    RenderListSentinel *m_prev;
-};
+#include "world/RenderListSentinel.h"
+#include "world/PropFragmentCommon.h"
 
 extern RenderListSentinel g_VehicleShadowManager_ListHead;
 extern void __cdecl PropFragmentManager_RenderCallback();
-
-class IPropSystemListenerBase {
-public:
-    virtual ~IPropSystemListenerBase() {}
-};
 
 class RenderListLinkBase {
 public:
@@ -41,6 +30,11 @@ public:
         g_VehicleShadowManager_ListHead.m_prev->m_next = reinterpret_cast<RenderListSentinel *>(this);
         g_VehicleShadowManager_ListHead.m_prev = reinterpret_cast<RenderListSentinel *>(this);
     }
+
+    ~RenderListLinkBase() {
+        m_prev->m_next = m_next;
+        m_next->m_prev = m_prev;
+    }
 };
 
 class ShiftRenderableNodeBase : public RenderListLinkBase {
@@ -50,13 +44,21 @@ public:
     virtual ~ShiftRenderableNodeBase() {}
 };
 
-struct StaticPropFragment {
-    uint64_t m_alignForce; // +0x00
-    uint8_t  m_pad08[0x48];
-    uint32_t m_ownerTag;   // +0x50 (node + 0x58)
-    uint32_t m_pad54;      // total 0x58
+struct StaticPropFragmentDesc;
+struct FragmentRenderSubmission;
 
+struct StaticPropFragment {
+    Mat44fEx m_worldMat;      // +0x00 (0x40 bytes)
+    uint64_t m_modelUid;      // +0x40
+    int32_t  m_modelUidIndex; // +0x48
+    uint8_t  m_flag4C;        // +0x4C
+    uint8_t  m_pad4D[3];      // +0x4D
+    uint32_t m_ownerTag;      // +0x50 (node + 0x58)
+    int32_t  m_isExpired;     // +0x54 (total 0x58)
+
+    bool8_t Init(const StaticPropFragmentDesc *desc);
     void MarkExpired();
+    void BuildRenderSubmission(FragmentRenderSubmission *outSub);
 };
 
 struct VehiclePartFragment : public PhysicsPropFragment {
@@ -94,6 +96,7 @@ struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5>
     __forceinline VehiclePartFragmentPool() {}
     void ClearVehicleParts();
     Node *AllocVehiclePartNodeCopy(const VehiclePartFragment &val);
+    void SpliceNodeBefore(Iter pos, VehiclePartFragmentPool *src, Iter node);
 };
 
 class PropFragmentManager : public IPropSystemListenerBase, public ShiftRenderableNodeBase {
@@ -147,5 +150,11 @@ PROP_FRAGMENT_MANAGER_STATIC_ASSERT(offsetof(PropFragmentManager, m_activeImpact
 PROP_FRAGMENT_MANAGER_STATIC_ASSERT(offsetof(PropFragmentManager, m_suppressVehicleUnregister) == 0x501C, suppress_vehicle_unregister);
 #endif
 #undef PROP_FRAGMENT_MANAGER_STATIC_ASSERT
+
+#define DSF_PROP_FRAG_MGR_STATIC_ASSERT(cond, name) typedef char dsf_prop_frag_mgr_sa_##name[(cond) ? 1 : -1]
+DSF_PROP_FRAG_MGR_STATIC_ASSERT(sizeof(StaticPropFragment) == 0x58, StaticPropFragment_size);
+DSF_PROP_FRAG_MGR_STATIC_ASSERT(offsetof(StaticPropFragment, m_worldMat) == 0, StaticPropFragment_m_worldMat);
+DSF_PROP_FRAG_MGR_STATIC_ASSERT(offsetof(StaticPropFragment, m_ownerTag) == 0x50, StaticPropFragment_m_ownerTag);
+#undef DSF_PROP_FRAG_MGR_STATIC_ASSERT
 
 #endif // DSF_WORLD_PROP_FRAGMENT_MANAGER_H

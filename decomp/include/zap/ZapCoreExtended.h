@@ -44,15 +44,7 @@ static inline Vec4f Vec4Make(float vx, float vy, float vz, float vw) {
     return v;
 }
 
-struct Vec4fInit : public Vec4f {
-    Vec4fInit() {}
-    Vec4fInit(float vx, float vy, float vz, float vw) {
-        x = vx;
-        y = vy;
-        z = vz;
-        w = vw;
-    }
-};
+#include "common/Vec4fInit.h"
 
 struct ZapLevel {
     static const ZapLevel Zero;
@@ -100,17 +92,15 @@ typedef WeakHandle<GameVehicle> GameVehicleHandle;
 typedef WeakHandle<Camera>      CameraHandle;
 typedef WeakHandle<SNV>         SNVHandle;
 
-struct SpatialRoadProxy {
-    uint8_t      m_pad_00[0x78];
-    RoadSegment *m_roadSegment; // +0x78
-};
+#include "ai/PtrHandleArg.h"
+#include "world/SpatialRoadProxy.h"
 
 #include "zap/ZapVisualComponent.h"
 
 class GameVehicle {
 public:
     void *m_vftable; // +0x00
-    WeakHandle<SpatialRoadProxy> GetSpatialRoadProxy() const;
+    PtrHandleArg<SpatialRoadProxy> GetSpatialRoadProxy() const;
     bool IsActive() const;
     const Mat44f *GetWorldMatrix();
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
@@ -138,11 +128,7 @@ public:
 
 class Camera {
 public:
-    uint8_t m_pad_000[0x4BC];
-    float   m_zapTargetHeight; // +0x4BC
-    float   m_orbitYawRad;     // +0x4C0
-    uint8_t m_pad_4C4[0x20];
-    bool    m_zapHeightDirty;  // +0x4E4
+    uint32_t m_pad_000[0x82]; // +0x000..+0x207 (PC 1.04 Camera sizeof == 0x208, align 4)
 
     const Mat44f &GetMatrix() const;
     void SetPrevMatrix(const Mat44f &mat);
@@ -150,15 +136,22 @@ public:
     float GetFarZ() const;
     void SetNearZ(float z);
     void SetFarZ(float z);
-
-    void SetZapTargetHeight(float h) {
-        m_zapTargetHeight = h;
-        m_zapHeightDirty = true;
-    }
 };
 
-// ZapTransitionEnterL0.h supplies the public Camera base. Only the base is used here.
-class ZapCamera : public Camera {};
+class ZapCamera : public Camera {
+public:
+    uint8_t m_pad_208[0x2B4]; // +0x208..+0x4BB
+    float   m_param4BC;       // +0x4BC
+    float   m_orbitYawRad;    // +0x4C0
+    uint8_t m_pad_4C4[0x20];
+    bool8_t m_flag4E4;        // +0x4E4
+    uint8_t m_pad_4E5[0x17];  // +0x4E5..+0x4FB (PC 1.04 0x00D48041: pool 0x20 size 0x4FC)
+
+    void SetZapTargetHeight(float h) {
+        m_param4BC = h;
+        m_flag4E4 = 1;
+    }
+};
 
 class ShiftCoronaRenderer {
 public:
@@ -183,6 +176,8 @@ DSF_STATIC_ASSERT(sizeof(CityStateSlot) == 0x2EB0, CityStateSlot_size);
 class SoundTransitionAmbienceService {
 public:
     void PlayZapZoomDeniedSound(bool isZoomOut);
+    void OnZapTargetLevelChanged(int32_t level, int32_t localId);
+    void OnZapModeChanged(bool8_t isPointTracking, int32_t localId);
 };
 
 class MinimapMarkerManager {
@@ -202,8 +197,22 @@ public:
     int32_t m_trafficVehicleIndex; // +0xC0
 };
 
+class NetObjectMgrBase;
+class NetReplicatedObject;
+class NetMsgBase;
+template <typename T> struct ObjPtrHandle;
+
 class NetworkController {
 public:
+    void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
+    void UnregisterObjectManager(uint8_t typeTag);
+    void UnregisterObjectByPointer(NetReplicatedObject *obj);
+    void DestroyObjectImmediate(NetReplicatedObject *obj);
+    void DestroyObjectQueued(NetReplicatedObject *obj);
+    void MigrateSNOToLocal(int32_t snoId);
+    void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
+    void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
+    void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
     void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
 };
 
@@ -275,6 +284,7 @@ public:
 
     uint8_t        m_pad_04[0x04];
     MenuSceneNode *m_sceneNode; // +0x08
+    uint8_t        m_pad_0C[0x24]; // +0x0C..+0x2F (PC 1.04 sizeof == 0x30)
 };
 
 class OnlineIconManager {
@@ -478,18 +488,7 @@ public:
 DSF_STATIC_ASSERT(sizeof(ZapInputController) == 0x44, ZapInputController_size);
 
 // ---- AsymmetricFloatFilter ----
-struct AsymmetricFloatFilter {
-    float m_current;  // +0x00
-    float m_target;   // +0x04
-    float m_lerpUp;   // +0x08
-    float m_lerpDown; // +0x0C
-
-    void StepTo(float target) {
-        m_target = target;
-        float rate = (target - m_current > 0.0f) ? m_lerpUp : m_lerpDown;
-        m_current = m_current - (m_current - target) * rate;
-    }
-};
+#include "zap/AsymmetricFloatFilter.h"
 
 // ---- ZapAttackController ----
 struct ZapAttackPayload {
@@ -950,5 +949,46 @@ public:
         float snapRadius,
         bool8_t flag);
 };
+
+#define DSF_ZAP_CORE_EXT_STATIC_ASSERT(cond, name) typedef char dsf_zap_core_ext_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(NetMsg_ZapAttackTargetState) == 0x10, NetMsg_ZapAttackTargetState_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackTargetState, m_vftable) == 0, NetMsg_ZapAttackTargetState_m_vftable);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackTargetState, m_msgId) == 4, NetMsg_ZapAttackTargetState_m_msgId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackTargetState, m_targetSnvId) == 8, NetMsg_ZapAttackTargetState_m_targetSnvId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackTargetState, m_stateByte) == 0xC, NetMsg_ZapAttackTargetState_m_stateByte);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(CameraSweepResult) == 0x68, CameraSweepResult_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(CameraSweepResult, m_data) == 0, CameraSweepResult_m_data);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(CameraSweepResult, m_hit) == 0x64, CameraSweepResult_m_hit);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(ZapCameraShakeSub) == 0x40, ZapCameraShakeSub_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapCameraShakeSub, m_cameraShakeX) == 0x38, ZapCameraShakeSub_m_cameraShakeX);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapCameraShakeSub, m_cameraShakeY) == 0x3C, ZapCameraShakeSub_m_cameraShakeY);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(SpatialRoadProxy, m_roadSegment) == 0x78, SpatialRoadProxy_m_roadSegment);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(Camera) == 0x208, Camera_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(ZapCamera) == 0x4FC, ZapCamera_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapCamera, m_param4BC) == 0x4BC, ZapCamera_m_param4BC);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapCamera, m_orbitYawRad) == 0x4C0, ZapCamera_m_orbitYawRad);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapCamera, m_flag4E4) == 0x4E4, ZapCamera_m_flag4E4);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(SNV, m_snvId) == 0x10, SNV_m_snvId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(SNV, m_trafficLaneTrackId) == 0xBC, SNV_m_trafficLaneTrackId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(SNV, m_trafficVehicleIndex) == 0xC0, SNV_m_trafficVehicleIndex);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(SpriteNode, m_spriteRes) == 0x1C, SpriteNode_m_spriteRes);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(MenuSceneNode, m_layout) == 0x280, MenuSceneNode_m_layout);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapAttackPayload, m_byte0) == 0, ZapAttackPayload_m_byte0);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapAttackPayload, m_byte1) == 0x1, ZapAttackPayload_m_byte1);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(ZapAttackPayload, m_float4) == 0x4, ZapAttackPayload_m_float4);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(NetMsg_ZapAttackAction) == 0x1C, NetMsg_ZapAttackAction_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_vftable) == 0, NetMsg_ZapAttackAction_m_vftable);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_msgId) == 0x4, NetMsg_ZapAttackAction_m_msgId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_attackType) == 0x8, NetMsg_ZapAttackAction_m_attackType);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_targetSnvId) == 0xC, NetMsg_ZapAttackAction_m_targetSnvId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_trafficLaneTrackId) == 0x10, NetMsg_ZapAttackAction_m_trafficLaneTrackId);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_trafficVehicleIndex) == 0x14, NetMsg_ZapAttackAction_m_trafficVehicleIndex);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_payload0) == 0x18, NetMsg_ZapAttackAction_m_payload0);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_payload1) == 0x19, NetMsg_ZapAttackAction_m_payload1);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(NetMsg_ZapAttackAction, m_payloadPct) == 0x1A, NetMsg_ZapAttackAction_m_payloadPct);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(RoadProjectionQuery) == 0x8, RoadProjectionQuery_size);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(offsetof(RoadProjectionQuery, m_radius) == 0, RoadProjectionQuery_m_radius);
+DSF_ZAP_CORE_EXT_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+#undef DSF_ZAP_CORE_EXT_STATIC_ASSERT
 
 #endif // DSF_SPIKE_ZAP_REM_A_H

@@ -2,6 +2,7 @@
 #define DSF_SPIKE_VEHICLE_SPEC_VSCT_H
 
 #include "dsf_decomp.h"
+#include "ai/AIVec4.h"
 #include "vehicle/VehicleProvider.h"
 
 struct VsctRecord {
@@ -266,7 +267,9 @@ public:
     Vec4f                            m_comOffset;                     // +0x35F0..+0x35FF
     uint8_t                          m_pad_3600[0x284];               // +0x3600..+0x3883
     float                            m_wheelRestY_3884;               // +0x3884
-    uint8_t                          m_pad_3888[0x358];               // +0x3888..+0x3BDF
+    uint8_t                          m_pad_3888[0x78];                // +0x3888..+0x38FF
+    AIVec4                           m_wheelGroundOffsets[8];         // +0x3900..+0x397F
+    uint8_t                          m_pad_3980[0x260];               // +0x3980..+0x3BDF
     VehicleLodRenderList             m_lodRenderLists[3];             // +0x3BE0..+0x44DF
     uint8_t                          m_pad_44E0[0x70];                // +0x44E0..+0x454F
     VehicleLodRenderList            *m_activeLodRenderList;           // +0x4550
@@ -298,6 +301,7 @@ public:
     uint32_t                         m_wheelCount;                    // +0x48F4
     uint8_t                          m_pad_48F8[0x3F];                // +0x48F8..+0x4936
     bool8_t                          m_wheelPresent[8];               // +0x4937..+0x493E
+    uint8_t                          m_pad_493F[0x81];                // +0x493F..+0x49BF (PC 1.04 0x008914C0: new(0x49C0))
 
     CVehicleSpecification();
     __declspec(noinline) virtual ~CVehicleSpecification();
@@ -395,6 +399,43 @@ DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleSubMeshRegion) == 0x30, Vehicl
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSubMeshRegion, regionMask) == 0x24, VehicleSubMeshRegion_regionMask);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleLodRenderList) == 0x300, VehicleLodRenderList_size);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleLodRenderList, entries) == 0, VehicleLodRenderList_entries);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(EngineInstance, m_vehicleProvider) == 0x780, EngineInstance_m_vehicleProvider);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(ChunkReader) == 0x5618, ChunkReader_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_vftable) == 0, ChunkReader_m_vftable);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_sourceMode) == 0x4, ChunkReader_m_sourceMode);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_entries) == 0x8, ChunkReader_m_entries);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_entryCount) == 0x44C8, ChunkReader_m_entryCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_payloadPtrs) == 0x44CC, ChunkReader_m_payloadPtrs);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_ptrCount) == 0x55FC, ChunkReader_m_ptrCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_fileHandle) == 0x5600, ChunkReader_m_fileHandle);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_parentReader) == 0x5604, ChunkReader_m_parentReader);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_parentEntryIndex) == 0x5608, ChunkReader_m_parentEntryIndex);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_childRefcount) == 0x560C, ChunkReader_m_childRefcount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_asyncState) == 0x5610, ChunkReader_m_asyncState);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_headerReadFlag) == 0x5614, ChunkReader_m_headerReadFlag);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_openSucceeded) == 0x5615, ChunkReader_m_openSucceeded);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelHeader, version) == 0xC, VehicleModelHeader_version);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelHeader, nodeCount) == 0x10, VehicleModelHeader_nodeCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelHeader, modelId) == 0x14, VehicleModelHeader_modelId);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelSubHeader, attachmentCount) == 0x28, VehicleModelSubHeader_attachmentCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelSubHeader, hingeCount) == 0x2A, VehicleModelSubHeader_hingeCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelSubHeader, deformableCount) == 0x2B, VehicleModelSubHeader_deformableCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelSubHeader, locatorCount) == 0x30, VehicleModelSubHeader_locatorCount);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleModelSubHeader, rootNodes) == 0x60, VehicleModelSubHeader_rootNodes);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorOut, position) == 0, VehicleCameraLocatorOut_position);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorOut, direction) == 0x10, VehicleCameraLocatorOut_direction);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorOut, fov) == 0x20, VehicleCameraLocatorOut_fov);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorOut, nodeIndex) == 0x24, VehicleCameraLocatorOut_nodeIndex);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleCameraLocatorOut, valid) == 0x28, VehicleCameraLocatorOut_valid);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(DashGaugesSlot) == 0x98, DashGaugesSlot_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(DashGaugesSlot, m_needleValues) == 0, DashGaugesSlot_m_needleValues);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(DashGaugesSlot, m_digitalUvOffsets) == 0x1C, DashGaugesSlot_m_digitalUvOffsets);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(DashGaugesSlot, m_attachedPhysicsVehicle) == 0x8C, DashGaugesSlot_m_attachedPhysicsVehicle);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(DashGaugesSlot, m_smoothedRpm) == 0x90, DashGaugesSlot_m_smoothedRpm);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(DashGaugesSlot, m_lightsOrDimFlag) == 0x94, DashGaugesSlot_m_lightsOrDimFlag);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(CVehicleSpecification) == 0x49C0, CVehicleSpecification_size);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(CVehicleSpecification, m_comOffset) == 0x35F0, CVehicleSpecification_comOffset);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(CVehicleSpecification, m_wheelCount) == 0x48F4, CVehicleSpecification_wheelCount);
 #undef DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT
 
 #endif // DSF_SPIKE_VEHICLE_SPEC_VSCT_H

@@ -51,14 +51,7 @@ public:
 
 #include "zap/ZapVisualComponent.h"
 
-class ZapCallbackMgr {
-public:
-    void               **m_vftable;            // +0x00, 0x00E2DA10
-    PlayerZapController *m_owner;              // +0x04, set via slot +4 at 0x007CBAAC
-    uint8_t              m_callbackCtx[0x20];  // +0x08, cleared by 0x007AD2E0
-
-    void OnExitZapCB(GameVehicleHandle vehicle, bool skipFlag);
-};
+#include "zap/ZapCallbackMgr.h"
 
 class ZapTimeControllerFull : public ZapComponentBaseV {
 public:
@@ -188,5 +181,8 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(PlayerZapController, m_spawnController) == 0xB
 DSF_DECOMP_STATIC_ASSERT(offsetof(PlayerZapController, m_settings) == 0xB58, off_settings);
 DSF_DECOMP_STATIC_ASSERT(offsetof(PlayerZapController, m_localId) == 0xED8, off_localid);
 DSF_DECOMP_STATIC_ASSERT(offsetof(PlayerZapController, m_zapCamera) == 0xEDC, off_cam);
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(ZapCamera, m_localId) == 0x4E0, zap_cam_local_id);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ZapCamera, m_cameraCollisionEnabled) == 0x4E6, zap_cam_col_enabled);
 
 #endif // DSF_DECOMP_PLAYER_ZAP_CONTROLLER_H

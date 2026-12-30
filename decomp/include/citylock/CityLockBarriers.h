@@ -1,7 +1,13 @@
 #ifndef DSF_DECOMP_CITYLOCK_BARRIERS_H
 #define DSF_DECOMP_CITYLOCK_BARRIERS_H
 
+#ifndef _HAS_EXCEPTIONS
+#define _HAS_EXCEPTIONS 0
+#endif
 #include "citylock/CityLockMask.h"
+#include "ai/AIVec4.h"
+#include "ai/AIDrivingParams.h"
+#include <algorithm>
 #include "dsf_decomp.h"
 #include "citylock/RouteArrowsManager.h"
 #include "common/RoadSplineSpan.h"
@@ -11,7 +17,7 @@
 
 #define DSF_ASSERT(expr) __assume(expr)
 
-inline void * __cdecl operator new(size_t, void *p) { return p; }
+#include <new>
 
 struct Vec4fInit {
     float x;
@@ -141,8 +147,8 @@ static inline CityLockEngine *GetEngine() {
 }
 
 struct ShaderParamKey {
-    uint32_t m_type;
-    uint32_t m_constId;
+    uint32_t type;
+    uint32_t id;
 };
 
 struct ShaderParamBlock {
@@ -155,8 +161,8 @@ struct ShaderParamBlock {
         ShaderParamKey *key = &m_keys[m_count];
         Vec4f *dst = &m_values[m_count];
         *dst = val;
-        key->m_type = 3;
-        key->m_constId = constId;
+        key->type = 3;
+        key->id = constId;
         m_count++;
     }
 
@@ -251,6 +257,305 @@ DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierDesc, m_pos) == 0, 
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierDesc, m_dir) == 0x10, CityLockBarrierDesc_m_dir);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBarrierDesc, m_width) == 0x20, CityLockBarrierDesc_m_width);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadChunk) == 0x34, RoadChunk_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBoundaryGeometryProvider, m_active) == 0x10, CityLockBoundaryGeometryProvider_m_active);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockRoadMaskProvider, m_roadMask) == 0x0C, CityLockRoadMaskProvider_m_roadMask);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockRoadMaskProvider, m_roadMaskSize) == 0x10, CityLockRoadMaskProvider_m_roadMaskSize);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockRoadMaskProvider, m_active) == 0x14, CityLockRoadMaskProvider_m_active);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_cityLockBoundaryGeometryProvider) == 0x1D0, CityLockEngine_m_cityLockBoundaryGeometryProvider);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_cityLockRoadMaskProvider) == 0x1D4, CityLockEngine_m_cityLockRoadMaskProvider);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_spoolSystem) == 0x204, CityLockEngine_m_spoolSystem);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_soundProgressionService) == 0x284, CityLockEngine_m_soundProgressionService);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_cityLockManager) == 0x68C, CityLockEngine_m_cityLockManager);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_minimapMarkerManager) == 0x764, CityLockEngine_m_minimapMarkerManager);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LineSegmentQueryResult) == 0x98, LineSegmentQueryResult_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQueryResult, m_base) == 0, LineSegmentQueryResult_m_base);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQueryResult, m_extCount) == 0x74, LineSegmentQueryResult_m_extCount);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQueryResult, m_extVec0) == 0x78, LineSegmentQueryResult_m_extVec0);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQueryResult, m_extVec1) == 0x88, LineSegmentQueryResult_m_extVec1);
+
+// ===========================================================================
+// Consolidated TU23_p1 RoadSpawn & Felony Chase/Timer Leaves (000F07F0)
+// ===========================================================================
+
+extern float __cdecl Math_FastSin(float angle);
+
+struct Mat44fOps : public Mat44f {
+    void SetIdentity();
+};
+
+// ---------------------------------------------------------------------------
+// LaneIntervalEvent & STL sort helpers (0x007F9090, 0x007F9110, 0x007F9310, 0x007F93F0)
+// ---------------------------------------------------------------------------
+struct LaneIntervalEvent {
+    float   m_s;    // +0x00
+    int32_t m_type; // +0x04
+
+    bool operator<(const LaneIntervalEvent &rhs) const {
+        return (rhs.m_s > m_s) || (rhs.m_s == m_s && rhs.m_type > m_type);
+    }
+};
+
+struct LaneIntervalEventHeap : public LaneIntervalEvent {
+    LaneIntervalEventHeap &operator=(const LaneIntervalEventHeap &rhs) {
+        uint32_t s;
+        memcpy(&s, &rhs.m_s, sizeof(s));
+        memcpy(&m_s, &s, sizeof(m_s));
+        m_type = rhs.m_type;
+        return *this;
+    }
+};
+
+struct LaneIntervalEventHeapIter {
+    LaneIntervalEventHeap *m_ptr;
+
+    LaneIntervalEventHeap &operator*() const { return *m_ptr; }
+    LaneIntervalEventHeapIter operator+(ptrdiff_t n) const {
+        LaneIntervalEventHeapIter r;
+        r.m_ptr = m_ptr + n;
+        return r;
+    }
+};
+
+struct LaneIntervalEventCopyIter {
+    LaneIntervalEvent *m_ptr;
+
+    LaneIntervalEvent &operator*() const { return *m_ptr; }
+    LaneIntervalEventCopyIter &operator--() { --m_ptr; return *this; }
+    bool operator!=(const LaneIntervalEventCopyIter &rhs) const { return m_ptr != rhs.m_ptr; }
+};
+
+struct LaneIntervalEventIter {
+    typedef std::random_access_iterator_tag iterator_category;
+    typedef LaneIntervalEvent value_type;
+    typedef ptrdiff_t difference_type;
+    typedef LaneIntervalEvent *pointer;
+    typedef LaneIntervalEvent &reference;
+
+    LaneIntervalEvent *m_ptr;
+
+    LaneIntervalEventIter() {}
+    explicit LaneIntervalEventIter(LaneIntervalEvent *p) : m_ptr(p) {}
+
+    LaneIntervalEvent &operator*() const { return *m_ptr; }
+    LaneIntervalEventIter &operator+=(ptrdiff_t n) { m_ptr += n; return *this; }
+    LaneIntervalEventIter operator+(ptrdiff_t n) const {
+        LaneIntervalEventIter tmp = *this;
+        return (tmp += n);
+    }
+    bool operator!=(const LaneIntervalEventIter &rhs) const { return m_ptr != rhs.m_ptr; }
+};
+
+__declspec(noinline) void __cdecl LaneIntervalSort_PushHeap(
+    LaneIntervalEventHeapIter first,
+    ptrdiff_t holeIdx,
+    ptrdiff_t topIdx,
+    LaneIntervalEventHeap val);
+LaneIntervalEventCopyIter __cdecl Pair8_CopyBackward(
+    LaneIntervalEventCopyIter first,
+    LaneIntervalEventCopyIter last,
+    LaneIntervalEventCopyIter destEnd);
+void __cdecl LaneIntervalSort_Median3(
+    LaneIntervalEventIter first,
+    LaneIntervalEventIter mid,
+    LaneIntervalEventIter last);
+void __cdecl LaneIntervalSort_AdjustHeap(
+    LaneIntervalEventHeapIter first,
+    ptrdiff_t holeIdx,
+    ptrdiff_t count,
+    LaneIntervalEventHeap val);
+
+// ---------------------------------------------------------------------------
+// RoadSpawnCandidate & STL sort helpers (0x007FB5A0, 0x007FB620, 0x007FB660)
+// ---------------------------------------------------------------------------
+struct RoadSpawnCandidate {
+    void     *m_roadSegment;   // +0x00
+    float     m_startDist;     // +0x04
+    float     m_endDist;       // +0x08
+    float     m_minPathDist;   // +0x0C
+    uint32_t  m_directionFlag; // +0x10
+    float     m_turnCount;     // +0x14
+    float     m_score;         // +0x18
+
+    bool operator<(const RoadSpawnCandidate &rhs) const {
+        return m_score > rhs.m_score;
+    }
+};
+
+struct RoadSpawnCandidateIter {
+    RoadSpawnCandidate *m_ptr;
+
+    RoadSpawnCandidate &operator*() const { return *m_ptr; }
+    RoadSpawnCandidateIter &operator--() { --m_ptr; return *this; }
+    RoadSpawnCandidateIter operator+(ptrdiff_t n) const {
+        RoadSpawnCandidateIter r;
+        r.m_ptr = m_ptr + n;
+        return r;
+    }
+    bool operator!=(const RoadSpawnCandidateIter &rhs) const { return m_ptr != rhs.m_ptr; }
+};
+
+void __cdecl RoadSpawnCandidate_PushHeap(
+    RoadSpawnCandidateIter first,
+    ptrdiff_t holeIdx,
+    ptrdiff_t topIdx,
+    RoadSpawnCandidate val);
+RoadSpawnCandidateIter __cdecl RoadSpawnCandidate_CopyBackward(
+    RoadSpawnCandidateIter first,
+    RoadSpawnCandidateIter last,
+    RoadSpawnCandidateIter destEnd);
+void __cdecl RoadSpawnCandidate_MedianOf3(
+    RoadSpawnCandidateIter first,
+    RoadSpawnCandidateIter mid,
+    RoadSpawnCandidateIter last);
+
+// ---------------------------------------------------------------------------
+// RoadSpawnScorer leaves (0x007FC5E0, 0x007FC720)
+// ---------------------------------------------------------------------------
+class RoadSpawnScorerBase {
+public:
+    void    *m_vftable;    // +0x00
+    int32_t  m_maxResults; // +0x04
+};
+
+class RoadSpawnRandomScorer : public RoadSpawnScorerBase {
+public:
+    float m_paramA; // +0x08
+    float m_paramB; // +0x0C
+
+    void SetParams(float paramA, float paramB);
+};
+
+class RoadSpawnRingScorer : public RoadSpawnScorerBase {
+public:
+    uint8_t            m_pad_08[0x1C];           // +0x08..+0x23
+    Vec4f              m_ringTargetPoints[10];   // +0x24..+0xC3
+    RoadSpawnCandidate m_bestSlotCandidates[10]; // +0xC4..+0x1DB
+
+    void BuildTargetRing(AIVec4 center, float radius, float startAngle, bool halfStepOffset);
+};
+
+// ---------------------------------------------------------------------------
+// FelonyEventRecordList, FelonyTimer, FelonyChase, FelonyActiveMap
+// (0x007FD670, 0x007FD7F0, 0x007FFB10, 0x007FFBF0, 0x00801760)
+// ---------------------------------------------------------------------------
+class GameVehicle;
+
+struct FelonyEventRecord {
+    int32_t m_key0;         // +0x00
+    int32_t m_key1;         // +0x04
+    uint8_t m_pad_08[0x54]; // +0x08..+0x5B
+};
+
+class FelonyEventRecordList {
+public:
+    FelonyEventRecord m_records[32]; // +0x000..+0xB7F
+    int32_t           m_count;       // +0xB80
+
+    FelonyEventRecord *FindByKeyPair(int32_t key0, int32_t key1);
+};
+
+class FelonyTimer {
+public:
+    float   m_duration;   // +0x00
+    float   m_remaining;  // +0x04
+    float   m_stepRate;   // +0x08
+    bool8_t m_isPaused;   // +0x0C
+    bool8_t m_hasExpired; // +0x0D
+    uint8_t m_pad_0E[2];  // +0x0E..+0x0F
+
+    int32_t IsFull() const;
+    void Tick();
+};
+
+class FelonyChase {
+public:
+    GameVehicle     *m_targetVehicle;                   // +0x000
+    uint8_t          m_pad_004[0x1C];                   // +0x004..+0x01F
+    AIDrivingParams  m_baseGetawayDrivingParams;        // +0x020..+0x0F3
+    uint8_t          m_pad_0F4[0x108];                  // +0x0F4..+0x1FB
+    float            m_radius;                          // +0x1FC
+    uint8_t          m_pad_200[0x34];                   // +0x200..+0x233
+    float            m_normalRbRadiusFollowDistMult;    // +0x234
+    uint8_t          m_pad_238[0x0C];                   // +0x238..+0x243
+    float            m_fullPaRbVelocity0;               // +0x244
+    float            m_fullPaRbVelocity1;               // +0x248
+    float            m_fullPaRbPlayerStrength;          // +0x24C
+    float            m_fullPaRbPlayerFollowDistance;    // +0x250
+    float            m_fullPaRbPlayerFollowRange;       // +0x254
+    float            m_fullPaRbCatchupPerformanceTweak; // +0x258
+    uint8_t          m_pad_25C[0x274];                  // +0x25C..+0x4CF
+    int32_t          m_catchupWindowTicks;              // +0x4D0
+    int32_t          m_getawayHelperTicks;              // +0x4D4
+
+    AIDrivingParams BuildGetawayDrivingParams() const;
+};
+
+struct FelonyActiveMapLink {
+    FelonyActiveMapLink *prev; // +0x00
+    FelonyActiveMapLink *next; // +0x04
+};
+
+struct FelonyActiveMapNode : public FelonyActiveMapLink {
+    uint32_t key;   // +0x08
+    uint32_t value; // +0x0C
+};
+
+struct FelonyActiveMapIter {
+    FelonyActiveMapLink *m_node;
+
+    FelonyActiveMapIter() {}
+    explicit FelonyActiveMapIter(FelonyActiveMapLink *n) : m_node(n) {}
+};
+
+class FelonyActiveMap {
+public:
+    void                *m_freeHead;  // +0x00
+    uint32_t             m_freeCount; // +0x04
+    uint32_t             m_count;     // +0x08
+    FelonyActiveMapNode  m_nodes[1];  // +0x0C..+0x1B
+    FelonyActiveMapLink  m_sentinel;  // +0x1C..+0x23
+
+    FelonyActiveMapIter Find(const uint32_t &keyVehicle);
+};
+
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(Mat44fOps) == 0x40, Mat44fOps_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LaneIntervalEvent) == 0x08, LaneIntervalEvent_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LaneIntervalEvent, m_type) == 0x04, LaneIntervalEvent_m_type);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LaneIntervalEventHeap) == 0x08, LaneIntervalEventHeap_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LaneIntervalEventHeapIter) == 0x04, LaneIntervalEventHeapIter_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LaneIntervalEventCopyIter) == 0x04, LaneIntervalEventCopyIter_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LaneIntervalEventIter) == 0x04, LaneIntervalEventIter_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadSpawnCandidate) == 0x1C, RoadSpawnCandidate_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnCandidate, m_directionFlag) == 0x10, RoadSpawnCandidate_m_directionFlag);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnCandidate, m_turnCount) == 0x14, RoadSpawnCandidate_m_turnCount);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnCandidate, m_score) == 0x18, RoadSpawnCandidate_m_score);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadSpawnCandidateIter) == 0x04, RoadSpawnCandidateIter_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadSpawnScorerBase) == 0x08, RoadSpawnScorerBase_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnScorerBase, m_maxResults) == 0x04, RoadSpawnScorerBase_m_maxResults);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadSpawnRandomScorer) == 0x10, RoadSpawnRandomScorer_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnRandomScorer, m_paramA) == 0x08, RoadSpawnRandomScorer_m_paramA);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnRandomScorer, m_paramB) == 0x0C, RoadSpawnRandomScorer_m_paramB);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(RoadSpawnRingScorer) == 0x1DC, RoadSpawnRingScorer_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnRingScorer, m_ringTargetPoints) == 0x24, RoadSpawnRingScorer_m_ringTargetPoints);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(RoadSpawnRingScorer, m_bestSlotCandidates) == 0xC4, RoadSpawnRingScorer_m_bestSlotCandidates);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(FelonyEventRecord) == 0x5C, FelonyEventRecord_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyEventRecordList, m_count) == 0xB80, FelonyEventRecordList_m_count);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(FelonyTimer) == 0x10, FelonyTimer_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_remaining) == 0x04, FelonyTimer_m_remaining);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_stepRate) == 0x08, FelonyTimer_m_stepRate);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_isPaused) == 0x0C, FelonyTimer_m_isPaused);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_hasExpired) == 0x0D, FelonyTimer_m_hasExpired);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_baseGetawayDrivingParams) == 0x020, FelonyChase_m_baseGetawayDrivingParams);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_radius) == 0x1FC, FelonyChase_m_radius);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_normalRbRadiusFollowDistMult) == 0x234, FelonyChase_m_normalRbRadiusFollowDistMult);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_fullPaRbVelocity0) == 0x244, FelonyChase_m_fullPaRbVelocity0);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_catchupWindowTicks) == 0x4D0, FelonyChase_m_catchupWindowTicks);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_getawayHelperTicks) == 0x4D4, FelonyChase_m_getawayHelperTicks);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(FelonyActiveMapLink) == 0x08, FelonyActiveMapLink_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(FelonyActiveMapNode) == 0x10, FelonyActiveMapNode_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(FelonyActiveMapIter) == 0x04, FelonyActiveMapIter_size);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyActiveMap, m_sentinel) == 0x1C, FelonyActiveMap_m_sentinel);
+
 #undef DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_CITYLOCK_BARRIERS_H

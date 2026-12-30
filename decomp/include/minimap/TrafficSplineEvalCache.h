@@ -36,4 +36,12 @@ struct TrafficSplineEvalCache {
 
 typedef char TrafficSplineEvalCache_size[(sizeof(TrafficSplineEvalCache) == 0x24) ? 1 : -1];
 
+#include <stddef.h>
+#define DSF_TRAFFIC_SPLINE_CACHE_STATIC_ASSERT(cond, name) typedef char dsf_traffic_spline_cache_sa_##name[(cond) ? 1 : -1]
+DSF_TRAFFIC_SPLINE_CACHE_STATIC_ASSERT(sizeof(TrafficSplineEvalCache) == 0x24, TrafficSplineEvalCache_size);
+DSF_TRAFFIC_SPLINE_CACHE_STATIC_ASSERT(offsetof(TrafficSplineEvalCache, m_track) == 0, TrafficSplineEvalCache_m_track);
+DSF_TRAFFIC_SPLINE_CACHE_STATIC_ASSERT(offsetof(TrafficSplineEvalCache, m_iter) == 0x04, TrafficSplineEvalCache_m_iter);
+DSF_TRAFFIC_SPLINE_CACHE_STATIC_ASSERT(offsetof(TrafficSplineEvalCache, m_spanCache) == 0x14, TrafficSplineEvalCache_m_spanCache);
+#undef DSF_TRAFFIC_SPLINE_CACHE_STATIC_ASSERT
+
 #endif

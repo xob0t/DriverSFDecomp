@@ -602,10 +602,10 @@ void __cdecl FelonyChaseSettings_ParseLuaTable(FelonyChaseSettings *settings, lu
 int32_t __cdecl Lua_Chase_AddChaser(lua_State *L) {
     if (Lua_IsGameVehicleUserdata(L, -2)) {
         VehicleHandle handle;
-        GameVehicle *evader = Lua_UnwrapGameVehicleOut(&handle, L, -2)->m_ptr;
+        GameVehicle *evader = Lua_UnwrapGameVehicleOut(&handle, L, -2)->ptr;
         FixedArray<GameVehicle *, 10> chasers;
         if (Lua_IsGameVehicleUserdata(L, -1)) {
-            GameVehicle *chaser = Lua_UnwrapGameVehicleOut(&handle, L, -1)->m_ptr;
+            GameVehicle *chaser = Lua_UnwrapGameVehicleOut(&handle, L, -1)->ptr;
             chasers.PushBack(chaser);
         }
         GetChaseManagerVolatile()->AddChaser(evader, chasers);
@@ -617,12 +617,12 @@ int32_t __cdecl Lua_Chase_AddChaser(lua_State *L) {
 int32_t __cdecl Lua_Chase_SetSettings(lua_State *L) {
     if (Lua_IsGameVehicleUserdata(L, -2)) {
         VehicleHandle target;
-        GameVehicle *v = Lua_UnwrapGameVehicleOut(&target, L, -2)->m_ptr;
-        target.m_ptr = v;
+        GameVehicle *v = Lua_UnwrapGameVehicleOut(&target, L, -2)->ptr;
+        target.ptr = v;
         if (lua_type(L, -1) == LUA_TTABLE) {
             FelonyChaseSettings settings = *GetEngine()->m_chaseManager->GetSettings(v);
             FelonyChaseSettings_ParseLuaTable(&settings, L);
-            GetChaseManager().ptr->SetSettings(target.m_ptr, &settings);
+            GetChaseManager().ptr->SetSettings(target.ptr, &settings);
         }
     }
     return 0;

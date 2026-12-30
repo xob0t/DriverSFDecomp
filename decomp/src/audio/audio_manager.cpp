@@ -1,4 +1,5 @@
 #include "audio/AudioManager.h"
+#include "common/Vec4fInit.h"
 
 // Static offset checks
 typedef char assert_pad_0x30[offsetof(AudioManager, m_isWwiseInitialized) == 0x30 ? 1 : -1];
@@ -507,4 +508,62 @@ void AudioPoolList<AudioEmitter, 90>::PushBack(const AudioEmitter &val) {
     node->next = end;
     m_sentinel.prev->next = node;
     m_sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x00847CA0
+void AkListBarePackages::AddFirst(CAkFilePackage *in_pItem) {
+    if (m_pFirst == 0) {
+        m_pFirst = in_pItem;
+        in_pItem->pNextItem = 0;
+    } else {
+        in_pItem->pNextItem = m_pFirst;
+        m_pFirst = in_pItem;
+    }
+}
+
+// FUNCTION: DRIVER 0x00848F40
+void AudioManager::GetListenerBasis(Vec4f *outPos, Vec4f *outFwd, Vec4f *outVel, int32_t listenerIdx) {
+    *outPos = Vec4fInit(
+        m_listenerPositions[listenerIdx].position.x,
+        m_listenerPositions[listenerIdx].position.y,
+        -m_listenerPositions[listenerIdx].position.z,
+        0.0f);
+    *outFwd = Vec4fInit(
+        m_listenerPositions[listenerIdx].orientationFront.x,
+        m_listenerPositions[listenerIdx].orientationFront.y,
+        -m_listenerPositions[listenerIdx].orientationFront.z,
+        0.0f);
+    *outVel = m_defaultTransformVecs[1];
+}
+
+// FUNCTION: DRIVER 0x0084D880
+AKRESULT CAkFilePackageLUT::Setup(const void *headerData, uint32_t headerSize) {
+    const AkFilePackageHeader *hdr = static_cast<const AkFilePackageHeader *>(headerData);
+    uint32_t totalSize = sizeof(AkFilePackageHeader);
+    totalSize += hdr->m_languageMapSize;
+    totalSize += hdr->m_soundBanksLutSize;
+    totalSize += hdr->m_stmFilesLutSize;
+    if (headerSize < totalSize) {
+        return 2;
+    }
+    if (hdr->m_version < 1) {
+        return 2;
+    }
+    headerData = static_cast<const uint8_t *>(headerData) + sizeof(AkFilePackageHeader);
+    m_pLangMap = headerData;
+    headerData = static_cast<const uint8_t *>(headerData) + hdr->m_languageMapSize;
+    m_pSoundBanks = headerData;
+    headerData = static_cast<const uint8_t *>(headerData) + hdr->m_soundBanksLutSize;
+    m_pStmFiles = headerData;
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x0084DA20
+void __cdecl CAkFilePackageLUT::StringMap::ToLower(wchar_t *str) {
+    size_t len = wcslen(str);
+    for (size_t i = 0; i < len; ++i) {
+        if (str[i] >= L'A' && str[i] <= L'Z') {
+            str[i] = static_cast<wchar_t>(str[i] + 0x20);
+        }
+    }
 }

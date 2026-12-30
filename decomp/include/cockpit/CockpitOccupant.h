@@ -3,6 +3,7 @@
 
 #include "render/RenderStateStack.h"
 #include "dsf_decomp.h"
+#include "common/OBB.h"
 #include "cockpit/DroppedAccessory.h"
 #include "common/VehicleDeletionListener.h"
 #include "world/PhysicsFragmentPool.h"
@@ -37,11 +38,7 @@ static __forceinline float Vec4_LengthSSE(const Vec4f *v) {
     return (float)sqrt((double)(*slot));
 }
 
-struct Mat34f {
-    Vec4f row0;
-    Vec4f row1;
-    Vec4f row2;
-};
+#include "common/Mat34f.h"
 
 struct Mat44 : public Mat44f {
     Mat44() {}
@@ -57,7 +54,7 @@ struct RenderContextArg {
 class GameVehicle {
 public:
     void *m_vftable; // +0x00
-    bool IsActive();
+    bool IsActive() const;
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 
@@ -84,9 +81,10 @@ public:
 };
 
 struct RenderBoundsBlock {
-    uint8_t  m_data[0x40];
+    OBB m_obb;
     uint32_t m_flags;
-    uint8_t  m_pad44[0x0C];
+    DroppedAccessory *m_owner;
+    uint8_t  m_pad48[0x08];
 };
 
 class ShiftRequestManager {
@@ -410,11 +408,9 @@ struct AnimOffsetTable {
 // ---------------------------------------------------------------------------
 // CharacterBase, InCarArms & VehicleOccupant
 // ---------------------------------------------------------------------------
-struct AnimControlInstance {
-    uint8_t m_data[0x24C];
-    void Construct();
-    void PushEvent(const uint32_t *eventId);
-};
+struct AnimEventKey;
+
+#include "common/AnimControlInstance.h"
 
 class CharacterBase {
 public:
@@ -435,13 +431,10 @@ public:
 
     __declspec(noinline) CharacterBase();
     __declspec(noinline) ~CharacterBase();
-    void DeactivateAnim();
+    __declspec(noinline) void DeactivateAnim();
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class InCarArms : public IActiveLifeBehaviour {
 public:
@@ -537,11 +530,25 @@ DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(BallisticPropFragment, m_field80) ==
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(CharacterUpdateOutput) == 0x120, CharacterUpdateOutput_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, m_matrix) == 0, CharacterUpdateOutput_m_matrix);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, m_field11C) == 0x11C, CharacterUpdateOutput_m_field11C);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterBase, m_animControl) == 0xD0, CharacterBase_animControl);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterBase, m_isActive) == 0x327, CharacterBase_isActive);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(CharacterBase) == 0x32C, CharacterBase_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterBase, m_worldMatrix) == 0, CharacterBase_m_worldMatrix);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterBase, m_useAsyncSkinning) == 0x32B, CharacterBase_m_useAsyncSkinning);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(InCarArmsRenderItem) == 0x50, InCarArmsRenderItem_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(InCarArmsRenderItem, m_arms) == 0x44, InCarArmsRenderItem_m_arms);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(RenderBoundsBlock) == 0x50, RenderBoundsBlock_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(RenderBoundsBlock, m_obb) == 0, RenderBoundsBlock_m_obb);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(RenderBoundsBlock, m_flags) == 0x40, RenderBoundsBlock_m_flags);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(RenderBoundsBlock, m_owner) == 0x44, RenderBoundsBlock_m_owner);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(ShiftRenderOwner, m_requestManager) == 0x40, ShiftRenderOwner_m_requestManager);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Engine, m_shiftRenderOwner) == 0x14, Engine_m_shiftRenderOwner);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Engine, m_characterUpdateScheduler) == 0x2A4, Engine_m_characterUpdateScheduler);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(PropFragmentManager) == 0x5020, PropFragmentManager_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(PedestrianPropManager) == 0xC840, PedestrianPropManager_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(InCarArms) == 0x3A4, InCarArms_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(VehicleOccupant) == 0x39C, VehicleOccupant_size);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(AnimControlInstance) == 0x24C, AnimControlInstance_size);
 #undef DSF_COCKPIT_OCCUPANT_STATIC_ASSERT
 
 #endif // DSF_SPIKE_COCKPIT_OCCUPANT_H

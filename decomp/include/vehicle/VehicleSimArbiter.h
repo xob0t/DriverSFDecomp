@@ -36,6 +36,19 @@ struct FloatInVec {
         return FloatInVec(v, v, v, v);
     }
 
+    FloatInVec operator-(const FloatInVec &rhs) const {
+        FloatInVec out;
+        out.x = x - rhs.x;
+        out.y = y - rhs.y;
+        out.z = z - rhs.z;
+        out.w = w - rhs.w;
+        return out;
+    }
+
+    FloatInVec operator/(const FloatInVec &rhs) const {
+        return FloatInVec(x / rhs.x, y / rhs.y, z / rhs.z, w / rhs.w);
+    }
+
     float ToFloat() const {
         return x;
     }
@@ -79,12 +92,7 @@ struct VehicleHandle {
     bool operator==(const VehicleHandle &o) const { return m_ptr == o.m_ptr; }
 };
 
-struct PodVehicleHandle {
-    GameVehicle *m_ptr;
-    GameVehicle *operator->() const { return m_ptr; }
-    bool operator==(const PodVehicleHandle &o) const { return m_ptr == o.m_ptr; }
-    bool operator==(const VehicleHandle &o) const { return m_ptr == o.m_ptr; }
-};
+#include "vehicle/PodVehicleHandle.h"
 
 static __forceinline PodVehicleHandle MakePodVehicleHandle(GameVehicle *p) {
     PodVehicleHandle h;
@@ -93,6 +101,10 @@ static __forceinline PodVehicleHandle MakePodVehicleHandle(GameVehicle *p) {
 }
 
 static __forceinline bool operator==(const VehicleHandle &a, const PodVehicleHandle &b) {
+    return a.m_ptr == b.m_ptr;
+}
+
+static inline bool operator==(const PodVehicleHandle &a, const VehicleHandle &b) {
     return a.m_ptr == b.m_ptr;
 }
 
@@ -119,26 +131,13 @@ extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t poolId, void *obj);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
-struct ClassFactoryHandle {
-    void *m_ptr;
-    ClassFactoryHandle() {}
-    ClassFactoryHandle(void *p) : m_ptr(p) {}
-};
+#include "common/ClassFactoryHandle.h"
 
 extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 
 // ============================================================================
 // Engine directory
 // ============================================================================
-template <typename T>
-struct ServiceSlotRef {
-    T *m_ptr;
-    ServiceSlotRef() : m_ptr(0) {}
-    ServiceSlotRef(T *p) : m_ptr(p) {}
-    T *operator->() const { return m_ptr; }
-    operator T *() const { return m_ptr; }
-};
-
 struct SimArbiterEngineDirectory {
     uint8_t                          m_pad_000[0x210];
     SpoolCentreManager              *m_spoolCentreManager; // +0x210
@@ -147,13 +146,6 @@ struct SimArbiterEngineDirectory {
     uint8_t                          m_pad_230[0x564];
     GameVehicleManager * volatile    m_gameVehicleManager; // +0x794
 
-    ServiceSlotRef<GameVehicleManager> GetGameVehicleManager() const {
-        return ServiceSlotRef<GameVehicleManager>(m_gameVehicleManager);
-    }
-
-    ServiceSlotRef<SpoolCentreManager> GetSpoolCentreManager() const {
-        return ServiceSlotRef<SpoolCentreManager>(m_spoolCentreManager);
-    }
 };
 
 DSF_STATIC_ASSERT(offsetof(SimArbiterEngineDirectory, m_spoolCentreManager) == 0x210, eng_scm);
@@ -173,17 +165,7 @@ static __forceinline SimArbiterEngineDirectory *GetEngine() {
 // ============================================================================
 // External subsystems & handles
 // ============================================================================
-struct RuntimePropHandle {
-    RuntimeProp *m_prop;
-    uint32_t     m_generation;
-
-    RuntimePropHandle() {}
-    RuntimePropHandle(RuntimeProp *p, uint32_t g) : m_prop(p), m_generation(g) {}
-    RuntimePropHandle(const RuntimePropHandle &o) : m_prop(o.m_prop), m_generation(o.m_generation) {}
-    bool operator==(const RuntimePropHandle &o) const {
-        return m_prop == o.m_prop && m_generation == o.m_generation;
-    }
-};
+#include "world/RuntimePropHandle.h"
 
 DSF_STATIC_ASSERT(sizeof(RuntimePropHandle) == 8, rph_size);
 
@@ -198,8 +180,18 @@ public:
 DSF_STATIC_ASSERT(offsetof(ReplayMgr, m_replayCamera) == 0x43B5C, rm_cam);
 DSF_STATIC_ASSERT(offsetof(ReplayMgr, m_playbackMode) == 0x4E588, rm_mode);
 
+struct LuaVec2f;
+struct LuaVec4f;
+
 class SpoolCentreManager {
 public:
+    ~SpoolCentreManager();
+    bool IsLocationResident(const LuaVec2f *xz);
+    void AddSpoolCentre(LuaVec4f pos, int32_t slot);
+    void SetNonSimSpoolCentre(int32_t slot, bool nonSim);
+    void GetPositionRaw(LuaVec4f *out, int32_t slot);
+    LuaVec4f GetPosition(int32_t slot);
+    void UpdateSpoolCentre(float x, float y, float z, int32_t slot);
     bool IsSlotActive(int32_t slot) const;
 };
 
@@ -221,29 +213,18 @@ public:
     bool IsPanelClosePendingForDemotion() const;
     void EndClosePanelsForSimDemotion();
     bool TransitionSimulationMode(int32_t targetMode);
-    bool IsSplineFollowerDeviated() const;
+    bool8_t IsSplineFollowerDeviated() const;
     void SetControlMode(int32_t mode);
 };
 
 DSF_STATIC_ASSERT(offsetof(GameVehicle, m_simMode) == 0x544, gv_simmode);
 DSF_STATIC_ASSERT(offsetof(GameVehicle, m_simModeLockMask) == 0x5D7, gv_lockmask);
 
-class PhysicsVehicle {
-public:
-    uint8_t m_pad_0000[0x11AC];
-    float   m_simPrioritySqrt;   // +0x11AC
-
-    void SetSimPrioritySqrt(float priority);
-};
+#include "vehicle/PhysicsVehicleCalls.h"
 
 DSF_STATIC_ASSERT(offsetof(PhysicsVehicle, m_simPrioritySqrt) == 0x11AC, pv_prio);
 
-struct ActiveVehicleListNode {
-    ActiveVehicleListNode *m_prev;    // +0x00
-    ActiveVehicleListNode *m_next;    // +0x04
-    uint32_t               m_pad_08;  // +0x08
-    GameVehicle           *m_vehicle; // +0x0C
-};
+#include "vehicle/ActiveVehicleListNode.h"
 
 class GameVehicleManager {
 public:
@@ -587,17 +568,6 @@ struct FixedArray8Cap48 {
 
 DSF_STATIC_ASSERT(offsetof(FixedArray8Cap48, m_count) == 0x180, arr48_cnt);
 
-struct AnchorHandlePod {
-    VehicleSimAnchor *m_ptr;
-    VehicleSimAnchor *operator->() const { return m_ptr; }
-};
-
-static __forceinline AnchorHandlePod MakeAnchorHandlePod(VehicleSimAnchor *p) {
-    AnchorHandlePod h;
-    h.m_ptr = p;
-    return h;
-}
-
 class VehicleSimulationArbiter {
 public:
     SimScorePoolMap<48>  m_activeDynamicScores;      // +0x000..+0x3D7
@@ -643,7 +613,6 @@ public:
     );
 
     __declspec(noinline) void SeedActiveDynamicVehicles();
-    void ScoreActiveDynamicVehiclesForAnchor(AnchorHandlePod anchor);
     void CancelPendingDemotionsForKept(FixedArray8Cap48 *activeScores);
     bool PromoteCandidateWithEviction(PodVehicleHandle veh, float score, FixedArray8Cap48 *activeScores);
 
@@ -686,5 +655,8 @@ DSF_STATIC_ASSERT(offsetof(VehicleSimulationArbiter, m_updateCountdown) == 0xC28
 DSF_STATIC_ASSERT(offsetof(VehicleSimulationArbiter, m_tier1AnchorCount) == 0xC2C, vsa_t1);
 DSF_STATIC_ASSERT(offsetof(VehicleSimulationArbiter, m_tier2AnchorCount) == 0xC30, vsa_t2);
 DSF_STATIC_ASSERT(sizeof(VehicleSimulationArbiter) == 0xC34, vsa_total);
+
+DSF_STATIC_ASSERT(offsetof(ActiveVehicleListNode, m_next) == 4, avln_next);
+DSF_STATIC_ASSERT(offsetof(ActiveVehicleListNode, m_vehicle) == 0x0C, avln_veh);
 
 #endif // DSF_SPIKE_VEHICLE_SIM_ARBITER_H

@@ -52,32 +52,20 @@ extern RoadSegment *g_RoadNetworkSegmentTable;
 
 #include "common/ServiceSlotRef.h"
 
-template <typename T>
-struct ServiceProxy {
-    T *m_ptr;
-
-    ServiceProxy(T *p) : m_ptr(p) {}
-    T *operator->() { return m_ptr; }
-};
+#include "common/ServiceProxy.h"
 
 // =========================================================================
 // Engine Service Slot Destroyers & ZapAIPresence
 // =========================================================================
 
-class InteractiveIconsManager {
-public:
-    ~InteractiveIconsManager();
-};
+#include "common/InteractiveIconsManager.h"
 
 class RadiusCallbackManager {
 public:
     ~RadiusCallbackManager();
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class ZapAIPresence : public IActiveLifeBehaviour {
 public:
@@ -136,14 +124,21 @@ public:
 // ScheduledTask & SimTask120Hz
 // =========================================================================
 
+class FrameSchedulerTaskBase;
+
 class FrameScheduler {
 public:
     void RegisterTask(ScheduledTask *task, float rateHz);
     void UnregisterTask(ScheduledTask *task);
+    void RegisterTask(FrameSchedulerTaskBase *task, float priority);
+    void UnregisterTask(FrameSchedulerTaskBase *task);
 };
 
 struct QpcTimestamp {
     int64_t m_ticks;
+
+    QpcTimestamp() {}
+    QpcTimestamp(float seconds);
 };
 
 class ScheduledTask {
@@ -274,7 +269,7 @@ struct RoadSegment {
 struct AudioEmitter {
 public:
     uint32_t m_gameObjId; // +0x00
-    void PostEventSimple(uint32_t eventId);
+    uint32_t PostEventSimple(uint32_t eventId);
     void StopAll();
     void StopPlayingID(uint32_t playingId);
 };
@@ -323,8 +318,19 @@ public:
 
 class GameSoundManager {
 public:
-    uint8_t  m_pad000[0x130];
-    uint32_t m_activeCameraWwiseState; // +0x130
+    int32_t  m_cameraTypeOverride;      // +0x000
+    uint8_t  m_pad_004[0x08];
+    bool8_t  m_pauseMapFlag0C;          // +0x00C
+    uint8_t  m_pad_00D[0x123];
+    uint32_t m_activeCameraWwiseState;  // +0x130
+
+    void EnterSimulationPause(int32_t param1, uint32_t param2);
+    void ClearCameraTypeOverride();
+    void SetCameraOverrideMatrix(bool8_t active, const Mat44fOps *mat, int32_t arg3, int32_t arg4);
+    void StopFrontendEvent();
+    void OnMenuExitStub();
+    void EnterFrontendAudio();
+    void SetSimTimeScale(float scale);
 };
 
 // =========================================================================
@@ -445,6 +451,12 @@ DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneRecord, m_priority) == 0x1
 DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneRecord, m_overrideHash) == 0x1C, AmbienceZoneRecord_m_overrideHash);
 DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(AmbienceZoneQueryHit) == 12, AmbienceZoneQueryHit_size);
 DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(AmbienceZoneQueryHit, m_zone) == 0, AmbienceZoneQueryHit_m_zone);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(SimWorldSession) == 0x18, SimWorldSession_size);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(PropSystem, m_runtimePropPool) == 0x198, PropSystem_m_runtimePropPool);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(WorldPropSecondaryPool, m_secondaryProps) == 0x4A60, WorldPropSecondaryPool_m_secondaryProps);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(sizeof(SimTask120Hz) == 0x30, SimTask120Hz_size);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(VehicleEngineSound, m_ambienceRtpc7C) == 0x7C, VehicleEngineSound_m_ambienceRtpc7C);
+DSF_SIM120HZ_AUDIO_STATIC_ASSERT(offsetof(GameSoundManager, m_activeCameraWwiseState) == 0x130, GameSoundManager_m_activeCameraWwiseState);
 #undef DSF_SIM120HZ_AUDIO_STATIC_ASSERT
 
 #endif // DSF_DECOMP_SIM120HZ_AUDIO_BRIDGE_H

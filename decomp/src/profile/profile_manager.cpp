@@ -272,3 +272,16 @@ bool ProfileManager::DeleteProfileByIndex(uint32_t profileIndex) {
     m_activeProfileIndex = FindProfileIndexByName(m_profileName.c_str());
     return true;
 }
+
+// FUNCTION: DRIVER 0x00835250
+bool8_t StringManager::ParseIdStr(const char *str, int32_t *outId) const {
+    if (str != 0 && str[0] == 'I' && str[1] == 'D' && str[2] == ':') {
+        const char *p = str + 3;
+        *outId = 0;
+        for (char c = *p; c >= '0' && c <= '9'; c = *++p) {
+            *outId = *outId * 10 + (c - '0');
+        }
+        return 1;
+    }
+    return 0;
+}

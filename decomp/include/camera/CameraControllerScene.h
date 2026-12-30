@@ -19,27 +19,13 @@ class PlatformHost;
 // Math extensions
 // ============================================================================
 
-struct Vec4fInit : public Vec4f {
-    Vec4fInit() {}
-    Vec4fInit(float vx, float vy, float vz, float vw) {
-        x = vx;
-        y = vy;
-        z = vz;
-        w = vw;
-    }
-};
+#include "common/Vec4fInit.h"
 
 // ============================================================================
 // Smart pointer / handle wrappers (user-defined copy ctor -> sret ABI in VC9)
 // ============================================================================
 
-template <typename T>
-struct ServiceProxy {
-    T *m_ptr;
-
-    ServiceProxy(T *p) : m_ptr(p) {}
-    T *operator->() { return m_ptr; }
-};
+#include "common/ServiceProxy.h"
 
 // ============================================================================
 // External runtime / engine helpers
@@ -54,17 +40,7 @@ extern void __cdecl ClassFactory_FreeObject(uint32_t poolId, void *obj);
 // Global camera registry (render listener registration)
 // ============================================================================
 
-class ICameraRenderListener {
-public:
-    virtual void OnRenderCameraEvent() = 0;
-};
-
-struct CameraRegistry {
-    ICameraRenderListener *m_entries[128];
-    uint32_t               m_count;
-
-    bool8_t Remove(ICameraRenderListener *listener);
-};
+#include "camera/CameraRegistry.h"
 
 extern CameraRegistry g_CameraRegistry;
 
@@ -72,18 +48,7 @@ extern CameraRegistry g_CameraRegistry;
 // PlatformHost interface
 // ============================================================================
 
-class PlatformHost {
-public:
-    virtual void VSlot0() = 0;
-    virtual void VSlot1() = 0;
-    virtual void VSlot2() = 0;
-    virtual void VSlot3() = 0;
-    virtual void VSlot4() = 0;
-    virtual void VSlot5() = 0;
-    virtual void VSlot6() = 0;
-    virtual void VSlot7() = 0;
-    virtual int32_t IsWidescreen() = 0; // +0x20
-};
+#include "common/PlatformHost.h"
 
 // ============================================================================
 // Engine directory (verified offsets from types/include/Engine.h)
@@ -168,7 +133,7 @@ public:
     Camera();
     virtual ~Camera();
     virtual void SnapshotPreviousState();
-    virtual void OnRenderCameraEvent() {}
+    virtual void OnResolutionChanged(uint32_t width, uint32_t height) {}
 
     Camera *ScalarDeletingDtor(uint32_t flags);
 
@@ -199,5 +164,18 @@ public:
 };
 
 float __cdecl Camera_GetDisplayAspectRatio();
+
+#include <stddef.h>
+#define DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(cond, name) typedef char dsf_camera_ctrl_scene_sa_##name[(cond) ? 1 : -1]
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(sizeof(CameraRegistry) == 0x204, CameraRegistry_size);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraRegistry, m_entries) == 0, CameraRegistry_m_entries);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraRegistry, m_count) == 0x200, CameraRegistry_m_count);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_platformHost) == 0x1C, CameraEngineDirectory_m_platformHost);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_gameSoundManager) == 0x25C, CameraEngineDirectory_m_gameSoundManager);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSystem) == 0x348, CameraEngineDirectory_m_cameraSystem);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraController) == 0x34C, CameraEngineDirectory_m_cameraController);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSceneManager) == 0x350, CameraEngineDirectory_m_cameraSceneManager);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(sizeof(Camera) == 0x208, Camera_size);
+#undef DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CAMERA_CONTROLLER_SCENE_H

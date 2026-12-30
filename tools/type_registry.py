@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+import ctypes
 import json
 from pathlib import Path
 import re
@@ -51,6 +52,18 @@ INTEGER_KINDS = {
 ARRAY_KINDS = (ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY,
                ci.TypeKind.VARIABLEARRAY, ci.TypeKind.DEPENDENTSIZEDARRAY)
 HEX_BOUND = re.compile(r"\[\s*0[xX]([0-9a-fA-F]{1,16})\s*\]")
+_EVAL_CURSOR = ci.conf.lib.clang_Cursor_Evaluate
+_EVAL_CURSOR.argtypes = [ci.Cursor]
+_EVAL_CURSOR.restype = ctypes.c_void_p
+_EVAL_KIND = ci.conf.lib.clang_EvalResult_getKind
+_EVAL_KIND.argtypes = [ctypes.c_void_p]
+_EVAL_KIND.restype = ctypes.c_int
+_EVAL_LL = ci.conf.lib.clang_EvalResult_getAsLongLong
+_EVAL_LL.argtypes = [ctypes.c_void_p]
+_EVAL_LL.restype = ctypes.c_longlong
+_EVAL_DISPOSE = ci.conf.lib.clang_EvalResult_dispose
+_EVAL_DISPOSE.argtypes = [ctypes.c_void_p]
+_EVAL_DISPOSE.restype = None
 
 
 def field_key(name):
@@ -96,22 +109,279 @@ def known(value):
     return value if value >= 0 else None
 
 
+def _normalize_template_name(name):
+    if "<" not in name:
+        return name
+    name = re.sub(r"\s*,\s*", ", ", re.sub(r"\s+", " ", name.strip()))
+    name = re.sub(r"\s*<\s*", "<", name)
+    name = re.sub(r"\s*>\s*", ">", name)
+    return re.sub(r"\s*::\s*", "::", name)
+
+
+def _scan_type_name(text, pos):
+    m = re.match(r"\s*(?:(?:struct|class|union)\s+)?([\w:]+)", text[pos:])
+    if not m:
+        return None, pos
+    end = pos + m.end()
+    name = m[1]
+    cur = end
+    while cur < len(text) and text[cur].isspace():
+        cur += 1
+    if cur < len(text) and text[cur] == "<":
+        depth = 0
+        start = cur
+        while cur < len(text):
+            ch = text[cur]
+            if ch == "<":
+                depth += 1
+            elif ch == ">":
+                depth -= 1
+                if depth == 0:
+                    name += text[start:cur + 1]
+                    end = cur + 1
+                    break
+            elif ch in ";{}":
+                break
+            cur += 1
+    return name, end
+
+
+def _scan_call_end(text, pos):
+    """Return index right after the matching ')' for a call opened before pos."""
+    depth = 1
+    while pos < len(text):
+        ch = text[pos]
+        if ch in "\"'":
+            quote = ch
+            pos += 1
+            while pos < len(text):
+                if text[pos] == "\\":
+                    pos += 2
+                    continue
+                if text[pos] == quote:
+                    break
+                pos += 1
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return pos + 1
+        elif ch in ";{}":
+            return None
+        pos += 1
+    return None
+
+
 def layout_checks(text):
     """Attribute compile-time checks to their subject, excluding runtime sizeof uses."""
     text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
-    text = re.sub(r"^[ \t]*#.*(?:\\\n.*)*", "", text, flags=re.M)
+    text = re.sub(r"^[ \t]*#.*(?:\\\r?\n.*)*", "", text, flags=re.M)
     checks = defaultdict(list)
+
+    def record(name, attr):
+        checks[name.split("<")[0]].append(attr)
+        if "<" in name:
+            checks[_normalize_template_name(name)].append(attr)
+
     for m in re.finditer(r"\b(?:\w*STATIC_ASSERT|static_assert|_Static_assert|DSF_LAYOUT_ASSERT)"
-                         r"\s*\((.*?)\)\s*;|\btypedef\s+char\s+\w+\s*\[(.*?)\]\s*;", text, re.S):
-        expr = m[1] or m[2]
-        for name in re.findall(r"\bsizeof\s*\(\s*([\w:]+(?:<[^>]+>)?)\s*\)", expr):
-            checks[name.split("<")[0]].append("sizeof")
-        for name, field in re.findall(r"\boffsetof\s*\(\s*([\w:]+)\s*,\s*(\w+)", expr):
-            checks[name].append(field)
-    for name, field in re.findall(r"\b(?:DSF_CHECK_OFF|DSF_ENGINE_SLOT_ASSERT)\s*\("
-                                  r"\s*([\w:]+)\s*,\s*(\w+)", text):
-        checks[name].append(field)
+                         r"\s*\(|\btypedef\s+char\s+\w+\s*\[(.*?)\]\s*;", text, re.S):
+        if m[1] is not None:
+            # Require a compile-time predicate rather than a plain buffer length like char buf[sizeof(T)].
+            if not re.search(r"\?|==|!=|<=|>=", m[1]):
+                continue
+            expr = m[1]
+        else:
+            call_end = _scan_call_end(text, m.end())
+            if call_end is None or not re.match(r"\s*;", text[call_end:]):
+                continue
+            expr = text[m.end():call_end - 1]
+        for sm in re.finditer(r"\bsizeof\s*\(", expr):
+            name, end = _scan_type_name(expr, sm.end())
+            if name and re.match(r"\s*\)", expr[end:]):
+                record(name, "sizeof")
+        for om in re.finditer(r"\boffsetof\s*\(", expr):
+            name, end = _scan_type_name(expr, om.end())
+            fm = re.match(r"\s*,\s*(\w+)", expr[end:]) if name else None
+            if fm:
+                record(name, fm[1])
+    for m in re.finditer(r"\bDSF_CHECK_SIZE\s*\(", text):
+        call_end = _scan_call_end(text, m.end())
+        if call_end is None or not re.match(r"\s*;", text[call_end:]):
+            continue
+        args_text = text[m.end():call_end - 1]
+        name, end = _scan_type_name(args_text, 0)
+        if name and re.match(r"\s*,\s*\S", args_text[end:]):
+            record(name, "sizeof")
+    for m in re.finditer(r"\b(?:DSF_CHECK_OFF|DSF_ENGINE_SLOT_ASSERT)\s*\(", text):
+        call_end = _scan_call_end(text, m.end())
+        if call_end is None or not re.match(r"\s*;", text[call_end:]):
+            continue
+        args_text = text[m.end():call_end - 1]
+        name, end = _scan_type_name(args_text, 0)
+        fm = re.match(r"\s*,\s*(\w+)\s*,\s*\S", args_text[end:]) if name else None
+        if fm:
+            record(name, fm[1])
     return checks
+
+
+def _unwrap_paren(cursor):
+    while cursor.kind == K.PAREN_EXPR:
+        children = list(cursor.get_children())
+        if len(children) != 1:
+            break
+        cursor = children[0]
+    return cursor
+
+
+def _evaluates_negative(cursor):
+    result = _EVAL_CURSOR(cursor)
+    if not result:
+        return False
+    try:
+        return _EVAL_KIND(result) == 1 and _EVAL_LL(result) < 0
+    finally:
+        _EVAL_DISPOSE(result)
+
+
+def _is_assertion_typedef(cursor):
+    """Identify VC9 negative-array-size compile-time assertions via libclang AST."""
+    underlying = cursor.underlying_typedef_type
+    if underlying.kind == ci.TypeKind.CONSTANTARRAY:
+        if underlying.element_type.kind not in (ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U) or underlying.get_array_size() != 1:
+            return False
+    elif underlying.kind == ci.TypeKind.DEPENDENTSIZEDARRAY:
+        if underlying.element_type.kind not in (ci.TypeKind.CHAR_S, ci.TypeKind.CHAR_U):
+            return False
+    else:
+        return False
+    for child in cursor.get_children():
+        node = _unwrap_paren(child)
+        if node.kind == K.CONDITIONAL_OPERATOR:
+            operands = list(node.get_children())
+            if len(operands) == 3 and (_evaluates_negative(operands[1]) or _evaluates_negative(operands[2])):
+                return True
+    return False
+
+
+def typedef_check_targets(cursor, path, checks):
+    """Map same-header record definitions to layout checks written on their typedef aliases."""
+    targets = defaultdict(list)
+
+    def walk(cur, current_scope):
+        for c in cur.get_children():
+            if not c.location.file or Path(c.location.file.name) != path:
+                continue
+            if c.kind in (K.NAMESPACE, K.LINKAGE_SPEC):
+                ns = c.spelling or f"<internal@{path.parent.name}/{path.name}>"
+                prefix = ns + "::" if c.kind == K.NAMESPACE else ""
+                walk(c, current_scope + prefix)
+            elif c.kind in RECORDS and c.is_definition():
+                explicit_spec = (c.kind in (K.STRUCT_DECL, K.CLASS_DECL, K.UNION_DECL)
+                                 and c.displayname != c.spelling and "<" in c.displayname)
+                rname = c.displayname if (c.kind == K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION or explicit_spec) else c.spelling
+                walk(c, current_scope + rname + "::")
+            elif c.kind in (K.TYPEDEF_DECL, K.TYPE_ALIAS_DECL):
+                canonical = c.underlying_typedef_type.get_canonical()
+                if canonical.kind != ci.TypeKind.RECORD:
+                    continue
+                decl = canonical.get_declaration()
+                defn = decl.get_definition() or decl
+                spec = ci.conf.lib.clang_getSpecializedCursorTemplate(defn)
+                if spec and spec.kind == K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION:
+                    defn = spec.get_definition() or spec
+                if not defn.location.file or Path(defn.location.file.name) != path:
+                    continue
+                full = current_scope + c.spelling
+                found = checks.get(full, []) + (checks.get(c.spelling, []) if not current_scope else [])
+                if found:
+                    targets[(defn.location.line, defn.location.column)].extend(found)
+
+    walk(cursor, "")
+    return targets
+
+
+def partial_spec_check_targets(cursor, path, raw_bytes, index, args, unsaved):
+    """Map same-header partial specializations to active layout assertions on their instantiations."""
+    spec_names = set()
+    assertions = []
+
+    def walk(cur, ns_stack):
+        for c in cur.get_children():
+            if not c.location.file or Path(c.location.file.name) != path:
+                continue
+            if c.kind == K.NAMESPACE:
+                if c.spelling:
+                    walk(c, ns_stack + (c.spelling,))
+            elif c.kind == K.LINKAGE_SPEC:
+                walk(c, ns_stack)
+            elif c.kind == K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION and c.is_definition():
+                spec_names.add(c.spelling)
+            elif c.kind == K.STATIC_ASSERT or (c.kind == K.TYPEDEF_DECL and _is_assertion_typedef(c)):
+                if (c.extent.start.file and Path(c.extent.start.file.name) == path
+                        and c.extent.end.file and Path(c.extent.end.file.name) == path):
+                    snippet = raw_bytes[c.extent.start.offset:c.extent.end.offset].decode("utf-8", errors="replace")
+                    assertions.append((ns_stack, snippet + ";"))
+            elif c.kind in RECORDS and c.is_definition():
+                walk(c, ns_stack)
+
+    walk(cursor, ())
+    if not spec_names or not assertions:
+        return {}
+
+    probes = []
+    for ns_stack, snippet in assertions:
+        for expr, attrs in layout_checks(snippet).items():
+            if "<" not in expr:
+                continue
+            short = expr.split("<", 1)[0].rsplit("::", 1)[-1]
+            if short in spec_names:
+                probes.append((ns_stack, expr, attrs))
+    if not probes:
+        return {}
+
+    # Bare typedefs never force instantiation: Clang resolves a probe to a
+    # partial specialization only when an active header assertion instantiated
+    # it via C++ template partial ordering.
+    lines = [f'#include "{path.name}"']
+    by_probe = {}
+    for i, (ns_stack, expr, attrs) in enumerate(probes):
+        alias = f"__dsf_ps_probe_{i}"
+        by_probe[alias] = attrs
+        open_ns = "".join(f"namespace {n} {{ " for n in ns_stack)
+        close_ns = "}" * len(ns_stack)
+        lines.append(f"{open_ns}typedef {expr} {alias};{close_ns}")
+
+    probe_path = path.with_name("__dsf_ps_probe__.cpp")
+    probe_tu = index.parse(
+        str(probe_path), args=args,
+        unsaved_files=unsaved + [(str(probe_path), "\n".join(lines) + "\n")],
+        options=ci.TranslationUnit.PARSE_SKIP_FUNCTION_BODIES,
+    )
+    targets = defaultdict(list)
+
+    def collect(cur):
+        for c in cur.get_children():
+            if not c.location.file or Path(c.location.file.name) != probe_path:
+                continue
+            if c.kind == K.NAMESPACE:
+                collect(c)
+            elif c.kind == K.TYPEDEF_DECL and c.spelling in by_probe:
+                canonical = c.underlying_typedef_type.get_canonical()
+                if canonical.kind != ci.TypeKind.RECORD:
+                    continue
+                decl = canonical.get_declaration()
+                defn = decl.get_definition() or decl
+                spec = ci.conf.lib.clang_getSpecializedCursorTemplate(defn)
+                if not spec or spec.kind != K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION:
+                    continue
+                target = spec.get_definition() or spec
+                if not target.location.file or Path(target.location.file.name) != path:
+                    continue
+                targets[(target.location.line, target.location.column)].extend(by_probe[c.spelling])
+
+    collect(probe_tu.cursor)
+    return targets
 
 
 def fixed_integer(spelling):
@@ -242,18 +512,20 @@ def method_signature(method):
     return "static " + signature if method.is_static_method() else signature
 
 
-def declarations(cursor, path, checks, scope=""):
+def declarations(cursor, path, checks, scope="", alias_checks=None):
     for c in cursor.get_children():
         if not c.location.file or Path(c.location.file.name) != path:
             continue
         if c.kind in (K.NAMESPACE, K.LINKAGE_SPEC):
             ns = c.spelling or f"<internal@{path.parent.name}/{path.name}>"
             prefix = ns + "::" if c.kind == K.NAMESPACE else ""
-            yield from declarations(c, path, checks, scope + prefix)
+            yield from declarations(c, path, checks, scope + prefix, alias_checks)
             continue
         if c.kind not in KINDS:
             continue
-        name = c.displayname if c.kind == K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION else c.spelling
+        explicit_spec = (c.kind in (K.STRUCT_DECL, K.CLASS_DECL, K.UNION_DECL)
+                         and c.displayname != c.spelling and "<" in c.displayname)
+        name = c.displayname if (c.kind == K.CLASS_TEMPLATE_PARTIAL_SPECIALIZATION or explicit_spec) else c.spelling
         if c.is_anonymous():
             name = f"<anonymous@{path.name}:{c.location.line}:{c.location.column}>"
         item = dict(name=scope + name, kind=KINDS[c.kind], line=c.location.line)
@@ -266,10 +538,8 @@ def declarations(cursor, path, checks, scope=""):
             canonical = c.underlying_typedef_type.get_canonical()
             if canonical.kind == ci.TypeKind.RECORD and canonical.spelling != item["target"]:
                 item["record_target"] = canonical.spelling
-            # VC9 assertions expand to typedef char[1]. Keep them out of ODR groups.
-            if item["target"] == "char[1]" and name.startswith((
-                    "dsf_static_assert_", "dsf_ai_static_assert_", "dsf_sa_", "assert_",
-                    "check_", "dsf_layout_assert_")):
+            # VC9 assertions expand to typedef char[(cond) ? 1 : -1]. Keep them out of ODR groups.
+            if _is_assertion_typedef(c):
                 item["assertion"] = True
         elif item["kind"] == "enum":
             item["underlying"] = c.enum_type.spelling
@@ -277,8 +547,12 @@ def declarations(cursor, path, checks, scope=""):
                               if k.kind == K.ENUM_CONSTANT_DECL}
         else:
             integer_types = {}
+            extra_checks = (alias_checks or {}).get((c.location.line, c.location.column), [])
             item.update(bases=[], methods=[], fields=list(members(c, integer_types=integer_types)),
-                        checks=sorted(set(checks.get(name, []) + checks.get(item["name"], []))))
+                        checks=sorted(set(checks.get(name, []) + checks.get(item["name"], [])
+                                          + checks.get(_normalize_template_name(name), [])
+                                          + checks.get(_normalize_template_name(item["name"]), [])
+                                          + extra_checks)))
             if integer_types:
                 # Comparison evidence belongs to this definition, outside ODR field signatures.
                 item["integer_typedefs"] = integer_types
@@ -290,7 +564,7 @@ def declarations(cursor, path, checks, scope=""):
                     item["methods"].append(method_signature(k))
             if item["bases"] and item["size"] is not None:
                 item["_layout_name"] = c.type.spelling
-            yield from declarations(c, path, checks, item["name"] + "::")
+            yield from declarations(c, path, checks, item["name"] + "::", alias_checks)
         yield item
 
 
@@ -377,8 +651,12 @@ def parse_headers(root, headers, report):
         for d in tu.diagnostics:
             if d.severity >= ci.Diagnostic.Error:
                 report("parse", "", f"{rel}:{d.location.line}", d.spelling)
-        checks = layout_checks(path.read_text(encoding="utf-8-sig"))
-        for item in declarations(tu.cursor, path, checks):
+        raw_bytes = path.read_bytes()
+        checks = layout_checks(raw_bytes.decode("utf-8-sig"))
+        alias_checks = typedef_check_targets(tu.cursor, path, checks)
+        for loc, attrs in partial_spec_check_targets(tu.cursor, path, raw_bytes, index, args, unsaved).items():
+            alias_checks[loc].extend(attrs)
+        for item in declarations(tu.cursor, path, checks, alias_checks=alias_checks):
             item["path"] = rel
             if "_layout_name" in item:
                 derived[str(path)][item.pop("_layout_name")] = item
@@ -508,7 +786,9 @@ def type_difference(actual, expected, actual_depth=None, expected_depth=None, *,
         return None
     # Portable C stores x86 pointers as ptr32_t. A raw pointer and a scalar
     # uint32_t are deliberately different (notably Engine+0x744).
-    for raw, other, depth in ((a, b, expected_depth), (b, a, actual_depth)):
+    for raw, other, depth, raw_shape, other_shape in (
+            (a, b, expected_depth, shapes[0], shapes[1]),
+            (b, a, actual_depth, shapes[1], shapes[0])):
         if raw.startswith("ptr32_t") and other.endswith("*" + raw[7:]):
             return None
         # A callback can be spelled through a typedef or a C declarator.
@@ -520,6 +800,19 @@ def type_difference(actual, expected, actual_depth=None, expected_depth=None, *,
             return None
         if raw == "void*" and depth == 1:
             return "refinement"
+        if match := re.fullmatch(r"void\*((?:\[\d+\])+)", raw):
+            dims = match[1]
+            if (len(other) > len(dims) + 1
+                    and other.endswith("*" + dims) and not other.endswith("**" + dims)):
+                dim_list = re.findall(r"\[\d+\]", dims)
+                raw_ok = (raw_shape is None or raw_shape == dim_list + ["POINTER", "VOID"])
+                other_ok = (other_shape is None or (
+                    len(other_shape) > len(dim_list) + 1
+                    and other_shape[:len(dim_list)] == dim_list
+                    and other_shape[len(dim_list)] == "POINTER"
+                    and other_shape[len(dim_list) + 1] != "POINTER"))
+                if raw_ok and other_ok:
+                    return "refinement"
     return "type"
 
 

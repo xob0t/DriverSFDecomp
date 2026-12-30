@@ -167,7 +167,7 @@ class SharedLayoutTests(unittest.TestCase):
 
     def test_zap_camera(self):
         self.check_views(["zap/zap_camera_ctrls", "zap/zap_selector_spawn"],
-                         "ZapCamera", 0x4E8, 4, m_orbitRadius=0x4BC, m_orbitYawRad=0x4C0,
+                         "ZapCamera", 0x4FC, 4, m_orbitRadius=0x4BC, m_orbitYawRad=0x4C0,
                          m_height=0x4C4, m_lowLevelFlagA=0x4E5, m_lowLevelFlagB=0x4E6,
                          m_preserveSlantDist=0x4E7)
 
@@ -217,7 +217,7 @@ class SharedLayoutTests(unittest.TestCase):
                          m_gamerTagHudEnabled=0xC8, m_targetBlockedFlag=0xCC, m_shiftRenderEffect=0xD4)
         self.check_views(["zap/zap_visual_controller", "zap/zap_state"],
                          "PlayerZapController", 0xEE4, 4, m_visualController=0x454)
-        self.check_views(["zap/zap_events_tasks"], "PlayerZapController", 0xEE0, 4,
+        self.check_views(["zap/zap_events_tasks"], "PlayerZapController", 0xEE4, 4,
                          m_cameraMovementCtrl=0x3CC, m_visualController=0x454)
 
 

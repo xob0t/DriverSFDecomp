@@ -2,6 +2,7 @@
 #define DSF_DECOMP_GAME_VEHICLE_EXT_H
 
 #include "dsf_decomp.h"
+#include "ai/AIVec4.h"
 #include "common/VehicleDeletionListener.h"
 #include "vehicle/DynamicVehicleActor.h"
 #include "vehicle/LaneTrackDataService.h"
@@ -32,23 +33,9 @@ class OccupantModelIdSet;
 struct SimClock120Hz;
 struct VehicleEngineDirectory;
 
-struct Vec4fInit {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vec4fInit() {}
-    Vec4fInit(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
-};
+#include "common/Vec4fInit.h"
 
-template <typename T>
-struct ServiceHandle {
-    T *ptr;
-    ServiceHandle() : ptr(0) {}
-    ServiceHandle(T *p) : ptr(p) {}
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "common/ServiceHandle.h"
 
 struct VehicleHandle {
     GameVehicle *ptr;
@@ -57,12 +44,7 @@ struct VehicleHandle {
     VehicleHandle(const VehicleHandle &o) : ptr(o.ptr) {}
 };
 
-struct PhysicsVehicleHandle {
-    PhysicsVehicle *ptr;
-    PhysicsVehicleHandle() : ptr(0) {}
-    PhysicsVehicleHandle(PhysicsVehicle *p) : ptr(p) {}
-    PhysicsVehicle *operator->() const { return ptr; }
-};
+#include "vehicle/PhysicsVehicleHandle.h"
 
 struct TrajectoryHandle {
     CarrierTrajectory *ptr;
@@ -108,40 +90,9 @@ struct OccupantModelNameHandle {
     OccupantModelNameHandle(const char *p) : ptr(p) {}
 };
 
-struct BitFlags16 {
-    uint16_t m_bits;
+#include "vehicle/BitFlags16.h"
 
-    bool GetBit(uint8_t bit) const {
-        return (m_bits & (1u << bit)) != 0;
-    }
-
-    bool GetBitShift(uint8_t bit) const {
-        return ((m_bits >> bit) & 1) != 0;
-    }
-
-    void SetBit(uint32_t bit, bool value) {
-        uint16_t v = static_cast<uint16_t>(static_cast<uint8_t>(value) & 1);
-        m_bits = static_cast<uint16_t>((v << bit) | (m_bits & static_cast<uint16_t>(~(1 << bit))));
-    }
-
-    void SetBitConst(uint16_t bit) {
-        m_bits = static_cast<uint16_t>(m_bits | (1u << bit));
-    }
-
-    void ClearBitConst(uint16_t bit) {
-        m_bits = static_cast<uint16_t>(m_bits & static_cast<uint16_t>(~(1u << bit)));
-    }
-};
-
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-
-    float GetTime() const {
-        return static_cast<float>(m_tickCount120Hz) * (1.0f / 120.0f);
-    }
-};
+#include "common/SimClock120Hz.h"
 
 struct TrafficAvoidanceTrackData {
     uint8_t m_pad_000[0xC4A];
@@ -155,10 +106,13 @@ public:
     CVehicleSpecification m_data; // +0x0000
 
     SpecFloatValue GetSpecMetric2C70() const { return m_data.m_config.m_params[0].inner; }
+    AIVec4 ComputeCollisionBoxHalfExtents(int32_t idx, const VehicleSpecConfig *cfg) const;
+    AIVec4 GetWheelGroundRestPosition(int32_t wheelIdx, const VehicleSpecConfig *cfg) const;
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpec, m_data) == 0, spec_data);
 DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSpec) == sizeof(CVehicleSpecification), spec_view_size);
 DSF_DECOMP_STATIC_ASSERT(offsetof(CVehicleSpecification, m_config) + offsetof(VehicleSpecConfig, m_params) == 0x2C70, spec_2c70);
+DSF_DECOMP_STATIC_ASSERT(offsetof(CVehicleSpecification, m_wheelGroundOffsets) == 0x3900, spec_3900);
 DSF_DECOMP_STATIC_ASSERT(offsetof(CVehicleSpecification, m_activeLodRenderList) == 0x4550, spec_4550);
 DSF_DECOMP_STATIC_ASSERT(offsetof(CVehicleSpecification, m_modelHeader) == 0x4850, spec_model_header);
 DSF_DECOMP_STATIC_ASSERT(offsetof(CVehicleSpecification, m_modelInfo) == 0x4858, spec_model_info);
@@ -169,33 +123,7 @@ DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleModelNode) == 0x50, spec_panel_node_desc_
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleModelNode, subType) == 0x0A, spec_panel_id);
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleModelNode, panelPartIndex) == 0x2A, spec_panel_part_index);
 
-// Initialize (0x00878B90) writes these bytes separately. ResetDamage
-// (0x00885160) clears the last three without changing initialization.
-struct PhysicsVehicleLifecycleAndCrushFlags {
-    bool8_t m_isInitialized;
-    bool8_t m_isWrecked;
-    bool    m_isBurntOut;
-    bool8_t m_hasCrushDeformation;
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(PhysicsVehicleLifecycleAndCrushFlags) == 4, phys_flags_size);
-DSF_DECOMP_STATIC_ASSERT(offsetof(PhysicsVehicleLifecycleAndCrushFlags, m_isInitialized) == 0, phys_initialized);
-DSF_DECOMP_STATIC_ASSERT(offsetof(PhysicsVehicleLifecycleAndCrushFlags, m_isWrecked) == 1, phys_wrecked);
-DSF_DECOMP_STATIC_ASSERT(offsetof(PhysicsVehicleLifecycleAndCrushFlags, m_isBurntOut) == 2, phys_burnt_out);
-DSF_DECOMP_STATIC_ASSERT(offsetof(PhysicsVehicleLifecycleAndCrushFlags, m_hasCrushDeformation) == 3, phys_crush);
-
-class PhysicsVehicle {
-public:
-    uint8_t m_pad_0000[0x11BA];
-    PhysicsVehicleLifecycleAndCrushFlags m_lifecycleAndCrushFlags; // +0x11BA
-    uint8_t m_pad_11BE[0x12];
-    float   m_dirtValue;             // +0x11D0
-    uint8_t m_pad_11D4[0x150];
-    bool8_t m_playerGlowEnabled[2];  // +0x1324
-
-    void SetDirtValue(float v) { m_dirtValue = v; }
-    void SetAnimatedPanelState(bool open, uint32_t param);
-    void SetPlayerGlowColor(int32_t playerIndex, const Vec4f *color);
-};
+#include "vehicle/PhysicsVehicleCalls.h"
 DSF_DECOMP_STATIC_ASSERT(sizeof(PhysicsVehicle) == 0x1328, phys_view_size);
 DSF_DECOMP_STATIC_ASSERT(offsetof(PhysicsVehicle, m_lifecycleAndCrushFlags) == 0x11BA, phys_flags);
 DSF_DECOMP_STATIC_ASSERT(offsetof(PhysicsVehicle, m_lifecycleAndCrushFlags) +
@@ -224,6 +152,7 @@ class VehicleCarrierControlProxy {
 public:
     TrajectoryHandle GetTrajectory() const;
     void SetTrajectory(TrajectoryHandle trajectory);
+    float GetSpeedAtTime(float time) const;
 };
 
 class VehicleLightsComponent {
@@ -234,6 +163,7 @@ public:
     void SetLights(uint32_t mask, bool enable);
     void SetAllLights(bool enable);
     bool HasActiveLights() const;
+    void ResetAllLights();
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleLightsComponent, m_sirenLightsActive) == 0x2BF, lights_siren);
 
@@ -246,7 +176,10 @@ class VehicleRenderDamageComponent {
 public:
     void Init(VehicleSpec *spec, uint8_t colourIndex);
     void SetPartState(int32_t partIndex, int32_t state);
+    void Reset();
 };
+
+struct GunTargetHandle;
 
 class IVehicleEventObserver {
 public:
@@ -257,24 +190,26 @@ public:
     virtual void VSlot04() = 0; // +0x10
     virtual void VSlot05() = 0; // +0x14
     virtual void VSlot06() = 0; // +0x18
-    virtual void VSlot07() = 0; // +0x1C
-    virtual void VSlot08() = 0; // +0x20
-    virtual void VSlot09() = 0; // +0x24
+    virtual void OnDamageReset(VehicleHandle veh) = 0;                                                       // +0x1C
+    virtual void OnForceDetachablePanels(VehicleHandle veh, int32_t state, uint32_t partId, float p4, uint32_t p5) = 0; // +0x20
+    virtual void OnIsGhostChanged(VehicleHandle veh, bool isGhost) = 0;                                      // +0x24
     virtual void VSlot10() = 0; // +0x28
     virtual void OnBurntOutChanged(VehicleHandle veh, bool burntOut) = 0;                        // +0x2C
     virtual void OnDirtValueChanged(VehicleHandle veh, float dirt) = 0;                          // +0x30
     virtual void OnFlashColourChanged(VehicleHandle veh, bool active, Vec4f colour) = 0;         // +0x34
-    virtual void VSlot14() = 0;                                                                  // +0x38
+    virtual void OnHideReasonMaskChanged(VehicleHandle veh, uint8_t mask) = 0;                   // +0x38
     virtual void OnSoftnessChanged(VehicleHandle veh, bool overridden, float softness) = 0;      // +0x3C
-    virtual void VSlot16() = 0;                                                                  // +0x40
-    virtual void VSlot17() = 0;                                                                  // +0x44
+    virtual void VSlot16() = 0; // +0x40
+    virtual void VSlot17() = 0; // +0x44
     virtual void OnSirenChanged(VehicleHandle veh, bool active) = 0;                             // +0x48
     virtual void OnForceOpenPanelsChanged(VehicleHandle veh, bool open) = 0;                     // +0x4C
-    virtual void VSlot20() = 0;                                                                  // +0x50
+    virtual void VSlot20() = 0; // +0x50
     virtual void OnOccupantRestored(VehicleHandle veh, int32_t seatIndex) = 0;                   // +0x54
     virtual void OnOccupantsUpgraded(VehicleHandle veh) = 0;                                     // +0x58
-    virtual void VSlot23() = 0;                                                                  // +0x5C
+    virtual void OnOccupantsDowngraded(VehicleHandle veh, bool force) = 0;                       // +0x5C
     virtual void OnOccupantsSpooled(VehicleHandle veh) = 0;                                      // +0x60
+    virtual void VSlot25() = 0; // +0x64
+    virtual void OnGunTargetChanged(VehicleHandle veh, GunTargetHandle targetId, const Vec4f *pos) = 0;      // +0x68
 };
 
 class GameVehicleManager {
@@ -292,17 +227,25 @@ public:
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_vehicleEventObserver) == 0x89B0, gvm_observer);
 
+struct TrailComponentAllocHandle;
+class VehicleTrailComponent;
+
 class VehicleComponentMgr {
 public:
     PulseOverlayHandle AllocPulseOverlayComponent();
     RenderDamageHandle AllocRenderDamageComponent();
+    TrailComponentAllocHandle AllocTrailComponent();
+    void FreeTrailComponent(VehicleTrailComponent **trail);
 };
+
+class LaneTrackData;
 
 class TrafficAvoidanceManager {
 public:
     TrafficAvoidanceTrackHandle FindVehicleTrackData(VehicleHandle veh);
     bool RegisterVehicle(VehicleHandle veh);
     bool UnregisterVehicle(VehicleHandle veh);
+    bool SwapCompletedTrackData(LaneTrackData *targetData, LaneTrackData *stagingData);
 };
 
 class ScoringSystemStunts {
@@ -407,25 +350,7 @@ static inline CameraController *GetCameraController() {
     return GetEngine()->m_cameraController;
 }
 
-struct GameVehicleTuningOverrides {
-    float      m_softnessOverride;                // +0x00 (+0xB0)
-    float      m_damageReceivedMultiplier;        // +0x04 (+0xB4)
-    float      m_damageDealtMultiplier;           // +0x08 (+0xB8)
-    float      m_criticalDamageThresholdOverride; // +0x0C (+0xBC)
-    float      m_maxAllowedDamage;                // +0x10 (+0xC0)
-    float      m_singleImpactDamageCap;           // +0x14 (+0xC4)
-    float      m_forcedSteeringOverride;          // +0x18 (+0xC8)
-    float      m_forwardSpeedCap;                 // +0x1C (+0xCC)
-    float      m_performanceMultiplier;           // +0x20 (+0xD0)
-    float      m_physicsParam1;                   // +0x24 (+0xD4)
-    float      m_physicsParam2;                   // +0x28 (+0xD8)
-    float      m_emergencyBrakeDecelTime;         // +0x2C (+0xDC)
-    float      m_emergencyBrakePrevSpeed;         // +0x30 (+0xE0)
-    float      m_collisionDampingScale;           // +0x34 (+0xE4)
-    float      m_postCollisionSpinDamping;        // +0x38 (+0xE8)
-    BitFlags16 m_flags;                           // +0x3C (+0xEC)
-    uint8_t    m_pad_3E[0x02];
-};
+#include "vehicle/GameVehicleTuningOverrides.h"
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicleTuningOverrides) == 0x40, tuning_size);
 
 class GameVehicle {
@@ -589,5 +514,8 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_isCutscenePhysicsLocked) == 0x5
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_hasDeletionListeners) == 0x5EF, gv_del_listeners);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_sirenActive) == 0x5F0, gv_siren);
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicle) == 0x5F4, gv_size);
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(TrafficAvoidanceTrackData, m_flagC4A) == 0xC4A, tatd_flagC4A);
+DSF_DECOMP_STATIC_ASSERT(offsetof(CharacterOccupantModelMgr, m_modelIdSet) == 0x14, comm_modelIdSet);
 
 #endif // DSF_DECOMP_GAME_VEHICLE_EXT_H

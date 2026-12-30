@@ -526,3 +526,20 @@ bool8_t __cdecl FrontendOverlayFlow_IsOverlayActive() {
 bool __cdecl FrontendOverlayFlow_IsPlatformServiceBusy() {
     return Engine::GetSingleton()->m_platformUserService->IsPlatformServiceBusy();
 }
+
+// FUNCTION: DRIVER 0x008400F0
+int32_t EvidenceBoardDatabase::FindBoardByHash(uint32_t hash) {
+    for (uint32_t i = 0; i < m_boardCount; ++i) {
+        const char *name = m_boards[i].m_name;
+        if (Hash_ComputeCrc32DefaultSeed(name, static_cast<uint32_t>(strlen(name))) == hash) {
+            return static_cast<int32_t>(i);
+        }
+    }
+    return -1;
+}
+
+// FUNCTION: DRIVER 0x0085C7D0
+void FlowStateMachine::ExitCurrentState() {
+    m_currentState->OnExit();
+    m_currentState = 0;
+}

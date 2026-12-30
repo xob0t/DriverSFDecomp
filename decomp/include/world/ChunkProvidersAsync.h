@@ -3,6 +3,7 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "common/EngineServiceSlot.h"
+#include "common/SafeString.h"
 #include "world/PhysicsWorld.h"
 #include "common/dsf_base.h"
 #include "fx/ExplosionManager.h"
@@ -17,6 +18,7 @@
 #include <algorithm>
 
 // Forward declarations
+struct AIVec4;
 class Engine;
 class ShiftAsrdAtrdOwner;
 class AsrdProvider;
@@ -41,7 +43,6 @@ extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl LoadingPump_WaitForAsyncSpoolQueue();
-extern int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstSize, const char *src);
 extern void __cdecl Quat_UnpackSmallestThree32(Vec4f *outQuat, uint32_t packed);
 extern void __cdecl Engine_DestroyIntrusiveListServiceSlot(int32_t slotIndex);
 extern void __cdecl Engine_DestroyTrivialServiceSlot(int32_t slotIndex);
@@ -108,24 +109,41 @@ struct PodPtrIter {
     bool operator!=(const PodPtrIter &rhs) const { return m_ptr != rhs.m_ptr; }
 };
 
-struct UncheckedIteratorTag {
-    uint8_t m_dummy;
-};
+#include "common/UncheckedIteratorTag.h"
 
 // =========================================================================
 // Resource Wrappers, Listeners, and Providers
 // =========================================================================
 
+struct AsrdChunkHeader;
+struct AtrdChunkHeader;
+struct AtrdCircleQueryInput;
+class IAtrdQueryVisitor;
+
 class AsrdResourceWrapper : public IResourceWrapper {
 public:
-    void *m_header; // +0x04
+    AsrdChunkHeader *m_header; // +0x04
+
+    virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
+    virtual void vslot04() {}
+    virtual void Unload() {}
+    virtual void vslot0C() {}
+    virtual uint32_t GetType() { return 0; }
 
     bool FindRangeByUid(uint64_t uid, const void **outBegin, const void **outEnd) const;
 };
 
 class AtrdResourceWrapper : public IResourceWrapper {
 public:
-    void *m_header; // +0x04
+    AtrdChunkHeader *m_header; // +0x04
+
+    virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
+    virtual void vslot04() {}
+    virtual void Unload();
+    virtual void vslot0C() {}
+    virtual uint32_t GetType() { return 0; }
+
+    void QueryCircle(const AtrdCircleQueryInput *input, IAtrdQueryVisitor *visitor);
 };
 
 class JnrResourceWrapper : public IResourceWrapper {
@@ -267,7 +285,7 @@ struct AtrdPackedScale10x3 {
 };
 
 struct Mat44fEx : public Mat44f {
-    void FromQuatAndTranslation(const Vec4f *quat, const Vec4fVal *translation);
+    void FromQuatAndTranslation(const Vec4f *quat, const AIVec4 *translation);
 };
 
 struct AtrdPackedQuat {
@@ -314,16 +332,15 @@ public:
     ~IAsyncSpoolTask() {}
 };
 
+struct SystemEventListenerPtr;
+
 class AsyncSpoolTaskQueue {
 public:
+    void EnqueueCallback(SystemEventListenerPtr listener, int32_t mode);
     void EnqueueTask(ObjectHandle<IAsyncSpoolTask> task);
 };
 
-struct FChunkRequestFlags {
-    uint32_t m_flags;
-    FChunkRequestFlags() : m_flags(0) {}
-    FChunkRequestFlags(const FChunkRequestFlags &other) : m_flags(other.m_flags) {}
-};
+#include "world/FChunkRequestFlags.h"
 
 class AsyncFChunkLoader : public IAsyncSpoolTask {
 public:
@@ -352,16 +369,18 @@ public:
     ~WorldAudioZoneService();
 };
 
-struct PodServiceSlot {
-    uint8_t m_dummy;
-};
-
 struct VsctRecord {
-    uint16_t spoolId;     // +0x00
-    uint8_t  vehicleType; // +0x02
-    uint8_t  occupantRig; // +0x03
-    uint16_t reserved;    // +0x04
-    char     name[16];    // +0x06
+    uint16_t spoolId;      // +0x00
+    uint8_t  vehicleType;  // +0x02
+    uint8_t  occupantRig;  // +0x03
+    uint16_t reserved;     // +0x04
+    char     name[16];     // +0x06
+    uint8_t  nameNul;      // +0x16
+    uint8_t  const17;      // +0x17
+    uint8_t  shiftUp;      // +0x18
+    uint8_t  shiftDown;    // +0x19
+    uint8_t  isAutomatic;  // +0x1A
+    uint8_t  category;     // +0x1B
 };
 
 class Engine {
@@ -403,5 +422,20 @@ extern uint32_t __cdecl AtrdType_GetSubtypeEndId(uint32_t attrType);
 extern void __cdecl Engine_DestroySlot_WorldAudioZoneService(int32_t slotIndex);
 extern void __cdecl Engine_DestroySlot_ExplosionManager(int32_t slotIndex);
 extern void __cdecl Engine_DestroyPodServiceSlot(int32_t slotIndex);
+
+#define DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(cond, name) typedef char dsf_chunk_providers_async_sa_##name[(cond) ? 1 : -1]
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(sizeof(ShiftAsrdAtrdOwner) == 0x91F4, ShiftAsrdAtrdOwner_size);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(ShiftAsrdAtrdOwner, m_asrdWrappers) == 0, ShiftAsrdAtrdOwner_m_asrdWrappers);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(ShiftAsrdAtrdOwner, m_atrdWrappers) == 0x50, ShiftAsrdAtrdOwner_m_atrdWrappers);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(ShiftAsrdAtrdOwner, m_dynamicAtrdGrid) == 0xA0, ShiftAsrdAtrdOwner_m_dynamicAtrdGrid);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(AtrdRecord, m_typeAndSubtype) == 0x06, AtrdRecord_m_typeAndSubtype);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(AtrdPackedScale10x3, m_hi) == 0x04, AtrdPackedScale10x3_m_hi);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(AtrdPackedScale10x3, m_lo) == 0x06, AtrdPackedScale10x3_m_lo);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(sizeof(AsyncFChunkLoader) == 0x5690, AsyncFChunkLoader_size);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, spoolId) == 0, VsctRecord_spoolId);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, vehicleType) == 0x02, VsctRecord_vehicleType);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, occupantRig) == 0x03, VsctRecord_occupantRig);
+DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, name) == 0x06, VsctRecord_name);
+#undef DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CHUNK_PROVIDERS_ASYNC_H

@@ -506,6 +506,62 @@ MIDDLEWARE_TARGET_RE = re.compile(
 )
 
 
+def classify_unresolved(name, targets):
+    if any("landed_symbol" in t for t in targets):
+        return "matched_va_mismatch"
+    if any(t.get("category") == "reflections-engine" for t in targets):
+        # Even one native VA needs investigation, including mixed-target names.
+        return "unmatched_native"
+    if (name.startswith(("__imp_", "_imp__", "_lua_", "_luaL_"))
+            or name in {"__fltused", "__tls_index", "__tls_array", "__purecall", "__chkstk",
+                        "_memcpy", "_memset", "_memmove", "_malloc", "_free", "_printf"}
+            or name.split("@@", 1)[0].endswith("@std")
+            or any(t.get("category") in {"middleware", "runtime-crt", "compiler-generated"}
+                   for t in targets)):
+        return "import"
+    if not targets and re.search(
+            r"Anchor|Shim|OpaqueExternal|DummyVMethod|VaListHelper|^\?(?:v?slot\d+|mc\d+_\d+)@",
+            name, re.I):
+        return "synthetic"
+    # Declaration-only virtuals and globals need investigation. Do not
+    # invent a VA or pretend that a candidate proves ABI compatibility.
+    return "unmatched_native"
+
+
+def refine_ownership_from_relocations(kb, providers, report, evidence):
+    """Upgrade name-only/candidate ownership when paired reloc verification corroborates one VA.
+
+    Leaves COFF-derived targets, evidence, coverage and category untouched so
+    baseline validation and COFF invariants remain unchanged. Only upgrades when
+    the verifier join has zero unjoined/disagreeing/unobserved sites and every
+    COFF site of the symbol is corroborated at a single PC 1.04 VA.
+    """
+    counts = evidence["summary"]["ci_targets"]
+    if evidence["unjoined"] or counts["disagree"] or counts["unobserved"]:
+        return False
+    changed = False
+    for name, record in report["unresolved"].items():
+        if (record.get("estimated_owner") != "unknown"
+                or record.get("ownership_reason") not in {"unique_name_candidate", "name_only"}):
+            continue
+        detail = evidence["unresolved"].get(name)
+        if not detail:
+            continue
+        support = detail.get("target_support", {})
+        bases = detail.get("bases", ())
+        if (detail.get("coverage") != "full" or detail.get("total_sites", 0) <= 0
+                or support.get("state") != "corroborated" or len(bases) != 1):
+            continue
+        target = kb.describe(bases[0], providers)
+        category = classify_unresolved(name, [target])
+        owner, reason = estimate_ownership(name, category, "relocation", [target],
+                                           getattr(kb, "by_va_meta", None))
+        if owner != "unknown":
+            record["estimated_owner"] = owner
+            record["ownership_reason"] = reason
+            changed = True
+    return changed
+
 def estimate_ownership(name, category, evidence, targets, target_meta=None):
     """Apply the heuristics in research/verification-ef8d561.md independently of the gate."""
     addresses = {t["va"] for t in targets}
@@ -606,26 +662,7 @@ class Knowledge:
                 else:
                     target["mismatch"] = "name"
                 target["same_tu"] = target["landed_file"] in refs
-        if any("landed_symbol" in t for t in targets):
-            category = "matched_va_mismatch"
-        elif any(t.get("category") == "reflections-engine" for t in targets):
-            # Even one native VA needs investigation, including mixed-target names.
-            category = "unmatched_native"
-        elif (name.startswith(("__imp_", "_imp__", "_lua_", "_luaL_"))
-              or name in {"__fltused", "__tls_index", "__tls_array", "__purecall", "__chkstk",
-                          "_memcpy", "_memset", "_memmove", "_malloc", "_free", "_printf"}
-              or name.split("@@", 1)[0].endswith("@std")
-              or any(t.get("category") in {"middleware", "runtime-crt", "compiler-generated"}
-                     for t in targets)):
-            category = "import"
-        elif not targets and re.search(
-                r"Anchor|Shim|OpaqueExternal|DummyVMethod|VaListHelper|^\?(?:v?slot\d+|mc\d+_\d+)@",
-                name, re.I):
-            category = "synthetic"
-        else:
-            # Declaration-only virtuals and globals need investigation. Do not
-            # invent a VA or pretend that a candidate proves ABI compatibility.
-            category = "unmatched_native"
+        category = classify_unresolved(name, targets)
         owner, reason = estimate_ownership(name, category, evidence, targets, getattr(self, "by_va_meta", None))
         return dict(category=category, evidence=evidence, targets=targets, referrers=sorted(refs),
                     estimated_owner=owner, ownership_reason=reason, coverage=coverage)
@@ -1253,6 +1290,11 @@ def attach_relocations(root, report, path):
                    input_digest=dashboard.relocation_digest(root, files, sha))
     dashboard.compact_reloc(raw, context, records, historical=raw.get("verifier_version") == 3)
     evidence = join_reloc_evidence(report, raw)
+    kb = Knowledge(root)
+    providers, _ = symbol_index(report["units"])
+    if refine_ownership_from_relocations(kb, providers, report, evidence):
+        report["summary"].update(unresolved_diagnostics(report["unresolved"]))
+        evidence = join_reloc_evidence(report, raw)
     evidence.update(verifier_version=raw["verifier_version"], input_digest=raw["input_digest"],
                     report_sha256=hashlib.sha256(data).hexdigest())
     report["relocation_evidence"] = evidence

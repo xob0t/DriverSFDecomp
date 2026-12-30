@@ -4,13 +4,13 @@
 #include "common/dsf_integer_types.h"
 
 struct MdxnWrapper {
-    virtual void Stub0();
-    virtual void Stub1();
-    virtual void Stub2();
-    virtual void Stub3();
-    virtual void Stub4();
+    virtual void SetDeferredLoadSpec(uint32_t specA, uint32_t specB) {}
+    virtual void ApplyFormatAndDispatch(uint32_t a, uint32_t b, uint32_t c) {}
+    virtual void BeginDelayedRelease() {}
+    virtual bool PollDelayedRelease() { return false; }
+    virtual uint32_t GetType() { return 0; }
     virtual ~MdxnWrapper() {} // +0x14
-    virtual void Stub6();
+    virtual void SetDirectLoadSpec(uint32_t spec) {}
     virtual void Stub7();
     virtual void Bind(int32_t param1, uint32_t param2); // +0x20
     virtual void Release();   // +0x24

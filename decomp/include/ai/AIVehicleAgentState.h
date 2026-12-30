@@ -21,16 +21,16 @@ DSF_AI_STATE_STATIC_ASSERT(offsetof(AIVehicleSimState, m_field_98) == 0x98, sim_
 DSF_AI_STATE_STATIC_ASSERT(__alignof(AIVehicleSimState) == 4, sim_align);
 DSF_AI_STATE_STATIC_ASSERT(sizeof(AIVehicleSimState) == 0x9C, sim_state_size);
 
-struct ZeroVec4 {
+struct AIZeroVec4 {
     AIVec4 v;
-    ZeroVec4() {
+    AIZeroVec4() {
         v = AIVec4(0.0f, 0.0f, 0.0f, 0.0f);
     }
 };
 
 struct AITrajectoryHistory {
-    ZeroVec4 m_positions[52];   // +0x000..+0x33F
-    ZeroVec4 m_directions[52];  // +0x340..+0x67F
+    AIZeroVec4 m_positions[52];   // +0x000..+0x33F
+    AIZeroVec4 m_directions[52];  // +0x340..+0x67F
     uint8_t  m_pad_680[0x424];  // +0x680..+0xAA3
     float    m_field_AA4;       // +0xAA4 (dword 0x2A9)
     uint32_t m_field_AA8;       // +0xAA8 (dword 0x2AA)

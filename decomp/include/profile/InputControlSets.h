@@ -6,35 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-class IPlatformHost {
-public:
-    virtual void vslot00() = 0; // +0x00
-    virtual void vslot04() = 0; // +0x04
-    virtual void vslot08() = 0; // +0x08
-    virtual void vslot0C() = 0; // +0x0C
-    virtual void vslot10() = 0; // +0x10
-    virtual void vslot14() = 0; // +0x14
-    virtual void vslot18() = 0; // +0x18
-    virtual void vslot1C() = 0; // +0x1C
-    virtual void vslot20() = 0; // +0x20
-    virtual void vslot24() = 0; // +0x24
-    virtual void vslot28() = 0; // +0x28
-    virtual void vslot2C() = 0; // +0x2C
-    virtual void vslot30() = 0; // +0x30
-    virtual void vslot34() = 0; // +0x34
-    virtual void vslot38() = 0; // +0x38
-    virtual void vslot3C() = 0; // +0x3C
-    virtual void vslot40() = 0; // +0x40
-    virtual void vslot44() = 0; // +0x44
-    virtual void vslot48() = 0; // +0x48
-    virtual void vslot4C() = 0; // +0x4C
-    virtual void vslot50() = 0; // +0x50
-    virtual void vslot54() = 0; // +0x54
-    virtual void vslot58() = 0; // +0x58
-    virtual void vslot5C() = 0; // +0x5C
-    virtual void vslot60() = 0; // +0x60
-    virtual int32_t GetLanguageId() = 0; // +0x64 (100)
-};
+#include "common/IPlatformHost.h"
 
 class Engine {
 public:
@@ -60,5 +32,10 @@ extern const char *g_InputActionNameTable[168];
 extern int __cdecl Game_Snprintf(char *buf, size_t size, const char *fmt, ...);
 
 extern InputControlSetManager g_InputControlSetManagerA;
+
+#include <stddef.h>
+#define DSF_INPUT_CONTROL_SETS_STATIC_ASSERT(cond, name) typedef char dsf_input_control_sets_sa_##name[(cond) ? 1 : -1]
+DSF_INPUT_CONTROL_SETS_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+#undef DSF_INPUT_CONTROL_SETS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_INPUT_CONTROL_SETS_H

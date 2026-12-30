@@ -51,6 +51,8 @@ typedef struct dsf_VehicleDynamics {
     ptr32_t vehicle_spec;            /* +0x1270 dsf_VehicleSpec* */
     uint8_t _pad_1274[0xB8];
     ptr32_t havok_rigid_body;        /* +0x132C hkpRigidBody* */
+    uint8_t _pad_1330[0xA0];
+    float   barrel_roll_sign;        /* +0x13D0 */
 } dsf_VehicleDynamics;
 
 /* Core native PhysicsVehicle (created by Engine+0x78C) */
@@ -92,7 +94,9 @@ typedef struct dsf_PhysicsVehicle {
     int32_t   active_collision_tier;            /* +0x1198 */
     int32_t   requested_collision_tier;         /* +0x119C */
     int32_t   forced_tier7_refcount;            /* +0x11A0 */
-    uint8_t   _pad_11A4[0x24];
+    uint8_t   _pad_11A4[0x08];
+    float     sim_priority_sqrt;                /* +0x11AC */
+    uint8_t   _pad_11B0[0x18];
     float     normalized_damage;                /* +0x11C8 Wave D3 tu26_part3: 0..1 damage (0x0087EDE0/0x00881A00) */
     float     last_deform_damage;               /* +0x11CC Wave D3 tu26_part3: -1.0f init, 1% delta gate (0x00886370) */
     float     dirt_value;                       /* +0x11D0 Audit C2-10: float dirt synced with GameVehicle+0x520 */
@@ -142,15 +146,19 @@ typedef struct dsf_VehicleCollisionEvent {
     uint8_t   _pad_381[0x03];
 } dsf_VehicleCollisionEvent;
 
+typedef struct dsf_ListNode {
+    ptr32_t prev; /* +0x00 */
+    ptr32_t next; /* +0x04 */
+} dsf_ListNode;
+
 /* CollisionCallbackMgr at Engine+0x3CC (0x0062D4B0 / 0x0062D5D0) */
 typedef struct dsf_CollisionCallbackMgr {
-    uint8_t  _pad_000[0x04];
-    ptr32_t  free_list_head;            /* +0x004 */
-    uint32_t free_count;                /* +0x008 */
-    uint32_t active_count;              /* +0x00C */
-    uint8_t  _pad_010[0x420];
-    ptr32_t  active_list_prev;          /* +0x430 sentinel */
-    ptr32_t  active_list_next;          /* +0x434 */
+    uint8_t      _pad_000[0x04];
+    ptr32_t      free_list_head;       /* +0x004 */
+    uint32_t     free_count;           /* +0x008 */
+    uint32_t     active_count;         /* +0x00C */
+    uint8_t      _pad_010[0x420];
+    dsf_ListNode active_list_sentinel; /* +0x430 sentinel */
 } dsf_CollisionCallbackMgr;
 
 /* =========================================================================
@@ -211,27 +219,52 @@ typedef struct dsf_InputMgr {
 
 /* Partial prefix of Wwise Motion DirectInput rumble controller (0x00CD0E50; full size unverified, Audit A3-009) */
 typedef struct dsf_AkRumbleControllerDirectInput {
-    ptr32_t vftable;      /* +0x00 */
-    ptr32_t effect_or_04; /* +0x04 zeroed in Init (0x00CD0E50) */
-    ptr32_t di_device;    /* +0x08 IDirectInputDevice8A* (Acquire at vt+0x1C) */
+    ptr32_t vftable;   /* +0x00 */
+    ptr32_t di_effect; /* +0x04 zeroed in Init (0x00CD0E50) */
+    ptr32_t di_device; /* +0x08 IDirectInputDevice8A* (Acquire at vt+0x1C) */
 } dsf_AkRumbleControllerDirectInput;
 
 /* InputActionMap created via ClassFactory(0x0B) */
 typedef struct dsf_InputActionMap {
-    uint8_t action_pool_0[0xA14]; /* +0x0000 */
-    uint8_t _pad_A14[0x04];
-    uint8_t action_pool_1[0x814]; /* +0x0A18 */
-    uint8_t _pad_122C[0x04];
-    uint8_t action_pool_2[0x814]; /* +0x1230 */
-    uint8_t _pad_1A44[0x04];
-    ptr32_t action_profile_obj;   /* +0x1A48 ClassFactory 0xF0 */
-    uint8_t _pad_1A4C[0x04];
-    ptr32_t input_pad_handle;     /* +0x1A50 */
+    uint8_t  action_pool_0[0xA14];     /* +0x0000 */
+    uint8_t  _pad_A14[0x04];
+    uint8_t  action_pool_1[0x814];     /* +0x0A18 */
+    uint8_t  _pad_122C[0x04];
+    uint8_t  action_pool_2[0x814];     /* +0x1230 */
+    uint8_t  _pad_1A44[0x04];
+    ptr32_t  action_profile_obj;       /* +0x1A48 ClassFactory 0xF0 */
+    ptr32_t  action_remap_service;     /* +0x1A4C */
+    ptr32_t  input_pad_handle;         /* +0x1A50 */
+    ptr32_t  owned_digital_evals[128]; /* +0x1A54 */
+    uint32_t owned_digital_eval_count; /* +0x1C54 */
+    ptr32_t  owned_analog_evals[128];  /* +0x1C58 */
+    uint32_t owned_analog_eval_count;  /* +0x1E58 */
 } dsf_InputActionMap;
 
 /* 26 uint16_t ForceFeedback.ini parameters loaded into ProfileManager+0xD2..+0x105 (0x00505660) */
 typedef struct dsf_ForceFeedbackProfileBlock {
-    uint16_t ffb_params[22];       /* +0x00..+0x2B (ProfileMgr +0xD2..+0xFD, Audit A3-006) */
+    uint16_t SelfCentering_MinGripAngle;      /* +0x00 (ProfileMgr +0xD2) */
+    uint16_t SelfCentering_MaxGripAngle;      /* +0x02 */
+    uint16_t SelfCentering_Coefficient;       /* +0x04 */
+    uint16_t SelfCentering_CoefficientOutCar; /* +0x06 */
+    uint16_t SelfCentering_Saturation;        /* +0x08 */
+    uint16_t SelfCentering_DeadBand;          /* +0x0A */
+    uint16_t Nitro_Period;                    /* +0x0C */
+    uint16_t Nitro_Magnitude;                 /* +0x0E */
+    uint16_t Ram_Period;                      /* +0x10 */
+    uint16_t Ram_Magnitude;                   /* +0x12 */
+    uint16_t Collision_Period;                /* +0x14 */
+    uint16_t Collision_Magnitude;             /* +0x16 */
+    uint16_t Collision_Duration;              /* +0x18 */
+    uint16_t GroundDirty_Duration;            /* +0x1A */
+    uint16_t GroundDirty_Period;              /* +0x1C */
+    uint16_t GroundDirty_Magnitude;           /* +0x1E */
+    uint16_t GroundCobbles_Period;            /* +0x20 */
+    uint16_t GroundCobbles_Magnitude;         /* +0x22 */
+    uint16_t Collision_MinDamage;             /* +0x24 */
+    uint16_t SelfCentering_Strength;          /* +0x26 */
+    uint16_t Effect_Strength;                 /* +0x28 */
+    uint16_t GlobalEnable;                    /* +0x2A (ProfileMgr +0xFC) */
     uint16_t steering_sensitivity; /* +0x2C (ProfileMgr +0xFE) */
     uint16_t pedals_sensitivity;   /* +0x2E (ProfileMgr +0x100) */
     uint16_t steering_deadzone;    /* +0x30 (ProfileMgr +0x102, 0..100 -> *100.0f DIPROP_DEADZONE) */
@@ -241,6 +274,8 @@ typedef struct dsf_ForceFeedbackProfileBlock {
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, performance_multiplier) == 0x98, "VehicleDynamics::performance_multiplier");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, vehicle_spec) == 0x1270, "VehicleDynamics::vehicle_spec");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, havok_rigid_body) == 0x132C, "VehicleDynamics::havok_rigid_body");
+DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, barrel_roll_sign) == 0x13D0, "VehicleDynamics::barrel_roll_sign");
+DSF_STATIC_ASSERT(sizeof(dsf_VehicleDynamics) == 0x13D4, "dsf_VehicleDynamics size");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, dynamic_flags) == 0x0AEC, "PhysicsVehicle::dynamic_flags");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, vehicle_dynamics) == 0x1150, "PhysicsVehicle::vehicle_dynamics");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, active_collision_tier) == 0x1198, "PhysicsVehicle::active_collision_tier");
@@ -251,7 +286,8 @@ DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, landing_dust_active) == 0x1394, "
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, normal_impulse) == 0x2C, "VehicleCollisionEvent::normal_impulse");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, zone_impulses) == 0x338, "VehicleCollisionEvent::zone_impulses");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, is_active_collision) == 0x380, "VehicleCollisionEvent::is_active_collision");
-DSF_STATIC_ASSERT(offsetof(dsf_CollisionCallbackMgr, active_list_prev) == 0x430, "CollisionCallbackMgr::active_list_prev");
+DSF_STATIC_ASSERT(sizeof(dsf_ListNode) == 0x08, "dsf_ListNode size");
+DSF_STATIC_ASSERT(offsetof(dsf_CollisionCallbackMgr, active_list_sentinel) == 0x430, "CollisionCallbackMgr::active_list_sentinel");
 DSF_STATIC_ASSERT(sizeof(dsf_VehicleControlInput) == 0x18, "dsf_VehicleControlInput size must be 0x18");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleControlInput, handbrake_or_action_51) == 0x10, "VehicleControlInput::handbrake");
 DSF_STATIC_ASSERT(offsetof(dsf_InputMgr, di_connected_flag) == 0x3F0, "InputMgr::di_connected_flag");
@@ -262,6 +298,9 @@ DSF_STATIC_ASSERT(offsetof(dsf_InputMgr, active_gamepad_mode) == 0x65E, "InputMg
 DSF_STATIC_ASSERT(offsetof(dsf_AkRumbleControllerDirectInput, di_device) == 0x08, "AkRumbleControllerDirectInput::di_device");
 DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, action_profile_obj) == 0x1A48, "InputActionMap::action_profile_obj");
 DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, input_pad_handle) == 0x1A50, "InputActionMap::input_pad_handle");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_digital_eval_count) == 0x1C54, "InputActionMap::owned_digital_eval_count");
+DSF_STATIC_ASSERT(offsetof(dsf_InputActionMap, owned_analog_eval_count) == 0x1E58, "InputActionMap::owned_analog_eval_count");
+DSF_STATIC_ASSERT(sizeof(dsf_InputActionMap) == 0x1E5C, "dsf_InputActionMap size");
 DSF_STATIC_ASSERT(sizeof(dsf_ForceFeedbackProfileBlock) == 0x34, "ForceFeedbackProfileBlock size (26 uint16_t)");
 
 #endif /* DSF_RE_PHYSICS_AND_INPUT_H */

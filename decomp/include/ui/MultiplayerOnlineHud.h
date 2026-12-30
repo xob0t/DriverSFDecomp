@@ -88,14 +88,13 @@ struct TextureSlotRef {
 
 class OnlineIconSpooler {
 public:
+    void OnPlayerLeft(uint8_t playerId);
+    void SetPlayerIcon(uint8_t playerId, int32_t iconId);
     uint32_t FindIconIdForPlayer(uint8_t playerIdx);
     void BindIconToTextureSlot(TextureSlotRef slot, uint32_t iconId);
 };
 
-class SplitScreenManager {
-public:
-    bool8_t m_isSplitScreen; // +0x00
-};
+#include "common/SplitScreenManager.h"
 
 class NetworkClock {
 public:
@@ -103,20 +102,18 @@ public:
     float   m_simTimeSec; // +0x0C
 };
 
+class GameVehicle;
+template <typename T> class WeakHandle;
+
 class ZapController {
 public:
+    ~ZapController();
     bool8_t IsInZapOrTransitioning(int32_t playerIdx);
+    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
 
-class GamerTagManager {
-public:
-    virtual void VSlot00();                          // +0x00
-    virtual void VSlot01();                          // +0x04
-    virtual float GetPlayerSpeed(int32_t playerIdx); // +0x08 (slot 2)
-    virtual void VSlot03();                          // +0x0C
-    virtual void VSlot04();                          // +0x10
-    virtual bool8_t HasActiveVehicle();              // +0x14 (slot 5)
-};
+#include "common/GamerTagManager.h"
 
 class PlayerGamePlay {
 public:
@@ -264,15 +261,7 @@ struct MmDkResourceEntry {
     MmDkIResBase *m_resource; // +0x1C
 };
 
-class MmDkResourceManager {
-public:
-    virtual void VSlot00();
-    virtual void VSlot01();
-    virtual void VSlot02();
-    virtual void VSlot03();
-    virtual void VSlot04();
-    virtual MmDkResourceEntry *FindResource(const char *name, int32_t resType, int32_t flags); // +0x14
-};
+#include "ui/MmDkResourceManager.h"
 
 class MmDkObject {
 public:
@@ -360,9 +349,15 @@ public:
     void Refresh();
 };
 
+class MenuScreenDescriptor;
+
 class MenuScreenListProvider {
 public:
-    virtual void VSlot00();
+    virtual void VSlot00();                   // +0x00
+    virtual void VSlot01();                   // +0x04
+    virtual void Release();                   // +0x08 (slot 2)
+    virtual void VSlot03();                   // +0x0C (slot 3)
+    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
 };
 
 class MenuDescriptor : public MenuScreenListProvider {
@@ -405,15 +400,15 @@ public:
     virtual void ResetState();                                         // +0x00 (slot 0)
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr);   // +0x04 (slot 1)
     virtual void VSlot02();                                            // +0x08 (slot 2)
-    virtual void VSlot03();                                            // +0x0C (slot 3)
-    virtual void VSlot04();                                            // +0x10 (slot 4)
+    virtual void OnLoaded() {}                                         // +0x0C (slot 3)
+    virtual void OnPreUnload() {}                                      // +0x10 (slot 4)
     virtual ~MenuController();                                         // +0x14 (slot 5)
     virtual void SetVarInt(const char *name, int32_t value);           // +0x18 (slot 6)
-    virtual void VSlot07();                                            // +0x1C (slot 7)
-    virtual void VSlot08();                                            // +0x20 (slot 8)
-    virtual void VSlot09();                                            // +0x24 (slot 9)
-    virtual void VSlot10();                                            // +0x28 (slot 10)
-    virtual void SetTextWidgetText(const char *name, const char *s);   // +0x2C (slot 11)
+    virtual int32_t SetVarFloat(const char *name, float value) { return 0; }               // +0x1C (slot 7)
+    virtual int32_t GetVarInt(const char *name, int32_t *outValue) { return 0; }           // +0x20 (slot 8)
+    virtual int32_t GetVarFloat(const char *name, float *outValue) { return 0; }           // +0x24 (slot 9)
+    virtual int32_t SetTextWidgetWideText(const char *name, const uint16_t *s) { return 0; } // +0x28 (slot 10)
+    virtual void SetTextWidgetText(const char *name, const char *s) {}                       // +0x2C (slot 11)
 
     MenuScreen *FindScreen(const char *name);
     void *FindTimeline(const char *timelineName, MmDkPage *page);
@@ -429,6 +424,9 @@ struct VoiceChatSlot {
     float   m_stopTimeSec; // +0x08
     bool8_t m_active;      // +0x0C
     uint8_t _pad_0D[0x03]; // sizeof = 0x10
+
+    VoiceChatSlot()
+        : m_state(0), m_playerId(0), m_stopTimeSec(0.0f), m_active(0) {}
 };
 
 class OnlineMenuController : public MenuController {
@@ -439,10 +437,18 @@ public:
     uint8_t         _pad_E0[0x15];          // +0xE0..+0xF4
     uint8_t         m_selectedPlayerIdx;    // +0xF5
     bool8_t         m_useLuaTalkingStatus;  // +0xF6
-    uint8_t         _pad_F7[0x05];          // sizeof = 0xFC
+    bool8_t         m_fieldF7;              // +0xF7
+    bool8_t         m_fieldF8;              // +0xF8
+    uint8_t         _pad_F9[0x03];          // sizeof = 0xFC
 
     OnlineMenuController(MenuScreenListProvider *provider);
+    virtual void ResetState();
+    virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlay) {}
+    virtual void OnLoaded() {}
 
+    void CallVirtualResetState();
+    void SetJoinResult(bool8_t success);
+    void HideVoiceChatSlot(int32_t slotIdx);
     uint8_t GetSelectedPlayerIndex() const;
     void BindPlayerIconSprites();
     bool IsVoiceChatOutroPlaying(int32_t slotIndex);
@@ -483,11 +489,7 @@ struct FixedEventQueue {
     }
 };
 
-struct ZapVehiclePreviewInfo {
-    uint8_t _pad_00[0x14];
-
-    ZapVehiclePreviewInfo();
-};
+#include "ui/ZapVehiclePreviewInfo.h"
 
 class MultiplayerHUD : public MenuController {
 public:
@@ -561,7 +563,10 @@ public:
 
     MultiplayerHUD(MenuDescriptor *descriptor);
 
+    virtual void ResetState() {}
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr);
+    virtual void OnLoaded() {}
+    virtual void OnPreUnload() {}
 
     // External sibling methods in same class
     void UpdateMinimapViewportRect(int32_t viewportIdx);
@@ -618,6 +623,18 @@ DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(EventFeedEntry, m_expiryMs) == 0, Event
 DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(EventFeedEntry, m_message) == 4, EventFeedEntry_m_message);
 DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(EventFeedEntry, m_title) == 0x84, EventFeedEntry_m_title);
 DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(ZapVehiclePreviewInfo) == 0x14, ZapVehiclePreviewInfo_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0xC, NetworkClock_m_simTimeSec);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(OnlineNameplateManager) == 0x2E8, OnlineNameplateManager_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(OnlineNameplateManager, m_slots) == 0, OnlineNameplateManager_m_slots);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(OnlineNameplateManager, m_activePlayerCount) == 0x2E0, OnlineNameplateManager_m_activePlayerCount);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(OnlineNameplateManager, m_forceRefresh) == 0x2E4, OnlineNameplateManager_m_forceRefresh);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(MmDkResourceEntry, m_resource) == 0x1C, MmDkResourceEntry_m_resource);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(MmDkAnimation, m_startTime) == 0x48, MmDkAnimation_m_startTime);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(MmDkAnimation, m_currentTime) == 0x6C, MmDkAnimation_m_currentTime);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(offsetof(MmDkMenu, m_resourceManager) == 0x280, MmDkMenu_m_resourceManager);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(MenuDescriptor) == 0x2C, MenuDescriptor_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(OnlineMenuController) == 0xFC, OnlineMenuController_size);
+DSF_MP_ONLINE_HUD_STATIC_ASSERT(sizeof(MultiplayerHUD) == 0x4804, MultiplayerHUD_size);
 #undef DSF_MP_ONLINE_HUD_STATIC_ASSERT
 
 #endif // DSF_SPIKE_MULTIPLAYER_ONLINE_HUD_H

@@ -2,31 +2,14 @@
 #define DSF_CITYLOCK_GAMEPLAY_TRACKING_H
 
 #include "common/dsf_integer_types.h"
+#include "citylock/GameplayZapTracker.h"
 #include <stddef.h>
 
 struct GameplayTrackingEventData;
 
-template <typename T>
-struct PoolListNode {
-    PoolListNode<T> *prev;
-    PoolListNode<T> *next;
-    T                value;
-};
+#include "common/PoolListBase.h"
 
-template <typename T>
-struct PoolListSentinelBase {
-    PoolListNode<T> *prev;
-    PoolListNode<T> *next;
-};
-
-template <typename K, typename V>
-struct KeyedMapPair {
-    K key;
-    V value;
-
-    KeyedMapPair() {}
-    KeyedMapPair(const K &k, const V &v) : key(k), value(v) {}
-};
+#include "common/KeyedMapPair.h"
 
 template <typename T>
 struct KeyedMapIterator {
@@ -47,7 +30,7 @@ class FixedKeyedMap {
 public:
     typedef KeyedMapPair<K, V> Pair;
     typedef PoolListNode<Pair> Node;
-    typedef KeyedMapIterator<Pair> Iterator;
+    typedef KeyedMapIterator<Pair> MapIterator;
     typedef KeyedMapIterPair<Pair> IterPair;
 
     void                      *m_freeHead;
@@ -67,7 +50,7 @@ public:
     }
 
     IterPair EqualRange(const K &key);
-    Iterator Insert(Iterator pos, const Pair &val);
+    MapIterator Insert(MapIterator pos, const Pair &val);
 
     V &operator[](const K &key) {
         IterPair range = EqualRange(key);
@@ -96,20 +79,6 @@ public:
     void UnregisterCollidedVehicleListener();
     void OnCollision(int32_t collisionType, const void *collisionInfo);
     void OnAbilityStarted(int32_t abilityIndex);
-};
-
-class GameplayZapTracker {
-public:
-    uint8_t m_data[0x10C]; // +0x0000..+0x010B (size TBD, verify offset of position_tracker)
-
-    void Reset();
-    void OnSwapVehicle();
-    void OnSpawnVehicle();
-    void IncrementImpulseCount();
-    void IncrementZapAttackHitCount();
-    void IncrementZapAttackMissCount();
-    void IncrementActiveSlotSwitchCount();
-    void IncrementZapAttackLockOnMissCount();
 };
 
 class GameplayPositionTracker {

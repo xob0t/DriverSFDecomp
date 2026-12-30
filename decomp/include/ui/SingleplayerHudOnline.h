@@ -103,12 +103,7 @@ static __forceinline T *ReadVolatilePtr(T * const &p) {
 
 #include "common/ServiceSlotRef.h"
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-    T *operator->() { return ptr; }
-};
+#include "common/ServiceProxy.h"
 
 struct WorldNumericMarker {
     Mat44f  m_transform; // +0x00 (size 0x40)
@@ -139,12 +134,7 @@ struct FixedVector {
 // Engine & Subsystem Services
 // =========================================================================
 
-class PlatformHost {
-public:
-    DSF_VSLOT_PAD_16(p0);
-    virtual void p1_0();          // +0x40 (slot 16)
-    virtual int32_t UseMetricUnits(); // +0x44 (slot 17)
-};
+#include "common/PlatformHost.h"
 
 class __declspec(align(8)) ProfileManager {
 public:
@@ -152,9 +142,15 @@ public:
     int32_t m_activeWillpower; // +0x14C
 };
 
+class GameVehicle;
+template <typename T> class WeakHandle;
+
 class ZapController {
 public:
+    ~ZapController();
     bool8_t IsInZapOrTransitioning(int32_t playerIdx);
+    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
 
 class OnlineSessionService {
@@ -164,6 +160,7 @@ public:
 
 class UiTextRenderer {
 public:
+    void ClearCache();
     void DrawWorldAsciiText(
         const Mat44f *transform,
         float scaleX,
@@ -174,7 +171,6 @@ public:
         int32_t a7,
         float a8,
         int32_t a9);
-
     void DrawWorldUtf16Text(
         const Mat44f *transform,
         float scaleX,
@@ -187,48 +183,7 @@ public:
         int32_t a9);
 };
 
-class GamerTagManager {
-public:
-    virtual void g0_0();                                                       // +0x00 (0)
-    virtual void g0_1();                                                       // +0x04 (1)
-    virtual float GetVehicleSpeed(int32_t playerIdx);                          // +0x08 (2)
-    virtual void g0_3();                                                       // +0x0C (3)
-    virtual void g1_0();                                                       // +0x10 (4)
-    virtual bool8_t IsHudSpeedActive();                                        // +0x14 (5)
-    virtual void g1_2();                                                       // +0x18 (6)
-    virtual void g1_3();                                                       // +0x1C (7)
-    DSF_VSLOT_PAD_4(g2);                                                       // +0x20..+0x2C (8..11)
-    DSF_VSLOT_PAD_4(g3);                                                       // +0x30..+0x3C (12..15)
-    DSF_VSLOT_PAD_16(g4);                                                      // +0x40..+0x7C (16..31)
-    DSF_VSLOT_PAD_4(g5);                                                       // +0x80..+0x8C (32..35)
-    DSF_VSLOT_PAD_4(g6);                                                       // +0x90..+0x9C (36..39)
-    DSF_VSLOT_PAD_4(g7);                                                       // +0xA0..+0xAC (40..43)
-    virtual void g8_0();                                                       // +0xB0 (44)
-    virtual void FormatCredits(int32_t amount, char *outBuf, bool8_t showSign);// +0xB4 (45)
-    virtual void *GetHudFont();                                                // +0xB8 (46)
-    virtual void g8_3();                                                       // +0xBC (47)
-    virtual void g9_0();                                                       // +0xC0 (48)
-    virtual UiTextRenderer *GetTextRenderer();                                 // +0xC4 (49)
-    virtual void g9_2();                                                       // +0xC8 (50)
-    virtual void g9_3();                                                       // +0xCC (51)
-    DSF_VSLOT_PAD_4(g10);                                                      // +0xD0..+0xDC (52..55)
-    DSF_VSLOT_PAD_4(g11);                                                      // +0xE0..+0xEC (56..59)
-    DSF_VSLOT_PAD_4(g12);                                                      // +0xF0..+0xFC (60..63)
-    DSF_VSLOT_PAD_16(g13);                                                     // +0x100..+0x13C (64..79)
-    DSF_VSLOT_PAD_16(g14);                                                     // +0x140..+0x17C (80..95)
-    virtual void RequestUnlockTexture(const uint64_t *uid);                    // +0x180 (96)
-    virtual void g15_1();                                                      // +0x184 (97)
-    virtual void CancelPendingUnlockTexture();                                 // +0x188 (98)
-    virtual void g15_3();                                                      // +0x18C (99)
-    DSF_VSLOT_PAD_4(g16);                                                      // +0x190..+0x19C (100..103)
-    DSF_VSLOT_PAD_4(g17);                                                      // +0x1A0..+0x1AC (104..107)
-    DSF_VSLOT_PAD_4(g18);                                                      // +0x1B0..+0x1BC (108..111)
-    DSF_VSLOT_PAD_4(g19);                                                      // +0x1C0..+0x1CC (112..115)
-    virtual void g20_0();                                                      // +0x1D0 (116)
-    virtual void g20_1();                                                      // +0x1D4 (117)
-    virtual void g20_2();                                                      // +0x1D8 (118)
-    virtual const uint16_t *GetWorldIconString();                              // +0x1DC (119)
-};
+#include "common/GamerTagManager.h"
 
 class RenderTarget {
 public:
@@ -389,9 +344,15 @@ public:
     }
 }; // sizeof = 0x30
 
+class MenuScreenDescriptor;
+
 class MenuScreenListProvider {
 public:
-    virtual void VSlot00();
+    virtual void VSlot00();                   // +0x00
+    virtual void VSlot01();                   // +0x04
+    virtual void Release();                   // +0x08 (slot 2)
+    virtual void VSlot03();                   // +0x0C (slot 3)
+    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
 };
 
 class MenuDescriptor : public MenuScreenListProvider {
@@ -423,7 +384,7 @@ public:
     virtual void VSlot00(); // +0x00
     virtual void VSlot01(); // +0x04
     virtual void VSlot02(); // +0x08
-    virtual void VSlot03(); // +0x0C
+    virtual void OnEvent2(uint32_t argA, uint32_t argB) {} // +0x0C
     virtual void VSlot04(); // +0x10
     virtual void VSlot05(); // +0x14
     virtual void VSlot06(); // +0x18
@@ -627,34 +588,7 @@ struct FixedPoolHashMap<K, V, Capacity, Buckets, true> : public FixedPoolHashMap
 // SingleplayerHUD Element Structs
 // =========================================================================
 
-struct HudMenuVars {
-    int32_t *iCarSpeed;              // +0x00 (HUD +0x30)
-    int32_t *iCarSpeed_p2;           // +0x04 (HUD +0x34)
-    int32_t *iCar_Damage;            // +0x08 (HUD +0x38)
-    int32_t *iSpeedometer_Km;        // +0x0C (HUD +0x3C)
-    int32_t *L_iMinimap_Display;     // +0x10 (HUD +0x40)
-    int32_t *L_iMinimap_SS_Display;  // +0x14 (HUD +0x44)
-    int32_t *iDare_Accept;           // +0x18 (HUD +0x48)
-    int32_t *iShowPIP;               // +0x1C (HUD +0x4C)
-    int32_t *iShowPreviewPIP;        // +0x20 (HUD +0x50)
-    int32_t *iWillpower_Reward;      // +0x24 (HUD +0x54)
-    int32_t *L_Dare_Complete_Playing;// +0x28 (HUD +0x58)
-    int32_t *iCredits_Bank;          // +0x2C (HUD +0x5C)
-    int32_t *iCredits_Bank_Flash;    // +0x30 (HUD +0x60)
-    int32_t *iZapThumbnail;          // +0x34 (HUD +0x64)
-    int32_t *L_iZapThumbnail;        // +0x38 (HUD +0x68)
-    int32_t *iSS_p1_zap_stats_show;  // +0x3C (HUD +0x6C)
-    int32_t *iSS_p2_zap_stats_show;  // +0x40 (HUD +0x70)
-    int32_t *iZap_Reticule;          // +0x44 (HUD +0x74)
-    int32_t *iZap_Blocked;           // +0x48 (HUD +0x78)
-    int32_t *iSS_zap_blocked[2];     // +0x4C (HUD +0x7C, +0x80)
-    int32_t *iGoogleMap_Display;     // +0x54 (HUD +0x84)
-    int32_t *iSS_p1_zap_cursor;      // +0x58 (HUD +0x88)
-    int32_t *iSS_p2_zap_cursor;      // +0x5C (HUD +0x8C)
-    int32_t *PC_OfflineMode;         // +0x60 (HUD +0x90)
-    bool     m_ssZapBlockedCache[2]; // +0x64 (HUD +0x94..+0x95)
-    uint8_t  _pad_66[2];             // +0x66 (HUD +0x96..+0x97)
-}; // size = 0x68
+#include "ui/HudMenuVars.h"
 
 struct HudMinimapSlot {
     bool8_t         m_textureBound; // +0x00
@@ -769,9 +703,9 @@ public:
     __forceinline void SetSplitScreenZapReticule(bool visible, bool blocked, int32_t playerIdx) {
         if (m_menuVars.iSS_zap_blocked[playerIdx] != 0) {
             bool isBlocked = visible && blocked;
-            if (m_menuVars.m_ssZapBlockedCache[playerIdx] != isBlocked) {
+            if (m_menuVars.m_flags64[playerIdx] != static_cast<bool8_t>(isBlocked)) {
                 *m_menuVars.iSS_zap_blocked[playerIdx] = isBlocked ? 1 : 0;
-                m_menuVars.m_ssZapBlockedCache[playerIdx] = isBlocked;
+                m_menuVars.m_flags64[playerIdx] = static_cast<bool8_t>(isBlocked);
             }
         }
         if (playerIdx == 0) {
@@ -846,6 +780,7 @@ public:
     uint8_t _pad_1A[6];    // +0x1A
 
     __declspec(noinline) LoadingHintScreenBase(MenuController *ctrl, const char *pageName);
+    virtual void OnEvent2(uint32_t argA, uint32_t argB) {}
     virtual void Update() {}
 }; // sizeof = 0x20
 
@@ -882,6 +817,7 @@ public:
     uint8_t  _pad_19[7];  // +0x19
 
     __declspec(noinline) LoadingHintScreenRotating(MenuController *ctrl, const char *pageName);
+    virtual void OnEvent2(uint32_t argA, uint32_t argB) {}
     void RequestHint();
     virtual void Update();
 }; // sizeof = 0x20
@@ -911,27 +847,32 @@ public:
 // =========================================================================
 
 struct VoiceChatSlot {
-    uint32_t m_unk00;  // +0x00
-    uint32_t m_unk04;  // +0x04
-    float    m_timer;  // +0x08
-    bool8_t  m_active; // +0x0C
-    uint8_t  _pad_0D[3];
+    int32_t m_state;       // +0x00
+    int32_t m_playerId;    // +0x04
+    float   m_stopTimeSec; // +0x08
+    bool8_t m_active;      // +0x0C
+    uint8_t _pad_0D[3];
 
     __forceinline VoiceChatSlot()
-        : m_unk00(0), m_unk04(0), m_timer(0.0f), m_active(0) {}
+        : m_state(0), m_playerId(0), m_stopTimeSec(0.0f), m_active(0) {}
 }; // size = 0x10
 
 class OnlineMenuController : public MenuController {
 public:
-    VoiceChatSlot m_voiceChatSlots[3];   // +0x30..+0x5F
-    uint8_t       _pad_60[0x95];         // +0x60..+0xF4
-    uint8_t       m_selectedPlayerIdx;   // +0xF5
-    bool8_t       m_useLuaTalkingStatus; // +0xF6
-    bool8_t       m_fieldF7;             // +0xF7
-    bool8_t       m_fieldF8;             // +0xF8
+    VoiceChatSlot   m_voiceChatSlots[3];    // +0x30..+0x5F
+    uint8_t         _pad_60[0x60];          // +0x60..+0xBF
+    MmDkCResSprite *m_playerIconSprites[8]; // +0xC0..+0xDF
+    uint8_t         _pad_E0[0x15];          // +0xE0..+0xF4
+    uint8_t         m_selectedPlayerIdx;    // +0xF5
+    bool8_t         m_useLuaTalkingStatus;  // +0xF6
+    bool8_t         m_fieldF7;              // +0xF7
+    bool8_t         m_fieldF8;              // +0xF8
+    uint8_t         _pad_F9[0x03];          // sizeof = 0xFC
 
     OnlineMenuController(MenuScreenListProvider *provider);
     virtual void ResetState();
+    virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlay) {}
+    virtual void OnLoaded() {}
 
     __forceinline void CallVirtualResetState() {
         static_cast<MenuController *>(this)->ResetState();
@@ -939,6 +880,16 @@ public:
 
     void SetJoinResult(bool8_t success);
     void HideVoiceChatSlot(int32_t slotIdx);
+    uint8_t GetSelectedPlayerIndex() const;
+    void BindPlayerIconSprites();
+    bool IsVoiceChatOutroPlaying(int32_t slotIndex);
+    void StopVoiceChatSlot(int32_t playerId);
+    void StopAllVoiceChatSlots();
+    void SetSelectedPlayerIndex(uint8_t playerIdx);
+    void BindPlayerAvatarIcon(uint8_t playerIdx);
+    void SetUseLuaTalkingStatus(bool8_t enabled);
+
+    void *operator new(size_t size);
 };
 
 #define DSF_SP_HUD_ONLINE_STATIC_ASSERT(cond, name) typedef char dsf_sp_hud_online_sa_##name[(cond) ? 1 : -1]
@@ -960,8 +911,33 @@ DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(CreditLineSlot, m_amountTextObj) == 4, 
 DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(LoadingHintScreenBase) == 0x20, LoadingHintScreenBase_size);
 DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(LoadingHintScreenRotating) == 0x20, LoadingHintScreenRotating_size);
 DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(VoiceChatSlot) == 0x10, VoiceChatSlot_size);
-DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(VoiceChatSlot, m_timer) == 8, VoiceChatSlot_m_timer);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(VoiceChatSlot, m_stopTimeSec) == 8, VoiceChatSlot_m_stopTimeSec);
 DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(VoiceChatSlot, m_active) == 12, VoiceChatSlot_m_active);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(ProfileManager, m_activeWillpower) == 0x14C, ProfileManager_m_activeWillpower);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_profileManager) == 0x36C, Engine_m_profileManager);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_gameWorldCoordinator) == 0x3B4, Engine_m_gameWorldCoordinator);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_zapController) == 0x678, Engine_m_zapController);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_gamerTagManager) == 0x718, Engine_m_gamerTagManager);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_localPlayerCount) == 0x744, Engine_m_localPlayerCount);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(Engine, m_minimapManager) == 0x760, Engine_m_minimapManager);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(MmDkMenu, m_varStore) == 0x50, MmDkMenu_m_varStore);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(MenuDescriptor) == 0x2C, MenuDescriptor_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(WidgetEventInfo, m_name) == 0x4, WidgetEventInfo_m_name);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iCarSpeed) == 0, HudMenuVars_iCarSpeed);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iCarSpeed_p2) == 0x4, HudMenuVars_iCarSpeed_p2);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iCar_Damage) == 0x8, HudMenuVars_iCar_Damage);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iSpeedometer_Km) == 0xC, HudMenuVars_iSpeedometer_Km);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, L_iMinimap_Display) == 0x10, HudMenuVars_L_iMinimap_Display);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iCredits_Bank) == 0x2C, HudMenuVars_iCredits_Bank);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iSS_zap_stats_show) == 0x3C, HudMenuVars_iSS_zap_stats_show);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, iSS_zap_blocked) == 0x4C, HudMenuVars_iSS_zap_blocked);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, PC_OfflineMode) == 0x60, HudMenuVars_PC_OfflineMode);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(offsetof(HudMenuVars, m_flags64) == 0x64, HudMenuVars_m_flags64);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(LoadingScreenMenuController) == 0x34, LoadingScreenMenuController_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(SocialOverlayMenuController) == 0x3C, SocialOverlayMenuController_size);
+DSF_SP_HUD_ONLINE_STATIC_ASSERT(sizeof(OnlineMenuController) == 0xFC, OnlineMenuController_size);
 #undef DSF_SP_HUD_ONLINE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_SINGLEPLAYER_HUD_ONLINE_H

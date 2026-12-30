@@ -4,15 +4,7 @@
 #include "dsf_decomp.h"
 #include <stddef.h>
 
-struct Vec4fInit : public Vec4f {
-    Vec4fInit() {}
-    Vec4fInit(float x_, float y_, float z_, float w_) {
-        x = x_;
-        y = y_;
-        z = z_;
-        w = w_;
-    }
-};
+#include "common/Vec4fInit.h"
 
 // 0x0058B80C and 0x00596656 copy 0x22 dwords before spawning by UID.
 // Replay writes all four bytes at +0x78..+0x7B (0x007526C7..0x007526FD).

@@ -1,3 +1,4 @@
+#include <string.h>
 #include "minimap/PipCivilianTraffic.h"
 #include "minimap/ZapLevel.h"
 
@@ -269,8 +270,8 @@ TrafficSlotHandle CivilianTrafficManager::FindSlotByTrafficVehicle(TrafficVehicl
 // FUNCTION: DRIVER 0x0076F890
 void CivilianTrafficManager::PinRoadForSimulation(RoadSegment *roadSeg, uint32_t dir) {
     RoadDirPair pair;
-    pair.m_roadSegment = roadSeg;
-    pair.m_direction = dir;
+    pair.first = roadSeg;
+    pair.second = dir;
     m_roadSelector.PinRoad(&pair);
 }
 
@@ -597,4 +598,40 @@ KeyedMap16Range *KeyedMap16::EqualRange(KeyedMap16Range *out, const int32_t &key
     out->first = first;
     out->second = second;
     return out;
+}
+
+// FUNCTION: DRIVER 0x0077A200
+void TrafficVehiclePool::InitDirtDamageTable() {
+    m_dirtDamageTable[0]  = TrafficDirtDamageRange(0.5f,  0.5f);
+    m_dirtDamageTable[1]  = TrafficDirtDamageRange(0.4f,  0.0f);
+    m_dirtDamageTable[2]  = TrafficDirtDamageRange(0.4f,  0.0f);
+    m_dirtDamageTable[3]  = TrafficDirtDamageRange(0.4f,  0.0f);
+    m_dirtDamageTable[4]  = TrafficDirtDamageRange(0.5f,  0.25f);
+    m_dirtDamageTable[5]  = TrafficDirtDamageRange(0.75f, 0.5f);
+    m_dirtDamageTable[6]  = TrafficDirtDamageRange(0.75f, 0.5f);
+    m_dirtDamageTable[7]  = TrafficDirtDamageRange(0.75f, 0.5f);
+    m_dirtDamageTable[8]  = TrafficDirtDamageRange(0.75f, 0.5f);
+    m_dirtDamageTable[9]  = TrafficDirtDamageRange(0.0f,  0.0f);
+    m_dirtDamageTable[10] = TrafficDirtDamageRange(0.75f, 0.5f);
+    m_dirtDamageTable[11] = TrafficDirtDamageRange(0.75f, 0.5f);
+    m_dirtDamageTable[12] = TrafficDirtDamageRange(0.15f, 0.15f);
+    m_dirtDamageTable[13] = TrafficDirtDamageRange(0.15f, 0.15f);
+    m_dirtDamageTable[14] = TrafficDirtDamageRange(0.75f, 0.75f);
+    m_dirtDamageTable[15] = TrafficDirtDamageRange(0.2f,  0.3f);
+    m_dirtDamageTable[16] = TrafficDirtDamageRange(0.2f,  0.3f);
+    m_dirtDamageTable[17] = TrafficDirtDamageRange(0.2f,  0.3f);
+    m_dirtDamageTable[18] = TrafficDirtDamageRange(0.0f,  0.0f);
+    m_dirtDamageTable[19] = TrafficDirtDamageRange(0.0f,  0.0f);
+    m_dirtDamageTable[20] = TrafficDirtDamageRange(0.0f,  0.0f);
+    m_dirtDamageTable[21] = TrafficDirtDamageRange(0.5f,  0.25f);
+    m_dirtDamageTable[22] = TrafficDirtDamageRange(0.0f,  0.15f);
+    m_dirtDamageTable[23] = TrafficDirtDamageRange(0.75f, 0.25f);
+    m_dirtDamageTable[24] = TrafficDirtDamageRange(0.0f,  0.0f);
+}
+
+// FUNCTION: DRIVER 0x0085E110
+void AnimControlInstance::ClearActiveHeaders() {
+    state_00 = 0;
+    memset(block_a, 0, 4);
+    memset(block_b, 0, 4);
 }

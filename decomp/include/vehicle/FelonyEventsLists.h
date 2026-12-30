@@ -2,11 +2,12 @@
 #define DSF_DECOMP_FELONY_EVENTS_LISTS_H
 
 #include "dsf_decomp.h"
+#include "common/CoreMathLeaves.h"
 #include "common/LaggedFibRng.h"
 #include "vehicle/TrafficEventSpawnerBase.h"
 #include <new>
-
 #include <stddef.h>
+#include <string.h>
 
 class TrafficEventsManager;
 class FelonyChaseManager;
@@ -36,8 +37,15 @@ static __forceinline EngineDirectory *GetEngine() {
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 
+class GameVehicle;
+struct FelonyChaseSettings;
+template <typename T, int Capacity> struct FixedArray;
+
 class FelonyChaseManager {
 public:
+    void AddChaser(GameVehicle *evader, const FixedArray<GameVehicle *, 10> &chasers);
+    const FelonyChaseSettings *GetSettings(GameVehicle *target);
+    void SetSettings(GameVehicle *target, const FelonyChaseSettings *settings);
     bool IsAChaseActive();
 };
 
@@ -46,23 +54,51 @@ public:
     bool IsAGetawayActive();
 };
 
+struct FelonySpawnModelEntry;
+
 class FelonyVehicleSpawnManager {
 public:
+    ~FelonyVehicleSpawnManager();
+    FelonySpawnModelEntry *AddModelType(uint32_t modelId, float weight);
     uint32_t PickRandomModelUID();
+};
+
+struct FelonySpawnModelPair {
+    uint32_t m_key;
+    uint32_t m_value;
+};
+
+struct FelonySpawnModelNode {
+    FelonySpawnModelNode *m_bucketNext; // +0x00
+    FelonySpawnModelNode *m_listNext;   // +0x04
+    FelonySpawnModelPair  m_pair;       // +0x08
+};
+
+struct FelonySpawnBucketTable {
+    FelonySpawnModelNode *m_items[67];
+};
+
+struct FelonySpawnModelHashTable {
+    FelonySpawnModelNode  *m_poolFreeHead; // +0x000
+    uint32_t               m_poolFreeCount;// +0x004
+    uint32_t               m_activeCount;  // +0x008
+    FelonySpawnModelNode   m_nodes[64];    // +0x00C .. +0x40C
+    FelonySpawnBucketTable m_buckets;      // +0x40C .. +0x518
+    FelonySpawnModelNode  *m_listHead;     // +0x518
+    uint32_t               m_reserved;     // +0x51C
+
+    void CopyFrom(const FelonySpawnModelHashTable &src);
 };
 
 // Keep GetEngine ahead of the interface destructors in VC9 COMDAT order.
 #include "vehicle/TrafficEvent.h"
 
-template <typename K, typename V>
-struct KeyedMapPair {
-    K key;
-    V value;
-};
+#include "common/KeyedMapPair.h"
 
 template <typename K, typename V, int Capacity>
 struct FixedKeyedMap {
-    typedef PoolListNode< KeyedMapPair<K, V> > Node;
+    typedef KeyedMapPair<K, V> Pair;
+    typedef PoolListNode<Pair> Node;
     void            *m_freeHead;
     uint32_t         m_freeCount;
     uint32_t         m_count;
@@ -101,9 +137,7 @@ struct IntrusiveListIterator {
     bool operator!=(const IntrusiveListIterator &rhs) const { return m_node != rhs.m_node; }
 };
 
-struct UncheckedIteratorTag {
-    uint8_t m_dummy;
-};
+#include "common/UncheckedIteratorTag.h"
 
 // ---------------------------------------------------------------------------
 // Traffic event interfaces
@@ -120,7 +154,9 @@ public:
     void *m_vftable; // +0x00
     const Mat44f *GetWorldMatrix();
     float GetDamage() const;
+    float GetLength() const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
+    const Mat44f *GetWorldMatrixWithMaxAge(float maxAge);
 };
 
 // ---------------------------------------------------------------------------
@@ -199,6 +235,7 @@ public:
     uint8_t                                m_pad_21[3];       // +0x21
     float                                  m_tickAccum;       // +0x24
     FixedPoolContainer<GameVehicle *, 24>  m_trackedVehicles; // +0x28 (sentinel at +0x154)
+    uint8_t                                m_pad_15C[0x214];  // +0x15C..+0x36F (PC 1.04 0x007F2E30: new(0x370))
 
     void RegisterAllDeletionListeners();
     void ClearLists();
@@ -268,5 +305,76 @@ public:
     void Clear();
     float GetRouteEndDistance(const RaceCheckpointEntry *entry);
 };
+
+// ---------------------------------------------------------------------------
+// FelonyGetaway & VehicleFrontBumperQuery (TU-23 p2)
+// ---------------------------------------------------------------------------
+struct GroupTakedownParams {
+    float    m_cooldown;      // +0x00
+    float    m_followDist;    // +0x04
+    float    m_aggression;    // +0x08
+    int32_t  m_maxSlots[3];   // +0x0C .. +0x14
+    uint32_t m_mask;          // +0x18
+    int32_t  m_profile;       // +0x1C
+    uint32_t m_extra[3];      // +0x20 .. +0x28
+};
+
+class FelonyGetaway {
+public:
+    uint8_t  m_pad_000[0x0D8];
+    uint32_t m_groupTakedownParams[11];  // +0x0D8 .. +0x104
+    uint8_t  m_pad_104[0x03C];
+    int32_t  m_disableBustingFlag;       // +0x140
+    uint8_t  m_pad_144[0x3D8];
+    int32_t  m_groupTakedownBoostTicks;  // +0x51C
+
+    GroupTakedownParams BuildGroupTakedownParams() const;
+};
+
+struct VehicleFrontBumperQuery {
+    uint8_t      m_pad_00[0x14];
+    GameVehicle *m_vehicle; // +0x14
+
+    Vec4Ex GetFrontBumperWorldPos();
+};
+
+#define DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(cond, name) typedef char dsf_felony_events_lists_sa_##name[(cond) ? 1 : -1]
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonySpawnModelPair) == 0x08, FelonySpawnModelPair_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonySpawnModelNode) == 0x10, FelonySpawnModelNode_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonySpawnModelNode, m_pair) == 0x08, FelonySpawnModelNode_pair);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonySpawnBucketTable) == 0x10C, FelonySpawnBucketTable_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonySpawnModelHashTable) == 0x520, FelonySpawnModelHashTable_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonySpawnModelHashTable, m_nodes) == 0x00C, FelonySpawnModelHashTable_nodes);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonySpawnModelHashTable, m_buckets) == 0x40C, FelonySpawnModelHashTable_buckets);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonySpawnModelHashTable, m_listHead) == 0x518, FelonySpawnModelHashTable_head);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(GroupTakedownParams) == 0x2C, GroupTakedownParams_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(GroupTakedownParams, m_profile) == 0x1C, GroupTakedownParams_profile);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_groupTakedownParams) == 0x0D8, FelonyGetaway_gtp);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_disableBustingFlag) == 0x140, FelonyGetaway_disbust);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_groupTakedownBoostTicks) == 0x51C, FelonyGetaway_boost);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(VehicleFrontBumperQuery, m_vehicle) == 0x14, VehicleFrontBumperQuery_veh);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_trafficEventsManager) == 0x6DC, EngineDirectory_m_trafficEventsManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_getawayManager) == 0x700, EngineDirectory_m_getawayManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_chaseManager) == 0x704, EngineDirectory_m_chaseManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_felonyVehicleSpawnManager) == 0x714, EngineDirectory_m_felonyVehicleSpawnManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(TrafficEventVehicleSource, m_vehicleListSentinel) == 0x24, TrafficEventVehicleSource_m_vehicleListSentinel);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(TrafficEventsManager, m_defaultCooldown) == 0x5AC, TrafficEventsManager_m_defaultCooldown);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(TrafficEventSpawner) == 0x1DC, TrafficEventSpawner_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(TrafficEventLocationSpawner) == 0xC4, TrafficEventLocationSpawner_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(DamageFakerVehicleList) == 0x50C, DamageFakerVehicleList_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(RaceCheckpointEntry) == 0x5C, RaceCheckpointEntry_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointEntry, m_routeHint) == 0x28, RaceCheckpointEntry_m_routeHint);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointEntry, m_routeSMin) == 0x2C, RaceCheckpointEntry_m_routeSMin);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointEntry, m_routeSMax) == 0x30, RaceCheckpointEntry_m_routeSMax);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(RaceCheckpointDebugDrawParams) == 0x80, RaceCheckpointDebugDrawParams_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointDebugDrawParams, m_entry) == 0, RaceCheckpointDebugDrawParams_m_entry);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointDebugDrawParams, m_color) == 0x5C, RaceCheckpointDebugDrawParams_m_color);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointDebugDrawParams, m_arg7C) == 0x7C, RaceCheckpointDebugDrawParams_m_arg7C);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(RaceCheckpointList) == 0xB88, RaceCheckpointList_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointList, m_entries) == 0, RaceCheckpointList_m_entries);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointList, m_checkpointCount) == 0xB80, RaceCheckpointList_m_checkpointCount);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointList, m_routePtr) == 0xB84, RaceCheckpointList_m_routePtr);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(SelfRightVehicleList) == 0x370, SelfRightVehicleList_size);
+#undef DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_FELONY_EVENTS_LISTS_H

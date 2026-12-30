@@ -1,6 +1,7 @@
 #ifndef GRAPHICS_MANAGER_CORE_H
 #define GRAPHICS_MANAGER_CORE_H
 
+#include "render/D3D9BufferViews.h"
 #include "common/WaitForSingleObject.h"
 #include "common/HashCrc32.h"
 #include "render/GraphicsGlobals.h"
@@ -26,22 +27,13 @@ extern "C" {
 extern void __cdecl GraphicsManager_TouchResourceFrameStamp(uint64_t uid);
 extern uint64_t __cdecl GraphicsManager_GetSubMeshMaterialUidImpl(uint64_t uid);
 
-struct Vec4Ex {
-    float x;
-    float y;
-    float z;
-    float w;
-};
+#include "render/Vec4Ex.h"
 
 struct ShaderParamPoolEntry {
     ShaderParamBlock *block;
 };
 
-struct PendingUidPair {
-    uint32_t lo;
-    uint32_t hi;
-};
-DSF_LAYOUT_ASSERT(sizeof(PendingUidPair) == sizeof(uint64_t), pending_uid_size);
+#include "common/PendingUidPair.h"
 
 struct ShaderParamPoolHandle {
     ShaderParamPoolEntry *entry;
@@ -64,13 +56,13 @@ struct SamplerStateHashTable {
     }
 };
 
-struct ResourceSlotNode {
-    void **holder;
-};
+#include "render/ResourceSlotNode.h"
 
 struct MaterialTextureSlot {
     uint8_t  pad_00[0x08];
     uint64_t uid;          // +0x08
+    uint32_t field_10;     // +0x10
+    uint32_t param_value;  // +0x14
 
     void SetUid(uint64_t new_uid);
 };
@@ -82,41 +74,6 @@ struct GraphicsResource {
     uint32_t pad_0c;          // +0x0C
     uint64_t uid;             // +0x10
     uint64_t last_used_frame; // +0x18
-};
-
-struct D3DIndexBuffer {
-    uint32_t index_count;    // +0x00
-    uint8_t  pad_04[0x08];
-    uint8_t  is_dynamic;     // +0x0C
-    uint8_t  pad_0d[0x03];
-    void    *d3d_ib;         // +0x10
-    void    *staging_buffer; // +0x14
-    void    *locked_ptr;     // +0x18
-    uint8_t  is_locked;      // +0x1C
-    uint8_t  is_uploaded;    // +0x1D
-
-    void  Lock();
-    void *GetWritePtr();
-    void  Unlock();
-};
-
-struct D3DVertexBuffer {
-    uint32_t vertex_count;     // +0x00
-    void    *vertex_decl_info; // +0x04
-    uint8_t  pad_08[0x04];
-    uint8_t  is_dynamic;       // +0x0C
-    uint8_t  pad_0d[0x03];
-    void    *d3d_vb;           // +0x10
-    void    *staging_buffer;   // +0x14
-    void    *locked_ptr;       // +0x18
-    uint8_t  is_locked;        // +0x1C
-    uint8_t  is_uploaded;      // +0x1D
-    uint8_t  pad_1e[0x02];
-    uint32_t vertex_stride;    // +0x20
-
-    void  Lock();
-    void *GetWritePtr();
-    void  Unlock();
 };
 
 struct SubmodelGeometry {
@@ -157,48 +114,45 @@ struct VertexBufferResource : GraphicsResource {
     VertexBufferResource *ScalarDeletingDtor(uint8_t flags);
 };
 
-struct DisplaySettings {
-    uint32_t width;               // +0x00
-    uint32_t height;              // +0x04
-    uint32_t refresh_hz;          // +0x08
-    uint32_t bits_per_pixel;      // +0x0C
-    float    gamma_rgb[3];        // +0x10
-    uint8_t  vsync_enable;        // +0x1C
-    uint8_t  vsync_interval_flag; // +0x1D
-    uint8_t  msaa_enable;         // +0x1E
-    uint8_t  pad_1f;              // +0x1F
-    int32_t  tex_filter_mode;     // +0x20
-    uint32_t vsync_interval;      // +0x24
-    uint8_t  windowed;            // +0x28
-    uint8_t  pad_29[7];           // +0x29..+0x2F (total size 0x30)
-};
-
-struct D3D9Device {
-    void     GetDisplaySettings(DisplaySettings *out_settings);
-    uint32_t ApplyDisplaySettings(const DisplaySettings *new_settings);
-    uint32_t GetDisplayModeCount();
-    uint32_t GetDisplayModeResolution(uint32_t index, uint32_t *out_width, uint32_t *out_height);
-    void     NoOpStub_00BAFDF0(void *arg);
-    void     LockPresent();
-    void     NoOpStub_00BAF500();
-    void     PresentFrame();
-    void     OnAppOrReplayModeChange();
-};
+#include "render/D3D9Device.h"
 
 struct DrspStreamer {
     void SetSyncMode(bool enable_sync);
     void TickActiveJobs();
 };
 
+struct DrawQueueEntry {
+    uint64_t sort_key;            // +0x00
+    uint32_t command_type;        // +0x08
+    void    *submodel_record;     // +0x0C
+    void    *draw_instance;       // +0x10
+    uint32_t field_14;            // +0x14
+    void    *gpu_shader_resource; // +0x18
+    void    *technique_data;      // +0x1C
+};
+
+struct DrawQueueConstantsBlock {
+    uint8_t pad_00[0x18000];  // +0x00000..+0x17FFF
+    uint8_t dirty_flags[128]; // +0x18000..+0x1807F
+};
+
 struct DrawQueue {
-    uint32_t count;     // +0x00
-    uint8_t  pad_04[8]; // +0x04
-    uint8_t *items;     // +0x0C
+    long                     count;           // +0x00
+    int32_t                  capacity;        // +0x04
+    DrawQueueConstantsBlock *constants_block; // +0x08
+    DrawQueueEntry          *entries;         // +0x0C
+
+    void Push(const DrawQueueEntry *entry);
+    void ResetDirtyFlags() {
+        for (uint32_t i = 0; i < 0x80u; ++i) {
+            constants_block->dirty_flags[i] = 0;
+        }
+    }
 };
 
 struct DrawQueueRange {
-    uint8_t *begin;
-    uint8_t *end;
+    DrawQueueEntry *begin;
+    DrawQueueEntry *end;
 };
 
 struct RenderQueueManager {
@@ -207,10 +161,29 @@ struct RenderQueueManager {
     DrawQueue *consumer_queue;      // +0x08
     DrawQueue *public_queue;        // +0x0C
     DrawQueue *override_queue;      // +0x10
+    uint8_t    pad_14[0x130134];    // +0x14..+0x130147
+    DrawQueue *queue_ptrs[2];       // +0x130148..+0x13014F
+
+    void SwapBuffers();
 };
 
 struct RenderViewport {
     void SetRenderTarget(uint32_t rt_key_lo, uint32_t rt_key_hi, int32_t w, int32_t h, uint32_t mip_level, uint32_t cube_face);
+};
+
+struct RenderViewportRect {
+    float    rect_x;        // +0x00
+    float    rect_y;        // +0x04
+    float    rect_w;        // +0x08
+    float    rect_h;        // +0x0C
+    float    target_width;  // +0x10
+    float    target_height; // +0x14
+    uint8_t  pad_18[0x1C];  // +0x18..+0x33
+    uint8_t  flag_34;       // +0x34
+    uint8_t  flag_35;       // +0x35
+    uint8_t  pad_36[0x02];  // +0x36..+0x37
+
+    RenderViewportRect();
 };
 
 struct RenderQueueFacade {
@@ -220,6 +193,7 @@ struct RenderQueueFacade {
     void            ExecuteConsumerQueue();
     void            EnsureStatsAndPresent();
     RenderViewport *GetSlotValue(int32_t slot_index);
+    bool8_t         Shutdown();
 };
 
 struct DrawListThreadContext {
@@ -257,8 +231,11 @@ struct RenderTarget {
     void ReleaseSet();
 };
 
-struct IRenderTargetBase {
-    virtual ~IRenderTargetBase() {}
+struct ICommonPureBase {
+    virtual ~ICommonPureBase() {}
+};
+
+struct IRenderTargetBase : ICommonPureBase {
 };
 
 struct IRenderTargetCube {
@@ -282,10 +259,7 @@ struct RenderTargetBindCube {
     uint32_t           cube_face;
 };
 
-struct RenderView {
-    uint8_t pad_00[0x44];
-    int32_t slot_id; // +0x44
-};
+#include "render/RenderView.h"
 
 struct DynamicMeshStreamId {
     uint32_t value;
@@ -365,5 +339,68 @@ DSF_LAYOUT_ASSERT(offsetof(SubmodelGeometry, vertex_buffers) == 0x14, submodel_v
 DSF_LAYOUT_ASSERT(sizeof(((SubmodelGeometry *)0)->vertex_buffers) == 8, submodel_vertex_buffers_size);
 DSF_LAYOUT_ASSERT(offsetof(SubmodelGeometry, index_buffer) == 0x1C, submodel_index_buffer_offset);
 DSF_LAYOUT_ASSERT(sizeof(SubMeshResource) == 0x60, submesh_resource_size);
+
+#define DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(cond, name) typedef char dsf_graphics_mgr_core_sa_##name[(cond) ? 1 : -1]
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(MaterialTextureSlot, uid) == 0x8, MaterialTextureSlot_uid);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(GraphicsResource) == 0x20, GraphicsResource_size);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, index_count) == 0, D3DIndexBuffer_index_count);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, is_dynamic) == 0xC, D3DIndexBuffer_is_dynamic);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, d3d_ib) == 0x10, D3DIndexBuffer_d3d_ib);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, staging_buffer) == 0x14, D3DIndexBuffer_staging_buffer);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, locked_ptr) == 0x18, D3DIndexBuffer_locked_ptr);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, is_locked) == 0x1C, D3DIndexBuffer_is_locked);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DIndexBuffer, is_uploaded) == 0x1D, D3DIndexBuffer_is_uploaded);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, vertex_count) == 0, D3DVertexBuffer_vertex_count);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, vertex_decl_info) == 0x4, D3DVertexBuffer_vertex_decl_info);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, is_dynamic) == 0xC, D3DVertexBuffer_is_dynamic);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, d3d_vb) == 0x10, D3DVertexBuffer_d3d_vb);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, staging_buffer) == 0x14, D3DVertexBuffer_staging_buffer);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, locked_ptr) == 0x18, D3DVertexBuffer_locked_ptr);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, is_locked) == 0x1C, D3DVertexBuffer_is_locked);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, is_uploaded) == 0x1D, D3DVertexBuffer_is_uploaded);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(D3DVertexBuffer, vertex_stride) == 0x20, D3DVertexBuffer_vertex_stride);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(SubmodelGeometry, vertex_buffers) == 0x14, SubmodelGeometry_vertex_buffers);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(SubmodelGeometry, index_buffer) == 0x1C, SubmodelGeometry_index_buffer);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(SubMeshResource) == 0x60, SubMeshResource_size);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(DisplaySettings) == 0x30, DisplaySettings_size);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, width) == 0, DisplaySettings_width);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, height) == 0x4, DisplaySettings_height);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, gamma_rgb) == 0x10, DisplaySettings_gamma_rgb);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, vsync_enable) == 0x1C, DisplaySettings_vsync_enable);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, vsync_interval_flag) == 0x1D, DisplaySettings_vsync_interval_flag);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, msaa_enable) == 0x1E, DisplaySettings_msaa_enable);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, tex_filter_mode) == 0x20, DisplaySettings_tex_filter_mode);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, vsync_interval) == 0x24, DisplaySettings_vsync_interval);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DisplaySettings, windowed) == 0x28, DisplaySettings_windowed);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(DrawQueueEntry) == 0x20, DrawQueueEntry_size);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueueEntry, sort_key) == 0x00, DrawQueueEntry_sort_key);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueueEntry, command_type) == 0x08, DrawQueueEntry_command_type);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueueEntry, technique_data) == 0x1C, DrawQueueEntry_technique_data);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueueConstantsBlock, dirty_flags) == 0x18000, DrawQueueConstantsBlock_dirty_flags);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueue, count) == 0, DrawQueue_count);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueue, constants_block) == 0x8, DrawQueue_constants_block);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawQueue, entries) == 0xC, DrawQueue_entries);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderQueueManager, active_buffer_index) == 0, RenderQueueManager_active_buffer_index);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderQueueManager, producer_queue) == 0x4, RenderQueueManager_producer_queue);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderQueueManager, consumer_queue) == 0x8, RenderQueueManager_consumer_queue);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderQueueManager, public_queue) == 0xC, RenderQueueManager_public_queue);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderQueueManager, override_queue) == 0x10, RenderQueueManager_override_queue);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderQueueManager, queue_ptrs) == 0x130148, RenderQueueManager_queue_ptrs);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(RenderViewportRect) == 0x38, RenderViewportRect_size);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderViewportRect, rect_x) == 0x00, RenderViewportRect_rect_x);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderViewportRect, target_width) == 0x10, RenderViewportRect_target_width);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderViewportRect, target_height) == 0x14, RenderViewportRect_target_height);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderViewportRect, flag_34) == 0x34, RenderViewportRect_flag_34);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderViewportRect, flag_35) == 0x35, RenderViewportRect_flag_35);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawListThreadContext, start_sem) == 0x8, DrawListThreadContext_start_sem);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawListThreadContext, done_sem) == 0xC, DrawListThreadContext_done_sem);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(DrawListThreadContext, should_exit) == 0x29, DrawListThreadContext_should_exit);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(GraphicsQualityPreset, quality_level) == 0, GraphicsQualityPreset_quality_level);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(GraphicsQualityPreset, budget_a) == 0x4, GraphicsQualityPreset_budget_a);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(GraphicsQualityPreset, budget_b) == 0x8, GraphicsQualityPreset_budget_b);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(GraphicsQualityPreset, lod_bands) == 0x10, GraphicsQualityPreset_lod_bands);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(RenderView) == 0x48, RenderView_size);
+DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderView, slot_id) == 0x44, RenderView_slot_id);
+#undef DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT
 
 #endif // GRAPHICS_MANAGER_CORE_H

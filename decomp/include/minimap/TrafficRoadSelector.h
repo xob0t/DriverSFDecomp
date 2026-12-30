@@ -22,8 +22,9 @@
 extern "C" {
     void __cdecl GameAllocator_Free(void *ptr);
     void __stdcall Array_CopyConstructRange(void *dst, const void *src, uint32_t elemSize, int32_t count, void *copyCtor);
-    float __cdecl Math_FastSin(float angleRad);
 }
+
+float __cdecl Math_FastSin(float angleRad);
 
 // =========================================================================
 // Forward declarations & basic types
@@ -67,20 +68,23 @@ DSF_STATIC_ASSERT(sizeof(RoadCrossSectionProfile) == 8, rcsp_size);
 
 extern RoadCrossSectionProfile *g_RoadCrossSectionTable;
 
+class RoadOffsetCurve;
+struct RoadAtlasTrafficSetEntry;
+
 struct TrafficSettingsTable {
-    uint32_t     m_pad_00;       // +0x00
-    RoadSegment *m_roadSegments; // +0x04
+    uint32_t               m_pad_00;          // +0x00
+    RoadSegment           *m_roadSegments;    // +0x04
+    uint8_t                m_pad_08[0x84];    // +0x08
+    const RoadOffsetCurve *m_lanes;           // +0x8C
+    uint8_t                m_pad_90[0x94];    // +0x90
+    uint16_t              *m_trafficModelIds; // +0x124
+
+    RoadAtlasTrafficSetEntry *FindTrafficSet(uint32_t setHash);
 };
 
 extern TrafficSettingsTable *g_TrafficSettingsTable;
 
-struct TrafficRoadOverlay {
-    bool8_t  m_isInitialized;      // +0x00
-    uint8_t  m_pad_01[3];          // +0x01
-    void    *m_directionNodes[2];  // +0x04
-    mutable uint32_t m_overlayState[2];    // +0x0C
-    float    m_directionParams[2]; // +0x14
-};
+#include "minimap/TrafficTypes.h"
 
 extern const TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntryConst(const RoadSegment *seg);
 
@@ -103,20 +107,12 @@ public:
 // Pair types, Iterators & Predicates
 // =========================================================================
 
-struct RoadDirPair {
-    RoadSegment *first;
-    uint32_t     second;
-
-    RoadDirPair() {}
-    RoadDirPair(RoadSegment *s, uint32_t d) : first(s), second(d) {}
-
-    void swap(RoadDirPair &rhs) {
-        if (this != &rhs) {
-            std::swap(first, rhs.first);
-            std::swap(second, rhs.second);
-        }
+inline void RoadDirPair::swap(RoadDirPair &rhs) {
+    if (this != &rhs) {
+        std::swap(first, rhs.first);
+        std::swap(second, rhs.second);
     }
-};
+}
 
 inline bool operator==(const RoadDirPair &a, const RoadDirPair &b) {
     return a.first == b.first && a.second == b.second;
@@ -582,37 +578,7 @@ DSF_STATIC_ASSERT(offsetof(TrafficRoadSelector, m_simulationAreaHardcoded) == 0x
 // TrafficSlot, TrafficSlotHandle, TrafficLaneTrack, TrafficRoad
 // =========================================================================
 
-struct TrafficSlot {
-    int32_t         m_slotType;       // +0x00
-    int32_t         m_vehicleId;      // +0x04
-    float           m_sPos;           // +0x08
-    float           m_baseSPos;       // +0x0C
-    float           m_speed;          // +0x10
-    TrafficVehicle *m_trafficVehicle; // +0x14
-    uint32_t        m_reservationId;  // +0x18
-};
-
-struct TrafficSlotHandle {
-    TrafficSlot      *m_slot;       // +0x00
-    TrafficLaneTrack *m_laneTrack;  // +0x04
-    bool8_t           m_isReserved; // +0x08
-    uint8_t           m_pad_09[3];  // +0x09
-    float             m_timestamp;  // +0x0C
-
-    TrafficSlotHandle() : m_slot(0), m_laneTrack(0), m_isReserved(0), m_timestamp(-1.0f) {}
-};
-
-DSF_STATIC_ASSERT(sizeof(TrafficSlotHandle) == 0x10, tsh_size);
-
-struct TrafficSpawnCandidateList {
-    void    *m_cur;         // +0x000
-    uint8_t  m_pad_004[0x308];
-    uint32_t m_endSentinel; // +0x30C
-
-    bool IsFull() const {
-        return m_cur == &m_endSentinel;
-    }
-};
+// TrafficSlot, TrafficSlotHandle & TrafficSpawnCandidateList provided by minimap/TrafficTypes.h
 
 struct TrafficLanePopulateDesc {
     uint8_t m_pad_000[0x660];
@@ -663,11 +629,7 @@ DSF_STATIC_ASSERT(sizeof(TrafficRoad) == 0x2804, tr_size);
 DSF_STATIC_ASSERT(offsetof(TrafficRoad, m_roadSegment) == 0x27EC, tr_seg);
 DSF_STATIC_ASSERT(offsetof(TrafficRoad, m_laneCount) == 0x27F5, tr_lc);
 
-struct TrafficRoadIter {
-    IntrusiveNode<TrafficRoad> *m_node;
-    TrafficRoadIter() {}
-    TrafficRoadIter(IntrusiveNode<TrafficRoad> *n) : m_node(n) {}
-};
+// TrafficRoadIter provided by minimap/TrafficTypes.h
 
 struct TrafficRoadPool {
     void                             *m_poolFreeHead;
@@ -683,16 +645,9 @@ struct TrafficRoadPool {
 // CivilianTrafficManager (for ScalarDeletingDtor 0x00771530)
 // =========================================================================
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
-class TrafficSlotPool {
-public:
-    uint8_t m_pad_00[0x69794];
-    ~TrafficSlotPool();
-};
+#include "minimap/TrafficSlotPool.h"
 
 #include "minimap/TrafficVehiclePool.h"
 
@@ -851,6 +806,26 @@ DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficLanePopulateDesc) == 0x660, Tra
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficRoadPool) == 0x501814, TrafficRoadPool_size);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadPool, m_nodes) == 12, TrafficRoadPool_m_nodes);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadPool, m_sentinel) == 0x50180C, TrafficRoadPool_m_sentinel);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_leftEdgeOffset) == 0, RoadCrossSectionStrip_m_leftEdgeOffset);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_rightEdgeOffset) == 0x4, RoadCrossSectionStrip_m_rightEdgeOffset);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_surfaceType) == 0x8, RoadCrossSectionStrip_m_surfaceType);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_leftHeight4cm) == 0xA, RoadCrossSectionStrip_m_leftHeight4cm);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_rightHeight4cm) == 0xB, RoadCrossSectionStrip_m_rightHeight4cm);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_flags) == 0xE, RoadCrossSectionStrip_m_flags);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_roadSegments) == 0x4, TrafficSettingsTable_m_roadSegments);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(GameVehicle, m_vftable) == 0, GameVehicle_m_vftable);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(GameVehicle, m_hideReasonMask) == 0x5D8, GameVehicle_m_hideReasonMask);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_poolFreeHead) == 0, KeyedMap16_m_poolFreeHead);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_freeCount) == 0x4, KeyedMap16_m_freeCount);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_activeCount) == 0x8, KeyedMap16_m_activeCount);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_nodes) == 0xC, KeyedMap16_m_nodes);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_sentinelPrev) == 0x10C, KeyedMap16_m_sentinelPrev);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_sentinelNext) == 0x110, KeyedMap16_m_sentinelNext);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSpawnCandidateList, m_cur) == 0, TrafficSpawnCandidateList_m_cur);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSpawnCandidateList, m_endSentinel) == 0x30C, TrafficSpawnCandidateList_m_endSentinel);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficRoadPopulateDesc, m_lanes) == 0x8, TrafficRoadPopulateDesc_m_lanes);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSlotSearchFilter, m_laneEnabled) == 0x4, TrafficSlotSearchFilter_m_laneEnabled);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(sizeof(TrafficSlotPool) == 0x69794, TrafficSlotPool_size);
 #undef DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TRAFFIC_ROAD_SELECTOR_H

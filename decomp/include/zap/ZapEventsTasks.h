@@ -17,11 +17,7 @@ struct ZapLevel {
     ZapLevel(int32_t v) : value(v) {}
 };
 
-struct ZapCameraMode {
-    int32_t value;
-    ZapCameraMode() : value(10) {}
-    ZapCameraMode(int32_t v) : value(v) {}
-};
+#include "zap/ZapHelperTypes.h"
 
 // External C / engine functions
 extern void __cdecl ObjectPool_Create(uint32_t poolId, uint32_t capacity);
@@ -53,13 +49,7 @@ extern const char *g_LuaCallbackOnZapLevelReachedName;
 class PlayerVehicleMgr;
 
 // Base for IZapTransitionTask (initializes m_owner before derived vftable and provides base vftable)
-class IZapTransitionTaskBase {
-public:
-    PlayerZapController *m_owner; // +0x04
-
-    IZapTransitionTaskBase() : m_owner(0) {}
-    virtual ~IZapTransitionTaskBase() {}
-};
+#include "zap/IZapTransitionTaskBase.h"
 
 class IZapTransitionTask : public IZapTransitionTaskBase {
 public:
@@ -69,14 +59,14 @@ public:
 
     __declspec(noinline) IZapTransitionTask();
     __declspec(noinline) virtual ~IZapTransitionTask();
-    virtual void vslot1();                                                // +0x04
-    virtual void vslot2();                                                // +0x08
+    virtual bool IsComplete() { return false; }                           // +0x04
+    virtual bool IsTransitionActive() { return false; }                   // +0x08
     virtual void Init(PlayerZapController *owner);                        // +0x0C
-    virtual void vslot4();                                                // +0x10
-    virtual void Abort();                                                 // +0x14
+    virtual void OnComplete() {}                                          // +0x10
+    virtual void Abort() {}                                               // +0x14
     virtual void vslot6();                                                // +0x18
     virtual void RetargetPoint(const Vec4f *pt, float param);             // +0x1C
-    virtual void vslot8();                                                // +0x20
+    virtual void Tick() {}                                                // +0x20
 };
 
 class ZapTransitionTask_LeaveLevel5 : public IZapTransitionTask {
@@ -87,6 +77,10 @@ public:
 
     ZapTransitionTask_LeaveLevel5();
     virtual ~ZapTransitionTask_LeaveLevel5();
+    virtual bool IsComplete() { return false; }
+    virtual void OnComplete() {}
+    virtual void Abort() {}
+    virtual void Tick() {}
     ZapTransitionTask_LeaveLevel5 *ScalarDeletingDtor(uint32_t flags);
 };
 
@@ -96,6 +90,10 @@ public:
 
     ZapTransitionTask_EnterLevel5();
     virtual ~ZapTransitionTask_EnterLevel5();
+    virtual bool IsComplete() { return false; }
+    virtual void OnComplete() {}
+    virtual void Abort() {}
+    virtual void Tick() {}
     ZapTransitionTask_EnterLevel5 *ScalarDeletingDtor(uint32_t flags);
 };
 
@@ -106,6 +104,7 @@ public:
     GameVehicle        *m_attachedVehicle;     // +0x1C
     ZapCameraMode       m_savedCameraType;     // +0x20
     ZapCameraMode       m_requestedCameraMode; // +0x24
+    uint8_t             m_pad_28[0x10];        // +0x28..+0x37 (PC 1.04 sizeof == 0x38)
 
     PlayerZapTransitionMgr();
     virtual void Init(PlayerZapController *owner);
@@ -147,14 +146,7 @@ public:
 
 #include "zap/ZapVisualComponent.h"
 
-class ZapEventDispatcher {
-public:
-    void               **m_vftable;            // +0x00, 0x00E2DA10
-    PlayerZapController *m_owner;              // +0x04, set via slot +4 at 0x007CBAAC
-    uint8_t              m_callbackCtx[0x20];  // +0x08, cleared by 0x007AD2E0
-
-    void EmitTransitionCompleted();
-};
+#include "zap/ZapEventDispatcher.h"
 
 class ZapCameraYawController : public ZapComponentBase {
 public:
@@ -179,9 +171,10 @@ public:
     ZapCameraRollController m_rollController;    // +0x5D8 (size 0x24 -> 0x5FC)
     uint8_t                 m_pad_5FC[0x8E0];
     ZapCamera              *m_zapCamera;         // +0xEDC
+    uint8_t                 m_pad_EE0[0x04];     // +0xEE0..+0xEE3 (PC 1.04 sizeof == 0xEE4)
 };
 
-typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE0) ? 1 : -1];
+typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE4) ? 1 : -1];
 // VC9 supports offsetof on these non-standard-layout types.
 #if defined(_MSC_VER) && !defined(__clang__)
 typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
@@ -259,5 +252,19 @@ public:
     void EmitCallbackOnZapLevelReached(const ZapLevel &level);
     ZapEvent_OnArriveLevel0 *ScalarDeletingDtor(uint32_t flags);
 };
+
+#define DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(cond, name) typedef char dsf_zap_events_tasks_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(IZapTransitionTask) == 0xC, IZapTransitionTask_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapTransitionTask_LeaveLevel5) == 0x14, ZapTransitionTask_LeaveLevel5_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapTargetSelector) == 0x2C, ZapTargetSelector_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapCameraYawController) == 0x30, ZapCameraYawController_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapCameraRollController) == 0x24, ZapCameraRollController_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapEvent_OnExitZap) == 0x14, ZapEvent_OnExitZap_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapEvent_OnLevelChanged) == 0x14, ZapEvent_OnLevelChanged_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapEvent_OnArriveLevel0) == 0x1C, ZapEvent_OnArriveLevel0_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(offsetof(EngineDirectory, m_playerVehicleMgr) == 0x684, EngineDirectory_m_playerVehicleMgr);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(PlayerZapTransitionMgr) == 0x38, PlayerZapTransitionMgr_size);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
+#undef DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_EVENTS_TASKS_H

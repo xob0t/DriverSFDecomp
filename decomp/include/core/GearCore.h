@@ -306,8 +306,6 @@ public:
     GearString()
         : m_allocator(g_GearDefaultAllocator)
         , m_data(0) {}
-    struct UninitTag {};
-    GearString(UninitTag) {}
     GearString(const char *str);
     GearString(const GearString &other) {
         m_allocator = other.m_allocator;
@@ -456,5 +454,32 @@ class GearObject {
 public:
     virtual ~GearObject();
 };
+
+#include <stddef.h>
+#define DSF_GEAR_CORE_STATIC_ASSERT(cond, name) typedef char dsf_gear_core_sa_##name[(cond) ? 1 : -1]
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearFile) == 0x1C, GearFile_size);
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearDiskFile) == 0x28, GearDiskFile_size);
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearSocket) == 0x10, GearSocket_size);
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearThreadBase) == 0xF0, GearThreadBase_size);
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearThread) == 0xF4, GearThread_size);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearStringHashMap, m_count) == 0x8, GearStringHashMap_m_count);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearStringHashMap, m_bucketCount) == 0xC, GearStringHashMap_m_bucketCount);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearStringHashMap, m_buckets) == 0x10, GearStringHashMap_m_buckets);
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearTokenizer) == 0x2C, GearTokenizer_size);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_allocator) == 0, GearTokenizer_m_allocator);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_delimiters) == 0x4, GearTokenizer_m_delimiters);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_buffer) == 0x18, GearTokenizer_m_buffer);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_cursor) == 0x1C, GearTokenizer_m_cursor);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_ownsBuffer) == 0x20, GearTokenizer_m_ownsBuffer);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_skipWhitespace) == 0x21, GearTokenizer_m_skipWhitespace);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_quoteDelimStartIdx) == 0x24, GearTokenizer_m_quoteDelimStartIdx);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearTokenizer, m_inQuote) == 0x28, GearTokenizer_m_inQuote);
+DSF_GEAR_CORE_STATIC_ASSERT(sizeof(GearEventListenerEntry) == 0xC, GearEventListenerEntry_size);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearEventListenerEntry, m_isObject) == 0x4, GearEventListenerEntry_m_isObject);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearEventListenerEntry, m_userData) == 0x8, GearEventListenerEntry_m_userData);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearAllocatorTable, m_pageTables) == 0x1B4, GearAllocatorTable_m_pageTables);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearAllocatorTable, m_allocators) == 0x5B4, GearAllocatorTable_m_allocators);
+DSF_GEAR_CORE_STATIC_ASSERT(offsetof(GearAllocatorTable, m_defaultAllocIdx) == 0x7B4, GearAllocatorTable_m_defaultAllocIdx);
+#undef DSF_GEAR_CORE_STATIC_ASSERT
 
 #endif // GEAR_CORE_H

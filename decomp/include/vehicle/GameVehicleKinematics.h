@@ -48,14 +48,7 @@ struct ZapFlashRgb {
     uint32_t b;
 };
 
-template <typename T>
-struct ServiceHandle {
-    T *ptr;
-    ServiceHandle() : ptr(0) {}
-    ServiceHandle(T *p) : ptr(p) {}
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "common/ServiceHandle.h"
 
 template <typename T>
 struct PtrHandle {
@@ -76,12 +69,7 @@ struct VehicleHandle {
     GameVehicle *operator->() const { return ptr; }
 };
 
-struct PhysicsVehicleHandle {
-    PhysicsVehicle *ptr;
-    PhysicsVehicleHandle() : ptr(0) {}
-    PhysicsVehicleHandle(PhysicsVehicle *p) : ptr(p) {}
-    PhysicsVehicle *operator->() const { return ptr; }
-};
+#include "vehicle/PhysicsVehicleHandle.h"
 
 struct TrajectoryHandle {
     VehicleTrajectoryBuffer *ptr;
@@ -122,27 +110,9 @@ struct RoleOwnerHandle {
     IRoleOwner *operator->() const { return ptr; }
 };
 
-struct BitFlags16 {
-    uint16_t m_bits;
+#include "vehicle/BitFlags16.h"
 
-    bool GetBit(uint8_t bit) const {
-        return (m_bits & (1u << bit)) != 0;
-    }
-
-    bool GetBitShift(uint8_t bit) const {
-        return ((m_bits >> bit) & 1) != 0;
-    }
-};
-
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-
-    float GetTime() const {
-        return static_cast<float>(m_tickCount120Hz) * (1.0f / 120.0f);
-    }
-};
+#include "common/SimClock120Hz.h"
 
 struct NetworkClock {
     void    *m_overrunListNext;     // +0x00
@@ -155,28 +125,31 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0x0C, netclock_
 class VehicleCarrierControlProxy {
 public:
     TrajectoryHandle GetTrajectory() const;
+    void SetTrajectory(TrajectoryHandle trajectory);
     float GetSpeedAtTime(float time) const;
 };
 
 class VehicleLightsComponent {
 public:
+    uint8_t m_pad_000[0x2BF];
+    bool    m_sirenLightsActive; // +0x2BF
+
+    void SetLights(uint32_t mask, bool enable);
+    void SetAllLights(bool enable);
+    bool HasActiveLights() const;
     void ResetAllLights();
 };
 
+class VehicleSpec;
+
 class VehicleRenderDamageComponent {
 public:
+    void Init(VehicleSpec *spec, uint8_t colourIndex);
+    void SetPartState(int32_t partIndex, int32_t state);
     void Reset();
 };
 
-class VehicleTrailComponent {
-public:
-    void OnAttach(VehicleHandle veh);
-    bool HasActiveTrails() const;
-    void RemoveTrailType(VehicleHandle veh, uint32_t trailType);
-    void RemoveAllTrails(VehicleHandle veh);
-    void AddTrailType(VehicleHandle veh, uint32_t trailType, uint32_t param6);
-    void SetTrailAppearance(VehicleHandle veh, uint32_t trailType, float p3, uint32_t p4, uint32_t p5, uint32_t p6);
-};
+#include "vehicle/VehicleTrailComponent.h"
 
 class TowingLink {
 public:
@@ -212,20 +185,20 @@ public:
     virtual void OnForceDetachablePanels(VehicleHandle veh, int32_t state, uint32_t partId, float p4, uint32_t p5) = 0; // +0x20
     virtual void OnIsGhostChanged(VehicleHandle veh, bool isGhost) = 0;                                      // +0x24
     virtual void VSlot10() = 0; // +0x28
-    virtual void VSlot11() = 0; // +0x2C
-    virtual void VSlot12() = 0; // +0x30
-    virtual void VSlot13() = 0; // +0x34
-    virtual void OnHideReasonMaskChanged(VehicleHandle veh, uint8_t mask) = 0;                               // +0x38
-    virtual void VSlot15() = 0; // +0x3C
+    virtual void OnBurntOutChanged(VehicleHandle veh, bool burntOut) = 0;                        // +0x2C
+    virtual void OnDirtValueChanged(VehicleHandle veh, float dirt) = 0;                          // +0x30
+    virtual void OnFlashColourChanged(VehicleHandle veh, bool active, Vec4f colour) = 0;         // +0x34
+    virtual void OnHideReasonMaskChanged(VehicleHandle veh, uint8_t mask) = 0;                   // +0x38
+    virtual void OnSoftnessChanged(VehicleHandle veh, bool overridden, float softness) = 0;      // +0x3C
     virtual void VSlot16() = 0; // +0x40
     virtual void VSlot17() = 0; // +0x44
-    virtual void VSlot18() = 0; // +0x48
-    virtual void VSlot19() = 0; // +0x4C
+    virtual void OnSirenChanged(VehicleHandle veh, bool active) = 0;                             // +0x48
+    virtual void OnForceOpenPanelsChanged(VehicleHandle veh, bool open) = 0;                     // +0x4C
     virtual void VSlot20() = 0; // +0x50
-    virtual void VSlot21() = 0; // +0x54
-    virtual void VSlot22() = 0; // +0x58
-    virtual void OnOccupantsDowngraded(VehicleHandle veh, bool force) = 0;                                   // +0x5C
-    virtual void VSlot24() = 0; // +0x60
+    virtual void OnOccupantRestored(VehicleHandle veh, int32_t seatIndex) = 0;                   // +0x54
+    virtual void OnOccupantsUpgraded(VehicleHandle veh) = 0;                                     // +0x58
+    virtual void OnOccupantsDowngraded(VehicleHandle veh, bool force) = 0;                       // +0x5C
+    virtual void OnOccupantsSpooled(VehicleHandle veh) = 0;                                      // +0x60
     virtual void VSlot25() = 0; // +0x64
     virtual void OnGunTargetChanged(VehicleHandle veh, GunTargetHandle targetId, const Vec4f *pos) = 0;      // +0x68
 };
@@ -280,6 +253,48 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_gridDimsCells) == 0x6D98
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_halfGridDimsCells) == 0x6DA0, vsg_half_dims);
 DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSpatialGrid) == 0x6DA8, vsg_size);
 
+struct VehicleDeletionCallbackNode;
+struct ListenerMapLink {
+    ListenerMapLink *prev;
+    ListenerMapLink *next;
+};
+struct ListenerMapNode : ListenerMapLink {
+    GameVehicle *key;
+    VehicleDeletionCallbackNode *value;
+};
+struct ListenerRange {
+    ListenerMapLink *first;
+    ListenerMapLink *last;
+};
+DSF_DECOMP_STATIC_ASSERT(sizeof(ListenerRange) == 8, deletion_range_size);
+
+class VehicleDeletionCallbackMap {
+public:
+    ListenerMapNode *freeHead;
+    uint32_t freeCount;
+    uint32_t activeCount;
+    ListenerMapNode entries[700];
+    ListenerMapLink sentinel;       // +0x2BCC
+    uint8_t m_pad_2BD4[4];
+    bool8_t m_isDispatching;        // +0x2BD8
+    uint8_t m_pad_2BD9[3];
+    __declspec(noinline) ListenerRange *EqualRange(ListenerRange *range, GameVehicle *const *key) const;
+    __declspec(noinline) bool HasListeners(GameVehicle *vehicle) const;
+};
+DSF_DECOMP_STATIC_ASSERT(sizeof(ListenerMapLink) == 8, deletion_link_size);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapLink, prev) == 0, deletion_link_prev);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapLink, next) == 4, deletion_link_next);
+DSF_DECOMP_STATIC_ASSERT(sizeof(ListenerMapNode) == 0x10, deletion_node_size);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapNode, key) == 8, deletion_node_key);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapNode, value) == 0xC, deletion_node_value);
+DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleDeletionCallbackMap) == 0x2BDC, deletion_map_size);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, freeHead) == 0, deletion_free_head);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, freeCount) == 4, deletion_free_count);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, activeCount) == 8, deletion_active_count);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, entries) == 0xC, deletion_entries);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, sentinel) == 0x2BCC, deletion_sentinel);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, m_isDispatching) == 0x2BD8, deletion_dispatching);
+
 class GameVehicleManager {
 public:
     void                  *m_vtables[3];           // +0x0000
@@ -288,8 +303,11 @@ public:
     uint8_t                m_pad_6DC0[0x89B0 - 0x6DC0];
     IVehicleEventObserver *m_vehicleEventObserver; // +0x89B0
 
+    uint8_t m_pad_89B4[0x95E8 - 0x89B4];
+    VehicleDeletionCallbackMap m_deletionCallbacks; // +0x95E8, known prefix through the dispatch guard
+
     void UnregisterLuaDeletionListener(VehicleHandle veh, uint32_t luaRef);
-    bool HasDeletionListeners(VehicleHandle veh) const;
+    __declspec(noinline) bool HasDeletionListeners(VehicleHandle veh) const;
     void DispatchDeletionListeners(VehicleHandle veh);
     void RegisterTrailVehicle(VehicleHandle veh, VehicleTrailComponent *trail);
     void UnregisterTrailVehicle(VehicleHandle veh);
@@ -299,12 +317,18 @@ public:
     // Target 0x008D9C60
     void UpdateSpatialGridCell(VehicleHandle veh);
 };
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_deletionCallbacks) == 0x95E8, manager_deletion_callbacks);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_spatialGrid) == 0x0018, gvm_grid);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_pad_6DC0) == 0x6DC0, gvm_dynamic_map_start);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_vehicleEventObserver) == 0x89B0, gvm_obs);
 
+struct PulseOverlayHandle;
+struct RenderDamageHandle;
+
 class VehicleComponentMgr {
 public:
+    PulseOverlayHandle AllocPulseOverlayComponent();
+    RenderDamageHandle AllocRenderDamageComponent();
     TrailComponentAllocHandle AllocTrailComponent();
     void FreeTrailComponent(VehicleTrailComponent **trail);
 };
@@ -370,25 +394,7 @@ static inline LaneTrackDataService *GetLaneTrackDataService() {
     return GetEngine()->m_laneTrackDataService;
 }
 
-struct GameVehicleTuningOverrides {
-    float      m_softnessOverride;                // +0x00 (+0xB0)
-    float      m_damageReceivedMultiplier;        // +0x04 (+0xB4)
-    float      m_damageDealtMultiplier;           // +0x08 (+0xB8)
-    float      m_criticalDamageThresholdOverride; // +0x0C (+0xBC)
-    float      m_maxAllowedDamage;                // +0x10 (+0xC0)
-    float      m_singleImpactDamageCap;           // +0x14 (+0xC4)
-    float      m_forcedSteeringOverride;          // +0x18 (+0xC8)
-    float      m_forwardSpeedCap;                 // +0x1C (+0xCC)
-    float      m_performanceMultiplier;           // +0x20 (+0xD0)
-    float      m_physicsParam1;                   // +0x24 (+0xD4)
-    float      m_physicsParam2;                   // +0x28 (+0xD8)
-    float      m_emergencyBrakeDecelTime;         // +0x2C (+0xDC)
-    float      m_emergencyBrakePrevSpeed;         // +0x30 (+0xE0)
-    float      m_collisionDampingScale;           // +0x34 (+0xE4)
-    float      m_postCollisionSpinDamping;        // +0x38 (+0xE8)
-    BitFlags16 m_flags;                           // +0x3C (+0xEC)
-    uint8_t    m_pad_3E[0x02];
-};
+#include "vehicle/GameVehicleTuningOverrides.h"
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicleTuningOverrides) == 0x40, tuning_size);
 
 struct GameVehicleTuningOverridesInit : GameVehicleTuningOverrides {
@@ -686,14 +692,11 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_spatialRoadProxy) == 0x578, gv_
 #endif
 DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicle) == 0x5F4, gv_size);
 
-struct UncheckedIteratorTag {
-    uint8_t m_dummy;
-};
+#include "common/UncheckedIteratorTag.h"
 
 template <typename T>
 struct FixedArrayIter {
     T *m_ptr;
-
     T &operator*() const { return *m_ptr; }
     FixedArrayIter &operator++() {
         ++m_ptr;
@@ -720,5 +723,18 @@ class VehicleSwapMgr {
 public:
     int32_t ShouldCancelSwapLua(VehicleHandle veh);
 };
+
+#define DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(cond, name) typedef char dsf_game_veh_kinematics_sa_##name[(cond) ? 1 : -1]
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(sizeof(PendingDamageBuffer) == 0x14, PendingDamageBuffer_size);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(PendingDamageBuffer, m_entries) == 0, PendingDamageBuffer_m_entries);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(PendingDamageBuffer, m_count) == 0x10, PendingDamageBuffer_m_count);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(sizeof(VehicleRenderVisualStateInit) == 0x400, VehicleRenderVisualStateInit_size);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(sizeof(VehicleShaderParams) == 8, VehicleShaderParams_size);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleShaderParams, m_hasCustom) == 0, VehicleShaderParams_m_hasCustom);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleShaderParams, m_param1) == 4, VehicleShaderParams_m_param1);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleRenderVisualStateBase, m_renderWorldMatrix) == 0, VehicleRenderVisualStateBase_m_renderWorldMatrix);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleRenderVisualStateBase, m_field1A8) == 0x1A8, VehicleRenderVisualStateBase_m_field1A8);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(sizeof(VehicleLightsComponent) == 0x2C0, VehicleLightsComponent_size);
+#undef DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_GAME_VEHICLE_KINEMATICS_H

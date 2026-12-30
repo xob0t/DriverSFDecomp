@@ -23,4 +23,14 @@ struct DroppedAccessory {
     void BuildRenderBounds(RenderBoundsBlock *outBounds);
 };
 
+#include <stddef.h>
+#define DSF_DROPPED_ACCESSORY_STATIC_ASSERT(cond, name) typedef char dsf_dropped_accessory_sa_##name[(cond) ? 1 : -1]
+DSF_DROPPED_ACCESSORY_STATIC_ASSERT(sizeof(DroppedAccessory) == 0xD8, DroppedAccessory_size);
+DSF_DROPPED_ACCESSORY_STATIC_ASSERT(offsetof(DroppedAccessory, m_linearVelocity) == 0x90, DroppedAccessory_m_linearVelocity);
+DSF_DROPPED_ACCESSORY_STATIC_ASSERT(offsetof(DroppedAccessory, m_position) == 0xA0, DroppedAccessory_m_position);
+DSF_DROPPED_ACCESSORY_STATIC_ASSERT(offsetof(DroppedAccessory, m_prevPosition) == 0xB0, DroppedAccessory_m_prevPosition);
+DSF_DROPPED_ACCESSORY_STATIC_ASSERT(offsetof(DroppedAccessory, m_ageSeconds) == 0xD0, DroppedAccessory_m_ageSeconds);
+DSF_DROPPED_ACCESSORY_STATIC_ASSERT(offsetof(DroppedAccessory, m_isSettled) == 0xD5, DroppedAccessory_m_isSettled);
+#undef DSF_DROPPED_ACCESSORY_STATIC_ASSERT
+
 #endif

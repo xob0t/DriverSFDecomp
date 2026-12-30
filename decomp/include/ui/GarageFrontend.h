@@ -2,6 +2,7 @@
 #define DSF_SPIKE_GARAGE_FRONTEND_H
 
 #include "common/EngineServiceSlot.h"
+#include "common/SafeString.h"
 #include "ui/PauseMenuState.h"
 #include "render/RenderFrameCounter.h"
 #include <stddef.h>
@@ -86,7 +87,6 @@ extern ShaderParamBlock * __cdecl ShaderParamBlock_AllocFromFrameArena_00BA96B0(
 extern void __cdecl EnvironmentClouds_BindScrollAndCoverageParams(ShaderParamBlock *block);
 extern void __cdecl EnvironmentClouds_BindHorizonFadeParams(ShaderParamBlock *block);
 
-extern int32_t __cdecl Str_CopySafe(char *dst, uint32_t dstCap, const char *src);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
 extern void __cdecl lua_getfield(void *L, int32_t idx, const char *k);
 extern int32_t __cdecl lua_type(void *L, int32_t idx);
@@ -101,6 +101,8 @@ extern void __cdecl MmDk_SetSecondaryContext(MmDkRenderContext *ctx);
 class AsyncTaskGroup {
 public:
     void Wait();
+    void Release();
+    void Destruct();
     void Destroy();
 };
 
@@ -138,30 +140,11 @@ struct SystemTimeInfo {
           hour(0), minute(0), second(0), millisecond(0) {}
 };
 
-class PlatformHost {
-public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void vslot08();
-    virtual void vslot0C();
-    virtual void vslot10();
-    virtual void vslot14();
-    virtual void vslot18();
-    virtual void vslot1C();
-    virtual void vslot20();
-    virtual void GetSystemTime(SystemTimeInfo *outTime); // +0x24
-};
+#include "common/PlatformHost.h"
 
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-};
+#include "common/SimClock120Hz.h"
 
-class EnvironmentLightingState {
-public:
-    MoodState *GetActiveMoodState();
-};
+#include "render/EnvironmentLightingState.h"
 
 struct CityStateViewportSlot {
     uint32_t                  m_unk00;       // +0x00
@@ -174,8 +157,18 @@ public:
     CityStateViewportSlot m_viewports[2];
 };
 
+struct Color4f;
+
 class TransitionsManager {
 public:
+    void StartTransition(int32_t slotType, const Color4f *color, int32_t audioMode,
+                         float fadeTime, float holdTime, int32_t param7,
+                         uint32_t flags, int32_t param9, int32_t viewportIdx,
+                         int32_t param11);
+    void StartTransitionColor(int32_t slotType, Color4f color, int32_t audioMode,
+                              float fadeTime, float holdTime, int32_t param7,
+                              uint32_t flags, int32_t param9, int32_t viewportIdx,
+                              int32_t param11);
     void RenderLayer(void *renderCtx, int32_t layer);
 };
 
@@ -184,25 +177,7 @@ public:
 #define DSF_VSLOT_PAD_16(p) \
     DSF_VSLOT_PAD_4(p##_a); DSF_VSLOT_PAD_4(p##_b); DSF_VSLOT_PAD_4(p##_c); DSF_VSLOT_PAD_4(p##_d)
 
-class GamerTagManager {
-public:
-    // 0x1D8 / 4 = 118 = 7 * 16 + 6
-    DSF_VSLOT_PAD_16(g0);
-    DSF_VSLOT_PAD_16(g1);
-    DSF_VSLOT_PAD_16(g2);
-    DSF_VSLOT_PAD_16(g3);
-    DSF_VSLOT_PAD_16(g4);
-    DSF_VSLOT_PAD_16(g5);
-    DSF_VSLOT_PAD_16(g6);
-    DSF_VSLOT_PAD_4(g7);
-    virtual void g8_0();
-    virtual void g8_1();
-    virtual void RenderPass1D8(); // +0x1D8
-    virtual void vslot1DC();
-    virtual void vslot1E0();
-    virtual void vslot1E4();
-    virtual void RenderPass1E8(); // +0x1E8
-};
+#include "common/GamerTagManager.h"
 
 class WorldMarkerRenderer {
 public:
@@ -216,8 +191,17 @@ public:
     void RenderHUDMarkerOverlay();
 };
 
+struct SpeechChannel;
+
 class SubtitleManager {
 public:
+    void Initialize();
+    void Shutdown();
+    void ClearCompletionCallback(SpeechChannel *channel);
+    void Update();
+    bool IsMovieTrackPlaying(uint32_t trackCrc32);
+    void StopTrack(uint32_t trackCrc32);
+    void SetPaused(bool paused);
     void Render(void *renderCtx);
 };
 
@@ -278,10 +262,7 @@ public:
 // ShaderParamBlock
 // =========================================================================
 
-struct ShaderParamKey {
-    uint32_t type;
-    uint32_t id;
-};
+#include "render/ShaderParamKey.h"
 
 struct ShaderParamBlock {
     uint32_t        m_capacity;     // +0x00
@@ -410,6 +391,7 @@ public:
     uint16_t                      m_unk3260;            // +0x3260
     uint16_t                      m_unk3262;            // +0x3262
     int32_t                       m_vehicleSortKeys[304]; // +0x3264
+    uint8_t                       m_pad_3724[0x0004];     // +0x3724..+0x3727 (PC 1.04 0x006C7D90: new(0x3728))
 
     GarageManager();
     virtual ~GarageManager();
@@ -485,11 +467,15 @@ public:
     MmDkScriptContext *GetScriptContext();
 };
 
+class MenuScreenDescriptor;
+
 class MenuScreenListProvider {
 public:
-    virtual void vslot00();
-    virtual void vslot04();
-    virtual void Release(); // +0x08
+    virtual void VSlot00();                   // +0x00
+    virtual void VSlot01();                   // +0x04
+    virtual void Release();                   // +0x08 (slot 2)
+    virtual void VSlot03();                   // +0x0C (slot 3)
+    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
 };
 
 class MenuController {
@@ -523,6 +509,7 @@ public:
     virtual void DestroyController();           // +0x08
     uint32_t m_unk04;                           // +0x04
     char     m_name[32];                        // +0x08
+    uint8_t  m_pad_28[4];                       // +0x28..+0x2B (PC 1.04 sizeof == 0x2C)
 };
 
 class ChunkReader {
@@ -553,9 +540,32 @@ public:
     void UnloadMenu();
 };
 
+struct Mat44f;
+struct ColorRGBA;
+
 class UiTextRenderer {
 public:
     void ClearCache();
+    void DrawWorldAsciiText(
+        const Mat44f *transform,
+        float scaleX,
+        float scaleY,
+        void *font,
+        const char *text,
+        ColorRGBA color,
+        int32_t a7,
+        float a8,
+        int32_t a9);
+    void DrawWorldUtf16Text(
+        const Mat44f *transform,
+        float scaleX,
+        float scaleY,
+        void *font,
+        const uint16_t *text,
+        ColorRGBA color,
+        int32_t a7,
+        float a8,
+        int32_t a9);
 };
 
 // =========================================================================
@@ -610,6 +620,41 @@ DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntry, m_data) == 0x20
 DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(GarageChallengeEntryList) == 0x204, GarageChallengeEntryList_size);
 DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntryList, m_entries) == 0, GarageChallengeEntryList_m_entries);
 DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(GarageChallengeEntryList, m_count) == 0x200, GarageChallengeEntryList_m_count);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_shiftRenderOwner) == 0x14, Engine_m_shiftRenderOwner);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, Engine_m_simClock120Hz);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_subtitleManager) == 0x1E8, Engine_m_subtitleManager);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, Engine_m_spoolSystem);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_cityState) == 0x334, Engine_m_cityState);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_transitionsManager) == 0x354, Engine_m_transitionsManager);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_worldRenderController) == 0x3B8, Engine_m_worldRenderController);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_gamerTagManager) == 0x718, Engine_m_gamerTagManager);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_challengeLeaderboardController) == 0x720, Engine_m_challengeLeaderboardController);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_minimapManager) == 0x760, Engine_m_minimapManager);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(Engine, m_worldMarkerRenderer) == 0x768, Engine_m_worldMarkerRenderer);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(VehicleInfoRecord, m_unlockState) == 0xA0, VehicleInfoRecord_m_unlockState);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(VehicleInfoRecord, m_missionNetworkId) == 0xA8, VehicleInfoRecord_m_missionNetworkId);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(VehicleInfoRecord, m_unlockMissionName) == 0xAC, VehicleInfoRecord_m_unlockMissionName);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkMenuScriptState, m_userParam) == 0x18, MmDkMenuScriptState_m_userParam);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkMenu, m_resourceManager) == 0x280, MmDkMenu_m_resourceManager);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkMenu, m_varTable) == 0x29C, MmDkMenu_m_varTable);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkMenu, m_scriptContext) == 0x2A4, MmDkMenu_m_scriptContext);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_vftable) == 0, MenuController_m_vftable);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_binaryDataPtr) == 0x4, MenuController_m_binaryDataPtr);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_mmdkMenu) == 0x8, MenuController_m_mmdkMenu);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_menuId) == 0xC, MenuController_m_menuId);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_screenListProvider) == 0x10, MenuController_m_screenListProvider);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_isLoaded) == 0x1C, MenuController_m_isLoaded);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_isActive) == 0x1D, MenuController_m_isActive);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MenuController, m_wantsInputEnabled) == 0x1F, MenuController_m_wantsInputEnabled);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkObject, m_resourcePtr) == 0x1C, MmDkObject_m_resourcePtr);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkObject, m_flags16) == 0x20, MmDkObject_m_flags16);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkNode, m_typeId16) == 0xC, MmDkNode_m_typeId16);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkNode, m_parentOrData) == 0x10, MmDkNode_m_parentOrData);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(offsetof(MmDkScriptContext, m_activeFlag) == 0x7C8, MmDkScriptContext_m_activeFlag);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(GarageManager) == 0x3728, GarageManager_size);
+DSF_GARAGE_FRONTEND_STATIC_ASSERT(sizeof(MenuDescriptor) == 0x2C, MenuDescriptor_size);
 #undef DSF_GARAGE_FRONTEND_STATIC_ASSERT
 
 #endif // DSF_SPIKE_GARAGE_FRONTEND_H

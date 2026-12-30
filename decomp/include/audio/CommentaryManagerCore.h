@@ -3,6 +3,7 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "common/FastRand.h"
+#include "common/SafeString.h"
 #include "dsf_decomp.h"
 #include "common/LaggedFibRng.h"
 #include "audio/CommentaryEvent.h"
@@ -22,7 +23,6 @@ extern "C" {
     void __cdecl GameAllocator_Free(void *ptr);
     int32_t __cdecl _stricmp(const char *s1, const char *s2);
     char * __cdecl _strlwr(char *s);
-    int32_t __cdecl Str_CopySafe(char *dst, size_t dstSize, const char *src);
 }
 
 
@@ -92,11 +92,11 @@ public:
     virtual void OnVehicleDeleted();
 };
 
-struct VehicleHandle {
+struct CommentaryVehicleHandle {
     GameVehicle *m_ptr;
     uint32_t     m_slot;
 
-    VehicleHandle() : m_ptr(0), m_slot(0) {}
+    CommentaryVehicleHandle() : m_ptr(0), m_slot(0) {}
     void Clear() {
         m_ptr = 0;
         m_slot = 0;
@@ -192,12 +192,12 @@ struct CommentaryEventData {
 class ICommentaryBankPool {
 public:
     virtual ~ICommentaryBankPool() {}
-    virtual void Slot04() = 0;
+    virtual void ResetAllBanks() = 0;
     virtual void ReleaseSlot(int32_t index) = 0;
-    virtual void Slot0C() = 0;
+    virtual int32_t AddBankEntry(uint32_t id, uint32_t flags, uint32_t priority) = 0;
     virtual CommentaryCharacterBank *FindById(int32_t id) = 0;
     virtual CommentaryCharacterBank *GetBank(int32_t index) = 0;
-    virtual void Slot18() = 0;
+    virtual void ReleaseByCharacterId(int32_t characterId) = 0;
 };
 
 template <int Capacity>
@@ -208,12 +208,12 @@ public:
 
     CommentaryBankPool();
     __declspec(noinline) virtual ~CommentaryBankPool();
-    virtual void Slot04();
+    virtual void ResetAllBanks() {}
     virtual void ReleaseSlot(int32_t index);
-    virtual void Slot0C();
+    virtual int32_t AddBankEntry(uint32_t id, uint32_t flags, uint32_t priority) { return -1; }
     virtual CommentaryCharacterBank *FindById(int32_t id);
     virtual CommentaryCharacterBank *GetBank(int32_t index);
-    virtual void Slot18();
+    virtual void ReleaseByCharacterId(int32_t characterId) {}
 
     void *ScalarDeletingDtor(uint8_t flags);
 };
@@ -309,7 +309,7 @@ public:
     bool8_t                           m_pendingLanding;              // +0x1C297
     bool8_t                           m_surfaceEvent;                // +0x1C298
     uint8_t                           m_pad1C299[3];                 // +0x1C299..+0x1C29B
-    VehicleHandle                     m_playerVehicle;               // +0x1C29C..+0x1C2A3
+    CommentaryVehicleHandle           m_playerVehicle;               // +0x1C29C..+0x1C2A3
     PendingLoadRequestPool            m_pendingLoadRequests;         // +0x1C2A4..+0x1C357
     char                              m_currentCharacterName[17];    // +0x1C358..+0x1C368
     uint8_t                           m_pad1C369[3];                 // +0x1C369..+0x1C36B
@@ -421,6 +421,10 @@ DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryLIABAutoCycleState) == 0x
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_bankIdx) == 0, CommentaryLIABAutoCycleState_m_bankIdx);
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_seenCount) == 0x5C, CommentaryLIABAutoCycleState_m_seenCount);
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_waitTimer) == 0x60, CommentaryLIABAutoCycleState_m_waitTimer);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_speechManager) == 0x72C, CommentaryEngineDirectory_m_speechManager);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_moviePlayer) == 0x748, CommentaryEngineDirectory_m_moviePlayer);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_pipManager) == 0x74C, CommentaryEngineDirectory_m_pipManager);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryManager) == 0x1C588, CommentaryManager_size);
 #undef DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_COMMENTARY_MANAGER_CORE_H

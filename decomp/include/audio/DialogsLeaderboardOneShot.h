@@ -57,7 +57,7 @@ public:
     int32_t   m_layerId;       // +0x0C
     uint8_t   m_pad10[0x0D];   // +0x10..+0x1C
     bool8_t   m_isVisible;     // +0x1D
-    uint8_t   m_pad1E[2];      // +0x1E..+0x1F
+    uint8_t   m_pad1E[0x12];   // +0x1E..+0x2F (PC 1.04 sizeof == 0x30)
 };
 
 class StringManager {
@@ -90,21 +90,19 @@ public:
 class OnlineAccessManager;
 class OnlineErrorManager;
 
+struct PresenceParams;
+
 class PresenceService {
 public:
     void RequestUserPresence(uint32_t userId);
+    void SetLocalUserRawPresence(int32_t presenceId, PresenceParams params);
 };
 
 class ChallengeLeaderboardController;
 
 #include "common/ServiceSlotRef.h"
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-    T *operator->() { return ptr; }
-};
+#include "common/ServiceProxy.h"
 
 class EngineDirectory {
 public:
@@ -278,7 +276,7 @@ namespace SoundEngine {
 struct OneShotSoundEntry {
     AudioEmitter *m_emitter;   // +0x00 (node +0x08)
     AkPlayingID   m_playingId; // +0x04 (node +0x0C)
-    uint32_t      m_field08;   // +0x08 (node +0x10)
+    uint32_t      m_category;  // +0x08 (node +0x10)
 };
 
 class OneShotSoundManager {
@@ -306,5 +304,29 @@ public:
     AkPlayingID PlayMotionByEventId(AkUniqueID eventId, int32_t playerIndex, bool8_t preventDuplicate);
     AkPlayingID PlayGUIByEventId(AkUniqueID eventId, bool8_t preventDuplicate);
 };
+
+#define DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(cond, name) typedef char dsf_dialogs_lb_oneshot_sa_##name[(cond) ? 1 : -1]
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(PlatformUserService, m_localUserId) == 0x90, PlatformUserService_m_localUserId);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_stringManager) == 0x11C, EngineDirectory_m_stringManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_platformKeyboardHost) == 0x360, EngineDirectory_m_platformKeyboardHost);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_platformUserService) == 0x370, EngineDirectory_m_platformUserService);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_presenceService) == 0x5C0, EngineDirectory_m_presenceService);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineAccessManager) == 0x648, EngineDirectory_m_onlineAccessManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineErrorManager) == 0x64C, EngineDirectory_m_onlineErrorManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_frontendOverlayManager) == 0x71C, EngineDirectory_m_frontendOverlayManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_challengeLeaderboardCtrl) == 0x720, EngineDirectory_m_challengeLeaderboardCtrl);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(sizeof(LeaderboardRow) == 0x38, LeaderboardRow_size);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_playerName) == 0, LeaderboardRow_m_playerName);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_formattedValue) == 0x20, LeaderboardRow_m_formattedValue);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_userId) == 0x30, LeaderboardRow_m_userId);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_rank) == 0x34, LeaderboardRow_m_rank);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(sizeof(ChallengeLeaderboardController) == 0x1BC0, ChallengeLeaderboardController_size);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(OneShotSoundManager, m_initialized) == 0x28, OneShotSoundManager_m_initialized);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(OneShotSoundManager, m_player2dEmitters) == 0x2C, OneShotSoundManager_m_player2dEmitters);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(OneShotSoundManager, m_guiEmitter) == 0x34, OneShotSoundManager_m_guiEmitter);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(OneShotSoundManager, m_motionEmitters) == 0x38, OneShotSoundManager_m_motionEmitters);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(OneShotSoundManager, m_activeSoundsSentinel) == 0x190, OneShotSoundManager_m_activeSoundsSentinel);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+#undef DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT
 
 #endif // DSF_SPIKE_DIALOGS_LEADERBOARD_ONESHOT_H

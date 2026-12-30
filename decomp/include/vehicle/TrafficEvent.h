@@ -10,18 +10,7 @@ class TrafficEventSpawnerBase;
 // ---------------------------------------------------------------------------
 // Intrusive fixed-pool list with placement-new allocation & base-class sentinel
 // ---------------------------------------------------------------------------
-template <typename T>
-struct PoolListNode {
-    PoolListNode<T> *prev;
-    PoolListNode<T> *next;
-    T                value;
-};
-
-template <typename T>
-struct PoolListSentinelBase {
-    PoolListNode<T> *prev;
-    PoolListNode<T> *next;
-};
+#include "common/PoolListBase.h"
 
 template <typename T, int Capacity>
 struct PoolNodeStorage {
@@ -55,6 +44,13 @@ public:
 
     FixedPoolContainer(const FixedPoolContainer<T, Capacity> &rhs);
 
+    void ClearPtrList();
+    void ClearValueList();
+    void ClearValueListResetLinksFirst();
+    Node *Erase(Node *node);
+    void PushBackInline(const T &val);
+    void PushBackOutOfLine(const T &val);
+
     void PushBack(const T &val) {
         Node *node = static_cast<Node *>(this->m_freeHead);
         if (this->m_freeCount != 0) {
@@ -75,10 +71,7 @@ public:
     }
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class IActiveLifeSlot0 : public IActiveLifeBehaviour {};
 class IActiveLifeSlot1 : public IActiveLifeBehaviour {};
@@ -99,7 +92,7 @@ public:
 
     TrafficEvent();
     virtual ~TrafficEvent();
-    virtual void Slot1();
+    virtual void RemoveVehicle(GameVehicle *veh) {}
     virtual void SetOwnerSpawner(TrafficEventSpawnerBase *spawner);
     virtual bool StartEvent(uint32_t param);
 
@@ -112,6 +105,7 @@ public:
 
     TrafficEventPlayerTargeted();
     virtual ~TrafficEventPlayerTargeted();
+    virtual void RemoveVehicle(GameVehicle *veh) {}
 };
 
 class TrafficFelony : public TrafficEvent {
@@ -120,6 +114,7 @@ public:
 
     TrafficFelony();
     virtual ~TrafficFelony();
+    virtual void RemoveVehicle(GameVehicle *veh) {}
 
     void UpdateCentroidFromEvader();
     static uint32_t __cdecl PickRandomChaserModelUID();
@@ -133,5 +128,9 @@ public:
 TRAFFIC_EVENT_STATIC_ASSERT(sizeof(TrafficEvent) == 0x1B8, base_size);
 TRAFFIC_EVENT_STATIC_ASSERT(sizeof(TrafficFelony) == 0x1BC, felony_size);
 #undef TRAFFIC_EVENT_STATIC_ASSERT
+
+#define DSF_TRAFFIC_EVENT_STATIC_ASSERT(cond, name) typedef char dsf_traffic_event_sa_##name[(cond) ? 1 : -1]
+DSF_TRAFFIC_EVENT_STATIC_ASSERT(sizeof(TrafficEventPlayerTargeted) == 0x1BC, TrafficEventPlayerTargeted_size);
+#undef DSF_TRAFFIC_EVENT_STATIC_ASSERT
 
 #endif // DSF_DECOMP_VEHICLE_TRAFFIC_EVENT_H

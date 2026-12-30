@@ -89,13 +89,33 @@ typedef enum dsf_ZapSpoolRangeClass {
 
 /* Shared 0x14-byte base of all embedded PlayerZapController components (vtable 0x00E2DDD0) */
 typedef struct dsf_ZapComponentBase {
-    ptr32_t  vftable;          /* +0x00 vt+0x08 SetEnabled(bool) */
-    ptr32_t  owner_player_zap; /* +0x04 dsf_PlayerZapController* */
-    bool8_t  enabled;          /* +0x08 */
+    ptr32_t  vftable;        /* +0x00 vt+0x08 SetEnabled(bool) */
+    ptr32_t  owner;          /* +0x04 dsf_PlayerZapController* */
+    bool8_t  enabled;        /* +0x08 */
     uint8_t  _pad_09[3];
-    uint32_t tick_countdown;   /* +0x0C */
-    uint32_t tick_interval;    /* +0x10 */
+    uint32_t tick_countdown; /* +0x0C */
+    uint32_t tick_interval;  /* +0x10 */
 } dsf_ZapComponentBase;
+
+typedef struct dsf_AsymmetricFloatFilter {
+    float current;   /* +0x00 */
+    float target;    /* +0x04 */
+    float lerp_up;   /* +0x08 */
+    float lerp_down; /* +0x0C */
+} dsf_AsymmetricFloatFilter;
+
+typedef struct dsf_ZapAttackSlot {
+    ptr32_t  target;  /* +0x00 */
+    uint32_t field04; /* +0x04 */
+    uint32_t state;   /* +0x08 */
+} dsf_ZapAttackSlot;
+
+typedef struct dsf_CityLockBarrierVisualSlot {
+    uint32_t lower_marker_id; /* +0x00 */
+    uint32_t upper_marker_id; /* +0x04 */
+    bool8_t  is_free;         /* +0x08 */
+    uint8_t  _pad_09[3];
+} dsf_CityLockBarrierVisualSlot;
 
 /* ZapShieldZoneMgr pointed to by Engine+0x698 (slot 0x1A6), verified in 0x007B1090/0x007B1570/0x007B16B0 */
 typedef struct dsf_ZapShieldZoneMgr {
@@ -115,33 +135,64 @@ typedef struct dsf_ZapVehicleListNode {
     ptr32_t game_vehicle; /* +0x08 dsf_GameVehicle* */
 } dsf_ZapVehicleListNode;
 
+typedef struct dsf_ZapFixedList32 {
+    uint8_t data[0x194];
+} dsf_ZapFixedList32;
+
+typedef struct dsf_ZapFixedList15 {
+    uint8_t data[0xC8];
+} dsf_ZapFixedList15;
+
+typedef struct dsf_ZapFixedList16 {
+    uint8_t data[0xD4];
+} dsf_ZapFixedList16;
+
 /* Embedded at PlayerZapController+0x5FC (exact 0x4E4 bytes, Audit A1-14 RESOLVED by Band 3A+3B!) */
 typedef struct dsf_ZapVehicleListMgr {
-    dsf_ZapComponentBase base;                   /* +0x000..+0x013 */
-    ptr32_t              vehicle_listener_vt;    /* +0x014 IVehicleListener */
-    uint8_t              challenge_pool_a[0x194];/* +0x018 FixedList<GV*, 32> */
-    uint8_t              challenge_pool_b[0x194];/* +0x1AC FixedList<GV*, 32> */
-    uint8_t              locked_pool[0xC8];      /* +0x340 FixedList<GV*, 15> */
-    uint8_t              unlocked_pool[0xD4];    /* +0x408 FixedList<GV*, 16> */
-    float                mission_audio_range_sq; /* +0x4DC default 10000.0f (0x007BBD80) */
-    bool8_t              all_locked_by_default;  /* +0x4E0 -> PlayerZapController+0xADC exact! */
+    dsf_ZapComponentBase base;                         /* +0x000..+0x013 */
+    ptr32_t              destruction_listener_vtbl;    /* +0x014 IVehicleListener */
+    dsf_ZapFixedList32   challenge_pool_a;             /* +0x018 FixedList<GV*, 32> */
+    dsf_ZapFixedList32   challenge_pool_b;             /* +0x1AC FixedList<GV*, 32> */
+    dsf_ZapFixedList15   locked_pool;                  /* +0x340 FixedList<GV*, 15> */
+    dsf_ZapFixedList16   unlocked_pool;                /* +0x408 FixedList<GV*, 16> */
+    float                mission_audio_preview_range_sq; /* +0x4DC default 10000.0f (0x007BBD80) */
+    bool8_t              all_vehicles_locked_by_default; /* +0x4E0 -> PlayerZapController+0xADC exact! */
     uint8_t              _pad_4E1[3];
 } dsf_ZapVehicleListMgr;
 
 /* Exact 0x54-byte level config entry starting at PlayerZapController+0xB58 (Audit D0 C3-03/C3-07) */
 typedef struct dsf_ZapLevelSettings {
-    uint8_t _pad_00[0x1C];
-    float   fov_rad;                /* +0x1C (levels[0] @ +0xB74; radians passed to Camera_SetFov, C3-07) */
-    uint8_t _pad_20[0x04];
-    float   min_height;             /* +0x24 (levels[0] @ +0xB7C) */
-    float   target_camera_orbit_r;  /* +0x28 (levels[0] @ +0xB80; ZapCamera+0x4BC horizontal orbit radius, C3-18) */
-    float   pan_speed;              /* +0x2C (levels[0] @ +0xB84, C3-03/C3-13) */
-    float   spool_radius;           /* +0x30 (levels[0] @ +0xB88) */
-    uint8_t _pad_34[0x10];
-    float   pan_damping;            /* +0x44 (levels[0] @ +0xB9C, C3-03) */
-    bool8_t can_select_vehicles;    /* +0x48 (levels[0] @ +0xBA0) */
-    bool8_t can_highlight_vehicles; /* +0x49 (levels[0] @ +0xBA1, 0x007C3670) */
-    uint8_t _pad_4A[0x0A];
+    float   cam_altitude_param_00;    /* +0x00 */
+    float   cam_param_04;             /* +0x04 */
+    float   cam_param_08;             /* +0x08 */
+    float   transition_time_0c;       /* +0x0C */
+    float   transition_time_10;       /* +0x10 */
+    float   transition_time_14;       /* +0x14 */
+    float   transition_time_18;       /* +0x18 */
+    float   fov_rad;                  /* +0x1C (levels[0] @ +0xB74; radians passed to Camera_SetFov, C3-07) */
+    bool8_t is_locked_or_skipped;     /* +0x20 */
+    bool8_t camera_collision_enabled; /* +0x21 */
+    bool8_t flag_22;                  /* +0x22 */
+    bool8_t flag_23;                  /* +0x23 */
+    float   min_height;               /* +0x24 (levels[0] @ +0xB7C) */
+    float   target_height;            /* +0x28 (levels[0] @ +0xB80; ZapCamera+0x4BC horizontal orbit radius, C3-18) */
+    float   pan_speed;                /* +0x2C (levels[0] @ +0xB84, C3-03/C3-13) */
+    float   spool_radius;             /* +0x30 (levels[0] @ +0xB88) */
+    float   zoom_rate_34;             /* +0x34 */
+    float   zoom_rate_38;             /* +0x38 */
+    float   range_3c;                 /* +0x3C */
+    float   reticle_scale;            /* +0x40 */
+    float   pan_damping;              /* +0x44 (levels[0] @ +0xB9C, C3-03) */
+    bool8_t can_select_vehicles;      /* +0x48 (levels[0] @ +0xBA0) */
+    bool8_t can_highlight_vehicles;   /* +0x49 (levels[0] @ +0xBA1, 0x007C3670) */
+    bool8_t can_zoom_out;             /* +0x4A */
+    bool8_t can_zoom_in;              /* +0x4B */
+    bool8_t flag_4c;                  /* +0x4C */
+    bool8_t flag_4d;                  /* +0x4D */
+    bool8_t can_adjust_zoom_4e;       /* +0x4E */
+    bool8_t is_topdown_or_special_4f; /* +0x4F */
+    bool8_t flag_50;                  /* +0x50 */
+    uint8_t _pad_51[0x03];
 } dsf_ZapLevelSettings;
 
 /* Embedded at PlayerZapController+0x39C (exact 0x30 bytes, vtable 0x00E2E038) */
@@ -158,16 +209,17 @@ typedef struct dsf_PlayerZapState {
 
 /* Embedded at PlayerZapController+0x338 (exact 0x2C bytes, vtable 0x00E2E3D0) */
 typedef struct dsf_ZapTargetSelector {
-    ptr32_t vftable;             /* +0x00 IEnableable */
-    ptr32_t owner_player_zap;    /* +0x04 dsf_PlayerZapController* */
+    ptr32_t vftable;                   /* +0x00 IEnableable */
+    ptr32_t owner_player_zap;          /* +0x04 dsf_PlayerZapController* */
     uint8_t _pad_08[0x0C];
-    ptr32_t destruction_listener;/* +0x14 IVehicleListener */
-    ptr32_t ray_target_vehicle;  /* +0x18 dsf_GameVehicle* */
-    ptr32_t override_vehicle;    /* +0x1C dsf_GameVehicle* (preferred when non-null) */
-    uint8_t _pad_20[0x08];
-    bool8_t suppress_flag_28;    /* +0x28 -> +0x360 */
-    bool8_t suppress_flag_29;    /* +0x29 -> +0x361 */
-    bool8_t target_dirty;        /* +0x2A -> +0x362 */
+    ptr32_t destruction_listener;      /* +0x14 IVehicleListener */
+    ptr32_t ray_target_vehicle;        /* +0x18 dsf_GameVehicle* */
+    ptr32_t override_vehicle;          /* +0x1C dsf_GameVehicle* (preferred when non-null) */
+    ptr32_t candidate_vehicle;         /* +0x20 */
+    float   candidate_dwell_time;      /* +0x24 */
+    bool8_t selection_suppressed;      /* +0x28 -> +0x360 */
+    bool8_t prev_selection_suppressed; /* +0x29 -> +0x361 */
+    bool8_t target_dirty;              /* +0x2A -> +0x362 */
     uint8_t _pad_2B;
 } dsf_ZapTargetSelector;
 
@@ -177,8 +229,8 @@ typedef struct dsf_PlayerZapTransitionMgr {
     int32_t              state;            /* +0x14 0=idle, 1=active */
     ptr32_t              active_task;      /* +0x18 IZapTransitionTask* */
     ptr32_t              attached_vehicle; /* +0x1C -> PlayerZapController+0x380 */
-    int32_t              saved_camera_type;/* +0x20 -> +0x384 */
-    int32_t              camera_mode_enum; /* +0x24 -> PlayerZapController+0x388 */
+    dsf_ZapCameraMode    saved_camera_type;     /* +0x20 -> +0x384 */
+    dsf_ZapCameraMode    requested_camera_mode; /* +0x24 -> PlayerZapController+0x388 */
     float                current_fov;      /* +0x28 -> +0x38C */
     float                target_fov;       /* +0x2C -> +0x390 */
     float                fov_lerp_up;      /* +0x30 -> +0x394 */
@@ -187,19 +239,26 @@ typedef struct dsf_PlayerZapTransitionMgr {
 
 /* Embedded at PlayerZapController+0x3CC (exact 0x88 bytes, Audit A1-15 RESOLVED!) */
 typedef struct dsf_ZapCameraTargetController {
-    dsf_ZapComponentBase base;                /* +0x00..+0x13 */
-    uint8_t              _pad_14[0x2C];
-    dsf_vec4f            target_pos;          /* +0x40 -> +0x40C */
-    float                ground_height_offset;/* +0x50 -> +0x41C */
-    dsf_vec4f            approach_velocity;   /* +0x54 -> +0x420 */
-    float                ground_height_curr;  /* +0x64 -> +0x430 (confirmed float via fld/fstp 0x007C0010) */
-    float                ground_height_target;/* +0x68 -> +0x434 (confirmed float via movss 0x007C0010) */
+    dsf_ZapComponentBase base;                      /* +0x00..+0x13 */
+    uint8_t              _pad_14[0x04];
+    dsf_vec4f            lerp_target_pos;           /* +0x18..+0x27 */
+    dsf_vec4f            lerp_start_pos;            /* +0x28..+0x37 */
+    float                lerp_duration;             /* +0x38 */
+    float                lerp_elapsed;              /* +0x3C */
+    dsf_vec4f            target_pos;                /* +0x40 -> +0x40C */
+    float                ground_height_offset;      /* +0x50 -> +0x41C */
+    dsf_vec4f            approach_velocity;         /* +0x54 -> +0x420 */
+    float                ground_height_curr;        /* +0x64 -> +0x430 (confirmed float via fld/fstp 0x007C0010) */
+    float                ground_height_target;      /* +0x68 -> +0x434 (confirmed float via movss 0x007C0010) */
     uint8_t              _pad_6C[0x08];
-    int32_t              mode_440;            /* +0x74 -> +0x440 (saved/forced to 2 during L5 transitions) */
-    int32_t              saved_mode_444;      /* +0x78 -> +0x444 */
-    uint8_t              _pad_7C[0x09];
-    bool8_t              selection_enabled;   /* +0x85 -> +0x451 */
-    uint8_t              _pad_86[0x02];
+    int32_t              mode;                      /* +0x74 -> +0x440 (saved/forced to 2 during L5 transitions) */
+    int32_t              saved_mode_444;            /* +0x78 -> +0x444 */
+    ptr32_t              tracked_vehicle;           /* +0x7C */
+    ptr32_t              secondary_tracked_vehicle; /* +0x80 */
+    bool8_t              flag_84;                   /* +0x84 */
+    bool8_t              selection_enabled;         /* +0x85 -> +0x451 */
+    bool8_t              allow_wall_slide;          /* +0x86 */
+    bool8_t              break_track_on_input;      /* +0x87 */
 } dsf_ZapCameraTargetController;
 
 /* Embedded at PlayerZapController+0xAE0 (exact 0x2C bytes, vtable 0x00E2E194) */
@@ -208,7 +267,8 @@ typedef struct dsf_ZapTimeController {
     float                slow_motion_multiplier; /* +0x14 */
     float                desired_sim_speed;      /* +0x18 */
     float                applied_sim_speed;      /* +0x1C */
-    uint8_t              _pad_20[0x08];
+    float                param_20;               /* +0x20 */
+    uint8_t              _pad_24[0x04];
     bool8_t              time_control_disabled;  /* +0x28 */
     bool8_t              force_apply_speed;      /* +0x29 */
     bool8_t              force_slow_mo_at_level0;/* +0x2A */
@@ -217,72 +277,177 @@ typedef struct dsf_ZapTimeController {
 
 /* Embedded at PlayerZapController+0xB0C (exact 0x2C bytes, vtable 0x00E2E204) */
 typedef struct dsf_ZapSpawnValidator {
-    dsf_ZapComponentBase base;           /* +0x00..+0x13 */
-    uint8_t              _pad_14[0x18];
+    dsf_ZapComponentBase base;                  /* +0x00..+0x13 */
+    bool8_t              spawn_active_flag;     /* +0x14 */
+    bool8_t              spawn_in_progress;     /* +0x15 */
+    uint8_t              _pad_16[0x02];
+    float                clear_delay_sec;       /* +0x18 */
+    float                last_blocked_time;     /* +0x1C */
+    uint32_t             valid_marker_handle;   /* +0x20 */
+    uint32_t             invalid_marker_handle; /* +0x24 */
+    uint32_t             marker_state;          /* +0x28 */
 } dsf_ZapSpawnValidator;
 
 /* Verified via 0x007D2180 (Engine+0x68C) */
 typedef struct dsf_CityLockManager {
-    uint8_t _pad_000[0xA63];
-    bool8_t city_lock_enabled;      /* +0xA63 */
-    uint8_t _pad_A64[0x20];
-    bool8_t boundary_active;        /* +0xA84 */
-    uint8_t _pad_A85[0x23];
-    float   boundary_distance;      /* +0xAA8 >0.0f returns inside */
+    uint8_t                       _pad_000[0x14];
+    bool8_t                       minimap_mask_enabled;        /* +0x014 */
+    uint8_t                       _pad_015[0x03];
+    dsf_vec4f                     mask_uv_transform;           /* +0x018..+0x027 */
+    dsf_vec4f                     last_pushback_pos;           /* +0x028..+0x037 */
+    int32_t                       last_pushback_local_id;      /* +0x038 */
+    dsf_CityLockBarrierVisualSlot barrier_visual_slots[12];    /* +0x03C..+0x0CB */
+    uint8_t                       _pad_0CC[0x96C];
+    dsf_vec4f                     shader_focus_pos;            /* +0xA38..+0xA47 */
+    int32_t                       world_overlay_mode;          /* +0xA48 */
+    bool8_t                       track_focus_from_camera;     /* +0xA4C */
+    uint8_t                       _pad_A4D;
+    bool8_t                       barrier_query_enabled;       /* +0xA4E */
+    bool8_t                       suppress_world_mask;         /* +0xA4F */
+    float                         barrier_fade_inner_radius;   /* +0xA50 */
+    float                         barrier_activate_dist_param; /* +0xA54 */
+    float                         barrier_cull_dist_param;     /* +0xA58 */
+    float                         upper_barrier_height_offset; /* +0xA5C */
+    bool8_t                       spawn_physics_walls;         /* +0xA60 */
+    bool8_t                       pushback_enabled;            /* +0xA61 */
+    uint8_t                       _pad_A62;
+    bool8_t                       city_lock_enabled;           /* +0xA63 */
+    int32_t                       spool_state;                 /* +0xA64 */
+    uint8_t                       _pad_A68[0x02];
+    uint16_t                      pending_package_id;          /* +0xA6A */
+    float                         pushback_threshold_distance; /* +0xA6C */
+    float                         boundary_param_a70;          /* +0xA70 */
+    float                         world_grid_extents[4];       /* +0xA74..+0xA83 */
+    bool8_t                       boundary_active;             /* +0xA84 */
+    uint8_t                       _pad_A85[0x03];
+    uint64_t                      active_mask_texture_id;      /* +0xA88 */
+    uint16_t                      loaded_package_id;           /* +0xA90 */
+    uint8_t                       _pad_A92[0x02];
+    int32_t                       lua_load_callback_ref;       /* +0xA94 */
+    dsf_vec4f                     closest_boundary_point;      /* +0xA98 */
+    float                         boundary_distance_metric;    /* +0xAA8 >0.0f returns inside */
+    dsf_vec4f                     cached_edge_tangent;         /* +0xAAC */
+    uint8_t                       _pad_ABC[0x04];
 } dsf_CityLockManager;
+
+typedef struct dsf_ZapInputController {
+    dsf_ZapComponentBase base;                         /* +0x00..+0x13 */
+    uint8_t              _pad_14[0x04];
+    bool8_t              zap_in_triggered;             /* +0x18 */
+    bool8_t              zoom_out_triggered;           /* +0x19 */
+    bool8_t              zoom_in_triggered;            /* +0x1A */
+    bool8_t              zap_spawn_tap_triggered;      /* +0x1B */
+    bool8_t              zap_spawn_hold_triggered;     /* +0x1C */
+    bool8_t              zap_attack_triggered;         /* +0x1D */
+    bool8_t              override_active;              /* +0x1E */
+    bool8_t              suppress_zap_in_until_release;/* +0x1F */
+    bool8_t              zap_in_hold_preview_active;   /* +0x20 */
+    uint8_t              _pad_21;
+    bool8_t              zap_attack_hold_armed;        /* +0x22 */
+    bool8_t              any_axis_moved;               /* +0x23 */
+    float                prev_zoom_axis;               /* +0x24 */
+    uint8_t              _pad_28[0x1C];
+} dsf_ZapInputController;
+
+typedef struct dsf_ZapAttackController {
+    dsf_ZapComponentBase      base;                        /* +0x00..+0x13 */
+    uint8_t                   _pad_14[0x10];
+    dsf_ZapAttackSlot         attacker_slots[8];           /* +0x24..+0x83 */
+    int32_t                   state;                       /* +0x84 -> PlayerZapController+0x18C */
+    dsf_AsymmetricFloatFilter fov_smoother;                /* +0x88..+0x97 */
+    uint8_t                   _pad_98[0x08];
+    uint32_t                  charge_ticks;                /* +0xA0 */
+    int32_t                   post_attack_cooldown_ticks;  /* +0xA4 */
+    uint8_t                   _pad_A8[0x0C];
+    float                     reticle_charge_scale;        /* +0xB4 */
+    uint8_t                   _pad_B8[0x1C];
+    bool8_t                   has_reticle_target;          /* +0xD4 */
+    bool8_t                   overcharge_shake_mode;       /* +0xD5 */
+    bool8_t                   was_local_player_attacked;   /* +0xD6 */
+    uint8_t                   _pad_D7;
+    float                     last_being_attacked_mood_t;  /* +0xD8 */
+    float                     charge_pan_damping;          /* +0xDC */
+    float                     charge_zoom_rate;            /* +0xE0 */
+    uint8_t                   _pad_E4[0x78];
+    bool8_t                   being_attacked_sound_active; /* +0x15C */
+    uint8_t                   _pad_15D[0x17];
+    float                     saved_level1_cam_params[2];  /* +0x174..+0x17B */
+    ptr32_t                   target_vehicle;              /* +0x17C */
+    uint8_t                   _pad_180[0x10];
+    int32_t                   lua_callback_refs[4];        /* +0x190..+0x19F */
+    uint32_t                  sound_handles[4];            /* +0x1A0..+0x1AF */
+    uint8_t                   _pad_1B0[0x78];
+    float                     hud_cursor_timer;            /* +0x228 */
+    int32_t                   hud_cursor_state;            /* +0x22C */
+} dsf_ZapAttackController;
+
+typedef struct dsf_ZapCameraYawController {
+    dsf_ZapComponentBase base;                /* +0x00..+0x13 */
+    int32_t              mode;                /* +0x14 */
+    float                transition_state[6]; /* +0x18..+0x2F */
+} dsf_ZapCameraYawController;
+
+typedef struct dsf_ZapCameraRollController {
+    dsf_ZapComponentBase      base;         /* +0x00..+0x13 */
+    dsf_AsymmetricFloatFilter roll_smoother;/* +0x14..+0x23 */
+} dsf_ZapCameraRollController;
+
+typedef struct dsf_ZapSettings {
+    dsf_ZapLevelSettings levels[9];               /* +0x000..+0x2F3 (9 * 0x54, Band 3A/3C!) */
+    uint8_t              _pad_2F4[0x04];
+    float                param_2f8;               /* +0x2F8 */
+    uint8_t              _pad_2FC[0x08];
+    float                param_304;               /* +0x304 */
+    float                param_308;               /* +0x308 */
+    float                param_30c;               /* +0x30C */
+    float                param_310;               /* +0x310 */
+    float                param_314;               /* +0x314 */
+    float                param_318;               /* +0x318 */
+    bool8_t              flag_31c;                /* +0x31C */
+    uint8_t              _pad_31D[0x43];
+    float                leave_level0_param;      /* +0x360 -> +0xEB8 Audit C3-09: float 0.15f */
+    float                enter_l0_phase2_dur_ebc; /* +0x364 -> +0xEBC */
+    float                angle_rate_clamp;        /* +0x368 -> +0xEC0 */
+    ptr32_t              owner_player_zap;        /* +0x36C -> +0xEC4 */
+    float                boost_vel_scale;         /* +0x370 -> +0xEC8 */
+    float                boost_vel_factor;        /* +0x374 -> +0xECC */
+    float                boost_dot_min;           /* +0x378 -> +0xED0 */
+    float                boost_dot_gain;          /* +0x37C -> +0xED4 */
+} dsf_ZapSettings;
 
 /* Per-player ZapController stored at Engine+0x678 (exact stride 0xEE4!) */
 typedef struct dsf_PlayerZapController {
-    uint8_t                       _pad_000[0x05A];
-    bool8_t                       camera_handoff_flag;        /* +0x05A */
-    uint8_t                       _pad_05B[0x069];
-    ptr32_t                       zap_input_controller_vtbl;  /* +0x0C4 embedded IEnableable (0x007CC1B0) */
-    uint8_t                       _pad_0C8[0x040];
-    ptr32_t                       online_controller_a_vtbl;   /* +0x108 embedded IEnableable (0x007CC730) */
-    uint8_t                       _pad_10C[0x080];
-    int32_t                       zap_mode_state;             /* +0x18C must be 0 or 6 for IsVehicleZappable */
-    uint8_t                       _pad_190[0x1A8];
-    dsf_ZapTargetSelector         target_selector;            /* +0x338..+0x363 (0x2C) */
-    dsf_PlayerZapTransitionMgr    transition_mgr;             /* +0x364..+0x39B (0x38) */
-    dsf_PlayerZapState            zap_state;                  /* +0x39C..+0x3CB (0x30) */
-    dsf_ZapCameraTargetController cam_target_ctrl;            /* +0x3CC..+0x453 (0x88) */
-    uint8_t                       _pad_454[0x0C8];
-    bool8_t                       level6_map_inactive;        /* +0x51C gated on DAT_00F2DD84 (Level 6) */
-    uint8_t                       _pad_51D[0x073];
-    float                         current_height_590;         /* +0x590 */
-    float                         max_height_594;             /* +0x594 */
-    bool8_t                       reticle_active_598;         /* +0x598 */
-    uint8_t                       _pad_599[0x00F];
-    ptr32_t                       hud_element_5a8_vtbl;       /* +0x5A8 embedded IEnableable */
-    uint8_t                       _pad_5AC[0x02C];
-    ptr32_t                       reticle_widget_5d8_vtbl;    /* +0x5D8 embedded IEnableable */
-    uint8_t                       _pad_5DC[0x010];
-    uint32_t                      timer_5ec;                  /* +0x5EC */
-    uint32_t                      timer_5f0;                  /* +0x5F0 */
-    uint8_t                       _pad_5F4[0x008];
-    dsf_ZapVehicleListMgr         vehicle_lists;              /* +0x5FC..+0xADF (0x4E4, exact zero-gap!) */
-    dsf_ZapTimeController         time_controller;            /* +0xAE0..+0xB0B (0x2C) */
-    dsf_ZapSpawnValidator         spawn_validator;            /* +0xB0C..+0xB37 (0x2C) */
-    uint8_t                       _pad_B38[0x020];
-    dsf_ZapLevelSettings          levels[9];                  /* +0xB58..+0xE4B (9 * 0x54, Band 3A/3C!) */
-    float                         target_sel_params[7];       /* +0xE4C..+0xE67 Audit C3-10: all 7 floats */
-    uint8_t                       _pad_E68[0x050];
-    float                         leave_level0_dur_eb8;       /* +0xEB8 Audit C3-09: float 0.15f (0x007BC3B0) */
-    float                         enter_l0_phase2_dur_ebc;    /* +0xEBC */
-    float                         angle_rate_clamp;           /* +0xEC0 */
-    ptr32_t                       settings_owner_ec4;         /* +0xEC4 */
-    float                         boost_vel_scale;            /* +0xEC8 */
-    float                         boost_vel_factor;           /* +0xECC */
-    float                         boost_dot_min;              /* +0xED0 */
-    float                         boost_dot_gain;             /* +0xED4 */
-    int32_t                       local_id;                   /* +0xED8 */
-    ptr32_t                       zap_camera;                 /* +0xEDC */
-    bool8_t                       enter_level0_active;        /* +0xEE0 Audit C3-21 */
+    ptr32_t                       vftable;             /* +0x000 */
+    uint8_t                       _pad_004[0x0C0];     /* +0x004..+0x0C3 road_tracker */
+    dsf_ZapInputController        input_controller;    /* +0x0C4..+0x107 (0x44) */
+    dsf_ZapAttackController       attack_controller;   /* +0x108..+0x337 (0x230) */
+    dsf_ZapTargetSelector         target_selector;     /* +0x338..+0x363 (0x2C) */
+    dsf_PlayerZapTransitionMgr    transition_mgr;      /* +0x364..+0x39B (0x38) */
+    dsf_PlayerZapState            zap_state;           /* +0x39C..+0x3CB (0x30) */
+    dsf_ZapCameraTargetController camera_target_ctrl;  /* +0x3CC..+0x453 (0x88) */
+    uint8_t                       _pad_454[0x154];     /* +0x454..+0x5A7 visual/callback/height ctrls */
+    dsf_ZapCameraYawController    yaw_controller;      /* +0x5A8..+0x5D7 (0x30) */
+    dsf_ZapCameraRollController   roll_controller;     /* +0x5D8..+0x5FB (0x24) */
+    dsf_ZapVehicleListMgr         vehicle_lists;       /* +0x5FC..+0xADF (0x4E4, exact zero-gap!) */
+    dsf_ZapTimeController         time_controller;     /* +0xAE0..+0xB0B (0x2C) */
+    dsf_ZapSpawnValidator         spawn_controller;    /* +0xB0C..+0xB37 (0x2C) */
+    uint8_t                       _pad_B38[0x020];     /* +0xB38..+0xB57 road_boundary_ctrl */
+    dsf_ZapSettings               settings;            /* +0xB58..+0xED7 (0x380) */
+    int32_t                       local_id;            /* +0xED8 */
+    ptr32_t                       zap_camera;          /* +0xEDC */
+    bool8_t                       enter_level0_active; /* +0xEE0 Audit C3-21 */
     uint8_t                       _pad_EE1[0x003];
 } dsf_PlayerZapController;
 
 DSF_STATIC_ASSERT(sizeof(dsf_ZapComponentBase) == 0x14, "dsf_ZapComponentBase size");
+DSF_STATIC_ASSERT(sizeof(dsf_AsymmetricFloatFilter) == 0x10, "dsf_AsymmetricFloatFilter size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapAttackSlot) == 0x0C, "dsf_ZapAttackSlot size");
+DSF_STATIC_ASSERT(sizeof(dsf_CityLockBarrierVisualSlot) == 0x0C, "dsf_CityLockBarrierVisualSlot size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapShieldZoneMgr) == 0x2C, "dsf_ZapShieldZoneMgr size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapVehicleListNode) == 0x0C, "dsf_ZapVehicleListNode size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapFixedList32) == 0x194, "dsf_ZapFixedList32 size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapFixedList15) == 0xC8, "dsf_ZapFixedList15 size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapFixedList16) == 0xD4, "dsf_ZapFixedList16 size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapVehicleListMgr) == 0x4E4, "dsf_ZapVehicleListMgr size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapLevelSettings) == 0x54, "dsf_ZapLevelSettings stride must be 0x54");
 DSF_STATIC_ASSERT(sizeof(dsf_PlayerZapState) == 0x30, "dsf_PlayerZapState size");
@@ -291,21 +456,30 @@ DSF_STATIC_ASSERT(sizeof(dsf_PlayerZapTransitionMgr) == 0x38, "dsf_PlayerZapTran
 DSF_STATIC_ASSERT(sizeof(dsf_ZapCameraTargetController) == 0x88, "dsf_ZapCameraTargetController size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapTimeController) == 0x2C, "dsf_ZapTimeController size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapSpawnValidator) == 0x2C, "dsf_ZapSpawnValidator size");
+DSF_STATIC_ASSERT(sizeof(dsf_CityLockManager) == 0xAC0, "dsf_CityLockManager size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapInputController) == 0x44, "dsf_ZapInputController size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapAttackController) == 0x230, "dsf_ZapAttackController size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapCameraYawController) == 0x30, "dsf_ZapCameraYawController size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapCameraRollController) == 0x24, "dsf_ZapCameraRollController size");
+DSF_STATIC_ASSERT(sizeof(dsf_ZapSettings) == 0x380, "dsf_ZapSettings size");
 DSF_STATIC_ASSERT(sizeof(dsf_PlayerZapController) == 0xEE4, "dsf_PlayerZapController stride must be 0xEE4");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, input_controller) == 0x0C4, "input_controller");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, attack_controller) == 0x108, "attack_controller");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, target_selector) == 0x338, "target_selector");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, transition_mgr) == 0x364, "transition_mgr");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, transition_mgr) + offsetof(dsf_PlayerZapTransitionMgr, attached_vehicle) == 0x380, "attached_vehicle @ +0x380");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, transition_mgr) + offsetof(dsf_PlayerZapTransitionMgr, camera_mode_enum) == 0x388, "camera_mode_enum @ +0x388");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, transition_mgr) + offsetof(dsf_PlayerZapTransitionMgr, requested_camera_mode) == 0x388, "requested_camera_mode @ +0x388");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, zap_state) == 0x39C, "zap_state");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, cam_target_ctrl) == 0x3CC, "cam_target_ctrl");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, cam_target_ctrl) + offsetof(dsf_ZapCameraTargetController, ground_height_curr) == 0x430, "ground_height_curr @ +0x430");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, camera_target_ctrl) == 0x3CC, "camera_target_ctrl");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, camera_target_ctrl) + offsetof(dsf_ZapCameraTargetController, ground_height_curr) == 0x430, "ground_height_curr @ +0x430");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, yaw_controller) == 0x5A8, "yaw_controller");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, roll_controller) == 0x5D8, "roll_controller");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, vehicle_lists) == 0x5FC, "vehicle_lists @ +0x5FC");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, vehicle_lists) + offsetof(dsf_ZapVehicleListMgr, all_locked_by_default) == 0xADC, "all_locked_by_default @ +0xADC");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, vehicle_lists) + offsetof(dsf_ZapVehicleListMgr, all_vehicles_locked_by_default) == 0xADC, "all_vehicles_locked_by_default @ +0xADC");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, time_controller) == 0xAE0, "time_controller @ +0xAE0");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, spawn_validator) == 0xB0C, "spawn_validator @ +0xB0C");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, levels) == 0xB58, "levels @ +0xB58");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, target_sel_params) == 0xE4C, "target_sel_params @ +0xE4C");
-DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, leave_level0_dur_eb8) == 0xEB8, "leave_level0_dur_eb8");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, spawn_controller) == 0xB0C, "spawn_controller @ +0xB0C");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, settings) == 0xB58, "settings @ +0xB58");
+DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, settings) + offsetof(dsf_ZapSettings, leave_level0_param) == 0xEB8, "leave_level0_param");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, local_id) == 0xED8, "local_id");
 DSF_STATIC_ASSERT(offsetof(dsf_PlayerZapController, zap_camera) == 0xEDC, "zap_camera");
 

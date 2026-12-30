@@ -51,4 +51,13 @@ struct FixedPoolList {
     }
 };
 
+#include <stddef.h>
+#define DSF_DSF_DECOMP_STATIC_ASSERT(cond, name) typedef char dsf_dsf_decomp_sa_##name[(cond) ? 1 : -1]
+DSF_DSF_DECOMP_STATIC_ASSERT(sizeof(Mat44f) == 0x40, Mat44f_size);
+DSF_DSF_DECOMP_STATIC_ASSERT(offsetof(Mat44f, row0) == 0, Mat44f_row0);
+DSF_DSF_DECOMP_STATIC_ASSERT(offsetof(Mat44f, row1) == 0x10, Mat44f_row1);
+DSF_DSF_DECOMP_STATIC_ASSERT(offsetof(Mat44f, row2) == 0x20, Mat44f_row2);
+DSF_DSF_DECOMP_STATIC_ASSERT(offsetof(Mat44f, row3) == 0x30, Mat44f_row3);
+#undef DSF_DSF_DECOMP_STATIC_ASSERT
+
 #endif // DSF_DECOMP_H

@@ -1,19 +1,7 @@
 #ifndef DSF_DECOMP_REPLAY_VEHICLE_EFFECTS_H
 #define DSF_DECOMP_REPLAY_VEHICLE_EFFECTS_H
 
-#include "dsf_decomp.h"
-
-struct PackedVec4 {
-    union {
-        struct {
-            float x;
-            float y;
-            float z;
-            float w;
-        };
-        uint32_t bits[4];
-    };
-};
+#include "replay/ReplayPackedTypes.h"
 
 struct ReplayVehicleEffect {
     uint32_t   m_replayVehicleId; // +0x00 (node+0x08)
@@ -74,9 +62,7 @@ struct MatchReplayVehicleId {
     }
 };
 
-struct UncheckedIteratorTag {
-    uint8_t m_dummy;
-};
+#include "common/UncheckedIteratorTag.h"
 
 extern ReplayVehicleEffectIterator __cdecl ReplayVehicleEffects_CompactCopy(
     ReplayVehicleEffectIterator first,
@@ -89,5 +75,14 @@ ReplayVehicleEffectIterator __cdecl ReplayVehicleEffectsList_RemoveByVehicle(
     ReplayVehicleEffectIterator first,
     ReplayVehicleEffectIterator last,
     MatchReplayVehicleId pred);
+
+#include <stddef.h>
+#define DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(cond, name) typedef char dsf_replay_veh_effects_sa_##name[(cond) ? 1 : -1]
+DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(sizeof(ReplayVehicleEffect) == 0x24, ReplayVehicleEffect_size);
+DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_replayVehicleId) == 0, ReplayVehicleEffect_m_replayVehicleId);
+DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_vec4) == 0x04, ReplayVehicleEffect_m_vec4);
+DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_effectId) == 0x14, ReplayVehicleEffect_m_effectId);
+DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_param) == 0x1C, ReplayVehicleEffect_m_param);
+#undef DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT
 
 #endif

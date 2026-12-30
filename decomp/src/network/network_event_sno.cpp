@@ -482,7 +482,7 @@ void SNO::SetIsLocal(bool8_t isLocal) {
 
 // FUNCTION: DRIVER 0x007A2F70
 SNO::SNO()
-    : NetReplicatedObject(static_cast<const SNOInitTag *>(0))
+    : NetReplicatedObject(kSNOInit)
     , ScriptedBufferContainer()
     , m_isInitialised(0) {
 }

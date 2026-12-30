@@ -29,14 +29,7 @@ class AIVehicleAgent;
 // ---------------------------------------------------------------------------
 #include "common/ServiceSlotRef.h"
 
-template <typename T>
-struct PtrHandleArg {
-    T *ptr;
-    PtrHandleArg() : ptr(0) {}
-    PtrHandleArg(T *p) : ptr(p) {}
-    PtrHandleArg(const PtrHandleArg &o) : ptr(o.ptr) {}
-    T *operator->() const { return ptr; }
-};
+#include "ai/PtrHandleArg.h"
 
 // ---------------------------------------------------------------------------
 // Matrix and vector helpers
@@ -203,15 +196,11 @@ inline bool AITrackedTargetArray::Contains(const GameVehicle *target) const {
 // ---------------------------------------------------------------------------
 // Spatial proxy & GameVehicle handles
 // ---------------------------------------------------------------------------
-struct SpatialRoadProxy {
-    uint8_t      m_pad_00[0x78];
-    RoadSegment *m_roadSegment; // +0x78
-};
+#include "world/SpatialRoadProxy.h"
 
 typedef PtrHandleArg<SpatialRoadProxy>    SpatialRoadProxyHandle;
 typedef PtrHandleArg<GameVehicle>         GameVehicleHandle;
 typedef PtrHandleArg<AIVehicleController> ControllerHandle;
-typedef PtrHandleArg<AIRouteNode>         AIRouteNodeHandle;
 
 class GameVehicle {
 public:
@@ -225,21 +214,6 @@ public:
 // ---------------------------------------------------------------------------
 // AIRouteIterator
 // ---------------------------------------------------------------------------
-struct AIRouteIterator {
-    AIRoute *m_route;         // +0x00
-    int32_t  m_nodeIndex;     // +0x04
-    bool8_t  m_wrapIfLooping; // +0x08
-    uint8_t  m_pad_09[3];
-
-    AIRouteIterator() {}
-    AIRouteIterator(AIRoute *r, int32_t idx, bool8_t wrap = 0)
-        : m_route(r), m_nodeIndex(idx), m_wrapIfLooping(wrap) {}
-
-    AIRouteNodeHandle GetCurrentNode() const;
-    AIRouteIterator  &Advance();
-    bool              operator!=(const AIRouteIterator &other) const;
-};
-
 inline AIRouteIterator AIRoute::End() const {
     return AIRouteIterator(const_cast<AIRoute *>(this), -1, 0);
 }
@@ -531,9 +505,15 @@ public:
 
 #include "citylock/CityLockManager.h"
 
+struct VehicleTrajectoryBufferHandle;
+
 class VehicleTrajectoryPoolMgr {
 public:
+    void Init();
+    void Shutdown();
     void FreeBuffer(VehicleTrajectoryBuffer **buf);
+    VehicleTrajectoryBufferHandle AllocCompactBuffer();
+    VehicleTrajectoryBufferHandle AllocFullBuffer();
 };
 
 struct AIEngineDirectory {
@@ -599,5 +579,14 @@ extern void     __cdecl GameAllocator_Free(void *ptr);
 extern int32_t  __cdecl ClassFactory_ClassOf(void *ptr);
 extern void     __cdecl ClassFactory_FreeObject(int32_t classId, void *ptr);
 extern void     __cdecl ClassFactory_DestroyAIRoutePtr_Impl(AIRoute **routePtr);
+
+#define DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(cond, name) typedef char dsf_ai_vehicle_pathfinder_sa_##name[(cond) ? 1 : -1]
+DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(sizeof(VehicleTrajectoryBuffer) == 0x28, VehicleTrajectoryBuffer_size);
+DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_keyframes) == 0, VehicleTrajectoryBuffer_m_keyframes);
+DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_sampleCount) == 8, VehicleTrajectoryBuffer_m_sampleCount);
+DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_invSampleDt) == 0x1C, VehicleTrajectoryBuffer_m_invSampleDt);
+DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_flags) == 0x24, VehicleTrajectoryBuffer_m_flags);
+DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(offsetof(SpatialRoadProxy, m_roadSegment) == 0x78, SpatialRoadProxy_m_roadSegment);
+#undef DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT
 
 #endif // DSF_DECOMP_AI_VEHICLE_PATHFINDER_H

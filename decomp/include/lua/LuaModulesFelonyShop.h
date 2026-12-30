@@ -24,10 +24,7 @@ enum {
 
 #define lua_pop(L, n) lua_settop((L), -(n) - 1)
 
-struct luaL_Reg {
-    const char   *name;
-    lua_CFunction func;
-};
+#include "lua/LuaReg.h"
 
 extern "C" {
     void __cdecl lua_settop(lua_State *L, int idx);
@@ -112,55 +109,9 @@ inline FelonyVehicleSpawnManager *GetFelonyVehicleSpawnManagerVolatile() {
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
 // ---------------------------------------------------------------------------
-struct ModuleNameBuf {
-    char data[33];
+#include "lua/ModuleNameBuf.h"
 
-    ModuleNameBuf() {}
-    ModuleNameBuf(const char *s) {
-        int i = 0;
-        char c;
-        do {
-            c = s[i];
-            data[i] = c;
-            ++i;
-        } while (c != '\0');
-    }
-};
-
-// The final vptr store in the deleting destructor selects 0x00EA5C30.
-// Only its first slot belongs to the lifetime base.
-class LuaModuleLifetime {
-public:
-    virtual ~LuaModuleLifetime() {}
-};
-
-class ILuaReflectionModule : public LuaModuleLifetime {
-public:
-    virtual void BindToLua(lua_State *L) = 0;       // +0x04
-    virtual void UnbindFromLua(lua_State *L) = 0;   // +0x08
-    virtual void vslot3() = 0;                      // +0x0C
-    virtual const char *GetName() = 0;              // +0x10
-    virtual void InitMetadata(lua_State *L) = 0;    // +0x14
-    virtual void OnUnbindCleanup(lua_State *L) = 0; // +0x18
-};
-
-class LuaReflectionModuleBase : public ILuaReflectionModule {
-public:
-    ModuleNameBuf            m_moduleName;             // +0x04 (33B + 3B pad -> +0x28)
-    const ReflectedLuaEntry *m_methodsTable;           // +0x28
-    const ReflectedLuaEntry *m_propertiesTable;        // +0x2C
-    const ReflectedLuaEntry *m_instanceMethodsTable;   // +0x30
-    const ReflectedLuaEntry *m_instancePropertiesTable;// +0x34
-    const luaL_Reg          *m_metatableRegs;          // +0x38
-    const luaL_Reg          *m_instanceMetatableRegs;  // +0x3C
-    bool8_t                  m_isBound;                // +0x40
-    uint8_t                  m_pad_41[3];
-
-    void BindToLua(lua_State *L);
-    void vslot3();
-    const char *GetName();
-    void OnUnbindCleanup(lua_State *L);
-};
+#include "lua/LuaReflectionModuleBase.h"
 
 DSF_STATIC_ASSERT(offsetof(LuaReflectionModuleBase, m_moduleName) == 0x04, lrm_name);
 DSF_STATIC_ASSERT(offsetof(LuaReflectionModuleBase, m_methodsTable) == 0x28, lrm_methods);
@@ -318,12 +269,7 @@ DSF_STATIC_ASSERT(sizeof(FixedString104) == 104, fs104_size);
 // ---------------------------------------------------------------------------
 // Felony Chase / Getaway Lua helpers & GameVehicle handle
 // ---------------------------------------------------------------------------
-struct VehicleHandle {
-    GameVehicle *m_ptr;
-    VehicleHandle() {}
-    VehicleHandle(GameVehicle *p) : m_ptr(p) {}
-    VehicleHandle(const VehicleHandle &rhs) : m_ptr(rhs.m_ptr) {}
-};
+#include "vehicle/VehicleHandle.h"
 
 extern int32_t __cdecl Lua_IsGameVehicleUserdata(lua_State *L, int32_t idx);
 extern VehicleHandle __cdecl Lua_UnwrapGameVehicle(lua_State *L, int32_t idx);
@@ -366,6 +312,7 @@ public:
     void AddChaser(GameVehicle *evader, const FixedArray<GameVehicle *, 10> &chasers);
     const FelonyChaseSettings *GetSettings(GameVehicle *target);
     void SetSettings(GameVehicle *target, const FelonyChaseSettings *settings);
+    bool IsAChaseActive();
 };
 
 // ---------------------------------------------------------------------------
@@ -418,7 +365,15 @@ DSF_STATIC_ASSERT(sizeof(FelonySpawnModelEntry) == 0x528, spawn_entry_size);
 
 class FelonyVehicleSpawnManager {
 public:
+    ~FelonyVehicleSpawnManager();
     FelonySpawnModelEntry *AddModelType(uint32_t modelId, float weight);
+    uint32_t PickRandomModelUID();
 };
+
+#define DSF_LUA_MOD_FELONY_SHOP_STATIC_ASSERT(cond, name) typedef char dsf_lua_mod_felony_shop_sa_##name[(cond) ? 1 : -1]
+DSF_LUA_MOD_FELONY_SHOP_STATIC_ASSERT(sizeof(AttrInsertResult) == 8, AttrInsertResult_size);
+DSF_LUA_MOD_FELONY_SHOP_STATIC_ASSERT(offsetof(AttrInsertResult, first) == 0, AttrInsertResult_first);
+DSF_LUA_MOD_FELONY_SHOP_STATIC_ASSERT(offsetof(AttrInsertResult, second) == 4, AttrInsertResult_second);
+#undef DSF_LUA_MOD_FELONY_SHOP_STATIC_ASSERT
 
 #endif // DSF_SPIKE_LUA_MODULES_FELONY_SHOP_H

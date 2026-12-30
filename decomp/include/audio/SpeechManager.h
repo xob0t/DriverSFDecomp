@@ -16,26 +16,7 @@ extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t cbRef);
 // IntrusiveTaskLink & FrameSchedulerTaskBase
 // =========================================================================
 
-struct IntrusiveTaskLink {
-    IntrusiveTaskLink *prev;
-    IntrusiveTaskLink *next;
-
-    IntrusiveTaskLink() {
-        next = this;
-        prev = this;
-    }
-};
-
-class __declspec(novtable) CommonInterfaceBase {
-public:
-    virtual ~CommonInterfaceBase() {}
-};
-
-class __declspec(novtable) FrameSchedulerTaskBase : public CommonInterfaceBase {
-public:
-    IntrusiveTaskLink m_taskLink;      // +0x04..+0x0B
-    uint8_t           m_basePad[0x1C]; // +0x0C..+0x27
-};
+#include "audio/FrameSchedulerTaskBase.h"
 
 // =========================================================================
 // SpeechChannel & SpeechManager

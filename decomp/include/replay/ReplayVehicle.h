@@ -2,27 +2,13 @@
 #define DSF_DECOMP_REPLAY_VEHICLE_H
 
 #include "dsf_decomp.h"
+#include "replay/ReplayPackedTypes.h"
 #include "replay/ReplayVehicleEffects.h"
 #include <stddef.h>
 #include <string.h>
 
-struct FloatInVec {
-    float v;
-    FloatInVec(float f) : v(f) {}
-    operator float() const { return v; }
-};
-
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-
-    inline void Set(FloatInVec vx, FloatInVec vy, FloatInVec vz) {
-        x = vx;
-        y = vy;
-        z = vz;
-    }
-};
+#include "common/ScalarFloatInVec.h"
+#include "common/Vec3f.h"
 
 inline Vec3f MakeVec3(float x, float y, float z) {
     Vec3f v;
@@ -41,31 +27,9 @@ inline Vec4f MakeVec4(float x, float y, float z, float w) {
     return v;
 }
 
-inline PackedVec4 PackVec4(const Vec4f &v) {
-    PackedVec4 p;
-    p.x = v.x;
-    p.y = v.y;
-    p.z = v.z;
-    p.w = v.w;
-    return p;
-}
-
-struct Mat34f {
-    Vec4f row0;
-    Vec4f row1;
-    Vec4f row2;
-};
+#include "common/Mat34f.h"
 
 class GameVehicle;
-
-struct ReplayPackedTransform {
-    PackedVec4 m_rot;
-    Vec3f      m_pos;
-
-    void ToMatrix(Mat44f *outMat) const;
-    void PackFromQuatPos(const Mat34f *rot, const Vec4f *pos);
-    void PackFromMatrix(const Mat44f *mat);
-};
 
 struct ReplayVehicleSample {
     ReplayPackedTransform m_transform;       // +0x00
@@ -324,7 +288,6 @@ public:
     void ShutdownCheck();
 
     __declspec(noinline) EffectListIterator FindEffectByKey(const ReplayVehicleEffectKey &key);
-    ActiveMap::Iterator InsertMappings(uint32_t replayVehicleId, GameVehicle *veh);
     void ClearAll();
 };
 

@@ -12,6 +12,7 @@ public:
 
     LaggedFibRng();
     void Seed(uint32_t seed);
+    bool NextBool();       // 0x008662A0
     float NextFloat01();
     uint32_t NextUInt32(); // 0x008662E0
     uint32_t Random();     // 0x00866260, unsigned view used by the playlist caller

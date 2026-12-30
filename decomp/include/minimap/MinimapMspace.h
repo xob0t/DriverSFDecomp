@@ -62,12 +62,7 @@ struct MinimapRenderTargetHandle {
     MinimapRenderTargetHandle(uint32_t h) : handle(h) {}
 };
 
-struct GameVehicleHandle {
-    GameVehicle *ptr;
-
-    GameVehicleHandle() : ptr(0) {}
-    GameVehicleHandle(GameVehicle *p) : ptr(p) {}
-};
+#include "vehicle/GameVehicleHandle.h"
 
 struct MeshGenPtr {
     MinimapVehicleQuadGen *ptr;
@@ -120,12 +115,7 @@ extern ResourceObjectPoolOwner g_ResourceObjectPoolOwner;
 extern bool8_t g_PauseMapExitFlag;
 extern uint32_t g_WorldMap3D_RoadParam;
 
-template <typename T>
-struct ServiceProxy {
-    T *ptr;
-    ServiceProxy(T *p) : ptr(p) {}
-    T *operator->() { return ptr; }
-};
+#include "common/ServiceProxy.h"
 
 class Engine {
 public:
@@ -348,10 +338,7 @@ DSF_LAYOUT_ASSERT(sizeof(MinimapFloatList) == 0x194, minimap_float_list);
 // Interfaces / Base classes
 // =========================================================================
 
-class IPropSystemListener {
-public:
-    virtual ~IPropSystemListener() {}
-};
+#include "common/IPropSystemListener.h"
 
 class IMinimapManagerBase {
 public:
@@ -380,10 +367,12 @@ public:
 
 class MinimapPlayerMarker {
 public:
-    uint8_t  m_pad_00[0x28];
+    uint8_t  m_pad_00[0x24];
+    uint32_t m_colour;       // +0x24
     uint32_t m_markerHandle; // +0x28
 
     void BindViewport(int32_t viewportId);
+    void SetColour(const uint32_t *colour);
 };
 
 struct MinimapHighlightEntry {
@@ -607,5 +596,30 @@ public:
     void UpdateZoomAudio(float zoomDelta, float altitude);
     void *ScalarDeletingDtor(uint8_t flags);
 };
+
+#define DSF_MINIMAP_MSPACE_STATIC_ASSERT(cond, name) typedef char dsf_minimap_mspace_sa_##name[(cond) ? 1 : -1]
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(PlayerViewportRenderer, m_renderMode) == 0x23AC, PlayerViewportRenderer_m_renderMode);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(WorldRenderController, m_backbufferDims) == 0x8, WorldRenderController_m_backbufferDims);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(WorldRenderController, m_viewportShaderScale) == 0x18, WorldRenderController_m_viewportShaderScale);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(WorldRenderController, m_viewports) == 0x20, WorldRenderController_m_viewports);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(WorldRenderController, m_activeViewportCount) == 0x28, WorldRenderController_m_activeViewportCount);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(WorldRenderController, m_rootRenderSlot) == 0x2C, WorldRenderController_m_rootRenderSlot);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_graphicsManager) == 0xC, Engine_m_graphicsManager);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_shiftRenderOwner) == 0x14, Engine_m_shiftRenderOwner);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_worldMap3DRenderer) == 0xF0, Engine_m_worldMap3DRenderer);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, Engine_m_cameraSystem);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_worldRenderController) == 0x3B8, Engine_m_worldRenderController);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_oneShotSoundManager) == 0x728, Engine_m_oneShotSoundManager);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_localPlayerCount) == 0x744, Engine_m_localPlayerCount);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, Engine_m_minimapMarkerManager);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(sizeof(MinimapRoadTileGrid) == 0x8D38, MinimapRoadTileGrid_size);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(MinimapPlayerMarker, m_markerHandle) == 0x28, MinimapPlayerMarker_m_markerHandle);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(sizeof(MinimapHighlightEntry) == 0x8, MinimapHighlightEntry_size);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(MinimapHighlightEntry, modelUid) == 0, MinimapHighlightEntry_modelUid);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(MinimapHighlightEntry, flag) == 0x4, MinimapHighlightEntry_flag);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(sizeof(MinimapUnderTrailerArrows) == 0x538, MinimapUnderTrailerArrows_size);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(sizeof(MinimapViewport) == 0x1A120, MinimapViewport_size);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(sizeof(MinimapManager) == 0x34380, MinimapManager_size);
+#undef DSF_MINIMAP_MSPACE_STATIC_ASSERT
 
 #endif // DSF_SPIKE_MINIMAP_MSPACE_H

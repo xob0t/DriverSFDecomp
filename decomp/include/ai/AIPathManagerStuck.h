@@ -10,10 +10,39 @@
 #include "world/PropFragmentManager.h"
 #define _HAS_EXCEPTIONS 0
 #include <algorithm>
+#include "ai/AITrackedTarget.h"
 #include <functional>
 #include <intrin.h>
 #include <math.h>
 #include <stddef.h>
+
+struct AIRoadVisitEntry {
+    AIRoadHandle m_road;   // +0x00
+    uint16_t     m_pad_02; // +0x02
+    uint32_t     m_u04;    // +0x04
+    uint32_t     m_u08;    // +0x08
+};
+
+DSF_LAYOUT_ASSERT(sizeof(AIRoadVisitEntry) == 0x0C, road_visit_entry_size);
+DSF_LAYOUT_ASSERT(offsetof(AIRoadVisitEntry, m_road) == 0x00, road_visit_entry_road);
+#if defined(_MSC_VER) || defined(__clang__)
+DSF_LAYOUT_ASSERT(__alignof(AIRoadVisitEntry) == 4, road_visit_entry_align);
+#endif
+
+struct AIRoadConnEntry {
+    AIRoadHandle m_road;   // +0x00
+    uint16_t     m_pad_02; // +0x02
+    uint32_t     m_u04;    // +0x04
+    int32_t      m_dir;    // +0x08
+    uint32_t     m_u0C;    // +0x0C
+};
+
+DSF_LAYOUT_ASSERT(sizeof(AIRoadConnEntry) == 0x10, road_conn_entry_size);
+DSF_LAYOUT_ASSERT(offsetof(AIRoadConnEntry, m_road) == 0x00, road_conn_entry_road);
+DSF_LAYOUT_ASSERT(offsetof(AIRoadConnEntry, m_dir) == 0x08, road_conn_entry_dir);
+#if defined(_MSC_VER) || defined(__clang__)
+DSF_LAYOUT_ASSERT(__alignof(AIRoadConnEntry) == 4, road_conn_entry_align);
+#endif
 
 // Forward declarations
 class GameVehicle;
@@ -42,15 +71,7 @@ extern float   __cdecl Math_FastSin(float angle);
 // ---------------------------------------------------------------------------
 #include "common/ServiceSlotRef.h"
 
-template <typename T>
-struct PtrHandleArg {
-    T *ptr;
-    PtrHandleArg() : ptr(0) {}
-    PtrHandleArg(T *p) : ptr(p) {}
-    PtrHandleArg(const PtrHandleArg &o) : ptr(o.ptr) {}
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "ai/PtrHandleArg.h"
 
 // ---------------------------------------------------------------------------
 // Trajectory samples and matrix helpers
@@ -237,7 +258,7 @@ public:
     virtual ~LowLevelAIPathRequest();
     virtual void Deactivate();
     virtual void VFunc08() {}
-    virtual void VFunc0C() {}
+    virtual void ClearAgentPendingFlag() {}
     virtual void VFunc10() {}
     virtual void VFunc14() {}
     virtual void SetRequestId(const int32_t &id) { m_requestId = id; }
@@ -416,7 +437,10 @@ public:
 
 class VehicleTrajectoryPoolMgr {
 public:
+    void Init();
+    void Shutdown();
     void FreeBuffer(VehicleTrajectoryBuffer **buf);
+    VehicleTrajectoryBufferHandle AllocCompactBuffer();
     VehicleTrajectoryBufferHandle AllocFullBuffer();
 };
 

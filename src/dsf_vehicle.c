@@ -33,14 +33,14 @@ bool dsf_gv_occupant_is_visible(const dsf_GameVehicle *gv, uint32_t seat_idx) {
     if (!gv || seat_idx >= 4u) {
         return false;
     }
-    return (gv->occupant_seat_flags & (uint16_t)(1u << (8u + seat_idx))) != 0u;
+    return (gv->occupant_slot_flags & (uint16_t)(1u << (8u + seat_idx))) != 0u;
 }
 
 bool dsf_gv_occupant_has_saved_backup(const dsf_GameVehicle *gv, uint32_t seat_idx) {
     if (!gv || seat_idx >= 4u) {
         return false;
     }
-    return (gv->occupant_seat_flags & (uint16_t)(1u << (4u + seat_idx))) != 0u;
+    return (gv->occupant_slot_flags & (uint16_t)(1u << (4u + seat_idx))) != 0u;
 }
 
 /* Mirrors 5-bit hide_reason_mask at GameVehicle+0x5D8 (0x008D66D0..0x008D6850).

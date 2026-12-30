@@ -114,7 +114,7 @@ typedef struct dsf_ReplayEventEnvelope {
     uint16_t flags;        /* +0x02 0=continuous client sample, 1=discrete event/keyframe/sync */
     float    timestamp;    /* +0x04 seconds */
     uint32_t payload_size; /* +0x08 bytes immediately following this 16-byte header */
-    uint32_t reserved;     /* +0x0C 0 on disk; repurposed in-RAM as next-envelope link during playback */
+    ptr32_t  next;         /* +0x0C 0 on disk; repurposed in-RAM as next-envelope link during playback */
 } dsf_ReplayEventEnvelope;
 
 /* Exact 44-byte Replay vehicle kinematic sample ("tttttttttssbbbb", Band 4B 0x00749A70/0x00749DD0) */
@@ -125,8 +125,8 @@ typedef struct dsf_ReplayVehicleSample {
     float    timestamp;         /* +0x20 */
     int16_t  engine_rpm;        /* +0x24 */
     int16_t  steering_q15;      /* +0x26 */
-    uint8_t  throttle_u8;       /* +0x28 */
-    uint8_t  brake_u8;          /* +0x29 */
+    uint8_t  throttle;          /* +0x28 */
+    uint8_t  brake;             /* +0x29 */
     uint8_t  light_mask;        /* +0x2A 5-bit light mask (0x00E2A61C) */
     uint8_t  gear_and_flags;    /* +0x2B bit 5 (0x20) = teleport-cut flag */
 } dsf_ReplayVehicleSample;
@@ -155,55 +155,81 @@ typedef struct dsf_ReplayDirectorMetadata {
     uint8_t                  speed_presets[2048];  /* +0x2C08..+0x3407 (0=1x,1=4x,2=2x,3=0.5x,4=0.25x,5=0.1x) */
 } dsf_ReplayDirectorMetadata;
 
+typedef struct dsf_ReplayTrafficSpoolerTracker {
+    uint32_t unk00; /* +0x00 */
+} dsf_ReplayTrafficSpoolerTracker;
+
 /* Exact 0x8598-byte base ReplayStream layout (Band 4B: +0x855C ring_buf_size, +0x8560 ring_buf_base) */
 typedef struct dsf_ReplayStream {
-    ptr32_t              vftable;            /* +0x0000 (0x00E2A3B0 base) */
-    int32_t              mode;               /* +0x0004 0=READ, 1=WRITE */
-    dsf_ReplayHeaderPage header_page;        /* +0x0008..+0x8007 (0x8000 B) */
-    uint8_t              seek_tracker[0x414];/* +0x8008..+0x841B */
-    uint8_t              client_map[0x134];  /* +0x841C..+0x854F 13-bucket client queue map */
+    ptr32_t              vftable;               /* +0x0000 (0x00E2A3B0 base) */
+    int32_t              mode;                  /* +0x0004 0=READ, 1=WRITE */
+    dsf_ReplayHeaderPage header_page;           /* +0x0008..+0x8007 (0x8000 B) */
+    uint8_t              seek_tracker[0x414];   /* +0x8008..+0x841B */
+    uint8_t              client_map[0x134];     /* +0x841C..+0x854F 13-bucket client queue map */
     uint8_t              _pad_8550[0x04];
-    ptr32_t              event_queue_head;   /* +0x8554 */
-    ptr32_t              event_queue_tail;   /* +0x8558 */
-    uint32_t             ring_buf_size;      /* +0x855C Band 4B correction */
-    ptr32_t              ring_buf_base;      /* +0x8560 Band 4B correction */
-    ptr32_t              ring_flush_ptr;     /* +0x8564 */
-    ptr32_t              ring_write_ptr;     /* +0x8568 */
-    uint8_t              _pad_856C[0x14];
-    uint32_t             stream_byte_pos;    /* +0x8580 init 0x8000 */
-    uint8_t              _pad_8584[0x10];
-    bool8_t              is_big_endian;      /* +0x8594 */
-    bool8_t              is_open;            /* +0x8595 */
+    ptr32_t              event_key_head;        /* +0x8554 */
+    ptr32_t              event_key_tail;        /* +0x8558 */
+    uint32_t             ring_buf_size;         /* +0x855C Band 4B correction */
+    ptr32_t              ring_buf_base;         /* +0x8560 Band 4B correction */
+    ptr32_t              ring_flush_ptr;        /* +0x8564 */
+    ptr32_t              ring_write_ptr;        /* +0x8568 */
+    ptr32_t              ring_parse_ptr;        /* +0x856C */
+    ptr32_t              on_seek_evicted_cb;    /* +0x8570 */
+    ptr32_t              on_seek_evicted_ctx;   /* +0x8574 */
+    ptr32_t              on_key_parsed_cb;      /* +0x8578 */
+    ptr32_t              on_key_parsed_ctx;     /* +0x857C */
+    uint32_t             stream_byte_pos;       /* +0x8580 init 0x8000 */
+    uint32_t             pending_io_bytes;      /* +0x8584 */
+    uint32_t             seek_skip_bytes;       /* +0x8588 */
+    bool8_t              reached_end_of_stream; /* +0x858C */
+    uint8_t              _pad_858D[0x03];
+    ptr32_t              chunked_event_size_ptr;/* +0x8590 */
+    bool8_t              is_big_endian;         /* +0x8594 */
+    bool8_t              is_open;               /* +0x8595 */
     uint8_t              _pad_8596[0x02];
 } dsf_ReplayStream;
 
 typedef struct dsf_ReplaySystem {
-    uint8_t  _pad_00000[0x4E580];
-    ptr32_t  event_client_list_head; /* +0x4E580 */
+    uint8_t  _pad_00000[0x12B68];
+    uint8_t  multiplayer_state_slots[0x200]; /* +0x12B68..+0x12D67 */
+    uint8_t  _pad_12D68[0x30B7C];
+    dsf_ReplayTrafficSpoolerTracker traffic_spooler_tracker; /* +0x438E4 */
+    uint8_t  _pad_438E8[0xAC98];
+    ptr32_t  client_list_head;         /* +0x4E580 */
     uint8_t  _pad_4E584[0x04];
-    int32_t  mode;                   /* +0x4E588 dsf_ReplayMode */
-    ptr32_t  active_stream;          /* +0x4E58C ReplayStream* */
-    int32_t  source_storage;         /* +0x4E590 dsf_ReplayStorage */
-    char     custom_path[0x404];     /* +0x4E594 */
-    uint32_t custom_path_len;        /* +0x4E998 */
-    float    playback_speed;         /* +0x4E99C */
-    float    playback_time;          /* +0x4E9A0 */
-    ptr32_t  save_output_stream;     /* +0x4E9A4 */
-    float    clip_start_time;        /* +0x4E9A8 Audit A2-013: float seek time_key (comiss 0x00738200) */
-    uint32_t clip_start_offset;      /* +0x4E9AC */
-    float    clip_end_time;          /* +0x4E9B0 Audit A2-013: float seek time_key */
-    uint32_t clip_end_offset;        /* +0x4E9B4 */
-    ptr32_t  save_buffer_ref;        /* +0x4E9B8 */
-    int32_t  save_destination;       /* +0x4E9BC */
-    uint8_t  _pad_4E9C0[0x20];
-    int32_t  pause_refcount;         /* +0x4E9E0 */
-    uint8_t  _pad_4E9E4[0x04];
-    float    record_time_origin;     /* +0x4E9E8 */
-    uint8_t  _pad_4E9EC[0x1C];
-    int32_t  trim_start_seek_idx;    /* +0x4EA08 */
-    int32_t  trim_end_seek_idx;      /* +0x4EA0C */
-    int32_t  film_director_cur_state;/* +0x4EA10 Audit C4-02: FilmDirectorUI cur_state (0..17) */
-    int32_t  film_director_next_state;/* +0x4EA14 Audit C4-02: FilmDirectorUI next_state (0..17) */
+    int32_t  mode;                     /* +0x4E588 dsf_ReplayMode */
+    ptr32_t  active_stream;            /* +0x4E58C ReplayStream* */
+    int32_t  source_storage;           /* +0x4E590 dsf_ReplayStorage */
+    char     custom_path[0x404];       /* +0x4E594 */
+    uint32_t custom_path_len;          /* +0x4E998 */
+    float    playback_speed;           /* +0x4E99C */
+    float    playback_time;            /* +0x4E9A0 */
+    ptr32_t  save_stream;              /* +0x4E9A4 */
+    float    clip_start_time;          /* +0x4E9A8 Audit A2-013: float seek time_key (comiss 0x00738200) */
+    uint32_t clip_start_offset;        /* +0x4E9AC */
+    float    clip_end_time;            /* +0x4E9B0 Audit A2-013: float seek time_key */
+    uint32_t clip_end_offset;          /* +0x4E9B4 */
+    ptr32_t  save_buffer_ref;          /* +0x4E9B8 */
+    int32_t  save_target_slot;         /* +0x4E9BC */
+    uint32_t saved_stream_sizes[5];    /* +0x4E9C0..+0x4E9D3 */
+    float    trim_delta_sec;           /* +0x4E9D4 */
+    uint32_t state_4e9d8;              /* +0x4E9D8 */
+    bool8_t  flag_4e9dc;               /* +0x4E9DC */
+    bool8_t  is_file_destination;      /* +0x4E9DD */
+    bool8_t  save_complete_flag;       /* +0x4E9DE */
+    uint8_t  _pad_4E9DF;
+    uint32_t pause_refcount;           /* +0x4E9E0 */
+    float    pause_start_time;         /* +0x4E9E4 */
+    float    record_time_origin;       /* +0x4E9E8 */
+    bool8_t  skip_auto_film_director_ui; /* +0x4E9EC */
+    uint8_t  _pad_4E9ED[0x03];
+    uint32_t seek_settle_countdown;    /* +0x4E9F0 */
+    int32_t  seek_state;               /* +0x4E9F4 */
+    uint8_t  _pad_4E9F8[0x10];
+    uint32_t trim_start_seek_idx;      /* +0x4EA08 */
+    uint32_t trim_end_seek_idx;        /* +0x4EA0C */
+    int32_t  film_director_cur_state;  /* +0x4EA10 Audit C4-02: FilmDirectorUI cur_state (0..17) */
+    int32_t  film_director_next_state; /* +0x4EA14 Audit C4-02: FilmDirectorUI next_state (0..17) */
 } dsf_ReplaySystem;
 
 /* Band 6A + Audit D0 C6-01: 12-state async Save I/O FSM at ProfileManager+0x9BE0 (0x00505420 / 0x00505AF0) */
@@ -237,16 +263,26 @@ typedef struct dsf_ProfileStatTimeEntry {
     float   seconds;
 } dsf_ProfileStatTimeEntry;
 
+/* Section 3 per-player controller & rumble config (0x40 bytes, 0x00506C90) */
+typedef struct dsf_ProfileControllerConfig {
+    int32_t input_device_type; /* +0x00 0=KB/Mouse, 1=XInput, 2=DirectInput */
+    bool8_t vibration_enabled; /* +0x04 */
+    uint8_t _pad_05[0x3B];     /* +0x05..+0x3F (slot+0x3C = _pad_05[0x37] initialized to 1) */
+} dsf_ProfileControllerConfig;
+
 /* Exact 0x4CF8-byte (19,704 B) Profile save blob verified in 0x00503B50/0x00507500/0x00508760/0x0050A790 */
 typedef struct dsf_ProfileBlob {
     uint32_t sentinel_0;             /* +0x0000 == 0x278A106F */
-    uint8_t  s0_display[0x0C];       /* +0x0004..0x000F */
+    uint32_t display_setting_0;      /* +0x0004 */
+    uint32_t display_setting_1;      /* +0x0008 */
+    uint32_t profile_option_flags;   /* +0x000C */
     uint32_t sentinel_1;             /* +0x0010 == 0x278A106F */
     int8_t   s1_audio_volumes[0x04]; /* +0x0014..0x0017 Audit A2-014: signed int8 volume % (default 0x46 = 70) */
     uint32_t sentinel_2;             /* +0x0018 == 0x278A106F */
-    uint8_t  s2_misc[0x04];          /* +0x001C..0x001F */
+    int8_t   brightness_level;       /* +0x001C default 0x46 (70%) */
+    uint8_t  _pad_001D[0x03];        /* +0x001D..0x001F */
     uint32_t sentinel_3;             /* +0x0020 == 0x278A106F */
-    uint8_t  s3_controllers[0x80];   /* +0x0024..0x00A3 2 x 0x40B controller/rumble configs */
+    dsf_ProfileControllerConfig controller_configs[2]; /* +0x0024..0x00A3 2 x 0x40B controller/rumble configs */
     uint32_t sentinel_4;             /* +0x00A4 == 0x278A106F */
     uint8_t  s4_prog_header[0x38];   /* +0x00A8..0x00DF */
     dsf_ProfileIdFlagEntry vehicles[304];     /* +0x00E0..0x0A5F */
@@ -275,20 +311,43 @@ typedef struct dsf_ProfileBlob {
     uint32_t sentinel_7;             /* +0x4B6C == 0x278A106F */
     uint8_t  s7_data[0x130];         /* +0x4B70..0x4C9F */
     uint32_t sentinel_8;             /* +0x4CA0 == 0x278A106F */
-    uint8_t  s8_head[0x27];          /* +0x4CA4..0x4CCA */
-    uint8_t  owned_vehicle_counter;  /* +0x4CCB (mgr+0x4D6F) */
-    uint8_t  s8_tail[0x20];          /* +0x4CCC..0x4CEB */
-    uint32_t sentinel_9;             /* +0x4CEC == 0x278A106F */
-    uint32_t profile_version;        /* +0x4CF0 == 1 (mgr+0x9A8C inside staging_blob) */
+    int32_t  sp_serious_collision_count; /* +0x4CA4 */
+    int32_t  sp_boost_use_count;         /* +0x4CA8 */
+    int32_t  sp_ram_use_count;           /* +0x4CAC */
+    uint8_t  _pad_4CB0[0x14];            /* +0x4CB0..0x4CC3 */
+    int32_t  sp_handbrake_use_count;     /* +0x4CC4 */
+    uint8_t  _pad_4CC8[0x03];            /* +0x4CC8..0x4CCA */
+    uint8_t  owned_vehicle_counter;      /* +0x4CCB (mgr+0x4D6F) */
+    uint8_t  s8_tail[0x20];              /* +0x4CCC..0x4CEB */
+    uint32_t sentinel_9;                 /* +0x4CEC == 0x278A106F */
+    int32_t  profile_version;            /* +0x4CF0 == 1 (mgr+0x9A8C inside staging_blob; printed with %d) */
     float    trailer_float;          /* +0x4CF4 == 0.5f */
 } dsf_ProfileBlob;
 
 typedef struct dsf_ProfileManager {
-    uint8_t         _pad_0000[0x00A0];
-    bool8_t         is_ready;        /* +0x00A0 */
-    uint8_t         _pad_00A1[0x03];
-    dsf_ProfileBlob active_blob;     /* +0x00A4..0x4D9B */
-    dsf_ProfileBlob staging_blob;    /* +0x4D9C..0x9A93 (version at +0x9A8C!) */
+    ptr32_t         vftable;                 /* +0x0000 */
+    uint8_t         _pad_0004[0x48];         /* +0x0004..+0x004B FixedString68 profile name */
+    int32_t         active_profile_index;    /* +0x004C */
+    uint8_t         _pad_0050[0x50];         /* +0x0050..+0x009F STL dirs & list */
+    bool8_t         is_ready;                /* +0x00A0 */
+    bool8_t         profile_list_enumerated; /* +0x00A1 */
+    uint8_t         _pad_00A2[0x02];
+    dsf_ProfileBlob active_blob;             /* +0x00A4..0x4D9B */
+    dsf_ProfileBlob staging_blob;            /* +0x4D9C..0x9A93 (version at +0x9A8C!) */
+    uint8_t         _pad_9A94[0x04];
+    int64_t         saving_icon_start_qpc;    /* +0x9A98 */
+    wchar_t         save_title_wide[32];      /* +0x9AA0..+0x9ADF */
+    wchar_t         save_subtitle_wide[32];   /* +0x9AE0..+0x9B1F */
+    wchar_t         save_description_wide[96];/* +0x9B20..+0x9BDF */
+    int32_t         io_state;                 /* +0x9BE0 dsf_ProfileIOState */
+    int32_t         io_status;               /* +0x9BE4 */
+    uint32_t        last_secondary_op_result;/* +0x9BE8 */
+    bool8_t         has_save_device;         /* +0x9BEC */
+    bool8_t         saving_icon_visible;     /* +0x9BED */
+    bool8_t         is_loaded_from_disk;     /* +0x9BEE */
+    bool8_t         io_disabled_or_readonly; /* +0x9BEF */
+    bool8_t         pending_flag;            /* +0x9BF0 */
+    uint8_t         _pad_9BF1[0x07];
 } dsf_ProfileManager;
 
 #define DSF_PROFILE_MGR_OFF_VERSION         0x9A8Cu
@@ -305,6 +364,7 @@ DSF_STATIC_ASSERT(offsetof(dsf_ReplaySerializedShot, fov) == 0x1C, "ReplaySerial
 DSF_STATIC_ASSERT(offsetof(dsf_ReplaySerializedShot, start_time_50hz) == 0x20, "ReplaySerializedShot::start_time_50hz");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplaySerializedShot, camera_mode) == 0x24, "ReplaySerializedShot::camera_mode");
 DSF_STATIC_ASSERT(sizeof(dsf_ReplayDirectorMetadata) == 0x3408, "dsf_ReplayDirectorMetadata size must be 0x3408");
+DSF_STATIC_ASSERT(sizeof(dsf_ReplayTrafficSpoolerTracker) == 4, "dsf_ReplayTrafficSpoolerTracker size");
 DSF_STATIC_ASSERT(sizeof(dsf_ReplayStream) == 0x8598, "dsf_ReplayStream size must be 0x8598");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplayStream, ring_buf_size) == 0x855C, "ReplayStream::ring_buf_size");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplayStream, ring_buf_base) == 0x8560, "ReplayStream::ring_buf_base");
@@ -312,6 +372,9 @@ DSF_STATIC_ASSERT(offsetof(dsf_ReplayStream, is_big_endian) == 0x8594, "ReplaySt
 DSF_STATIC_ASSERT(offsetof(dsf_ReplaySystem, mode) == 0x4E588, "ReplaySystem::mode");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplaySystem, pause_refcount) == 0x4E9E0, "ReplaySystem::pause_refcount");
 DSF_STATIC_ASSERT(sizeof(dsf_ProfileDateTime) == 10, "dsf_ProfileDateTime size must be 10");
+DSF_STATIC_ASSERT(sizeof(dsf_ProfileIdFlagEntry) == 8, "dsf_ProfileIdFlagEntry size");
+DSF_STATIC_ASSERT(sizeof(dsf_ProfileStatTimeEntry) == 8, "dsf_ProfileStatTimeEntry size");
+DSF_STATIC_ASSERT(sizeof(dsf_ProfileControllerConfig) == 0x40, "dsf_ProfileControllerConfig size");
 DSF_STATIC_ASSERT(sizeof(dsf_ProfileBlob) == 0x4CF8, "dsf_ProfileBlob size must be 0x4CF8");
 DSF_STATIC_ASSERT(offsetof(dsf_ProfileBlob, sentinel_0) == 0x0000, "sentinel_0");
 DSF_STATIC_ASSERT(offsetof(dsf_ProfileBlob, sentinel_1) == 0x0010, "sentinel_1");
@@ -335,5 +398,10 @@ DSF_STATIC_ASSERT(offsetof(dsf_ProfileBlob, owned_vehicle_counter) == 0x4CCB, "o
 DSF_STATIC_ASSERT(offsetof(dsf_ProfileBlob, sentinel_9) == 0x4CEC, "sentinel_9");
 DSF_STATIC_ASSERT(offsetof(dsf_ProfileBlob, profile_version) == 0x4CF0, "profile_version");
 DSF_STATIC_ASSERT(offsetof(dsf_ProfileManager, staging_blob) + offsetof(dsf_ProfileBlob, profile_version) == 0x9A8C, "ProfileManager+0x9A8C version check!");
+DSF_STATIC_ASSERT(offsetof(dsf_ProfileManager, saving_icon_start_qpc) == 0x9A98, "ProfileManager::saving_icon_start_qpc");
+DSF_STATIC_ASSERT(offsetof(dsf_ProfileManager, io_state) == 0x9BE0, "ProfileManager::io_state");
+DSF_STATIC_ASSERT(offsetof(dsf_ProfileManager, is_loaded_from_disk) == 0x9BEE, "ProfileManager::is_loaded_from_disk");
+DSF_STATIC_ASSERT(offsetof(dsf_ProfileManager, pending_flag) == 0x9BF0, "ProfileManager::pending_flag");
+DSF_STATIC_ASSERT(sizeof(dsf_ProfileManager) == 0x9BF8, "dsf_ProfileManager size");
 
 #endif /* DSF_RE_REPLAY_AND_PROFILE_H */

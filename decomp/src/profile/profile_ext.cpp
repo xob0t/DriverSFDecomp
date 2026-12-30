@@ -5,7 +5,7 @@
 void ProfileManager::SetSavingIconVisible(bool visible) {
     IHudManager *hudMgr = Engine::GetSingleton()->m_hudManager;
     MenuController *menu = MenuRegistry_GetControllerById(11);
-    hudMgr->SetHudBoolParam("Loading", "iSaving", visible ? 1 : 0);
+    hudMgr->SetHudIntParam("Loading", "iSaving", visible ? 1 : 0);
     m_savingIconVisible = visible;
     if (visible) {
         LARGE_INTEGER qpc;

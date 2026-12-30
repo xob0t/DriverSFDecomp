@@ -13,13 +13,13 @@ void RouteArrowsManager::SetTargetCheckpointTrackerId(int32_t playerIdx, int32_t
 // FUNCTION: DRIVER 0x007D4480
 void RouteArrowsManager::SetTargetVehicle(int32_t playerIdx, GameVehicleHandle vehicle) {
     m_slots[playerIdx].m_targetVehicle = 0;
-    int32_t raceId = vehicle.m_ptr->GetRaceId();
+    int32_t raceId = vehicle.ptr->GetRaceId();
     RaceManager *rm = GetEngine()->m_raceManager;
     RaceHandle race = rm->FindRaceById(raceId);
-    if (vehicle.m_ptr != 0 && race.m_ptr != 0 && race.m_ptr->HasRacer(vehicle.m_ptr)) {
-        m_slots[playerIdx].m_targetVehicle = vehicle.m_ptr;
+    if (vehicle.ptr != 0 && race.m_ptr != 0 && race.m_ptr->HasRacer(vehicle.ptr)) {
+        m_slots[playerIdx].m_targetVehicle = vehicle.ptr;
         float distSq = 0.0f;
-        Mat44f worldMat = *vehicle.m_ptr->GetWorldMatrix();
+        Mat44f worldMat = *vehicle.ptr->GetWorldMatrix();
         m_slots[playerIdx].m_currentRouteDistance = m_slots[playerIdx].m_route.ProjectPointGlobalOriented(
             &worldMat.row3, &worldMat.row2, &distSq, &m_slots[playerIdx].m_projectionHint);
     }
@@ -450,8 +450,8 @@ FixedKeyedMap<int32_t, const char *, 11>::EqualRange(const int32_t &key) {
 
 // FUNCTION: DRIVER 0x007D7270
 template <>
-FixedKeyedMap<int32_t, const char *, 11>::Iterator
-FixedKeyedMap<int32_t, const char *, 11>::Insert(Iterator pos, const Pair &val) {
+FixedKeyedMap<int32_t, const char *, 11>::MapIterator
+FixedKeyedMap<int32_t, const char *, 11>::Insert(MapIterator pos, const Pair &val) {
     Node *node = static_cast<Node *>(m_freeHead);
     if (m_freeCount != 0) {
         void *nextFree = node->prev;
@@ -468,7 +468,22 @@ FixedKeyedMap<int32_t, const char *, 11>::Insert(Iterator pos, const Pair &val) 
     node->next = pos.m_node;
     pos.m_node->prev = node;
     prev->next = node;
-    return Iterator(node);
+    return MapIterator(node);
+}
+
+// FUNCTION: DRIVER 0x007D6A60
+void GameplayTracking::InitEventNameMap() {
+    m_eventNameMap[0]  = "GAME_START";
+    m_eventNameMap[1]  = "GAME_STOP";
+    m_eventNameMap[2]  = "PLAYER_COLLISION";
+    m_eventNameMap[3]  = "TERRAIN_SWITCH";
+    m_eventNameMap[4]  = "VEHICLE_ZAP";
+    m_eventNameMap[5]  = "VEHICLE_SWITCH";
+    m_eventNameMap[6]  = "PLAYER_POS";
+    m_eventNameMap[7]  = "LEVEL_START";
+    m_eventNameMap[8]  = "LEVEL_STOP";
+    m_eventNameMap[9]  = "FPSCLIENT_START";
+    m_eventNameMap[10] = "FPSCLIENT_STOP";
 }
 
 // FUNCTION: DRIVER 0x007D72E0

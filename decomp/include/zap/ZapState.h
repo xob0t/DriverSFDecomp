@@ -11,25 +11,27 @@ class Camera;
 class CameraSystem;
 class Engine;
 
-struct GameVehicleHandle {
-    GameVehicle *ptr;
-    GameVehicleHandle() {}
-    GameVehicleHandle(const GameVehicleHandle &rhs) : ptr(rhs.ptr) {}
-    GameVehicleHandle(GameVehicle *p) : ptr(p) {}
-};
+#include "vehicle/GameVehicleHandle.h"
 
 class Camera {
 public:
-    uint8_t m_pad_000[0x4BC];
-    float   m_zapTargetHeight; // +0x4BC
-    uint8_t m_pad_4C0[0x24];
-    bool    m_zapHeightDirty;  // +0x4E4
+    uint32_t m_pad_000[0x82]; // +0x000..+0x207 (PC 1.04 Camera sizeof == 0x208, align 4)
 
     const Mat44f &GetMatrix() const;
     void SetPrevMatrix(const Mat44f &mat);
+};
+
+class ZapCamera : public Camera {
+public:
+    uint8_t m_pad_208[0x2B4]; // +0x208..+0x4BB
+    float   m_param4BC;       // +0x4BC
+    uint8_t m_pad_4C0[0x24];
+    bool8_t m_flag4E4;        // +0x4E4
+    uint8_t m_pad_4E5[0x17];  // +0x4E5..+0x4FB (PC 1.04 0x00D48041: pool 0x20 size 0x4FC)
+
     void SetZapTargetHeight(float h) {
-        m_zapTargetHeight = h;
-        m_zapHeightDirty = true;
+        m_param4BC = h;
+        m_flag4E4 = 1;
     }
 };
 
@@ -116,15 +118,7 @@ public:
 
 #include "zap/ZapVisualComponent.h"
 
-class ZapCallbackMgr {
-public:
-    void               **m_vftable;            // +0x00, 0x00E2DA10
-    PlayerZapController *m_owner;              // +0x04, set via slot +4 at 0x007CBAAC
-    uint8_t              m_callbackCtx[0x20];  // +0x08, cleared by 0x007AD2E0
-
-    void OnLevelChanged(const ZapLevel &oldLevel, const ZapLevel &newLevel);
-    void OnLeaveLevel(const ZapLevel &level);
-};
+#include "zap/ZapCallbackMgr.h"
 
 typedef char ZapCallbackMgrSize[(sizeof(ZapCallbackMgr) == 0x28) ? 1 : -1];
 typedef char ZapCallbackMgrOwnerOffset[(offsetof(ZapCallbackMgr, m_owner) == 0x04) ? 1 : -1];
@@ -206,7 +200,7 @@ public:
     uint8_t                   m_pad_B0C[0x4C];
     ZapSettings               m_settings;               // +0xB58 (size 0x380)
     int32_t                   m_localId;                // +0xED8
-    Camera                   *m_zapCamera;              // +0xEDC
+    ZapCamera                *m_zapCamera;              // +0xEDC
     bool                      m_flagEE0;                // +0xEE0
     uint8_t                   m_pad_EE1[3];
 
@@ -219,12 +213,18 @@ typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE4) ? 1 : -1
 typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
 #endif
 
+#include <stddef.h>
 #define DSF_ZAP_STATE_STATIC_ASSERT(cond, name) typedef char dsf_zap_state_sa_##name[(cond) ? 1 : -1]
 DSF_ZAP_STATE_STATIC_ASSERT(sizeof(PlayerZapTransitionMgr) == 0x38, PlayerZapTransitionMgr_size);
 DSF_ZAP_STATE_STATIC_ASSERT(sizeof(ZapCameraHeightController) == 0x3C, ZapCameraHeightController_size);
 DSF_ZAP_STATE_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);
 DSF_ZAP_STATE_STATIC_ASSERT(sizeof(ZapTimeController) == 0x2C, ZapTimeController_size);
 DSF_ZAP_STATE_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(Camera) == 0x208, Camera_size);
+DSF_ZAP_STATE_STATIC_ASSERT(sizeof(ZapCamera) == 0x4FC, ZapCamera_size);
+DSF_ZAP_STATE_STATIC_ASSERT(offsetof(ZapCamera, m_param4BC) == 0x4BC, ZapCamera_m_param4BC);
+DSF_ZAP_STATE_STATIC_ASSERT(offsetof(ZapCamera, m_flag4E4) == 0x4E4, ZapCamera_m_flag4E4);
+DSF_ZAP_STATE_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, Engine_m_cameraSystem);
 #undef DSF_ZAP_STATE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_STATE_H

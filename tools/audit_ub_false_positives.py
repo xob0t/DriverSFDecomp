@@ -25,8 +25,8 @@ else:
     import audit_decomp_quality as quality
 
 ROOT = Path(__file__).resolve().parents[1]
-EXE = Path(__file__).resolve().parents[1] / "orig" / "Driver.exe"
-AOT = Path(__file__).resolve().parents[1] / "work" / "aot" / "index.json"
+EXE = ROOT / "orig" / "Driver.exe"
+AOT = ROOT / "work" / "aot" / "index.json"
 LEVELS = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 MARKER = re.compile(r"^\s*//\s*FUNCTION:\s*DRIVER\s+(0x[\da-f]+)\b"
                     r"(?:\s+SIZE\s+(0x[\da-f]+|\d+)\b)?", re.I)
@@ -615,7 +615,7 @@ def filler(name):
 
 def checked_layouts(nodes, source):
     """Resolve the type operand in each assertion, including qualified names and typedefs."""
-    assertion = re.compile(rb"\b(?:\w*static_assert|C_ASSERT|DSF_ASSERT)\s*\(", re.I)
+    assertion = re.compile(rb"\b(?:\w*static_assert|C_ASSERT|DSF_ASSERT|DSF_LAYOUT_ASSERT)\s*\(", re.I)
     checked = set()
 
     def collect(n):
@@ -650,6 +650,60 @@ def checked_layouts(nodes, source):
     return checked
 
 
+def _has_bases_or_virtuals(rec):
+    if rec is None or rec.kind == K.NO_DECL_FOUND:
+        return False
+    for c in rec.get_children():
+        if c.kind == K.CXX_BASE_SPECIFIER:
+            return True
+        if c.kind in (K.CXX_METHOD, K.DESTRUCTOR) and c.is_virtual_method():
+            return True
+    return False
+
+
+def _covers_nested_parts(decl, f, same, known):
+    """True when a flat, non-polymorphic record member exactly partitions into known contiguous fields."""
+    if decl is None or f.size <= 0:
+        return False
+    t = decl.type.get_canonical()
+    if t.kind != T.RECORD:
+        return False
+    rec = t.get_declaration()
+    if rec.kind == K.UNION_DECL or _has_bases_or_virtuals(rec):
+        return False
+    tmpl = getattr(rec, "specialized_template", None)
+    if tmpl and _has_bases_or_virtuals(tmpl):
+        return False
+    subfields = []
+    pos = 0
+    for sub in t.get_fields():
+        if sub.is_bitfield() or not sub.spelling or filler(sub.spelling):
+            return False
+        sub_type = sub.type.get_canonical()
+        if sub_type.kind in (T.LVALUEREFERENCE, T.RVALUEREFERENCE):
+            return False
+        bits = sub.get_field_offsetof()
+        size = sub_type.get_size()
+        if bits != pos * 8 or size <= 0:
+            return False
+        subfields.append((pos, size))
+        pos += size
+    if len(subfields) < 2 or pos != f.size:
+        return False
+    by_source = defaultdict(list)
+    for r in known:
+        if not filler(r.name) and r.size > 0:
+            by_source[r.source.rsplit(":", 1)[0]].append(r)
+    for r0 in same:
+        if r0.offset != f.offset or r0.size != subfields[0][1] or filler(r0.name):
+            continue
+        rows = by_source[r0.source.rsplit(":", 1)[0]]
+        if all(any(r.offset == f.offset + off and r.size == sz for r in rows)
+               for off, sz in subfields[1:]):
+            return True
+    return False
+
+
 def check_layout(node, path, source, known, checked, emit):
     if not node.spelling or node.is_anonymous() or node.kind == K.UNION_DECL:
         return
@@ -674,6 +728,8 @@ def check_layout(node, path, source, known, checked, emit):
     if node.kind == K.CLASS_TEMPLATE or not members:
         return
     actual = list(fields(node, path))
+    decls = {(m.spelling, m.get_field_offsetof() // 8): m
+             for m in members if m.spelling and not m.is_bitfield() and m.get_field_offsetof() >= 0}
     if node.canonical.hash not in checked and any(
             f.offset >= 0x10 or (filler(f.name) and f.size > 1) for f in actual):
         emit("LOW", "unchecked-layout", node.location.line,
@@ -697,7 +753,8 @@ def check_layout(node, path, source, known, checked, emit):
                         break
             continue
         same = [r for r in known if normalized(f.name) == normalized(r.name)]
-        if same and not any(f.offset == r.offset and (r.size <= 0 or f.size == r.size) for r in same):
+        if (same and not any(f.offset == r.offset and (r.size <= 0 or f.size == r.size) for r in same)
+                and not _covers_nested_parts(decls.get((f.name, f.offset)), f, same, known)):
             r = same[0]
             emit("MEDIUM", "field-conflict", line,
                  f"{name}.{f.name} +{f.offset:#x}/{f.size} B vs {r.name} +{r.offset:#x}/{r.size} B at {r.source}")
@@ -1023,6 +1080,282 @@ def check_body(fn, source, emit, root):
         return {key: left.get(key, missing) | right.get(key, missing)
                 for key in left.keys() | right.keys()}
 
+    range_info = None
+
+    def type_range(t):
+        t = t.get_canonical()
+        if t.kind == T.BOOL:
+            return (0, 1)
+        bits = 8 * t.get_size()
+        if bits <= 0:
+            return None
+        if t.kind in (T.UCHAR, T.CHAR_U, T.USHORT, T.UINT, T.ULONG, T.ULONGLONG):
+            return (0, (1 << bits) - 1)
+        if t.kind in (T.SCHAR, T.CHAR_S, T.SHORT, T.INT, T.LONG, T.LONGLONG):
+            return (-(1 << (bits - 1)), (1 << (bits - 1)) - 1)
+        return None
+
+    def literal_int(node):
+        node = unwrap(node)
+        if node.kind == K.INTEGER_LITERAL:
+            text = expression(node, source)
+            if re.fullmatch(r"(?:0[xX][\da-fA-F]+|0[0-7]*|[1-9]\d*)[uUlL]*", text):
+                return int(text.rstrip("uUlL"), 0)
+        if node.kind == K.UNARY_OPERATOR:
+            child = next(node.get_children(), None)
+            if child is not None:
+                prefix = source[node.extent.start.offset:child.extent.start.offset].strip()
+                val = literal_int(child)
+                if val is not None:
+                    if prefix == b"-":
+                        return -val
+                    if prefix == b"+":
+                        return val
+        return None
+
+    def build_range_info():
+        """Collect immutable local initializers, canonical for-loop bounds and label offsets."""
+        decls = {}
+        tainted = set()
+        for_loops = []  # (decl_hash, body_start, body_end, lo, hi, inc_start, inc_end)
+        labels = []
+
+        def taint_lvalue(expr, skip_span=None):
+            expr = unwrap(expr)
+            if skip_span and skip_span[0] <= expr.extent.start.offset and expr.extent.end.offset <= skip_span[1]:
+                return
+            if expr.kind == K.DECL_REF_EXPR and expr.referenced:
+                tainted.add(expr.referenced.hash)
+            elif expr.kind == K.CONDITIONAL_OPERATOR:
+                parts = list(expr.get_children())
+                for arm in parts[1:]:
+                    taint_lvalue(arm, skip_span)
+            elif expr.kind == K.BINARY_OPERATOR:
+                parts = list(expr.get_children())
+                if len(parts) >= 2:
+                    op = source[parts[0].extent.end.offset:parts[1].extent.start.offset].strip()
+                    if op == b",":
+                        taint_lvalue(parts[1], skip_span)
+
+        # First pass: collect canonical for-loop spans so their own increment is recognized.
+        loop_incs = {}  # decl_hash -> (inc_start, inc_end)
+        for node in fn.walk_preorder():
+            if node.kind in (K.LABEL_STMT, K.CASE_STMT, K.DEFAULT_STMT):
+                labels.append(node.extent.start.offset)
+            elif node.kind == K.VAR_DECL:
+                if (node.storage_class == cx.StorageClass.NONE
+                        and not node.type.is_volatile_qualified()
+                        and type_range(node.type) is not None):
+                    init = next((c for c in node.get_children() if c.kind.is_expression()), None)
+                    if init is not None:
+                        decls[node.hash] = (node, init)
+                if node.type.get_canonical().kind in (T.LVALUEREFERENCE, T.RVALUEREFERENCE):
+                    init = next((c for c in node.get_children() if c.kind.is_expression()), None)
+                    if init is not None:
+                        taint_lvalue(init)
+            elif node.kind == K.FOR_STMT:
+                parts = list(node.get_children())
+                if len(parts) != 4 or parts[0].kind != K.DECL_STMT or parts[1].kind != K.BINARY_OPERATOR:
+                    continue
+                init_decls = [c for c in parts[0].get_children() if c.kind == K.VAR_DECL]
+                if len(init_decls) != 1:
+                    continue
+                var = init_decls[0]
+                vr = type_range(var.type)
+                if vr is None or var.type.is_volatile_qualified() or var.storage_class != cx.StorageClass.NONE:
+                    continue
+                init_expr = next((c for c in var.get_children() if c.kind.is_expression()), None)
+                lo = literal_int(init_expr) if init_expr is not None else None
+                if lo is None or not (vr[0] <= lo <= vr[1]):
+                    continue
+                cleft, cright = list(parts[1].get_children())[:2]
+                cop = source[cleft.extent.end.offset:cright.extent.start.offset].strip()
+                if cop in (b">", b">="):
+                    cleft, cright = cright, cleft
+                    cop = b"<" if cop == b">" else b"<="
+                cleft_u = unwrap(cleft)
+                bound = literal_int(cright)
+                if (cop not in (b"<", b"<=") or cleft_u.kind != K.DECL_REF_EXPR
+                        or not cleft_u.referenced or cleft_u.referenced.hash != var.hash or bound is None):
+                    continue
+                hi = bound - 1 if cop == b"<" else bound
+                # Require at least one iteration and no overflow on the final ++i.
+                if hi < lo or not (vr[0] <= hi and hi + 1 <= vr[1]):
+                    continue
+                inc = unwrap(parts[2])
+                step_ok = False
+                if inc.kind == K.UNARY_OPERATOR:
+                    opnd = unwrap(next(inc.get_children(), None))
+                    if opnd and opnd.kind == K.DECL_REF_EXPR and opnd.referenced and opnd.referenced.hash == var.hash:
+                        pre = source[inc.extent.start.offset:opnd.extent.start.offset].strip()
+                        suf = source[opnd.extent.end.offset:inc.extent.end.offset].strip()
+                        step_ok = (pre == b"++" or suf == b"++")
+                elif inc.kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+                    ileft, iright = list(inc.get_children())[:2]
+                    iop = source[ileft.extent.end.offset:iright.extent.start.offset].strip()
+                    ileft_u = unwrap(ileft)
+                    if (iop == b"+=" and ileft_u.kind == K.DECL_REF_EXPR and ileft_u.referenced
+                            and ileft_u.referenced.hash == var.hash and literal_int(iright) == 1):
+                        step_ok = True
+                if not step_ok:
+                    continue
+                body = parts[3]
+                inc_span = (inc.extent.start.offset, inc.extent.end.offset)
+                loop_incs[var.hash] = inc_span
+                for_loops.append((var.hash, body.extent.start.offset, body.extent.end.offset, lo, hi))
+
+        # Second pass: taint any local mutated, address-taken, or passed by reference.
+        for node in fn.walk_preorder():
+            if node.kind == K.UNARY_OPERATOR:
+                child = next(node.get_children(), None)
+                if child is not None:
+                    pre = source[node.extent.start.offset:child.extent.start.offset].strip()
+                    suf = source[child.extent.end.offset:node.extent.end.offset].strip()
+                    if pre == b"&":
+                        taint_lvalue(child)
+                    elif pre in (b"++", b"--") or suf in (b"++", b"--"):
+                        u = unwrap(child)
+                        skip = loop_incs.get(u.referenced.hash) if u.kind == K.DECL_REF_EXPR and u.referenced else None
+                        taint_lvalue(child, skip)
+            elif node.kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+                lhs = next(node.get_children(), None)
+                if lhs is not None:
+                    u = unwrap(lhs)
+                    skip = loop_incs.get(u.referenced.hash) if u.kind == K.DECL_REF_EXPR and u.referenced else None
+                    taint_lvalue(lhs, skip)
+            elif node.kind == K.BINARY_OPERATOR:
+                parts = list(node.get_children())
+                if len(parts) >= 2:
+                    op = source[parts[0].extent.end.offset:parts[1].extent.start.offset].strip()
+                    if op == b"=":
+                        taint_lvalue(parts[0])
+            elif node.kind in (K.CALL_EXPR, K.CXX_NEW_EXPR):
+                args = list(node.get_arguments())
+                ref = node.referenced
+                params = list(ref.get_arguments()) if ref else []
+                if (ref and ref.kind == K.CXX_METHOD and not ref.is_static_method()
+                        and node.spelling.startswith("operator") and len(args) == len(params) + 1):
+                    if not ref.is_const_method():
+                        taint_lvalue(args[0])
+                    args = args[1:]
+                for idx, arg in enumerate(args):
+                    if idx >= len(params) or params[idx].type.get_canonical().kind in (T.LVALUEREFERENCE, T.RVALUEREFERENCE):
+                        taint_lvalue(arg)
+
+        # Keep only for-loops whose induction variable is untouched outside its increment
+        # and whose body contains no jump targets.
+        safe_loops = []
+        for var_hash, bstart, bend, lo, hi in for_loops:
+            if var_hash in tainted:
+                continue
+            if any(bstart <= pos < bend for pos in labels):
+                continue
+            safe_loops.append((var_hash, bstart, bend, lo, hi))
+        # A canonical for-loop induction var is mutated by its own increment, so
+        # never treat it as a constant single-assignment local outside the loop.
+        for var_hash in loop_incs:
+            tainted.add(var_hash)
+        return decls, tainted, safe_loops, labels
+
+    def expr_range(node, use_offset, seen=()):
+        nonlocal range_info
+        if range_info is None:
+            range_info = build_range_info()
+        decls, tainted, safe_loops, labels = range_info
+        tr = type_range(node.type)
+        if node.kind == K.PAREN_EXPR:
+            child = next(node.get_children(), None)
+            return expr_range(child, use_offset, seen) if child is not None else tr
+        if node.kind == K.UNEXPOSED_EXPR:
+            child = next((c for c in node.get_children() if c.kind.is_expression()), None)
+            if child is not None:
+                cr = expr_range(child, use_offset, seen)
+                if cr is not None and tr is not None and tr[0] <= cr[0] and cr[1] <= tr[1]:
+                    return cr
+            return tr
+        if node.kind in (K.CSTYLE_CAST_EXPR, K.CXX_STATIC_CAST_EXPR, K.CXX_FUNCTIONAL_CAST_EXPR):
+            child = next((c for c in node.get_children() if c.kind.is_expression()), None)
+            if child is not None:
+                cr = expr_range(child, use_offset, seen)
+                if cr is not None and tr is not None and tr[0] <= cr[0] and cr[1] <= tr[1]:
+                    return cr
+            return tr
+        lit = literal_int(node)
+        if lit is not None:
+            return (lit, lit)
+        if node.kind == K.UNARY_OPERATOR:
+            child = next(node.get_children(), None)
+            if child is not None:
+                pre = source[node.extent.start.offset:child.extent.start.offset].strip()
+                cr = expr_range(child, use_offset, seen)
+                if cr is not None and tr is not None:
+                    if pre == b"+":
+                        return cr if tr[0] <= cr[0] and cr[1] <= tr[1] else tr
+                    if pre == b"-":
+                        res = (-cr[1], -cr[0])
+                        return res if tr[0] <= res[0] and res[1] <= tr[1] else tr
+            return tr
+        if node.kind == K.DECL_REF_EXPR and node.referenced:
+            h = node.referenced.hash
+            for var_hash, bstart, bend, lo, hi in safe_loops:
+                if var_hash == h and bstart <= use_offset < bend:
+                    if tr is not None and tr[0] <= lo and hi <= tr[1]:
+                        return (lo, hi)
+            if h in decls and h not in tainted and h not in seen:
+                decl_node, init_expr = decls[h]
+                dstart, dend = decl_node.extent.start.offset, decl_node.extent.end.offset
+                if dend <= use_offset and not any(dstart <= pos < use_offset for pos in labels):
+                    ir = expr_range(init_expr, dend, seen + (h,))
+                    if ir is not None and tr is not None and tr[0] <= ir[0] and ir[1] <= tr[1]:
+                        return ir
+            return tr
+        if node.kind == K.BINARY_OPERATOR and tr is not None:
+            parts = list(node.get_children())
+            if len(parts) < 2:
+                return tr
+            left, right = parts[0], parts[1]
+            op = source[left.extent.end.offset:right.extent.start.offset].strip()
+            lr = expr_range(left, use_offset, seen)
+            rr = expr_range(right, use_offset, seen)
+            if lr is None or rr is None:
+                return tr
+            a, b = lr
+            c, d = rr
+            if op == b"&":
+                hi_and = None
+                if c >= 0 and d >= 0:
+                    hi_and = d
+                if a >= 0 and b >= 0:
+                    hi_and = b if hi_and is None else min(hi_and, b)
+                if hi_and is not None and tr[0] <= 0 and hi_and <= tr[1]:
+                    return (0, hi_and)
+                return tr
+            if op == b"+":
+                res = (a + c, b + d)
+                return res if tr[0] <= res[0] and res[1] <= tr[1] else tr
+            if op == b"-":
+                res = (a - d, b - c)
+                return res if tr[0] <= res[0] and res[1] <= tr[1] else tr
+            if op == b"*":
+                prods = (a * c, a * d, b * c, b * d)
+                res = (min(prods), max(prods))
+                return res if tr[0] <= res[0] and res[1] <= tr[1] else tr
+            if op == b"/" and c == d and c > 0:
+                lo_div = a // c
+                hi_div = b // c if b >= 0 else -((-b) // c)
+                if tr[0] <= lo_div and hi_div <= tr[1]:
+                    return (lo_div, hi_div)
+                return tr
+            if op == b"%" and c == d and c > 0:
+                res = (0, min(b, c - 1)) if a >= 0 else (-(c - 1), c - 1)
+                return res if tr[0] <= res[0] and res[1] <= tr[1] else tr
+            if op == b">>" and a >= 0 and c >= 0:
+                width = 8 * node.type.get_canonical().get_size()
+                if width > 0 and d < width:
+                    return (a >> d, b >> c)
+            return tr
+        return tr
+
     def bounds_guard(index, extent):
         """Require each bound on the path to this access, after the last write."""
         key = object_key(index)
@@ -1053,7 +1386,7 @@ def check_body(fn, source, emit, root):
             # negative is the signed minimum reduced modulo 2**dst_bits.
             return src.kind in unsigned or limit <= (1 << dst_bits) - (1 << (src_bits - 1))
 
-        def test(cond, negated):
+        def test(cond, negated, pos=None):
             nonlocal lower, upper
             cond = unwrap(cond)
             if cond.kind != K.BINARY_OPERATOR:
@@ -1063,8 +1396,8 @@ def check_body(fn, source, emit, root):
             # Every conjunct must hold on entry. After an early return every
             # disjunct of the rejected condition must be false.
             if op == (b"||" if negated else b"&&"):
-                test(left, negated)
-                test(right, negated)
+                test(left, negated, pos)
+                test(right, negated, pos)
                 return
             if op in (b">", b"<="):
                 left, right = right, left
@@ -1073,7 +1406,7 @@ def check_body(fn, source, emit, root):
             if right.kind != K.INTEGER_LITERAL:
                 return
             value = expression(right, source)
-            end = cond.extent.end.offset
+            end = cond.extent.end.offset if pos is None else pos
             upper_test = op == (b">=" if negated else b"<")
             if left.kind == K.CXX_STATIC_CAST_EXPR:
                 if not upper_test or not re.fullmatch(r"[1-9][0-9]*[uUlL]*", value):
@@ -1090,10 +1423,66 @@ def check_body(fn, source, emit, root):
             if upper_test and int(value) <= extent:
                 upper = max(upper, end)
 
+        def writes_key(node):
+            if node.kind == K.UNARY_OPERATOR:
+                text = expression(node, source)
+                if not text.startswith(("++", "--")) and not text.endswith(("++", "--")):
+                    return False
+            elif node.kind == K.BINARY_OPERATOR:
+                parts = list(node.get_children())[:2]
+                if len(parts) < 2 or source[parts[0].extent.end.offset:parts[1].extent.start.offset].strip() != b"=":
+                    return False
+            elif node.kind != K.COMPOUND_ASSIGNMENT_OPERATOR and not (
+                    node.kind == K.CALL_EXPR and node.spelling == "operator="):
+                return False
+            target = object_key(next(node.get_children()))
+            return bool(target and (key[:len(target)] == target
+                                    or (len(target) == 1 and ("index", target[0]) in key)))
+
+        def init_in_bounds(stmt):
+            stmt = unwrap(stmt)
+            if stmt.kind == K.BINARY_OPERATOR:
+                parts = list(stmt.get_children())
+                if len(parts) >= 2 and source[parts[0].extent.end.offset:parts[1].extent.start.offset].strip() == b"=":
+                    lhs, rhs = parts[0], unwrap(parts[1])
+                    if object_key(lhs) == key and rhs.kind == K.INTEGER_LITERAL:
+                        val = expression(rhs, source)
+                        return (re.fullmatch(r"(?:0|[1-9][0-9]*)[uUlL]*", val) is not None
+                                and int(val.rstrip("uUlL")) < extent)
+            elif stmt.kind == K.DECL_STMT:
+                decls = [c for c in stmt.get_children() if c.kind == K.VAR_DECL]
+                if len(decls) == 1 and (decls[0].hash,) == key:
+                    init = next((c for c in decls[0].get_children() if c.kind.is_expression()), None)
+                    if init is not None:
+                        rhs = unwrap(init)
+                        if rhs.kind == K.INTEGER_LITERAL:
+                            val = expression(rhs, source)
+                            return (re.fullmatch(r"(?:0|[1-9][0-9]*)[uUlL]*", val) is not None
+                                    and int(val.rstrip("uUlL")) < extent)
+            return False
+
+        def first_stmt_pure_for_index(body):
+            first = next(body.get_children(), None) if body.kind == K.COMPOUND_STMT else body
+            if first is None or not (first.extent.start.offset <= use < first.extent.end.offset):
+                return False
+            for n in first.walk_preorder():
+                if n.kind in (K.LABEL_STMT, K.CASE_STMT, K.DEFAULT_STMT) or writes_key(n):
+                    return False
+                if n.kind == K.CALL_EXPR:
+                    # Only a zero-argument call enclosing the index (e.g. arr[count].Clear())
+                    # evaluates the index before any callee side effect can run.
+                    if not (n.extent.start.offset <= use < n.extent.end.offset):
+                        return False
+                    args = [c for c in n.get_children() if c.kind.is_expression()][1:]
+                    if args:
+                        return False
+            return True
+
         def guards(parent):
+            prev = None
             for child in parent.get_children():
                 if child.extent.start.offset > use:
-                    continue
+                    break
                 if child.kind == K.IF_STMT:
                     condition, branches = branch_parts(child)
                     for i, branch in enumerate(branches):
@@ -1104,8 +1493,18 @@ def check_body(fn, source, emit, root):
                     if (parent.kind == K.COMPOUND_STMT and child.extent.end.offset <= use
                             and len(branches) == 1 and definitely_exits(branches[0])):
                         test(condition[-1], True)
+                elif (child.kind == K.DO_STMT and parent.kind == K.COMPOUND_STMT
+                        and prev is not None and not index_type.is_volatile_qualified()):
+                    parts = list(child.get_children())
+                    if len(parts) == 2:
+                        body, cond = parts
+                        if (body.extent.start.offset <= use < body.extent.end.offset
+                                and init_in_bounds(prev)
+                                and first_stmt_pure_for_index(body)):
+                            test(cond, False, pos=body.extent.start.offset)
                 if child.extent.end.offset > use:
                     guards(child)
+                prev = child
 
         guards(fn)
         start = min(lower, upper)
@@ -1244,14 +1643,26 @@ def check_body(fn, source, emit, root):
                 return
             signed = n.type.get_canonical().kind in (T.INT, T.LONG, T.LONGLONG)
             if op in (b"<<", b">>"):
-                count = expression(right, source)
-                if not re.fullmatch(r"(?:0x[\da-fA-F]+|\d+)[ulUL]*", count):
-                    if not re.search(r"&\s*(?:31|0x1[fF])\b", count):
-                        emit("LOW", "shift-range", n.location.line, expression(n, source))
-                elif signed and op == b"<<" and left.kind != K.INTEGER_LITERAL:
-                    emit("LOW", "signed-range", n.location.line, expression(n, source))
+                width = 8 * n.type.get_canonical().get_size()
+                rr = expr_range(right, n.extent.start.offset)
+                count_safe = width > 0 and rr is not None and 0 <= rr[0] and rr[1] < width
+                if not count_safe:
+                    emit("LOW", "shift-range", n.location.line, expression(n, source))
+                elif signed and op == b"<<":
+                    tr = type_range(n.type)
+                    lr = expr_range(left, n.extent.start.offset)
+                    if not (tr is not None and lr is not None and lr[0] >= 0 and (lr[1] << rr[1]) <= tr[1]):
+                        emit("LOW", "signed-range", n.location.line, expression(n, source))
             elif signed and op == b"*" and (left.kind == K.INTEGER_LITERAL or right.kind == K.INTEGER_LITERAL):
-                emit("LOW", "signed-range", n.location.line, expression(n, source))
+                tr = type_range(n.type)
+                lr = expr_range(left, n.extent.start.offset)
+                rr = expr_range(right, n.extent.start.offset)
+                mul_safe = False
+                if tr is not None and lr is not None and rr is not None:
+                    prods = (lr[0] * rr[0], lr[0] * rr[1], lr[1] * rr[0], lr[1] * rr[1])
+                    mul_safe = tr[0] <= min(prods) and max(prods) <= tr[1]
+                if not mul_safe:
+                    emit("LOW", "signed-range", n.location.line, expression(n, source))
         elif kind == K.ARRAY_SUBSCRIPT_EXPR:
             base, index = list(n.get_children())[:2]
             text = expression(n, source)

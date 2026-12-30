@@ -41,27 +41,9 @@ inline float ClampFloat(float val, float minVal, float maxVal) {
     return MaxFloat(MinFloat(val, maxVal), minVal);
 }
 
-struct Vec4fInit : public Vec4f {
-    Vec4fInit() {}
-    Vec4fInit(float vx, float vy, float vz, float vw) {
-        x = vx;
-        y = vy;
-        z = vz;
-        w = vw;
-    }
-};
+#include "common/Vec4fInit.h"
 
-struct AkVector {
-    float x;
-    float y;
-    float z;
-};
-
-struct AkListenerPosition {
-    AkVector orientationFront;
-    AkVector orientationTop;
-    AkVector position;
-};
+#include "audio/AkTypes.h"
 
 struct AkEventCallbackInfo {
     void          *pCookie;    // +0x00
@@ -113,44 +95,7 @@ namespace MotionEngine {
 
 extern void __cdecl AsyncSpoolJobManager_Update();
 
-class PlatformHost {
-public:
-    virtual void VSlot00() = 0;
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void VSlot0C() = 0;
-    virtual void VSlot10() = 0;
-    virtual void VSlot14() = 0;
-    virtual void VSlot18() = 0;
-    virtual void VSlot1C() = 0;
-    virtual void VSlot20() = 0;
-    virtual void VSlot24() = 0;
-    virtual void VSlot28() = 0;
-    virtual void VSlot2C() = 0;
-    virtual void VSlot30() = 0;
-    virtual void VSlot34() = 0;
-    virtual void VSlot38() = 0;
-    virtual void VSlot3C() = 0;
-    virtual void VSlot40() = 0;
-    virtual void VSlot44() = 0;
-    virtual void VSlot48() = 0;
-    virtual void VSlot4C() = 0;
-    virtual void VSlot50() = 0;
-    virtual void VSlot54() = 0;
-    virtual void VSlot58() = 0;
-    virtual void VSlot5C() = 0;
-    virtual void VSlot60() = 0;
-    virtual void VSlot64() = 0;
-    virtual void VSlot68() = 0;
-    virtual void VSlot6C() = 0;
-    virtual void VSlot70() = 0;
-    virtual void VSlot74() = 0;
-    virtual void VSlot78() = 0;
-    virtual void VSlot7C() = 0;
-    virtual void VSlot80() = 0;
-    virtual void VSlot84() = 0;
-    virtual bool8_t GetDefaultVibrationEnabled() = 0; // +0x88
-};
+#include "common/PlatformHost.h"
 
 struct PadBinding {
     uint32_t m_deviceType;     // +0x00
@@ -323,5 +268,27 @@ extern void __cdecl AudioEmitter_WwiseCallbackThunk(int32_t in_eType, void *in_p
 extern AkEnvironmentValue *g_AudioEmitterDefaultEnvironments;
 extern uint32_t            g_AudioEmitterDefaultEnvCount;
 extern bool8_t             g_AudioDopplerDisabled;
+
+#define DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(cond, name) typedef char dsf_audio_subsystems_sa_##name[(cond) ? 1 : -1]
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(sizeof(AkListenerPosition) == 0x24, AkListenerPosition_size);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(AkListenerPosition, orientationFront) == 0, AkListenerPosition_orientationFront);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(AkListenerPosition, orientationTop) == 0x0C, AkListenerPosition_orientationTop);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(AkListenerPosition, position) == 0x18, AkListenerPosition_position);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_platformHost) == 0x1C, EngineDirectory_m_platformHost);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_soundBankManager) == 0x5C, EngineDirectory_m_soundBankManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_wwiseMotionManager) == 0x64, EngineDirectory_m_wwiseMotionManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_inputMgr) == 0x68, EngineDirectory_m_inputMgr);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_profileManager) == 0x36C, EngineDirectory_m_profileManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(ChunkReader, m_sourceType) == 0x04, ChunkReader_m_sourceType);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(ChunkReader, m_parent) == 0x5604, ChunkReader_m_parent);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(sizeof(ChunkSoundBank) == 0x18, ChunkSoundBank_size);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(sizeof(SoundBankEntry) == 0x14, SoundBankEntry_size);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_bankId) == 0, SoundBankEntry_m_bankId);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_state) == 0x04, SoundBankEntry_m_state);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_category) == 0x08, SoundBankEntry_m_category);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_callback) == 0x0C, SoundBankEntry_m_callback);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_cookie) == 0x10, SoundBankEntry_m_cookie);
+#undef DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_AUDIO_SUBSYSTEMS_H

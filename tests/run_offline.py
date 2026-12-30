@@ -104,6 +104,7 @@ SECTIONS = (
         "test_ub_sentinel.py",
         "test_ub_unsigned_guards.py",
         "test_ub_guards.py",
+        "test_ub_audit.py",
     )),
 )
 

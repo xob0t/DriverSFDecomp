@@ -59,4 +59,21 @@ typedef char assert_prop_lookup_table[offsetof(PropResourceHeader, m_lookupTypes
 typedef char assert_prop_child_table[offsetof(PropResourceHeader, m_types) == 0x0C ? 1 : -1];
 typedef char assert_prop_fragment_masses[offsetof(PropResourceHeader, m_fragmentMasses) == 0x18 ? 1 : -1];
 
+#define DSF_PROP_RESOURCE_STATIC_ASSERT(cond, name) typedef char dsf_prop_resource_sa_##name[(cond) ? 1 : -1]
+DSF_PROP_RESOURCE_STATIC_ASSERT(sizeof(PropTypeRecord) == 0x70, PropTypeRecord_size);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropTypeRecord, m_localMat) == 0, PropTypeRecord_m_localMat);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropTypeRecord, m_uid64) == 0x40, PropTypeRecord_m_uid64);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropTypeRecord, m_inertia) == 0x48, PropTypeRecord_m_inertia);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropTypeRecord, m_shapeId) == 0x58, PropTypeRecord_m_shapeId);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropTypeRecord, m_firstChildIndex) == 0x66, PropTypeRecord_m_firstChildIndex);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropTypeRecord, m_childCount) == 0x68, PropTypeRecord_m_childCount);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_resourceId) == 0, PropResourceHeader_m_resourceId);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_typeCount) == 0x04, PropResourceHeader_m_typeCount);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_lookupTypes) == 0x08, PropResourceHeader_m_lookupTypes);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_types) == 0x0C, PropResourceHeader_m_types);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_offset10) == 0x10, PropResourceHeader_m_offset10);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_offset14) == 0x14, PropResourceHeader_m_offset14);
+DSF_PROP_RESOURCE_STATIC_ASSERT(offsetof(PropResourceHeader, m_fragmentMasses) == 0x18, PropResourceHeader_m_fragmentMasses);
+#undef DSF_PROP_RESOURCE_STATIC_ASSERT
+
 #endif

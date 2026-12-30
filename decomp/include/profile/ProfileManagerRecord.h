@@ -12,28 +12,7 @@
 #include <string.h>
 
 // Fixed-capacity 68-byte string used for profile names (stride 0x48)
-struct FixedString68 {
-    char     m_buf[68];
-    uint32_t m_len;
-
-    const char *c_str() {
-        m_buf[m_len] = '\0';
-        return m_buf;
-    }
-
-    FixedString68() : m_len(0) {}
-
-    FixedString68(const FixedString68 &rhs) {
-        m_len = rhs.m_len;
-        memcpy_s(m_buf, m_len, rhs.m_buf, m_len);
-    }
-
-    FixedString68 &operator=(const FixedString68 &rhs) {
-        memcpy_s(m_buf, rhs.m_len, rhs.m_buf, rhs.m_len);
-        m_len = rhs.m_len;
-        return *this;
-    }
-};
+#include "common/FixedString68.h"
 
 class IPlatformUserListener {
 public:

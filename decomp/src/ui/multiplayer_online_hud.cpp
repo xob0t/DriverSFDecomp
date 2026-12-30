@@ -317,9 +317,9 @@ void MultiplayerHUD::UpdateWillpowerBarVisibility() {
 // FUNCTION: DRIVER 0x006D4F80
 void MultiplayerHUD::UpdateSpeedometer() {
     GamerTagManager *gtm = Engine::Get()->m_gamerTagManager;
-    if (gtm != 0 && gtm->HasActiveVehicle() != 0 && m_varCarSpeed != 0) {
+    if (gtm != 0 && gtm->IsHudSpeedActive() != 0 && m_varCarSpeed != 0) {
         if (Engine::Get()->m_zapController->IsInZapOrTransitioning(0) == 0) {
-            *m_varCarSpeed = static_cast<int32_t>(gtm->GetPlayerSpeed(0));
+            *m_varCarSpeed = static_cast<int32_t>(gtm->GetVehicleSpeed(0));
         }
     }
 }
@@ -417,7 +417,7 @@ void MultiplayerHUD::PushEventFeedMessage(const char *title, const char *fmt, va
 void MultiplayerHUD::ShowSessionAlert(const char *playerName, const char *action) {
     Engine *eng = Engine::Get();
     SplitScreenManager *ssm = *reinterpret_cast<SplitScreenManager * volatile *>(&eng->m_splitScreenManager);
-    if (ssm->m_isSplitScreen == 0) {
+    if (ssm->m_splitscreenEnabled == 0) {
         FrontendOverlayManager *ovl =
             *reinterpret_cast<FrontendOverlayManager * volatile *>(&eng->m_frontendOverlayManager);
         m_sessionAlertExpiryMs = ovl->GetTimeMs() + 5000;
@@ -468,4 +468,33 @@ void MultiplayerHUD::UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr) {
     UpdateAlertTimers(static_cast<int32_t>(timeMs));
     UpdateWillpowerBarVisibility();
     MenuController::UpdateImpl(timeMs, 1);
+}
+
+// FUNCTION: DRIVER 0x00846C90
+int32_t SplitScreenManager::GetPlayerCharacterIndex(int32_t playerIdx) const {
+    if (playerIdx == 1) {
+        return (m_splitscreenMode != 1) + 2;
+    }
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x00846CB0
+int32_t SplitScreenManager::GetPlayerOccupantModelId(int32_t playerIdx) const {
+    int32_t modelId = 0;
+    if (playerIdx == 1) {
+        modelId = (m_splitscreenMode == 1) ? 0x1D : 1;
+    }
+    return modelId;
+}
+
+// FUNCTION: DRIVER 0x00846CD0
+const char *SplitScreenManager::GetPlayerName(int32_t playerIdx) const {
+    const char *name = "ID:184130";
+    if (playerIdx == 1) {
+        name = "ID:214487";
+        if (m_splitscreenMode != 1) {
+            name = "ID:244008";
+        }
+    }
+    return name;
 }

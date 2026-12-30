@@ -15,20 +15,9 @@ class ReplaySystem;
 class SpoolSystem;
 class VehicleManager;
 
-struct SimClock120Hz {
-    uint32_t m_frameTickAccumulatorReset; // +0x00
-    float    m_interpAlpha;               // +0x04
-    int32_t  m_tickCount120Hz;            // +0x08
-};
+#include "common/SimClock120Hz.h"
 
-class IPlatformHost {
-public:
-    virtual void vslot0() = 0;
-    virtual void vslot1() = 0;
-    virtual void vslot2() = 0;
-    virtual void vslot3() = 0;
-    virtual bool IsLoggingEnabled() = 0; // +0x10
-};
+#include "common/IPlatformHost.h"
 
 class SpoolSystem {
 public:
@@ -54,21 +43,14 @@ public:
     uint8_t m_pad_04[0x1F8];
     bool8_t m_flag1FC; // +0x1FC
     bool8_t m_flag1FD; // +0x1FD
+    uint8_t m_pad_1FE[0x0A]; // +0x1FE..+0x207 (PC 1.04 Camera base sizeof == 0x208)
 
     void SetMatrix(const Mat44f &mat);
     void SetPrevMatrix(const Mat44f &mat);
     void SetFov(float fovRad);
 };
 
-struct FixedString68 {
-    char     m_buf[68]; // +0x00
-    uint32_t m_len;     // +0x44
-
-    const char *c_str() {
-        m_buf[m_len] = '\0';
-        return m_buf;
-    }
-};
+#include "common/FixedString68.h"
 typedef char assert_FixedString68_size[sizeof(FixedString68) == 0x48 ? 1 : -1];
 typedef char assert_FixedString68_len[offsetof(FixedString68, m_len) == 0x44 ? 1 : -1];
 
@@ -94,9 +76,7 @@ extern uint8_t g_ReplayCameraNonBumperFlag;
 extern int __cdecl Game_Snprintf(char *buf, uint32_t cap, const char *fmt, ...);
 extern void __cdecl ReplayLog_WriteError(const char *fileCtx, const char *fmt, ...);
 
-struct ReplayMat44f : public Mat44f {
-    void SetIdentity();
-};
+#include "replay/ReplayCamera.h"
 
 class ReplaySaveBufferRef {
 public:
@@ -129,18 +109,7 @@ public:
     }
 };
 
-struct ReplaySeekPoint {
-    float    m_time;         // +0x00
-    uint32_t m_streamOffset; // +0x04
-};
-
-struct ReplayStreamHeader {
-    uint32_t        m_version;                  // +0x00 (ReplayStream+0x10)
-    uint32_t        m_seekPointCount;           // +0x04 (ReplayStream+0x14)
-    float           m_metaFloats[4];            // +0x08 (ReplayStream+0x18)
-    ReplaySeekPoint m_seekPoints[64];           // +0x18 (ReplayStream+0x28)
-    uint8_t         m_metadataPayload[0x7DE0];  // +0x218 (ReplayStream+0x228)
-};
+#include "replay/ReplayStreamHeader.h"
 
 class ReplayStream {
 public:
@@ -159,52 +128,7 @@ public:
     void WriteEvent(uint16_t clientId, bool isKeyframe, float timestamp, const void *payload, uint32_t payloadSize);
 };
 
-struct ReplayCameraKeyframe {
-    Vec4f m_pos;  // +0x00
-    Vec4f m_rot;  // +0x10
-    float m_fov;  // +0x20
-    float m_time; // +0x24
-};
-
-class ReplayFreeCamController {
-public:
-    Mat44f  m_worldMatrix;    // +0x00
-    Vec4f   m_linearVelocity; // +0x40
-    float   m_pitchVelocity;  // +0x50
-    float   m_yawVelocity;    // +0x54
-    float   m_fov;            // +0x58
-    uint8_t m_pad_5C[0x70];   // +0x5C..+0xCC
-
-    ~ReplayFreeCamController();
-    uint32_t Update();
-};
-
-class ReplayCamera {
-public:
-    int32_t                 m_mode;              // +0x00
-    uint32_t                m_cameraHandle;      // +0x04
-    Camera                 *m_currentCamera;     // +0x08
-    bool8_t                 m_cameraFlag1FD;     // +0x0C
-    uint8_t                 m_pad_0D[3];
-    ReplayCameraKeyframe    m_primaryKf0;        // +0x10
-    ReplayCameraKeyframe    m_primaryKf1;        // +0x38
-    ReplayCameraKeyframe    m_secondaryKf0;      // +0x60
-    ReplayCameraKeyframe    m_secondaryKf1;      // +0x88
-    ReplayMat44f            m_cachedMatrix;      // +0xB0
-    float                   m_cachedFov;         // +0xF0
-    bool8_t                 m_snapPrevTransform; // +0xF4
-    bool8_t                 m_pendingCutFlush;   // +0xF5
-    uint8_t                 m_pad_F6[2];
-    ReplayFreeCamController m_freeCamController; // +0xF8..+0x1C4
-
-    void SetPrimaryKeyframes(const ReplayCameraKeyframe *kf0, const ReplayCameraKeyframe *kf1);
-    void SetSecondaryKeyframes(const ReplayCameraKeyframe *kf0, const ReplayCameraKeyframe *kf1);
-    void RequestSnapCut();
-    void ResetToElevatedIdentity();
-    void ApplyTransform(const Mat44f *mat, float fov);
-    void UpdateFreeCam(float dt);
-    void DestroyActiveCamera();
-};
+// ReplayCameraKeyframe, ReplayFreeCamController, ReplayCamera provided by replay/ReplayCamera.h
 
 struct ReplayRecordedCamEntry {
     float    m_time;    // +0x00
@@ -275,7 +199,8 @@ struct ReplayClientMapNode {
     IReplayClient       *m_client;     // +0x0C
 };
 
-struct RepeatTimer {
+class RepeatTimer {
+public:
     int64_t m_intervalTicks;   // +0x00
     int64_t m_baselineTicks;   // +0x08
     int64_t m_lastSampleTicks; // +0x10
@@ -283,6 +208,7 @@ struct RepeatTimer {
     RepeatTimer();
     RepeatTimer(float intervalSeconds);
     void Reset(bool immediate);
+    void Reset(int32_t flag);
     bool Tick();
 };
 
@@ -374,14 +300,14 @@ public:
 
     float GetActiveStartTime() const {
         if (m_activeStream != 0 && GetActiveSeekPointCount() != 0) {
-            return m_activeStream->m_header.m_seekPoints[m_trimStartSeekIdx].m_time;
+            return m_activeStream->m_header.m_seekPoints[m_trimStartSeekIdx].m_timeKey;
         }
         return 0.0f;
     }
 
     float GetActiveEndTime() const {
         if (m_activeStream != 0 && GetActiveSeekPointCount() != 0) {
-            return m_activeStream->m_header.m_seekPoints[m_trimEndSeekIdx].m_time;
+            return m_activeStream->m_header.m_seekPoints[m_trimEndSeekIdx].m_timeKey;
         }
         return 0.0f;
     }
@@ -434,6 +360,8 @@ DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(RepeatTimer) == 0x18, RepeatTimer_size);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(RepeatTimer, m_intervalTicks) == 0, RepeatTimer_m_intervalTicks);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(RepeatTimer, m_baselineTicks) == 8, RepeatTimer_m_baselineTicks);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(RepeatTimer, m_lastSampleTicks) == 0x10, RepeatTimer_m_lastSampleTicks);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayGameStateClient) == 0x28, ReplayGameStateClient_size);
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(Camera) == 0x208, Camera_size);
 #undef DSF_REPLAY_SYSTEM_STATIC_ASSERT
 
 #endif // DSF_DECOMP_REPLAY_CORE_H

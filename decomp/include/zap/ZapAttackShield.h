@@ -18,15 +18,7 @@ inline void * __cdecl operator new(size_t, void *p) {
 inline void __cdecl operator delete(void *, void *) {
 }
 
-struct Vec4fInit : public Vec4f {
-    Vec4fInit() {}
-    Vec4fInit(float vx, float vy, float vz, float vw) {
-        x = vx;
-        y = vy;
-        z = vz;
-        w = vw;
-    }
-};
+#include "common/Vec4fInit.h"
 
 class GameVehicle;
 class PlayerZapController;
@@ -118,16 +110,7 @@ public:
     ~IVehicleDeletionListener() {}
 };
 
-struct IntrusiveCallbackNode {
-    IntrusiveCallbackNode *next;
-    IntrusiveCallbackNode *prev;
-    void                  *fn;
-
-    ~IntrusiveCallbackNode() {
-        prev->next = next;
-        next->prev = prev;
-    }
-};
+#include "zap/IntrusiveCallbackNode.h"
 
 template <typename T, int Capacity>
 struct ZapFixedPoolList {
@@ -217,5 +200,22 @@ extern void __cdecl lua_gettable(lua_State *L, int32_t idx);
 extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandle gv);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
+
+#define DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(cond, name) typedef char dsf_zap_attack_shield_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0x0C, NetworkClock_m_simTimeSec);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(Engine, m_networkClock) == 0x584, Engine_m_networkClock);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(Engine, m_cityLockManager) == 0x68C, Engine_m_cityLockManager);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(Engine, m_oneShotSoundManager) == 0x728, Engine_m_oneShotSoundManager);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, Engine_m_minimapMarkerManager);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(sizeof(ZapAttackController) == 0x230, ZapAttackController_size);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(SigmoidCurve, m_bias) == 0, SigmoidCurve_m_bias);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(SigmoidCurve, m_steepness) == 0x04, SigmoidCurve_m_steepness);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(SigmoidCurve, m_domainMin) == 0x08, SigmoidCurve_m_domainMin);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(SigmoidCurve, m_domainSpan) == 0x10, SigmoidCurve_m_domainSpan);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(SigmoidCurve, m_normMin) == 0x14, SigmoidCurve_m_normMin);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(SigmoidCurve, m_invRange) == 0x1C, SigmoidCurve_m_invRange);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(VehicleNetSync, m_lastSyncTimestamp) == 0x48, VehicleNetSync_m_lastSyncTimestamp);
+DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT(offsetof(VehicleNetSync, m_syncDirty) == 0x55, VehicleNetSync_m_syncDirty);
+#undef DSF_ZAP_ATTACK_SHIELD_STATIC_ASSERT
 
 #endif // DSF_DECOMP_ZAP_ATTACK_SHIELD_H

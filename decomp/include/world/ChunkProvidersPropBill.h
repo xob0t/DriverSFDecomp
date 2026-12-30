@@ -155,15 +155,11 @@ public:
 
     __forceinline GebiResourceWrapper() : m_data(NULL) {}
 
-    virtual void vslot00() {}
+    virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
-    virtual void vslot08() {}
+    virtual void UnloadAndDispatchRemove();
     virtual void vslot0C() {}
-    virtual void vslot10() {}
-
-    uint32_t GetType();
-    void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
-    void UnloadAndDispatchRemove();
+    virtual uint32_t GetType();
 };
 
 class GebiProvider : public ResourceProviderBase<GebiResourceWrapper, 19, 30> {
@@ -182,15 +178,11 @@ public:
 
     __forceinline GrtdResourceWrapper() : m_data(NULL) {}
 
-    virtual void vslot00() {}
+    virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
-    virtual void vslot08() {}
+    virtual void UnloadAndDispatchRemove();
     virtual void vslot0C() {}
-    virtual void vslot10() {}
-
-    uint32_t GetType();
-    void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
-    void UnloadAndDispatchRemove();
+    virtual uint32_t GetType();
 };
 
 class GrtdProvider : public ResourceRegistry {
@@ -205,11 +197,17 @@ public:
 // =========================================================================
 
 struct VsctRecord {
-    uint16_t spoolId;     // +0x00
-    uint8_t  vehicleType; // +0x02
-    uint8_t  occupantRig; // +0x03
-    uint16_t reserved;    // +0x04
-    char     name[16];    // +0x06
+    uint16_t spoolId;      // +0x00
+    uint8_t  vehicleType;  // +0x02
+    uint8_t  occupantRig;  // +0x03
+    uint16_t reserved;     // +0x04
+    char     name[16];     // +0x06
+    uint8_t  nameNul;      // +0x16
+    uint8_t  const17;      // +0x17
+    uint8_t  shiftUp;      // +0x18
+    uint8_t  shiftDown;    // +0x19
+    uint8_t  isAutomatic;  // +0x1A
+    uint8_t  category;     // +0x1B
 };
 
 class LuaVehicleAvailabilityHelper {
@@ -289,10 +287,7 @@ public:
     PropLuaWatchNode *PushBack(const PropLuaWatchEntry *val);
 };
 
-class IPropSystemListener {
-public:
-    virtual ~IPropSystemListener() {}
-};
+#include "common/IPropSystemListener.h"
 
 struct ListenerUserData {
     void *ptr;
@@ -405,9 +400,10 @@ public:
 
 #include "world/AnodChunk.h"
 
-class AnodResourceWrapper : public IResourceWrapper {
+class AnodResourceWrapper {
 public:
-    void *m_data; // +0x04
+    void *m_vftable; // +0x00
+    void *m_data;    // +0x04
 
     uint32_t GetType();
 };
@@ -467,5 +463,22 @@ PROP_BILL_STATIC_ASSERT(sizeof(((PropLuaWatchPool *)0)->m_nodes) == 0x2000, asse
 PROP_BILL_STATIC_ASSERT(sizeof(PropLuaWatchPool) == 0x2018, assert_watch_pool);
 PROP_BILL_STATIC_ASSERT(sizeof(PropLuaWatchManager) == 0x2020, assert_watch_manager);
 #undef PROP_BILL_STATIC_ASSERT
+
+#define DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(cond, name) typedef char dsf_chunk_prov_prop_bill_sa_##name[(cond) ? 1 : -1]
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(sizeof(BillChunkEntry) == 0x20, BillChunkEntry_size);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(BillChunkEntry, m_pos) == 0, BillChunkEntry_m_pos);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(BillChunkEntry, m_id) == 0x10, BillChunkEntry_m_id);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(sizeof(PropSystemListenerArray) == 0x10C, PropSystemListenerArray_size);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(GebiChunkHeader, m_offset04) == 4, GebiChunkHeader_m_offset04);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(GebiChunkHeader, m_flags0C) == 0x0C, GebiChunkHeader_m_flags0C);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(GebiChunkHeader, m_offset20) == 0x20, GebiChunkHeader_m_offset20);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(GebiChunkHeader, m_offset24) == 0x24, GebiChunkHeader_m_offset24);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(GebiChunkHeader, m_offset28) == 0x28, GebiChunkHeader_m_offset28);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, spoolId) == 0, VsctRecord_spoolId);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, vehicleType) == 2, VsctRecord_vehicleType);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, occupantRig) == 3, VsctRecord_occupantRig);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, name) == 6, VsctRecord_name);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(PropHandle, m_activeFlag) == 0x0C, PropHandle_m_activeFlag);
+#undef DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CHUNK_PROVIDERS_PROP_BILL_H

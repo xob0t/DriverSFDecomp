@@ -1,4 +1,6 @@
 #include <string.h>
+#include "vehicle/VehicleSpecMathCore.h"
+#include "common/SafeString.h"
 #include "vehicle/VehicleSpecVsct.h"
 
 inline void *operator new(size_t, void *p) { return p; }
@@ -14,7 +16,6 @@ extern void __cdecl VehicleSpec_GetModelNameOrUnknown(uint32_t modelId, char *ds
 extern "C" {
     void GameAllocator_Free(void *ptr);
     int __cdecl Game_Snprintf(char *dst, uint32_t size, const char *fmt, ...);
-    void Str_CatSafe(char *dst, uint32_t dstSize, const char *src);
     void *HavokShapeContainer_GetShape(void *container, int32_t shapeIndex);
     void VehicleShaderVariant_CopyRange(const VehicleShaderVariant *first, const VehicleShaderVariant *last, VehicleShaderVariant *dest);
 }
@@ -548,4 +549,201 @@ float Math_PowIntFloat(float x, int32_t y) {
 // FUNCTION: DRIVER 0x008915F0
 float DashGaugesSlot::GetNeedleValue(int32_t index) const {
     return m_needleValues[index - 1];
+}
+
+#pragma intrinsic(memset)
+
+namespace {
+
+static __forceinline Vec4f GetRowCopy(const Vec4f &r) {
+    return r;
+}
+
+static __forceinline float Dot4_XYZW(const AIVec4 &s, const AIVec4 &a) {
+    return s.x * a.x + s.y * a.y + s.z * a.z + s.w * a.w;
+}
+
+} // namespace
+
+// FUNCTION: DRIVER 0x0088BD10
+void VehicleSpecConfigExt::InitHandlingHeaderDefaults() {
+    m_byte_2950 = 0;
+    memset(m_bytes_2951, 0xFF, sizeof(m_bytes_2951));
+    memset(m_u32s_2954, 0, sizeof(m_u32s_2954));
+}
+
+// FUNCTION: DRIVER 0x0088C150 SIZE 0x4B
+void VehicleSpecConfigExt::SelectShaderVariantsBySeed(VehicleVariantSelection *outSel, uint32_t seed) const {
+    outSel->m_count = 0;
+    for (uint32_t i = 0; i < m_variantGroups.m_count; ++i) {
+        uint8_t *slot = outSel->m_indices + outSel->m_count;
+        if (slot != 0) {
+            *slot = static_cast<uint8_t>(seed % m_variantGroups.m_groups[i].m_count);
+        }
+        ++outSel->m_count;
+    }
+}
+
+// FUNCTION: DRIVER 0x0088C650
+void VehicleVariantSelection::ResizeFill(uint32_t newCount, const uint8_t *fillVal) {
+    if (newCount < m_count) {
+        // POD elements require no destruction
+    } else if (newCount > m_count) {
+        uint8_t *dst = m_indices + m_count;
+        uint8_t *end = m_indices + newCount;
+        for (; dst != end; ++dst) {
+            if (dst != 0) {
+                *dst = *fillVal;
+            }
+        }
+    }
+    m_count = newCount;
+}
+
+// FUNCTION: DRIVER 0x0088C770 SIZE 0xAC
+bool8_t __cdecl VehicleSpec_IsNodeExteriorBodyPart(int32_t nodeType, uint32_t nodeSubtype) {
+    switch (nodeType) {
+    case 1:
+        switch (nodeSubtype) {
+        case 0x05:
+        case 0x0A:
+        case 0x0B:
+        case 0x0F:
+        case 0x24:
+        case 0x26:
+        case 0x27:
+        case 0x2E:
+        case 0x2F:
+        case 0x30:
+        case 0x31:
+        case 0x48:
+        case 0x49:
+        case 0x50:
+        case 0x51:
+        case 0x73:
+        case 0x7C:
+            return 1;
+        default:
+            break;
+        }
+        break;
+    default:
+        break;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00891EA0
+void __cdecl Vec4_AddScaledProjection(AIVec4 *dst, const AIVec4 *src, const AIVec4 *axis, float scale) {
+    float dot = Dot4_XYZW(*src, *axis);
+    float k = dot * scale;
+    *dst = *dst + (*axis * k);
+}
+
+// FUNCTION: DRIVER 0x00891F60
+void __cdecl Vec4_AddAsymmetricProjection(AIVec4 *dst, const AIVec4 *src, const AIVec4 *axis, float posScale, float negScale) {
+    float dot = Dot4_XYZW(*src, *axis);
+    if (dot > 0.0f) {
+        negScale = posScale;
+    }
+    dot *= negScale;
+    *dst = *dst + (*axis * dot);
+}
+
+// FUNCTION: DRIVER 0x00896360
+void Mat3x4BasisOps::TransposeBasis(const Mat34f *src) {
+    Vec4f c2a = GetRowCopy(src->row2);
+    Vec4f c0a = GetRowCopy(src->row0);
+    Vec4f c2b = GetRowCopy(src->row2);
+    Vec4f c0b = GetRowCopy(src->row0);
+
+    Vec4f r0;
+    {
+        Vec4f c1 = GetRowCopy(src->row1);
+        r0.x = c0a.x;
+        r0.y = c1.x;
+        r0.z = c2a.x;
+        r0.w = 0.0f;
+    }
+
+    Vec4f r1;
+    {
+        Vec4f c1 = GetRowCopy(src->row1);
+        r1.x = c0a.y;
+        r1.y = c1.y;
+        r1.z = c2a.y;
+        r1.w = c1.w;
+    }
+
+    Vec4f r2;
+    {
+        Vec4f c1 = GetRowCopy(src->row1);
+        r2.x = c0b.z;
+        r2.y = c1.z;
+        r2.z = c2b.z;
+        r2.w = c1.w;
+    }
+
+    row0 = r0;
+    row1 = r1;
+    row2 = r2;
+}
+
+// FUNCTION: DRIVER 0x00898F40
+int32_t __cdecl VehicleModelData_ComputeTotalSize(const VehicleModelDataHeader *header) {
+    uint32_t size = 0x60;
+    size += static_cast<uint32_t>(header->m_nodeCount) * 0x50u;
+    size += header->m_count2B * 0xB0;
+    size += header->m_count24 * 0x40;
+    size += header->m_count32 * 0x40;
+    size += header->m_count52 * 0x20;
+    size += header->m_count50 * 0x20;
+    size += header->m_count28 * 0x20;
+    size += header->m_count30 * 0x30;
+    size += header->m_count2C * 0x30;
+    size += header->m_count2A * 0x30;
+    size += header->m_count29 * 0x30;
+    size += header->m_count36 * 0x10;
+    size += header->m_count2E * 0x10;
+    size += header->m_count2D * 0x10;
+    size += header->m_count26 * 0x10;
+    size += header->m_sectionSize20;
+    size += header->m_sectionSize1C;
+    size += header->m_sectionSize18;
+    return static_cast<int32_t>(size);
+}
+
+// FUNCTION: DRIVER 0x00899030
+void __cdecl VehicleShaderVariants_ApplyToMaterial(
+    const VehicleVariantSelection *sel,
+    const VehicleShaderVariantGroupData *variantGroups,
+    ShaderParamBlock *materialParamBlock) {
+    const uint8_t *it = sel->m_indices;
+    const uint8_t *end = sel->m_indices + sel->m_count;
+    const VehicleShaderVariantGroupData *group = variantGroups;
+    for (; it != end; ++it) {
+        const VehicleShaderVariantData &variant = group->m_variants[*it];
+        const VehicleShaderVariantParam *pEnd = variant.m_params + variant.m_paramCount;
+        for (const VehicleShaderVariantParam *p = variant.m_params; p != pEnd; ++p) {
+            switch (p->m_paramType) {
+            case 3: {
+                Vec4f v = MakeVec4f(p->m_value.x, p->m_value.y, p->m_value.z, p->m_value.w);
+                uint32_t idx = materialParamBlock->count;
+                ShaderParamKey *key = &materialParamBlock->keys_array[idx];
+                ShaderParamValue *val = &materialParamBlock->values_array[idx];
+                memcpy(val, &v, sizeof(v));
+                key->type = 3;
+                key->id = p->m_nameHash;
+                ++materialParamBlock->count;
+                break;
+            }
+            case 1:
+                materialParamBlock->AddScalar(&p->m_nameHash, p->m_value.x);
+                break;
+            default:
+                break;
+            }
+        }
+        ++group;
+    }
 }

@@ -14,15 +14,7 @@ inline void * __cdecl operator new(size_t, void *p) {
 inline void __cdecl operator delete(void *, void *) {
 }
 
-template <typename T>
-struct IsTrivialDtor {
-    static const bool value = __has_trivial_destructor(T);
-};
-
-template <typename T>
-struct IsTrivialDtor<T *> {
-    static const bool value = true;
-};
+#include "network/IsTrivialDtor.h"
 
 // =========================================================================
 // Helper Value Types
@@ -52,46 +44,22 @@ struct TrafficVehicleId {
 // Intrusive Fixed-Pool Doubly-Linked List
 // =========================================================================
 
-template <typename T>
-struct PoolNode {
-    PoolNode<T> *prev;  // +0x00 (also next-free when on free list)
-    PoolNode<T> *next;  // +0x04
-    T            value; // +0x08
-};
+#include "network/NetReplicatedBase.h"
 
-template <typename T>
-struct PoolListBase {
-    PoolNode<T> *prev; // +0x00
-    PoolNode<T> *next; // +0x04
-};
-
-struct NoInitTag {};
-
-template <typename T, int Capacity>
-struct PoolStorageBase {
-    PoolNode<T> *pool_free_head;  // +0x00
-    uint32_t     free_count;      // +0x04
-    uint32_t     active_count;    // +0x08
-    uint8_t      storage[Capacity * sizeof(PoolNode<T>)]; // +0x0C
-
-    PoolStorageBase()
-        : pool_free_head(reinterpret_cast<PoolNode<T> *>(storage))
-        , free_count(0)
-        , active_count(0) {}
-
-    PoolStorageBase(const NoInitTag *) {}
-};
+template <typename T> struct SnoPoolIter;
 
 template <typename T, int Capacity>
 struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListBase<T> {
     typedef PoolNode<T> Node;
+    typedef SnoPoolIter<T> Iter;
 
     __forceinline FixedPoolListTU20() : PoolStorageBase<T, Capacity>() {
         this->next = End();
         this->prev = End();
     }
 
-    __forceinline FixedPoolListTU20(const NoInitTag *tag) : PoolStorageBase<T, Capacity>(tag) {}
+    FixedPoolListTU20(PoolNoInitTag tag);
+    void InitEmpty();
 
     // External non-inline copy ctor (matches NetComponentList_CopyConstruct 0x007A29E0)
     FixedPoolListTU20(const FixedPoolListTU20 &src);
@@ -110,7 +78,10 @@ struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListB
     __forceinline Node *End() { return reinterpret_cast<Node *>(&this->prev); }
     __forceinline const Node *End() const { return reinterpret_cast<const Node *>(&this->prev); }
 
+    Node *AllocNode(const T &val);
     __declspec(noinline) void PushBack(const T &val);
+    void PushFront(const T &val);
+    void SpliceNode(Iter insertBefore, FixedPoolListTU20 &srcList, Iter node);
 
     __forceinline void PushBackInline(const T &val) {
         Node *node = this->pool_free_head;
@@ -130,6 +101,8 @@ struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListB
         this->prev->next = node;
         this->prev = node;
     }
+
+    void PushBackWithTail(Node *&tail, Node *end, const T &val);
 
     __forceinline void ReturnToFreeList(Node *node) {
         node->prev = this->pool_free_head;
@@ -156,6 +129,9 @@ struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListB
 
 class ScriptedBuffer {
 public:
+    uint8_t m_pad_00[0xE8];
+
+    ~ScriptedBuffer();
     void StartReading();
     void StopReading();
     void PopBytes(char *outBuf, uint32_t maxLen);
@@ -169,16 +145,7 @@ public:
     uint32_t PopUInt32();
 };
 
-class ScriptedBufferContainer {
-public:
-    ScriptedBufferContainer();
-    virtual ~ScriptedBufferContainer();
-
-    void GetBuffer(ScriptedBuffer *&outBuf, uint8_t bufferIdx);
-    void DeserializeAllSlots(NetBitStream *stream);
-
-    int8_t m_bufferPoolIndices[24]; // +0x04
-};
+// ScriptedBufferContainer provided by network/NetReplicatedBase.h
 
 class PhysicsVehicle;
 
@@ -211,11 +178,7 @@ struct OrphanageService {
     IOrphanage *m_impl; // +0x00
 };
 
-class NetZSessionManager {
-public:
-    uint8_t m_pad_00[0x179];
-    bool8_t m_bShuttingDown; // +0x179
-};
+#include "network/NetZSessionManager.h"
 
 class OnlineSessionBaseManager {
 public:
@@ -232,22 +195,30 @@ class SNVEventSyncComponent;
 
 class SNVPhysicsSyncComponentMgr {
 public:
+    ~SNVPhysicsSyncComponentMgr();
     void UnregisterComponent(SNVPhysicsSyncComponent *comp);
 };
 
 class SNVEventSyncComponentMgr {
 public:
+    ~SNVEventSyncComponentMgr();
     void ReleaseComponent(SNVEventSyncComponent *comp);
 };
+
+class NetMsgBase;
 
 class NetworkController {
 public:
     void RegisterObjectManager(ObjPtrHandle<NetObjectMgrBase> mgr);
     void UnregisterObjectManager(uint8_t typeTag);
     void UnregisterObjectByPointer(NetReplicatedObject *obj);
+    void DestroyObjectImmediate(NetReplicatedObject *obj);
     void DestroyObjectQueued(NetReplicatedObject *obj);
     void MigrateSNOToLocal(int32_t snoId);
     void CreateLocalObject(uint8_t typeTag, NetReplicatedObject *obj, bool8_t flag);
+    void DBGSendMSG(void *packet, uint32_t reliability, uint32_t targetPlayerId);
+    void DBGSendMSG(NetMsgBase *msg, int32_t flags, uint8_t targetPlayerId);
+    void DBGSendMSG(const void *msg, bool reliable, uint8_t targetPlayer);
 };
 
 class Engine {
@@ -308,27 +279,13 @@ extern void __cdecl CallLuaFunction(const char *funcName, const char *fmt, ...);
 // Shared Virtual Base (ICF-folded base vtable 0x00EA5C30)
 // =========================================================================
 
-class INetBase {
-public:
-    virtual ~INetBase() {}
-};
+#include "network/INetBase.h"
 
 // =========================================================================
 // NetComponent / NetReplicatedObject / SNO / SNV
 // =========================================================================
 
-class NetComponent {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void vslot0C() = 0;
-    virtual void SetNetId(int32_t netId) = 0;          // +0x10
-    virtual void vslot14() = 0;
-    virtual void SetIsLocal(bool8_t isLocal) = 0;      // +0x18
-
-    NetReplicatedObject *m_owner; // +0x04
-};
+// NetComponent provided by network/NetReplicatedBase.h
 
 class SNVPhysicsSyncComponent : public NetComponent {
 public:
@@ -366,17 +323,17 @@ public:
     // Primary table 0x00E2D2F0. NetComponent has a separate setter layout.
     virtual void SetIsLocal(bool8_t isLocal);                                          // +0x04
     virtual void SetNetId(int32_t netId);                                              // +0x08
-    virtual bool8_t vslot0C(void *station, float distance);                            // +0x0C
-    virtual bool8_t vslot10(void *station, float distance);                            // +0x10
-    virtual void SetMigrationType(uint32_t migrationType);                             // +0x14
-    virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream) = 0; // +0x18
-    virtual void UnpackUpdate(NetBitStream *stream) = 0;                               // +0x1C
-    virtual bool8_t vslot20(int32_t mode, void *context);                              // +0x20
-    virtual void vslot24(void *station, int32_t mode, NetBitStream *stream) = 0;       // +0x24
-    virtual Vec4f GetPosition() const = 0;                                             // +0x28
-    virtual void AttachComponent(ObjPtrHandle<NetComponent> comp);                     // +0x2C
-    virtual void DetachComponent(ObjPtrHandle<NetComponent> comp);                     // +0x30
-    virtual ObjPtrHandle<NetComponent> vslot34(int32_t compType) const;                // +0x34
+    virtual bool8_t ShouldExcludeFromReplication(void *station, float distance) { return 0; } // +0x0C
+    virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 0; }     // +0x10
+    virtual void SetMigrationType(uint32_t migrationType);                                    // +0x14
+    virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream) = 0;        // +0x18
+    virtual void UnpackUpdate(NetBitStream *stream) = 0;                                      // +0x1C
+    virtual bool8_t ShouldSerializeMode(int32_t mode, void *context) { return 0; }            // +0x20
+    virtual void PackInitialState(void *station, int32_t mode, NetBitStream *stream) = 0;     // +0x24
+    virtual Vec4f GetPosition() const = 0;                                                    // +0x28
+    virtual void AttachComponent(ObjPtrHandle<NetComponent> comp);                            // +0x2C
+    virtual void DetachComponent(ObjPtrHandle<NetComponent> comp);                            // +0x30
+    virtual ObjPtrHandle<NetComponent> GetComponentConst(int32_t compType) const { return ObjPtrHandle<NetComponent>(); } // +0x34
     virtual ObjPtrHandle<NetComponent> GetComponent(int32_t compType);                 // +0x38
 
     __forceinline void SetIsLocalInline(bool8_t isLocal) {
@@ -399,12 +356,12 @@ public:
 
     // Primary table 0x00E2D488 inherits SetNetId and SetMigrationType.
     virtual void SetIsLocal(bool8_t isLocal);
-    virtual bool8_t vslot0C(void *station, float distance);
-    virtual bool8_t vslot10(void *station, float distance);
+    virtual bool8_t ShouldExcludeFromReplication(void *station, float distance) { return 0; }
+    virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 1; }
     virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream);
     virtual void UnpackUpdate(NetBitStream *stream);
-    virtual bool8_t vslot20(int32_t mode, void *context);
-    virtual void vslot24(void *station, int32_t mode, NetBitStream *stream);
+    virtual bool8_t ShouldSerializeMode(int32_t mode, void *context) { return 0; }
+    virtual void PackInitialState(void *station, int32_t mode, NetBitStream *stream) {}
     virtual Vec4f GetPosition() const;
 
     void SetInitialised();
@@ -456,13 +413,13 @@ public:
     ObjPtrHandle<SNVEventSyncComponent> GetEventSyncComponent();
     __declspec(noinline) void DetachAndReleaseComponents();
     virtual void SetIsLocal(bool8_t isLocal);
-    virtual bool8_t vslot0C(void *station, float distance);
-    virtual bool8_t vslot10(void *station, float distance);
+    virtual bool8_t ShouldExcludeFromReplication(void *station, float distance);
+    virtual bool8_t ShouldReplicateToStation(void *station, float distance);
     virtual void SetMigrationType(uint32_t migrationType);
     virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream);
     virtual void UnpackUpdate(NetBitStream *stream);
-    virtual bool8_t vslot20(int32_t mode, void *context);
-    virtual void vslot24(void *station, int32_t mode, NetBitStream *stream);
+    virtual bool8_t ShouldSerializeMode(int32_t mode, void *context);
+    virtual void PackInitialState(void *station, int32_t mode, NetBitStream *stream);
     virtual Vec4f GetPosition() const;
 };
 
@@ -566,6 +523,18 @@ DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(SNVPeerSyncEntry, value) == 8, SNVPeerSy
 DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNV) == 0x138, SNV_size);
 DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(NetObjectMgrBase) == 0x24, NetObjectMgrBase_size);
 DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNOMgr) == 0x2A68, SNOMgr_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(NetZSessionManager, m_bShuttingDown) == 0x179, NetZSessionManager_m_bShuttingDown);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_onlineSessionActive) == 0x3C, OnlineSessionBaseManager_m_onlineSessionActive);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_orphanageManager) == 0x148, Engine_m_orphanageManager);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_netzSessionManager) == 0x57C, Engine_m_netzSessionManager);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_netzNetworkController) == 0x588, Engine_m_netzNetworkController);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseManager) == 0x630, Engine_m_onlineSessionBaseManager);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_snvManager) == 0x658, Engine_m_snvManager);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_snoManager) == 0x65C, Engine_m_snoManager);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_snvPhysicsSyncComponentMgr) == 0x7C4, Engine_m_snvPhysicsSyncComponentMgr);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(offsetof(Engine, m_snvEventSyncComponentMgr) == 0x7C8, Engine_m_snvEventSyncComponentMgr);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(SNVMgr) == 0x503C, SNVMgr_size);
+DSF_SNO_SNV_MGRS_STATIC_ASSERT(sizeof(ScriptedBuffer) == 0xE8, ScriptedBuffer_size);
 #undef DSF_SNO_SNV_MGRS_STATIC_ASSERT
 
 #endif // DSF_SPIKE_TU20_SNO_SNV_MANAGERS_H

@@ -90,14 +90,14 @@ static void test_zap_reconstructions(void) {
     /* 6. CityLockManager_InsideLockedArea (0x007D2180) */
     dsf_CityLockManager clm;
     memset(&clm, 0, sizeof(clm));
-    clm.boundary_distance = -5.0f;
+    clm.boundary_distance_metric = -5.0f;
     assert(dsf_city_lock_is_point_permitted(&clm)); /* disabled -> allowed */
     clm.city_lock_enabled = 1u;
     clm.boundary_active = 1u;
     assert(!dsf_city_lock_is_point_permitted(&clm)); /* negative distance -> locked */
-    clm.boundary_distance = 0.0f;
+    clm.boundary_distance_metric = 0.0f;
     assert(!dsf_city_lock_is_point_permitted(&clm)); /* > 0.0f strict */
-    clm.boundary_distance = 12.5f;
+    clm.boundary_distance_metric = 12.5f;
     assert(dsf_city_lock_is_point_permitted(&clm));
 
     /* 7. Transition task ClassFactory selector (0xBE..0xC2) — incl. Audit A1-04 (0,0) & (5,5) regressions */
@@ -198,7 +198,7 @@ static void test_replay_reconstructions(void) {
     size_t consumed = dsf_replay_event_read(ev_buf, written, &env, &out_pay);
     assert(consumed == written);
     assert(env.client_id == 0x000Bu && env.flags == 1u && fabsf(env.timestamp - 12.5f) < 1e-6f);
-    assert(env.payload_size == sizeof(payload) && env.reserved == 0u);
+    assert(env.payload_size == sizeof(payload) && env.next == 0u);
     assert(memcmp(out_pay, payload, sizeof(payload)) == 0);
     assert(dsf_replay_event_read(ev_buf, written - 1u, &env, &out_pay) == 0u); /* truncated */
 
@@ -264,7 +264,7 @@ static void test_profile_reconstructions(void) {
 
     /* Audit A2-010 regression: default audio volumes = 0x46 (70%) and Section 7 +0x128..+0x12B = 1 */
     assert(blob.s1_audio_volumes[0] == 0x46 && blob.s1_audio_volumes[3] == 0x46);
-    assert(blob.s2_misc[0] == 0x46u);
+    assert(blob.brightness_level == (int8_t)0x46);
     assert(blob.s7_data[0x128] == 1u && blob.s7_data[0x12B] == 1u);
 
     /* Progression flag lookup/mutation across tables + Audit A2-006/A2-007 hole-scanning regressions */
@@ -420,7 +420,7 @@ static void test_band2_vehicle_helpers(void) {
     assert(fabsf(dsf_gv_clamp_performance(5.0f) - 2.0f) < 1e-6f);
 
     /* 4-seat occupant bitfield (+0x5D4, init 0x0F00) */
-    gv.occupant_seat_flags = 0x0F00u | (1u << 4);
+    gv.occupant_slot_flags = 0x0F00u | (1u << 4);
     assert(dsf_gv_occupant_is_visible(&gv, 0) && dsf_gv_occupant_is_visible(&gv, 3));
     assert(!dsf_gv_occupant_is_visible(&gv, 4));
     assert(dsf_gv_occupant_has_saved_backup(&gv, 0));
@@ -515,7 +515,7 @@ static void test_band6_profile_and_aibt(void) {
     assert(DSF_PROF_IO_UNINITIALIZED == 0 && DSF_PROF_IO_IDLE == 3);
     static dsf_ProfileBlob pblob;
     dsf_profile_init_defaults(&pblob);
-    assert(pblob.s3_controllers[0x3C] == 1u && pblob.s3_controllers[0x7C] == 1u);
+    assert(pblob.controller_configs[0]._pad_05[0x37] == 1u && pblob.controller_configs[1]._pad_05[0x37] == 1u);
     dsf_ProfileDateTime s7_dt;
     memcpy(&s7_dt, pblob.s7_data + 0x100u, sizeof(s7_dt));
     assert(s7_dt.year == 1970u && s7_dt.month == 1u && s7_dt.day == 1u && s7_dt.day_of_week == 4u);

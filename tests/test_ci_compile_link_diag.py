@@ -838,6 +838,137 @@ class PipelineTests(unittest.TestCase):
                 rec = kb.unresolved(name, {self.tu: [dict(target=va)]}, {})
                 self.assertEqual((rec["estimated_owner"], rec["ownership_reason"]), expected)
 
+    def test_paired_reloc_ownership_refinement_positive_and_negative(self):
+        import verify_relocs as vr
+        from ci_reloc_evidence import join_reloc_evidence
+        (self.root / "builds/pc-1.04.json").write_text(json.dumps(dict(sha256="ab")))
+        # Extend symbols & atlas: native function, confirmed UbisoftGear middleware, unconfirmed middleware.
+        (self.root / "symbols/functions.jsonl").write_text("\n".join([
+            json.dumps(dict(va="0x00403000", name="Engine_Read", kind="function", subsystem="TU-01:Engine")),
+            json.dumps(dict(va="0x00404100", name="GearPool20_GetBank", kind="function", subsystem="TU-39:UbisoftGear")),
+            json.dumps(dict(va="0x00404200", name="ZapComponentBase_Init", kind="function", subsystem="TU-29:Zap")),
+            json.dumps(dict(va="0x00598590", name="Shared_EmptyReturn", kind="function", subsystem="TU-09:Shared")),
+        ]) + "\n", encoding="utf8")
+        (self.root / "builds/tu-atlas.jsonl").write_text("\n".join([
+            json.dumps(dict(start_va="0x00403000", end_va="0x00404000", band_id="TU-01", category="reflections-engine")),
+            json.dumps(dict(start_va="0x00404000", end_va="0x00405000", band_id="TU-29", category="middleware")),
+            json.dumps(dict(start_va="0x00590000", end_va="0x005A0000", band_id="TU-09", category="reflections-engine")),
+        ]) + "\n", encoding="utf8")
+        # Build COFF with a vtable section holding 6 slots (no COFF-recovered targets).
+        vtable = "??_7Sample@@6B@"
+        syms = [
+            UNDEFINED,                           # 0x00: corroborated unique_name_candidate -> internal
+            "?GetBank@?$GearPool@$0BE@@@UAEPAXH@Z",  # 0x04: corroborated name_only UbisoftGear -> external
+            "?Init@ZapComponentBase@@UAEXXZ",    # 0x08: corroborated unconfirmed middleware -> stays unknown
+            "?Empty@Sample@@UAEXXZ",             # 0x0C: corroborated shared_empty_return -> stays unknown
+            "?AddrOnly@Sample@@UAEXXZ",          # 0x10: address_only (ICF/unverified) -> stays unknown
+            "?Contradicted@Sample@@UAEXXZ",      # 0x14: contradicted candidate -> stays unknown
+        ]
+        # Add unique candidate row for Contradicted pointing to 0x00403000 while reloc observes 0x00403100.
+        with (self.root / "symbols/functions.jsonl").open("a", encoding="utf8") as stream:
+            stream.write(json.dumps(dict(va="0x00403080", name="Sample_Contradicted", kind="function")) + "\n")
+        self.batch["analysis_sha256"] = ci.analysis_hashes(self.root)
+        tu = self.batch["units"][1]
+        tu["coff"] = dict(
+            sections=[
+                dict(index=1, name=".text", size=5, flags=0x1000, relocations=0, selection="NODUPLICATES",
+                     checksum=1, key=DEFINED),
+                dict(index=2, name=".rdata", size=24, flags=0x1000, relocations=6, selection="ANY",
+                     checksum=2, key=vtable),
+            ],
+            definitions=[
+                dict(name=DEFINED, section=1, value=0, binding="external", function=True),
+                dict(name=vtable, section=2, value=0, binding="external", function=False),
+            ],
+            undefined={s: [dict(section=2, section_offset=i * 4, type=6)] for i, s in enumerate(syms)},
+            alternatename={}, weak={},
+        )
+        lines = [f"unit0001.obj : error LNK2001: unresolved external symbol {s}" for s in syms]
+        lines.append(f"probe.dll : fatal error LNK1120: {len(syms)} unresolved externals")
+        self.batch["link"]["log"] = "\n".join(lines)
+        slot_vas = [0x00403000, 0x00404100, 0x00404200, 0x00598590, 0x00403000, 0x00403100]
+        pe_bytes = b"".join(struct.pack("<I", v) for v in slot_vas).hex()
+        vtable_ref = vr.Site(
+            self.tu, 0x402000, 0x402001, vtable, 6, 0, 0x00E00000, ".rdata",
+            kind="vtable", owner=DEFINED, owner_file=self.tu, owner_va=0x402000,
+            owner_section=1, owner_offset=0, owner_scope="", binding_scope="",
+            evidence="vtable DB",
+        ).as_dict()
+        vtable_ref["providers"] = [dict(
+            file=self.tu, section=2, offset=0, symbol=vtable, scope="", size=24,
+            base="0x00E00000", slots=[f"0x{0x00E00000 + i * 4:08X}" for i in range(len(syms))],
+            status="unproven", error="", payload=dict(obj="00" * 24, pe=pe_bytes),
+        )]
+        vtable_ref["payload"] = vtable_ref["providers"][0]["payload"]
+        def slot_obs(idx, target_va, *, evidence="function DB"):
+            return vr.Site(
+                self.tu, 0x402000, 0x00E00000 + idx * 4, syms[idx], 6, 0, target_va, ".text",
+                source="vtable", kind="function_pointer", owner=vtable, owner_file=self.tu,
+                owner_va=0x00E00000, owner_section=2, owner_offset=0, owner_scope="",
+                binding_scope="", evidence=evidence,
+            ).as_dict()
+        raw = dict(
+            verifier_version=vr.VERIFIER_VERSION,
+            input_digest=vr.input_digest(self.root, [self.tu], "ab"),
+            functions={"0x00402000": dict(file=self.tu, code_sites=1, vtable_deps=["0x00E00000"],
+                                          verified=1, unproven=0, failed=0, status="unproven")},
+            summary=dict(sha256="ab", units=1, functions=1, sites=7,
+                         counts=dict(vtable=dict(verified=1), vtable_slot=dict(verified=4, unproven=2))),
+            sites=[
+                vtable_ref,
+                slot_obs(0, 0x00403000),
+                slot_obs(1, 0x00404100),
+                slot_obs(2, 0x00404200),
+                slot_obs(3, 0x00598590),
+                slot_obs(4, 0x00403000, evidence=""),
+                slot_obs(5, 0x00403100, evidence=""),
+            ],
+        )
+        saved = self.root / "audit.json"
+        saved.write_text(json.dumps(raw), encoding="utf8")
+        self.assertEqual(self.invoke("--reloc-audit", str(saved)), 0)
+        paired = json.loads((self.out / "report.json").read_bytes())
+        # Positive upgrades:
+        self.assertEqual((paired["unresolved"][syms[0]]["estimated_owner"], paired["unresolved"][syms[0]]["ownership_reason"]),
+                         ("internal", "registered_engine_or_data"))
+        self.assertEqual((paired["unresolved"][syms[1]]["estimated_owner"], paired["unresolved"][syms[1]]["ownership_reason"]),
+                         ("external", "middleware_symbol"))
+        # COFF evidence/targets/coverage remain untouched so validate_baseline passes:
+        self.assertEqual(paired["unresolved"][syms[0]]["evidence"], "unique_name_candidate")
+        self.assertEqual(paired["unresolved"][syms[1]]["evidence"], "name_only")
+        self.assertEqual(paired["unresolved"][syms[1]]["targets"], [])
+        ci.validate_baseline(paired)
+        # Negative holds stay unknown:
+        for idx in (2, 3, 4, 5):
+            with self.subTest(held=syms[idx]):
+                self.assertEqual(paired["unresolved"][syms[idx]]["estimated_owner"], "unknown")
+        self.assertEqual(paired["summary"]["estimated_ownership"]["internal"]["names"], 1)
+        self.assertEqual(paired["summary"]["estimated_ownership"]["external"]["names"], 1)
+        self.assertEqual(paired["summary"]["estimated_ownership"]["unknown"]["names"], 4)
+        # Re-joining produces identical relocation_evidence totals (dashboard parity):
+        rejoined = join_reloc_evidence(paired, raw)
+        self.assertEqual(rejoined["summary"], paired["relocation_evidence"]["summary"])
+        # Replaying without --reloc-audit reverts to pure COFF-only unknown:
+        self.assertEqual(self.invoke(), 0)
+        plain = json.loads((self.out / "report.json").read_bytes())
+        self.assertEqual(plain["unresolved"][syms[0]]["estimated_owner"], "unknown")
+        self.assertEqual(plain["unresolved"][syms[1]]["estimated_owner"], "unknown")
+        # Unjoined verifier observations block all ownership refinement:
+        bad_raw = deepcopy(raw)
+        bad_raw["sites"].append(slot_obs(0, 0x00403000))
+        bad_raw["sites"][-1]["va"] = "0x00E00018"
+        bad_raw["sites"][0]["providers"][0]["slots"].append("0x00E00018")
+        bad_raw["sites"][0]["providers"][0]["size"] = 28
+        bad_raw["sites"][0]["providers"][0]["payload"] = dict(
+            obj="00" * 28, pe=pe_bytes + struct.pack("<I", 0x00403000).hex())
+        bad_raw["sites"][0]["payload"] = bad_raw["sites"][0]["providers"][0]["payload"]
+        bad_raw["summary"]["sites"] = 8
+        bad_raw["summary"]["counts"]["vtable_slot"]["verified"] = 5
+        saved.write_text(json.dumps(bad_raw), encoding="utf8")
+        self.assertEqual(self.invoke("--reloc-audit", str(saved)), 1)
+        blocked = json.loads((self.out / "report.json").read_bytes())
+        self.assertEqual(blocked["unresolved"][syms[0]]["estimated_owner"], "unknown")
+        self.assertEqual(blocked["unresolved"][syms[1]]["estimated_owner"], "unknown")
     def test_compact_dashboard_baseline_is_actionable_before_ssh(self):
         compact = dict(collisions={}, unresolved={}, tus={}, headers={})
         with self.assertRaisesRegex(ValueError, "full CI report.json"):

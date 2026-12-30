@@ -534,3 +534,47 @@ PlayerAnalysisChannel::PlayerAnalysisChannel(const PlayerAnalysisChannel &rhs)
       m_ignoredVehicleRoles(rhs.m_ignoredVehicleRoles),
       m_positiveGainScale(rhs.m_positiveGainScale) {
 }
+
+// ===========================================================================
+// Consolidated from 000F07F0/resume30 (0x007F2B90, 0x007F5F30)
+// ===========================================================================
+
+// FUNCTION: DRIVER 0x007F2B90
+SelfRightVehicleList::SelfRightVehicleList()
+    : m_timeoutSliding(1.5f),
+      m_timeoutStopped(1.0f),
+      m_preFlashTime(2.0f),
+      m_preFlashPeriod(0.2f),
+      m_postFlashTime(2.0f),
+      m_postFlashPeriod(0.1f),
+      m_retryDelay(2.0f),
+      m_enabled(1),
+      m_tickAccum(0.0f) {
+    SelfRightPlayerSlot *end = m_playerSlots + 2;
+    for (SelfRightPlayerSlot *it = m_playerSlots; it != end; ++it) {
+        it->m_vehicle = 0;
+        it->m_state.Reset();
+    }
+}
+
+// FUNCTION: DRIVER 0x007F5F30
+template <>
+PoolListNode< KeyedMapPair<int32_t, PlayerAnalysisChannel> > *
+PoolNodeStorage< KeyedMapPair<int32_t, PlayerAnalysisChannel>, 4 >::AllocNodeOutOfLine(
+    const KeyedMapPair<int32_t, PlayerAnalysisChannel> &val) {
+    typedef KeyedMapPair<int32_t, PlayerAnalysisChannel> Pair;
+    typedef PoolListNode<Pair> Node;
+    Node *node = static_cast<Node *>(m_freeHead);
+    if (m_freeCount != 0) {
+        void *nextFree = node->prev;
+        new (&node->value) Pair(val);
+        --m_freeCount;
+        ++m_count;
+        m_freeHead = nextFree;
+        return node;
+    }
+    new (&node->value) Pair(val);
+    m_freeHead = static_cast<uint8_t *>(m_freeHead) + sizeof(Node);
+    ++m_count;
+    return node;
+}

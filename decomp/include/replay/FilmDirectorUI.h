@@ -26,55 +26,12 @@ class StringManager;
 extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
 
-template <typename T>
-class ClassFactoryPtr {
-public:
-    T *m_ptr;
-
-    ClassFactoryPtr() : m_ptr(0) {}
-
-    T *operator->() const { return m_ptr; }
-    operator T *() const { return m_ptr; }
-    ClassFactoryPtr &operator=(T *p) {
-        m_ptr = p;
-        return *this;
-    }
-
-    void Release() {
-        T *obj = m_ptr;
-        int32_t classId = ClassFactory_ClassOf(obj);
-        if (classId != 0x5B) {
-            obj->~T();
-            ClassFactory_FreeObject(classId, obj);
-        } else {
-            delete obj;
-        }
-    }
-};
+#include "common/ClassFactoryPtr.h"
 
 // =========================================================================
 // DirectorShot / Handle / Range / Color4f
 // =========================================================================
-struct DirectorShot {
-    float   m_startTime;        // +0x00
-    float   m_duration;         // +0x04
-    int32_t m_cameraMode;       // +0x08
-    int32_t m_speedPreset;      // +0x0C
-    Vec4f   m_position;         // +0x10
-    Vec4f   m_orientation;      // +0x20
-    float   m_fov;              // +0x30
-    bool8_t m_lookAtPlayer;     // +0x34
-    bool8_t m_cameraOptionFlag; // +0x35
-    uint8_t m_pad_36[2];        // +0x36
-};
-
-struct DirectorShotRef {
-    DirectorShot *m_ptr;
-
-    DirectorShotRef() {}
-    DirectorShotRef(DirectorShot *p) : m_ptr(p) {}
-    DirectorShotRef(const DirectorShotRef &o) : m_ptr(o.m_ptr) {}
-};
+#include "replay/DirectorShot.h"
 
 struct __declspec(align(8)) FloatRange {
     float m_min;
@@ -84,22 +41,10 @@ struct __declspec(align(8)) FloatRange {
     FloatRange(float minVal, float maxVal) : m_min(minVal), m_max(maxVal) {}
 };
 
-struct Color4f {
-    float r;
-    float g;
-    float b;
-    float a;
+#include "common/Color4f.h"
 
-    Color4f() {}
-    Color4f(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-};
-
-struct FlowArgZero {
-    int32_t m_val;
-
-    FlowArgZero() : m_val(0) {}
-    FlowArgZero(const FlowArgZero &o) : m_val(o.m_val) {}
-};
+#include "common/FlowStatePtrArg.h"
+typedef FlowStatePtrArg FlowArgZero;
 
 // The UI uses the same ReplaySystem prefix as ReplaySystemTail.
 class ReplaySystemFull {
@@ -140,6 +85,7 @@ public:
     int32_t  *m_var40;         // +0x40
     uint8_t   m_pad_44[0x2C];
     int32_t  *m_var70;         // +0x70
+    uint8_t   m_pad_74[0x3A4]; // +0x74..+0x417 (PC 1.04 0x006DAF7A: new(0x418))
 
     void SetCurrentPlayTime(float time);
     void SetTimelineProgress(float progress);
@@ -209,29 +155,17 @@ public:
 
 class PauseMenuFlowManager {
 public:
-    virtual void vslot0() = 0;
-    virtual void vslot1() = 0;
-    virtual void vslot2() = 0;
-    virtual void vslot3() = 0;
-    virtual void RequestState(int32_t state, const char *arg1, FlowArgZero arg2) = 0; // +0x10
+    virtual void vslot00() = 0;
+    virtual void vslot04() = 0;
+    virtual void RegisterListener(FlowStatePtrArg listener) = 0;                                 // +0x08
+    virtual void UnregisterListener(FlowStatePtrArg listener) = 0;                               // +0x0C
+    virtual void BroadcastEvent(int32_t eventId, const char *arg, FlowStatePtrArg userdata) = 0; // +0x10
+
+    void UnregisterState(void *stateMember) { UnregisterListener(stateMember); }
+    void RequestState(int32_t state, const char *arg1, const FlowStatePtrArg &arg2) { BroadcastEvent(state, arg1, arg2); }
 };
 
-class GamerTagManager {
-public:
-    virtual void vslot0() = 0;
-    virtual void vslot1() = 0;
-    virtual void vslot2() = 0;
-    virtual void vslot3() = 0;
-    virtual void vslot4() = 0;
-    virtual void vslot5() = 0;
-    virtual void vslot6() = 0;
-    virtual void vslot7() = 0;
-    virtual void vslot8() = 0;
-    virtual void vslot9() = 0;
-    virtual void vslot10() = 0;
-    virtual void vslot11() = 0;
-    virtual void SetMenuActive(int32_t menuId, bool8_t active) = 0; // +0x30
-};
+#include "common/GamerTagManager.h"
 
 class MinimapLegendUiManager {
 public:
@@ -270,6 +204,7 @@ public:
                               int32_t param11) {
         StartTransition(slotType, &color, audioMode, fadeTime, holdTime, param7, flags, param9, viewportIdx, param11);
     }
+    void RenderLayer(void *renderCtx, int32_t layer);
 };
 
 class OneShotSoundManager {
@@ -493,5 +428,47 @@ DSF_CHECK_OFF(FilmDirectorUI, m_dialogActive, 0x4748);
 DSF_CHECK_OFF(FilmDirectorUI, m_dialogBlocksUpdate, 0x4749);
 DSF_CHECK_OFF(FilmDirectorUI, m_okDialogCallback, 0x474C);
 DSF_CHECK_OFF(FilmDirectorUI, m_confirmDialogCallback, 0x4750);
+
+#define DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(cond, name) typedef char dsf_film_director_ui_sa_##name[(cond) ? 1 : -1]
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(sizeof(DirectorShot) == 0x38, DirectorShot_size);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(DirectorShot, m_startTime) == 0, DirectorShot_m_startTime);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(DirectorShot, m_position) == 0x10, DirectorShot_m_position);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(DirectorShot, m_fov) == 0x30, DirectorShot_m_fov);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(DirectorShot, m_cameraOptionFlag) == 0x35, DirectorShot_m_cameraOptionFlag);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(MenuController, m_mmdkMenu) == 0x08, MenuController_m_mmdkMenu);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(sizeof(ErrorMessageManager) == 0x117B0, ErrorMessageManager_size);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_state) == 0, VirtualKeyboardController_m_state);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_cancelled) == 0x1D, VirtualKeyboardController_m_cancelled);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_resultText) == 0x208, VirtualKeyboardController_m_resultText);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FrontendOverlayManager, m_errorMessageManager) == 0x04, FrontendOverlayManager_m_errorMessageManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FrontendOverlayManager, m_virtualKeyboard) == 0x117B4, FrontendOverlayManager_m_virtualKeyboard);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(sizeof(VirtualKeyboardBuffer) == 0x2D6, VirtualKeyboardBuffer_size);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardBuffer, m_ansiText) == 0, VirtualKeyboardBuffer_m_ansiText);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardBuffer, m_wideText) == 0xF2, VirtualKeyboardBuffer_m_wideText);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_pauseMenuFlowManager) == 0x30, Engine_m_pauseMenuFlowManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_stringManager) == 0x11C, Engine_m_stringManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_replaySystem) == 0x22C, Engine_m_replaySystem);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_transitionsManager) == 0x354, Engine_m_transitionsManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_virtualKeyboardBuffer) == 0x360, Engine_m_virtualKeyboardBuffer);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_loadingScreenManager) == 0x368, Engine_m_loadingScreenManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_platformUserService) == 0x370, Engine_m_platformUserService);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_replayCloudUploader) == 0x600, Engine_m_replayCloudUploader);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_gamerTagManager) == 0x718, Engine_m_gamerTagManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, Engine_m_frontendOverlayManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_oneShotSoundManager) == 0x728, Engine_m_oneShotSoundManager);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(ReplayTimelineRenderer, m_timelineUiMode) == 0x3038, ReplayTimelineRenderer_m_timelineUiMode);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(ReplayTimelineRenderer, m_windowStartTime) == 0x303C, ReplayTimelineRenderer_m_windowStartTime);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(ReplayTimelineRenderer, m_windowDuration) == 0x3040, ReplayTimelineRenderer_m_windowDuration);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(ReplayTimelineRenderer, m_field3054) == 0x3054, ReplayTimelineRenderer_m_field3054);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(ReplayTimelineRenderer, m_field3058) == 0x3058, ReplayTimelineRenderer_m_field3058);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(sizeof(FilmDirectorUI) == 0x4758, FilmDirectorUI_size);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FilmDirectorUI, m_timelineRenderer) == 0x150, FilmDirectorUI_m_timelineRenderer);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FilmDirectorUI, m_shotEditBackup) == 0x31D4, FilmDirectorUI_m_shotEditBackup);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FilmDirectorUI, m_shotsUndoSnapshot) == 0x320C, FilmDirectorUI_m_shotsUndoSnapshot);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FilmDirectorUI, m_freeCamController) == 0x4614, FilmDirectorUI_m_freeCamController);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(FilmDirectorUI, m_confirmDialogCallback) == 0x4750, FilmDirectorUI_m_confirmDialogCallback);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(sizeof(ReplayDirectorHUD) == 0x418, ReplayDirectorHUD_size);
+#undef DSF_FILM_DIRECTOR_UI_STATIC_ASSERT
 
 #endif // DSF_DECOMP_FILM_DIRECTOR_UI_H

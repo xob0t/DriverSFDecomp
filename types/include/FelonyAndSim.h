@@ -29,11 +29,11 @@ typedef struct dsf_ScheduledTask {
     uint8_t  _pad_21[0x07];
 } dsf_ScheduledTask;
 
-/* Engine+0x7C (Audit A3-008 + D0 C1-11: +0x00 read as float realtime alpha in 0x005AC110, zeroed in 0x00598870) */
+/* Engine+0x7C (Audit A3-008 + Wave 7 sync: +0x00 is uint32_t frame_tick_accumulator_reset, zeroed in 0x00598870) */
 typedef struct dsf_SimClock120Hz {
-    float    realtime_interp_alpha; /* +0x00 Audit C1-11: float alpha for step_type==1 (0x005AC110); zeroed in 0x00598870 */
-    float    interp_alpha;          /* +0x04 1.0f - (remaining_sec / period_sec) written by 0x0053A940 */
-    int32_t  tick_count_120hz;      /* +0x08 incremented in Simulation_Tick120Hz (0x00538270) */
+    uint32_t frame_tick_accumulator_reset; /* +0x00 zeroed in 0x00598870; matches SimClock120Hz.h & fields.jsonl */
+    float    interp_alpha;                 /* +0x04 1.0f - (remaining_sec / period_sec) written by 0x0053A940 */
+    int32_t  tick_count_120hz;             /* +0x08 incremented in Simulation_Tick120Hz (0x00538270) */
 } dsf_SimClock120Hz;
 
 typedef enum dsf_AIPathfinderState {
@@ -61,24 +61,24 @@ typedef uint16_t dsf_AIRoadHandle;
 
 /* Exact 0xD4-byte AI driving parameters struct (0x00416AD0 / 0x00417280 / 0x00410A80) */
 typedef struct dsf_AIDrivingParams {
-    uint32_t header_00;             /* +0x00 */
-    float    param_04;              /* +0x04 */
-    float    param_08;              /* +0x08 */
-    float    param_0c;              /* +0x0C */
+    uint32_t wander_type;            /* +0x00 */
+    float    drive_on_pavements;     /* +0x04 */
+    float    drive_on_oncoming;      /* +0x08 */
+    float    cornering_accuracy;     /* +0x0C */
     uint8_t  _pad_10[0x08];
-    float    desired_speed;         /* +0x18 */
+    float    desired_speed;          /* +0x18 */
     uint8_t  _pad_1c[0x09];
-    bool8_t  ignore_civilian;       /* +0x25 "IgnoreCivilian" */
-    bool8_t  flag_26;               /* +0x26 */
-    bool8_t  ignore_player;         /* +0x27 "IgnorePlayer" */
-    bool8_t  flag_28;               /* +0x28 */
-    bool8_t  avoided_by_traffic;    /* +0x29 "AvoidedByTraffic" */
+    bool8_t  ignore_civilian;        /* +0x25 "IgnoreCivilian" */
+    bool8_t  ignore_other_ais;       /* +0x26 */
+    bool8_t  ignore_player;          /* +0x27 "IgnorePlayer" */
+    bool8_t  ignore_hidden_vehicles; /* +0x28 */
+    bool8_t  avoided_by_traffic;     /* +0x29 "AvoidedByTraffic" */
     uint8_t  _pad_2a[0x0E];
-    bool8_t  small_teleport;        /* +0x38 "SmallTeleport" */
+    bool8_t  small_teleport;         /* +0x38 "SmallTeleport" */
     uint8_t  _pad_39[0x17];
-    float    spawn_speed;           /* +0x50 initial linear velocity on spawn */
+    float    spawn_speed;            /* +0x50 initial linear velocity on spawn */
     uint8_t  _pad_54[0x7C];
-    float    auto_detach_tow_time;  /* +0xD0 default -1.0f */
+    float    auto_detach_tow_time;   /* +0xD0 default -1.0f */
 } dsf_AIDrivingParams;
 
 /* Exact 0x10-byte Felony countdown timer (0x007FD7F0 / 0x007FFB10) */
@@ -139,39 +139,47 @@ enum dsf_FelonyChaseEvents {
 
 /* Stride 0x24 chaser entry in FelonyChase+0x294 (max 10; Audit C5-09 updated from Band 5B) */
 typedef struct dsf_FelonyChaseChaser {
-    ptr32_t  game_vehicle;              /* +0x00 */
-    ptr32_t  ai_agent;                  /* +0x04 */
-    bool8_t  in_sight;                  /* +0x08 */
-    bool8_t  is_ai_chaser;              /* +0x09 */
-    bool8_t  is_wrecked;                /* +0x0A */
-    bool8_t  use_global_driving_params; /* +0x0B */
-    bool8_t  ai_active;                 /* +0x0C */
+    ptr32_t  game_vehicle;               /* +0x00 */
+    ptr32_t  ai_agent;                   /* +0x04 */
+    bool8_t  in_sight;                   /* +0x08 */
+    bool8_t  is_ai_chaser;               /* +0x09 */
+    bool8_t  is_wrecked;                 /* +0x0A */
+    bool8_t  use_global_driving_params;  /* +0x0B */
+    bool8_t  ai_active;                  /* +0x0C */
     uint8_t  _pad_0d[0x03];
-    int32_t  hud_ids[4];                /* +0x10..0x1F sentinel -1 */
-    uint8_t  hud_fade_step;             /* +0x20 0..10 */
+    int32_t  minimap_insight_icon_id;    /* +0x10 sentinel -1 */
+    int32_t  minimap_outofsight_icon_id; /* +0x14 sentinel -1 */
+    int32_t  world_damage_bar_id;        /* +0x18 sentinel -1 */
+    int32_t  world_return_arrow_id;      /* +0x1C sentinel -1 */
+    uint8_t  hud_fade_step;              /* +0x20 0..10 */
     uint8_t  _pad_21[0x03];
 } dsf_FelonyChaseChaser;
 
 /* Stride 0x38 chaser entry in FelonyGetaway+0x1DC (max 10; Audit C5-09 updated from Band 5B) */
 typedef struct dsf_FelonyGetawayChaser {
-    ptr32_t  game_vehicle;             /* +0x00 */
-    ptr32_t  ai_controller;            /* +0x04 */
-    int32_t  maneuver_state;           /* +0x08 dsf_FelonyGetawayManeuver */
-    float    saved_driving_param_74;   /* +0x0C */
-    float    prev_dist_sq;             /* +0x10 */
-    int32_t  maneuver_ticks_remaining; /* +0x14 */
-    int32_t  revert_patrolling_ticks;  /* +0x18 */
-    bool8_t  is_in_chase_radius;       /* +0x1C */
-    bool8_t  pending_ai_activation;    /* +0x1D */
+    ptr32_t  game_vehicle;              /* +0x00 */
+    ptr32_t  ai_controller;             /* +0x04 */
+    uint32_t maneuver_state;            /* +0x08 dsf_FelonyGetawayManeuver */
+    float    saved_driving_param_74;    /* +0x0C */
+    float    prev_dist_sq;              /* +0x10 */
+    int32_t  maneuver_ticks_remaining;  /* +0x14 */
+    int32_t  revert_to_patrolling_ticks;/* +0x18 */
+    bool8_t  is_in_chase_radius;        /* +0x1C */
+    bool8_t  pending_ai_activation;     /* +0x1D */
     uint8_t  _pad_1e[0x02];
-    int32_t  hud_ids[5];               /* +0x20..+0x33 sentinel -1 */
-    uint8_t  hud_fade_step;            /* +0x34 0..10 */
+    int32_t  minimap_inradius_icon_id;  /* +0x20 sentinel -1 */
+    int32_t  minimap_outradius_icon_id; /* +0x24 sentinel -1 */
+    int32_t  minimap_radius_ring_id;    /* +0x28 sentinel -1 */
+    int32_t  world_damage_bar_id;       /* +0x2C sentinel -1 */
+    int32_t  world_arrow_id;            /* +0x30 sentinel -1 */
+    uint8_t  hud_fade_step;             /* +0x34 0..10 */
     uint8_t  _pad_35[0x03];
 } dsf_FelonyGetawayChaser;
 
 DSF_STATIC_ASSERT(offsetof(dsf_ScheduledTask, remaining_ticks) == 0x10, "ScheduledTask::remaining_ticks");
 DSF_STATIC_ASSERT(offsetof(dsf_ScheduledTask, period_ticks) == 0x18, "ScheduledTask::period_ticks");
 DSF_STATIC_ASSERT(offsetof(dsf_ScheduledTask, is_paused) == 0x20, "ScheduledTask::is_paused");
+DSF_STATIC_ASSERT(sizeof(dsf_SimClock120Hz) == 0x0C, "dsf_SimClock120Hz size");
 DSF_STATIC_ASSERT(sizeof(dsf_AIDrivingParams) == 0xD4, "dsf_AIDrivingParams must be 0xD4 bytes");
 DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, ignore_civilian) == 0x25, "ignore_civilian");
 DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, small_teleport) == 0x38, "small_teleport");

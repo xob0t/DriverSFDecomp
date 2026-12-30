@@ -3,6 +3,7 @@
 
 #define _HAS_EXCEPTIONS 0
 #include "dsf_decomp.h"
+#include "common/OBB.h"
 #include "ai/AIDrivingParams.h"
 #include "common/PoolListLink.h"
 #include "network/SNVMgrCalls.h"
@@ -136,14 +137,7 @@ struct PoolList {
 // ============================================================================
 // Value-Handle Wrappers
 // ============================================================================
-template <typename T>
-struct ServiceHandle {
-    T *ptr;
-    ServiceHandle() : ptr(0) {}
-    ServiceHandle(T *p) : ptr(p) {}
-    T *operator->() const { return ptr; }
-    operator T *() const { return ptr; }
-};
+#include "common/ServiceHandle.h"
 
 struct VehicleHandle {
     GameVehicle *ptr;
@@ -182,23 +176,16 @@ struct AIVehicleControllerHandle {
     AIVehicleControllerHandle(AIVehicleController *p) : ptr(p) {}
 };
 
-struct Vec4fInit {
-    float x;
-    float y;
-    float z;
-    float w;
-    Vec4fInit() {}
-    Vec4fInit(float px, float py, float pz, float pw) : x(px), y(py), z(pz), w(pw) {}
-};
+#include "common/Vec4fInit.h"
 
 // ============================================================================
 // Shared Vehicle / Engine / Service declarations
 // ============================================================================
-class VehicleDynamics {
-public:
-    uint8_t m_pad_0000[0x1344];
-    bool8_t m_flag1344; // +0x1344
-};
+#include "vehicle/VehicleDynamicsLeaves.h"
+// Unified VehicleDynamics definition in vehicle/VehicleDynamicsLeaves.h
+// (preserves bool8_t m_flag1344 at +0x1344 and exact line numbers below)
+
+
 DSF_STATIC_ASSERT(offsetof(VehicleDynamics, m_flag1344) == 0x1344, vd_flag1344);
 
 class GameVehicle {
@@ -329,6 +316,7 @@ static inline void VolatileStoreNull(void **slot) {
 // ============================================================================
 class IVehicleManagerListener : public IActiveLifeBehaviour {
 public:
+    virtual bool RemoveVehicle(VehicleHandle veh) = 0; // +0x04
 };
 
 class IVehicleDeletionListener : public IActiveLifeBehaviour {
@@ -343,18 +331,21 @@ public:
 
 class IOrphanage : public IActiveLifeBehaviour {
 public:
-    virtual void VSlot01() {}
-    virtual void VSlot02() {}
-    virtual void VSlot03() {}
-    virtual void VSlot04() {}
-    virtual void VSlot05() {}
-    virtual void VSlot06() {}
-    virtual void VSlot07() {}
-    virtual void VSlot08() {}
-    virtual void VSlot09() {}
-    virtual void VSlot10() {}
+    virtual bool AddVehicle(
+        GameVehicle *veh, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
+        uint32_t s4, uint32_t s5, float param, int32_t role) { return false; }           // +0x04
+    virtual bool RemoveVehicle(VehicleHandle veh) { return false; }                      // +0x08
+    virtual bool IsVehicleWrecked(GameVehicle *veh) { return false; }                    // +0x0C
+    virtual void Update() {}                                                             // +0x10
+    virtual void TryDespawnIfOffscreen(GameVehicle *veh) {}                              // +0x14
+    virtual void OnVehicleSlotIdChanged(int32_t idA, int32_t idB) {}                     // +0x18
+    virtual GameVehicle *FindBestVehicleCandidate(uint32_t p0, uint32_t p1) { return 0; } // +0x1C
+    virtual void PurgeAllEntries(bool param1, bool param2) {}                            // +0x20
+    virtual void ClearLocalEntries() {}                                                  // +0x24
+    virtual void VSlot10() {}                                                            // +0x28 (held)
     virtual struct OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; } // +0x2C
-    virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal) {}
+    virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {}      // +0x30
+    virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal) {}   // +0x34
 
     void PurgeAllOnlineEntries(bool param1, bool param2);
     void PurgeAllSPEntries(bool param1, bool param2);
@@ -415,7 +406,19 @@ public:
 
     void ReleaseEntrySNV(OnlineOrphanEntry *entry);
     bool DetachAIAndReleaseSlot(OnlineOrphanEntry *entry);
-    bool RemoveVehicle(VehicleHandle veh);
+    virtual bool AddVehicle(
+        GameVehicle *veh, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
+        uint32_t s4, uint32_t s5, float param, int32_t role) { return false; }
+    virtual bool RemoveVehicle(VehicleHandle veh);
+    virtual bool IsVehicleWrecked(GameVehicle *veh) { return false; }
+    virtual void Update() {}
+    virtual void TryDespawnIfOffscreen(GameVehicle *veh) {}
+    virtual void OnVehicleSlotIdChanged(int32_t idA, int32_t idB) {}
+    virtual GameVehicle *FindBestVehicleCandidate(uint32_t p0, uint32_t p1) { return 0; }
+    virtual void PurgeAllEntries(bool param1, bool param2) {}
+    virtual void ClearLocalEntries() {}
+    virtual OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; }
+    virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {}
     virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal);
 };
 DSF_STATIC_ASSERT(offsetof(OnlineOrphanage, m_orphanPool) == 0xB0, oo_pool);
@@ -451,15 +454,6 @@ struct AIRouteGoal {
 DSF_STATIC_ASSERT(offsetof(AIRouteGoal, m_data) == 0x04, arg_data);
 DSF_STATIC_ASSERT(offsetof(AIRouteGoal, m_goalType) == 0x94, arg_type);
 DSF_STATIC_ASSERT(sizeof(AIRouteGoal) == 0x98, arg_size);
-
-struct OBB {
-    Vec4f m_origin; // +0x00
-    Vec4f m_axisX;  // +0x10
-    Vec4f m_axisY;  // +0x20
-    Vec4f m_axisZ;  // +0x30
-
-    void SetOriginAndAxes(Vec4f origin, Vec4f axisX, Vec4f axisY, Vec4f axisZ);
-};
 
 // ============================================================================
 // Single-Player Orphanage
@@ -567,7 +561,20 @@ public:
 
     bool CanDespawnEntry(OrphanEntry *entry, const CameraFrustum *frustum);
     bool DetachAIAndReleaseSlot(OrphanEntry *entry);
-    bool RemoveVehicle(VehicleHandle veh);
+    virtual bool AddVehicle(
+        GameVehicle *veh, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
+        uint32_t s4, uint32_t s5, float param, int32_t role) { return false; }
+    virtual bool RemoveVehicle(VehicleHandle veh) { return false; }
+    virtual bool IsVehicleWrecked(GameVehicle *veh) { return false; }
+    virtual void Update() {}
+    virtual void TryDespawnIfOffscreen(GameVehicle *veh) {}
+    virtual void OnVehicleSlotIdChanged(int32_t idA, int32_t idB) {}
+    virtual GameVehicle *FindBestVehicleCandidate(uint32_t p0, uint32_t p1) { return 0; }
+    virtual void PurgeAllEntries(bool param1, bool param2) {}
+    virtual void ClearLocalEntries() {}
+    virtual OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; }
+    virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {}
+    virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal) {}
     Vec4fInit GetReferencePosition();
     void UpdateActivePoolDistances();
     void UpdateWreckedPoolDistances();
@@ -714,7 +721,8 @@ struct AtrdRecordIter {
 class IAtrdTypeHandler {
 public:
     virtual void VSlot0() = 0;
-    virtual void Clear() = 0; // +0x04
+    virtual void Clear() {} // +0x04
+    ~IAtrdTypeHandler() {}
 };
 
 class DynamicAtrdSpatialGrid {
@@ -739,5 +747,11 @@ struct IcfVtableStub {
     uint32_t ReturnZero(uint32_t);
     void RemoveNoOp(void *);
 };
+
+DSF_STATIC_ASSERT(sizeof(OBB) == 0x40, obb_size);
+DSF_STATIC_ASSERT(offsetof(OBB, m_origin) == 0, obb_origin);
+DSF_STATIC_ASSERT(offsetof(OBB, m_axisX) == 0x10, obb_axis_x);
+DSF_STATIC_ASSERT(offsetof(OBB, m_axisY) == 0x20, obb_axis_y);
+DSF_STATIC_ASSERT(offsetof(OBB, m_axisZ) == 0x30, obb_axis_z);
 
 #endif // DSF_DECOMP_ORPHANAGE_ASSIST_H

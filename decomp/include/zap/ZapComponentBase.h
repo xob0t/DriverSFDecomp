@@ -52,4 +52,8 @@ typedef char ZapComponentEnabledOffset[(offsetof(ZapComponentBase, m_enabled) ==
 typedef char ZapComponentCountdownOffset[(offsetof(ZapComponentBase, m_tickCountdown) == 0x0C) ? 1 : -1];
 typedef char ZapComponentIntervalOffset[(offsetof(ZapComponentBase, m_tickInterval) == 0x10) ? 1 : -1];
 
+#define DSF_ZAP_COMPONENT_BASE_STATIC_ASSERT(cond, name) typedef char dsf_zap_component_base_sa_##name[(cond) ? 1 : -1]
+DSF_ZAP_COMPONENT_BASE_STATIC_ASSERT(sizeof(ZapComponentBase) == 0x14, ZapComponentBase_size);
+#undef DSF_ZAP_COMPONENT_BASE_STATIC_ASSERT
+
 #endif
