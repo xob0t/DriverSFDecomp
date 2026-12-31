@@ -54,6 +54,8 @@ public:
 // The listener destructor thunk at 0x007BA250 adjusts this by -0x14.
 class ZapVisualController : public ZapComponentBase, public IVehicleDeletionListener {
 public:
+    __declspec(noinline) int32_t HasShiftRenderEffect() const;
+
     ZapVisualController();
     virtual void Init(PlayerZapController *owner);
     virtual ~ZapVisualController();
@@ -64,7 +66,11 @@ public:
     ZapClipPlaneController m_clipPlaneCtrl;        // +0x18..+0x3B
     Vec4f                  m_primarySelectionColour;   // +0x3C
     Vec4f                  m_secondarySelectionColour; // +0x4C
-    uint8_t                m_pad_5C[0x5C];         // +0x5C..+0xB7
+    uint8_t                m_pad_5C[0x4C];
+    float                  m_selectionHeightOffset;
+    float                  m_selectionRadiusMinor;
+    float                  m_selectionRadiusMajor;
+    float                  m_selectionParamB4;
     float                  m_blockedFadeTimer;     // +0xB8
     uint8_t                m_pad_BC[4];            // +0xBC
     GameVehicle           *m_highlightedVehicle;   // +0xC0
@@ -74,7 +80,9 @@ public:
     bool8_t                m_targetBlockedFlag;    // +0xCC
     uint8_t                m_pad_CD[2];            // +0xCD
     bool8_t                m_coronaVisible;        // +0xCF
-    uint8_t                m_pad_D0[4];            // +0xD0
+    uint8_t                m_pad_D0;
+    bool8_t                m_flagD1;
+    uint8_t                m_pad_D2[2];
     ClassFactoryPtr<ZapShiftTargetVisual> m_shiftRenderEffect; // +0xD4
     uint8_t                m_pad_D8[4];            // +0xD8
     float                  m_defaultCoronaParam;   // +0xDC
@@ -106,6 +114,11 @@ public:
 ZAP_VISUAL_STATIC_ASSERT(sizeof(ZapShiftTargetVisual) == 0x20, target_size);
 ZAP_VISUAL_STATIC_ASSERT(sizeof(ZapClipPlaneController) == 0x24, clip_size);
 ZAP_VISUAL_STATIC_ASSERT(sizeof(ZapVisualController) == 0xF0, size);
+ZAP_VISUAL_STATIC_ASSERT(offsetof(ZapVisualController, m_selectionHeightOffset) == 0xA8, ZapVisualController_m_selectionHeightOffset);
+ZAP_VISUAL_STATIC_ASSERT(offsetof(ZapVisualController, m_selectionRadiusMinor) == 0xAC, ZapVisualController_m_selectionRadiusMinor);
+ZAP_VISUAL_STATIC_ASSERT(offsetof(ZapVisualController, m_selectionRadiusMajor) == 0xB0, ZapVisualController_m_selectionRadiusMajor);
+ZAP_VISUAL_STATIC_ASSERT(offsetof(ZapVisualController, m_selectionParamB4) == 0xB4, ZapVisualController_m_selectionParamB4);
+ZAP_VISUAL_STATIC_ASSERT(offsetof(ZapVisualController, m_flagD1) == 0xD1, ZapVisualController_m_flagD1);
 #undef ZAP_VISUAL_STATIC_ASSERT
 typedef char ZapVisualAlignment[(__alignof(ZapVisualController) == 4) ? 1 : -1];
 // VC9 supports offsetof on these non-standard-layout types.

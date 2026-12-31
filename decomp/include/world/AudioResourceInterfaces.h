@@ -11,7 +11,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex) = 0; // +0x00
     virtual void vslot04() {}                                             // +0x04 (0x008EC3A0)
     virtual void Unload() = 0;                                            // +0x08
-    virtual void vslot0C() = 0;                                           // +0x0C
+    virtual bool IsReady() = 0;                                           // +0x0C
     virtual uint32_t GetType() = 0;                                       // +0x10
     virtual ~IResourceWrapper() {}                                        // +0x14
 };

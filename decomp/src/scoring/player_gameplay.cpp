@@ -418,3 +418,16 @@ void ActiveVehicles::ResetPlayerSlots() {
         players[i].local_spool_pending = 0;
     }
 }
+
+// FUNCTION: DRIVER 0x004933C0
+bool PlayerVehicleRegistry::IsAnyPlayerVehicle(const GameVehicle *vehicle) const {
+    for (uint8_t i = 0; i < 8; ++i) {
+        if (vehicles[i] == vehicle) return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x004932F0
+dsf::ObjectHandle<GameVehicle> PlayerVehicleRegistry::GetVehicle(uint8_t playerId) const {
+    return dsf::ObjectHandle<GameVehicle>(vehicles[playerId]);
+}

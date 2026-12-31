@@ -46,16 +46,10 @@ static inline Vec4f Vec4Make(float vx, float vy, float vz, float vw) {
 
 #include "common/Vec4fInit.h"
 
+#include "zap/ZapLevelConstants.h"
+
 struct ZapLevel {
     static const ZapLevel Zero;
-    static const ZapLevel One;
-    static const ZapLevel Two;
-    static const ZapLevel Three;
-    static const ZapLevel Four;
-    static const ZapLevel Five;
-    static const ZapLevel Six;
-    static const ZapLevel Seven;
-    static const ZapLevel Eight;
 
     int32_t m_value;
 
@@ -64,10 +58,10 @@ struct ZapLevel {
     explicit ZapLevel(int32_t v) : m_value(v) {}
 
     static bool IsValidValue(int32_t v) {
-        return (v >= 0 && v <= Five.m_value) ||
-               v == Six.m_value ||
-               v == Seven.m_value ||
-               v == Eight.m_value;
+        return (v >= 0 && v <= g_ZapLevel_Five) ||
+               v == g_ZapLevel_Six ||
+               v == g_ZapLevel_Seven ||
+               v == g_ZapLevel_Eight;
     }
 
     __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
@@ -160,12 +154,7 @@ struct CityStateSlot {
 };
 DSF_STATIC_ASSERT(sizeof(CityStateSlot) == 0x2EB0, CityStateSlot_size);
 
-class SoundTransitionAmbienceService {
-public:
-    void PlayZapZoomDeniedSound(bool isZoomOut);
-    void OnZapTargetLevelChanged(int32_t level, int32_t localId);
-    void OnZapModeChanged(bool8_t isPointTracking, int32_t localId);
-};
+#include "audio/SoundTransitionAmbienceService.h"
 
 class MinimapMarkerManager {
 public:
@@ -519,6 +508,8 @@ struct ZapAttackSlot {
 
 class ZapAttackController : public ZapComponentBase, public IVehicleDeletionListener {
 public:
+    __declspec(noinline) float *GetChargePanDamping();
+
     uint8_t               m_globalEventNode[0x0C];     // +0x18
     ZapAttackSlot         m_attackerSlots[8];          // +0x24..+0x83
     int32_t               m_state;                     // +0x84 (PlayerZapController +0x18C)
@@ -633,8 +624,8 @@ public:
 };
 DSF_STATIC_ASSERT(sizeof(ZapCameraTargetController) == 0x88, ZapCameraTargetController_size);
 
-extern int32_t __cdecl ClassFactory_ClassOf(const void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 template <typename T>
 inline void ClassFactoryPtr<T>::Release() {
@@ -695,6 +686,8 @@ DSF_STATIC_ASSERT(sizeof(ZapCameraRollController) == 0x24, ZapCameraRollControll
 // ---- ZapVehicleListMgr ----
 class ZapVehicleListMgr : public ZapComponentBase, public IVehicleDeletionListener {
 public:
+    __declspec(noinline) void SetAllVehiclesLocked(bool8_t locked);
+
     FixedPoolList<GameVehicle *, 32> m_challengePoolA;             // +0x18
     FixedPoolList<GameVehicle *, 32> m_challengePoolB;             // +0x1AC
     FixedPoolList<GameVehicle *, 15> m_lockedPool;                 // +0x340
@@ -894,8 +887,10 @@ extern lua_State *g_luaState;
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
-extern void __cdecl lua_gettable(lua_State *L, int32_t idx);
+extern "C" {
+void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+void __cdecl lua_gettable(lua_State *L, int32_t idx);
+}
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
 extern void __stdcall ZapAttack_DispatchLocalEvent(uint8_t localPlayerId, uint32_t attackType, uint32_t targetId, ZapAttackPayload *payload, int32_t flag);

@@ -21,6 +21,7 @@ struct TrafficSplineIter {
     const RoadLane      *m_trackStartLane;// +0x08
     uint32_t                    m_directionFlags;// +0x0C
 
+    float GetSegmentStartDist() const;
     float GetSegmentEndDist() const;
 };
 

@@ -26,29 +26,14 @@ struct DigitalActionState {
 
 extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 #include "common/ClassFactoryPtr.h"
 
-class __declspec(novtable) ZapInputComponentBase {
-public:
-    PlayerZapController *m_owner;         // +0x04
-    bool8_t              m_enabled;       // +0x08
-    uint8_t              m_pad_09[3];     // +0x09
-    uint32_t             m_updateCounter; // +0x0C
-    uint32_t             m_updatePeriod;  // +0x10
+#include "zap/ZapComponentBase.h"
 
-    ZapInputComponentBase()
-        : m_owner(0), m_enabled(0), m_updateCounter(1), m_updatePeriod(1) {}
-
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapInputComponentBase();
-    virtual void SetEnabled(bool enabled);
-    virtual void Update();
-};
-
-class ZapInputController : public ZapInputComponentBase {
+class ZapInputController : public ZapComponentBase {
 public:
     ClassFactoryPtr<InputActionMap> m_inputActionMap;           // +0x14
     bool8_t                         m_zapInTriggered;           // +0x18
@@ -101,7 +86,6 @@ public:
 DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(sizeof(DigitalActionState) == 0x08, DigitalActionState_size);
 DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(offsetof(DigitalActionState, m_eval) == 0, DigitalActionState_m_eval);
 DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(offsetof(DigitalActionState, m_prevPressed) == 0x04, DigitalActionState_m_prevPressed);
-DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(sizeof(ZapInputComponentBase) == 0x14, ZapInputComponentBase_size);
 DSF_ZAP_INPUT_CTRL_STATIC_ASSERT(sizeof(ZapInputController) == 0x44, ZapInputController_size);
 #undef DSF_ZAP_INPUT_CTRL_STATIC_ASSERT
 

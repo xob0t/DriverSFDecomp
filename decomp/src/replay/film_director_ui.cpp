@@ -1,5 +1,8 @@
 #include "replay/FilmDirectorUI.h"
 
+float g_QpcFreqFloat;          // 0x00FEA750
+uint32_t g_QpcFreqInitGuard;   // 0x00FEA754
+
 static float GetQpcFrequencyFloat() {
     if (!(g_QpcFreqInitGuard & 1)) {
         g_QpcFreqInitGuard |= 1;
@@ -562,3 +565,34 @@ void FilmDirectorUI::ShowConfirmDialog(void *callback, int32_t msgId) {
         m_dialogBlocksUpdate = 1;
     }
 }
+
+const char *g_FilmDirectorDialogTitleIds[] = { // 0x00F28E74
+    "ID:236235",
+    "ID:236237",
+    "ID:236238",
+    "ID:236239",
+    "ID:236239",
+    0,
+    "ID:220977",
+    "ID:243670",
+    "ID:243764",
+    "ID:235385",
+    "ID:243712"
+};
+
+const char *g_FilmDirectorDialogBodyIds[] = { // 0x00F28EA0
+    "ID:236240",
+    "ID:236241",
+    "ID:236242",
+    "ID:243674",
+    "ID:236243",
+    0,
+    "ID:246700",
+    "ID:246702",
+    "ID:243765",
+    "ID:248670",
+    "ID:248670"
+};
+
+const int32_t g_DirectorCameraCycleTable[6] = { 2, 3, 4, 5, 6, 10 }; // 0x00E2A21C
+const int32_t g_DirectorSpeedCycleTable[3] = { 0, 3, 4 };           // 0x00E2A234

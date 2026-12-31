@@ -172,7 +172,8 @@ public:
     uint8_t                         m_pad_0C08[0x1B];                    // +0x0C08..+0x0C22
     uint8_t                         m_cameraHideBitmask;                 // +0x0C23
     uint8_t                         m_pad_0C24[0x5B4];                   // +0x0C24..+0x11D7
-    uint32_t                        m_specialPartIndicesAndEngineDmg[6]; // +0x11D8..+0x11EF
+    uint32_t                        m_specialPartIndices[5]; // +0x11D8..+0x11EB
+    float                           m_frontEngineDamage;     // +0x11EC
     uint8_t                         m_pad_11F0[0xF4];                    // +0x11F0..+0x12E3
     VehicleTrailComponent          *m_trailComponent;                    // +0x12E4
     uint8_t                         m_pad_12E8[0x1C];                    // +0x12E8..+0x1303
@@ -215,7 +216,8 @@ DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_detachableNodeIndices) == 0x0AD4, p
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_detachableCount) == 0x0AE0, pv_detach_cnt);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_cameraHideBitmask) == 0x0C23, pv_cam_hide_bit);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_deformPanels) == 0x0C04, pv_deform_panels);
-DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_specialPartIndicesAndEngineDmg) == 0x11D8, pv_special_parts);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_frontEngineDamage) == 0x11EC, PhysicsVehicle_m_frontEngineDamage);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_specialPartIndices) == 0x11D8, pv_special_parts);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_trailComponent) == 0x12E4, pv_trail);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_playerGlowColors) == 0x1304, pv_glow_colors);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_playerGlowEnabled) == 0x1324, pv_glow_enabled);

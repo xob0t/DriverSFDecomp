@@ -211,6 +211,17 @@ ClassFactoryHandle __cdecl CreatorTable_InvokeSlot(ClassCreatorTable *table, uin
 
 class VehicleDynamicsSnapshot {
 public:
+    float GetSteerInput() const;
+    float GetInitialSpeed() const;
+    float GetEngineRpm() const;
+    float GetSmoothedLoad() const;
+    int32_t GetGearIndex() const;
+    float GetThrottleInput() const;
+    float GetBrakeInput() const;
+    bool8_t GetHandbrakeFlag() const;
+    bool8_t GetBoostStateFlag() const;
+    bool8_t GetHornSirenInputFlag() const;
+
     Vec4f    m_position;         // +0x00 (valid_mask bit 0)
     Mat34f   m_rotation3x4;      // +0x10 (valid_mask bit 1)
     Vec4f    m_linearVelocity;   // +0x40 (valid_mask bit 2)
@@ -299,5 +310,11 @@ DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, idleJobs) == 0xC, IntrusivePtrLis
 DSF_LAYOUT_ASSERT(offsetof(IntrusivePtrList16, sentinel) == 0xCC, IntrusivePtrList16_sentinel);
 DSF_LAYOUT_ASSERT(sizeof(IntrusivePtrList16) == 0xD4, idle_job_pool_size);
 DSF_LAYOUT_ASSERT(offsetof(AsyncSpoolJobManager, idle_job_list) == 0x208, AsyncSpoolJobManager_idle_job_list);
+
+void __cdecl AsyncSpoolJobManager_IncrementPendingCount();
+
+void __cdecl AsyncSpoolJobManager_DecrementPendingCount();
+
+int32_t __cdecl AsyncSpoolJobManager_GetPendingCount();
 
 #endif // DSF_COREUTILSLEAVES_H

@@ -31,10 +31,7 @@ extern char *g_OrbitStringEmptyBuf;
 
 #include "common/PlatformUserId.h"
 
-extern const char *g_SignInDialogCancelBtn;   // 0x00E29158 -> "ID:219951"
-extern const char *g_SignInDialogConfirmBtn;  // 0x00E29154 -> "ID:219952"
-extern const char *g_SignInDialogOpt2;        // 0x00E29168 -> "ID:219965"
-extern const char *g_SignInDialogOpt1;        // 0x00E29164 -> "ID:219966"
+#include "ui/DialogStringIds.h"
 
 // =========================================================================
 // OrbitString

@@ -1,3 +1,5 @@
+#include "vehicle/VehicleWatchSettings.h"
+#include "vehicle/TrafficEventConfig.h"
 #include "vehicle/FelonyEventsLists.h"
 #include "vehicle/DeleteVehicleList.h"
 
@@ -354,4 +356,146 @@ void TrafficEvent::SetOwnerSpawner(TrafficEventSpawnerBase *spawner) {
 // FUNCTION: DRIVER 0x00805DD0
 bool FelonyGetawayManager::IsAGetawayActive() const {
     return m_activeGetawayCount != 0;
+}
+
+// FUNCTION: DRIVER 0x007ED0D0
+int TrafficEventsManager::IsEventTypeOffCooldown(int32_t type) const {
+    if (cooldowns[type].elapsed >= cooldowns[type].duration)
+        return 1;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x007EE280
+uint32_t TrafficEventConfig::GetIndexedParamForEvent(int32_t index, const TrafficEventTypeSource *event) {
+    int32_t type = event->Type();
+    TrafficEventWeightIndex::Range range;
+    TrafficEventParameterMap *params = &map;
+    params->EqualRange(&range, &type);
+    if (range.first != range.last)
+        return static_cast<TrafficEventWeightNode *>(range.first)->params.indexed[index];
+    return params->fallback.indexed[index];
+}
+
+// FUNCTION: DRIVER 0x007EE2E0
+int32_t TrafficEventConfig::GetScalarParamForEvent(const TrafficEventTypeSource *event) {
+    int32_t type = event->Type();
+    TrafficEventWeightIndex::Range range;
+    TrafficEventParameterMap *params = &map;
+    params->EqualRange(&range, &type);
+    if (range.first != range.last)
+        return static_cast<TrafficEventWeightNode *>(range.first)->params.scalar;
+    return params->fallback.scalar;
+}
+
+// FUNCTION: DRIVER 0x00802940 SIZE 7
+int32_t FelonyGetaway::GetChasersShownOnHud() const {
+    return m_chasersOnHudCount;
+}
+
+// FUNCTION: DRIVER 0x00802950 SIZE 7
+FelonyGetawayChaser *FelonyGetaway::GetChasers() {
+    return m_chasers;
+}
+
+// FUNCTION: DRIVER 0x00802960 SIZE 7
+int32_t FelonyGetaway::GetChaserCount() const {
+    return m_chaserCount;
+}
+
+// FUNCTION: DRIVER 0x008029B0 SIZE 12
+uint32_t FelonyGetaway::HasRoomForChaser() const {
+    return static_cast<uint32_t>(m_chaserCount) < 10u;
+}
+
+// FUNCTION: DRIVER 0x008065E0 SIZE 13
+void PatrollingVehicleManager::EnableSpawning(bool8_t enabled) {
+    m_spawningEnabled = enabled;
+}
+
+// FUNCTION: DRIVER 0x008065F0 SIZE 7
+bool8_t PatrollingVehicleManager::IsSpawningEnabled() const {
+    return m_spawningEnabled;
+}
+
+// FUNCTION: DRIVER 0x00806600 SIZE 13
+void PatrollingVehicleManager::SetRequiredVehicleCount(int32_t count) {
+    m_requiredVehicleCount = count;
+}
+
+// FUNCTION: DRIVER 0x007EB390 SIZE 0x7
+bool8_t InterestingVehicleManager::IsEnabled() const {
+    return is_enabled;
+}
+
+// FUNCTION: DRIVER 0x007EB3A0 SIZE 0x11
+void InterestingVehicleManager::SetMinDistance(float distance) {
+    minDistance = distance;
+}
+
+// FUNCTION: DRIVER 0x007EB3C0 SIZE 0x11
+void InterestingVehicleManager::SetMaxDistance(float distance) {
+    maxDistance = distance;
+}
+
+// FUNCTION: DRIVER 0x007EB3E0 SIZE 0x17
+void InterestingVehicleManager::SetSlotCount(int32_t count) {
+    if (static_cast<uint32_t>(count) >= 10) {
+        count = 10;
+    }
+    slotCount = count;
+}
+
+// FUNCTION: DRIVER 0x007EB400 SIZE 0x7
+int32_t InterestingVehicleManager::GetDesiredSlotCount() const {
+    return slotCount;
+}
+
+// FUNCTION: DRIVER 0x00807AB0 SIZE 0x4
+bool8_t SuspiciousVehicleManager::IsEnabled() const {
+    return is_enabled;
+}
+
+// FUNCTION: DRIVER 0x00807AC0 SIZE 0xA
+void SuspiciousVehicleManager::SetCopModelUid(uint32_t uid) {
+    cop_model_uid = uid;
+}
+
+// FUNCTION: DRIVER 0x00807AD0 SIZE 0x4
+uint32_t SuspiciousVehicleManager::GetCopModelUid() const {
+    return cop_model_uid;
+}
+
+// FUNCTION: DRIVER 0x00807AE0 SIZE 0xE
+void SuspiciousVehicleManager::SetDamageLimit(float limit) {
+    damage_limit = limit;
+}
+
+// FUNCTION: DRIVER 0x00807AF0 SIZE 0xA
+void SuspiciousVehicleManager::SetWatchedVehicle(GameVehicle *vehicle) {
+    watched_vehicle = vehicle;
+}
+
+// FUNCTION: DRIVER 0x00802930 SIZE 0x4
+AIDrivingParams *FelonyGetaway::GetSettings() {
+    return &m_baseChaserDrivingParams;
+}
+
+// FUNCTION: DRIVER 0x008065D0 SIZE 0x4
+bool8_t PatrollingVehicleManager::IsEnabled() const {
+    return m_enabled;
+}
+
+// FUNCTION: DRIVER 0x00806DA0 SIZE 0xA
+void PatrollingVehicleTracker::SetVehicleToWatch(VehicleHandle vehicle) {
+    m_trackedFelonVehicle = vehicle.ptr;
+}
+
+// FUNCTION: DRIVER 0x00806DB0 SIZE 0xC
+VehicleHandle PatrollingVehicleTracker::GetVehicleBeingWatched() const {
+    return VehicleHandle(m_trackedFelonVehicle);
+}
+
+// FUNCTION: DRIVER 0x00807B00 SIZE 0xC
+VehicleHandle SuspiciousVehicleManager::GetVehicleBeingWatched() const {
+    return VehicleHandle(watched_vehicle);
 }

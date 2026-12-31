@@ -2,6 +2,7 @@
 #define DSF_DECOMP_COMMON_PERFORMANCE_COUNTER_H
 
 #include "dsf_decomp.h"
+#include "common/QpcFrequency.h"
 
 // Minimal Win32 imports for TUs without the SDK. VC9 passes one pointer
 // to eight bytes. Some callers seed the RNG from just the low word.

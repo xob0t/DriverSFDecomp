@@ -411,7 +411,7 @@ void ParticleSoundEmitter::Stop() {
             if (stopId != 0) {
                 AkPlayingID id = m_wwiseEmitter->PostEvent(
                     stopId,
-                    reinterpret_cast<void *>(&ParticleSoundEmitter_StopCallback),
+                    &ParticleSoundEmitter_StopCallback,
                     this,
                     5);
                 m_state = (id != 0) ? 3 : 4;
@@ -429,7 +429,7 @@ void ParticleSoundEmitter::Stop() {
 void ParticleSoundManager::RegisterParticle(ParticleHandle handle) {
     ParticleSystemManager *psm = GetEngine()->m_particleSystemManager;
     if (psm->IsSystemActiveHandle(handle)) {
-        if (psm->GetSystemDescHandle(handle).start_sound_event_id != 0) {
+        if (psm->GetSystemDesc(handle.m_id).start_sound_event_id != 0) {
             for (ParticleSoundEmitter *it = m_emitters.Begin(); it != m_emitters.End(); ++it) {
                 if (handle.m_id == it->m_particleHandle) {
                     return;
@@ -665,3 +665,10 @@ void __cdecl Vec4_InitUnitX(Vec4f *out) {
 
 // PC 1.04 zero-filled storage.
 VoiceAudioStream *g_VoiceAudioStream = 0; // 0x0124A7DC
+
+// FUNCTION: DRIVER 0x0072F820 SIZE 0x1C
+void __cdecl ParticleSoundEmitter_StopCallback(int32_t callbackType, void *callbackInfo, void *cookie) {
+    if (callbackType == 1 && static_cast<const AudioEmitterCallbackPayload *>(callbackInfo)->type == 1) {
+        static_cast<ParticleSoundEmitter *>(cookie)->m_state = 4;
+    }
+}

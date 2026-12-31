@@ -1,5 +1,6 @@
 #include "minimap/RoadLinkFields.h"
 #include "minimap/TrafficLaneMovie.h"
+#include "minimap/RoadPavement.h"
 
 // =========================================================================
 // MinimapPlayerMarker / RoadJunction / MinimapRoadMeshBuilder / MinimapRoadTileGrid
@@ -366,12 +367,12 @@ void *TrafficRoadOverlay::GetDirectionNode(int32_t dir) const {
 
 // FUNCTION: DRIVER 0x0076B9F0
 TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntry(const RoadSegment *seg) {
-    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_roadSegments];
+    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_roads];
 }
 
 // FUNCTION: DRIVER 0x0076BA20
 const TrafficRoadOverlay * __cdecl TrafficRoadOverlay_GetEntryConst(const RoadSegment *seg) {
-    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_roadSegments];
+    return &g_TrafficRoadOverlayTable[seg - g_TrafficSettingsTable->m_roads];
 }
 
 // FUNCTION: DRIVER 0x0076BA50
@@ -633,3 +634,62 @@ uint32_t g_TrafficRoadOverlayCount = 0; // 0x013C1D9C
 // PC 1.04 zero-filled storage.
 TrafficLaneMeta g_TrafficLaneMetaTable[9000] = {}; // 0x0130CCB4
 TrafficRoadOverlay g_TrafficRoadOverlayTable[2000] = {}; // 0x013B42DC
+
+// FUNCTION: DRIVER 0x004629E0
+float TrafficSplineIter::GetSegmentStartDist() const {
+    if (m_roadLane)
+        return TrafficLaneTrack_GetLaneMeta(m_roadLane)->m_startDist;
+    if (m_connector)
+        return TrafficLaneTrack_GetLaneMeta(m_connector->GetSourceLane())->m_endDist;
+    return 0.0f;
+}
+
+RoadPavement *g_RoadPavementTable = 0;               // 0x016DA864
+RoadPavementLink *g_RoadPavementLinkTable = 0;       // 0x016DA868
+RoadPavementCorner *g_RoadPavementCornerTable = 0;   // 0x016DA86C
+RoadPavement *g_RoadPavementCornerPavementTable = 0; // 0x016DA870
+
+// FUNCTION: DRIVER 0x0090F190 SIZE 0xC
+void RoadPavementCorner::SetPavementTable(uint32_t baseOffset, RoadPavement *pavements) {
+    (void)baseOffset;
+    g_RoadPavementCornerPavementTable = pavements;
+}
+
+// FUNCTION: DRIVER 0x0090F1C0 SIZE 0x1B
+RoadPavement * RoadPavementCorner::GetPavementA() const {
+    return &g_RoadPavementCornerPavementTable[pavement_a_ref & 0x7FFF];
+}
+
+// FUNCTION: DRIVER 0x0090F1F0 SIZE 0x1C
+RoadPavement * RoadPavementCorner::GetPavementB() const {
+    return &g_RoadPavementCornerPavementTable[pavement_b_ref & 0x7FFF];
+}
+
+// FUNCTION: DRIVER 0x0090EF90 SIZE 0x1B
+RoadPavement * RoadPavementLink::GetPavement() const {
+    return &g_RoadPavementTable[pavement_ref & 0x7FFF];
+}
+
+// FUNCTION: DRIVER 0x0090F030 SIZE 0xB
+uint8_t RoadPavement::GetEndLinkCount(int32_t end) const {
+    return m_endLinkCount[end];
+}
+
+// FUNCTION: DRIVER 0x0090F040 SIZE 0x15
+RoadPavementLink * RoadPavement::GetEndLinks(int32_t end) const {
+    return &g_RoadPavementLinkTable[m_endLinkStartIndex[end]];
+}
+
+// FUNCTION: DRIVER 0x0090F080 SIZE 0x26
+RoadPavementCorner * RoadPavement::GetPrimaryCorner(int32_t end) const {
+    uint16_t index = m_primaryCornerIndex[end];
+    if (0xFFFF != index) return &g_RoadPavementCornerTable[index];
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0090F0B0 SIZE 0x26
+RoadPavementCorner * RoadPavement::GetSecondaryCorner(int32_t end) const {
+    uint16_t index = m_secondaryCornerIndex[end];
+    if (0xFFFF != index) return &g_RoadPavementCornerTable[index];
+    return 0;
+}

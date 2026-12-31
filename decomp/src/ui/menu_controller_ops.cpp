@@ -525,7 +525,7 @@ void TextureSlot::ResolveAndQueueUid() {
 // FUNCTION: DRIVER 0x006CC6F0
 void TextureSlot::SetUid(uint64_t newUid) {
     if (m_textureUid != 0xFFFFFFFFFFFFFFFFULL) {
-        g_ResourceManager.UnregisterRef(&m_textureUid);
+        g_ResourceManager.UnregisterRef(static_cast<void *>(&m_textureUid));
         m_textureUid = 0xFFFFFFFFFFFFFFFFULL;
     }
     if (newUid != 0xFFFFFFFFFFFFFFFFULL && newUid != 0) {
@@ -588,4 +588,26 @@ void MenuScreen::DispatchPageEvent(uint32_t argA, uint32_t argB, uint32_t eventK
 // FUNCTION: DRIVER 0x0071E030
 MmDkPage *MmDkMenu::GetActivePage() const {
     return m_activePage;
+}
+
+int32_t g_SplitScreenCompRoundWinners[7];
+int32_t g_SplitScreenCompRoundMedalsP2[7];
+int32_t g_SplitScreenCompRoundMedalsP1[7];
+
+// FUNCTION: DRIVER 0x0070B8E0 SIZE 0x9
+void SplitScreenMenuScreen::ResetCursors() {
+    m_savedCursorIndices[0] = 0;
+    m_savedCursorIndices[1] = 0;
+}
+
+// FUNCTION: DRIVER 0x0070CF90 SIZE 0xB
+int32_t GarageChallengesScreen::GetChallengeIdAtIndex(int32_t index) const {
+    return m_challengeIds[index];
+}
+
+// FUNCTION: DRIVER 0x007058B0 SIZE 0x26
+void __cdecl SplitScreenCompSeries_SetRoundResult(int32_t round, int32_t p1, int32_t p2, int32_t winner) {
+    g_SplitScreenCompRoundMedalsP1[round] = p1;
+    g_SplitScreenCompRoundMedalsP2[round] = p2;
+    g_SplitScreenCompRoundWinners[round] = winner;
 }

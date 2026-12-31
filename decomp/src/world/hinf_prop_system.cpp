@@ -5,6 +5,8 @@
 // Group 1: HinfProvider & HinfHeightGrid
 // ============================================================================
 
+extern const int32_t g_ResourceWrapperOffset8_VbTable[2] = { -8, 8 };
+
 // FUNCTION: DRIVER 0x00586140
 ServiceHandle<HinfProvider> __cdecl HinfProvider::Create() {
     HinfProvider * volatile p = 0;
@@ -543,6 +545,30 @@ bool8_t PropSystem::FindRuntimeProps(const Vec4f *center, float radius, IPropVis
     return 1;
 }
 
+// FUNCTION: DRIVER 0x0058A470
+bool8_t PropSystem::FindRuntimePropsFiltered(const Vec4f *center, float radius, IPropVisitor *visitor) {
+    float radiusSq = radius * radius;
+    RuntimePropLink *end = &m_activePropListSentinel;
+    for (RuntimePropLink *link = end->m_next; link != end; link = link->m_next) {
+        RuntimeProp *prop = static_cast<RuntimeProp *>(link);
+        Vec4fOps diff = Vec4fOps::Subtract(prop->GetTransformReturnOut().row3, *center);
+        float &distSq = diff.x;
+        distSq = diff.z * diff.z + (diff.y * diff.y + diff.x * diff.x);
+        if (distSq < radiusSq) {
+            uint64_t uid = prop->m_propTypeProxy.m_typeRecord->m_uid64;
+            if (uid != 0x2C7508E3CD5912C0ui64 && uid != 0x2C750268AE5912C0ui64) {
+                PropHandle h;
+                h.m_prop = prop;
+                h.m_generation = prop->m_generation;
+                if (visitor->OnProp(h, distSq) == 0) {
+                    return 0;
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 // FUNCTION: DRIVER 0x0058A7B0
 void PropSystem::SubmitRenderPrimitives() {
     RuntimePropRenderSubmission sub;
@@ -576,3 +602,19 @@ float g_PropBreakThresholdPreset1 = 0.0f; // 0x01223FA4
 float g_PropMassPresetHeavy = 0.0f;  // 0x01223FA8
 float g_PropMassPresetMedium = 0.0f; // 0x01223FAC
 float g_PropMassPresetLight = 0.0f;  // 0x01223FB0
+
+// FUNCTION: DRIVER 0x00586FE0 SIZE 76
+uint32_t TerrainHeightBspQuery::ClassifyTag(int32_t index) const {
+    int32_t parity = index % 2;
+    uint32_t tag;
+    if (parity == 0) {
+        tag = m_resource->m_packedTags[index / 2] >> 4;
+        if (!tag) goto done;
+    } else {
+        tag = m_resource->m_packedTags[index / 2] & 15;
+        if (!tag) goto done;
+    }
+    if (tag != 15 && tag != 14) tag = 1;
+    done:
+    return tag;
+}

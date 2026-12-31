@@ -215,3 +215,13 @@ ZapAttackController *ZapAttackController::ScalarDeletingDtor(uint8_t flags) {
     }
     return this;
 }
+
+// FUNCTION: DRIVER 0x005CCCB0
+float SigmoidCurve::Evaluate(float t) const {
+    if (t <= 0)
+        return 0;
+    if (t >= 1)
+        return 1;
+    float x = (m_domainSpan * t + m_domainMin) * m_steepness + m_bias;
+    return (1.0f / (1.0f + exp(-x)) - m_normMin) * m_invRange;
+}

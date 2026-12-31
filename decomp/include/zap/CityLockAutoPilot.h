@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_CITYLOCK_AUTOPILOT_H
 #define DSF_DECOMP_CITYLOCK_AUTOPILOT_H
 
+#include "vehicle/GameVehicleHandle.h"
 #include "citylock/CityLockMask.h"
 #include "dsf_decomp.h"
 #include "citylock/CityLockManager.h"
@@ -89,7 +90,7 @@ class ZapController {
 public:
     ~ZapController();
     bool8_t IsInZapOrTransitioning(int32_t playerIdx);
-    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    GameVehicleHandle GetTargetedGameVehicle(int32_t localId) const;
     void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
 
@@ -130,8 +131,10 @@ extern ZapAutoPilot * __cdecl ZapAutoPilot_CreateInstance();
 
 struct lua_State;
 extern lua_State *g_luaState;
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
-extern void __cdecl lua_gettable(lua_State *L, int32_t idx);
+extern "C" {
+void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+void __cdecl lua_gettable(lua_State *L, int32_t idx);
+}
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 
 #include "common/Color4f.h"
@@ -154,6 +157,8 @@ public:
 
 class ZapAIPresence : public IVehicleDeletionListener {
 public:
+    void OnVehicleDeleted(GameVehicle *vehicle);
+
     ZapAIPresenceMgr  *m_ownerMgr;                // +0x04
     GameVehicle       *m_targetVehicle;           // +0x08
     GameVehicle       *m_sourceVehicle;           // +0x0C

@@ -78,10 +78,12 @@ struct AsyncTaskHandle {
 // Scoring Classes (TU-19)
 // =========================================================================
 
+#include "vehicle/VehicleDynamicsHandle.h"
+
 class GameVehicle {
 public:
     void *m_vftable; // +0x00
-    VehicleDynamics **GetVehicleDynamicsConst(VehicleDynamics **outDyn) const;
+    VehicleDynamicsHandle GetVehicleDynamicsConst() const;
 };
 
 #include "common/GamerTagManager.h"
@@ -165,15 +167,8 @@ struct BarrelRollScoring {
     bool8_t     m_active;        // +0x20
     uint8_t     m_pad_21[3];
 
-    BarrelRollScoring() {
-        ScoringVec4 zero(0.0f, 0.0f, 0.0f, 0.0f);
-        m_initialAxis = zero;
-        m_prevRoll = 0.0f;
-        m_totalRoll = 0.0f;
-        m_landedWheels = 0;
-        m_airborneTicks = 0;
-        m_active = 0;
-    }
+    BarrelRollScoring();
+    void Reset();
 
     void Update(GameVehicle *vehicle, uint32_t wheelsInContact);
 };

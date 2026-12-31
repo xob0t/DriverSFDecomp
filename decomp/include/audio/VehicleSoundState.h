@@ -15,7 +15,7 @@ public:
     AudioEmitter *m_emitter;
 
     bool IsPlayingIdActive(uint32_t playingId) const;
-    bool IsEventPlaying(uint32_t eventId) const;
+    __declspec(noinline) bool IsEventPlaying(uint32_t eventId) const;
     void SetRTPC(uint32_t rtpcId, float value);
     void SetAttenuationFactorUnchecked(float factor);
     void SetAttenuationFactor(float factor);
@@ -103,5 +103,62 @@ DSF_LAYOUT_ASSERT(offsetof(GranularCandidateQueue, cursor) == 0x2C, granular_cur
 DSF_LAYOUT_ASSERT(sizeof(GranularGrainHistory) == 0x78, grain_history_size);
 DSF_LAYOUT_ASSERT(sizeof(GranularRpmHistory) == 0x40, rpm_history_size);
 DSF_LAYOUT_ASSERT(offsetof(GranularRpmHistory, values) == 4, rpm_history_values);
+
+struct VehicleGearEvents {
+    uint8_t pad00[0x3C];
+    uint32_t up;
+    uint32_t down;
+};
+
+struct VehicleChallengerEvents {
+    uint8_t pad00[8];
+    uint32_t enter;
+    uint32_t leave;
+};
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleGearEvents, up) == 0x3C, VehicleGearEvents_up);
+DSF_LAYOUT_ASSERT(offsetof(VehicleGearEvents, down) == 0x40, VehicleGearEvents_down);
+DSF_LAYOUT_ASSERT(offsetof(VehicleChallengerEvents, enter) == 0x8, VehicleChallengerEvents_enter);
+DSF_LAYOUT_ASSERT(offsetof(VehicleChallengerEvents, leave) == 0xC, VehicleChallengerEvents_leave);
+
+struct VehicleEngineAudio {
+    uint8_t pad00[7];
+    bool8_t challenger;
+    uint8_t pad08[0x10];
+    uint32_t oneShot;
+    uint8_t pad1C[0x5C];
+    bool8_t alternate;
+    uint8_t pad79[0xF];
+    int32_t tier;
+    uint8_t pad8C[0x20];
+    uint32_t togglePhase;
+    uint8_t padB0[0xC];
+    const VehicleGearEvents *model;
+    const VehicleChallengerEvents *common;
+    AudioEmitter3D primaryEmitter;
+    AudioEmitter3D alternateEmitter;
+    uint8_t pad134[0x134];
+    int32_t gear;
+
+    void SetChallengerMode(bool8_t value);
+    void CheckGearShiftEvent(int32_t current);
+    bool TogglePlayerEvent(int32_t route);
+    uint32_t PlayEventIfActive(uint32_t eventId, bool8_t skipIfPlaying);
+    uint32_t StopAndPlayOneShotEvent(uint32_t eventId);
+
+    uint32_t PostEngineEvent(uint32_t id);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, alternate) == 0x78, VehicleEngineAudio_alternate);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, primaryEmitter) == 0xC4, VehicleEngineAudio_primaryEmitter);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, alternateEmitter) == 0xFC, VehicleEngineAudio_alternateEmitter);
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, challenger) == 0x7, VehicleEngineAudio_challenger);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, oneShot) == 0x18, VehicleEngineAudio_oneShot);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, tier) == 0x88, VehicleEngineAudio_tier);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, togglePhase) == 0xAC, VehicleEngineAudio_togglePhase);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, model) == 0xBC, VehicleEngineAudio_model);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, common) == 0xC0, VehicleEngineAudio_common);
+DSF_LAYOUT_ASSERT(offsetof(VehicleEngineAudio, gear) == 0x268, VehicleEngineAudio_gear);
 
 #endif

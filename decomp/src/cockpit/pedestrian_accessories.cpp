@@ -84,3 +84,31 @@ uint8_t PedestrianUpdateChannel::PickLeastLoadedSlice() const {
     }
     return static_cast<uint8_t>(result);
 }
+
+// FUNCTION: DRIVER 0x0056F260
+OutdoorCharacter::~OutdoorCharacter() {}
+
+// FUNCTION: DRIVER 0x0056F270
+CharacterBase *OutdoorCharacter::GetBase() {
+    return &m_base;
+}
+
+// FUNCTION: DRIVER 0x0056F290
+void OutdoorCharacter::SetStateFlags(uint32_t mask, bool enabled) {
+    if (enabled) {
+        m_stateFlags |= mask;
+    } else {
+        m_stateFlags &= ~mask;
+    }
+}
+
+// FUNCTION: DRIVER 0x0056F2C0
+OutdoorCharacter::OutdoorCharacter() {
+    m_schedulerTask = 0;
+}
+
+// FUNCTION: DRIVER 0x0057F180
+CutsceneCharacter::~CutsceneCharacter() {}
+
+// FUNCTION: DRIVER 0x0085DF80 SIZE 1
+AnimControlInstance::~AnimControlInstance() {}

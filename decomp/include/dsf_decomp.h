@@ -9,6 +9,10 @@ struct Vec4f {
     float y;
     float z;
     float w;
+
+    void SetWFromSelectMask();
+    bool AllGreater(const Vec4f &other) const;
+    Vec4f AddAssignReturn(const Vec4f &other);
 };
 
 struct Mat44f {

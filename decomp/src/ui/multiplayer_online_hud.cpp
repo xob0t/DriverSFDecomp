@@ -508,3 +508,15 @@ void SplitScreenManager::SetMode(int32_t value) {
 int32_t SplitScreenManager::GetMode() const {
     return m_splitscreenMode;
 }
+
+const char *g_VoiceChatOutroPrefix = "multi_voicechat_outro_"; // 0x00F11B7C
+
+// FUNCTION: DRIVER 0x004905F0
+int32_t OnlineNameplateManager::FindSlotByPlayerId(uint32_t playerId) const {
+    for (int32_t i = 0; i < 8; ++i) {
+        if (m_slots[i].m_playerId == playerId) {
+            return i;
+        }
+    }
+    return -1;
+}

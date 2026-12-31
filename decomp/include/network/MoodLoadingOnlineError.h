@@ -37,8 +37,7 @@ extern char *g_OrbitStringEmptyBuf;
 // Common Value / Helper Types
 // =========================================================================
 
-class ZapLevel {
-public:
+struct ZapLevel {
     int32_t m_level;
     ZapLevel &AssignValidated(const ZapLevel &rhs);
 };
@@ -251,23 +250,14 @@ public:
 class OnlineErrorManager;
 typedef void (__cdecl *OnlineErrorDialogEventFn)(void *, void *, int32_t);
 
-class DialogHost {
-public:
-    int32_t OpenSimple(
-        uint32_t flags,
-        void *tracker,
-        OnlineErrorManager *owner,
-        void *callbackFn,
-        const wchar_t *title,
-        const wchar_t *body,
-        const wchar_t *button);
-};
+#include "network/CallbackTrackerList.h"
+#include "network/OnlineDialogOverlay.h"
 
 // Prefix only. The full manager includes the performance counter at +0x12768.
 class __declspec(align(8)) FrontendMenuManager {
 public:
-    uint32_t   m_pad00;      // +0x00
-    DialogHost m_dialogHost; // +0x04
+    uint32_t            m_pad00;      // +0x00
+    ErrorMessageManager m_dialogHost; // +0x04
 
     void SetLayerInputBlocked(int32_t layer, bool8_t blocked);
 };
@@ -533,7 +523,7 @@ public:
     bool8_t                                      m_deferErrorsFlag;       // +0x07
     bool8_t                                      m_fatalErrorLatched;     // +0x08
     uint8_t                                      m_pad_09[3];
-    TU04FixedPoolList<void *, 4>                 m_dialogCallbackTracker; // +0x0C (size 0x44)
+    CallbackTrackerList                          m_dialogCallbackTracker; // +0x0C (size 0x44)
     OnlineErrorListenerList                       m_listeners;            // +0x50 (size 0x8C)
     int32_t                                      m_activeDialogHandle;    // +0xDC
     IOnlineErrorListener                         m_defaultListener;       // +0xE0

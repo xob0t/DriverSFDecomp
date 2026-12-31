@@ -55,6 +55,7 @@ struct Vec2f {
     float y;
 
     Vec2f() {}
+    void Zero();
 };
 
 DSF_LAYOUT_ASSERT(sizeof(Vec2f) == 0x08, vec2f_size);
@@ -383,9 +384,30 @@ struct MarkerHashPool {
     }
 
     WorldMarkerPoolIter EraseNode(WorldMarkerPoolIter it);
+    template <typename EntryT>
+    NodeT *AllocNode(const EntryT &entry);
 };
 
 typedef MarkerHashPool<WorldMarkerNode, 200, 211> WorldMarkerPool;
+
+struct TargetMarkerKeyAndEntry {
+    uint32_t m_key;
+    uint32_t m_pad_004;
+    uint8_t  m_payload[0x120];
+};
+DSF_LAYOUT_ASSERT(sizeof(TargetMarkerKeyAndEntry) == 0x128, target_marker_key_entry_size);
+
+struct ShiftMarkerKeyAndEntry {
+    uint32_t m_key;
+    uint8_t  m_payload[0x9C];
+};
+DSF_LAYOUT_ASSERT(sizeof(ShiftMarkerKeyAndEntry) == 0xA0, shift_marker_key_entry_size);
+
+struct CheckpointMarkerKeyAndEntry {
+    uint32_t m_key;
+    uint8_t  m_payload[0xAC];
+};
+DSF_LAYOUT_ASSERT(sizeof(CheckpointMarkerKeyAndEntry) == 0xB0, checkpoint_marker_key_entry_size);
 
 struct CheckpointMarkerPool {
     CheckpointMarkerNode *m_poolFreeHead;
@@ -405,6 +427,8 @@ struct CheckpointMarkerPool {
         }
         return node;
     }
+
+    CheckpointMarkerNode *AllocNode(const CheckpointMarkerKeyAndEntry &entry);
 
     __forceinline bool Contains(uint32_t key) {
         CheckpointMarkerNode *node = m_buckets[key % 67u];
@@ -428,6 +452,17 @@ DSF_LAYOUT_ASSERT(offsetof(CheckpointMarkerPool, m_listHead) == 0x2F18, checkpoi
 
 class MinimapMarkerManager {
 public:
+    void SetMinimapMarkerRadius(uint32_t id, float radius);
+    int32_t GetMinimapMarkerAnimationType(uint32_t id);
+    int32_t GetWorldMarkerAnimationType(uint32_t id);
+    void SetTargetMarkerRadius(uint32_t id, float radius);
+    int32_t GetTargetMarkerAnimationType(uint32_t id);
+    void SetTargetMarkerShowDistance(uint32_t id, bool show);
+    void SetTargetMarkerZapBackPrompt(uint32_t id, bool show);
+    void SetTargetMarkerZapBackPromptAboveCar(uint32_t id, bool above);
+    void SetShiftMarkerRadius(uint32_t id, float radius);
+    int32_t GetShiftMarkerAnimationType(uint32_t id);
+
     void                                       *m_vftable;               // +0x00000
     uint32_t                                    m_pad_00004;             // +0x00004
     float                                       m_targetDefaultRadius;   // +0x00008

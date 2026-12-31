@@ -166,7 +166,7 @@ TrafficRoadIter TrafficRoadPool::InsertBefore(TrafficRoadIter pos, const Traffic
 
 // FUNCTION: DRIVER 0x00771690
 int32_t __cdecl TrafficRoadKey_Encode(const RoadDirPair *pair) {
-    return static_cast<int32_t>(pair->second + static_cast<uint32_t>(pair->first - g_TrafficSettingsTable->m_roadSegments) * 2u);
+    return static_cast<int32_t>(pair->second + static_cast<uint32_t>(pair->first - g_TrafficSettingsTable->m_roads) * 2u);
 }
 
 // FUNCTION: DRIVER 0x00771720
@@ -176,7 +176,7 @@ void TrafficRoadSelector::DeharcodeSimulationArea() {
 
 // FUNCTION: DRIVER 0x00771740
 RoadDirPair __cdecl TrafficRoadKey_Decode(uint32_t key) {
-    return RoadDirPair(g_TrafficSettingsTable->m_roadSegments + (key >> 1), key & 1);
+    return RoadDirPair(g_TrafficSettingsTable->m_roads + (key >> 1), key & 1);
 }
 
 // FUNCTION: DRIVER 0x00771760
@@ -270,7 +270,7 @@ static __forceinline PinnedRoadNode *FindInBucket(PinnedRoadNode *cur, uint32_t 
 
 // FUNCTION: DRIVER 0x00772270
 bool TrafficRoadSelector::PinRoad(const RoadDirPair *pair) {
-    uint32_t key = pair->second + static_cast<uint32_t>(pair->first - g_TrafficSettingsTable->m_roadSegments) * 2u;
+    uint32_t key = pair->second + static_cast<uint32_t>(pair->first - g_TrafficSettingsTable->m_roads) * 2u;
     PinnedRoadNode *node = FindInBucket(m_pinnedRoads.m_index.m_buckets[key % 37u], key);
     if (node != 0) {
         ++node->m_value;
@@ -789,3 +789,21 @@ float RoadOffsetCurve::GetRoadLength() const {
 
 float g_LateralSwayMinSpeed = 20.0f;  // 0x00F2A6DC
 float g_LateralSwayMaxSpeed = 100.0f; // 0x00F2A6D8
+
+// FUNCTION: DRIVER 0x0077B760 SIZE 0x24
+void TrafficSlot::SetKinematics(float baseS, float sPos, float speed) {
+    m_baseSPos = baseS;
+    m_sPos = sPos;
+    m_speed = speed;
+}
+
+// FUNCTION: DRIVER 0x0077BA80 SIZE 0x9
+void TrafficSlot::SetType(int32_t type) {
+    m_slotType = type;
+}
+
+// FUNCTION: DRIVER 0x0077B730 SIZE 42
+TrafficSlot::TrafficSlot()
+    : m_slotType(3), m_vehicleId(-1), m_sPos(0), m_baseSPos(0), m_speed(0),
+      m_trafficVehicle(0), m_reservationId(0) {
+}

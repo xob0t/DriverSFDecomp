@@ -40,6 +40,8 @@ public:
 
     BillboardManager();
     ~BillboardManager();
+    void SetCallbackRange(float range);
+    void Clear();
     void TickBlendTimer();
     void BlendBillBoardIn(int32_t id, float delay, float duration);
     void BlendBillBoardOut(int32_t id, float delay, float duration);
@@ -66,5 +68,20 @@ DSF_LAYOUT_ASSERT(offsetof(BillboardBlendState, active) == 0x15, BillboardBlendS
 DSF_LAYOUT_ASSERT(offsetof(BillboardEntry, hash) == 0x18, BillboardEntry_hash);
 DSF_LAYOUT_ASSERT(offsetof(BillboardEntry, subId) == 0x1C, BillboardEntry_subId);
 DSF_LAYOUT_ASSERT(offsetof(BillboardEntry, id) == 0x20, BillboardEntry_id);
+
+struct BillboardEntryIter {
+    BillboardEntry *m_ptr;
+
+    BillboardEntryIter() {}
+    BillboardEntryIter(BillboardEntry *p) : m_ptr(p) {}
+};
+
+struct BillboardEntryArray {
+    BillboardEntry m_data[8];
+    uint32_t       m_count;
+
+    BillboardEntryIter Erase(BillboardEntryIter pos);
+};
+DSF_LAYOUT_ASSERT(offsetof(BillboardEntryArray, m_count) == 0x140, BillboardEntryArray_count);
 
 #endif

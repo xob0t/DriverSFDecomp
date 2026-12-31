@@ -1,3 +1,4 @@
+#include "profile/ProfileSection7.h"
 #include "profile/ProfileStatistics.h"
 #include "profile/ProfileExt.h"
 #include "ui/MmDkMenuController.h"
@@ -564,4 +565,28 @@ int32_t ProfileStatistics::GetMostUsedVehicleIndex() const {
         }
     }
     return index;
+}
+
+// FUNCTION: DRIVER 0x00507360
+void ProfileSection7::SetWideString0(const uint16_t *source) {
+    WStr_CopySafe(wide_str_0, 64, source);
+}
+
+// FUNCTION: DRIVER 0x00507380
+void ProfileSection7::SetWideString1(const uint16_t *source) {
+    WStr_CopySafe(wide_str_1, 64, source);
+}
+
+const char *g_InputControlSetPaths[3] = { // 0x00F04CE4
+    "Media\\InputControlSet1.txt",
+    "Media\\InputControlSet2.txt",
+    "Media\\InputControlSet3.txt"
+};
+
+// The caller supplies a vehicle index in the 320-bit set.
+// FUNCTION: DRIVER 0x0050A170 SIZE 0x21
+void ProfileStatistics::SetVehicleTakeARide(uint32_t id) {
+    uint32_t mask = 1u << (id & 31);
+    uint32_t index = id >> 5;
+    vehicleBitsets[3][index] |= mask;
 }

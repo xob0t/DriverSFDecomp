@@ -286,6 +286,7 @@ public:
     uint8_t  m_slotOccupied[256];    // +0x94DC
 
     ParticleRibbonPool();
+    void FreeSlot(int32_t index);
     void Init();
     void RecreateMesh();
     void ReleaseDynamicBuffer();
@@ -368,138 +369,6 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(LitterManager, m_frameBuffers) == 0x5970, off_
 // ---------------------------------------------------------------------------
 #include "fx/ParticleSystemDesc.h"
 
-class IParticleSystem {
-public:
-    virtual void v00() = 0;
-    virtual void v04() = 0;
-    virtual void v08() = 0;
-    virtual void v0C() = 0;
-    virtual void v10() = 0;
-    virtual void v14() = 0;
-    virtual void v18() = 0;
-    virtual void v1C() = 0;
-    virtual void v20() = 0;
-    virtual void v24() = 0;
-    virtual void v28() = 0;
-    virtual void v2C() = 0;
-    virtual void v30() = 0;
-    virtual void v34() = 0;
-    virtual void v38() = 0;
-    virtual void v3C() = 0;
-    virtual void v40() = 0;
-    virtual void v44() = 0;
-    virtual void v48() = 0;
-    virtual void v4C() = 0;
-    virtual void v50() = 0;
-    virtual const ParticleEmitterDesc *GetEmitterDesc() const = 0; // +0x54
-};
-
-class DustRestingParticleSystem : public IParticleSystem {
-public:
-    uint8_t            m_pad_004[0x65C];
-    float              m_viscosityConstant; // +0x660 (dword 0x198)
-    Vec4f              m_gravityVector;     // +0x664 (dwords 0x199..0x19C)
-    uint8_t            m_pad_674[0x0C];
-    ParticleRenderDesc m_renderDesc;        // +0x680 (dword 0x1A0)
-    uint32_t           m_extra850;          // +0x850 (dword 0x214)
-    uint32_t           m_extra854;          // +0x854 (dword 0x215)
-    uint8_t            m_pad_858[0x10];
-    uint8_t            m_enableCollisions;  // +0x868 (dword 0x21A)
-
-    ParticleSystemDesc GetDesc();
-};
-
-class DustVortexParticleSystem : public IParticleSystem {
-public:
-    uint8_t              m_pad_004[0x20C];
-    float                m_viscosityConstant; // +0x210 (dword 0x84)
-    Vec4f                m_gravityVector;     // +0x214 (dwords 0x85..0x88)
-    ParticleVortexParams m_vortexParams;      // +0x224 (dword 0x89, 16 dwords)
-    uint8_t              m_pad_264[0x04];
-    ParticleRenderDesc   m_renderDesc;        // +0x268 (dword 0x9A)
-    uint32_t             m_extra438;          // +0x438 (dword 0x10E)
-    uint32_t             m_extra43C;          // +0x43C (dword 0x10F)
-    uint8_t              m_pad_440[0x10];
-    uint8_t              m_enableCollisions;  // +0x450 (dword 0x114)
-
-    ParticleSystemDesc GetDesc();
-};
-
-class FluidParticleSystem : public IParticleSystem {
-public:
-    uint8_t                     m_pad_004[0x210];
-    float                       m_viscosityConstant; // +0x214 (dword 0x85)
-    Vec4f                       m_gravityVector;     // +0x218 (dwords 0x86..0x89)
-    ParticleDoubleDensityParams m_doubleDensity;     // +0x228 (dword 0x8A, 8 dwords)
-    float                       m_impulseScaleFactor;// +0x248 (dword 0x92)
-    uint8_t                     m_pad_24C[0x04];
-    ParticleRenderDesc          m_renderDesc;        // +0x250 (dword 0x94)
-    uint32_t                    m_extra420;          // +0x420 (dword 0x108)
-    uint32_t                    m_extra424;          // +0x424 (dword 0x109)
-    uint8_t                     m_pad_428[0x10];
-    uint8_t                     m_enableCollisions;  // +0x438 (dword 0x10E)
-
-    ParticleSystemDesc GetDesc();
-};
-
-class GenericParticleSystem : public IParticleSystem {
-public:
-    uint8_t                     m_pad_004[0x210];
-    ParticleGenericSolverParams m_solverParams;      // +0x214 (dword 0x85, 0x44 dwords)
-    uint8_t                     m_pad_324[0x04];
-    ParticleRenderDesc          m_renderDesc;        // +0x328 (dword 0xCA)
-    uint32_t                    m_extra4F8;          // +0x4F8 (dword 0x13E)
-    uint32_t                    m_extra4FC;          // +0x4FC (dword 0x13F)
-    uint8_t                     m_pad_500[0x10];
-    uint8_t                     m_enableCollisions;  // +0x510 (dword 0x144)
-
-    ParticleSystemDesc GetDesc();
-};
-
-class RainParticleSystem : public IParticleSystem {
-public:
-    uint8_t            m_pad_004[0x44C];
-    float              m_minSplitMass;      // +0x450 (dword 0x114)
-    float              m_minSplitSize;      // +0x454 (dword 0x115)
-    float              m_viscosityConstant; // +0x458 (dword 0x116)
-    Vec4f              m_gravityVector;     // +0x45C (dwords 0x117..0x11A)
-    uint8_t            m_pad_46C[0x04];
-    ParticleRenderDesc m_renderDesc;        // +0x470 (dword 0x11C)
-    uint32_t           m_extra640;          // +0x640 (dword 0x190 = 400)
-    uint32_t           m_extra644;          // +0x644 (dword 0x191)
-    uint8_t            m_pad_648[0x10];
-    uint8_t            m_enableCollisions;  // +0x658 (dword 0x196)
-
-    ParticleSystemDesc GetDesc();
-};
-
-class SandParticleSystem : public IParticleSystem {
-public:
-    uint8_t            m_pad_004[0x20C];
-    float              m_viscosityConstant; // +0x210 (dword 0x84)
-    Vec4f              m_gravityVector;     // +0x214 (dwords 0x85..0x88)
-    float              m_restArea;          // +0x224 (dword 0x89)
-    float              m_restSpeed;         // +0x228 (dword 0x8A)
-    uint8_t            m_pad_22C[0x04];
-    ParticleRenderDesc m_renderDesc;        // +0x230 (dword 0x8C)
-    uint32_t           m_extra400;          // +0x400 (dword 0x100)
-    uint32_t           m_extra404;          // +0x404 (dword 0x101)
-    uint8_t            m_pad_408[0x10];
-    uint8_t            m_enableCollisions;  // +0x418 (dword 0x106)
-
-    ParticleSystemDesc GetDesc();
-};
-
-// ---------------------------------------------------------------------------
-// ParticleSystemBase8 / 16 & WireParticleSystem
-// ---------------------------------------------------------------------------
-#include "common/IActiveLifeBehaviour.h"
-
-class IActiveLifeBehaviourB {
-public:
-    virtual ~IActiveLifeBehaviourB() {}
-};
-
 class IParticleSimBackend {
 public:
     virtual void StepFast(float dt, uint32_t b, uint32_t c) = 0; // +0x00
@@ -516,6 +385,306 @@ public:
     virtual void v08();
     virtual void v0C();
     virtual void Release(int32_t flag);
+};
+
+// Common prefix of the solver kernels at +0x08 or +0x10.
+struct ParticleSolverState {
+    ParticleSimBackend backend;
+    uint32_t reserved04;
+    ParticleEmitterDesc emitter;
+    uint8_t pad198[0x60];
+    float accumulator;
+};
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(ParticleSolverState, backend) == 0, solver_backend);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ParticleSolverState, emitter) == 8, solver_emitter);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ParticleSolverState, accumulator) == 0x1F8, solver_accumulator);
+DSF_DECOMP_STATIC_ASSERT(sizeof(ParticleSolverState) == 0x1FC, solver_state_size);
+
+class IParticleSystem {
+public:
+    virtual void v00() = 0;
+    virtual void v04() = 0;
+    virtual void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) = 0; // +0x08
+    virtual void SetVisibility(bool visible) = 0; // +0x0C
+    virtual void EnableVisibility() = 0; // +0x10
+    virtual void DisableVisibility() = 0; // +0x14
+    virtual void SetAuxFlag(uint8_t flag) = 0; // +0x18
+    virtual uint8_t GetAuxFlag() const = 0; // +0x1C
+    virtual void SetPosition(const Vec4f *pos) = 0; // +0x20
+    virtual void SetUniformEmissionVelocity(const Vec4f *vel) = 0; // +0x24
+    virtual void SetParticleSize(float size) = 0; // +0x28
+    virtual void v2C() = 0;
+    virtual void SetEmissionRate(const Vec4f *rate) = 0; // +0x30
+    virtual uint8_t GetCollisionFlag() const = 0; // +0x34
+    virtual void SetAuxVector(const Vec4f *value) = 0; // +0x38
+    virtual Vec4f GetAuxVector() const = 0; // +0x3C
+    virtual void v40() = 0;
+    virtual void ResetAccumulator() = 0; // +0x44
+    virtual ParticleSystemDesc GetDesc() = 0;
+    virtual void v4C() = 0;
+    virtual void v50() = 0;
+    virtual const ParticleEmitterDesc *GetEmitterDesc() const = 0; // +0x54
+    virtual ParticleEmitterDesc *GetMutableEmitterDesc() = 0; // +0x58
+    virtual const ParticleRenderDesc *GetRenderDesc() const = 0; // +0x5C
+};
+
+class DustRestingParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0xC];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_20C[0x454];
+    float              m_viscosityConstant; // +0x660 (dword 0x198)
+    Vec4f              m_gravityVector;     // +0x664 (dwords 0x199..0x19C)
+    uint8_t            m_pad_674[0x0C];
+    ParticleRenderDesc m_renderDesc;        // +0x680 (dword 0x1A0)
+    uint32_t           m_extra850;          // +0x850 (dword 0x214)
+    uint32_t           m_extra854;          // +0x854 (dword 0x215)
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+class DustVortexParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0x4];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_204[0xC];
+    float                m_viscosityConstant; // +0x210 (dword 0x84)
+    Vec4f                m_gravityVector;     // +0x214 (dwords 0x85..0x88)
+    ParticleVortexParams m_vortexParams;      // +0x224 (dword 0x89, 16 dwords)
+    uint8_t              m_pad_264[0x04];
+    ParticleRenderDesc   m_renderDesc;        // +0x268 (dword 0x9A)
+    uint32_t             m_extra438;          // +0x438 (dword 0x10E)
+    uint32_t             m_extra43C;          // +0x43C (dword 0x10F)
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+class FluidParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0x4];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_204[0x10];
+    float                       m_viscosityConstant; // +0x214 (dword 0x85)
+    Vec4f                       m_gravityVector;     // +0x218 (dwords 0x86..0x89)
+    ParticleDoubleDensityParams m_doubleDensity;     // +0x228 (dword 0x8A, 8 dwords)
+    float                       m_impulseScaleFactor;// +0x248 (dword 0x92)
+    uint8_t                     m_pad_24C[0x04];
+    ParticleRenderDesc          m_renderDesc;        // +0x250 (dword 0x94)
+    uint32_t                    m_extra420;          // +0x420 (dword 0x108)
+    uint32_t                    m_extra424;          // +0x424 (dword 0x109)
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+class GenericParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0x4];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_204[0x10];
+    ParticleGenericSolverParams m_solverParams;      // +0x214 (dword 0x85, 0x44 dwords)
+    uint8_t                     m_pad_324[0x04];
+    ParticleRenderDesc          m_renderDesc;        // +0x328 (dword 0xCA)
+    uint32_t                    m_extra4F8;          // +0x4F8 (dword 0x13E)
+    uint32_t                    m_extra4FC;          // +0x4FC (dword 0x13F)
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+class RainParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0xC];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_20C[0x244];
+    float              m_minSplitMass;      // +0x450 (dword 0x114)
+    float              m_minSplitSize;      // +0x454 (dword 0x115)
+    float              m_viscosityConstant; // +0x458 (dword 0x116)
+    Vec4f              m_gravityVector;     // +0x45C (dwords 0x117..0x11A)
+    uint8_t            m_pad_46C[0x04];
+    ParticleRenderDesc m_renderDesc;        // +0x470 (dword 0x11C)
+    uint32_t           m_extra640;          // +0x640 (dword 0x190 = 400)
+    uint32_t           m_extra644;          // +0x644 (dword 0x191)
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+class SandParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0x4];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_204[0xC];
+    float              m_viscosityConstant; // +0x210 (dword 0x84)
+    Vec4f              m_gravityVector;     // +0x214 (dwords 0x85..0x88)
+    float              m_restArea;          // +0x224 (dword 0x89)
+    float              m_restSpeed;         // +0x228 (dword 0x8A)
+    uint8_t            m_pad_22C[0x04];
+    ParticleRenderDesc m_renderDesc;        // +0x230 (dword 0x8C)
+    uint32_t           m_extra400;          // +0x400 (dword 0x100)
+    uint32_t           m_extra404;          // +0x404 (dword 0x101)
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+// ---------------------------------------------------------------------------
+class SmokeParticleSystem : public IParticleSystem {
+public:
+    uint8_t             m_pad_004[0xC];
+    ParticleSolverState m_sim;
+    uint8_t             m_pad_20C[0x484];
+    ParticleRenderDesc m_renderDesc;
+    uint32_t           m_extra860;
+    uint32_t           m_extra864;
+    Vec4f              m_auxVector;
+    uint8_t            m_enableCollisions;
+    uint8_t            m_auxFlag;
+
+    void StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast);
+    void SetVisibility(bool visible);
+    void EnableVisibility();
+    void DisableVisibility();
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    void SetPosition(const Vec4f *pos);
+    void SetUniformEmissionVelocity(const Vec4f *vel);
+    void SetParticleSize(float size);
+    void SetEmissionRate(const Vec4f *rate);
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    ParticleSystemDesc GetDesc();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
+};
+
+// ParticleSystemBase8 / 16 & WireParticleSystem
+// ---------------------------------------------------------------------------
+#include "common/IActiveLifeBehaviour.h"
+
+class IActiveLifeBehaviourB {
+public:
+    virtual ~IActiveLifeBehaviourB() {}
 };
 
 class ParticleSystemBase8 : public IActiveLifeBehaviour {
@@ -540,18 +709,15 @@ public:
 
 class WireParticleSystem : public IActiveLifeBehaviour, public IActiveLifeBehaviourB {
 public:
-    ParticleSimBackend m_backend;           // +0x08
-    uint32_t           m_pad0C;             // +0x0C
-    Mat44fEx           m_emissionVelocity;  // +0x10 .. +0x4F
-    uint8_t            m_pad50[0x40];       // +0x50 .. +0x8F
-    Vec4f              m_position;          // +0x90 .. +0x9F
-    uint8_t            m_padA0[0x40];       // +0xA0 .. +0xDF
-    Vec4f              m_emissionRate;      // +0xE0 .. +0xEF
-    uint8_t            m_padF0[0x28];       // +0xF0 .. +0x117
-    float              m_particleSize;      // +0x118
-    uint8_t            m_pad11C[0x44];      // +0x11C .. +0x15F
-    uint32_t           m_isVisible;         // +0x160
-    uint8_t            m_pad164[0x2CC];     // +0x164..+0x42F (PC 1.04 0x00D33591: pool 0x1E size 0x430)
+    ParticleSolverState m_sim;
+    uint8_t m_pad204[0x3C];
+    ParticleRenderDesc m_renderDesc;
+    uint32_t m_extra410;
+    uint32_t m_extra414;
+    Vec4f m_auxVector;
+    uint8_t m_enableCollisions;
+    uint8_t m_auxFlag;
+    uint8_t m_pad42A[6];
 
     virtual ~WireParticleSystem();
     WireParticleSystem *ScalarDeletingDtor(uint8_t flags);
@@ -564,6 +730,15 @@ public:
     void SetUniformEmissionVelocity(const Vec4f *vel);
     void SetParticleSize(float size);
     void SetEmissionRate(const Vec4f *rate);
+    void SetAuxFlag(uint8_t flag);
+    uint8_t GetAuxFlag() const;
+    uint8_t GetCollisionFlag() const;
+    void SetAuxVector(const Vec4f *value);
+    Vec4f GetAuxVector() const;
+    void ResetAccumulator();
+    const ParticleEmitterDesc *GetEmitterDesc() const;
+    ParticleEmitterDesc *GetMutableEmitterDesc();
+    const ParticleRenderDesc *GetRenderDesc() const;
 };
 
 // ---------------------------------------------------------------------------
@@ -686,5 +861,46 @@ DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, start_sound_e
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, stop_sound_event_id) == 0x480, ParticleSystemDesc_stop_sound_event_id);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(WireParticleSystem) == 0x430, WireParticleSystem_size);
 #undef DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(DustRestingParticleSystem, m_sim) == 0x10, DustRestingParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(DustRestingParticleSystem, m_renderDesc) == 0x680, DustRestingParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(DustRestingParticleSystem, m_auxVector) == 0x858, DustRestingParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(DustRestingParticleSystem, m_enableCollisions) == 0x868, DustRestingParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(DustRestingParticleSystem, m_auxFlag) == 0x869, DustRestingParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(DustVortexParticleSystem, m_sim) == 0x8, DustVortexParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(DustVortexParticleSystem, m_renderDesc) == 0x268, DustVortexParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(DustVortexParticleSystem, m_auxVector) == 0x440, DustVortexParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(DustVortexParticleSystem, m_enableCollisions) == 0x450, DustVortexParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(DustVortexParticleSystem, m_auxFlag) == 0x451, DustVortexParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(FluidParticleSystem, m_sim) == 0x8, FluidParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(FluidParticleSystem, m_renderDesc) == 0x250, FluidParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(FluidParticleSystem, m_auxVector) == 0x428, FluidParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(FluidParticleSystem, m_enableCollisions) == 0x438, FluidParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(FluidParticleSystem, m_auxFlag) == 0x439, FluidParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(GenericParticleSystem, m_sim) == 0x8, GenericParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(GenericParticleSystem, m_renderDesc) == 0x328, GenericParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(GenericParticleSystem, m_auxVector) == 0x500, GenericParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(GenericParticleSystem, m_enableCollisions) == 0x510, GenericParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(GenericParticleSystem, m_auxFlag) == 0x511, GenericParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(RainParticleSystem, m_sim) == 0x10, RainParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(RainParticleSystem, m_renderDesc) == 0x470, RainParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(RainParticleSystem, m_auxVector) == 0x648, RainParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(RainParticleSystem, m_enableCollisions) == 0x658, RainParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(RainParticleSystem, m_auxFlag) == 0x659, RainParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(SandParticleSystem, m_sim) == 0x8, SandParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(SandParticleSystem, m_renderDesc) == 0x230, SandParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(SandParticleSystem, m_auxVector) == 0x408, SandParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(SandParticleSystem, m_enableCollisions) == 0x418, SandParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(SandParticleSystem, m_auxFlag) == 0x419, SandParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(SmokeParticleSystem, m_sim) == 0x10, SmokeParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(SmokeParticleSystem, m_renderDesc) == 0x690, SmokeParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(SmokeParticleSystem, m_auxVector) == 0x868, SmokeParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(SmokeParticleSystem, m_enableCollisions) == 0x878, SmokeParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(SmokeParticleSystem, m_auxFlag) == 0x879, SmokeParticleSystem_m_auxFlag);
+DSF_LAYOUT_ASSERT(offsetof(WireParticleSystem, m_sim) == 0x8, WireParticleSystem_m_sim);
+DSF_LAYOUT_ASSERT(offsetof(WireParticleSystem, m_renderDesc) == 0x240, WireParticleSystem_m_renderDesc);
+DSF_LAYOUT_ASSERT(offsetof(WireParticleSystem, m_auxVector) == 0x418, WireParticleSystem_m_auxVector);
+DSF_LAYOUT_ASSERT(offsetof(WireParticleSystem, m_enableCollisions) == 0x428, WireParticleSystem_m_enableCollisions);
+DSF_LAYOUT_ASSERT(offsetof(WireParticleSystem, m_auxFlag) == 0x429, WireParticleSystem_m_auxFlag);
 
 #endif // DSF_SPIKE_PARTICLE_EXPLOSIONS_H

@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_000F07D2_VEHICLE_1HOP_H
 #define DSF_SPIKE_000F07D2_VEHICLE_1HOP_H
 
+#include "zap/ZapVehiclePool.h"
 #include "dsf_decomp.h"
 #include "common/CoreMathLeaves.h"
 #include "common/LaggedFibRng.h"
@@ -177,6 +178,11 @@ public:
     FelonyEntryArray m_entries;     // +0x0048..+0x1A13
     float            m_totalWeight; // +0x1A14
 
+    Vec4f m_exclusionCenter;
+    float m_exclusionRadius;
+
+    void SetExclusionZone(Vec4f center, float radius);
+    void ClearModelTypes();
     uint32_t PickRandomModelUID();
 };
 
@@ -185,19 +191,6 @@ public:
 // ============================================================================
 
 // VehicleHandle included from vehicle/VehicleHandle.h
-
-// Explicit specialization matching 0x00599620 (000F07CF):
-// ?PushBack@?$FixedPoolList@PAVGameVehicle@@$0BA@@@QAEXABQAVGameVehicle@@@Z
-template <>
-struct FixedPoolList<GameVehicle *, 16> {
-    IntrusiveNode<GameVehicle *>          *pool_free_head; // +0x000
-    uint32_t                               free_count;     // +0x004
-    uint32_t                               active_count;   // +0x008
-    IntrusiveNode<GameVehicle *>           nodes[16];      // +0x00C..+0x0CB
-    IntrusiveListSentinel<GameVehicle *>   sentinel;       // +0x0CC..+0x0D3
-
-    void PushBack(GameVehicle *const &val);
-};
 
 class GameVehicleManager {
 public:
@@ -227,6 +220,8 @@ DSF_LAYOUT_ASSERT(offsetof(GameVehicle, m_spec) == 0x5B4, gv_spec);
 DSF_LAYOUT_ASSERT(sizeof(FelonySpawnModelEntry) == 0x528, fsme_size);
 DSF_LAYOUT_ASSERT(offsetof(FelonyVehicleSpawnManager, m_entries) == 0x48, fvsm_entries);
 DSF_LAYOUT_ASSERT(offsetof(FelonyEntryArray, m_count) == 0x19C8, fea_cnt);
+DSF_LAYOUT_ASSERT(offsetof(FelonyVehicleSpawnManager, m_exclusionCenter) == 0x1A18, FelonyVehicleSpawnManager_m_exclusionCenter);
+DSF_LAYOUT_ASSERT(offsetof(FelonyVehicleSpawnManager, m_exclusionRadius) == 0x1A28, FelonyVehicleSpawnManager_m_exclusionRadius);
 DSF_LAYOUT_ASSERT(offsetof(FelonyVehicleSpawnManager, m_totalWeight) == 0x1A14, fvsm_wt);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_pulseOverlayVehicles) == 0x82E4, gvm_pulse);
 
@@ -316,12 +311,7 @@ ParkedVehicleModelBackInserter __cdecl ParkedVehicleModelArray_AppendRange(
     ConstModelIdIter last,
     ParkedVehicleModelBackInserter dest);
 
-struct VehicleCollisionEvent {
-    uint8_t         m_pad_00[0x08];
-    PhysicsVehicle *m_primaryVehicle; // +0x08
-    PhysicsVehicle *m_otherVehicle;   // +0x0C
-    uint8_t         m_pad_10[0x374];  // +0x10 .. +0x383 (matches dsf_VehicleCollisionEvent 0x384)
-};
+#include "vehicle/VehicleCollisionEvent.h"
 
 struct VehicleImpactBlock {
     uint32_t m_word0;         // +0x00

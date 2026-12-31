@@ -81,8 +81,8 @@ inline GraphicsManager *GetGraphicsManager() {
 }
 
 extern void __cdecl GameAllocator_Free(void *ptr);
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 extern ShaderParamBlock *__cdecl ShaderParamBlock_AllocFromFrameArena_00BA96B0(uint32_t capacity);
 extern uint32_t g_ProjectedQuadShaderParamA_Handle;

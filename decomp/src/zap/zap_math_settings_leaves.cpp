@@ -87,7 +87,7 @@ AIVec4 *__cdecl ZapCamera_ComputeOrbitOffsetPoint(
     *pz = Math_FastSin(angleRad) * radius;
     AIVec4 sum = *center + *outPos;
     memcpy(outPos, &sum, sizeof(AIVec4));
-    outPos->SetWFromSelectMask();
+    outPos->lanes.SetWFromSelectMask();
     return outPos;
 }
 

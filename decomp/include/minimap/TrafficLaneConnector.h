@@ -17,6 +17,7 @@ public:
     uint16_t m_srcLaneIndex;              // +0x14
     uint16_t m_dstLaneIndex;              // +0x16
 
+    const RoadLane * GetDestLane() const;
     const RoadLane *GetSourceLane() const;
     Mat44fWords EvaluateMatrix(float dist) const;
 };

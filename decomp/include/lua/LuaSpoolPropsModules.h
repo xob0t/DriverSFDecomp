@@ -337,7 +337,7 @@ class SpoolSystem {
 public:
     void RequestEntityChecked(int32_t entityType, uint16_t entityId, int32_t a, int32_t priority);
     void UnrequestEntity(int32_t entityType, uint16_t entityId, int32_t a, int32_t b);
-    bool IsEntityPresent(int32_t entityType, uint16_t entityId);
+    bool IsEntityPresent(int32_t packageId, uint16_t entityId) const;
 };
 
 extern LuaEnumTable g_SpoolEntityTypeEnums;

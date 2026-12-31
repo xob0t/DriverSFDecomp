@@ -1,3 +1,5 @@
+#include "world/SpoolAsyncIoJob.h"
+#include "world/WorldSmallLeaves.h"
 #include "world/StreamingJobs.h"
 #include "world/WorldStreaming.h"
 
@@ -153,14 +155,18 @@ VisMaskCursor ShiftSectorVisibility::GetExpandedMask(int32_t slotIndex) {
     return VisMaskCursor(g_ShiftSectorVisibility_AllOnesPtr);
 }
 
+// Both the size-aware resize and the byte fills address this same buffer.
+__declspec(align(16)) VisMaskBuffer g_ShiftSectorVisibility_MaskVec = {};
+__declspec(align(16)) uint8_t g_ShiftSectorVisibility_ZeroMask[0x100] = {};
+
 // FUNCTION: DRIVER 0x00581430
 void __cdecl ShiftSectorVisibility_InitializeGlobals() {
     uint8_t fill = 0;
     g_ShiftSectorVisibility_MaskVec.Resize(0x100, fill);
     memset(g_ShiftSectorVisibility_ZeroMask, 0, 0x100);
-    memset(g_ShiftSectorVisibility_AllOnesMask, 0xFF, 0x100);
-    g_ShiftSectorVisibility_GlobalMaskPtr = g_ShiftSectorVisibility_AllOnesMask;
-    g_ShiftSectorVisibility_AllOnesPtr = g_ShiftSectorVisibility_AllOnesMask;
+    memset(g_ShiftSectorVisibility_MaskVec.m_data, 0xFF, 0x100);
+    g_ShiftSectorVisibility_GlobalMaskPtr = g_ShiftSectorVisibility_MaskVec.m_data;
+    g_ShiftSectorVisibility_AllOnesPtr = g_ShiftSectorVisibility_MaskVec.m_data;
 }
 
 // FUNCTION: DRIVER 0x00581490
@@ -193,10 +199,10 @@ SceneResource::SceneResource() {
 
 // FUNCTION: DRIVER 0x00582890
 void SceneResource::ReleaseAnimatedProps() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    AnimatedPropManager *mgr = g_EngineSingleton->m_animatedPropManager;
+    AnimatedPropManager *mgr = g_Engine->m_animatedPropManager;
     for (int32_t i = 0; i < m_animatedPropCount; ++i) {
         mgr->DestroyByHandle(m_animatedPropHandles[i]);
     }
@@ -252,10 +258,10 @@ void SceneResource::ResetState() {
     memset(m_physics.m_propBitsetWords, 0, sizeof(m_physics.m_propBitsetWords));
     Refresh();
     PhysicsWorld_ResetSector(g_PhysicsWorldHandle);
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    PropSystem *ps = g_EngineSingleton->m_propSystem;
+    PropSystem *ps = g_Engine->m_propSystem;
     if (ps != 0) {
         ps->ApplyDisabledTypesToSector(this);
     }
@@ -278,10 +284,10 @@ void SceneResource::Copy(const StagingSectorDesc *desc) {
     BuildSpatialQuadtree();
     ComputeWorldBounds();
     RegisterModelFlags();
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    PropSystem *ps = g_EngineSingleton->m_propSystem;
+    PropSystem *ps = g_Engine->m_propSystem;
     if (ps != 0) {
         ps->ApplyDisabledTypesToSector(this);
     }
@@ -694,3 +700,290 @@ void *g_ShiftSectorVisibility_AllOnesPtr = 0; // 0x01222140
 void *g_ShiftSectorVisibility_GlobalMaskPtr = 0; // 0x012221E4
 
 void *g_PhysicsWorldHandle = 0; // 0x00FEDD74
+
+// PC 1.04 initial values in .data.
+uint8_t g_ShiftSectorVisibility_Enabled = 1; // 0x00F080C8
+uint8_t g_ShiftSectorVisibility_UseExpandedCache = 1; // 0x00F080C9
+
+// FUNCTION: DRIVER 0x005A0AF0
+float SpoolPackageSlot::EstimateLoadTime(uint32_t count, uint32_t bucket) const {
+    if (!m_header)
+        return 0.0f;
+    return count * 0.3f + (count * m_header->m_bucketSizes[bucket]) * 7.947286e-8f;
+}
+
+// Input binding exclusions at 0x00F080A0.
+int32_t g_FilteredActionIds[10] = {
+    0x49, 0x4C, 0x4E, 0x4F, 0x5F, 0x60, 0x61, 0x62, 0x63, 0x64
+};
+
+// FUNCTION: DRIVER 0x0059C250 SIZE 18
+void ShiftGridCell::ResetPriority() {
+    priority_score = 1.0e30f;
+    m_flag49 = false;
+}
+
+// FUNCTION: DRIVER 0x0059C3F0 SIZE 27
+void ShiftGridCell::ReducePriority(float value) {
+    priority_score = value > priority_score ? priority_score : value;
+}
+
+// FUNCTION: DRIVER 0x0059C320 SIZE 10
+bool ShiftGridCell::IsStateEight() const {
+    return backing_state == 8;
+}
+
+// FUNCTION: DRIVER 0x0059C270 SIZE 14
+void ShiftGridCell::SetPriority(float value) {
+    priority_score = value;
+}
+
+// FUNCTION: DRIVER 0x0059C280
+uint32_t ShiftGridCell::GetResourceId() const {
+    return resource_id;
+}
+
+// FUNCTION: DRIVER 0x0059C290 SIZE 33
+void ShiftGridCell::SetKey(const ShiftGridKey *key) {
+    if (key) {
+        m_hasKey = true;
+        m_key = *key;
+    } else {
+        m_hasKey = false;
+    }
+}
+
+// FUNCTION: DRIVER 0x0059C2C0 SIZE 13
+const ShiftGridKey *ShiftGridCell::GetKey() const {
+    return m_hasKey ? &m_key : 0;
+}
+
+// FUNCTION: DRIVER 0x0059C2D0
+void ShiftGridCell::SetState(int32_t state) {
+    job_state = state;
+}
+
+// FUNCTION: DRIVER 0x0059C410 SIZE 49
+float ShiftGridCell::EstimateLoadTime() const {
+    if (owner_package)
+        return m_loadTime;
+    return static_cast<float>(static_cast<uint32_t>(m_sizeUnits) << 11) * 7.947286206899662e-08f + 0.3f;
+}
+
+// FUNCTION: DRIVER 0x0059C2E0 SIZE 12
+dsf_SpoolPackage **ShiftGridCell::GetOwnerPackage(dsf_SpoolPackage **out) const {
+    *out = owner_package;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0059C2F0 SIZE 10
+void ShiftGridCell::SetActive(uint8_t value) {
+    active = value;
+}
+
+// FUNCTION: DRIVER 0x0059C300 SIZE 4
+uint8_t ShiftGridCell::IsActive() const {
+    return active;
+}
+
+// FUNCTION: DRIVER 0x0059C310 SIZE 4
+int32_t ShiftGridCell::GetRequestType() const {
+    return request_type;
+}
+
+// FUNCTION: DRIVER 0x0059C330 SIZE 5
+int16_t ShiftGridCell::GetEntityId() const {
+    return entity_id;
+}
+
+// FUNCTION: DRIVER 0x0059C340 SIZE 14
+void ShiftGridCell::SetLoadTime(float value) {
+    m_loadTime = value;
+}
+
+// FUNCTION: DRIVER 0x0059C360 SIZE 8
+void ShiftGridCell::SetStateNine() {
+    backing_state = 9;
+}
+
+// FUNCTION: DRIVER 0x0059C370 SIZE 8
+void ShiftGridCell::SetStateOne() {
+    backing_state = 1;
+}
+
+// FUNCTION: DRIVER 0x0059C380 SIZE 10
+bool ShiftGridCell::IsStateNine() const {
+    return backing_state == 9;
+}
+
+// FUNCTION: DRIVER 0x0059C390 SIZE 4
+bool ShiftGridCell::GetFlag49() const {
+    return m_flag49;
+}
+
+// FUNCTION: DRIVER 0x0059C3C0 SIZE 10
+bool ShiftGridCell::IsStateFive() const {
+    return backing_state == 5;
+}
+
+// FUNCTION: DRIVER 0x0059C3D0 SIZE 10
+bool ShiftGridCell::IsStateSix() const {
+    return backing_state == 6;
+}
+
+// FUNCTION: DRIVER 0x0059C3E0 SIZE 10
+bool ShiftGridCell::IsStateSeven() const {
+    return backing_state == 7;
+}
+
+// FUNCTION: DRIVER 0x0059C450 SIZE 9
+bool ShiftGridCell::HasNoOwnerPackage() const {
+    return owner_package == 0;
+}
+
+// FUNCTION: DRIVER 0x0059C460 SIZE 9
+bool ShiftGridCell::HasBackingModel() const {
+    return backing_model != 0;
+}
+
+// FUNCTION: DRIVER 0x00583000 SIZE 28
+uint32_t SceneResourcePhysicsBlock::IsPropEnabled(uint32_t index) const {
+    uint8_t bits = static_cast<uint8_t>(m_propBitsetWords[index >> 5] >> (index & 31));
+    return static_cast<uint8_t>(~bits) & 1;
+}
+
+uint16_t g_NextSpoolAsyncIoJobSeqId = 0; // 0x012249B0
+
+// FUNCTION: DRIVER 0x0059AA30 SIZE 192
+void SpoolAsyncIoJob::Bind(SpoolIoClient *client, SpoolIoRequest *request) {
+    m_client = client;
+    m_request = request;
+    m_seqId = g_NextSpoolAsyncIoJobSeqId++;
+    m_state = 2;
+    m_inFlight = 0;
+    m_isComplete = 0;
+    m_flag1E = 0;
+    m_flag1F = 0;
+    if (m_seqId == 0xFFFF) m_seqId = 0;
+    switch (m_request->m_kind) {
+    case 0:
+    case 1:
+        m_estDuration = 0.3f;
+        break;
+    case 2:
+    case 3:
+        m_estDuration = static_cast<float>(m_request->m_byteSize) * 7.9472862e-8f + 0.3f;
+        break;
+    case 4:
+        m_estDuration = m_request->m_explicitTime;
+        break;
+    }
+    m_deadline = m_request->m_deadline < 0.0f ? m_estDuration + 1.0f : m_request->m_deadline;
+}
+
+// FUNCTION: DRIVER 0x0059AB70 SIZE 63
+void SpoolAsyncIoJob::UpdateDeadline(uint32_t) {
+    if (!m_client || !m_request) {
+        m_deadline = 0.0f;
+    } else if (m_request->m_kind != 4) {
+        m_deadline -= 1.0f / 120.0f;
+        if (m_deadline < 0.0f) m_deadline = 0.0f;
+    }
+}
+
+// FUNCTION: DRIVER 0x0059AC30 SIZE 4
+float SpoolAsyncIoJob::GetDeadline() const {
+    return m_deadline;
+}
+
+// FUNCTION: DRIVER 0x0059ACA0 SIZE 4
+float SpoolAsyncIoJob::GetEstimatedDuration() const {
+    return m_estDuration;
+}
+
+// FUNCTION: DRIVER 0x0059B000 SIZE 13
+void SpoolAsyncIoJob::ClearOutput(uint32_t *out) const {
+    *out = 0;
+}
+
+// FUNCTION: DRIVER 0x0059ACE0 SIZE 10
+void SpoolAsyncIoJob::SetState(uint32_t state) {
+    m_state = state;
+}
+
+// FUNCTION: DRIVER 0x0059ACF0 SIZE 4
+uint32_t SpoolAsyncIoJob::GetState() const {
+    return m_state;
+}
+
+// FUNCTION: DRIVER 0x0059AD20 SIZE 5
+uint16_t SpoolAsyncIoJob::GetSequence() const {
+    return m_seqId;
+}
+
+// FUNCTION: DRIVER 0x0059AD70 SIZE 5
+void SpoolAsyncIoJob::SetFlag1E() {
+    m_flag1E = 1;
+}
+
+// FUNCTION: DRIVER 0x0059AD80 SIZE 5
+void SpoolAsyncIoJob::ClearFlag1E() {
+    m_flag1E = 0;
+}
+
+// FUNCTION: DRIVER 0x0059AD90 SIZE 4
+bool8_t SpoolAsyncIoJob::GetFlag1E() const {
+    return m_flag1E;
+}
+
+// FUNCTION: DRIVER 0x0059ADA0 SIZE 5
+void SpoolAsyncIoJob::SetFlag1EFromSlot29() {
+    m_flag1E = 1;
+}
+
+// FUNCTION: DRIVER 0x0059AE10 SIZE 9
+bool SpoolAsyncIoJob::IsNotInFlight() const {
+    return m_inFlight == 0;
+}
+
+// FUNCTION: DRIVER 0x0059AE20 SIZE 4
+bool8_t SpoolAsyncIoJob::IsInFlight() const {
+    return m_inFlight;
+}
+
+// FUNCTION: DRIVER 0x0059AE30 SIZE 4
+bool8_t SpoolAsyncIoJob::IsComplete() const {
+    return m_isComplete;
+}
+
+// FUNCTION: DRIVER 0x0059AFA0
+void SpoolAsyncIoJob::Finish() {
+    if (m_client && m_request) {
+        m_client->OnFinished(m_request);
+    }
+    m_client = 0;
+    m_request = 0;
+    m_flag1F = 0;
+}
+
+// FUNCTION: DRIVER 0x0059AFD0 SIZE 29
+const char *SpoolAsyncIoJob::GetStatusName() const {
+    if (m_inFlight) return "Load";
+    return m_isComplete ? "Res" : "NotNd";
+}
+
+// FUNCTION: DRIVER 0x0059AFF0 SIZE 6
+const char *SpoolAsyncIoJob::GetDefaultStatusName() const {
+    return "NotNd";
+}
+
+// FUNCTION: DRIVER 0x00863000 SIZE 0x17
+InputControlSlot **InputControlMap::GetSlotByActionId(InputControlSlot **out, int32_t action) {
+    *out = &m_slots[action - m_header[1]];
+    return out;
+}
+
+// FUNCTION: DRIVER 0x005996F0
+ShiftGridTask::ShiftGridTask(int32_t type, void *modelArg, void *ownerArg, uint32_t tagArg, uint8_t flag)
+    : model(modelArg), state(0), task_type(type), unknown_0c(0), owner(ownerArg),
+      tag(tagArg), is_destroyed(flag), pending_release(0), supports_soft_release(type == 0) {}

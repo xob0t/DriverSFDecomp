@@ -295,8 +295,6 @@ public:
 // ---------------------------------------------------------------------------
 #include "world/RuntimePropHandle.h"
 
-extern RuntimePropHandle g_InvalidPropHandle;
-
 struct RuntimePropTransformAccessor {
     Mat44fEx GetTransformCopy(RuntimePropHandle handle);
 };

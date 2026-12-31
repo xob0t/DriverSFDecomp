@@ -129,6 +129,8 @@ struct SceneResourcePhysicsBlock : public SceneResourcePhysicsBase {
     uint32_t    m_propBitsetWords[129];   // +0x04 (0x204 bytes)
     GebiHeader *m_physicsGebiHeader;      // +0x208
 
+    uint32_t IsPropEnabled(uint32_t index) const;
+
     __forceinline SceneResourcePhysicsBlock() {
         memset(m_propBitsetWords, 0, sizeof(m_propBitsetWords));
     }

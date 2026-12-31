@@ -219,7 +219,7 @@ public:
 class SpoolSystem {
 public:
     void UnrequestEntityWrapper(int32_t packageType, uint16_t entityId, int32_t arg2, int32_t priority);
-    bool IsEntityPresent(int32_t packageType, uint32_t entityId);
+    bool IsEntityPresent(int32_t packageId, uint16_t entityId) const;
     void RequestEntityChecked(int32_t packageType, uint32_t entityId, int32_t arg2, int32_t priority);
     bool IsLoaded(int32_t packageType, uint32_t entityId);
 };
@@ -253,10 +253,7 @@ public:
     float   m_ambienceRtpc7C; // +0x7C
 };
 
-class VehicleAudioManager {
-public:
-    VehicleEngineSound *FindPlayerEngineSound(int32_t playerIdx);
-};
+#include "audio/VehicleAudioManager.h"
 
 class GameSoundManager {
 public:

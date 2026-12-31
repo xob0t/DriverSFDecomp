@@ -42,6 +42,8 @@ public:
     float ComputeClutchSlipNorm() const;
     float GetEngineRpm() const;
     void SetEngineRpm(float rpm);
+    float GetSmoothedLoad() const;
+    float GetMinFirstGearSpeed() const;
     void SetSmoothedLoad(float load);
     float GetDrivetrainSpeed() const;
     float ComputeSpeedForGearAndRpm(int gear, float rpm) const;

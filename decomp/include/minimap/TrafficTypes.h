@@ -13,7 +13,7 @@
 class RoadSegment;
 class TrafficRoad;
 class TrafficLaneTrack;
-__if_not_exists(TrafficVehicle) { struct TrafficVehicle; }
+__if_not_exists(TrafficVehicle) { class TrafficVehicle; }
 
 // Shared global-namespace civilian traffic slot, candidate list, pair, and iterator types.
 struct TrafficSlot {
@@ -24,6 +24,10 @@ struct TrafficSlot {
     float           m_speed;          // +0x10
     TrafficVehicle *m_trafficVehicle; // +0x14
     uint32_t        m_reservationId;  // +0x18
+
+    TrafficSlot();
+    void SetKinematics(float baseS, float sPos, float speed);
+    void SetType(int32_t type);
 };
 
 struct TrafficSlotHandle {

@@ -56,8 +56,8 @@ extern "C" {
     );
 }
 
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl WwiseFileLayer_CloseFile(int32_t fileHandle);
 
 // Placement new (standard MSVC form with null-check)

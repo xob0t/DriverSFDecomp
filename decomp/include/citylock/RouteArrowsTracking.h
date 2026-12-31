@@ -218,4 +218,7 @@ DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_lv
 DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_inShift) == 0x8C, GameplayTrackingEventData_m_inShift);
 #undef DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT
 
+__declspec(noinline) void __cdecl RouteArrowArray_OrderThree(RouteArrowIter first, RouteArrowIter middle, RouteArrowIter last, RouteArrowCmpFn pred);
+void __cdecl RouteArrowArray_GuessMedian(RouteArrowIter first, RouteArrowIter middle, RouteArrowIter last, RouteArrowCmpFn pred);
+
 #endif // DSF_SPIKE_ROUTE_ARROWS_TRACKING_H

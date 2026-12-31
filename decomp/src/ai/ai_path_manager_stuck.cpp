@@ -39,14 +39,14 @@ void AIMat44::BuildPoseFromRaw(const RawTrajectorySample &raw) {
 }
 
 // FUNCTION: DRIVER 0x00415430
-void AIVec4::SetWFromSelectMask() {
+void Vec4f::SetWFromSelectMask() {
     AIVec4 one(1.0f, 1.0f, 1.0f, 1.0f);
     AIVec4 mask;
     mask.u[0] = 0;
     mask.u[1] = 0;
     mask.u[2] = 0;
     mask.u[3] = 0xFFFFFFFFu;
-    *this = Vec4_Select(mask, *this, one);
+    *this = Vec4_Select(mask, *this, one.lanes).lanes;
 }
 
 static inline Vec4f Vec4f_Dot3Vec(const AIVec4 &a, const AIVec4 &b) {
@@ -119,7 +119,7 @@ AIVec4 VehicleSpec::ComputeCollisionBoxHalfExtents(int32_t idx, const VehicleSpe
         float offset = VehicleSpec_GetConfigParam_29C4(idx, m_field_48A8, cfg);
         out = AIVec4(out.x, out.y - offset, out.z, out.w);
     }
-    out.SetWFromSelectMask();
+    out.lanes.SetWFromSelectMask();
     return out;
 }
 
@@ -542,4 +542,34 @@ PtrHandleArg<HighLevelAIRoute> HighLevelAIRouteManager::PeekNextPending() {
         }
     }
     return PtrHandleArg<HighLevelAIRoute>(0);
+}
+
+// FUNCTION: DRIVER 0x00453C90
+void HighLevelAIRoute::BindContext(void *workspace, AIVehicleController *controller,
+                                   void *callback, AIRoute *route) {
+    m_workspace = workspace;
+    m_controller = controller;
+    m_completionCallback = callback;
+    m_resultRoute = route;
+    m_isActive = 1;
+}
+
+// FUNCTION: DRIVER 0x0041E040
+void LowLevelAIPathLowLodRequest::Init(AIVehicleController *ctrl, void *cb, float spliceStart,
+                                    float planStart, float sampleDt) {
+    LowLevelAIPathRequest::Init(ctrl, cb, spliceStart, planStart, sampleDt, false);
+}
+
+// FUNCTION: DRIVER 0x00454450
+void HighLevelAIRoute::Deactivate() {
+    if (m_isActive) {
+        if (m_resultRoute) {
+            ClassFactory_DestroyAIRoutePtr_Impl(&m_resultRoute);
+            m_resultRoute = 0;
+        }
+        m_completionCallback = 0;
+        m_controller = 0;
+        m_workspace = 0;
+        m_isActive = 0;
+    }
 }

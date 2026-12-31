@@ -115,7 +115,7 @@ extern lua_State *g_lua_State;
 
 extern "C" {
     void __cdecl lua_rawgeti(lua_State *L, int32_t idx, int32_t n);
-    int32_t __cdecl lua_rawequal(lua_State *L, int32_t idx1, int32_t idx2);
+    int32_t __cdecl lua_equal(lua_State *L, int32_t idx1, int32_t idx2);
     void __cdecl lua_settop(lua_State *L, int32_t idx);
     int32_t __cdecl luaL_ref(lua_State *L, int32_t t);
     void __cdecl luaL_unref(lua_State *L, int32_t t, int32_t ref);
@@ -127,8 +127,8 @@ extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, 
 extern void __cdecl ObjectPool_Create(int32_t poolId, int32_t capacity);
 extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern uint32_t __cdecl ObjectPool_GetFreeCount(int32_t poolId);
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t poolId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t poolId, void *obj);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
 #include "common/ClassFactoryHandle.h"

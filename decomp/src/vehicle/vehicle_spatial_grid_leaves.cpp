@@ -443,7 +443,7 @@ float DrivingSteeringFilter::CombineDualInputs() const {
 
 // FUNCTION: DRIVER 0x00899CA0
 void VehicleAnimatedPanel::SetOverrideMatrix(
-    const Mat44f *mat, bool8_t isRest, bool8_t overrideActive) {
+    const AIMat44 *mat, bool8_t isRest, bool8_t overrideActive) {
     m_currentMatrix = *mat;
     m_isRest = isRest;
     m_overrideActive = overrideActive;
@@ -562,4 +562,22 @@ VehicleDeformSnapshot::VehicleDeformSnapshot() {
 // FUNCTION: DRIVER 0x008CC0E0
 void VehicleCellIterator::Reset() {
     m_current = 0;
+}
+
+// FUNCTION: DRIVER 0x00899CD0
+void VehicleAnimatedPanel::Reset() {
+    m_currentMatrix.SetIdentity();
+    m_previousMatrix.SetIdentity();
+    m_flag86 = 0;
+    m_overrideActive = 0;
+    m_playDirection = 0;
+    m_isRest = 1;
+    m_activeAndQueuedAnimIdx[0] = 0xFF;
+    m_activeAndQueuedAnimIdx[1] = 0xFF;
+}
+
+// FUNCTION: DRIVER 0x008CCD80 SIZE 0x8
+TrackedVehiclePool64 *TrackedNearbyVehicleSet::MarkDirtyAndGetList() {
+    m_needsRefresh = 1;
+    return &m_vehicles;
 }

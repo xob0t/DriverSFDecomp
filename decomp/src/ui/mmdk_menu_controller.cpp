@@ -203,9 +203,11 @@ MenuController * __cdecl MenuRegistry_GetControllerByName(const char *menuName) 
     return 0;
 }
 
+uint32_t g_GuiMenuId = 2; // 0x00F117D8
+
 // FUNCTION: DRIVER 0x006C9DE0
-void __cdecl MenuRegistry_SetGuiArchiveHandle(void *archiveHandle) {
-    g_MenuGuiArchiveHandle = archiveHandle;
+void __cdecl MenuRegistry_SetGuiMenuId(uint32_t menuId) {
+    g_GuiMenuId = menuId;
 }
 
 // FUNCTION: DRIVER 0x006C9DF0
@@ -391,3 +393,84 @@ volatile uint32_t g_MenuDeferredEventParamA[32] = {}; // 0x01245568
 volatile uint32_t g_MenuDeferredEventKind[32] = {}; // 0x012455E8
 volatile uint32_t g_MenuDeferredEventParamB[32] = {}; // 0x01245668
 MenuDescriptor *g_MenuDescriptorRegistry[13] = {}; // 0x01245AF0
+
+// FUNCTION: DRIVER 0x006C95D0 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResTextNamed(void *owner, const char *name) {
+    return CreateCResText(owner);
+}
+
+// FUNCTION: DRIVER 0x006C95E0 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCLocalizeNamed(void *owner, const char *name) {
+    return CreateCLocalize(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9610 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResSoundNamed(void *owner, const char *name) {
+    return CreateCResSound(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9620 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResLinesNamed(void *owner, const char *name) {
+    return CreateCResLines(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9630 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResStillImageNamed(void *owner, const char *name) {
+    return CreateCResStillImage(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9640 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResSpecialTextureNamed(void *owner, const char *name) {
+    return CreateCResSpecialTexture(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9650 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResVideoNamed(void *owner, const char *name) {
+    return CreateCResVideo(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9660 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResCameraNamed(void *owner, const char *name) {
+    return CreateCResCamera(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9670 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResRenderTargetNamed(void *owner, const char *name) {
+    return CreateCResRenderTarget(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9680 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResLight3DNamed(void *owner, const char *name) {
+    return CreateCResLight3D(owner);
+}
+
+// FUNCTION: DRIVER 0x006C9690 SIZE 15
+MmDkIResBase *MmDkResourceFactory::CreateCResCamera3DNamed(void *owner, const char *name) {
+    return CreateCResCamera3D(owner);
+}
+
+// FUNCTION: DRIVER 0x006C96A0 SIZE 18
+MmDkIResBase *MmDkResourceFactory::CreateCResMaterialNamed(void *owner, const char *name) {
+    return CreateCResMaterial(owner);
+}
+
+// FUNCTION: DRIVER 0x006C96C0 SIZE 18
+MmDkIResBase *MmDkResourceFactory::CreateCResDataNamed(void *owner, const char *name) {
+    return CreateCResData(owner);
+}
+
+// FUNCTION: DRIVER 0x006CA0E0 SIZE 31
+void __cdecl MenuController_OnPageOpen(void *context, MmDkPage *page, uint32_t eventArgA, uint32_t eventArgB) {
+    MenuController_OnMmDkPageEvent(context, page, eventArgA, eventArgB, 1);
+}
+
+// FUNCTION: DRIVER 0x006CA100 SIZE 31
+void __cdecl MenuController_OnPagePrePreOpen(void *context, MmDkPage *page, uint32_t eventArgA, uint32_t eventArgB) {
+    MenuController_OnMmDkPageEvent(context, page, eventArgA, eventArgB, 0);
+}
+
+// FUNCTION: DRIVER 0x0071A850 SIZE 27
+int32_t MmDkCResMesh2D::SupportsType(int32_t type) const {
+    if (type == 5 || type == -2) return 1;
+    return 0;
+}

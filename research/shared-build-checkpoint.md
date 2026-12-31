@@ -1,1654 +1,2508 @@
-# Shared build checkpoint
-
-The [dashboard](../progress/PROGRESS.md) separates relocation-masked matches from verified spans. Each accepted build has local reports in `build/spike/integration<N>/`, including `landing.log`, `reloc.json`, `paired-ci/report.json` and `landed-abi.json`. The full link still fails. Preserve every source before testing changes.
-
-## Earlier milestones
-
-| Pass | Commit | Accepted change | Verified bytes | Unresolved names |
-| --- | --- | --- | ---: | ---: |
-| 36 | `219f1df` | Self-right removal, +148 matched bytes | 132,850 | 2,855 |
-| 38 | `6ca9fc6` | Shared declarations | 132,927 | 2,831 |
-| 39 | `6e58114` | Network and speech splits | 133,342 | 2,823 |
-| 40 | `a331091` | Route and simulation helpers | 134,410 | 2,802 |
-| 41 | `a540d8a` | Minimap cleanup at `0075B4F0`, +111 matched bytes | 134,521 | 2,799 |
-| 42 | `0f7422d` | ATRD, sector and abandoned vehicle cleanup | 134,674 | 2,775 |
-| 44 | `3d0eaf0` | Zap list and listener arguments | 134,958 | 2,757 |
-| 45 | `405ca8b` | Lua vectors, spline cache, commentary accessors | 135,144 | 2,736 |
-| 46 | `0e89a80` | Replay effects, vehicle configuration and matrix calls | 135,933 | 2,704 |
-
-## Holds and prerequisites
-
-* Passes 36 and 37 reproduced 63 equal-length and 33 other mismatches against current headers. Ten more need extent, Gear, ATRD or deletion-path evidence. See the [earlier review](pass33-partial-review.md) and address-specific scratch results. Sky `00595B70` needs the list head, empty string and cleanup callback. Controls `00502150` needs manager storage, return width and extent evidence.
-* Keep the listener bases separate. The minimap secondary-base adjustment and the active-life base both matter. The unused arguments at `008D3840` and `008D3880` need further evidence. Four high-severity union observations remain at `008F8BB0`.
-* Pass 42's cutscene constructor added nine failed relocations through three inherited slots. Traffic lane, Zap transition, font request and matrix trials introduced unresolved sites. Pass 44's light call changed registers. Pass 45's audio bank handle conflicted at `008497D0`, and the lane getter changed `00769220` by 18 bytes. Distinct event views and callback types still need proof.
-* The allocator flag at `004A3B40` conflicts with the ledger as bool and changes 22 bytes after int conversion. The vehicle trajectory and traffic class tags affect unrelated external names.
-
-## Pass 47
-
-Commit `17d95d7` resolved 23 names across Lua, menus, CityLock, vehicle, audio and world code. All 1,059 focused and 3,505 full matches passed. Matched spans stayed at 302,814 bytes. Eight functions added 453 verified bytes, reaching 136,386 across 1,922 functions. All 102 units and 122 headers compiled with 45 warnings and no duplicates. The link has 2,681 unresolved names. Confirmed ABI findings fell to 57. Quality and dashboard checks passed with the same 908 failed relocation fields.
-
-The Lua wrapper has 13 verified caller relocations. Its ledger still lists three consumed arguments. The input manager trial introduced a new reference to an undefined global. The menu overlay trial exposed an alignment conflict. Both are preserved in `build/spike/integration47/`. The mesh update pointer version changed all four callers. The by-value version added three unresolved names.
-
-## Pass 48
-
-Commit `1c5c6de` shares the menu and replay layouts and aligns the existing vehicle, accessory, page, audio and resource calls. All 857 focused and 3,505 full matches passed. Matched spans stayed at 302,814 bytes. The siren function at `008D2F50` added 195 verified bytes, reaching 136,581 across 1,923 functions. All 102 units and 124 headers compiled with 45 warnings and no duplicates. There are 2,669 unresolved names and 56 confirmed ABI findings. The same 908 relocation fields failed. Quality and dashboard comparisons passed.
-
-The offset-zero vehicle specification view preserves the measured address. The original source relationship is unknown. The shared menu fixes the audio overlay alignment issue. Online error callbacks still use a different tracker tag. The Zap transition int argument changed 95 bytes and retagging the getters broke RequestLevel.
-
-## Pass 49
-
-Commit `84cb6a6` separated the particle comparator, CityLock cleanup and lane entry lifetimes from their callers. The replay iterator tag, traffic level, prop records and matrix returns now use shared declarations. All 745 focused and 3,505 full matches passed. Matched spans stayed at 302,814 bytes. Ten functions added 1,047 verified bytes for 137,628 in 1,933 functions. All 104 units and 128 headers compiled with 45 warnings, no duplicates, 2,660 unresolved names and 56 confirmed ABI findings. The same 908 failed fields remain. Quality and dashboard checks passed.
-
-The slot release template qualifies the destructor to preserve direct dispatch. The particle stop callback still declares two arguments where the emitter accepts three. The shared Zap input base added a failed virtual slot. Changing the menu controller destructor required absent derived destructors and ResetState. Keep those original declarations.
-
-## Pass 50
-
-Commit `37cfa86` shares replay state with the film director, separates accessory destructors, and aligns the grid and map destructor declarations. All 357 focused and 3,505 full matches passed. Matched spans stayed at 302,814 bytes. Three accessory callers (`00563F30`, `00563FA0`, `00563FF0`) added 300 verified bytes for 137,928 in 1,936 functions. All 105 units and 128 headers compiled with 45 warnings and no duplicates. The link has 2,652 unresolved names. There are 56 confirmed ABI findings and the same 908 failed relocation fields. Quality and dashboard comparisons passed.
-
-The film view now covers another 0x20 bytes with the existing ReplaySystem at offset zero. Five external film methods remain unresolved. The renderer allocation leaves 0x8E88 bytes at +0x10, short of the provider's 0x8E90, so the consumer retains its 0x100 prefix. Direct destructor qualification at `007950B0` preserves dispatch. The route lookup change at `00412970` cleared four failures in isolation but added four unresolved Weight3 sites. It needs a supplied definition.
-
-## Pass 51
-
-Commit `cbdc3e8` shares Mat44f::SetRows and the menu registry and uses the existing byte flag for vehicle visibility. MmDkPage contains a four-byte MenuPage prefix with the timeline manager still at +0xC4. All 418 focused and 3,505 full matches passed. Matched spans stayed at 302,814 bytes. The particle caller at `0051C6E0` added 46 verified bytes for 137,974 in 1,937 functions. All 105 units and 128 headers compiled with 45 warnings, no duplicates and 2,648 unresolved names. Confirmed ABI findings fell to 55. Quality and dashboard checks passed with the same 908 failed fields.
-
-Gear `00402230` matched 101 bytes in the supplied WIP using a named high index and two direct reads. Its ESI convention needs a real caller and both globals lack providers. See `build/spike/00402230/pass50/report.md`. The profile getter trial added a signature conflict or two alias warnings. The isolated lane getter needs pool storage. Commentary needs GetName at `00730F50`. The connecting dialog needs compatible callback and tracker providers. For the selection dialog, argument 7 is an integer and argument 8 a string at the Orbit call. The UI declaration reverses those types. The downstream ASCII implementation is absent.
-
-## Pass 52
-
-Commit `fcfd30a` uses the existing trajectory Vec4 rows for the shared AI pose and raw sample. The pose occupies the first 0x40 bytes of a 0x50-byte keyframe. The raw sample offsets and all row offsets have compile-time checks. All 85 focused and 3,505 full matches passed. The constructor at `008F4540` added 19 verified bytes, reaching 137,993 across 1,938 functions. Matched spans stayed at 302,814 bytes. All 105 units and 129 headers compiled with 45 warnings, no duplicates and 2,647 unresolved names. Confirmed ABI findings stayed at 55. Quality and dashboard checks passed with the same 908 failed fields.
-
-The bounds matrix experiment at `00BA13B0` needed nine additional default constructor calls with the supplied declarations. The alternative introduced five additional compiler sections, so neither entered the build.
-
-## Pass 53
-
-Commit `6d756c6` forwards the road list at `0076EF80` and shares the Shift level type between `007CBC60` and `007BAE30`. All 136 focused and 3,505 full matches passed. Matched spans stayed at 302,814 bytes. The Shift caller added 52 verified bytes for 138,045 in 1,939 functions. All 105 units and 129 headers compiled with 45 warnings, no duplicates and 2,645 unresolved names. ABI findings include 55 confirmed and 2,398 uncertain. Quality and dashboard checks passed with the same 908 failed relocation fields.
-
-Scratch results remain outside those totals. The two leaderboard functions at `0072D350` and `0072D3D0` matched 224 bytes but require 14 unresolved sites including an online callback. Vehicle functions `008D2900` and `008D3650` matched 358 bytes and verified 15 relocations but added 16 net unresolved sites. Zoom at `007BAED0` matched 281 bytes but added five unresolved sites for two level constants and two methods. The load order at `006C0C80` still differs in five bytes.
-
-## Pass 54
-
-Commit `0b17ce0` shares the two supplied Shift camera argument types. Both calls from `007CCC90` through `007B9F30` to `007B9B30` now resolve and verify. The interface conflict is gone. Both existing ledger comparisons still report a four-byte wrapper versus void*. The provider uses the public Camera base recorded in ZapTransitionEnterL0.h. All 75 focused and 3,505 full matches passed. Coverage stayed at 302,814 masked bytes and 138,045 verified in 1,939 functions. All 105 units and 130 headers compiled with 45 warnings, zero duplicates and 2,644 unresolved names. ABI findings include 55 confirmed and 2,397 uncertain. Quality and dashboard checks passed with the same 908 failed fields.
-
-Using a trivial copy on the first call changed 43 bytes. Passing a raw pointer to the final method changed 168. Isolated camera functions `007CAEC0` and `007C4110` matched 463 bytes but added 22 net unresolved sites. Paused camera `005AD9D0` matched 135 bytes but added eight sites and one ABI uncertainty. ATRD `0048DE70` remains five bytes off and the cutscene transform `00822420` four.
-
-## Pass 55
-
-Commit `8d78ce4` binds three one-shot sound calls, two color lookups and two loading-screen input calls. All 234 focused and 3,505 full matches passed. All 105 units and 130 headers compiled with 45 warnings, no duplicates and 2,642 unresolved names. Coverage stayed at 302,814 masked bytes and 138,045 verified in 1,939 functions. Quality and dashboard checks passed with 55 confirmed ABI findings and 908 failed fields. The stop callback at `0072F820` still needs a compatible declaration. The typed null callbacks do not establish the stop callback's signature.
-
-Isolated matches held for ABI review include `00415EE0` (72 bytes, hidden result versus explicit output) and `0058A560` (133 bytes, handle and pool versus integer parameters). Nine explicit output trials at `00415EE0` measured 83 bytes. The 142-byte cancellation at `00416020` needs `0040F2A0`. Both spool functions at `00484D10` and `00481EE0` matched 359 bytes but added 27 unresolved sites. Moving agent shutdown changed the owning file of four unresolved references. Moving the traffic road lookup left a lane call unresolved at `007742F2`.
-
-## Pass 56
-
-Commit `202b0ac` binds the four AudioEmitter destruction calls to the existing cleanup body at `0084C3E0` and passes the existing handle to AppendBank. The ledger lists the same four callers as the exported graph and the objects. The original source name is unknown. AppendBank still has a one-word wrapper versus an integer in the ledger. RemoveStreamedBank retains its pointer signature.
-
-All 94 focused and 3,505 full matches passed. The three emitter callers at `0084AA20`, `0084AAD0`, `0084AC20` and bank loader `0084BF30` added 514 verified bytes for 138,559 in 1,943 functions. Matched spans stayed at 302,814 bytes. All 105 units and 131 headers compiled with 45 warnings, no duplicates and 2,640 unresolved names. Quality and dashboard checks passed with 55 confirmed ABI findings and the same 908 failed fields.
-
-## Pass 58
-
-Commit `395df30` binds five FixedString68 vector calls to the existing helper bodies through explicit VC9 specializations. Callers `00506330`, `00506470`, `005066B0`, `005066F0` and `00506790` add 325 relocation-verified bytes for 138,884 in 1,948 functions. All 42 focused and 3,505 full matches passed with 302,814 masked bytes. The five helpers retain their existing ledger findings under their new names.
-
-All 105 units and 131 headers compiled with 45 warnings and no duplicates. The link still lacks 2,640 names across 10,980 sites, four fewer sites than pass 56. The dashboard comparison showed no regressions. ABI findings remain at 55 confirmed and 2,394 uncertain, with 908 failed relocation fields.
-
-Pass 57's thunk made `007D8490` appear as an unmatched target. The 198-byte `008F3A40` scratch match uses a hidden Vec4 result where the ledger records an explicit output pointer. Both remain outside the accepted build.
-
-## Pass 60
-
-Commit `3a8a7e4` integrates the supplied trajectory sample at `008F3A40`. Pass 59 matched the bytes with a Vec4 output pointer but added an ABI finding. Using the public Vec4f base for the output matches the ledger and verifies the call to `004158D0`. The function adds 198 bytes to both totals. All 92 focused and 3,506 full matches passed for 303,012 masked bytes and 139,082 verified bytes in 1,949 functions.
-
-The calls to `00730F80` and `00731000` now resolve through CommentaryEventExtern. The caller `00731EB0` still needs GetName and the string comparison. GetField8A retains its existing return width uncertainty. All 105 units and 131 headers compiled with 45 warnings and no duplicates. The link still lacks 2,638 names across 10,978 sites. The dashboard reported no regressions. The 55 confirmed and 2,394 uncertain ABI findings and 908 failed relocation fields remain.
-
-## Pass 61
-
-Commit `b535e77` verifies seven additional calls. The particle, grid cell and route arrow heap callers at `00730A70`, `007730F0` and `007D61D0` add 425 verified bytes. The AI lookup, graphics copy and two profile calls still have other dependencies. All 267 focused and 3,506 full matches passed for 303,012 masked bytes and 139,507 verified in 1,952 functions. The link still lacks 2,638 names across 10,974 sites. All 105 units and 131 headers compiled with 45 warnings and no duplicates. No dashboard regressions or new failed fields appeared.
-
-The profile caller at `00506630` pushes three pointers and reclaims 12 bytes. The graphics caller at `00BAE550` pushes six arguments including three iterator tags and reclaims 24 bytes. Both ledger comparisons remain uncertain. The ABI audit retains 55 confirmed and 2,394 uncertain findings. A separate profile name getter trial matched 168 functions but conflicted with the recorded const char pointer return. It stays outside the build.
-
-## Pass 63
-
-Commit `9593bbe` shares three HUD copy constructors. Placement construction in the online pools accounts for all 12 previously unresolved references. Six mapped calls now verify, adding 372 bytes from `006CF4D0`, `006CF560` and `006D2940`. The other six references are in emitted helpers without mapped image addresses. All 272 focused and 3,506 full matches passed for 303,012 masked bytes and 139,879 verified in 1,955 functions.
-
-The viewport flags are a 128-word array and the pending reference count is unsigned. Zap levels one and four use the const declarations, and the selector had no use for the conflicting scalar declaration. Confirmed ABI conflicts dropped from 55 to 51, with 2,394 uncertain. All 105 units and 132 headers compiled with 45 warnings and no duplicates. The link still lacks 2,635 names across 10,962 sites. The dashboard found no regressions and all 908 failed relocation fields were unchanged.
-
-Pass 62 matched the wide string specializations in isolation and in the full build. The ABI parser lacked basic_string, and the object signature check modeled two protected methods as public. The trial was held.
-
-## Pass 65
-
-Commit `462d335` binds six profile calls to five existing VC9 wide string members. The range constructor helper at `00506720` adds 98 verified bytes. Both the 42-function focused gate and the full gate passed. Totals are 303,012 masked bytes across 3,506 functions and 139,977 verified in 1,956. The 105 units and 132 headers compiled with 45 warnings and no duplicates. The link still lacks 2,635 names across 10,957 sites. No dashboard regressions or changes to the 908 failed relocation fields appeared.
-
-The offline parsers now model the VC9 wide string template, including protected access for _Copy, _Chassign and _Grow. The control scan on pass 63 reproduced all UB results and ABI counts. The return type spelling at `00504E20` expanded from std::wstring to std::basic_string<wchar_t>. The integrated scan joins all 3,506 markers with 51 confirmed and 2,394 uncertain ABI findings. The tests include a deliberately incorrect public COFF signature.
-
-## Pass 66
-
-Commit `4a6b14f` binds the profile string erase call from `00506590` to `00506390` and the vector insert call from `00506BB0` to `00506AE0`. The VC9 overloads take const iterators. Both callers still have other dependencies. The link lacks 2,635 names across 10,949 sites, eight fewer sites than in pass 65.
-
-All 42 focused and 3,506 full matches passed. Coverage remains 303,012 masked bytes and 139,977 verified bytes in 1,956 functions. All 105 units and 132 headers compiled with 45 warnings and no duplicates. The control scan reproduced the ABI and UB findings. The dashboard recorded no regressions and all 908 failed relocation fields were unchanged.
-
-## Pass 67
-
-Commit `43f8f54` shares the explosion, ambience and Zap shield service declarations between their implementations and the code that releases them. Both branches in each of `0048B0E0`, `00539FB0` and `00539750` now call the supplied destructor. These six calls verify, but all three callers still have a failed operator delete relocation. All 333 focused and 3,506 full matches passed with 303,012 masked bytes and 139,977 verified bytes in 1,956 functions.
-
-All 105 units and 135 headers compiled with 45 warnings and no duplicates. The link still lacks 2,632 names across 10,936 sites. The ABI check retains 51 confirmed and 2,391 uncertain findings. The explosion calling convention and two service layout disagreements are resolved. The shared Zap shield declaration replaces three copies of the same unchecked layout, reducing low severity observations by two. All 908 failed fields were unchanged and the dashboard recorded no regressions.
-
-The separate LevelChunkLoader trial stays outside the build. Its caller sets ECX but the body overwrites it before use. The recorded cdecl convention at `0048AF80` does not support changing the declaration to a member destructor.
-
-## Pass 69
-
-Commit `032fa57` corrects the vehicle formatter and PIP string copy result types, uses the CRT declaration of _stricmp and keeps just the forward declaration for the player vehicle manager pointer. Confirmed ABI conflicts dropped from 51 to 48 and uncertain findings from 2,391 to 2,389. The audio copy declaration still has a different return type. No UB findings changed.
-
-All 179 focused and 3,506 full matches passed with 303,012 masked bytes and 139,977 verified bytes in 1,956 functions. All 105 units and 135 headers compiled with 45 warnings and no duplicates. The link still lacks 2,632 names across 10,936 sites. There were no dashboard regressions and all 908 failed fields were unchanged.
-
-Pass 68 kept the five-byte forwarding method at `007D7430` out of line. The call at `007D6934` and jump at `007D7431` then verified. The remaining unresolved listener at `007D8490` moved from a landed address mismatch to an unmatched native dependency. The dashboard flagged this change, so the trial stays in scratch. The traffic reset at `00769220` still differs by 18 bytes with a compiler barrier and 19 when global optimization is disabled.
-
-## Pass 70
-
-The single-file matcher and diagnostic now search explicit include directories in command-line order before repository headers. Invalid directories stop the run. The two compiler listings in `build/spike/007D6930/pass70/` show why the order matters. Both builds matched the 37 bytes at `007D6930` after masking. Only the build with the explicit trial header called the forwarding method. The default batch gate retained all 3,506 matches and the pass 69 baselines still verified.
-
-Two other conflicts remain. The inherited menu update slot at `00E1A5DC` needs the missing derived method at `006D3E20`. The call at `006D6CFF` already targets the correct base method. At `008F631F` the mapped comparison uses Lua equality with metamethod dispatch, while `00662334` uses raw equality. The build lacks a lua_equal provider. Neither extra declaration can be added without an unresolved reference. The evidence is in `build/spike/006D6CC0/pass69/` and `build/spike/006622F0/pass69/`.
-
-## Pass 71
-
-Commit `bf89925` integrates the supplied PlayerAnalysisChannel decay step at `007F50A0`. Initializing the result to zero and using a separate local in the lower branch kept the constants in the correct registers. Both constant references at `007F50B8` and `007F50FD` verified. The 153 bytes bring the total to 303,165 masked bytes across 3,507 functions and 140,130 verified bytes across 1,957 functions.
-
-The focused gate passed all 45 functions. All 105 units and 135 headers compiled with 45 warnings and no duplicates. There were no dashboard regressions or changes to the 908 failed fields, ABI findings or UB findings. The link still lacks 2,632 names across 10,936 sites. The garage parameter block at `006C1E50` remains 14 bytes off. The range check at `007F2EB0` ends with ret 8, which conflicts with the recorded cdecl convention.
-
-## Pass 74
-
-Commit `28c1929` resolves five calls. The recovery handler at `004A2B00` uses the supplied NetworkEvent type and three stack slots. The four broadcasts now resolve to `004A3690`. The selection call at `00732315` resolves to `00730D90`. The shared bank models the manager's event view as a nonvirtual base at offset zero. This is a layout choice, and the original class relationship is unknown. Both GetName references remain external. The engine references in recovery and the CRT comparison in selection remain unproven.
-
-The focused gate passed 236 functions and the full gate passed 3,507. Coverage remains 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. All 105 units and 137 headers compiled with 45 warnings and no duplicates. The link still lacks 2,630 names across 10,931 sites. ABI findings fell to 47 confirmed and 2,385 uncertain. The UB audit retained four high findings and fell to 313 medium and 1,113 low. The three Orbit pointer operations retain their prior verdicts. No dashboard regressions appeared and all 908 failed fields were unchanged.
-
-The pass 72 audio, control loader, empty string and platform ID declarations matched all bytes but introduced four unresolved references in new translation units. They remain in scratch. The particle normalization at `005163F0` still differs by 16 bytes, the keyframe search at `008206E0` by 37, and the trajectory truncation at `008F3000` by 37.
-
-## Pass 75
-
-Commit `d4da22c` makes Clang's anonymous type locations relative to the checkout in cast diagnostics. Two scans of the pass 74 inputs in different directories produced byte-identical JSON. Only the path in the existing alias observation at `007712B0` changed. The rule, severity, source location and expression stayed intact.
-
-## Pass 76
-
-Commit `aaa4e28` replaces the union and casts in `008F8BB0` with the supplied vector constructor and an ordinary copy. The 41 focused matches and 3,507 full matches passed. The strict UB audit passed for both source trees with zero critical or high findings, 311 medium and 1,113 low. ABI findings and all 908 failed relocation fields stayed unchanged.
-
-All 105 units and 137 headers compiled with 45 warnings and no duplicates. The link still lacks 2,630 names across 10,931 sites. Coverage remains 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. There were no dashboard regressions.
-
-## Passes 77 and 78
-
-Commit `269a0a9` removes five medium findings from the prop bounds transform, AI normalization and both replay free lists. At `00593B70`, naming either the product or its reference added a four-byte LEA. Binding the const reference in the call retained the original code. The normalization at `004154A0` matched 171 bytes with a size-checked copy. Field assignment produced 179 bytes and the all-AIVec4 version produced 138.
-
-All 126 focused and 3,507 tracked matches passed. Both strict UB reports agree at zero critical or high findings, 306 medium and 1,113 low. All 105 units and 137 headers compiled with 45 warnings and no duplicates. The link still lacks 2,630 names across 10,931 sites. Coverage remains 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. ABI findings and 908 failed relocation fields stayed unchanged. The dashboard recorded no regressions.
-
-## Passes 79 and 80
-
-Pass 79 changed the return type of ResolveHolderPtrInline. All matched code stayed exact, but the new decorated helper name created an unresolved g_ResourceManager site at +0x29. Pass 80 preserved the helper signature and read the tagged pointer representation with memcpy. Commit `5fa0682` also makes the release queue use the slot holder type. Replay nodes now store the pair as a member and check its offset and size. Placement construction at `0074B120` added two calls and expanded the function from 73 to 122 bytes. The existing guarded assignment retained 73.
-
-All 105 focused functions and 3,507 tracked functions matched. The strict reports agreed at zero critical or high findings, 299 medium and 1,113 low. All 105 units and 137 headers compiled with 45 warnings and no duplicates. ABI findings stayed unchanged. The link still lacks 2,630 names across 10,931 sites. Coverage stayed at 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. All 908 failed relocation fields stayed unchanged and the dashboard showed no regressions.
-
-## Passes 81 to 83
-
-Commit `98a2dea` replaces five aliasing operations in the profile input lookup, barrier direction copy and player XZ projection. The zero-argument profile helper in pass 81 emitted three unresolved references in its own COMDAT. In pass 82, the member getter conflicted with the static declaration in FlowStatesTail.h. The accepted helper takes a const volatile Engine pointer. The old service template's two g_Engine references and one Engine_GetSingleton call disappeared. No tracked relocation changed.
-
-The focused gate passed 132 functions across five units. All 3,507 matches passed. Both strict UB reports recorded zero critical or high findings, 294 medium and 1,113 low. All 105 units and 137 headers compiled with 45 warnings and no duplicates. The link still lacks 2,630 names across 10,928 sites. Coverage stayed at 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. ABI findings and the 908 failed relocation fields remained unchanged. No dashboard regressions appeared.
-
-## Passes 84 and 85
-
-Commit `d46f4b3` uses typed link bases for AI, traffic and Zap list sentinels. The two Zap headers now share a single FixedList definition. A size assertion in pass 84 caused VC9 to instantiate the traffic list while TrafficSlot was still declared class. Despite the matching bytes, the symbol differed from the recorded struct decoration. Pass 85 changed the forward declaration to struct, restored the original symbol and removed two C4099 diagnostic occurrences. The accepted matches file is unchanged.
-
-All 133 focused functions and 3,507 tracked functions matched. Both strict reports recorded zero critical or high findings, 289 medium and 1,113 low. All 105 units and 139 headers compiled with 43 warnings and no duplicates. The link still lacks 2,630 names across 10,928 sites. ABI findings and all 908 failed relocation fields stayed unchanged. Coverage remained 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. No dashboard regressions appeared.
-
-## Passes 86 to 88
-
-Commit `4b21a2d` aligns nine class and struct forward declarations with their definitions. The PIP destructor now uses the same movie player access as the readiness check. The unused wrapper had two references to the engine singleton slot. The leaderboard and UI changes remove two sentinel casts. The road junction copy at `00766130` matched, but its allocator return type conflicted with MinimapMspace.h in pass 86. Pass 87 introduced two unresolved references in the renamed movie player wrapper. Both trials remain in scratch.
-
-All 279 focused functions and 3,507 tracked functions matched. The strict reports recorded zero critical or high findings, 287 medium and 1,113 low. All 105 units and 139 headers compiled with 25 warnings and no duplicates. The link still lacks 2,630 names across 10,926 sites. ABI findings and all 908 failed relocation fields stayed unchanged. Coverage remained 303,165 masked bytes and 140,130 verified bytes in 1,957 functions. No dashboard regressions appeared.
-
-## Passes 89 to 94
-
-Commit `7986927` fixes postfix increment in the road sort and specializes the eight-endpoint list. Pass 90 exposed an unchecked layout. Pass 91 verifies the 0x134 size, nodes at 0x0C and sentinel at 0x12C. The mood copies now use one typed storage object. The five transfers preserve both 153 and 160 byte functions. The memcpy trial matched but left self-assignment concerns. The memmove trial added four calls per function.
-
-All 144 focused and 3,507 tracked functions matched. All 105 units and 139 headers compiled with 17 warnings and zero duplicates. Both strict reports found zero critical or high findings, 285 medium and 1,113 low. ABI findings stayed at 47 confirmed, 29 safe and 2,385 uncertain. The link still lacks 2,630 names across 10,926 sites. All 908 failed fields and the dashboard comparison stayed unchanged. Coverage remains 303,165 masked bytes and 140,130 verified bytes in 1,957 functions.
-
-### Held partition measurement
-
-The separate pass 89 annotation at `007734C0` matched 672 bytes and verified both calls at `007734EA` and `00773BB8`. The 669 reachable bytes plus a three-byte internal gap end at `00773760` with no trailing padding. The dsf-build refresh reproduced all 160 earlier rows. VC9 algorithm lines 3181-3184 and 3248-3249 use an iterator pair return. The listing shows a hidden result pointer and three arguments. The C ledger records an explicit output and different parameter types, adding one uncertain signature. The new boundary snapshot also needs an independent index or a reviewed pin for offline reproduction. Keep the annotation and proof in scratch. Neither the partition nor its 257-byte caller adds verified coverage here.
-
-## Pass 95
-
-The relocation verifier now uploads shared headers once per live batch. Each translation unit keeps a private compiler directory with its own source and adjacent headers. The response must have one nonempty object and listing per source in order. A dropped SSH connection retries the same packed input. Compiler failures stop the batch. Offline replay still checks original file hashes and function spans.
-
-With four workers on the same 105 units at `7986927`, the old capture took 52.95 seconds and the final batch took 10.46 seconds. Both used `--jobs 4 --json --save-artifacts` with separate fresh directories. Raw captures remain private under `build/spike/integration95/{before,final}`. All object bytes and listing bytes agreed after ignoring only the COFF timestamp and random directory name in this comparison. No normalization runs in the verifier. Both live and both replay reports were byte-identical, SHA-256 `67c7c2bd92fbfe047475ab603820ee2b2a9ad0515b26a6f48e3736ff37ea169d`. All 92 relocation tests passed with live fixtures enabled. The full build reproduced pass 94 with no ABI, UB, site, coverage or dashboard changes.
-
-## Pass 98
-
-Commit `ca0f8a9` bounds the AI target copy, initializes the minimap grid as one array and makes the two profile headers agree on the default STL exception setting. All 160 focused and 3,507 tracked functions matched. All 105 units and 139 headers compiled with 10 warnings and zero duplicates. The two C4530 and five C4996 diagnostics cleared without warning suppression. Both strict reports retained zero critical or high findings and 285 medium findings. Low findings fell to 1,111. ABI findings stayed at 47 confirmed, 29 safe and 2,385 uncertain.
-
-The link still lacks 2,630 names across the same 10,926 sites. All 908 failed fields and the dashboard comparison stayed unchanged. Coverage remains 303,165 masked bytes and 140,130 verified bytes in 1,957 functions.
-
-The independent export in `build/spike/007734C0/pass97/` validated all 161 boundaries in the pass 89 trial. The source signature disagreement at `007734C0` still blocks that annotation.
-
-## Offline suite scheduling
-
-The PowerShell wrapper keeps setup, schema checks and both C programs serial. It then runs at most two independent Python suites at a time in fresh interpreters. Use `-PythonJobs 1` for serialized debugging. Live relocation testing forces serial suite scheduling. Results print in their original order. Failure stops further scheduling once observed, waits for active processes and reports the earliest failed script in suite order.
-
-The scratch benchmark in `build/spike/00000095/pass97/` measured 106.35 seconds with one worker and 59.30 and 54.14 seconds with two. The benchmark excluded Git history and setup. Synthetic checks covered failure order, output order and the worker bound. The canonical run after `ca0f8a9` took 69.67 seconds including setup and real Git history. All 70 suite counts matched the earlier full run. There were 915 passes, nine skipped tests and one skipped class.
-
-## Passes 99 to 104
-
-Commit `67e8d1d` shares the two resource dispatchers and the cutscene lookup. Four resource calls, four lookups, three 120 Hz reads, one Zap deadzone read and one Lua signature reference now verify. Five functions at `0048DC20`, `007BA370`, `007CE500`, `007CE570` and `00824710` added 438 verified bytes. All 678 focused and 3,507 tracked matches passed. Masked spans stayed at 303,165 bytes. Verified spans reached 140,568 bytes in 1,962 functions. The dashboard found no regressions. All 908 failed fields remained unchanged.
-
-All 105 units and 140 headers compiled with nine warnings and no duplicates. The link still lacks 2,621 names across 10,903 sites. All 23 removed unresolved sites were checked against their original owners and offsets. No unresolved site was added. The dialog units now share one zero-valued 16-bit object. Its ten uses resolve by name, but the original address identity remains unproven. The previous safe extern-only ABI observation disappears with the definition.
-
-The registry retains 19 homogeneous wrapper slots and one listener. The two existing ledger uncertainties at `0048B8C0` and `0048D9D0` now name the shared receiver. The same FixedArray parameter disagreement is reported against its shared header. The class hierarchy is a source model. ANOD insertion relies on recorded field and factory evidence. Existing wrapper interface differences across units remain. ABI totals are 47 confirmed, 28 safe and 2,385 uncertain. The strict UB reports agree on zero critical or high findings, 274 medium and 1,109 low.
-
-The initial scene helper created an unresolved InsertOut reference at a different offset. Moving the lookup into its one caller fixed that issue. Pass 103 replaced the two alternative link views with a common live prefix and started the output iterator lifetime explicitly. The physical pointer checks retained their original classifications after review. The physics destructor trial at `00582B40` would have bound the same virtual callback to both `00582FA0` and `00C6E1B0`. That trial stayed in scratch.
-
-## Passes 105 to 109
-
-Commit `65d5342` cleared 22 medium and six low findings. The 612 focused checks covered 53,598 bytes in 15 units. All 3,507 tracked functions matched at 303,165 bytes. Relocation coverage remains 140,568 bytes in 1,962 functions. All 908 failed fields and all 10,903 unresolved sites retained their identities and offsets. The link still lacks 2,621 names. All 105 units and 140 headers compile with nine warnings and no duplicate symbols. ABI counts remain 47 confirmed, 28 safe and 2,385 uncertain. No dashboard regressions were observed.
-
-Pool sentinels contain links only. Live slots supply payloads after a sentinel check. AttachedPropList no longer exposes the unused inherited Contains or the old base conversion. The independent x86 checks measured the minimap, replay, attached prop and online listener offsets. The billboard and watch layouts passed the separate 22-predicate check. Size assertions cover non-standard-layout lists without relying on nonportable offsetof in the headers. Clang reported two fewer always-true comparisons and no added diagnostics. VC9 still emitted the traffic copy checks. The supplied cutscene units match, although no separate GetKeyTime body was emitted.
-
-The online capacity and frame arena trials would remove operations from the pinned pointer review. They remain outside this change. The separate weight map specialization needs a consistent declaration in the other vehicle unit. Serialized speech construction without initialization did not establish safe reads of the original fields. Copying the serialized fields separately changed the generated code.
-
-## Passes 110 and 111
-
-Commit `968d6cc` removed 24 always-true member address checks and one output pointer cast. The autogeneration of placement checks was confirmed with VC9 on dsf-build. The 273 focused matches cover 25,077 bytes. All 3,507 tracked functions still match at 303,165 bytes. The existing anonymous entry alias at `007712B0` moved eight lines. Its source is identical. The two strict reports agree on 227 medium and 1,103 low findings with zero high or critical findings. No ABI changes, site changes or dashboard regressions were observed.
-
-All 105 units and 140 headers still compile with nine warnings and no duplicates. The link still lacks 2,621 names across 10,903 sites. Verified coverage is unchanged at 140,568 bytes in 1,962 functions. The packed online callback alternatives both lost the unregister call and remain in scratch.
-
-## Passes 112 to 115
-
-Commit `8b31bd1` verified the call at `0058060D` to the existing getter at `005018B0`. Its caller `005805F0` adds 85 verified bytes. The world view inherits the supplied manager declaration and has no extra fields. This models the observed layout and preserves both external names for the global at `01209E98`. The relationship between the two original types is unknown. Both views now have the measured 352-byte size. The same global remains a confirmed ABI conflict because the type names differ. Other profile units retain separate declarations. The getter now returns the opaque buffer recorded in the ledger. The caller uses 28-byte entries as documented by `00501730`. The raw binding records still use a 12-byte stride.
-
-All 312 focused checks covering 28,652 bytes and all 3,507 tracked checks passed. Matched spans remain 303,165 bytes. Verified spans reached 140,653 bytes in 1,963 functions. All 908 failed relocation fields remained unchanged. There were no new unresolved references or dashboard regressions. All 105 units and 141 headers compiled with nine warnings and no duplicates. The link still lacks 2,620 names across 10,902 sites. ABI totals are 47 confirmed, 28 safe and 2,384 uncertain. The two strict UB reports agree on 226 medium and 1,095 low findings with no high or critical findings.
-
-The first replay reset helper emitted an extra unresolved memset in a separate COMDAT. A local pointer inside Clear preserves the conditional reset without adding that reference. The new hash indexes group each bucket array with its following pointer. The garage copy groups 20 vehicle IDs and their count. The two original insertion bounds findings remain at `006C5740` and `006C7B40` with the same capacity. No extra capacity checks were inferred.
-
-## Passes 116 to 121
-
-Commit `e5fe487` grouped the confirmed fields and shared one 72-byte LaggedFibRng declaration across seven headers. The playlist uses Random at `00866260` with its existing unsigned result. The ledger calls the result signed. NextUInt32 is a separate call at `008662E0`. Neither method has a supplied implementation. The party view ends after the privacy field. The geometry view ends after the index buffer. Neither prefix establishes the full object size.
-
-All 694 focused checks covering 62,468 bytes and 3,507 tracked checks passed. All 105 units and 142 headers compiled with nine warnings and zero duplicates. VC9 also emitted two inline constructors for the commentary flags and trajectory samples. Both sections have zero relocations. No tracked call depends on either helper. The 969 resolved names and 2,620 unresolved names at 10,902 sites are unchanged. The link still fails. All 908 failed relocation fields are unchanged. Verified coverage remains 140,653 bytes in 1,963 functions out of 303,165 matched bytes. There were no dashboard regressions.
-
-ABI counts are 47 confirmed, 28 safe and 2,380 uncertain. The shared generator removed one alignment conflict. The two ID views and the counted sample buffer removed three field conflicts. Both strict UB reports agree on 212 medium and 1,087 low findings with zero high or critical findings. Independent x86 layout checks covered the commentary fields, runtime prop links and generator state. Clang emitted no new warnings.
-
-The two independent ABI runs measured 16.98 seconds in sequence and 8.66 seconds in parallel at `4d5133c`. All four reports agreed. The final parallel runs took 8.31 seconds before the field comparison. Pass 116 explicit output trials still missed the original code generation. The partition and hash helper candidates remain outside the build.
-
-## Passes 120, 122 and 123
-
-Commit `8492019` removed eight alignment disagreements and one field conflict. The two wheel arrays use one index. Three forwarding sites still lack bounds proof. The input slot keeps the supplied non-const IsPressed receiver despite a const ledger signature. The two lane views remain distinct. The release routine still calls an unresolved LevelChunkLoader destructor. The direct cdecl experiment in pass 124 lost two ECX loads at `00791810` and produced 110 of 114 bytes. Both reloads were identified by the mismatch diagnostic.
-
-All 644 focused checks covering 54,529 bytes and all 3,507 tracked checks passed. Matched spans cover 303,165 bytes. Verified spans cover 140,653 bytes in 1,963 functions. All 908 failed relocation fields are unchanged. All 150 headers and 105 units compiled with nine warnings, 969 resolved names and zero duplicates. The link still lacks 2,620 names across 10,902 sites. No new unresolved sites or dashboard regressions appeared.
-
-ABI totals are 47 confirmed, 28 safe and 2,371 uncertain. Both strict UB reports agree on 211 medium and 1,081 low findings with zero high or critical findings. The two reviewed ATRD pointer operations moved together and keep the original verdicts. Sharing the resource interfaces exposes two more existing force-inline declarations to the audio bridge. The COFF definition count is unchanged.
-
-## Passes 125 and 127
-
-Commit `99cb7fb` consolidated TrafficEvent, TrafficFelony, SpeechManager and MoodManager declarations. The original speech query returns a C++ bool. The ledger describes a byte. The caller tests AL. The mood name types retain their distinct copy behavior. Traffic event virtual methods outside the supplied declarations remain unknown. The map at +0xE0 still extends four bytes past the recorded field. The source moves account for six ABI findings and four UB findings that retained the same evidence.
-
-All 264 focused matches covering 23,084 bytes and all 3,507 tracked matches passed. All 153 headers and 105 units compiled with nine warnings, 969 resolved names and zero duplicates. The link still lacks 2,620 names across 10,902 sites. Matched spans remain 303,165 bytes and verified coverage remains 140,653 bytes in 1,963 functions. All 908 failed relocation fields were unchanged and no dashboard regressions appeared. Both ABI scans reported 47 confirmed, 28 safe and 2,367 uncertain. Both strict UB reports agreed on 211 medium and 1,070 low findings with zero critical or high findings.
-
-The separate prop provider inclusion repeated two Clang warnings from the registry's offset checks. The lighting hierarchy trial changed an unannotated getter's decorated name even though its observed callers did not use that symbol. Both trials remain in scratch.
-
-## Passes 126, 128 and 130
-
-Commit `36f66dc` consolidated AI driving and vehicle state, animation entry, particle render, road spline, traffic pool and party declarations. The two low-level AI managers and the Zap event dispatcher start with verified vtable pointers. The dispatcher owner follows at +4. Separate Zap method lists preserve the different level tags. AIManager still has multiple partial views, but both 467,108-byte views now agree on four-byte alignment.
-
-Pass 128 introduced a new Clang warning in two callers by checking the nonstandard Orphanage type with offsetof. Pass 130 kept the pre-existing checks and verified the normal preset at +0x650 and the crowded preset at +0x57C in a separate layout probe. The same probe confirmed the pool at +0x56CDDC with the active sentinel at pool +0x5D43C. The node stride discrepancy of 0x2FC versus 0x300 remains open. No vehicle array layout was inferred. The animation format's on-disk alignment, the full party manager extent and the ASRD release slot remain unproven.
-
-All 601 focused functions covering 53,255 bytes and all 3,507 tracked functions matched. All 160 headers and 105 units compiled with nine warnings, zero duplicates and 969 resolved names. The link still lacks 2,620 names across 10,902 sites. All 908 failed fields were unchanged. The dashboard showed no regressions and retained 303,165 masked bytes and 140,653 verified bytes in 1,963 functions. The paired ABI checks agreed on 47 confirmed, 28 safe and 2,356 uncertain findings. Strict UB checks agreed on 211 medium and 1,063 low findings with zero high or critical findings.
-
-## Passes 129, 131 and 132
-
-Commit `cfd7a94` shared the 0x4CF8 profile record, 0x88 prop spawn record, 0x88 quad batcher and Zap level table. Two independent copies use all 34 words of the spawn record. Replay uses all four bytes at +0x78. The model UID at +0xA0 supplies natural alignment for both physics fragments. Keep the two VehiclePtr wrappers separate. Combining them changed tracked bytes. The signed profile version and input device retain their supplied declarations despite a database discrepancy.
-
-The movie, viewport and both PIP batchers retain their offsets. A separate probe confirmed the five enclosing layouts, including the viewport array in the minimap manager. The short PIP declaration in audio remains unresolved. The full view now has eight-byte alignment. Only the duplicate fragment pool declaration disappeared from the iterator comparison. Two relocated Zap findings in pass 131 were addressed with checks against documented fields. The transition caller still uses a different level parameter type. Request creation still has conflicting flags and result declarations, and binding the request submission would add a ReleaseRequest site.
-
-All 628 focused checks across 58,102 bytes and all 3,507 tracked checks passed. All 164 headers and 105 translation units compiled with nine warnings, zero duplicates and 969 resolved names. The link still lacks 2,620 names across the same 10,902 sites. The 908 failed fields did not change. The dashboard retained 303,165 masked bytes and 140,653 verified bytes in 1,963 functions with no regressions. Both ABI checks reported 47 confirmed, 28 safe and 2,348 uncertain. Both strict UB checks reported 211 medium and 1,045 low findings, with no high or critical findings.
-
-## Passes 133 and 134
-
-Commit `50c98bb` moved the existing migration setter and component attachment definitions to the unit with the verified virtual declarations. Four virtual references now resolve to definitions in the same unit. Attachment at 00E2D31C and 00E2D4B4 newly verifies. Migration at 00E2D304 and 00E2D49C previously relied on the function database. The SNV override remains separate. Competing table lengths still preclude a claim about final linker selection. The AI route receiver, Zap callback manager, input action map, actor prefix and HUD list layout were checked in the same run. The HUD probes confirmed the texture UID at +0xD38 and lists at +0xD40, +0xE94 and +0x1470 in both consumers. The existing update slot and callback parameter discrepancies remain.
-
-The separate Lua trial removed duplicate base tables, including 14 observations of existing fields. The surviving Atlas metadata slot still selected 006784C0 where the original table points to purecall. That change remains in scratch. The ballistic fragment trial exposed more typed members in a partially initialized copy and remains on hold.
-
-All 748 focused functions across 67,803 bytes and all 3,507 tracked functions matched. All 166 headers and 105 units compiled with nine warnings, zero duplicates and 969 resolved names. Two fewer names and four fewer sites remain unresolved. The link still lacks 2,618 names across 10,898 sites. The 908 failed relocation fields were identical. The dashboard showed no regressions and retains 303,165 masked bytes and 140,653 verified bytes in 1,963 functions. The paired ABI reports agreed on 47 confirmed, 28 safe and 2,342 uncertain. Both strict UB reports found 210 medium and 1,038 low issues, with no critical or high findings.
-
-After the full scratch match wrote its progress records, the independent compile diagnostic, relocation, ABI, UB and registry checks ran concurrently. They completed in 12.94 seconds in pass 133 and 10.81 seconds in pass 134. Pairing the compiler snapshot with the relocation audit still ran after both completed.
-
-## Pass 136
-
-Commit `03035c0` moved the supplied SNO position getter into the unit with its virtual declaration. The SNO table reference at +0x28 now resolves. The only relocation in the getter at 007A2F48 still targets 00DD6414. Moving UnpackUpdate would transfer two unresolved calls to another unit, so the reader stays in place. The position return still differs from the registry's explicit buffer form. The shared PIPManager, InputControlSetManager and PropProvider layouts cleared three alignment findings.
-
-The 520 focused functions matched across 46,448 bytes. All 3,507 tracked matches passed. The compiler accepted 171 headers and 105 units with nine warnings and zero duplicates. The link still lacks 2,617 names across 10,897 sites, one fewer name and one fewer site. All 908 failed fields were unchanged. Dashboard coverage stayed at 303,165 masked bytes and 140,653 verified bytes in 1,963 functions, without regressions. The ABI reports agreed on 47 confirmed, 28 safe and 2,339 uncertain. Both UB runs retained 210 medium and 1,038 low findings.
-
-## Passes 138 through 141
-
-Commit `7468adc` shares the existing visual controller, movie, active profile and world fragment declarations. The grid at vehicle manager +0x18 ends at +0x6DC0. Four bytes at grid +0x4CA4 remain unidentified. The movement controller now extends to the visual controller at player +0x454. Player settings span +0xB58 through +0xED7. The profile device field keeps its existing signed C++ type. Its signedness is still unproven.
-
-Pass 138 failed standalone compilation of the visual header. In pass 139 a struct forward declaration produced four C4099 warnings because two callers already use class. VC9 decorates those tags differently. Pass 140 declared the reference type only when missing, retaining all caller names. Non-standard-layout offsets remain checked by VC9. Independent x86 tests check the movie, profile and Zap records under Clang. Pass 141 made the camera movement size and two field checks visible to the layout audit. Seven existing steering markers moved into three headers. All 2,054 physical markers retained their kind and text. Reviewing the changes to the include graph accounted for 16 updated registry rows and 22 more uses across units.
-
-All 679 focused matches across 60,960 bytes and all 3,507 tracked matches passed. All 176 headers and 105 units compiled with nine warnings and zero duplicates. All 13,978 relocation sites, including 908 failures, stayed unchanged. The link still lacks 2,617 names across 10,897 sites. The dashboard reports no regressions and retains 303,165 masked and 140,653 verified bytes. ABI findings are 47 confirmed, 28 safe and 2,331 uncertain. Both UB reports agreed on 206 medium and 1,019 low findings.
-
-## Pass 143
-
-Commit `dc73fda` integrates the shared TextureSlot, ProjectedQuadPool and SoundAudioStateService declarations and the typed online listener. Five registry rows now reference the relocated steering markers. All 2,054 physical markers retain their text and kind. The GetKeyPayload +8 pointer review follows the same expression to its new line with the debt verdict intact.
-
-dsf-build VC9 matched 369/369 focused functions (34,422 bytes) and all 3,507 tracked functions (303,165 masked bytes). All 179 standalone headers and 105 translation units compiled with nine existing warnings and no duplicate definitions. The 13,978 relocation fields include 908 failures. The link still fails on 2,617 unresolved names across 10,897 sites. Verified coverage remains 1,963 functions and 140,653 bytes. ABI totals are 47 confirmed, 28 safe and 2,327 uncertain with unchanged stack checks. The paired dashboard comparison recorded no regressions. The scoring movie and voice service trials remain separate pending stronger symbol and identity evidence.
-
-## Pass 146
-
-Commit `91b6de5` shares NetBitStream, AIRoute, LaneTrackDataService and VehicleTrajectoryBuffer. The existing route extent does not prove its allocation size. The first combined trial (145) matched all bytes but introduced C4530 for the standalone bitset header and two Clang diagnostics. Pass 146 applies the same guarded exception setting as the consumers and checks GameVehicle +0x550 and +0x578 in both VC9 and the x86 parser. Four registry rows track the moved declarations, the qualified inline definition and the additional guarded setting.
-
-dsf-build matched 388/388 focused functions (35,097 bytes) and 3,507/3,507 overall (303,165 masked bytes). All 183 headers and 105 translation units compiled with nine existing warnings and zero duplicate symbols. The paired comparison found identical relocation fields (13,978 including 908 failed) and unresolved sites (10,897 for 2,617 names). Linking still fails. Verified coverage remains 1,963 functions and 140,653 bytes. Four uncertain ABI findings cleared, leaving 47 confirmed, 28 safe and 2,323 uncertain with unchanged stack checks. No dashboard regressions.
-
-## Pass 149
-
-Commit `c70de0f` shares WwiseMotionManager, VehicleProvider, ShiftSceneTracking, GameplayTracking and the Lua and minimap MspaceTable. Orbit stays separate because the bool argument trial changed 22 bytes at 0x004A3B40. Pass 148 exposed new GameplayTracking offset diagnostics. VC9 verifies the offsets in pass 149 and the offline Clang test checks all four x86 views. The QPC seed remains at +0x2320 with 8-byte alignment. The other changed alignment report location is the same anonymous union on its new line. Three steering declarations moved, with ten registry rows and two pointer locations reviewed.
-
-All 763 focused functions matched (60,817 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 188 standalone headers and 105 translation units with nine existing warnings and no duplicates. ABI totals are 47 confirmed, 28 safe and 2,318 uncertain. All 60 stack checks, 13,978 relocation fields and 10,897 unresolved sites were unchanged. The 908 failed fields and link failure on 2,617 names remain. Verified coverage is unchanged at 1,963 functions and 140,653 bytes. No dashboard regressions.
-
-## Pass 152
-
-Commit `954ceec` consolidates CameraController, CameraSceneManager, CutsceneDirector, the compatible GameSoundManager and SNVMgr callers and the existing scene pointer argument. The scene disable signatures, SNVMgr provider and Zap transition handles remain separate. The camera trial in 150 exposed non-standard-layout offset warnings in the cutscene header. Pass 152 keeps the VC9 offsets and independently checks both maps and the director in three x86 consumers. The tests also verify the controller and camera scene in five consumers each. Eight registry rows and two pointer reviews changed without altering the 2,055 physical marker texts or kinds.
-
-dsf-build matched all 588 focused functions (56,284 bytes) and 3,507 tracked functions (303,165 masked bytes). All 194 headers and 105 translation units compiled with nine existing warnings and no duplicates. The ABI audit reports 47 confirmed, 28 safe and 2,314 uncertain with unchanged stack and alignment results. All 13,978 relocation fields including 908 failures and all 10,897 unresolved sites are unchanged. The link still fails on 2,617 unresolved names. Verified coverage stays at 1,963 functions and 140,653 bytes with no dashboard regressions.
-
-## Pass 154
-
-Commit `de99eb0` shares the compatible BillProvider, AnodProvider, ChunkReader, AudioEmitter and network dialog views. The first combined trial (153) exposed new Clang diagnostics in the tracker and film UI. Callback list consolidation remains separate. SkyDome keeps its own placement operators and other registry consumers still get the standard declarations. The narrow include guard avoids the previous CRT reference. The four dialogs calls select the original callback overload with a typed null. Orbit uses the explicit template argument. The bridge PostEventSimple conflict and alternate reader signatures remain open.
-
-All 603 focused functions matched (51,436 bytes) and all 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 201 headers and 105 units with nine existing warnings and no duplicate definitions. Six inline declarations moved, five registry rows and two pointer reviews changed. ABI counts are 47 confirmed, 28 safe and 2,312 uncertain. Stack and alignment results are unchanged. No dashboard regressions. All 13,978 relocation records including 908 failures and 10,897 unresolved sites for 2,617 names are unchanged. Linking still fails. Verified coverage remains 1,963 functions and 140,653 bytes.
-
-## Pass 155
-
-Commit `03fb867` shares compatible camera, route, autopilot, traffic, shader and fragment declarations. It removes an unused civilian traffic declaration. The network and movie track uses the 0x16C stride and the road track uses 0x7FC. The ABI audit no longer flags the tracks after removing the one-byte placeholder and exposing both WrapDistance overloads. The different strides and call signatures remain deliberate. The Lua traffic spooler, cockpit and sky fragment views and two 16-byte shader views stay separate.
-
-dsf-build verified 1,040/1,040 focused functions across 33 units (93,536 bytes) and all 3,507 tracked functions (303,165 masked bytes). All 209 standalone headers and 105 units compiled with nine existing warnings and no duplicates. The two identical renderer unions became one physical marker, leaving 2,054 markers and 19 reviewed registry updates. ABI counts are 47 confirmed, 28 safe and 2,300 uncertain. Stack checks are unchanged. The extra alignment observation was the duplicate shader union. All 13,978 relocation fields including 908 failures and all 10,897 unresolved sites for 2,617 names remain unchanged. The link still fails. No dashboard regression or verified coverage change (1,963 functions and 140,653 bytes).
-
-## Pass 157
-
-Commit `9beca44` shares the world sector pool across four consumers, the scoring and asynchronous grid layout, and the compatible prop proxy pairs. The separate OrphanageAssist handler and the existing scene disable signatures remain unchanged. Pass 156 introduced offset diagnostics. In 157 VC9 verifies the full expressions and x86 tests check the components, including both list sentinels and the grid at +0xA0. Clang parses are reused within each test. Seven registry entries and the Hinf pointer review follow the same bodies. The extra physical marker is the declaration for the existing forced inline GetLocalMat definition.
-
-All 412 focused functions matched (38,963 bytes). All 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 214 headers and 105 units with nine existing warnings and no duplicates. ABI counts are 47 confirmed, 28 safe and 2,296 uncertain, with unchanged alignment and stack checks. The 13,978 relocation fields, 908 failures and 10,897 unresolved sites are unchanged. Linking still fails on 2,617 names. No dashboard regressions. Verified coverage remains 1,963 functions and 140,653 bytes.
-
-## Pass 158
-
-Commit `a664e05` shares the network callback tracker and the HUD and film tracker within their respective pairs. Their original flat storage, construction order and different destructor declarations remain separate. The derived node experiment in pass 153 introduced layout diagnostics. The two UnregisterHandle overloads remain distinct. The world sector and sky consumers use the same eight-byte animated prop handle. VC9 and x86 layout tests check both manager consumers. Seven markers moved intact, four registry entries changed, and the Orbit header review moved one line with no change to the pointer expressions.
-
-All 419 focused functions matched across nine units (38,605 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 218 headers and 105 units with nine existing warnings and no duplicate symbols. ABI counts are 47 confirmed, 28 safe and 2,293 uncertain. Alignment and stack checks are unchanged. All 13,978 relocation fields including 908 failures and 10,897 unresolved sites for 2,617 names are unchanged. The link still fails. No dashboard regressions. Verified coverage remains 1,963 functions and 140,653 bytes.
-
-## Pass 160
-
-Commit `ddfb7e7` shares the FX and scoring replay calls, replay save buffer, three AudioManager caller views, the online HUD and garage overlay interface, and four graphics caller views. CreateDynamicMesh still has two signatures. The by-value bank and raw pointer declarations and the two different replay storage sizes remain separate. The one fewer uncertain ABI finding reflects the mesh overloads now visible in a single header.
-
-All 713 focused functions across 16 units matched (60,215 bytes). All 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 223 headers and 105 units with nine existing warnings and no duplicates. ABI counts are 47 confirmed, 28 safe and 2,292 uncertain. Stack, alignment and the steering registry were unchanged. All 13,978 relocation fields including 908 failures and all 10,897 unresolved sites are unchanged. The link still fails on 2,617 names. No dashboard regressions. Fully verified coverage remains 1,963 functions and 140,653 bytes.
-
-The offline layout suite now loads the ledger and ten reference headers once, verifies that its inputs stayed stable, and keeps the per-test translation unit cache. On the same 13 tests the parse count fell from 517 to 57, with 47 source parses in both runs. The v4 snapshot tests now recompute the current totals, caller verdicts, dashboard data and unresolved references on every run. The reviewed counts still apply to the original input digest. All four tests passed on the 93-unit snapshot at `68ed7b7` and on this 105-unit capture.
-
-## Pass 162
-
-Commit `f0ee49e` records ten VC9 runtime bindings using [the supplied static library](vc9-crt.md). The independent scan checks both archive indexes and every placement before reading any inventory. The copy and move sections share their fixed bytes. Calls from the distinct secure wrappers select the entries. The existing Game_Memcpy name and size remain intact. No game code or trust rules changed.
-
-The 35 affected units passed 1,492 focused matches (138,956 bytes). All 3,507 tracked functions still match (303,165 masked bytes). The unchanged verifier promoted exactly 105 fields across all 13,978 observations. No field moved or changed its target, and all 908 failed fields remain. Fully verified coverage gained 38 functions and 4,524 bytes to reach 2,001 functions and 145,177 bytes. The dashboard retains 1,102 unproven and 404 failed functions. The verifier reports 1,119 unproven and 387 failed functions because of the existing shared-address policy difference.
-
-dsf-build compiled 223 headers and 105 units with the existing nine warnings and no duplicates. All 10,897 unresolved references for 2,617 names remain, so linking still fails. ABI, UB, stack, alignment and steering findings are unchanged. Both compact baselines reproduced from raw evidence with no dashboard regressions.
-
-## Pass 164
-
-Commit `2e4588b` adds 19 VC9 library entries and three aliases for existing Game_Free, Game_Malloc and Game_Fopen records. The [archive check](vc9-crt.md) uses 71 helper and data constraints to distinguish the 22 additional entries. These constraints apply after the blind scan. All 118 library fields agree. The existing Game_Free size stays at 133 bytes despite the 142-byte contribution.
-
-All 983 focused functions in 23 units matched (89,628 bytes). All 3,507 tracked functions matched (303,165 masked bytes). The standard verifier changed only 80 unproven fields to verified. The newly verified 27 functions cover 3,105 bytes. The dashboard now measures 2,028 fully verified functions (148,282 bytes), 1,075 unproven and 404 failed. All 908 failed fields among the 13,978 observations remain. No dashboard regressions.
-
-dsf-build compiled 223 headers and 105 units with nine warnings and no duplicate definitions. The same 10,897 unresolved sites for 2,617 names prevent linking. All steering, ABI, UB, stack and alignment findings remain unchanged.
-
-## Pass 166
-
-Commit `65ebf2f` shares compatible camera accessors, ZapCamera, loading and menu views, Lua prop generation, world prop links, physics and render service calls, and the 0x34 road segment. The Lua road view now has four-byte alignment. The AI and audio road views and differing RuntimeProp::Destroy declarations remain separate. VC9 and x86 tests check the menu fields. The Hinf pointer review follows the same pool advance. Three noinline declarations moved and four registry rows changed.
-
-All 1,190 focused functions across 28 units matched (106,859 bytes). All 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 232 headers and 105 units with the existing nine warnings and no duplicates. ABI counts are 47 confirmed, 28 safe and 2,288 uncertain. Alignment and stack checks are unchanged. The 13,978 relocation checks including 908 failures and all 10,897 unresolved sites remain unchanged. Linking still fails on 2,617 names. No dashboard regressions. Fully verified coverage remains 2,028 functions and 148,282 bytes.
-
-## Pass 171
-
-Commit `8e78593` shares the AI controller prefix, the complete barrier view of CityLockManager and the caller declarations for AI and one-shot audio services. VC9 and Clang confirm the 0x10E8 controller prefix at alignment 4 and the 0xAC0 barrier view at alignment 8. Agent and navigation layouts remain context-specific. The common base replaces an identical vehicle declaration. The shared volatile read replaces two copies. Eleven registry rows and one pointer review moved with their declarations.
-
-All 18 layout tests passed. Replaying the broken include order in scratch reported the two affected units and no unrelated failures. Eight Clang offsetof warnings disappeared. ABI results are 47 confirmed, 28 safe, 2,287 uncertain, with all 60 stack checks unchanged. The duplicate texture alignment record disappeared. The four low findings removed do not resolve the two AI field widths under review.
-
-All 554 focused functions across 17 units matched (49,549 bytes). All 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine existing warnings and no duplicates. The 13,978 relocation fields including 908 failures and all 10,897 unresolved sites are unchanged. Linking still fails on 2,617 names. No dashboard regressions. Fully verified coverage remains 2,028 functions and 148,282 bytes.
-
-## Pass 172
-
-Commit `98df485` adds [23 caller spellings](caller-labels.md) to 18 confirmed records. The matrix identity calls, reader operations and lifetimes, replay methods, Lua registration pair and historical shader name account for 164 newly verified fields in 118 callers. All 13,978 field identities and destinations remain unchanged, including all 908 failed fields. The existing verifier now covers 24 more functions and 3,046 more bytes. Dashboard totals are 2,052 verified (151,328 bytes), 1,051 unproven and 404 failed. The verifier counts 1,068 unproven and 387 failed under its shared-address policy.
-
-All 876 focused functions in 20 units matched (83,321 bytes). All 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with the same nine warnings and no duplicate definitions. All 10,897 unresolved sites for 2,617 names remain. Linking still fails. No ABI, UB, stack, alignment, steering or dashboard regressions.
-
-## Pass 174
-
-Commit `9a28b3f` records [19 additional caller spellings](lifetime-labels.md) on 18 confirmed entries. The verifier promoted exactly 102 fields in 72 callers, with 52 additional fully verified functions covering 5,090 bytes. All 13,978 field identities are unchanged and 908 failures remain. Dashboard coverage is 2,104 verified (156,418 bytes), 999 unproven and 404 failed. The verifier counts 1,016 unproven and 387 failed.
-
-The 21-unit focused gate passed 895 functions (73,704 bytes). All 3,507 tracked functions matched (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 2,617 unresolved names and 10,897 unresolved sites. The ABI, UB, alignment, stack and steering results are unchanged. No dashboard regressions.
-
-## Pass 175
-
-Commit `a983244` adds [two Lua provider records](lua-providers.md), 26 reflected table spellings, two mask names and two math labels. The independent registration check requires the confirmed registration owner and first table entry. Exactly 166 fields became verified in 109 callers. All 13,978 field identities and all 908 failed fields remain. The dashboard now counts 2,117 verified functions (158,222 bytes), 986 unproven and 404 failed. This gained 13 functions and 1,804 bytes. The verifier counts 1,003 unproven and 387 failed.
-
-All 416 focused functions in nine units matched (44,470 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, stack, alignment, steering or dashboard regressions.
-
-## Pass 176
-
-Commit `924f808` corrects [three ledger signatures](map-receivers.md), adds eight caller labels and identifies five Lua table and predicate routines. The standard verifier promoted 97 fields in 79 callers. All 13,978 field identities and all 908 failed fields remain. The additional 34 verified functions cover 3,042 bytes. Dashboard totals are 2,151 verified functions (161,264 bytes), 952 unproven and 404 failed. The verifier reports 969 unproven and 387 failed.
-
-All 786 focused functions in 19 units matched (82,806 bytes). The integrated total remains 3,507 matches (303,165 masked bytes). dsf-build compiled all 238 headers and 105 units with nine warnings and no duplicates. All 10,897 unresolved sites for 2,617 names remain. Linking still fails. No ABI, UB, alignment, stack, steering or dashboard regressions.
-
-## Pass 179
-
-Commit `d0f7eb4` verifies [38 direct table references and 12 physics calls](table-addresses.md). None of the 22 table address labels changes a slot or resolves a caller on its own. The physics entries added seven verified functions and 417 bytes. Exactly 50 of 13,978 fields changed status. All 908 failed fields remain. The dashboard counts 2,158 verified functions (161,681 bytes), 945 unproven and 404 failed. The verifier counts 962 unproven and 387 failed.
-
-All 731 focused functions in 20 units matched (62,508 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, alignment, stack, steering or dashboard regressions.
-
-## Pass 183
-
-Commit `cb4a578` records [two entries and 14 existing caller contracts](caller-contracts.md). Exactly 34 of 13,978 relocation fields became verified across 31 callers. All 908 failed fields remain. The additional 17 functions cover 1,374 bytes. The dashboard counts 2,175 verified functions (163,055 bytes), 928 unproven and 404 failed. The verifier reports 945 unproven and 387 failed.
-
-All 847 focused functions in 19 units matched (78,096 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, alignment, stack, steering or dashboard regressions. The extra 21 fields from trial 181 remain unproven because the three additional Lua label groups introduced ABI diagnostics.
-
-## Pass 184
-
-Commit `e5157a7` verifies [105 ordinary destructor calls](ordinary-destructors.md) using 65 existing entries. Four functions gained full verification (302 bytes). Of 61 affected callers, 46 still fail and 11 remain unproven. All 13,978 field identities and 908 failed fields remain. Dashboard totals are 2,179 verified functions (163,357 bytes), 924 unproven and 404 failed. The verifier reports 941 unproven and 387 failed.
-
-All 957 focused functions in 22 units matched (87,966 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, alignment, stack, steering or dashboard regressions.
-
-## Pass 186
-
-Commit `bd52680` verifies [60 constructor references](constructor-callers.md) using 46 caller spellings at 44 entries. The additional 19 verified functions cover 1,972 bytes. All 13,978 field identities and 908 failed fields remain. Dashboard totals are 2,198 verified functions (165,329 bytes), 905 unproven and 404 failed. The verifier reports 922 unproven and 387 failed.
-
-All 1,280 focused functions in 30 units matched (111,463 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, alignment, stack, steering or dashboard regressions.
-
-## Pass 187
-
-Commit `3e9520c` adds [24 entries and two tracker labels](resource-entries.md). The standard verifier promoted 36 fields in 30 callers. Seven functions gained verification (513 bytes). All 16 single-object factories still fail on allocation. The dashboard counts 2,205 verified functions (165,842 bytes), 898 unproven and 404 failed. The verifier reports 915 unproven and 387 failed. All 13,978 field identities and 908 failed fields remain.
-
-All 371 focused functions in eight units matched (32,041 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, alignment, stack, steering or dashboard regressions.
-
-## Pass 188
-
-Commit `44d5095` verifies [20 call operands and seven data references](menu-storage.md). Ten functions gained verification (1,112 bytes). The dashboard counts 2,215 verified functions (166,954 bytes), 888 unproven and 404 failed. The verifier reports 905 unproven and 387 failed. All 13,978 field identities and 908 failed fields remain.
-
-All 404 focused functions in nine units matched (38,795 bytes), as did all 3,507 tracked functions (303,165 masked bytes). dsf-build compiled 238 headers and 105 units with nine warnings and no duplicates. Linking still fails with 10,897 unresolved sites for 2,617 names. No ABI, UB, alignment, stack, steering or dashboard regressions.
-
-## Pass 190
-
-Commit `9be2e30` records [engine and VM storage evidence](cache-storage.md). All 402 zero-addend DIR32 fields gained independent storage identities. The 86 unanchored engine fields, class-static storage claims and competing wrappers stay open. No provider, type or code changes.
-
-Focused matching covered 914 functions and 89,215 bytes across 23 units. All 3,507 masked matches and 303,165 bytes reproduce. The dashboard gains 79 verified functions and 8,854 bytes, reaching 2,294 and 175,808. It retains 809 unproven and 404 failed functions. The verifier retains 826 unproven and 387 failed. All 13,978 field identities, 908 failed fields and existing reviews outside the selected operands are unchanged.
-
-All 238 standalone headers and 105 units compile with nine VC9 warnings, no duplicates and unchanged Clang diagnostics. Linking still fails on 2,617 names and 10,897 references. The two ABI runs agree on 47 confirmed, 28 safe and 2,287 uncertain findings. Quality checks cover 160 size boundaries and 2,054 physical markers. The 18 pointer reviews include four debt items. No new UB findings, hygiene warnings or dashboard regressions. The paired evidence remains under `build/spike/integration190` and the offline log is `build/s190-final.log`.
-
-## Pass 192
-
-Commit `5ac7e27` adds [13 function identities](direct-call-evidence.md) for 21 direct transfers in 20 callers. Eleven more functions and 1,272 bytes are fully verified. The dashboard now shows 2,305 verified functions and 177,080 bytes, 798 unproven functions and 404 failures. The verifier retains 815 unproven functions and 387 failures. Every one of the 13,978 relocation fields and all 908 failures remain accounted for.
-
-The focused gate reproduced 610 matches and 58,286 bytes across 14 units. The full gate reproduced 3,507 masked matches and 303,165 bytes. All 238 headers and 105 translation units compiled, with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 unresolved names and 10,897 references. The 47 confirmed, 28 safe and 2,287 uncertain ABI findings reproduce. The quality audit covers all 160 sizes and 18 pointer reviews with no new issues. Saved reports are under `build/spike/integration192` and `build/s192-final.log`.
-
-## Pass 194
-
-Commit `4ee385d` records [twelve marker calls and six callback operands](marker-callback-operands.md). Nine more functions and 849 bytes are fully verified. The dashboard shows 2,314 verified functions and 177,929 bytes with 789 unproven and 404 failed. The verifier retains 806 unproven and 387 failed. All 13,978 field identities and 908 failed fields remain in place.
-
-The focused gate covered 213 matches and 24,189 bytes across five units. The combined gate reproduced all 3,507 masked matches and 303,165 bytes. All 238 headers and 105 units compiled with the same nine VC9 warnings, no duplicates and unchanged Clang diagnostics. Linking still fails on 2,617 names and 10,897 references. ABI counts remain 47 confirmed, 28 safe and 2,287 uncertain. The 160 size checks and 18 pointer reviews remain intact. No dashboard regression or new quality finding. Evidence is under `build/spike/integration194` and the offline log is `build/s194-final.log`.
-
-## Pass 196
-
-Commit `af30970` identifies [eleven direct transfers](input-transform-calls.md) in ten mapped functions. Nine more functions and 967 bytes are fully verified. Dashboard totals are 2,323 verified functions and 178,896 bytes, 780 unproven and 404 failed. The verifier retains 797 unproven and 387 failed. All 13,978 field identities and 908 failures are preserved.
-
-Focused matching passed for 401 functions and 37,009 bytes across nine units. Full matching reproduced 3,507 masked matches and 303,165 bytes. All 238 headers and 105 units compiled with nine VC9 warnings, zero duplicates and unchanged Clang diagnostics. Linking still fails on 2,617 names and 10,897 references. ABI findings remain 47 confirmed, 28 safe and 2,287 uncertain. All 160 sizes and 18 pointer reviews reproduce. No new quality issues or dashboard regressions. See `build/spike/integration196` and `build/s196-final.log`.
-
-## Pass 197
-
-Commit `eae41f5` adds the [ledger comparison](../tools/check_ledger_delta.py) and eight offline tests. Each report must validate against its own saved inputs. Comparing passes 188 and 196 covered 13,978 fields. All 452 gains belonged to the 43 new names and all 908 failures persisted. The separate 194 to 196 replay counted eleven gains. No verifier or baseline rules changed.
-
-## Pass 199
-
-Commit `6ace3cd` verifies [five Gear manager loads and nine direct transfers](gear-and-caller-labels.md). The new comparison and the full observation comparison agree on all 14 changes. Eight functions and 981 bytes gained full verification. Dashboard coverage reaches 2,331 functions and 179,877 bytes, with 772 unproven and 404 failed. The verifier retains 789 unproven and 387 failed. All 908 failed fields remain.
-
-The focused gate covered 316 functions and 21,766 bytes across nine units. The full gate reproduced 3,507 masked matches and 303,165 bytes. All 238 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 unresolved names and 10,897 references. ABI totals stay at 47 confirmed, 28 safe and 2,287 uncertain. Quality checks found no new issues across 160 sizes and 18 pointer reviews. Paired evidence and the offline log are in `build/spike/integration199` and `build/s199-final.log`.
-
-## Pass 203
-
-Commit `3167986` corrects the [Lua registrar arguments](lua-function-table.md) and shares two layouts. The new test checks the 16-byte entry in five units and the signed reference in three. Pass 201 remains in scratch because renaming the 24 early zero stores would misidentify their storage. All 90 registrar calls gained verification. Of 30 owners, 18 remain unproven and 12 still fail. Coverage stays at 2,331 functions and 179,877 bytes. All 13,978 field identities and 908 failed fields remain.
-
-The focused gate covered 239 functions and 28,420 bytes. The full gate retained all 3,507 masked matches and 303,165 bytes. All 240 headers and 105 units compiled, with nine warnings, zero duplicates and unchanged Clang diagnostics. The link still fails on 2,617 names and 10,897 references. ABI totals remain 47 confirmed, 28 safe and 2,287 uncertain. The quality audit retained 160 size checks and 18 pointer reviews. No dashboard regression. Private evidence is in `build/spike/integration203` and `build/s203-final.log`.
-
-## Pass 205
-
-Commit `725a16e` identifies [20 direct transfers](marker-road-spool-calls.md) across 14 callers. Four marker wrappers and 604 bytes gained full verification. The dashboard now reports 2,335 verified functions and 180,481 bytes with 768 unproven and 404 failed. The verifier retains 785 unproven and 387 failed. The ledger comparison found the same 13,978 operands and 908 failed fields.
-
-All 330 focused matches and 31,818 bytes across seven units passed. The combined build retained 3,507 masked matches and 303,165 bytes. All 240 headers and 105 units compiled with the same nine warnings, zero duplicates and unchanged Clang diagnostics. Linking still fails on 2,617 names and 10,897 references. ABI totals remain 47 confirmed, 28 safe and 2,287 uncertain. Quality retained 160 size checks and 18 pointer reviews. No dashboard regression. See `build/spike/integration205` and `build/s205-final.log`.
-
-## Pass 207
-
-Commit `d5ba7d3` verifies [65 Lua data operands](lua-module-storage.md) against 48 names. Eighteen functions and 1,613 bytes gained full verification. The dashboard reaches 2,353 verified functions and 182,094 bytes, with 750 unproven and 404 failed. The verifier retains 767 unproven and 387 failed. The ledger comparison preserved 13,978 identities and 908 failed fields.
-
-Focused matching passed for 143 functions and 16,625 bytes across three units. Combined matching retained 3,507 masked matches and 303,165 bytes. The same nine warnings, zero duplicates and unchanged Clang diagnostics accompany 240 passing headers and 105 passing units. The failed link retains 2,617 names and 10,897 references. ABI totals remain 47 confirmed, 28 safe and 2,287 uncertain. No regression in the dashboard, 160 size checks or 18 pointer reviews. Private evidence is under `build/spike/integration207` and `build/s207-final.log`.
-
-## Pass 209
-
-Commit `d6d7c15` verifies [32 alias operands and eight direct transfers](alias-pointers-and-ui.md). Sixteen Lua unbind routines and 1,440 bytes gained full verification. Dashboard coverage reaches 2,369 functions and 183,534 bytes, with 734 unproven and 404 failed. The verifier retains 751 unproven and 387 failed. All 13,978 identities and 908 failed fields remain.
-
-Focused matching passed for 451 functions and 46,276 bytes across ten units. The full gate retained 3,507 masked matches and 303,165 bytes. All 240 headers and 105 units compiled with the same nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI totals remain 47 confirmed, 28 safe and 2,287 uncertain. No new quality issue or dashboard regression. The 160 size checks and 18 pointer reviews are unchanged. Private evidence is under `build/spike/integration209` and `build/s209-final.log`.
-
-## Pass 211
-
-Commit `aedfb77` shares the [Lua enum table](lua-enum-layout.md) and corrects the reverse lookup signature. The 20 layout tests passed. One uncertain parameter comparison disappeared when both Register overloads became visible together. All other ABI findings were retained, with 47 confirmed, 28 safe and 2,286 uncertain. The 13,978 site records are identical, including 908 failed fields. Coverage stays at 2,369 verified functions and 183,534 bytes.
-
-The focused gate covered 239 functions and 28,420 bytes in five units. Full matching reproduced all 3,507 masked matches and 303,165 bytes. All 241 headers and 105 units compiled with the same nine warnings, zero duplicates and unchanged Clang diagnostics. Linking still fails on 2,617 names and 10,897 references. Quality retained all 160 size checks and 18 pointer reviews. No dashboard regression. Evidence is under `build/spike/integration211` and `build/s211-final.log`.
-
-## Pass 213
-
-Commit `e5a3095` verifies [24 enum references](lua-enum-storage.md) covering eleven receivers and five arrays. Three functions and 492 bytes gained full verification. The dashboard reports 2,372 verified functions and 184,026 bytes with 731 unproven and 404 failed. The verifier retains 748 unproven and 387 failed. The ledger comparison preserves 13,978 identities and 908 failed fields.
-
-Focused matching passed for 239 functions and 28,420 bytes in five units. The full gate retained 3,507 masked matches and 303,165 bytes. All 241 headers and 105 units compiled with the same nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI totals remain 47 confirmed, 28 safe and 2,286 uncertain. No dashboard regression or new quality issue across the 160 size checks and 18 pointer reviews. Private evidence is in `build/spike/integration213` and `build/s213-final.log`.
-
-## Pass 215
-
-Commit `a2ec4a6` verifies [18 direct calls](lua-and-runtime-calls.md) across eleven units. Twelve functions and 1,322 bytes gained full verification. The dashboard reports 2,384 verified functions and 185,348 bytes with 719 unproven and 404 failed. The verifier retains 736 unproven and 387 failed. The comparison preserves all 13,978 field identities and 908 failed fields.
-
-Focused matching passed for 495 functions and 45,687 bytes. The full gate retained 3,507 masked matches and 303,165 bytes. All 241 headers and 105 units compiled with the same nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI totals remain 47 confirmed, 28 safe and 2,286 uncertain. No dashboard regression or new quality issue across the 160 size checks and 18 pointer reviews. Private evidence is in `build/spike/integration215` and `build/s215-final.log`.
-
-## Pass 217
-
-Commit `20a6bf2` verifies [14 menu, graphics, HUD and level-zero references](menu-render-and-hud-references.md) in seven units. Eight functions and 957 bytes gained full verification. The dashboard reports 2,392 verified functions and 186,305 bytes with 711 unproven and 404 failed. The verifier retains 728 unproven and 387 failed. All 13,978 field identities and 908 failed fields are preserved.
-
-Focused matching passed for 308 functions and 27,516 bytes. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. The dashboard comparison and quality review found no regressions. Private evidence is in `build/spike/integration217` and `build/s217-final.log`.
-
-## Pass 219
-
-Commit `883efa2` verifies [14 references](reflected-arrays-and-map-keys.md) across six units. All 34 live records in eight arrays agree with the binding database. No additional function reached full verification. Coverage remains 2,392 functions and 186,305 bytes. The dashboard retains 711 unproven and 404 failed functions. The verifier retains 728 unproven and 387 failed. The comparison preserves all 13,978 field identities and 908 failed fields.
-
-Focused matching passed for 288 functions and 26,575 bytes. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration219` and `build/s219-final.log`.
-
-## Pass 225
-
-Commit `2f2453c` reconciles [the Lua integer return type and 26 references](lua-integer-and-container-calls.md). Trials 221 and 223 remain in scratch. Ten more functions and 1,098 bytes reached full verification. The dashboard reports 2,402 verified functions and 187,403 bytes with 701 unproven and 404 failed. The verifier retains 718 unproven and 387 failed. The comparison preserves all 13,978 field identities and 908 failed fields.
-
-Focused matching passed for 341 functions and 37,770 bytes across eight units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration225` and `build/s225-final.log`.
-
-## Pass 227
-
-Commit `ec3a68c` verifies [47 Lua predicate calls and three global references](lua-number-predicate.md). The original runtime citation remains with the address. The new signature has static support. An additional 33 functions and 5,321 bytes reached full verification. The dashboard reports 2,435 verified functions and 192,724 bytes with 668 unproven and 404 failed. The verifier retains 685 unproven and 387 failed. All 13,978 field identities and 908 failed fields are preserved.
-
-Focused matching passed for 331 functions and 35,573 bytes across seven units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration227` and `build/s227-final.log`.
-
-## Pass 229
-
-Commit `817de5e` verifies [14 calls under twelve project names](call-signatures-and-receivers.md). Three additional functions and 425 bytes reached full verification. The dashboard reports 2,438 verified functions and 193,149 bytes with 665 unproven and 404 failed. The verifier retains 682 unproven and 387 failed. The comparison preserves all 13,978 field identities and 908 failed fields.
-
-Focused matching passed for 389 functions and 40,593 bytes across nine units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration229` and `build/s229-final.log`.
-
-## Pass 231
-
-Commit `b30368d` verifies [five virtual targets](owner-and-request-slots.md) across nine COFF observations. All four affected tables still contain unproven entries. Coverage remains 2,438 verified functions and 193,149 bytes, with 665 unproven and 404 failed on the dashboard and 682 unproven and 387 failed in the verifier. All 13,978 field identities, 908 failed fields and function verdicts are preserved.
-
-Focused matching passed for 104 functions and 11,319 bytes across four units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration231` and `build/s231-final.log`.
-
-## Pass 235
-
-Commit `98ba78c` separates the [D3D9 receiver and device pointer](device-wrapper-and-pointer.md) and adds three importer regression tests. The exact comparison found 17 newly verified references across 11 owners and no other changes to the 13,978 fields. All 908 failures remain. Five functions and 194 bytes gained full verification. The dashboard reports 2,443 verified functions and 193,343 bytes with 660 unproven and 404 failed. The verifier retains 677 unproven and 387 failed.
-
-Pass 233 stayed in scratch. The OrbitString experiment passed 96 focused and 3,507 integrated byte checks, but changing the sentinel qualifier introduced a new unresolved spelling in `mood_loading_online_error.cpp`. A lower aggregate unresolved count did not clear that regression.
-
-Pass 235 matched 89 functions and 9,129 bytes in two focused units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration235` and `build/s235-final.log`.
-
-## Pass 237
-
-Commit `dbf4b88` verifies [three Zap event tables and five virtual targets](zap-tables-and-virtual-targets.md). The 18 newly verified observations cover 15 physical addresses. All 13,978 identities, 908 failures and function verdicts remain. The dashboard reports 2,443 verified functions and 193,343 bytes with 660 unproven and 404 failed. The verifier retains 677 unproven and 387 failed.
-
-Focused matching passed for 201 functions and 16,915 bytes across five units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration237` and `build/s237-final.log`.
-
-## Pass 239
-
-Commit `7508b73` verifies [eight registration and ownership operands](registration-and-owner-slots.md). All 13,978 identities, 908 failures and function verdicts remain. The dashboard reports 2,443 verified functions and 193,343 bytes with 660 unproven and 404 failed. The verifier retains 677 unproven and 387 failed. The billboard purecall conflict, component table extent disagreements and neighboring traffic overrides remain open.
-
-Focused matching passed for 166 functions and 14,116 bytes across four units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration239` and `build/s239-final.log`.
-
-## Pass 241
-
-Commit `e04cc5d` verifies [six function-local objects](local-static-storage.md) with 36 distinct DIR32 references across three units. Five new regression tests cover scope, spelling, storage, extent and initialization. The descriptor and spline getter add two fully verified functions and 287 bytes. The dashboard reports 2,445 verified functions and 193,630 bytes with 658 unproven and 404 failed. The verifier retains 675 unproven and 387 failed. All 13,978 identities and 908 failures remain.
-
-Focused matching passed for 135 functions and 11,342 bytes. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration241` and `build/s241-final.log`.
-
-## Pass 245
-
-Commit `17c2935` verifies [seven calls and 21 data operands](lua-registrations-and-result-storage.md). Two callers gained full verification, adding 167 bytes. The dashboard reports 2,447 verified functions and 193,797 bytes with 656 unproven and 404 failed. The verifier retains 673 unproven and 387 failed. All 13,978 identities and 908 failures remain. Pass 243 stayed in scratch after the old lowered result signature introduced one additional uncertain finding.
-
-Focused matching passed for 476 functions and 47,329 bytes in eleven units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration245` and `build/s245-final.log`.
-
-## Pass 247
-
-Commit `fa853f9` verifies [five operands in four units](stream-and-boot-bindings.md). Stream construction and boot registration add two fully verified callers and 315 bytes. The dashboard reports 2,449 verified functions and 194,112 bytes with 654 unproven and 404 failed. The verifier retains 671 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 182 functions and 13,328 bytes. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration247` and `build/s247-final.log`.
-
-## Pass 251
-
-Commit `e24f2e5` verifies [two direct call operands](filter-dispatch-and-event-result.md) and tests E4 imports with fresh and repeated worker names. Pass 249 exposed an additional uncertain arity finding when the dispatcher became unambiguous. It stayed in scratch. The new trial records both inputs passed by the caller and preserves the consumed-input description. No whole-function verdict changed. The dashboard retains 2,449 verified functions and 194,112 bytes with 654 unproven and 404 failed. The verifier retains 671 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 90 functions and 7,680 bytes in two units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration251` and `build/s251-final.log`.
-
-## Pass 253
-
-Commit `d01fd7e` verifies [12 vtable references and 14 slot observations](virtual-slot-comparisons.md). The new comparison reproduced both prior vtable trials and checked the current pair. Six synthetic tests exercise rejection and replay. No whole-function verdict changed. The dashboard retains 2,449 verified functions and 194,112 bytes with 654 unproven and 404 failed. The verifier retains 671 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 185 functions and 20,064 bytes across four units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration253` and `build/s253-final.log`.
-
-## Pass 255
-
-Commit `1bef3bf` checks [six read-only replay operands](local-replay-data.md). The speed selector adds one fully verified function and 216 bytes. The dashboard reports 2,450 verified functions and 194,328 bytes with 653 unproven and 404 failed. The verifier retains 670 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 19 functions and 2,171 bytes. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration255` and `build/s255-final.log`.
-
-## Pass 257
-
-Commit `4055369` verifies [34 cache and call operands](replay-cache-and-engine-getter.md). Four replay functions gain full verification, adding 383 bytes. All 352 Engine cache references and 181 cached getter calls remain open. The dashboard reports 2,454 verified functions and 194,711 bytes with 649 unproven and 404 failed. The verifier retains 666 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 120 functions and 12,264 bytes across 4 units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration257` and `build/s257-final.log`.
-
-## Pass 259
-
-Commit `7b850d4` verifies [21 virtual slots](controller-listener-slots.md). No whole-function status changed. The dashboard reports 2,454 verified functions and 194,711 bytes with 649 unproven and 404 failed. The verifier retains 666 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 239 functions and 21,621 bytes across 8 units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration259` and `build/s259-final.log`.
-
-## Pass 263
-
-Commit `1d28707` verifies [12 operands](menu-lua-storage.md) and completes five functions totaling 671 bytes. The pass 261 vector trial exposed an extra ABI finding and remains excluded. The dashboard reports 2,459 verified functions and 195,382 bytes with 644 unproven and 404 failed. The verifier retains 661 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 206 functions and 18,096 bytes across 5 units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration263` and `build/s263-final.log`.
-
-## Pass 267
-
-Commit `5ab288b` corrects [two receiver contracts](replay-distance-receivers.md), completing four functions totaling 287 bytes. Pass 265 exposed two matrix pointer discrepancies and remains excluded. The dashboard reports 2,463 verified functions and 195,669 bytes with 640 unproven and 404 failed. The verifier retains 657 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 77 functions and 4,676 bytes across 2 units. All 3,507 masked matches and 303,165 bytes reproduced. All 241 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration267` and `build/s267-final.log`.
-
-## Pass 269
-
-Commit `7fbe9ec` consolidates [five Lua vector definitions](shared-lua-vector.md). The first shared assignment trial regressed three functions. The revised copy passes the focused and integrated gates with unchanged coverage. The dashboard reports 2,463 verified functions and 195,669 bytes with 640 unproven and 404 failed. The verifier retains 657 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 238 functions and 27,487 bytes across 5 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration269` and `build/s269-final.log`.
-
-## Pass 271
-
-Commit `e832394` verifies [nine vector and traffic operands](vector-transfers.md), completing seven functions totaling 824 bytes. All differing-name reviews remain. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 190 functions and 18,326 bytes across 4 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration271` and `build/s271-final.log`.
-
-## Pass 275
-
-Commit `b8d9a81` verifies [five adapter observations](pvs-damage-adapters.md). No whole-function verdict changed. The pass 273 trial raised the unmatched native count by two and stays excluded. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 95 functions and 10,903 bytes across 2 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. ABI retained 47 confirmed, 28 safe and 2,286 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration275` and `build/s275-final.log`.
-
-## Pass 277
-
-Commit `7c5b6d8` resolves thirteen uncertain [Lua, property and traffic signature findings](lua-prop-traffic-signatures.md) using direct call and project COFF evidence. The iterator result remains open. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 284 functions and 26,940 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,273 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration277` and `build/s277-final.log`.
-
-## Pass 279
-
-Commit `cddbace` corrects [twenty-two project signatures](aggregate-returns-and-material-uids.md) and removes twenty-three uncertain findings. The packed color result remains open because no direct caller was found. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 391 functions and 34,900 bytes across 9 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,250 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration279` and `build/s279-final.log`.
-
-## Pass 285
-
-Commit `fb98610` aligns the unused [minimap declaration](minimap-result-and-caller-trials.md) with its HUD consumers. Pass 281 failed at 007C2140 and pass 283 introduced three unresolved file and name pairs. Both trials remain excluded. The dashboard reports 2,470 verified functions and 196,493 bytes with 633 unproven and 404 failed. The verifier retains 650 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 141 functions and 11,106 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,249 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration285` and `build/s285-final.log`.
-
-## Pass 287
-
-Commit `481e833` records [two W setter caller labels](w-component-calls.md), adding 251 verified bytes across two functions. The ledger replay retained both competing-name reviews and the linker still reports both external names. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 127 functions and 11,861 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,249 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration287` and `build/s287-final.log`.
-
-## Pass 289
-
-Commit `83726b9` corrects [fifteen aggregate returns](aggregate-result-callers.md) in the signature ledger. All six calls at issue for `004175A0` discard the result, so its earlier signature remains. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 264 functions and 24,836 bytes across 7 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,234 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration289` and `build/s289-final.log`.
-
-## Pass 291
-
-Commit `2cc02a6` corrects [nineteen argument lists and results](aggregate-argument-boundaries.md), including two graphics member conventions. The recursive ATRD call is supported by a reference only. The separate teleport facade still needs review. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 450 functions and 43,535 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,213 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration291` and `build/s291-final.log`.
-
-## Pass 293
-
-Commit `b84c933` corrects [twenty signatures](return-storage-cleanup.md), including two convention discrepancies. The ABI audit now checks 80 documented cleanup values. The separate result of `00412BB0` remains unused by its caller, so that proposal is held. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 474 functions and 42,984 bytes across 11 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,191 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration293` and `build/s293-final.log`.
-
-## Pass 295
-
-Commit `8d363a7` corrects [thirty-two signatures](factory-dispatch-arguments.md), including three graphics calling conventions. Thirty-one new stack checks bring the total to 111. The facade entry has no linked source declaration. Virtual layout and allocator conflicts remain. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 266 functions and 25,239 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,157 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration295` and `build/s295-final.log`.
-
-## Pass 297
-
-Commit `6bec9e6` adds a [reachable return checker](reachable-return-operands.md) and six offline tests. Three scans agreed. The strict run exits 1 with five model discrepancies, two unknown predictions and 257 incomplete paths. It confirms agreement at 3,243 addresses. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 209 functions and 19,825 bytes across 5 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,157 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration297` and `build/s297-final.log`.
-
-## Pass 299
-
-Commit `3ab41ee` adds [bounded switch checks](bounded-switch-paths.md) using the paired relocation report. The expanded scan has 3,290 agreements and 229 additional return sites. The strict result remains 1 for five mismatches, two unknowns and 210 incomplete paths. The original direct-flow result reproduced byte for byte. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 936 functions and 85,463 bytes across 21 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,157 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration299` and `build/s299-final.log`.
-
-## Pass 301
-
-Commit `2ffe671` aligns [the minimap tile arguments](minimap-road-tile-arguments.md) with three caller sequences. The new name changes the owner spelling of ten relocation sites, with identical targets and results. The observed 28 bytes of cleanup agree with the declaration. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 48 functions and 3,148 bytes across 1 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,156 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration301` and `build/s301-final.log`.
-
-## Pass 303
-
-Commit `d70be25` corrects [twenty-seven traffic, replay and service signatures](traffic-replay-service-arguments.md), including three convention discrepancies. The audit checks 138 documented cleanup values. The seek wrapper jumps to a separate method whose exit is excluded from the local count. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 453 functions and 42,797 bytes across 11 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,126 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration303` and `build/s303-final.log`.
-
-## Pass 305
-
-Commit `c60b928` aligns [two supplied ability audio declarations and definitions](ability-audio-arguments.md) with the observed vehicle and string pointers. The two decorated names changed without changing any unresolved reference. The ledger now checks 140 cleanup values. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 47 functions and 3,663 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,124 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration305` and `build/s305-final.log`.
-
-## Pass 307
-
-Commit `87ebc99` records [27 prop, camera and HUD signatures](prop-camera-hud-arguments.md) including one convention correction. All 167 documented cleanup values agree. The shared list entry retains its broader runtime evidence. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 395 functions and 33,024 bytes across 9 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,096 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration307` and `build/s307-final.log`.
-
-## Pass 309
-
-Commit `aff697f` models the [active mood address](sky-binding-argument.md) passed by all three sky binding callers. The owner name of one verified resolver call changed. Its target and status are unchanged. The audit checks 168 cleanup values. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 44 functions and 2,965 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,095 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration309` and `build/s309-final.log`.
-
-## Pass 311
-
-Commit `b1cf536` corrects [32 iterator, grid and traffic signatures](iterator-grid-arguments.md) and the convention of the replay end iterator. The 200 cleanup checks include a name-based check of an external median declaration. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 468 functions and 37,111 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,062 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration311` and `build/s311-final.log`.
-
-## Pass 315
-
-Commit `a97402d` accounts for the [two trailing grid heap arguments](grid-heap-type-arguments.md). Pass 313 retained a pointer alias disagreement. Pass 315 spells out both corresponding ledger types and checks 201 cleanup values. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 48 functions and 5,385 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,061 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration315` and `build/s315-final.log`.
-
-## Pass 317
-
-Commit `53181fb` corrects [27 network, vehicle and related call signatures](network-vehicle-arguments.md). The 228 cleanup checks include the external road callback. The strict return scan still records both mixed local and external paths as incomplete. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 415 functions and 37,924 bytes across 13 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,034 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration317` and `build/s317-final.log`.
-
-## Pass 319
-
-Commit `67e0141` corrects [27 profile, lighting and world signatures](profile-lighting-arguments.md) including the serialized stream helper convention. The 254 cleanup checks exclude the exit of a separate session tail target. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 565 functions and 51,042 bytes across 13 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 2,006 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration319` and `build/s319-final.log`.
-
-## Pass 321
-
-Commit `4ffd10e` corrects [23 calling conventions and 20 related signature discrepancies](scheduler-service-conventions.md). The audit checks 277 cleanup values. The arms callback still lacks a verified dispatch site. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 339 functions and 33,095 bytes across 8 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,963 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration321` and `build/s321-final.log`.
-
-## Pass 323
-
-Commit `265d0a0` corrects [VC9 iterator and member record predictions](vc9-iterator-cleanup.md) for five profile methods. Expanded traversal has 3,295 agreements and 210 incomplete functions. Two Gear stack mismatches remain. No original exit or coverage change. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 42 functions and 4,519 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,963 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration323` and `build/s323-final.log`.
-
-## Pass 325
-
-Commit `63f848e` records [five profile method signatures](profile-method-signatures.md) and their measured cleanups. All 282 documented checks agree, with the two separate Gear mismatches still open. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 42 functions and 4,519 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,958 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration325` and `build/s325-final.log`.
-
-## Pass 327
-
-Commit `f6322c8` records [46 member call signatures](member-calls-and-tail-transfers.md) and removes 72 uncertain findings. There are 322 documented checks. All 20 partial or tail-only paths in this batch remain incomplete in the return scan. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 711 functions and 58,547 bytes across 16 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,886 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration327` and `build/s327-final.log`.
-
-## Pass 329
-
-Commit `f325b64` records [29 caller-supported results](result-uses-replay-ui.md). The 350 documented cleanups exclude the tail-only random float wrapper. The strict scan still has two mismatches and 210 incomplete functions. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 656 functions and 51,035 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,857 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration329` and `build/s329-final.log`.
-
-## Pass 331
-
-Commit `fcb7a10` records [46 result types](result-widths-and-constructors.md) and brings the documented cleanup total to 396. The strict scan retains two Gear disagreements and 210 incomplete functions. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 1003 functions and 83,781 bytes across 26 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,811 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration331` and `build/s331-final.log`.
-
-## Pass 335
-
-Commit `46cfa09` records [33 result corrections](vehicle-cutscene-render-results.md) after rejecting seven malformed proposals in scratch pass 333. All 429 documented checks agree. Two strict mismatches and 210 incomplete functions remain. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 666 functions and 58,142 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,778 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration335` and `build/s335-final.log`.
-
-## Pass 337
-
-Commit `e522c01` records [47 argument signatures](route-resource-render-parameters.md), including the viewport and camera argument order. There are 475 documented cleanup checks. The road history tail transfer remains incomplete. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 606 functions and 56,719 bytes across 14 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,731 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration337` and `build/s337-final.log`.
-
-## Pass 339
-
-Commit `be417f3` records [the sector, camera and render argument checks](sector-camera-argument-checks.md) with 535 documented cleanups and unchanged coverage. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 525 functions and 47,474 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,671 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration339` and `build/s339-final.log`.
-
-## Pass 341
-
-Commit `3a5260f` records [nine ABI corrections](uncertain-identity-abi.md) with all eight hypothesis findings retained. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 235 functions and 19,887 bytes across 7 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,660 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration341` and `build/s341-final.log`.
-
-## Pass 343
-
-Commit `a9e58ec` records [61 parameter corrections](menu-audio-replay-arguments.md) with one retained hypothesis and 605 documented checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 577 functions and 49,570 bytes across 15 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,599 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration343` and `build/s343-final.log`.
-
-## Pass 345
-
-Commit `a8c686f` records [71 parameter corrections](traffic-replay-allocation-abi.md) and retains all disputed traffic entries. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 521 functions and 39,990 bytes across 13 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 28 safe and 1,528 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration345` and `build/s345-final.log`.
-
-## Pass 349
-
-Commit `4c21421` records [76 signature corrections](camera-track-vehicle-signatures.md) with three retained hypotheses, 750 documented checks and one newly consistent scalar declaration. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 722 functions and 59,378 bytes across 23 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,452 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration349` and `build/s349-final.log`.
-
-## Pass 351
-
-Commit `e7b60f1` records [63 corrections to parameters and results](vehicle-vector-result-arguments.md) and retains five conflicting signatures. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 717 functions and 65,843 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,389 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration351` and `build/s351-final.log`.
-
-## Pass 353
-
-Commit `7c188f3` records [61 result corrections](prop-deleting-helper-results.md) and 874 documented stack checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 1026 functions and 91,825 bytes across 24 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,328 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration353` and `build/s353-final.log`.
-
-## Pass 355
-
-Commit `1116734` records [58 result changes](road-identifiers-result-widths.md) with 57 fewer uncertain findings and 932 documented checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 996 functions and 86,830 bytes across 26 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,271 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration355` and `build/s355-final.log`.
-
-## Pass 357
-
-Commit `e7c0c31` records [seven completed calling signatures](native-convention-completion.md), six additional stack checks and the remaining tail transfer. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 250 functions and 20,959 bytes across 7 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,263 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration357` and `build/s357-final.log`.
-
-## Pass 359
-
-Commit `359c348` records [88 signature changes](device-resource-timer-signatures.md) with 1,022 documented stack checks and 15 retained hypotheses. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 492 functions and 44,211 bytes across 11 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,173 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration359` and `build/s359-final.log`.
-
-## Pass 361
-
-Commit `62fbca6` records [78 signature corrections](input-prop-lua-signatures.md) with 1,100 documented stack checks. The dashboard reports 2,472 verified functions and 196,744 bytes with 631 unproven and 404 failed. The verifier retains 648 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 785 functions and 78,003 bytes across 18 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,083 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration361` and `build/s361-final.log`.
-
-## Pass 363
-
-Commit `16f3c06` records the [platform user scalar fallback](platform-user-deleting-destructor.md). The slot verifies two additional functions and 78 bytes. The dashboard reports 2,474 verified functions and 196,822 bytes with 629 unproven and 404 failed. The verifier retains 646 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 86 functions and 8,616 bytes across 2 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,083 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration363` and `build/s363-final.log`.
-
-## Pass 365
-
-Commit `68605d4` records [77 calling signatures](menu-commentary-replay-signatures.md) with 1,177 documented cleanup checks. The dashboard reports 2,474 verified functions and 196,822 bytes with 629 unproven and 404 failed. The verifier retains 646 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 734 functions and 63,362 bytes across 17 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,003 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration365` and `build/s365-final.log`.
-
-## Pass 367
-
-Commit `7631ad5` records [three scalar fallback identities](replay-grid-font-destructors.md), verifying four more functions and 243 bytes. The dashboard reports 2,478 verified functions and 197,065 bytes with 625 unproven and 404 failed. The verifier retains 642 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 137 functions and 9,238 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,003 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration367` and `build/s367-final.log`.
-
-## Pass 369
-
-Commit `95eedb3` records [three slot-zero identities](scene-graphics-route-destructors.md) and verifies two additional functions and 61 bytes. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 134 functions and 10,447 bytes across 3 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 1,003 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration369` and `build/s369-final.log`.
-
-## Pass 371
-
-Commit `5b1aaeb` records [103 signatures](traffic-flow-player-cutscene-signatures.md) and 1,280 cumulative documented stack checks. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 850 functions and 69,740 bytes across 25 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 898 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration371` and `build/s371-final.log`.
-
-## Pass 373
-
-Commit `0bdb00f` records [54 audio, graphics, vehicle and track declarations](audio-graphics-vehicle-abi-373.md) and retains conflicting exports and specific callback types. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 533 functions and 49,060 bytes across 12 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 837 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration373` and `build/s373-final.log`.
-
-## Pass 375
-
-Commit `a886b73` records [six scalar destructor references](scalar-destructor-references-375.md) without promoting whole functions. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 259 functions and 21,339 bytes across 6 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 837 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration375` and `build/s375-final.log`.
-
-## Pass 377
-
-Commit `908e037` records [66 corrected declarations](receiver-and-result-checks-377.md) and retains the original hypothesis and incomplete control flow. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 902 functions and 79,780 bytes across 22 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 765 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration377` and `build/s377-final.log`.
-
-## Pass 379
-
-Commit `dd18e3f` records [41 supported ABI corrections](transform-handle-dispatch-379.md), including the replay checked iterator forms. The dashboard reports 2,480 verified functions and 197,126 bytes with 623 unproven and 404 failed. The verifier retains 640 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 1019 functions and 94,502 bytes across 24 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 721 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration379` and `build/s379-final.log`.
-
-## Pass 381
-
-Commit `ad77e2d` records the [engine slot registry layout and global](engine-slot-registry-381.md), fully verifying two replay functions and 234 bytes. The dashboard reports 2,482 verified functions and 197,360 bytes with 621 unproven and 404 failed. The verifier retains 638 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 41 functions and 2,334 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 29 safe and 721 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration381` and `build/s381-final.log`.
-
-## Pass 383
-
-Commit `4d2401b` records [62 ABI corrections](camera-replay-dispatch-383.md) and retains all conflicting declarations. The dashboard reports 2,482 verified functions and 197,360 bytes with 621 unproven and 404 failed. The verifier retains 638 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 1670 functions and 146,230 bytes across 43 units. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 30 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration383` and `build/s383-final.log`.
-
-## Pass 385
-
-Commit `9b80fad` corrects [callback result spelling in the ABI audit](callback-result-spelling-385.md) and adds negative controls. The dashboard reports 2,482 verified functions and 197,360 bytes with 621 unproven and 404 failed. The verifier retains 638 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 47 functions and 4,398 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 30 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration385` and `build/s385-final.log`.
-
-## Pass 387
-
-Commit `b40fbe2` records the [Evidence Board pointer and alias](evidence-board-storage-387.md) and adds one fully verified function covering 72 bytes. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 48 functions and 4,325 bytes in one unit. All 3,507 masked matches and 303,165 bytes reproduced. All 242 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 30 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration387` and `build/s387-final.log`.
-
-## Pass 389
-
-Commit `2f5bbf2` consolidates [41 repeated declarations into 15 shared declarations](shared-file-render-hash-389.md). The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 840 functions and 77,793 bytes across 20 units. All 3,507 masked matches and 303,165 bytes reproduced. All 248 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 15 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration389` and `build/s389-final.log`.
-
-## Pass 391
-
-Commit `0461f6e` records [the shared declarations](shared-service-declarations-391.md) and retains two consolidation candidates. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 1464 functions and 126,839 bytes across 44 units. All 3,507 masked matches and 303,165 bytes reproduced. All 259 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration391` and `build/s391-final.log`.
-
-## Pass 393
-
-Commit `a40e7c0` adds [the offline weak alias comparison](weak-alias-replay-393.md) and ten regression tests. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 644 functions and 51,000 bytes across 15 units. All 3,507 masked matches and 303,165 bytes reproduced. All 259 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration393` and `build/s393-final.log`.
-
-## Pass 395
-
-Commit `8029259` refreshes [the current ABI report](abi-report-395.md) and preserves the 93-unit snapshot. The dashboard reports 2,483 verified functions and 197,432 bytes with 620 unproven and 404 failed. The verifier retains 637 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-Focused matching passed for 371 functions and 35,803 bytes across 9 units. All 3,507 masked matches and 303,165 bytes reproduced. All 259 headers and 105 units compiled with nine warnings, zero duplicates and unchanged Clang diagnostics. The failed link retains 2,617 names and 10,897 references. The ABI audit reported 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration395` and `build/s395-final.log`.
-
-## Pass 398
-
-Commit `5ac523f` fixes [verify_relocs identifier demangling](verify-relocs-identifier-398.md) for template parameter/return types and namespaced vtable symbols, with exact-alias precedence before demangling. Twenty-four call sites verify against existing confirmed `Class_Method` records, promoting 17 functions and 2,062 bytes. The dashboard reports 2,500 verified functions and 199,494 bytes with 603 unproven and 404 failed. The verifier reports 620 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-All 3,507 masked matches and 303,165 bytes remain unchanged. All 259 headers and 105 units compile with nine warnings, zero duplicates and 2,617 unresolved names across 10,897 references. The ABI audit retains 47 confirmed, 2 safe and 658 uncertain findings. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration398`.
-
-## Pass 399
-
-Commit `6d48453` records [28 independently proven global storage and Lua metadata identities](global-storage-identities-399.md) in `symbols/globals.jsonl` (16 new rows and 12 alias updates, preserving the Pass 360 hold on `g_RenderFrameCounter64`). `check_ledger_delta.py` verifies all 77 newly verified `.text` global operands and 11 promoted functions (+1,710 bytes). The dashboard reports 2,511 verified functions and 201,204 bytes with 592 unproven and 404 failed. The verifier reports 609 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration399` and `build/s399-final.log`.
-
-## Pass 400
-
-Commit `b0f7c1f` generalizes `check_weak_delta.py` and binds [105 verified weak scalar-deleting destructor aliases](scalar-deleting-destructors-400.md) in `symbols/functions.jsonl`, verifying 105 slot addresses, upgrading 110 `.text` provider references, and promoting 32 functions (+1,815 bytes). The dashboard reports 2,543 verified functions and 203,019 bytes with 560 unproven and 404 failed. The verifier reports 577 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration400` and `build/s400-final.log`.
-
-## Pass 401
-
-Commit `6006977` records [21 verified non-destructor vtable slot identities](vtable-slot-identities-401.md) in `symbols/functions.jsonl` (17 new rows and 4 alias updates), verifying 23 vtable slot observations and completing `??_7PlayerZapTransitionMgr@@6B@` (`0x00E2E380`) to promote two synergy functions (`0x007C18C0`, `0x007C2110`, +121 bytes). The dashboard reports 2,545 verified functions and 203,140 bytes with 558 unproven and 404 failed. The verifier reports 575 unproven and 387 failed. All 13,978 identities and 908 failed observations remain.
-
-All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration401` and `build/s401-final.log`.
-
-## Pass 402
-
-Commit `2174f45` fixes [two mis-anchored code-relocation DB records](failed-text-db-fixes-402.md) (`g_SplitScreenViewportRects` paired with `SplitScreenManager_IsSplitScreenActive`, and `GameplayZapTracker_Reset`), reducing failed observations from 908 to 905 and promoting three failed functions directly to full verification (+319 bytes). The dashboard reports 2,548 verified functions and 203,459 bytes with 558 unproven and 401 failed. The verifier reports 575 unproven and 384 failed.
-
-All 3,507 masked matches, 259 headers, 105 units, 2,617 unresolved names, ABI findings (47 confirmed, 2 safe, 658 uncertain) and UB findings remain unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration402` and `build/s402-final.log`.
-
-## Pass 403
-
-Commit `e9c82f5` replaces `g_EmptyString` and six `.rdata` string-literal externs with inline VC9 `/GF` literals, fixes `ChunkResourceBase::LoadFromChunk` at vtable slot 0, and completes the last two safe consolidations (`_ReadWriteBarrier`, `g_ZapLeaveLevel0PlayerPosParam`) ([details](string-literals-audio-vtable-403.md)). Verified coverage rises by three functions (+245 bytes) to 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed).
-
-All 3,507 masked matches and 303,165 bytes reproduced. All 260 headers and 105 units compile with nine warnings and zero duplicates. Unresolved external names drop from 2,617 to 2,609 (-8) across 10,876 references (-21). ABI findings drop to 46 confirmed (-1), 0 safe (-2) and 658 uncertain, with 1,483 stack checks. UB findings, pointer verdicts and the 905 failed observations are unchanged. No dashboard regression or new quality issue. Private evidence is in `build/spike/integration403` and `build/s403-final.log`.
-
-## Pass 404
-
-Commit `04b24cb` lands cast-free provider bindings (`GraphicsManager::UpdateDynamicMeshBuffers` via shared `DynamicMeshFillCallbackRef.h`, `AudioManager::RemoveStreamedBank`, `MspaceTable::SetSlotThreadSafe`, `PlayerZapController::GetLevelSettings`) alongside dead-declaration and inline/template ABI cleanups ([details](landed-provider-bindings-404.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage holds at 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed; 905 failed observations), with call review notes down by 7 (2,822 -> 2,815) and aliases down by 1 (253 -> 252). All 261 headers and 105 units compile with nine warnings and zero duplicates. Unresolved external names drop from 2,609 to 2,603 (-6). ABI uncertain findings drop from 658 to 630 (-28), with 46 confirmed and 0 safe. UB findings (1,156), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration404`.
-
-## Pass 405
-
-Commit `1b8080f` unifies cross-TU `alignment` layouts across 20 headers and `vehicle_spec_vsct.cpp` (including `UidTable::m_entries[1]`, `CityLockManager`, `FrontendOverlayManager`, `MmDkPage`, `PauseMapFlowState`, `PlayerGamePlay`, `PropFragmentManager`, and 15 partial-layout/stub upgrades) ([details](alignment-cleanups-405.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage holds at 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed; 905 failed observations). All 261 headers and 105 units compile with nine warnings, zero duplicates and 2,603 unresolved external names. ABI confirmed conflicts drop from 46 to 45 (-1, resolving `g_UidTable` `global-size`), safe stays 0, and uncertain drops from 630 to 622 (-8 `alignment`). UB findings drop from 1,156 to 1,155 (-1 `LOW unchecked-layout` on `FrontendOverlayManager`), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration405`.
-
-## Pass 406
-
-Commit `dfe6f28` lands the zero-regression subset (`B1`, `D`, `E`, `F`, `H`, `I`) of non-ICF failed vtable slot fixes across `OrphanageAssist.h`, `CutsceneTrackCore.h`, `CutsceneTrackTypes.h`, `FrontendSingleplayerHud.h`, `CameraSystem.h`, `CameraControllerScene.h`, and `ZapEventsTasks.h` ([details](vtable-slot-fixes-406.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Failed relocation observations drop from 905 to 874 (-31; vtable slots 619 -> 588 failed, 347 -> 364 verified, 581 -> 578 unproven, 910 -> 890 review), while verified function coverage holds at 2,551 verified functions and 203,704 bytes (555 unproven, 401 failed; verifier 572 unproven, 384 failed). All 261 headers and 105 units compile with nine warnings and zero duplicates. Resolved external names rise from 966 to 968 (+2) and unresolved names drop from 2,603 to 2,602 (-1). ABI findings (45 confirmed, 0 safe, 622 uncertain), UB findings (1,155), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration406`.
-
-## Pass 407
-
-Commit `988be5a` refactors 15 calling-convention ABI disagreements across landed functions and unused headers (7 Sub-bucket B source fixes and 8 Sub-bucket C paired `__thiscall` + `symbols/functions.jsonl` updates, keeping unmatched `0x004A27B0` held on the per-TU CI baseline gate) ([details](calling-convention-refactors-407.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,551 verified functions, 203,704 verified bytes, 555 unproven, 401 failed, 874 failed observations), CI counts (261 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved), UB findings (1,155), and return-scan results have zero regressions. ABI `symbol-convention` disagreements drop from 33 to 18 (-15), and total uncertain findings drop from 622 to 601 (-21), with 45 confirmed and 0 safe. Pointer verdicts and steering checks pass (`docs/REMATCH.md` digest refreshed for `cockpit_occupant.cpp` with line 338 unshifted), and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration407`.
-
-## Pass 408
-
-Commit `a8c7dfb` reconciles 112 binary-verified `symbols/functions.jsonl` rows (12 calling-convention updates, 22 concrete-type `symbol-placeholder` updates, 75 VA-joined `symbol-incomplete`/`symbol-signature` updates, 3 name-joined `symbol-signature` updates) and 19 `symbols/fields.jsonl` width/offset rows (including `dsf_HighLevelAIRouteManager.active_count` `+0x64 -> +0x68`, preserving prior holds on `AIVehicleController.m_behaviourSubcontroller` and `GraphicsManager.backbuffer_target`) ([details](abi-ledger-reconciliation-408.md)).
-
-All 3,507 masked matches, relocation counts (2,551 verified functions, 203,704 verified bytes, 555 unproven, 401 failed, 874 failed observations), CI counts (261 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved), and return-scan counts (3,295 agree, 210 incomplete, 2 mismatch) are unchanged. ABI uncertain findings drop from 601 to 470 (-131), `symbol-convention` drops from 18 to 6 (-12), verified `stack_checks` rise from 1,485 to 1,578 (+93), and `UiText_FormatLocalized` becomes a new `safe` consolidation candidate (45 confirmed, 1 safe). UB findings drop from 1,155 to 1,140 (-15 MEDIUM `field-conflict` findings), no dashboard regression or quality issue appears, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration408`.
-
-## Pass 409
-
-Commit `fd098a3` consolidates `UiText_FormatLocalized` into `decomp/include/ui/UiTextFormat.h` and aligns four proven header `field-layout` definitions (`SingleplayerHudOnline.h` `HudMenuVars`, `UiFontDialog.h` `ErrorMessageManager.m_activePriorityQueue`, `types/include/CameraAndScheduler.h` `dsf_SimTask120Hz`, and `CommentaryManagerCore.h` `CommentaryLIABDebugState`) ([details](safe-and-field-headers-409.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,551 verified functions, 203,704 verified bytes, 555 unproven, 401 failed, 874 failed observations) and CI counts (262 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved) have zero regressions. ABI `safe` findings drop from 1 to 0 (-1) and `uncertain` drops from 470 to 466 (-4 `field-layout`), with 45 confirmed. UB findings drop from 1,140 to 1,137 (-3 MEDIUM `field-conflict`), no dashboard regression or quality issue appears, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration409`.
-
-## Pass 410
-
-Commit `7d7405c` records 49 newly confirmed PC 1.04 function entries and 101 verified call aliases across 96 confirmed entries from the Wave 2 function-identity and callback audits (`000F0770`, `000F0771`, `000F0772`, `000F0773`, `000F0774`, `000F0778`), while holding `0x00BCFC90`, six TU-private synthetic `static` LTCG stubs, and all ICF/ABI-conflicting targets ([details](wave2-function-identities-410.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. `check_ledger_delta.py` passes with +251 verified `.text` operands, lifting verified coverage by 140 functions (+16,251 bytes) to 2,691 verified functions and 219,955 bytes (415 unproven, 401 failed; verifier 432 unproven, 384 failed; 874 failed observations unchanged). All 262 headers and 105 units compile with nine warnings, zero duplicates, 968 resolved and 2,602 unresolved external names. ABI findings hold at 45 confirmed, 0 safe and 466 uncertain while documented stack checks rise from 1,578 to 1,598 (+20). UB findings (1,137), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration410`.
-
-## Pass 411
-
-Commit `7212f77` records 36 verified PC 1.04 code-side vtable identities and exact slot extents in `symbols/vtables.jsonl` (`12` new `confirmed-static` rows and `24` confirmed rows upgraded with verified `slot_count`, `slots`, aliases, and static evidence), while holding 101 truncated, overextended, competing, shared-ICF, hypothesis, no-provider, synthetic-duplicate, and existing-RTTI entries ([details](code-vtable-identities-411.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Code-side `.text` vtable sites improve from 258 to 321 verified (+63), 345 to 282 unproven (-63), and 308 to 271 review (-37), with all 1,530 `vtable_slot` observations and 874 failed observations unchanged. Verified coverage rises by 2 functions (+45 bytes, via `0x00E2E428` `ZapEvent_OnLeaveLevel`) to 2,693 verified functions and 220,000 bytes (413 unproven, 401 failed; verifier 430 unproven, 384 failed). All 262 headers and 105 units compile with nine warnings, zero duplicates, 968 resolved and 2,602 unresolved external names. ABI findings (45 confirmed, 0 safe, 466 uncertain, 1,598 stack checks), UB findings (1,137), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration411`.
-
-## Pass 412
-
-Commit `ed031c3` reconciles 12 newly unblocked PC 1.04 ABI signatures (`000F0777`) and promotes 20 independently binary-verified `hypothesis` function rows to `confirmed-static` (`000F077A`) in `symbols/functions.jsonl`, while holding all remaining unconfirmed Gear/Orbit/Hermes/MmDk hypotheses, incomplete return paths, and binary return-type contradictions ([details](wave2-abi-hypotheses-412.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,693 verified functions, 220,000 verified bytes, 413 unproven, 401 failed; verifier 430 unproven, 384 failed; 874 failed observations) and CI counts (262 headers, 105 units, 9 warnings, 0 duplicates, 968 resolved, 2,602 unresolved) are unchanged. ABI uncertain findings drop from 466 to 433 (-33: -20 `symbol-incomplete`, -8 `symbol-signature`, -5 `symbol-placeholder`), confirmed stays 45, safe stays 0, and documented stack checks rise from 1,598 to 1,621 (+23). UB findings (1,137), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration412`.
-
-## Pass 413
-
-Commit `f83988a` binds 7 cast-free landed providers (`AsyncFChunkLoader::CreateRequest`, `AsyncFChunkLoader::SubmitRequest`, `ErrorMessageManager::OpenConnecting`, `PropSystem::FindAttachedProps`, `RenderBoundsBox::TransformByMatrix`, `ProfileManager::GetName`, `LevelChunkLoader::~LevelChunkLoader`) alongside 3 paired `symbols/functions.jsonl` signature updates, while holding `MenuController::~MenuController` (CI baseline on synthesized `FrontEndMenuController` dtor externals), `SNO::UnpackUpdate` (vtable slot offset mismatch), and `GameplayDrivingTracker::UnregisterCollidedVehicleListener` (dashboard `unmatched_native` monotonicity) ([details](castfree-provider-bindings-413.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 2 functions (+366 bytes: `0x007389B0`, `0x00738A90`) to 2,695 verified functions and 220,366 bytes (411 unproven, 401 failed; verifier 428 unproven, 384 failed; 874 failed observations unchanged), with call review notes down by 12 (2,716 -> 2,704). All 262 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 968 to 975 (+7) and unresolved external names drop from 2,602 to 2,595 (-7). ABI uncertain findings drop from 433 to 427 (-6, 0 added) while documented stack checks rise from 1,621 to 1,623 (+2). UB findings drop from 1,137 to 1,136 (-1 `MEDIUM alignment`, removing the repository's only alignment UB finding). Pointer verdicts (`docs/REMATCH.md` digest refreshed for `HinfPropSystem.h:509` with unchanged `layout` verdict) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration413`.
-
-## Pass 414
-
-Commit `c604f4b` eliminates 53 `MEDIUM` UB findings across 36 headers (including shared global-namespace `decomp/include/common/ServiceSlotRef.h` preserving VC9 COMDAT return-type mangling) and 8 `.cpp` files (`-27 wrapper`, `-11 assume`, `-8 null-contract`, `-4 cast-view` [100% eliminated], `-2 alias`, `-1 field-conflict`), while holding `ui_font_dialog.cpp`'s `VaListHelper` stub edit on the CI `--baseline` per-COMDAT offset gate ([details](medium-ub-cleanups-414.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,695 verified functions, 220,366 verified bytes, 411 unproven, 401 failed; verifier 428 unproven, 384 failed; 874 failed observations) and ABI counts (45 confirmed, 0 safe, 427 uncertain, 1,623 stack checks) have zero regressions. All 263 headers and 105 units compile with nine warnings, zero duplicates, 975 resolved and 2,595 unresolved external names (`Gate findings: 0`). UB findings drop from 1,136 to 1,083 (-53 `MEDIUM`: 184 -> 131, 952 `LOW`, 0 `HIGH`, 0 `CRITICAL`, 0 added). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration414`.
-
-## Pass 415
-
-Commit `169f89a` records Wave 3 verified PC 1.04 relocation identities across `symbols/functions.jsonl` (+45 new `confirmed-static` rows, 61 rows updated with +64 aliases across Wwise `AK::*` PE exports `000F0780`, ctor/dtor/template calls `000F0782`, remaining calls `000F0783`, weak dtors & `@@W` adjustor thunks `000F0781`/`000F078B`, and Pass-406-unlocked non-dtor slots `000F0786`) and `symbols/globals.jsonl` (`g_UidTable` alias on `0x00FEE178` from `000F0784`), paired with the 2-line exact-symbol precedence sync in `tools/check_ledger_delta.py` ([details](wave3-relocation-identities-415.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 70 functions (+6,753 bytes) to 2,765 verified functions and 227,119 bytes (341 unproven, 401 failed; verifier 358 unproven, 384 failed; 874 failed observations unchanged), with +119 verified `.text` call sites, +7 verified global sites, +39 verified `vtable_slot` sites, and -74 call review notes (2,704 -> 2,630). All 263 headers and 105 units compile with nine warnings, zero duplicates, 975 resolved and 2,595 unresolved external names. ABI findings hold at 45 confirmed, 0 safe and 427 uncertain while documented stack checks rise from 1,623 to 1,633 (+10). UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration415`.
-
-## Pass 416
-
-Commit `42a835d` extends `tools/check_abi_returns.py` with bounded matched-range tail-jump BFS and call-free unlanded leaf CFG traversal (`000F078A`, +3 unit tests) and reconciles 8 newly unlocked PC 1.04 ABI signatures in `symbols/functions.jsonl` (`000F078D`: `0x005892E0`, `0x00593350`, `0x006C0C70`, `0x0076F490`, `0x007B12E0`, `0x007CC3C0`, `0x008D0CF0`, `0x00BA13B0`) ([details](return-scan-and-abi-416.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. `check_abi_returns.py` agreements rise from 3,295 to 3,384 (+89) and incomplete paths drop from 210 to 121 (-89, -42.4%), with 2 mismatches unchanged and 12/12 offline tests passing. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 874 failed observations) and CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 975 resolved, 2,595 unresolved) are unchanged. ABI uncertain findings drop from 427 to 419 (-8: -5 `symbol-signature`, -1 `symbol-placeholder`, -2 `symbol-incomplete`), confirmed stays 45, safe stays 0, and documented stack checks rise from 1,633 to 1,641 (+8). UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration416`.
-
-## Pass 417
-
-Commit `cd03ebe` fixes 135 non-ICF failed `vtable_slot` observations across five clean families (`000F0787` Families G, J, K, L, M: `IActiveLifeBehaviour`/`FlowStateBase`, `CutsceneTrackBase`, `MenuController`, `ZapTransitionTask_EnterLevel0Base`, `LoadingHintScreenBase`) with 12 genuine non-ICF `symbols/functions.jsonl` entries, 2 scalar-deleting dtor aliases, and 8 exact-extent `symbols/vtables.jsonl` entries, explicitly excluding Families A & C and all synthetic `VSlotNN` / shared-ICF stub aliases ([details](failed-vtable-slot-fixes-417.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Failed relocation observations drop from 874 to 739 (-135: `vtable_slot` 588 -> 453, `vtable_slot` review 890 -> 838 [-52]), verified fields rise by 73 (`vtable` 321 -> 337, `vtable_slot` 403 -> 460), and unproven fields drop by 4 net, while verified function coverage holds at 2,765 verified functions and 227,119 bytes (341 unproven, 401 failed; verifier 358 unproven, 384 failed). All 263 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 975 to 982 (+7) and unresolved external names drop from 2,595 to 2,588 (-7). ABI findings (45 confirmed, 0 safe, 419 uncertain, 1,641 stack checks), UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration417`.
-
-## Pass 418
-
-Commit `f6bbdcb` resolves 8 zero-CI-gate cross-TU ABI findings across 8 headers with 0 `.cpp` edits (`000F0789`: `AK::SoundEngine::RegisterGameObj` overload co-declaration, `PtrHandle<T>` and `RenderTargetHandle` default constructors / private `MinimapRenderTargetHandle` rename, `DynamicLightPodIter::operator-`, `ErrorMessageManager::OpenConnectingAscii` `0x00744FC0` overload co-declaration, `IPropSmashCallback::OnDestroy` `AnimatedPropInstance *`, and `FragmentPoolList::m_storage` `__declspec(align(8))`) ([details](cross-tu-abi-cleanups-418.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 739 failed observations) and CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 982 resolved, 2,588 unresolved) are unchanged. ABI uncertain findings drop from 419 to 411 (-8: -4 `parameter-count`, -2 `placeholder`, -1 `parameter-type`, -1 `wide-dependent` [1 -> 0]), confirmed stays 45, safe stays 0, and documented stack checks hold at 1,641. UB findings (1,083), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration418`.
-
-## Pass 419
-
-Commit `3901084` adds 168 PC 1.04-proven `sizeof` and 282 `offsetof` compile-time layout assertions across 30 non-PV headers (`000F078C`, strictly holding all partial/truncated stub views and pointer-review files) ([details](proven-layout-asserts-419.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 739 failed observations), CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 982 resolved, 2,588 unresolved), and ABI counts (45 confirmed, 0 safe, 411 uncertain, 1,641 stack checks) are unchanged. UB findings drop from 1,083 to 915 (-168 `LOW unchecked-layout`: 794 -> 626; 131 `MEDIUM`, 784 `LOW`, 0 added). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration419`.
-
-## Pass 420
-
-Commit `642dd1c` lands the non-stub structural cleanups from Wave 3 audit `000F0788` across 56 headers and 2 translation units (`sno_snv_managers.cpp`, `vehicle_sim_arbiter.cpp`), unifying 29 cross-TU alignment mismatches (23 `align=4` and 6 `__declspec(align(8))` records, plus a proven `offsetof(VoiceAudioStream, m_gameObjId) == 0x04` assert in `VehicleShadowEngineSlots.h`), eliminating 4 remaining `layout`-PV `MEDIUM` UB findings (`HinfPropSystem.h` alias/wrapper and paired `OrbitStringOnlineAccess.h`/`MoodLoadingOnlineError.h` wrappers via `common/ServiceSlotRef.h`), and eliminating all 3 `LOW wrapper` findings (strictly omitting all blanket stub layout assertions) ([details](alignment-and-ub-cleanups-420.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,765 verified functions, 227,119 verified bytes, 341 unproven, 401 failed; verifier 358 unproven, 384 failed; 739 failed observations) and CI counts (263 headers, 105 units, 9 warnings, 0 duplicates, 982 resolved, 2,588 unresolved) are unchanged. ABI uncertain findings drop from 411 to 382 (-29 `alignment`: 31 -> 2; 0 added), confirmed stays 45, safe stays 0, and documented stack checks hold at 1,641. UB findings drop from 915 to 908 (-4 `MEDIUM`: 131 -> 127 [-1 `alias`, -3 `wrapper`]; -3 `LOW wrapper`: 3 -> 0; `LOW unchecked-layout` steady at 626; 0 added). Pointer verdicts (`OrbitStringOnlineAccess.h` and `HinfPropSystem.h` digests refreshed with unchanged `layout` verdicts) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration420`.
-
-## Pass 421
-
-Commit `7189081` combines two disjoint Wave 4 audits (`000F079B-A1` and `000F0797`): disambiguates `AsyncTaskGroup::Release` (`0x00BC8850` 32-group pool vs `0x00BC7D20` `AsyncTaskSystem4Group_Release`), splits the genuine MSVC9 multiple-inheritance polymorphic base `0x00DE2390` (`IntrusiveRenderNode_Base_ScalarDeletingDtor` `0x00591AF0`) across `ParticleExplosions.h`, `VehicleShadowEngineSlots.h`, and `CockpitOccupant.h` (with `CollisionDebrisManager` alias on `0x00DE245C`), and binds 14 already-landed non-ICF virtual methods (`MenuController::IsPageAnimationStopped` in `MenuControllerOps.h` + 13 `MmDkResourceFactory::CreateCRes*` overrides under `__declspec(novtable) MmDkIResourceFactory` in `MmDkMenuController.h`, zero synthetic aliases) ([details](wave4-relocs-and-vtable-slots-421.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 5 functions (+439 bytes) to 2,770 verified functions and 227,558 bytes (339 unproven [-2], 398 failed [-3]; verifier 356 unproven [-2], 381 failed [-3]), failed relocation observations drop from 739 to 736 (-3 `.text` `call`), verified fields rise by 26 (`call` +3, `vtable` +6, `vtable_slot` +17), unproven fields drop by 23 (`vtable` -6, `vtable_slot` -17), and `vtable_slot` review notes drop by 14 (838 -> 824). All 263 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 982 to 984 (+2) and unresolved external names drop from 2,588 to 2,574 (-14 `synthetic`: 133 -> 119, -50 unresolved sites). ABI findings (45 confirmed, 0 safe, 382 uncertain, 1,641 stack checks), UB findings (908), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration421`.
-
-## Pass 422
-
-Commit `e3c0ae9` combines three Wave 4 pipeline and ledger upgrades (`000F0795`, `000F0798`, `000F079A`): adds Tier 3 `walk_unlanded()` abstract interpretation to `tools/check_abi_returns.py` (+5 positive/negative test suites in `tests/test_abi_returns.py`), appends independently CFG-verified static exit-cleanup evidence to 76 Pass-416-unlocked `confirmed-static` rows in `symbols/functions.jsonl`, and upgrades `tools/ci_compile_link_diag.py` (+ unit test) with VC9 SP1 `libcmt.lib`-proven CRT operator VAs (`0x00C28780`, `0x00C2875A`, `0x00C27A03`, `0x00C296F2`) and confirmed middleware-band DB checks paired with 12 `confirmed-static` `TU-37:CRT`/`TU-34:OrbitMg`/`TU-39:UbisoftGear` rows and 3 `TU-34:OrbitMg` subsystem metadata updates ([details](wave4-returns-stackchecks-ownership-422.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. `check_abi_returns.py` agreements rise from 3,384 to 3,429 (+45) and incomplete paths drop from 121 to 76 (-45, -37.2%; 2 mismatches unchanged, 17/17 tests pass). Verified coverage rises by 1 function (+46 bytes, `0x004A3440` via `Orbit_ThrowOutOfRange` at `0x00B89C80`) to 2,771 verified functions and 227,604 bytes (338 unproven [-1], 398 failed; verifier 355 unproven [-1], 381 failed; 736 failed observations; `.text` `call` verified 6,351 -> 6,353 [+2]). All 263 headers and 105 units compile with nine warnings, zero duplicates, 984 resolved and 2,574 unresolved external names; CI `unknown_reasons.unconfirmed_import` drops from 66 to 39 (-27 names, -73 pairs, -193 sites / 70.4%) as external ownership rises from 217 to 244 (+27 names, 1,304 -> 1,497 sites) and unknown drops from 414 to 387 (982 -> 789 sites; 49/49 tests pass). ABI documented stack checks rise from 1,641 to 1,717 (+76) with 0 new findings (45 confirmed, 0 safe, 382 uncertain). UB findings (908), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration422`.
-
-## Pass 423
-
-Commit `2f16805` combines three Wave 4 non-PV consolidation and UB-elimination audits (`000F079A`, `000F0799`, `000F0793`): extracts 5 shared global-namespace COMDAT headers (`common/ServiceProxy.h`, `common/Vec4fInit.h`, `lua/ModuleNameBuf.h`, `common/FlowStatePtrArg.h`, `network/IsTrivialDtor.h`) consolidating 28 duplicate definitions across 24 headers, eliminates 35 `MEDIUM` UB findings (9 non-PV source cleanups + 26 sound detector false-positive fixes for flat exact-matching nested parts and literal-initialized `do-while` bounds guards with 7 positive/negative tests in `tests/test_ub_audit.py`), and eliminates 30 `LOW shift-range`/`signed-range` UB findings (9 non-PV source cleanups + 21 sound C++98/C++03 interval-analysis detector refinements with 3 test suites) ([details](wave4-comdats-and-ub-cleanups-423.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,771 verified functions, 227,604 verified bytes, 338 unproven, 398 failed; verifier 355 unproven, 381 failed; 736 failed observations) and ABI counts (45 confirmed, 0 safe, 382 uncertain, 1,717 stack checks) are unchanged. All 268 headers (+5 shared) and 105 units compile with nine warnings, zero duplicates, 984 resolved and 2,574 unresolved external names (`Gate findings: 0`). UB findings drop from 908 to 843 (-65, 0 added: `MEDIUM` 127 -> 92 [-35: -25 `field-conflict`, -8 `wrapper`, -1 `alias`, -1 `count-index`]; `LOW` 781 -> 751 [-30: -19 `signed-range`, -11 `shift-range`]). Pointer verdicts (0 digest changes) and steering checks (4 `network` registry rows refreshed) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration423`.
-
-## Pass 424
-
-Commit `8a28c85` combines all three disjoint Wave 4 PC 1.04-proven compile-time layout assertion audits (`000F0790`, `000F0791`, `000F0792`) across 68 non-PV files (66 headers + 2 `.cpp` files; 226 `sizeof` + 664 `offsetof` assertions proven by `types/include/`, `symbols/fields.jsonl`, or PC 1.04 `Driver.exe`, strictly holding truncated/partial stub sizes and all PV files) and adds `DSF_LAYOUT_ASSERT` recognition to `checked_layouts()` in `tools/audit_ub_false_positives.py` (+ unit test in `tests/test_audit_ub_false_positives.py`, 52/52 OK) ([details](wave4-proven-layout-asserts-424.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,771 verified functions, 227,604 verified bytes, 338 unproven, 398 failed; verifier 355 unproven, 381 failed; 736 failed observations), CI counts (268 headers, 105 units, 9 warnings, 0 duplicates, 984 resolved, 2,574 unresolved), and ABI counts (45 confirmed, 0 safe, 382 uncertain, 1,717 stack checks) are unchanged. UB findings drop from 843 to 512 (-331 `LOW unchecked-layout`: 626 -> 295 [-52.9%]; 0 CRIT, 0 HIGH, 92 MEDIUM, 420 LOW, 0 added). Pointer verdicts (0 digest changes) and steering checks (3 registry rows refreshed) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration424`.
-
-## Pass 425
-
-Commit `d38d017` combines four disjoint Wave 5 pure-ledger, canonical-registry, and pipeline upgrades (`000F07A1`, `000F07A5`, `000F07A6`, `000F07A7`, zero `decomp/` edits): adds Tier 4 Rule G (PE-exported `__cdecl` + CFG cross-check, 18/18 tests) to `tools/check_abi_returns.py`, appends independently PC 1.04 CFG-traced static exit-cleanup evidence to 26 Pass-422 Tier-3 rows in `symbols/functions.jsonl`, registers 54 independently PC 1.04-proven `confirmed-static` rows (`29` functions, `23` globals, `2` vtables; zero speculative aliases) for CI `unregistered_target_*` entries, and fixes 2 parser bugs in `tools/type_registry.py` (`36/36` tests) alongside 7 C11 headers in `types/include/` and 173 canonical type refinements + 3 Engine alias fixes in `symbols/fields.jsonl` ([details](wave5-ledger-registry-returns-425.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. `check_abi_returns.py` agreements rise from 3,429 to 3,431 (+2) and incomplete paths drop from 76 to 74 (-2; 2 mismatches unchanged). Relocation counts (2,771 verified functions, 227,604 verified bytes, 338 unproven, 398 failed; verifier 355 unproven, 381 failed; 736 failed observations) are unchanged. All 268 headers and 105 units compile with nine warnings, zero duplicates, 984 resolved and 2,574 unresolved external names (`Gate findings: 0`); CI `unknown_reasons.unregistered_target_in_atlas` drops from 29 to 0 (-100%) and `unregistered_target_outside_atlas` drops from 50 to 34 (-16), raising `internal` ownership from 1,943 to 1,988 (+45 names, 8,488 -> 8,555 sites) and dropping `unknown` from 387 to 342 (789 -> 722 sites). ABI documented stack checks rise from 1,717 to 1,743 (+26) with 0 new findings (45 confirmed, 0 safe, 382 uncertain). `type_registry.py` errors drop from 1,515 to 1,284 (-231) and warnings drop from 3,394 to 3,213 (-181, -412 total). UB findings (512), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration425`.
-
-## Pass 426
-
-Commit `5ad8c58` lands the strictly monotonic 7-family Wave 5 failed-`vtable_slot` fixes (`000F07A0` rebased from `000F0796`: `W4-1` Lua Race/Atlas, `W4-2_full` UI Controllers/Screens/Factory, `W4-3` Cutscene Tracks/Channels/Scene, `W4-4` FlowStates & `ICameraEffectListener`, `W4-5` `IZapTransitionTask` Level-5, `W4-6` `Orphanage`/`OnlineOrphanage`, and `W4-7_mono` `TrafficEvent::RemoveVehicle` + `DamageFakerVehicleList`) across 11 source/header files, 63 genuine non-ICF `symbols/functions.jsonl` rows, 11 function updates, and 1 `symbols/vtables.jsonl` slot-name sync (`0x00E30D08`), with zero synthetic positional or `/OPT:ICF` stub aliases ([details](wave5-monotonic-vtable-slots-426.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 2 functions (+250 bytes: `0x006D6CC0` `failed -> verified`, `0x007F3900` `unproven -> verified`) to 2,773 verified functions and 227,854 bytes (337 unproven [-1], 397 failed [-1]; verifier 354 unproven [-1], 380 failed [-1]). Failed relocation observations drop from 736 to 636 (-100: `vtable_slot` 453 -> 354 [-99], `.text` `call` 199 -> 198 [-1]), verified fields rise by 115 (`vtable_slot` 477 -> 591 [+114], `.text` `call` +1), unproven fields drop by 15 (`vtable_slot` 534 -> 519), and review notes drop by 31 (`vtable_slot` 824 -> 795, `call` 2,639 -> 2,637). All 268 headers and 105 units compile with nine warnings and zero duplicates; resolved external names rise from 984 to 985 (+1) and unresolved external names drop from 2,574 to 2,569 (-5; `Gate findings: 0`). ABI findings (45 confirmed, 0 safe, 382 uncertain, 1,743 stack checks), UB findings (512), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration426`.
-
-## Pass 427
-
-Commit `df311df` combines two Wave 5 non-PV consolidation and UB-elimination audits (`000F07A4` and `000F07A8`) across 54 modified files and 14 new shared global-namespace headers (net -516 duplicate lines): fixes 6 cross-TU ODR size-drift bugs (`VehicleHandle`, `FloatInVec`, `RuntimePropHandle`, `ZeroVec4`, `CommonInterfaceBase`, `FrameSchedulerTaskBase`), consolidates 60 duplicate COMDAT definitions into 14 new shared headers + existing `common/IActiveLifeBehaviour.h`, and removes 3 dead unused `MEDIUM` UB items (`ViewportLayerFlagList::PushBack`, `DeferredFreeArray::PushBack`, `AnchorHandlePod`) ([details](wave5-odr-comdats-ub-427.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Failed relocation observations drop from 636 to 606 (-30 `vtable_slot`: 354 -> 324 via unified `LuaReflectionModuleBase.h`), unproven `vtable_slot` fields drop by 2 (519 -> 517), and `vtable_slot` review notes drop by 32 (795 -> 763); dashboard coverage holds at 2,773 verified functions and 227,854 bytes (337 unproven, 397 failed; verifier 355 unproven, 379 failed; 0 dashboard regressions). All 282 headers (+14 shared) and 105 units compile with nine warnings, zero duplicates, 985 resolved and 2,569 unresolved external names (`Gate findings: 0`). ABI counts (45 confirmed, 0 safe, 382 uncertain, 1,743 stack checks) are unchanged. UB findings drop from 512 to 509 (-3 `MEDIUM`: 92 -> 89 [-2 `count-index`, -1 `wrapper`]; 0 added). Pointer verdicts (0 digest changes) and steering checks (3 registry rows refreshed) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration427`.
-
-## Pass 428
-
-Commit `d3326da` combines both disjoint Wave 5 PC 1.04-proven compile-time layout assertion audits (`000F07A2` and `000F07A3`) across 45 non-PV files (43 headers + 2 `.cpp` files; 63 exact `sizeof` + 489 `offsetof` assertions), applying `offsetof`-only verification to standard-layout partial/prefix views while strictly holding truncated non-standard-layout classes and all pointer-review files ([details](wave5-proven-layout-asserts-428.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,773 verified functions, 227,854 verified bytes, 337 unproven, 397 failed; verifier 355 unproven, 379 failed; 606 failed observations), CI counts (282 headers, 105 units, 9 warnings, 0 duplicates, 985 resolved, 2,569 unresolved), and ABI counts (45 confirmed, 0 safe, 382 uncertain, 1,743 stack checks) are unchanged. UB findings drop from 509 to 324 (-185 `LOW unchecked-layout`: 295 -> 110 [-62.7%]; 0 CRIT, 0 HIGH, 89 MEDIUM, 235 LOW, 0 added). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration428`.
-
-## Pass 429
-
-Commit `b24d9fb` combines four Wave 6 pure-ledger, canonical-registry, and pipeline upgrades (`000F07B0`, `000F07B3`, `000F07B5`, `000F07B7`): applies 151 canonical type/alias updates + 175 `field.name` aliases + 127 `EXACT MATCH`/PC 1.04 Capstone-proven new rows to `symbols/fields.jsonl` (`9,582 -> 9,709`) and syncs 6 `types/include/` headers (`src/dsf_profile.c`, `tests/test_reconstructions.c`), fixes AST-verified assertion-typedef detection (`-2,080` fake defs, `types 5,030 -> 2,961`), `DSF_CHECK_SIZE`, canonical typedef attribution, and `void *[N]` array refinement in `tools/type_registry.py` (`13/13` Section 7 suites / `170/170` tests), adds `+2` Tier-4 stack checks (`0x00848330`, `0x008497A0`), single-xref non-ICF `0x00782DE0` (`PlayerGamePlay_OnPlayerJoined`), `__declspec(novtable)` on dead `ZapInputComponentBase`/`LuaReflectionModuleBase` vtables, and paired-CI corroborated relocation ownership refinement in `tools/ci_compile_link_diag.py` (`50/50` + `9/9` CI tests) ([details](wave6-ledger-registry-ownership-429.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 1 function (+195 bytes: `0x00782BA0` `PlayerGamePlay::PlayerGamePlay`) to 2,774 verified functions and 228,049 bytes (336 unproven [-1], 397 failed; verifier 354 unproven [-1], 379 failed; 606 failed observations; `vtable_slot` verified 591 -> 592 [+1]). All 282 headers and 105 units compile with nine warnings and zero duplicates; unresolved external names drop from 2,569 to 2,567 (-2; 981 resolved, `Gate findings: 0`), while CI `unknown` ownership drops from 337 to 252 (-85, -25.2%: `unique_name_candidate` 83 -> 3 [-80], `name_only` 65 -> 60 [-5]; `internal` 1,988 -> 2,071 [+83], `external` 244). ABI documented stack checks rise from 1,743 to 1,745 (+2) and `field_joins` rise from 4,234 to 4,438 (+204) with 0 new findings (45 confirmed, 0 safe, 382 uncertain). `type_registry.py` errors drop from 1,275 to 1,107 (-168) and warnings drop from 3,006 to 2,535 (-471, -639 total). UB findings (324), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration429`.
-
-## Pass 430
-
-Commit `8caefd7` lands the strictly monotonic 5-family Wave 6 failed-`vtable_slot` fixes (`000F07B6`: `W6-1` `LuaReflectionModuleBase::RegisterLuaDocumentation` + 5 concrete `BindToLua` overrides + `Lua_UnwrapGameVehicleOut`, `W6-2` `IVehicleManagerListener`/`IOrphanage` slots on `OnlineOrphanage`/`Orphanage`, `W6-3` `CutsceneTrack*`/`CutsceneScene`/`CutsceneEventChannel`, `W6-4` `FlowStatesScoring`/`FlowStatesTail`, and `W6-5` `IZapTransitionTask` + `??_EZapRoadTracker@@UAEPAXI@Z`) across 8 header files (zero `.cpp` edits), 41 genuine non-ICF `symbols/functions.jsonl` additions, 8 function updates, 6 `symbols/vtables.jsonl` alias/slot-name updates, and 1 `progress/matches.json` decorated symbol refresh (`0x00482090` `QAE -> UAE`), with zero synthetic positional or `/OPT:ICF` stub aliases ([details](wave6-monotonic-vtable-slots-430.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 6 functions (+1,129 bytes: `0x006628E0`, `0x00663180`, `0x006847D0`, `0x00684A00`, `0x007B7B90`, `0x007B7CC0`) to 2,780 verified functions and 229,178 bytes (330 unproven [-6], 397 failed; verifier 348 unproven [-6], 379 failed; 0 dashboard regressions). Failed relocation observations drop from 606 to 555 (-51 `vtable_slot`: 324 -> 273), verified fields rise by 105 (`vtable_slot` 592 -> 684 [+92], `call` 6,354 -> 6,359 [+5], `vtable` 343 -> 351 [+8]), and unproven fields drop by 50 (`vtable_slot` 516 -> 479 [-37], `call` 299 -> 294 [-5], `vtable` 260 -> 252 [-8]). All 282 headers and 105 units compile with nine warnings and zero duplicates; unresolved external names drop from 2,567 to 2,564 (-3; 981 resolved, `Gate findings: 0`). ABI counts (45 confirmed, 0 safe, 382 uncertain, 1,745 stack checks), UB counts (324), pointer verdicts and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration430`.
-
-## Pass 431
-
-Commit `ed5f33d` lands Wave 6 shared-header layout assertions and exact PC 1.04 truncation fixes (`000F07B2`) across 70 non-PV files (39 shared headers previously lacking layout checks + 29 `decomp/include/` headers + 2 `types/include/` portable headers): adds PC 1.04-proven `DSF_LAYOUT_ASSERT` checks (`sizeof` for complete types/handles, `offsetof`-only for pointer-only service views), extends 40 truncated non-PV structs to their exact PC 1.04 `Driver.exe` `operator new` / `types/include/` sizes, and syncs tail padding on `dsf_AudioManager` (`0x954C -> 0x9550`) and `dsf_TimeMgr` (`0x198 -> 0x1A0`) ([details](wave6-shared-asserts-and-truncations-431.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,780 verified functions, 229,178 verified bytes, 330 unproven, 397 failed; verifier 348 unproven, 379 failed; 555 failed observations; 0 dashboard regressions) and CI counts (282 headers, 105 units, 9 warnings, 0 duplicates, 981 resolved, 2,564 unresolved, `Gate findings: 0`) are unchanged. UB findings drop from 324 to 287 (-37 `LOW unchecked-layout`: 110 -> 73; 0 CRIT, 0 HIGH, 89 MEDIUM, 198 LOW, 0 added). `type_registry.py` `headers_without_checks` drops from 38 to 1 (`ZapVehiclePool.h`), errors drop from 1,107 to 1,106 (-1), and warnings drop from 2,535 to 2,453 (-82; -83 total). ABI counts (45 confirmed, 0 safe, 382 uncertain, 1,745 stack checks; `field_joins` 4,438 -> 4,440 [+2]), pointer verdicts (0 digest changes), and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration431`.
-
-## Pass 432
-
-Commit `7ec75e2` lands Wave 6 canonical type-registry ODR fixes (`000F07B1`) across 85 non-PV files (80 modified headers/sources + 5 new standalone `/W3`-clean shared headers: `common/GamerTagManager.h`, `common/IPlatformHost.h`, `common/PlatformHost.h`, `minimap/TrafficSlotPool.h`, `world/IPropSmashCallback.h`; holding the 3 `ZapCallbackMgr` method-declaration hunks to avoid adding 2 `WeakHandle<GameVehicle>` vs `GameVehicleHandle` ABI parameter-type findings), resolving 112 cross-TU ODR diagnostics with zero pointer-review or steering-marker edits ([details](wave6-odr-fixes-432.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,780 verified functions, 229,178 verified bytes, 330 unproven, 397 failed; verifier 348 unproven, 379 failed; 555 failed observations; 0 dashboard regressions) and UB counts (287; 0 added) are unchanged. All 287 headers (+5 shared) and 105 units compile with nine warnings, zero duplicates, 981 resolved and 2,564 unresolved external names (`Gate findings: 0`). `type_registry.py` errors drop below 1,000 from 1,106 to 990 (-116), warnings drop from 2,453 to 2,447 (-6), `headers_without_checks` stays at 1 (`ZapVehiclePool.h`), and total ODR diagnostics drop from 334 to 222 (-112: `odr.typedef` 2 -> 0, `odr.incomplete` 1 -> 0, `odr.interface` 117 -> 40 [-77], `odr.layout` 214 -> 182 [-32]). ABI `uncertain` findings drop from 382 to 375 (-7, 0 added; 45 confirmed, 0 safe, 1,745 stack checks). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration432`.
-
-## Pass 433
-
-Commit `f52379f` lands Wave 6 Batch 3 non-PV shared COMDAT & duplicate header consolidation (`000F07B4`), rebased cleanly onto Pass 432 across 100 files (38 new standalone `/W3`-clean global-namespace shared headers + 62 modified headers/sources; preserving Pass 432's `ICameraRenderListener::OnCameraEvent()` alignment and zero pointer-review or steering-marker edits), consolidating 61 identical-layout types (-84 duplicate definitions) with PC 1.04-proven `DSF_LAYOUT_ASSERT` checks in every new header ([details](wave6-comdats-batch3-433.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,780 verified functions, 229,178 verified bytes, 330 unproven, 397 failed; verifier 348 unproven, 379 failed; 555 failed observations; 0 dashboard regressions) and ABI counts (45 confirmed, 0 safe, 375 uncertain, 1,745 stack checks; 0 added) are unchanged. All 325 headers (+38 shared) and 105 units compile with nine warnings, zero duplicates, 981 resolved and 2,564 unresolved external names (`Gate findings: 0`). `type_registry.py` definitions drop from 3,388 to 3,304 (-84), errors drop from 990 to 986 (-4), warnings drop from 2,447 to 2,346 (-101: `assert.missing` 909 -> 811 [-98], `layout.prefix` 123 -> 122 [-1]; -105 total), and `headers_without_checks` stays at 1 (`ZapVehiclePool.h`). UB counts hold at 287 (0 net change; 3 `LOW shift-range` lines moved verbatim with `BitFlags16` into `BitFlags16.h`). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration433`.
-
-## Pass 434
-
-Commit `9dbd3db` combines two strictly disjoint Wave 7 hardening audits (`000F07C7` and `000F07C9`): fixes `CLASS_TEMPLATE_PARTIAL_SPECIALIZATION` layout-check attribution in `tools/type_registry.py` (`41/41` `tests/test_type_registry.py`) eliminating the final unchecked header (`ZapVehiclePool.h`: `headers_without_checks` `1 -> 0`), resolves 8 zero-reloc-regression `odr.interface` diagnostics across 16 non-PV headers, applies 42 canonical updates + 14 `EXACT MATCH`/Capstone-proven new `confirmed-static` rows to `symbols/fields.jsonl` (`9,709 -> 9,723`), and atomically syncs 8 portable C11 headers in `types/include/` ([details](wave7-hwc-zero-and-fields-sync-434.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,780 verified functions, 229,178 verified bytes, 330 unproven, 397 failed; verifier 348 unproven, 379 failed; 555 failed observations; 0 dashboard regressions) and CI counts (325 headers, 105 units, 9 warnings, 0 duplicates, 981 resolved, 2,564 unresolved, `Gate findings: 0`) are unchanged. `type_registry.py` `headers_without_checks` drops to **0** (100% of 325 `decomp/include/` headers checked), errors drop from 986 to 931 (-55), and warnings drop below 2,000 from 2,346 to 1,935 (-411, -466 total: `odr.interface` 40 -> 32, `assert.missing` 811 -> 807, `field.size` 204 -> 189, `field.type` 524 -> 492, `field.name` 341 -> 230, `field.unmapped` 929 -> 633). ABI `uncertain` findings drop from 375 to 371 (-4, 0 added; 45 confirmed, 0 safe, 1,745 stack checks; `field_joins` 4,440 -> 4,692 [+252]). UB findings drop from 287 to 283 (-4 `MEDIUM field-conflict`: `MEDIUM` 89 -> 85, `field-conflict` 6 -> 2, 0 added). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration434`.
-
-## Pass 435
-
-Commit `b2e8b20` lands Wave 7 `layout.size`/`layout.align` clearance and `odr.layout` fixes (`000F07C8`) across 48 non-PV files (8 new standalone `/W3`-clean shared headers: `common/SplitScreenManager.h`, `render/EnvironmentLightingState.h`, `render/RenderView.h`, `replay/ReplayCamera.h`, `replay/ReplayEventEnvelope.h`, `replay/ReplayStreamHeader.h`, `ui/HudMenuVars.h`, `vehicle/GameVehicleTuningOverrides.h` + 34 modified headers + 6 modified `.cpp` files; zero pointer-review or steering-marker edits), eliminating 100% of `layout.size` (`4 -> 0`), 100% of `layout.align` (`3 -> 0`), and 14 `odr.layout` errors (`182 -> 168`) ([details](wave7-odr-layout-and-size-align-435.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Relocation counts (2,780 verified functions, 229,178 verified bytes, 330 unproven, 397 failed; verifier 348 unproven, 379 failed; 555 failed observations; 0 dashboard regressions) and UB counts (283; 0 added) are unchanged. All 333 headers (+8 shared) and 105 units compile with nine warnings, zero duplicates, 981 resolved and 2,564 unresolved external names (`Gate findings: 0`). `type_registry.py` `headers_without_checks` stays at **0** (100% of 333 headers checked), `layout.size` drops from 4 to 0, `layout.align` drops from 3 to 0, `odr.layout` drops from 182 to 168 (-14), errors drop from 931 to 901 (-30), and warnings drop from 1,935 to 1,903 (-32; -62 total). ABI `uncertain` findings drop from 371 to 370 (-1, 0 added; 45 confirmed, 0 safe, 1,745 stack checks). Pointer verdicts (0 digest changes) and steering checks pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration435`.
-
-## Pass 436
-
-Commit `a56a330` lands Wave 7 monotonic vtable-slot fixes (`000F07CA`) cleanly rebased onto Pass 435 across 23 non-PV headers (zero `.cpp` edits, zero pointer-review or steering-marker edits), 63 new PC 1.04-proven `confirmed-static` `symbols/functions.jsonl` rows (`19,468 -> 19,531`), and 8 function alias/evidence updates (zero synthetic names/aliases, zero `/OPT:ICF` stubs) ([details](wave7-vtable-slots-and-unresolved-burn-436.md)).
-
-All 3,507 masked matches and 303,165 bytes reproduced. Verified coverage rises by 2 functions (+260 bytes: `0x0072B570` `ErrorMessageDialog_Ctor`, `0x007A0050` `TrafficPromotionArbiter_Construct`) to 2,782 verified functions and 229,438 bytes (328 unproven [-2], 397 failed; verifier 346 unproven [-2], 379 failed; 0 dashboard regressions). Failed relocation observations drop from 555 to 546 (-9 `vtable_slot`: 273 -> 264), verified `vtable_slot` fields rise by 94 (684 -> 778), unproven `vtable_slot` fields drop by 81 (479 -> 398), and `vtable_slot` review notes drop by 28 (761 -> 733). All 333 headers and 105 units compile with nine warnings and zero duplicates; unresolved external names drop below 2,500 from 2,564 to 2,493 (-71: `synthetic` 112 -> 56 [-56], `unmatched_native` 2,141 -> 2,126 [-15]; 981 resolved, `Gate findings: 0`). ABI counts (45 confirmed, 0 safe, 370 uncertain, 1,745 stack checks; 0 added), UB counts (283; 0 added), `type_registry.py` counts (901 errors, 1,903 warnings, 0 unchecked headers), pointer verdicts (0 digest changes), and steering checks have zero regressions, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration436`.
-
-## Pass 437
-
-Commit `f699bd2` lands the first Workstream A growth translation unit (`decomp/include/minimap/MinimapMarkerManager.h` + `decomp/src/minimap/minimap_marker_manager.cpp`), combining three strictly disjoint pure-leaf spikes (`000F07C0` [18 funcs, 1,559 B], `000F07C1` [17 funcs, 1,277 B], and `000F07D6` [44 funcs, 4,263 B]) across `0x00813EC0..0x00817F00`, adding 79 new byte-exact functions (+7,099 bytes) with two `dsf-build`-verified AOT-truncation `SIZE` boundaries (`0x00815050=0x115`, `0x00815660=0x72`) and three `/alternatename:` directives reconciling multi-signature callers ([details](growth-minimap-marker-manager-437.md)).
-
-All 3,586 masked matches (+79) and 310,264 bytes (+7,099 B, 7.5358%) pass `landing_gate.py`. Verified coverage rises by 79 functions (+7,099 bytes) to 2,861 verified functions and 236,537 bytes (328 unproven, 397 failed; verifier 346 unproven, 379 failed; 546 failed observations; `float.verified` 448 -> 450 [+2]; 0 dashboard regressions). All 334 headers (+1) and 106 units (+1) compile with nine warnings (+0) and zero duplicates; resolved external names cross 1,000 from 981 to 1,019 (+38) and unresolved external names drop from 2,493 to 2,455 (-38: `unmatched_native` 2,126 -> 2,088, `matched_va_mismatch` 27, `synthetic` 56; only expected MSVC CRT `__fltused` sentinel on the new TU). UB counts remain 283 (0 added), confirmed ABI counts remain 45 (0 added; 416 uncertain with +44 expected C-ledger `symbol-signature` diffs on newly matched C++ methods, 1,753 stack checks [+8]), `type_registry.py` keeps 0 unchecked headers (`layout.size` 0, `layout.align` 0, 909 errors, 1,916 warnings), pointer verdicts (0 digest changes) and steering checks (`162/162` SIZE boundaries, `103/103` marked TUs, 0 errors) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration437`.
-
-## Pass 438
-
-Commit `1a26562` lands 10 Workstream A growth translation units and headers across Core Math and `VehicleCore` (`000F07C4`, `000F07C5`, `000F07D8`, `000F07D9`: `core_math_leaves.cpp` [8], `game_vehicle_leaves.cpp` [10], `vehicle_actors_leaves.cpp` [20], `traffic_spooler_leaves.cpp` [4], `vehicle_manager_leaves.cpp` [9], `vehicle_containers_leaves.cpp` [11], `vehicle_spatial_grid_leaves.cpp` [11], `game_vehicle_leaves_p2.cpp` [23], `vehicle_swap_leaves.cpp` [4], `dynamic_vehicle_actor_leaves_p2.cpp` [11]), extending `types/include/GameVehicle.h` (`dsf_DynamicVehicleActor` `0x2C0 -> 0x2C8`) with binary-proven `+0x2C0 collision_blame_attacker` and `+0x2C4..+0x2C5` flags and adding 11 `/alternatename:` directives reconciling multi-signature callers ([details](growth-coremath-vehicle-leaves-438.md)).
-
-All 3,697 masked matches (+111) and 319,859 bytes (+9,595 B, 7.7689%) pass `landing_gate.py`. Verified coverage rises by 111 functions (+9,595 bytes) to 2,972 verified functions and 246,132 bytes (328 unproven, 397 failed; verifier 346 unproven, 379 failed; 546 failed observations; 0 unproven/failed added; 0 dashboard regressions). All 344 headers (+10) and 116 units (+10) compile with nine warnings (+0) and zero duplicates; resolved external names rise from 1,019 to 1,075 (+56) and unresolved external names drop from 2,455 to 2,402 (-53: `unmatched_native` 2,088 -> 2,035, `matched_va_mismatch` 27, `synthetic` 56; `Gate findings: 0` on paired-CI). UB counts stay at 0 CRIT / 0 HIGH (86 MEDIUM, 200 LOW), confirmed ABI stays at 45 (0 added), `type_registry.py` keeps 0 unchecked headers (`layout.size` 0, `layout.align` 0, 983 errors, 2,033 warnings), pointer verdicts (0 digest changes) and steering checks (`167/167` SIZE boundaries, `112/112` marked TUs, 0 errors) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration438`.
-
-## Pass 439
-
-Commit `b0a3477` lands 11 Workstream A growth translation units and 10 headers across UI/HUD (`000F07E4`), ReplayCore & Commentary (`000F07DA`), ChunkStrMath & ZLib 1.2.5 (`000F07DB`), and CoreUtils/LuaBinding (`000F07DC`), adding 122 new byte-exact functions (+12,986 bytes) across 11 TUs and crossing both 8.0% native `.text` coverage and 3,000 verified functions ([details](growth-replay-ui-zlib-utils-439.md)).
-
-All 3,819 masked matches (+122) and 332,845 bytes (+12,986 B, 8.0843%) pass `landing_gate.py`. Verified coverage rises by 122 functions (+12,986 bytes) to 3,094 verified functions and 259,118 bytes (328 unproven, 397 failed; verifier 346 unproven, 379 failed; 546 failed observations; 0 unproven/failed added). All 354 headers (+10) and 127 units (+11) compile with nine warnings (+0) and zero duplicates; resolved external names rise from 1,075 to 1,087 (+12) and unique unresolved external names drop below 2,400 from 2,402 to 2,398 (-4: `unmatched_native` 2,035 -> 2,031, `matched_va_mismatch` 27, `synthetic` 56; `Gate findings: 0` on paired-CI; `(TU, symbol)` pair count `unresolved_references` rises 3,196 -> 3,207 due to per-TU MSVC CRT `__fltused` sentinels across the 11 new TUs). UB counts stay at 0 CRIT / 0 HIGH / 86 MEDIUM (+0; 205 LOW), `type_registry.py` keeps 0 unchecked headers (`layout.size` 0, `layout.align` 0, 1,109 errors, 2,224 warnings), pointer verdicts (0 digest changes) and steering checks (`183/183` SIZE boundaries, `123/123` marked TUs, 0 errors) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration439`.
-
-## Pass 440
-
-Commit `e9e427e` lands 24 Workstream A growth translation units and 24 headers spanning high-fan-in pure leaves (`000F07C2`, `000F07C3`, `000F07C6`, `000F07CB`, `000F07CC`, `000F07CD`, `000F07D0`) and `UI_HUD_p3` (`000F07E6`), adding 211 new byte-exact functions (+11,127 bytes), crossing **4,000 matched functions** (`4,030 / 18,242` = `22.0919%` of native functions, `8.3546%` bytes), and moving `SpoolCentreManager::GetPosition` out-of-line in `LuaSpoolPropsModules.h` (zero `LNK2005`, `47/47 EXACT MATCH` preserved) ([details](growth-high-fanin-uihud-440.md)).
-
-All 4,030 masked matches (+211) and 343,972 bytes (+11,127 B, 8.3546%) pass `landing_gate.py`. Verified coverage jumps by **217 functions** (+11,907 bytes — all 211 new functions plus 6 newly verified pre-existing callers) to **3,311 verified functions** and **271,025 bytes** (322 unproven [-6], 397 failed; verifier 340 unproven [-6], 379 failed; 546 failed observations; `call.unproven` -15, `call.verified` +37; 0 unproven/failed added; **0 dashboard regressions**). All 378 headers (+24) and 151 units (+24) compile with nine warnings (+0) and zero duplicates; resolved external names surge from 1,087 to **1,303 (+216)**, unique unresolved external names drop from 2,398 to **2,191 (-207: `unmatched_native` 2,031 -> 1,824 [-207], `matched_va_mismatch` 27, `synthetic` 56)**, and `unresolved_references` drops below 3,000 from 3,207 to **2,961 (-246)** (`Gate findings: 0` on paired-CI). UB counts stay at 0 CRIT / 0 HIGH / 86 MEDIUM (+0; 242 LOW, 0 new unchecked-layout), `type_registry.py` keeps 0 unchecked headers (`layout.size` 0, `layout.align` 0, 1,272 errors, 2,378 warnings), pointer verdicts (0 digest changes) and steering checks (`189/189` SIZE boundaries, `140/140` marked TUs, 0 errors) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration440`.
-
-## Pass 441
-
-Commit `8c2df9f` lands 15 Workstream A growth translation units and 15 headers spanning Wave 8/9 1-hop callers (`000F07D2`), virtual-call/D3D9 2-hop leaves (`000F07D4`), CoreMath band leaves (`000F07D7`), and Zap/SNV band leaves (`000F07DF`, `000F07E0`), plus merges `LaggedFibRng::LaggedFibRng()` (`0x00866500`) into `decomp/src/common/chunk_rng_str_leaves.cpp` to avoid duplicating `LaggedFibRng::Seed`, adding **131 new byte-exact functions** (+11,043 bytes -> `4,161 / 18,242` = `22.81%` of native functions, `8.6228%` bytes) ([details](growth-1hop-coremath-zap-441.md)).
-
-All 4,161 masked matches (+131) and 355,015 bytes (+11,043 B, 8.6228%) pass `landing_gate.py`. Verified coverage rises by **131 functions** (+11,043 bytes) to **3,442 verified functions** and **282,068 bytes** (322 unproven, 397 failed; verifier 340 unproven, 379 failed; 546 failed observations; `call.verified` +84, `float.verified` +55, `import.verified` +3, `simd.verified` +3, `string.verified` +3; 0 unproven/failed added; three dashboard flags for two new Windows imports). All 393 headers (+15) and 166 units (+15) compile with nine warnings (+0) and zero duplicates; resolved external names rise from 1,303 to **1,372 (+69)** and unique unresolved external names drop from 2,191 to **2,154 (-37: `unmatched_native` 1,824 -> 1,785 [-39], `matched_va_mismatch` 27, `synthetic` 56)** (`Gate findings: 0` on standalone paired CI). UB counts stay at 0 CRIT / 0 HIGH / 86 MEDIUM (+0; 243 LOW, 0 new unchecked-layout), `type_registry.py` keeps 0 unchecked headers (`layout.size` 0, `layout.align` 0, 1,379 errors, 2,526 warnings), pointer verdicts (0 digest changes, 0 unreviewed) and steering checks (`193/193` SIZE boundaries, `155/155` marked TUs, 0 hygiene warnings, 0 errors) pass, and `tests/run_all.ps1` passes. Private evidence is in `build/spike/integration441`.
-
-The comparison with pass 440 flags the import count increase from 284 to 286 and both new names, EnterCriticalSection and WideCharToMultiByte. Their relocation targets verify. The separate CI comparison with the pass 440 baseline exits 1 on 20 new file and symbol pairs. Thirteen concern the compiler marker __fltused, three concern Windows imports and four concern existing unresolved names. The full comparison is in `build/spike/integration441/recheck-vs440/report.json`. The ABI audit reports 50 confirmed conflicts, up from 49. The added Str_CatSafe definition returns an integer while the existing callers declare void.
-
-## Pass 442
-
-Commit `c7e2ff6` adds [30 AI and D3D9 functions and reconciles seven ABI conflicts](ai-render-abi-442.md). All 329 focused and 4,191 full masked matches passed. The new spans add 4,426 bytes to both totals, reaching 359,441 matched bytes (8.7303%) and 286,494 verified bytes across 3,472 functions. Dashboard counts remain at 322 unproven and 397 failed. The raw verifier reports 340 unproven, 379 failed and 546 failed sites. Neither check gained a bad site.
-
-All 397 headers and 166 units compiled with nine warnings and zero duplicates. The final link still has 2,154 unresolved names across 2,939 references. The standalone and pass 441 comparison gates both had zero findings. The dashboard shows no regressions. Confirmed ABI findings fell to 43. The UB audit reports zero critical or high findings, 86 medium and 247 low. All 199 size boundaries, 157 steering entries and both compact baselines passed verification. Private evidence is in `build/spike/integration442/`.
-
-The full offline suite passed, including the C11 header and reconstruction tests.
-
-## Pass 443
-
-Commit `035e6f7` adds [15 vehicle and AI functions](vehicle-ai-abi-443.md) and resolves three more confirmed declaration conflicts. The 362 focused and 4,206 full masked matches passed. The 2,183 new bytes bring the totals to 361,624 matched bytes (8.7833%) and 288,677 verified bytes across 3,487 functions. The dashboard still counts 322 unproven and 397 failed. The raw verifier still counts 340 unproven, 379 failed and 546 failed sites.
-
-All 399 headers and 166 units compiled with nine warnings and no duplicate definitions. Both paired comparisons and the dashboard show zero regressions. The link remains incomplete with 2,154 unresolved names. Confirmed ABI findings fell to 40 and medium UB findings stayed at 86, with none high or critical. All 201 size boundaries, 158 steering entries, 14 pointer reviews and both compact baselines passed verification. Private evidence is in `build/spike/integration443/`.
-
-The full offline suite passed.
-
-## Pass 444
-
-Commit `0cd0d8c` adds [23 vehicle, garage and player analysis functions](vehicle-garage-handles-444.md). All 392 focused and 4,229 full masked matches passed. The 1,888 new bytes bring the totals to 363,512 matched bytes (8.8292%) and 290,565 verified bytes across 3,510 functions. The dashboard retains 322 unproven and 397 failed. The verifier retains 340 unproven, 379 failed and 546 failed sites.
-
-All 401 headers and 166 units compiled with nine warnings and no duplicate symbols. The baseline comparisons, paired check and dashboard reported zero regressions. The link still has 2,154 unresolved names. Confirmed ABI findings stayed at 40. Medium UB findings dropped to 83, with zero high or critical. Registry errors fell to 1,374. All 204 size boundaries, 158 steering entries, 14 pointer reviews and both compact baselines passed verification. Private evidence is in `build/spike/integration444/`.
-
-The full offline suite passed.
-
-## Pass 445
-
-Commit `26196cf` adds [22 vehicle, profiler and vector functions](vehicle-effects-profiler-445.md). The 60 focused and 4,251 full masked matches passed. The 3,277 new bytes bring the totals to 366,789 matched bytes (8.9088%) and 293,842 verified bytes across 3,532 functions. The dashboard still counts 322 unproven and 397 failed. The verifier still counts 340 unproven, 379 failed and 546 failed sites.
-
-All 404 headers and 167 units compiled with nine warnings and zero duplicate definitions. The standalone check, paired comparisons and dashboard reported zero regressions. The link remains incomplete with 2,154 unresolved names. Confirmed ABI findings remained at 40. Medium UB findings stayed at 83 with none high or critical. All 209 size boundaries, 159 steering entries, 14 pointer reviews and both compact baselines passed verification. Private evidence is in `build/spike/integration445/`.
-
-The full offline suite passed.
-## Pass 446
-
-Commit `2aca8c5` adds [29 AI, audio, icon and high-fan-in provider functions and aligns `GameVehicle::GetSpatialRoadProxy`](ai-audio-providers-abi-446.md). All 519 focused and 4,280 full masked matches passed. The 4,884 new bytes bring the totals to 371,673 matched bytes (9.0274%) and 298,726 verified bytes across 3,561 functions. The dashboard retains 322 unproven and 397 failed; the verifier retains 340 unproven, 379 failed and 546 failed sites (`aliases` drop from 235 to 234).
-
-All 406 headers and 167 units compiled with nine warnings and zero duplicate definitions. Standalone CI, paired comparison against pass 445 and the dashboard reported zero regressions. Unique unresolved external names drop from 2,154 to 2,151 (-3: `GameplayTracking::InitEventNameMap`, `TrafficVehiclePool::InitDirtDamageTable`, `VehicleTrajectoryBuffer::ComputeLinearAccelAtIndex`). Confirmed ABI conflicts drop from 40 to 39 (9 safe, 836 uncertain), type-registry errors drop from 1,374 to 1,371 (0 unchecked headers), and UB findings stay at 0 critical, 0 high, 83 medium and 252 low. All 211 size boundaries, 159 steering entries, 15 pointer reviews (`CAkFilePackageLUT::Setup` recorded as `layout`) and both compact baselines passed verification. Private evidence is in `build/spike/integration446/`.
-
-The full offline suite passed.
-## Pass 447
-
-Commit `64d333a` adds [97 input, cutscene, profile, D3D9 state-cache, UI and vehicle functions](input-cutscene-d3d9-ui-447.md). All 512 focused and 4,377 full masked matches passed. The 6,573 new bytes bring the totals to 378,246 matched bytes (9.1870%) and 305,299 verified bytes across 3,658 functions. The dashboard retains 322 unproven and 397 failed; the verifier retains 340 unproven, 379 failed, 546 failed sites and 234 aliases.
-
-All 412 headers and 171 units compiled with nine warnings and zero duplicate definitions. Standalone CI, paired comparison against pass 446 and the dashboard reported zero regressions. Resolved external names rise from 1,367 to 1,370 and unique unresolved names stay at 2,151. Type-registry errors drop from 1,371 to 1,370 (0 unchecked headers), confirmed ABI conflicts stay at 39 (9 safe, 869 uncertain), and UB findings stay at 0 critical, 0 high, 83 medium and 254 low (0 parse errors). All 214 size boundaries, 163 steering entries, 15 pointer reviews and both compact baselines passed verification. Private evidence is in `build/spike/integration447/`.
-
-The full offline suite passed.
-## Pass 448
-
-Commit `a4c29aa` adds [73 camera, LOD and D3D9 render functions and reconciles 10 render field layouts](camera-render-d3d9-448.md). All 515 focused and 4,450 full masked matches passed. The 8,616 new bytes bring the totals to 386,862 matched bytes (9.3963%) and 313,915 verified bytes across 3,731 functions. The dashboard retains 322 unproven and 397 failed; the verifier retains 340 unproven, 379 failed, 546 failed sites and 234 aliases.
-
-All 416 headers and 173 units compiled with nine warnings and zero duplicate definitions. Standalone CI, paired comparison against pass 447 and the dashboard reported zero regressions. Resolved external names rise from 1,370 to 1,372 and unique unresolved names stay at 2,151. Type-registry errors drop from 1,370 to 1,367 (0 unchecked headers), confirmed ABI conflicts stay at 39 (9 safe, 930 uncertain), and UB findings stay at 0 critical, 0 high, 83 medium and 262 low (0 parse errors). All 221 size boundaries, 165 steering entries, 15 pointer reviews and both compact baselines passed verification. Private evidence is in `build/spike/integration448/`.
-
-The full offline suite passed.
-## Pass 449
-
-Commit `8051a6e` adds [30 vehicle deformation, felony and minimap marker functions and lands `MinimapMarkerManager::DeleteWorldMarker`](vehicle-felony-markers-449.md). All 232 focused and 4,480 full masked matches passed. The 4,576 new bytes bring the totals to 391,438 matched bytes (9.5074%) and 318,491 verified bytes across 3,761 functions. The dashboard retains 322 unproven and 397 failed; the verifier retains 340 unproven, 379 failed, 546 failed sites and 234 aliases.
-
-All 416 headers and 173 units compiled with nine warnings and zero duplicate definitions. Standalone CI and paired comparison against pass 448 passed with zero findings. Resolved external names rise from 1,372 to 1,373 and unique unresolved external names drop from 2,151 to 2,150 (-1: `?DeleteWorldMarker@MinimapMarkerManager@@QAEXI_N@Z` resolved; the dashboard flags `matched_va_mismatch` moving from 27 to 28 for the secondary caller spelling `?DeleteWorldMarker@MinimapMarkerManager@@QAEXHE@Z` on `0x008149C0`). Type-registry errors stay at 1,367 (0 unchecked headers), confirmed ABI conflicts stay at 39 (9 safe, 945 uncertain), and UB findings stay at 0 critical, 0 high, 83 medium and 262 low (0 parse errors). All 223 size boundaries, 165 steering entries, 15 pointer reviews and both compact baselines passed verification. Private evidence is in `build/spike/integration449/`.
-
-The full offline suite passed.
-
-## Pass 450
-
-Commit `b1e0e63` adds [40 vehicle functions and aligns the route marker caller](vehicle-dynamics-markers-450.md). The 366 focused and 4,520 full masked matches passed. The new 4,988 bytes bring the total to 396,426 matched bytes (9.6286%) and 323,479 verified bytes across 3,801 functions. The dashboard counts 322 unproven and 397 failed. The verifier counts 340 unproven, 379 failed and 546 failed sites.
-
-The pass 449 marker mismatch is resolved. Mismatched names fell to 27, unresolved names to 2,149 and relocation aliases to 233. All 417 headers and 173 units compiled with nine warnings and zero duplicates. Standalone CI, paired comparisons and the dashboard found no regressions. Confirmed ABI conflicts remained at 39, registry errors at 1,367 and medium UB findings at 83 with none high or critical. All 225 size boundaries, 165 steering entries, 15 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration450/`.
-
-The full offline suite passed.
-
-## Pass 451
-
-Commit `cd0374a` adds [20 road scoring, math and provider functions](road-scoring-providers-451.md). The 456 focused and 4,540 full masked matches passed. The new 2,201 bytes bring the total to 398,627 matched bytes (9.6821%) and 325,917 verified bytes across 3,822 functions. Resolving the backward copy also verified all four sites of the existing 237-byte caller at 0x00730970. The dashboard counts 321 unproven and 397 failed. The verifier counts 339 unproven, 379 failed and 546 failed sites.
-
-Four references resolved, leaving 2,145 unresolved names and 27 mismatches at landed addresses. All 417 headers and 174 units compiled with nine warnings and zero duplicates. Standalone CI, paired comparisons and the dashboard found no regressions. Confirmed ABI conflicts remained at 39, registry errors at 1,367 and medium UB findings at 83 with none high or critical. All 228 size boundaries, 166 steering entries, 15 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration451/`.
-
-The full offline suite passed.
-
-## Pass 452
-
-Commit `363ad72` adds [11 replay, flow and resource providers](replay-flow-providers-452.md). All 423 focused and 4,551 full relocation-masked matches passed. The 1,474 new bytes bring the total to 400,101 (9.7179%). Verification covers 327,445 bytes across 3,834 functions, including the existing 54-byte replay effects caller. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-The link remains incomplete with 2,134 unresolved names and 27 landed address mismatches. All 417 headers and 174 units compiled with nine warnings and zero duplicates. Standalone CI, paired comparisons and the dashboard found no regressions. The shared flow state layout cleared three registry errors, leaving 1,364. The audits recorded 39 confirmed ABI conflicts and 83 medium UB findings with none high or critical. All 229 size boundaries, 166 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration452/`.
-
-The full offline suite passed.
-
-## Pass 453
-
-Commit `bd5695e` adds [four transform, bounds and service functions](transform-and-service-providers-453.md). All 282 focused and 4,555 full relocation-masked matches passed. The 1,686 new bytes bring the total to 401,787 (9.7588%). Verification covers 329,131 bytes across 3,838 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-The link still has 2,130 unresolved names and 27 landed address mismatches. All 418 headers and 174 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Consolidating the OBB declarations removed 12 repeated errors. The remaining 1,352 registry errors include four disagreements between the shared class and the ledger. Confirmed ABI conflicts stayed at 39 and medium UB findings at 83 with none high or critical. All 229 size boundaries, 167 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration453/`.
-
-The full offline suite passed.
-
-## Pass 454
-
-Commit `ed36ee5` adds [seven input, package and cutscene functions](input-spool-and-upgrades-454.md). All 222 focused and 4,562 full relocation-masked matches passed. The 271 new bytes bring the total to 402,058 (9.7654%). Verification covers 329,402 bytes across 3,845 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-Four external names resolved, leaving 2,126 unresolved names and 27 landed address mismatches. All 418 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors stayed at 1,352 and confirmed ABI conflicts at 39. Five new uncertain ABI findings bring the count to 988. Medium UB findings stayed at 83 with none high or critical. All 229 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration454/`.
-
-The full offline suite passed.
-
-## Pass 455
-
-Commit `b7cb5f9` adds [six vehicle and eviction functions](vehicle-state-and-eviction-455.md). All 142 focused and 4,568 full relocation-masked matches passed. The 161 new bytes bring the total to 402,219 (9.7693%). Verification covers 329,563 bytes across 3,851 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-Three external names resolved, leaving 2,123 unresolved names and 27 landed address mismatches. All 418 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors stayed at 1,352 and confirmed ABI conflicts at 39. Four new uncertain ABI findings bring the count to 992. Medium UB findings stayed at 83 with none high or critical. All 229 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. The separate grid review traced the dynamic package index through the active cell to a valid package. Shutdown still assumes drained requests. Private evidence is in `build/spike/integration455r/`.
-
-The full offline suite passed.
-
-## Pass 456
-
-Commit `635fa7e` adds [four race and tracker functions and shares replay, tracker and RNG declarations](replay-race-and-tracker-456.md). All 424 focused and 4,572 full relocation-masked matches passed. The 380 new bytes bring the total to 402,599 (9.7785%). Verification covers 329,943 bytes across 3,855 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-Two external names resolved, leaving 2,121 unresolved names and 27 landed address mismatches. All 422 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by eight to 1,344. Confirmed ABI conflicts stayed at 39. A new equal-range signature question and removal of a tracker alignment finding left 992 uncertain. Medium UB findings stayed at 83 with none high or critical. All 230 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration456/`.
-
-The full offline suite passed.
-
-## Pass 457
-
-Commit `f7fcd40` adds [six trail, animation and packed lookup functions](trails-animation-and-glut-457.md). All 164 focused and 4,578 full relocation-masked matches passed. The 183 new bytes bring total coverage to 402,782 bytes (9.7830%). Verification covers 330,126 bytes across 3,861 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-Three external names resolved, leaving 2,118 unresolved names, 2,901 unresolved file and name pairs and 27 landed address mismatches. All 423 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors stayed at 1,344. Confirmed ABI conflicts stayed at 39. Four new uncertainties about vehicle identity, the predicate result and index widths bring the uncertain count to 996. Medium UB findings stayed at 83 with none high or critical. All 230 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration457/`.
-
-The full offline suite passed.
-
-## Pass 458
-
-Commit `a8e2589` adds [the intercepted trail color loop and reconciles vehicle and lookup types](trail-color-and-layouts-458.md). All 411 focused and 4,579 full relocation-masked matches passed. The 88 new bytes bring total coverage to 402,870 bytes (9.7851%). Verification covers 330,214 bytes across 3,862 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-The link still has 2,118 unresolved names, 2,901 unresolved file and name pairs and 27 landed address mismatches. All 425 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by five to 1,339. Uncertain ABI findings fell by five to 991, with 39 confirmed conflicts unchanged. Medium UB findings stayed at 83 with none high or critical. All 231 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration458/trial04/` and `build/spike/integration458/`.
-
-The full offline suite passed.
-
-## Pass 459
-
-Commit `d069c60` adds [three vehicle deletion queries and shared camera and route types](vehicle-deletion-listeners-459.md). All 112 focused and 4,582 full relocation-masked matches passed. The 149 new bytes bring coverage to 403,019 bytes (9.7887%). Verification covers 330,363 bytes across 3,865 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-Resolving the listener query in two files leaves 2,117 unresolved names, 2,899 unresolved file and name pairs and 27 landed address mismatches. All 426 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by seven to 1,332. Three signature questions and two resolved alignment findings leave 992 uncertain ABI findings and 39 confirmed conflicts. Medium UB findings stayed at 83 with none high or critical. All 232 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration459/trial03/` and `build/spike/integration459/`.
-
-The full offline suite passed.
-
-## Pass 460
-
-Commit `40f18dc` adds [racer queries, wheel contact and shared render layouts](racer-queries-and-wheel-contact-460.md). All 439 focused and 4,591 full relocation-masked matches passed. The nine additions bring coverage to 403,447 bytes (9.7991%). Verification covers 330,791 bytes across 3,874 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-Six resolved names leave 2,111 unresolved names and 2,893 file and name pairs. The 27 landed address mismatches remain. All 428 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by six to 1,326. Two signature questions and one resolved alignment finding leave 993 uncertain ABI findings and 39 confirmed conflicts. Medium UB findings stayed at 83 with none high or critical. All 233 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration460/trial03/` and `build/spike/integration460/`.
-
-The full offline suite passed.
-
-## Pass 461
-
-Commit `a3a332c` adds [racer removal, driven tire heat and shared HUD and lighting layouts](racer-removal-and-wheel-heat-461.md). All 292 focused and 4,596 full relocation-masked matches passed. The five additions bring coverage to 403,731 bytes (9.8060%). Verification covers 331,075 bytes across 3,879 functions. The dashboard counts 320 unproven and 397 failed. The verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-The link has 2,109 unresolved names, 2,891 file and name pairs and 27 landed address mismatches. All 429 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by nine to 1,317 and warnings fell by 13 to 2,589. Uncertain ABI findings fell by three to 990. The 39 confirmed conflicts and 83 medium UB findings remain, with none high or critical. All 233 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration461/trial02/` and `build/spike/integration461/`.
-
-The full offline suite passed.
-
-## Pass 462
-
-Commit `14bca36` adds [input pools, traffic lookup, vehicle lights and surface release](input-pools-traffic-lights-462.md). All 360 focused and 4,602 full relocation-masked matches passed. Six additions bring coverage to 404,151 bytes (9.8162%). Verification covers 331,495 bytes across 3,885 functions. The dashboard counts 320 unproven and 397 failed. The raw verifier counts 338 unproven, 379 failed and 546 failed sites.
-
-The link has 2,105 unresolved names, 2,885 file and name pairs and 27 landed address mismatches. All 433 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell by five to 1,312 and warnings rose by two to 2,591. Uncertain ABI findings rose by three to 993. There are 39 confirmed conflicts and 83 medium UB findings, with none high or critical. All 235 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration462/trial05/` and `build/spike/integration462/`.
-
-The full offline suite passed.
-
-## Pass 463
-
-Commits `067111a`, `317db69` and `396035b` cover [listener cleanup, input and rendering](listener-input-and-queue-463.md). The second excludes a menu setter outside the native bands. The third completes listener cleanup and adds logical AND evaluation. The focused checks covered 683 and 156 functions respectively. All 4,611 full relocation-masked matches passed, totaling 404,628 bytes (9.8278%). Verification covers 331,977 bytes across 3,895 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites, down two.
-
-The link has 2,104 unresolved names, 2,884 file and name pairs and 26 landed address mismatches. All 435 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions against pass 462. Registry errors fell by two to 1,310 with 2,591 warnings. There are 994 uncertain ABI findings, 39 confirmed conflicts and 83 medium UB findings, with none high or critical. All 235 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration463/trial11/` and `build/spike/integration463/verified/`.
-
-The full offline suite passed.
-
-## Pass 464
-
-Commit `fed69a0` adds [drift thresholds, ribbon bounds, HINF unload and evaluator ownership](drift-evaluators-and-listeners-464.md) and checks the platform listener sentinel. All 185 focused and 4,624 full relocation-masked matches passed. Thirteen additions bring coverage to 404,859 bytes (9.8334%). Verification covers 332,208 bytes across 3,908 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites.
-
-The link has 2,104 unresolved names, 2,884 file and name pairs and 26 landed address mismatches. All 437 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors remain at 1,310 and warnings rose by one to 2,592. There are 39 confirmed and 994 uncertain ABI findings, 83 medium UB findings and none high or critical. All 235 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration464/trial07/` and `build/spike/integration464/`.
-
-The full offline suite passed.
-
-## Pass 465
-
-Commit `84f37b0` adds [camera actions, vehicle controls, behaviour tree methods and bank pools](camera-controls-and-bank-pools-465.md). All 453 focused and 4,698 full relocation-masked matches passed. The 74 additions bring coverage to 406,134 bytes (9.8644%). Verification covers 333,483 bytes across 3,982 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites.
-
-The two commentary pool constructors now resolve. The link still has 2,102 unresolved names, 2,882 file and name pairs and 26 landed address mismatches. All 443 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Sharing GearArray reduced registry errors to 1,309. There are 2,605 registry warnings, 39 confirmed and 1,006 uncertain ABI findings, 83 medium and 270 low UB findings and none high or critical. All 237 size boundaries, 168 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration465/trial07/` and `build/spike/integration465/`.
-
-The full offline suite passed.
-
-## Pass 466
-
-Commit `f4a6487` adds [road scoring, network state and lighting](road-scoring-and-shared-layouts-466.md). All 283 focused and 4,729 full relocation-masked matches passed. The 31 additions bring coverage to 406,584 bytes (9.8753%). Verification covers 333,933 bytes across 4,013 functions. The dashboard counts 320 unproven and 396 failed. The raw verifier counts 338 unproven, 378 failed and 544 failed sites.
-
-Both simulation score predicates now resolve. The link still has 2,100 unresolved names, 2,880 file and name pairs and 26 landed address mismatches. All 445 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. Registry errors fell to 1,307 and warnings to 2,603. The audit reports 39 confirmed and 1,010 uncertain ABI findings. Six new uncertain signatures and two removed alignment findings account for the change in uncertain findings. UB counts remain at 83 medium, 270 low and none high or critical. All 239 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration466/trial05/` and `build/spike/integration466/`.
-
-The full offline suite passed.
-
-## Pass 467
-
-Commit `94ea6a7` adds [profile, race and powertrain methods and fixes prop bindings](profile-race-and-prop-bindings-467.md). All 388 focused and 4,778 full relocation-masked matches passed. The 49 additions bring coverage to 407,839 bytes (9.9058%). The existing Lua prop-detachment wrapper is now verified at all eleven sites. Total verification covers 335,422 bytes across 4,063 functions. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-The link still has 2,097 unresolved names, 2,875 file and name pairs and 25 landed address mismatches. All 446 headers and 175 units compiled with nine warnings and zero duplicates. CI, paired comparisons and the dashboard found no regressions. The registry reports 1,307 errors and 2,610 warnings. ABI findings include 39 confirmed and 1,022 uncertain. There are 83 medium and 273 low UB findings and none high or critical. All 239 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration467/trial03/` and `build/spike/integration467/`.
-
-The full offline suite passed.
-
-## Pass 468
-
-Commit `87ad789` adds [stunt scoring, minimap, junction, collision and surface methods](scoring-minimap-and-audio-layouts-468.md) and unifies locale and pending-load declarations. The focused gate matched 378 functions. The full gate matched all 4,841, covering 409,266 bytes (9.9405%). All 63 additions passed relocation verification. Verified coverage is 4,126 functions and 336,849 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 451 headers and 175 units compiled with nine existing warnings and zero duplicates. There are 2,097 unresolved names, 2,875 file and name pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Two layout conflicts and one interface conflict were removed. The registry reports 1,304 errors and 2,660 warnings. The ABI audit counts 39 confirmed and 1,064 uncertain findings. UB findings comprise 83 medium and 276 low, none high or critical. All 263 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration468/trial03/` and `build/spike/integration468/`.
-
-The full offline suite passed.
-
-## Pass 469
-
-Commit `d767344` adds [traffic events, party flags, marker controls and render resources](traffic-events-and-render-resources-469.md). All 368 focused functions and all 4,882 tracked functions matched. The 41 additions bring coverage to 409,656 bytes (9.9499%). Relocation verification covers 4,167 functions and 337,239 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 453 headers and 175 units compiled with nine existing warnings and zero duplicates. Four traffic methods remove seven unresolved file and name pairs, leaving 2,093 names, 2,868 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. The registry reports 1,303 errors and 2,667 warnings after sharing the sound progression service. ABI findings include 39 confirmed and 1,079 uncertain. UB findings include 83 medium and 280 low, none high or critical. All 270 size boundaries, 169 steering entries, 17 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration469/trial04/` and `build/spike/integration469/`.
-
-The full offline suite passed.
-
-## Pass 470
-
-Commit `903c9e0` adds [character events, viewport and ability methods, cutscene controls and sound bank callbacks](particle-layout-and-character-events-470.md). All 559 focused functions and all 4,912 tracked functions matched. The 30 additions bring coverage to 410,107 bytes (9.9609%). Relocation verification covers 4,197 functions and 337,690 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 458 headers and 175 units compiled with nine existing warnings and zero duplicates. Three providers remove three unresolved file and name pairs, leaving 2,090 names, 2,865 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. The shared particle and shadow layouts leave 1,287 registry errors and 2,667 warnings. ABI findings include 39 confirmed and 1,084 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 272 size boundaries, 169 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration470/trial02/` and `build/spike/integration470/`.
-
-The full offline suite passed.
-
-## Pass 471
-
-Commit `940f242` adds [scripted buffers, zap state, profile queries and vehicle methods](scripted-buffer-and-zap-471.md). All 521 focused functions and all 4,936 tracked functions matched. The 24 additions bring coverage to 410,976 bytes (9.9820%). Relocation verification covers 4,221 functions and 338,559 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 462 headers and 175 units compiled with nine existing warnings and zero duplicates. Three zap providers remove four unresolved file and name pairs, leaving 2,087 names, 2,861 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts and corrected embedded buffer extents leave 1,274 registry errors and 2,665 warnings. ABI findings include 39 confirmed and 1,082 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 276 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration471/trial05/` and `build/spike/integration471/`.
-
-The full offline suite passed.
-
-## Pass 472
-
-Commit `962d105` adds [road link queries, vehicle detail slots and shared reservations](road-links-and-traffic-reservations-472.md). All 656 focused functions and all 4,951 tracked functions matched. The 15 additions bring coverage to 411,269 bytes (9.9891%). Relocation verification covers 4,236 functions and 338,852 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 469 headers and 175 units compiled with nine existing warnings and zero duplicates. The dynamic light comparator resolves one external, leaving 2,086 names, 2,860 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,268 registry errors and 2,671 warnings. ABI findings include 39 confirmed and 1,082 uncertain. UB findings include 83 medium and 280 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration472/trial06/` and `build/spike/integration472/`.
-
-The full offline suite passed.
-
-## Pass 473
-
-Commit `084c19b` adds [shared deformation snapshots and carrier control](vehicle-snapshots-and-carriers-473.md). All 657 focused functions and all 4,960 tracked functions matched. The nine additions bring coverage to 411,461 bytes (9.9938%). Relocation verification covers 4,245 functions and 339,044 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 475 headers and 175 units compiled with nine existing warnings and zero duplicates. The deformation constructor and damage reset resolve two externals, leaving 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,256 registry errors and 2,662 warnings. ABI findings include 39 confirmed and 1,079 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration473/trial14/` and `build/spike/integration473/`.
-
-The full offline suite passed.
-
-## Pass 474
-
-Commit `dcf6293` adds [streaming, input, audio and supporting methods](streaming-input-and-audio-474.md). All 351 focused functions and all 5,000 tracked functions matched. The 40 additions bring coverage to 412,672 bytes (10.0232%). Relocation verification covers 4,285 functions and 340,255 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 480 headers and 175 units compiled with nine existing warnings and zero duplicates. The link still has 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,256 registry errors and 2,666 warnings. ABI findings include 39 confirmed and 1,081 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration474/trial03/` and `build/spike/integration474/`.
-
-The full offline suite passed.
-
-## Pass 475
-
-Commit `ffef416` adds [shared traffic and LOD layouts and imposter rendering](traffic-and-imposter-rendering-475.md). All 702 focused functions and all 5,031 tracked functions matched. The 31 additions bring coverage to 414,086 bytes (10.0575%). Relocation verification covers 4,316 functions and 341,669 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 487 headers and 175 units compiled with nine existing warnings and zero duplicates. The link still has 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,253 registry errors and 2,671 warnings. ABI findings include 39 confirmed and 1,083 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration475/trial04/` and `build/spike/integration475/`.
-
-The full offline suite passed.
-
-## Pass 476
-
-Commit `61a333a` adds [the network directory, packet readers and matchmaking methods](network-directory-and-packets-476.md). All 304 focused functions and all 5,066 tracked functions matched. The 35 additions bring coverage to 415,258 bytes (10.0860%). Relocation verification covers 4,351 functions and 342,841 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 492 headers and 175 units compiled with nine existing warnings and zero duplicates. The link still has 2,084 names, 2,858 pairs and 25 landed address mismatches. CI, paired comparisons and the dashboard found no regressions. Shared layouts leave 1,250 registry errors and 2,678 warnings. ABI findings include 39 confirmed and 1,082 uncertain. UB findings include 83 medium and 281 low, none high or critical. All 277 size boundaries, 170 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration476/trial03/` and `build/spike/integration476/`.
-
-The full offline suite passed.
-
-## Pass 477
-
-Commit `97f8ff2` adds [player lookups, statistics and traffic lane reset](player-lookups-and-statistics-477.md). All 384 focused functions and all 5,096 tracked functions matched. The 30 additions bring coverage to 416,772 bytes (10.1228%). Relocation verification covers 4,381 functions and 344,355 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 493 headers and 176 units compiled with nine existing warnings and zero duplicates. The link has 2,082 unresolved names across 2,856 pairs, including 24 mismatches for already matched addresses. The reset now calls the existing pool getter and defines the metadata count, resolving two names. CI, paired comparisons and the dashboard found no regressions. The registry reports 1,250 errors and 2,682 warnings. ABI findings include 39 confirmed and 1,093 uncertain. UB findings include 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration477/trial02/` and `build/spike/integration477/`.
-
-The full offline suite passed.
-
-## Pass 478
-
-Commit `484cb36` adds [vehicle state, AI and global storage](vehicle-state-and-global-storage-478.md). All 1,338 focused functions and all 5,133 tracked functions matched. The 37 additions bring coverage to 417,342 bytes (10.1366%). Relocation verification covers 4,418 functions and 344,925 bytes. The dashboard counts 319 unproven and 396 failed. The raw verifier counts 337 unproven, 378 failed and 544 failed sites.
-
-All 495 headers and 176 units compiled with nine existing warnings and zero duplicates. Defining 31 zero-filled scalars removed 40 unresolved unit and symbol pairs. The link still has 2,051 unresolved names across 2,816 pairs, including 24 mismatches for already matched addresses. Both comparisons and the dashboard reported no regressions. The registry reports 1,249 errors and 2,680 warnings. The ABI report has 39 confirmed and 1,101 uncertain findings. Nine uncertain findings concern the packed damage fields, buffer types, follow controller parameters and Boolean returns. Unifying the pulse declarations cleared one alignment finding. The UB report lists 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering entries, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration478/trial05/` and `build/spike/integration478/`.
-
-The full offline suite passed.
-
-## Pass 479
-
-Commit `4afaff7` unifies [occupant, camera directory and static prop layouts](shared-occupant-camera-prop-layouts-479.md). The nine focused units matched 378/378. The full tree matched 5,133/5,133 and the byte ledger is unchanged at 417,342 bytes (10.1366%). All 14,871 relocation sites agree with pass 478, with 4,418 verified functions covering 344,925 bytes. The dashboard counts 319 unproven and 396 failed functions. The raw verifier counts 337 unproven and 378 failed functions with 544 failed sites.
-
-All 498 headers and 176 units compiled with nine existing warnings and zero duplicates. There are 2,051 unresolved names across 2,816 pairs, including 24 mismatches for already matched addresses. No comparison reported a regression. The registry dropped five errors and two warnings to 1,244 errors and 2,678 warnings. ABI findings include 39 confirmed and 1,099 uncertain. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Private evidence is in `build/spike/integration479/trial07/` and `build/spike/integration479/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 480
-
-Commit `5aecff0` [unifies road segments and adds UI state and global storage](road-segments-ui-storage-480.md). The focused run matched 1,273/1,273 functions in 27 units. All 5,166 tracked functions matched. The 33 new functions add 490 bytes, bringing the total to 417,832 (10.1485%). All 22 added relocation sites verified. Verified coverage is 4,451 functions and 345,415 bytes. Of 14,893 sites, 544 still fail verification. The raw verifier reports 337 unproven and 378 failed functions. The dashboard reports 319 unproven and 396 failed.
-
-All 498 headers and 176 units compiled with nine existing warnings and no duplicates. The 51 global definitions and the endpoint lookup reduce the unresolved totals to 2,014 names and 2,778 pairs. There are 24 mismatches for matched addresses. No baseline regressions were reported. The registry has 1,243 errors and 2,674 warnings. The ABI report has 39 confirmed and 1,105 uncertain findings, including six new MmDk uncertainties. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Evidence is in `build/spike/integration480/trial04/` and `build/spike/integration480/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 481
-
-Commit `5f6b789` [adds behaviour tree execution, vehicle controls, replay byte swaps and audio methods](behaviour-controls-and-replay-481.md). The focused gate matched 563/563 functions in 11 units. The full gate matched all 5,206 functions. The 40 additions contribute 1,490 bytes, bringing coverage to 419,322 bytes (10.1847%). All 53 new relocation sites verified. Verified coverage is 4,491 functions and 346,905 bytes. Of 14,946 sites, 544 still fail verification. The raw verifier reports 337 unproven and 378 failed functions. The dashboard reports 319 unproven and 396 failed.
-
-All 498 headers and 176 units compiled with nine existing warnings and no duplicates. Nine global definitions reduced the unresolved totals to 2,005 names and 2,767 pairs. There are 24 mismatches for matched addresses. The dashboard recorded no regressions. The registry has 1,243 errors and 2,675 warnings, including one new warning for the more specific vehicle control pointer. The ABI report has 39 confirmed and 1,105 uncertain findings. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Evidence is in `build/spike/integration481/trial06/` and `build/spike/integration481/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 482
-
-Commit `1605c0f` [consolidates draw-list storage and pedestrian layouts](draw-list-and-pedestrians-482.md). The focused gate matched 764/764 functions in 17 units. All 5,236 tracked functions matched. The 30 additions contributed 1,423 bytes, bringing coverage to 420,745 bytes (10.2193%). All 30 new relocation sites verified. Verified coverage is 4,521 functions and 348,328 bytes. Of 14,976 sites, 544 still fail verification. The raw verifier reports 337 unproven and 378 failed functions. The dashboard reports 319 unproven and 396 failed.
-
-All 499 headers and 176 units compiled with nine existing warnings and no duplicates. Shared storage reduced unresolved externals to 1,996 names and 2,756 pairs, with 24 mismatches for matched addresses. The dashboard reported no regressions. The registry has 1,243 errors and 2,677 warnings, up two warnings. The ABI report has 39 confirmed and 1,110 uncertain findings, including five new uncertainties for Gear and array helper signatures. The UB audit reports 83 medium and 282 low, none high or critical. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. Evidence is in `build/spike/integration482/trial05/` and `build/spike/integration482/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 483
-
-Commit `2fda6df` [consolidates road lanes, route weights and renderer state](road-lanes-and-route-weights-483.md). The focused gate matched 749/749 functions across 18 units. The 31 additions contributed 1,144 bytes. The full gate matched 5,267/5,267 functions covering 421,889 bytes (10.2471%). All 29 new relocation sites verified. The route weight corrections cleared four failed sites. Verified coverage is 4,554 functions and 349,697 bytes. Of 15,005 sites, 540 still fail. The raw verifier reports 337 unproven and 376 failed functions. The dashboard reports 319 unproven and 394 failed.
-
-All 502 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,972 unresolved names and 2,731 file/name pairs, including 24 names with mismatched addresses. Type registry errors fell by three to 1,240 and warnings by six to 2,671. ABI findings remain at 39 confirmed and 1,110 uncertain. The UB audit remains at 83 medium and 282 low. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration483/trial06/` and `build/spike/integration483/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 484
-
-Commit `878d3aa` [matches Gear callbacks and separates Lua storage](gear-and-lua-storage-484.md). The focused gate matched 556/556 functions across 13 units. The 31 additions contributed 1,609 bytes. The full gate matched 5,298/5,298 functions covering 423,498 bytes (10.2861%). Both new relocation sites verified. Separating Lua entry caches from registry references and identifying the shared empty property table cleared all 48 failed global sites and 77 unproven sites. Verified coverage is 4,614 functions and 356,011 bytes. Of 15,007 sites, 492 still fail. The raw verifier reports 320 unproven and 364 failed functions. The dashboard reports 302 unproven and 382 failed.
-
-All 503 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,921 unresolved names and 2,680 file/name pairs, including 24 names with mismatched addresses. Type registry counts remain at 1,240 errors and 2,671 warnings. ABI uncertainties fell by seven to 1,103 with 39 confirmed findings unchanged. The UB audit remains at 83 medium and 282 low. All 285 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration484/trial07/` and `build/spike/integration484/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 485
-
-Commit `ec3a819` [matches 33 functions and verifies engine cache and graphics storage](engine-cache-and-network-layouts-485.md). The focused gate matched 729/729 functions in 19 units. The additions contributed 1,910 bytes. The full gate matched 5,331/5,331 functions covering 425,408 bytes (10.3325%). All six new string references verified. Independent PC operands established 352 engine cache references and verified 143 additional graphics and constant references. Verified coverage is 4,687 functions and 364,412 bytes. Of 15,013 sites, 1,061 remain unproven and 492 still fail. The raw verifier reports 280 unproven and 364 failed functions. The dashboard reports 262 unproven and 382 failed.
-
-All 504 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,917 unresolved names and 2,673 file/name pairs, including 24 names with mismatched addresses. The type registry reports 1,240 errors and 2,670 warnings. ABI counts remain at 39 confirmed and 1,103 uncertain. The UB audit remains at 83 medium and 282 low. All 286 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration485/trial08/` and `build/spike/integration485/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 486
-
-Commit `333dd9c` [matches 31 functions and unifies garage, Orbit and render storage](profile-garages-and-shared-storage-486.md). The focused gate matched 585/585 functions in 14 units. The additions contributed 1,889 bytes. The full gate matched 5,362/5,362 functions covering 427,297 bytes (10.3784%). All 31 additions passed relocation verification. Shared storage and array operator evidence verified 35 previously unproven sites. Of 15,038 sites, 13,520 verify, 1,026 remain unproven and 492 fail. Verified coverage is 4,729 functions and 367,094 bytes. The raw verifier reports 269 unproven and 364 failed functions. The dashboard reports 251 unproven and 382 failed.
-
-All 505 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,911 unresolved names and 2,666 file/name pairs, including 24 names with mismatched addresses. The type registry reports 1,240 errors and 2,667 warnings. Confirmed ABI findings fell by two to 37, with 1,103 uncertain. The UB audit remains at 83 medium and 282 low. All 286 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration486/trial11/` and `build/spike/integration486/`.
-
-The v4 snapshot test now counts 11 Orbit pointer observations and six render list observations per caller alongside the shared vtable providers. It retains the zero count for the reviewed 93-unit snapshot and rejects unproven or failed initializer references. The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 487
-
-Commit `d5a1d70` [matches 32 functions and verifies Gear forwarding, entry thunks and shared data](gear-proxy-and-verified-thunks-487.md). The focused gate matched 579/579 functions in 11 units. The full gate matched 5,394/5,394 functions covering 428,761 bytes (10.4140%). All 32 additions passed relocation verification and contributed 1,464 bytes. The entry thunks resolved eight failed calls and the data definitions verified seven unproven references. Of 15,042 sites, 13,539 verify, 1,019 remain unproven and 484 fail. Verified coverage reached 4,768 functions and 369,636 bytes. The raw verifier reports 267 unproven and 359 failed functions. The dashboard reports 249 unproven and 377 failed.
-
-All 506 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,901 unresolved names and 2,656 file/name pairs, down ten each. There are 24 matched address mismatches. The type registry reports 1,240 errors and 2,666 warnings. The ABI audit reports 37 confirmed and 1,103 uncertain findings. The UB audit remains at 83 medium and 282 low. All 286 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration487/trial12/` and `build/spike/integration487/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
-
-## Pass 488
-
-Commit `837a8a6` [matches 31 container and AI methods and unifies Shift levels and user IDs](character-pools-and-prediction-488.md). The focused gate matched 548/548 functions in 12 units. The full gate matched 5,425/5,425 functions covering 431,765 bytes (10.4869%). All 31 additions passed relocation verification and contributed 3,004 bytes. Seven previously unproven player ID references now verify. Of 15,042 sites, 13,546 verify, 1,012 remain unproven and 484 fail. Verified coverage reached 4,800 functions and 372,783 bytes. The raw verifier reports 266 unproven and 359 failed functions. The dashboard reports 248 unproven and 377 failed.
-
-All 509 headers and 176 units compiled with nine existing warnings and no duplicate definitions. The link still has 1,882 unresolved names and 2,636 file/name pairs, down 19 and 20 respectively. There are 24 matched address mismatches. The type registry reports 1,240 errors and 2,665 warnings. The ABI audit reports 32 confirmed and 1,103 uncertain findings. The UB audit remains at 83 medium and 282 low. All 293 size boundaries, 171 steering rows, 18 pointer reviews and both compact baselines passed. The dashboard reported no regressions. Evidence is in `build/spike/integration488/trial18/` and `build/spike/integration488/`.
-
-The full offline suite and all 105 tests across the two optional live suites passed.
+# VC9 compile and link diagnostics
+
+546/546 headers, 176/176 TUs, 9 /W3 warnings, 0 duplicate symbols, 1669 resolved and 1689 unresolved external names
+
+14093 definitions across 24618 sections (24101 COMDATs). 11566 distinct external definitions. 565 repeated names accepted by COMDAT/common rules.
+
+The /NODEFAULTLIB /NOENTRY probe includes unreferenced code. It checks the landed objects without supplying engine or library dependencies.
+
+| Unresolved external names | Count |
+| --- | ---: |
+| Landed VA from relocation | 0 |
+| Possible landed VA from name alone | 0 |
+| Remaining native code and data | 1365 |
+| CRT, Win32 and middleware | 269 |
+| Likely synthetic anchors and shims | 55 |
+
+0 names have multiple target VAs. 104 have no VA. Name-based classifications are provisional. A shared VA does not establish ABI compatibility.
+
+## Estimated ownership
+
+These estimates describe likely providers. They do not affect the link categories or gate.
+
+| Estimated owner | Names | File/name pairs | Recorded sites |
+| --- | ---: | ---: | ---: |
+| Internal | 1318 | 1598 | 5649 |
+| External | 229 | 646 | 1489 |
+| Unknown | 142 | 178 | 378 |
+| Total | 1689 | 2422 | 7516 |
+
+| Reason ownership is unknown | Names |
+| --- | ---: |
+| Synthetic name | 55 |
+| Name only | 44 |
+| Unconfirmed import | 39 |
+| Shared empty return | 2 |
+| Unique name candidate | 2 |
+
+## Landed VA mismatches
+
+Coverage counts recorded COFF sites with target addresses. A name lookup adds no covered sites. Multiple observed targets count as mixed even when some sites lack addresses.
+
+| Coverage | Names | Recorded sites | Sites with targets |
+| --- | ---: | ---: | ---: |
+| Complete, single target | 0 | 0 | 0 |
+| Partial, single observed target | 0 | 0 | 0 |
+| Mixed targets | 0 | 0 | 0 |
+| Name only | 0 | 0 | 0 |
+| Total | 0 | 0 | 0 |
+
+## Saved relocation evidence
+
+Verifier v4 report SHA-256 `6b4645c10c7051926b958023b2642556fe57a9ebba510f3a2448036996de66bd`.
+CI input SHA-256 `187d1e0e4d6b08307ead8669725fe0d55909d425a061957806cbe2b904888ffb`.
+
+The verifier covers 6,071 of 7,516 recorded COFF sites. Multiple observations occur at 6 sites. 0 observations could not be joined. Of 5,671 CI sites with recovered addresses, 5,671 agree, 0 disagree and 0 lack a comparison.
+
+Observations contradict 0 of 69 name-derived candidates, including 0 of 0 landed candidates. Agreement alone cannot prove ABI compatibility.
+
+| Contradicted candidate | Landed | Name-derived VA | Other observed bases |
+|---|---|---|---|
+
+## Gate
+
+Strict collision check
+
+Passed.
+
+## Duplicate definitions
+
+
+## Compilation
+
+| Input | Compile ms | /W3 ms | Warnings | Result |
+| --- | ---: | ---: | ---: | --- |
+| decomp/include/ai/AIBarrierSegment.h | - | 47 | 0 | ok |
+| decomp/include/ai/AIDrivingParams.h | - | 47 | 0 | ok |
+| decomp/include/ai/AIManagerService.h | - | 49 | 0 | ok |
+| decomp/include/ai/AIMat44.h | - | 47 | 0 | ok |
+| decomp/include/ai/AIPathManagerStuck.h | - | 346 | 0 | ok |
+| decomp/include/ai/AIPathVehicleState.h | - | 44 | 0 | ok |
+| decomp/include/ai/AIRoute.h | - | 46 | 0 | ok |
+| decomp/include/ai/AITrackedTarget.h | - | 87 | 0 | ok |
+| decomp/include/ai/AIVec4.h | - | 39 | 0 | ok |
+| decomp/include/ai/AIVehicleAgentState.h | - | 39 | 0 | ok |
+| decomp/include/ai/AIVehicleController.h | - | 85 | 0 | ok |
+| decomp/include/ai/AIVehiclePathfinder.h | - | 338 | 0 | ok |
+| decomp/include/ai/AiBehaviourTreeLeaves.h | - | 40 | 0 | ok |
+| decomp/include/ai/AiGridPathLeaves.h | - | 42 | 0 | ok |
+| decomp/include/ai/AiMathVec4Leaves.h | - | 118 | 0 | ok |
+| decomp/include/ai/AiSmallLeaves.h | - | 45 | 0 | ok |
+| decomp/include/ai/AiVehicleTrafficLeaves.h | - | 60 | 0 | ok |
+| decomp/include/ai/PtrHandleArg.h | - | 38 | 0 | ok |
+| decomp/include/audio/AkTypes.h | - | 37 | 0 | ok |
+| decomp/include/audio/AudioEmitter.h | - | 44 | 0 | ok |
+| decomp/include/audio/AudioEmitterCallback.h | - | 35 | 0 | ok |
+| decomp/include/audio/AudioEmitterPtr.h | - | 39 | 0 | ok |
+| decomp/include/audio/AudioManager.h | - | 61 | 0 | ok |
+| decomp/include/audio/AudioManagerService.h | - | 39 | 0 | ok |
+| decomp/include/audio/AudioOverrideSettings.h | - | 39 | 0 | ok |
+| decomp/include/audio/AudioSmallLeaves.h | - | 42 | 0 | ok |
+| decomp/include/audio/AudioSubsystems.h | - | 121 | 0 | ok |
+| decomp/include/audio/ChunkSoundBankPtr.h | - | 38 | 0 | ok |
+| decomp/include/audio/CommentaryEvent.h | - | 43 | 0 | ok |
+| decomp/include/audio/CommentaryLiabLeaves.h | - | 48 | 0 | ok |
+| decomp/include/audio/CommentaryManagerCore.h | - | 106 | 0 | ok |
+| decomp/include/audio/DialogsLeaderboardOneShot.h | - | 100 | 0 | ok |
+| decomp/include/audio/FrameSchedulerTaskBase.h | - | 39 | 0 | ok |
+| decomp/include/audio/GameSoundManager.h | - | 41 | 0 | ok |
+| decomp/include/audio/ImaAdpcm.h | - | 44 | 0 | ok |
+| decomp/include/audio/MusicManager.h | - | 47 | 0 | ok |
+| decomp/include/audio/OneShotSoundManagerService.h | - | 46 | 0 | ok |
+| decomp/include/audio/OutdoorAudioManager.h | - | 48 | 0 | ok |
+| decomp/include/audio/ParticleSoundEmitter.h | - | 44 | 0 | ok |
+| decomp/include/audio/PendingLoadRequest.h | - | 46 | 0 | ok |
+| decomp/include/audio/Sim120HzAudioBridge.h | - | 419 | 0 | ok |
+| decomp/include/audio/SoundAmbienceOverrideService.h | - | 50 | 0 | ok |
+| decomp/include/audio/SoundAudioStateService.h | - | 42 | 0 | ok |
+| decomp/include/audio/SoundProgressionService.h | - | 42 | 0 | ok |
+| decomp/include/audio/SoundTransitionAmbienceService.h | - | 42 | 0 | ok |
+| decomp/include/audio/SoundZoneLookup.h | - | 40 | 0 | ok |
+| decomp/include/audio/SpeechManager.h | - | 45 | 0 | ok |
+| decomp/include/audio/SpeechParticleCommentary.h | - | 139 | 0 | ok |
+| decomp/include/audio/VehicleAudioManager.h | - | 43 | 0 | ok |
+| decomp/include/audio/VehicleSoundState.h | - | 41 | 0 | ok |
+| decomp/include/audio/WorldAudioEmitter.h | - | 41 | 0 | ok |
+| decomp/include/audio/WwiseMotionManager.h | - | 38 | 0 | ok |
+| decomp/include/camera/CameraAccessors.h | - | 37 | 0 | ok |
+| decomp/include/camera/CameraActionLeaves.h | - | 50 | 0 | ok |
+| decomp/include/camera/CameraController.h | - | 41 | 0 | ok |
+| decomp/include/camera/CameraControllerScene.h | - | 49 | 0 | ok |
+| decomp/include/camera/CameraEffectCollision.h | - | 42 | 0 | ok |
+| decomp/include/camera/CameraEngineDirectory.h | - | 41 | 0 | ok |
+| decomp/include/camera/CameraPtr.h | - | 40 | 0 | ok |
+| decomp/include/camera/CameraRegistry.h | - | 40 | 0 | ok |
+| decomp/include/camera/CameraSceneManager.h | - | 44 | 0 | ok |
+| decomp/include/camera/CameraSystem.h | - | 64 | 0 | ok |
+| decomp/include/camera/CameraSystemService.h | - | 41 | 0 | ok |
+| decomp/include/camera/HeliCamBehavior.h | - | 41 | 0 | ok |
+| decomp/include/citylock/CityLockBarriers.h | - | 96 | 0 | ok |
+| decomp/include/citylock/CityLockManager.h | - | 43 | 0 | ok |
+| decomp/include/citylock/CityLockMask.h | - | 38 | 0 | ok |
+| decomp/include/citylock/GameplayTracking.h | - | 59 | 0 | ok |
+| decomp/include/citylock/GameplayTrackingLeaves.h | - | 68 | 0 | ok |
+| decomp/include/citylock/GameplayZapTracker.h | - | 66 | 0 | ok |
+| decomp/include/citylock/RaceRoute.h | - | 44 | 0 | ok |
+| decomp/include/citylock/RadiusCallbackEntry.h | - | 43 | 0 | ok |
+| decomp/include/citylock/RoadSpawnDirectionalScorers.h | - | 99 | 0 | ok |
+| decomp/include/citylock/RouteArrowsManager.h | - | 49 | 0 | ok |
+| decomp/include/citylock/RouteArrowsTracking.h | - | 98 | 0 | ok |
+| decomp/include/citylock/RouteProjectionHint.h | - | 47 | 0 | ok |
+| decomp/include/cockpit/CharacterManager.h | - | 42 | 0 | ok |
+| decomp/include/cockpit/CockpitOccupant.h | - | 53 | 0 | ok |
+| decomp/include/cockpit/DroppedAccessory.h | - | 44 | 0 | ok |
+| decomp/include/cockpit/PedestrianActors.h | - | 59 | 0 | ok |
+| decomp/include/common/AnimClipHandle.h | - | 50 | 0 | ok |
+| decomp/include/common/AnimControlInstance.h | - | 51 | 0 | ok |
+| decomp/include/common/ChunkRngStrLeaves.h | - | 52 | 0 | ok |
+| decomp/include/common/ChunkStrMathLeaves.h | - | 53 | 0 | ok |
+| decomp/include/common/ClassFactoryHandle.h | - | 45 | 0 | ok |
+| decomp/include/common/ClassFactoryPtr.h | - | 44 | 0 | ok |
+| decomp/include/common/Color4f.h | - | 51 | 0 | ok |
+| decomp/include/common/CoreFlowCutsceneLeaves.h | - | 52 | 0 | ok |
+| decomp/include/common/CoreMath1Hop.h | - | 54 | 0 | ok |
+| decomp/include/common/CoreMathBandLeaves.h | - | 57 | 0 | ok |
+| decomp/include/common/CoreMathLeaves.h | - | 53 | 0 | ok |
+| decomp/include/common/CoreUtilsLeaves.h | - | 48 | 0 | ok |
+| decomp/include/common/DeletionListenerPtr.h | - | 44 | 0 | ok |
+| decomp/include/common/EngineServiceSlot.h | - | 44 | 0 | ok |
+| decomp/include/common/FastRand.h | - | 43 | 0 | ok |
+| decomp/include/common/FileLayer.h | - | 51 | 0 | ok |
+| decomp/include/common/FixedContainerOperations.h | - | 62 | 0 | ok |
+| decomp/include/common/FixedString68.h | - | 60 | 0 | ok |
+| decomp/include/common/FlowStatePtrArg.h | - | 50 | 0 | ok |
+| decomp/include/common/GameWorldCoordinator.h | - | 44 | 0 | ok |
+| decomp/include/common/GamerTagManager.h | - | 50 | 0 | ok |
+| decomp/include/common/GearArray.h | - | 57 | 0 | ok |
+| decomp/include/common/HashCrc32.h | - | 54 | 0 | ok |
+| decomp/include/common/IActiveLifeBehaviour.h | - | 44 | 0 | ok |
+| decomp/include/common/IPlatformHost.h | - | 42 | 0 | ok |
+| decomp/include/common/IPropSystemListener.h | - | 45 | 0 | ok |
+| decomp/include/common/IndexedVectorLane.h | - | 47 | 0 | ok |
+| decomp/include/common/InputActionMap.h | - | 47 | 0 | ok |
+| decomp/include/common/InputEvaluators.h | - | 45 | 0 | ok |
+| decomp/include/common/InteractiveIconsManager.h | - | 45 | 0 | ok |
+| decomp/include/common/IoCodecLeaves.h | - | 48 | 0 | ok |
+| decomp/include/common/KeyedMapPair.h | - | 47 | 0 | ok |
+| decomp/include/common/LaggedFibRng.h | - | 47 | 0 | ok |
+| decomp/include/common/LoadingPump.h | - | 46 | 0 | ok |
+| decomp/include/common/LoadingScreenManager.h | - | 50 | 0 | ok |
+| decomp/include/common/LocalPlayerCountService.h | - | 50 | 0 | ok |
+| decomp/include/common/LocalePackageManager.h | - | 46 | 0 | ok |
+| decomp/include/common/LuaCbRaceInfraLeaves.h | - | 54 | 0 | ok |
+| decomp/include/common/Mat34f.h | - | 44 | 0 | ok |
+| decomp/include/common/Mat4IdentityLeaf.h | - | 44 | 0 | ok |
+| decomp/include/common/MiscHighFaninLeaves.h | - | 100 | 0 | ok |
+| decomp/include/common/MoodManager.h | - | 59 | 0 | ok |
+| decomp/include/common/MoodState.h | - | 53 | 0 | ok |
+| decomp/include/common/MspaceTable.h | - | 50 | 0 | ok |
+| decomp/include/common/OBB.h | - | 49 | 0 | ok |
+| decomp/include/common/PendingUidPair.h | - | 55 | 0 | ok |
+| decomp/include/common/PerformanceCounter.h | - | 57 | 0 | ok |
+| decomp/include/common/PlatformHost.h | - | 51 | 0 | ok |
+| decomp/include/common/PlatformUserId.h | - | 55 | 0 | ok |
+| decomp/include/common/PointerArgHandle.h | - | 53 | 0 | ok |
+| decomp/include/common/PoolListBase.h | - | 52 | 0 | ok |
+| decomp/include/common/PoolListLink.h | - | 46 | 0 | ok |
+| decomp/include/common/QpcFrequency.h | - | 42 | 0 | ok |
+| decomp/include/common/RaceCheckpointList.h | - | 54 | 0 | ok |
+| decomp/include/common/RaceHandle.h | - | 52 | 0 | ok |
+| decomp/include/common/RaceInstance.h | - | 50 | 0 | ok |
+| decomp/include/common/ReadWriteBarrier.h | - | 42 | 0 | ok |
+| decomp/include/common/RoadAtlas.h | - | 59 | 0 | ok |
+| decomp/include/common/RoadJunctionArm.h | - | 58 | 0 | ok |
+| decomp/include/common/RoadLane.h | - | 57 | 0 | ok |
+| decomp/include/common/RoadSegment.h | - | 49 | 0 | ok |
+| decomp/include/common/RoadSplineSpan.h | - | 51 | 0 | ok |
+| decomp/include/common/SafeString.h | - | 50 | 0 | ok |
+| decomp/include/common/ScalarFloatInVec.h | - | 51 | 0 | ok |
+| decomp/include/common/ServiceHandle.h | - | 49 | 0 | ok |
+| decomp/include/common/ServiceProxy.h | - | 47 | 0 | ok |
+| decomp/include/common/ServiceSlotRef.h | - | 56 | 0 | ok |
+| decomp/include/common/SimClock120Hz.h | - | 52 | 0 | ok |
+| decomp/include/common/SimulationSpeed.h | - | 52 | 0 | ok |
+| decomp/include/common/SplitScreenManager.h | - | 52 | 0 | ok |
+| decomp/include/common/UncheckedIteratorTag.h | - | 53 | 0 | ok |
+| decomp/include/common/VcallTwoHopLeaves.h | - | 59 | 0 | ok |
+| decomp/include/common/Vec3f.h | - | 51 | 0 | ok |
+| decomp/include/common/Vec4fInit.h | - | 52 | 0 | ok |
+| decomp/include/common/VehicleDeletionListener.h | - | 57 | 0 | ok |
+| decomp/include/common/WaitForSingleObject.h | - | 54 | 0 | ok |
+| decomp/include/common/ZLibCoreLeaves.h | - | 57 | 0 | ok |
+| decomp/include/common/dsf_base.h | - | 48 | 0 | ok |
+| decomp/include/common/dsf_engine_slots.h | - | 53 | 0 | ok |
+| decomp/include/common/dsf_integer_types.h | - | 49 | 0 | ok |
+| decomp/include/common/dsf_math.h | - | 47 | 0 | ok |
+| decomp/include/core/CoreInputSchedulerLeaves.h | - | 69 | 0 | ok |
+| decomp/include/core/Garages.h | - | 62 | 0 | ok |
+| decomp/include/core/GearCore.h | - | 72 | 0 | ok |
+| decomp/include/core/InputDevicesLeaves.h | - | 68 | 0 | ok |
+| decomp/include/core/InputManager.h | - | 51 | 0 | ok |
+| decomp/include/core/PlatformConfigBase.h | - | 50 | 0 | ok |
+| decomp/include/core/UidlManager.h | - | 54 | 0 | ok |
+| decomp/include/core/VehicleShadowEngineSlots.h | - | 498 | 0 | ok |
+| decomp/include/cutscene/CutsceneDirector.h | - | 51 | 0 | ok |
+| decomp/include/cutscene/CutsceneDirectorAudio.h | - | 120 | 0 | ok |
+| decomp/include/cutscene/CutscenePtrHandle.h | - | 46 | 0 | ok |
+| decomp/include/cutscene/CutsceneTrackCore.h | - | 108 | 0 | ok |
+| decomp/include/cutscene/CutsceneTrackTypes.h | - | 113 | 0 | ok |
+| decomp/include/cutscene/TrackPropertyTable.h | - | 52 | 0 | ok |
+| decomp/include/dsf_decomp.h | - | 46 | 0 | ok |
+| decomp/include/fx/DynamicLightPool.h | - | 91 | 0 | ok |
+| decomp/include/fx/ExplosionManager.h | - | 53 | 0 | ok |
+| decomp/include/fx/ParticleExplosions.h | - | 124 | 0 | ok |
+| decomp/include/fx/ParticleRenderDesc.h | - | 44 | 0 | ok |
+| decomp/include/fx/ParticleSystemDesc.h | - | 53 | 0 | ok |
+| decomp/include/fx/ParticleSystemManager.h | - | 52 | 0 | ok |
+| decomp/include/fx/ProjectedQuadPool.h | - | 51 | 0 | ok |
+| decomp/include/fx/ShiftCoronaRenderer.h | - | 53 | 0 | ok |
+| decomp/include/fx/ShiftInputParticleLeaves.h | - | 64 | 0 | ok |
+| decomp/include/lua/LuaEnumTable.h | - | 45 | 0 | ok |
+| decomp/include/lua/LuaFunctionTable.h | - | 47 | 0 | ok |
+| decomp/include/lua/LuaHost.h | - | 76 | 0 | ok |
+| decomp/include/lua/LuaMarkersProps.h | - | 72 | 0 | ok |
+| decomp/include/lua/LuaMat44f.h | - | 46 | 0 | ok |
+| decomp/include/lua/LuaModulesFelonyShop.h | - | 70 | 0 | ok |
+| decomp/include/lua/LuaRaceAtlasModules.h | - | 118 | 0 | ok |
+| decomp/include/lua/LuaReflectionModuleBase.h | - | 53 | 0 | ok |
+| decomp/include/lua/LuaReg.h | - | 47 | 0 | ok |
+| decomp/include/lua/LuaRuntimeProp.h | - | 55 | 0 | ok |
+| decomp/include/lua/LuaScriptBindingManager.h | - | 59 | 0 | ok |
+| decomp/include/lua/LuaSpawnRoutesModules.h | - | 149 | 0 | ok |
+| decomp/include/lua/LuaSpoolPropsModules.h | - | 86 | 0 | ok |
+| decomp/include/lua/LuaVec4f.h | - | 52 | 0 | ok |
+| decomp/include/lua/ModuleNameBuf.h | - | 53 | 0 | ok |
+| decomp/include/lua/PropModelLookupTypes.h | - | 52 | 0 | ok |
+| decomp/include/lua/ReflectedLuaEntry.h | - | 54 | 0 | ok |
+| decomp/include/minimap/KeyedMap16Entry.h | - | 49 | 0 | ok |
+| decomp/include/minimap/MinimapCitylockZapSmallLeaves.h | - | 56 | 0 | ok |
+| decomp/include/minimap/MinimapMarkerManager.h | - | 57 | 0 | ok |
+| decomp/include/minimap/MinimapMspace.h | - | 109 | 0 | ok |
+| decomp/include/minimap/MinimapRoadTileGrid.h | - | 49 | 0 | ok |
+| decomp/include/minimap/MoviePlayer.h | - | 49 | 0 | ok |
+| decomp/include/minimap/PIPManager.h | - | 51 | 0 | ok |
+| decomp/include/minimap/PipCivilianTraffic.h | - | 144 | 0 | ok |
+| decomp/include/minimap/QuadBatcher.h | - | 49 | 0 | ok |
+| decomp/include/minimap/RoadLinkFields.h | - | 48 | 0 | ok |
+| decomp/include/minimap/RoadPavement.h | - | 51 | 0 | ok |
+| decomp/include/minimap/TrafficLaneConnector.h | - | 47 | 0 | ok |
+| decomp/include/minimap/TrafficLaneMovie.h | - | 110 | 0 | ok |
+| decomp/include/minimap/TrafficReservationMap.h | - | 47 | 0 | ok |
+| decomp/include/minimap/TrafficRoadLaneTrack.h | - | 46 | 0 | ok |
+| decomp/include/minimap/TrafficRoadOverlay.h | - | 56 | 0 | ok |
+| decomp/include/minimap/TrafficRoadSelector.h | - | 160 | 0 | ok |
+| decomp/include/minimap/TrafficSlotPool.h | - | 48 | 0 | ok |
+| decomp/include/minimap/TrafficSplineEvalCache.h | - | 48 | 0 | ok |
+| decomp/include/minimap/TrafficSplineLaneTrack.h | - | 48 | 0 | ok |
+| decomp/include/minimap/TrafficTypes.h | - | 47 | 0 | ok |
+| decomp/include/minimap/TrafficVehiclePool.h | - | 47 | 0 | ok |
+| decomp/include/minimap/ZapLevel.h | - | 51 | 0 | ok |
+| decomp/include/network/AsyncNetUiReplay1Hop.h | - | 59 | 0 | ok |
+| decomp/include/network/CallbackTrackerList.h | - | 50 | 0 | ok |
+| decomp/include/network/INetBase.h | - | 55 | 0 | ok |
+| decomp/include/network/IOnlineErrorListener.h | - | 62 | 0 | ok |
+| decomp/include/network/IsTrivialDtor.h | - | 55 | 0 | ok |
+| decomp/include/network/MakeVec4f.h | - | 53 | 0 | ok |
+| decomp/include/network/MatchmakingScoreTracker.h | - | 47 | 0 | ok |
+| decomp/include/network/MatchmakingTelemetry.h | - | 47 | 0 | ok |
+| decomp/include/network/MoodLoadingOnlineError.h | - | 308 | 0 | ok |
+| decomp/include/network/NetBitStream.h | - | 46 | 0 | ok |
+| decomp/include/network/NetReplicatedBase.h | - | 46 | 0 | ok |
+| decomp/include/network/NetZSessionManager.h | - | 45 | 0 | ok |
+| decomp/include/network/NetworkEvent.h | - | 50 | 0 | ok |
+| decomp/include/network/NetworkEventSNO.h | - | 65 | 0 | ok |
+| decomp/include/network/NetworkPackets.h | - | 51 | 0 | ok |
+| decomp/include/network/NetworkPlayerDirectory.h | - | 49 | 0 | ok |
+| decomp/include/network/NetworkSmallLeaves.h | - | 53 | 0 | ok |
+| decomp/include/network/NetzNetworkController.h | - | 50 | 0 | ok |
+| decomp/include/network/ObjPtrHandle.h | - | 47 | 0 | ok |
+| decomp/include/network/OnlineDialogOverlay.h | - | 61 | 0 | ok |
+| decomp/include/network/OnlineSessionBase.h | - | 133 | 0 | ok |
+| decomp/include/network/OrbitStringOnlineAccess.h | - | 153 | 0 | ok |
+| decomp/include/network/PartyBusManager.h | - | 48 | 0 | ok |
+| decomp/include/network/SNVMgrCalls.h | - | 51 | 0 | ok |
+| decomp/include/network/ScriptedBuffer.h | - | 55 | 0 | ok |
+| decomp/include/network/SlrrTable.h | - | 53 | 0 | ok |
+| decomp/include/network/SnoSnvManagers.h | - | 68 | 0 | ok |
+| decomp/include/network/SnvMgrLeaves.h | - | 57 | 0 | ok |
+| decomp/include/network/TrafficNoMansLand.h | - | 58 | 0 | ok |
+| decomp/include/profile/ControlRemapper.h | - | 49 | 0 | ok |
+| decomp/include/profile/InputControlSetManager.h | - | 56 | 0 | ok |
+| decomp/include/profile/InputControlSetTypes.h | - | 56 | 0 | ok |
+| decomp/include/profile/InputControlSets.h | - | 76 | 0 | ok |
+| decomp/include/profile/InputControlSlot.h | - | 61 | 0 | ok |
+| decomp/include/profile/ProfileBlob.h | - | 53 | 0 | ok |
+| decomp/include/profile/ProfileExt.h | - | 258 | 0 | ok |
+| decomp/include/profile/ProfileManager.h | - | 250 | 0 | ok |
+| decomp/include/profile/ProfileManagerRecord.h | - | 125 | 0 | ok |
+| decomp/include/profile/ProfilePath.h | - | 49 | 0 | ok |
+| decomp/include/profile/ProfileSection7.h | - | 47 | 0 | ok |
+| decomp/include/profile/ProfileStatistics.h | - | 48 | 0 | ok |
+| decomp/include/profile/ProfileStatisticsBlocks.h | - | 49 | 0 | ok |
+| decomp/include/profile/ProfileTaskLeaves.h | - | 117 | 0 | ok |
+| decomp/include/render/D3D9BufferViews.h | - | 49 | 0 | ok |
+| decomp/include/render/D3D9Device.h | - | 53 | 0 | ok |
+| decomp/include/render/D3D9EffectLeaves.h | - | 52 | 0 | ok |
+| decomp/include/render/D3D9Profiler.h | - | 54 | 0 | ok |
+| decomp/include/render/D3D9RecyclePoolOps.h | - | 54 | 0 | ok |
+| decomp/include/render/D3D9StateAndDisplayModes.h | - | 75 | 0 | ok |
+| decomp/include/render/D3D9StateCaches.h | - | 58 | 0 | ok |
+| decomp/include/render/D3D9TextureAndVertexDecl.h | - | 60 | 0 | ok |
+| decomp/include/render/DynamicMeshFillCallbackRef.h | - | 49 | 0 | ok |
+| decomp/include/render/EnvironmentLightingState.h | - | 53 | 0 | ok |
+| decomp/include/render/GraphicsGlobals.h | - | 53 | 0 | ok |
+| decomp/include/render/GraphicsManagerCore.h | - | 68 | 0 | ok |
+| decomp/include/render/GraphicsManagerService.h | - | 47 | 0 | ok |
+| decomp/include/render/GraphicsResourceMgr.h | - | 67 | 0 | ok |
+| decomp/include/render/ImposterViewport.h | - | 55 | 0 | ok |
+| decomp/include/render/LodThresholdTable.h | - | 56 | 0 | ok |
+| decomp/include/render/MdxnWrapper.h | - | 54 | 0 | ok |
+| decomp/include/render/MeshSubmission.h | - | 55 | 0 | ok |
+| decomp/include/render/PlaneSet6.h | - | 53 | 0 | ok |
+| decomp/include/render/RenderD3DGeometry.h | - | 60 | 0 | ok |
+| decomp/include/render/RenderD3dLeaves.h | - | 106 | 0 | ok |
+| decomp/include/render/RenderFrameCounter.h | - | 49 | 0 | ok |
+| decomp/include/render/RenderSmallLeaves.h | - | 55 | 0 | ok |
+| decomp/include/render/RenderStateStack.h | - | 45 | 0 | ok |
+| decomp/include/render/RenderView.h | - | 50 | 0 | ok |
+| decomp/include/render/RendererMathParams.h | - | 62 | 0 | ok |
+| decomp/include/render/ResourceManagerService.h | - | 65 | 0 | ok |
+| decomp/include/render/ResourceObjectPoolOwner.h | - | 63 | 0 | ok |
+| decomp/include/render/ResourcePendingRefCount.h | - | 53 | 0 | ok |
+| decomp/include/render/ResourceSlotNode.h | - | 55 | 0 | ok |
+| decomp/include/render/SceneRenderView.h | - | 82 | 0 | ok |
+| decomp/include/render/ShaderParamBlock.h | - | 68 | 0 | ok |
+| decomp/include/render/ShaderParamKey.h | - | 65 | 0 | ok |
+| decomp/include/render/ShiftBuildScheduler.h | - | 53 | 0 | ok |
+| decomp/include/render/ShiftRenderState.h | - | 58 | 0 | ok |
+| decomp/include/render/ShiftSceneSnapshot.h | - | 56 | 0 | ok |
+| decomp/include/render/SkidmarkRibbon.h | - | 60 | 0 | ok |
+| decomp/include/render/SkyCloudsRenderer.h | - | 58 | 0 | ok |
+| decomp/include/render/Vec4Ex.h | - | 61 | 0 | ok |
+| decomp/include/render/ViewportAndShiftQueries.h | - | 62 | 0 | ok |
+| decomp/include/replay/CollisionBodyData.h | - | 59 | 0 | ok |
+| decomp/include/replay/DirectorShot.h | - | 58 | 0 | ok |
+| decomp/include/replay/FilmDirectorUI.h | - | 81 | 0 | ok |
+| decomp/include/replay/ReplayCamera.h | - | 56 | 0 | ok |
+| decomp/include/replay/ReplayCloudUploader.h | - | 60 | 0 | ok |
+| decomp/include/replay/ReplayCollisionSubstruct.h | - | 57 | 0 | ok |
+| decomp/include/replay/ReplayCore.h | - | 54 | 0 | ok |
+| decomp/include/replay/ReplayDirectorLeaves.h | - | 116 | 0 | ok |
+| decomp/include/replay/ReplayEventEnvelope.h | - | 56 | 0 | ok |
+| decomp/include/replay/ReplayGameState.h | - | 87 | 0 | ok |
+| decomp/include/replay/ReplayLeaves.h | - | 98 | 0 | ok |
+| decomp/include/replay/ReplayPackedTypes.h | - | 57 | 0 | ok |
+| decomp/include/replay/ReplaySaveBuffer.h | - | 56 | 0 | ok |
+| decomp/include/replay/ReplaySpoolerSnap.h | - | 104 | 0 | ok |
+| decomp/include/replay/ReplayStream.h | - | 69 | 0 | ok |
+| decomp/include/replay/ReplayStreamHeader.h | - | 54 | 0 | ok |
+| decomp/include/replay/ReplaySystem.h | - | 66 | 0 | ok |
+| decomp/include/replay/ReplaySystemCalls.h | - | 52 | 0 | ok |
+| decomp/include/replay/ReplaySystemLeaves.h | - | 101 | 0 | ok |
+| decomp/include/replay/ReplayUiPlayerLeaves.h | - | 65 | 0 | ok |
+| decomp/include/replay/ReplayVehicle.h | - | 72 | 0 | ok |
+| decomp/include/replay/ReplayVehicleEffects.h | - | 61 | 0 | ok |
+| decomp/include/replay/ReplayVehicleLeaves.h | - | 74 | 0 | ok |
+| decomp/include/scoring/DriftScoring.h | - | 66 | 0 | ok |
+| decomp/include/scoring/EvidenceBoardPrompt.h | - | 65 | 0 | ok |
+| decomp/include/scoring/EvidenceBoardSubB.h | - | 67 | 0 | ok |
+| decomp/include/scoring/FlowStateHelpers.h | - | 75 | 0 | ok |
+| decomp/include/scoring/FlowStatesScoring.h | - | 162 | 0 | ok |
+| decomp/include/scoring/FlowStatesTail.h | - | 108 | 0 | ok |
+| decomp/include/scoring/GameModeManager.h | - | 69 | 0 | ok |
+| decomp/include/scoring/PlayerGamePlay.h | - | 64 | 0 | ok |
+| decomp/include/scoring/ScoringProfileReplaySmallLeaves.h | - | 80 | 0 | ok |
+| decomp/include/scoring/ScoringSystemStunts.h | - | 144 | 0 | ok |
+| decomp/include/scoring/StatVariant.h | - | 52 | 0 | ok |
+| decomp/include/ui/CallbackTrackerList.h | - | 57 | 0 | ok |
+| decomp/include/ui/DebugFontManager.h | - | 60 | 0 | ok |
+| decomp/include/ui/DialogStringIds.h | - | 52 | 0 | ok |
+| decomp/include/ui/FixedEventQueue.h | - | 55 | 0 | ok |
+| decomp/include/ui/FrontendMenuManager.h | - | 110 | 0 | ok |
+| decomp/include/ui/FrontendOverlayManager.h | - | 51 | 0 | ok |
+| decomp/include/ui/FrontendSingleplayerHud.h | - | 116 | 0 | ok |
+| decomp/include/ui/GarageFrontend.h | - | 129 | 0 | ok |
+| decomp/include/ui/GarageManager.h | - | 58 | 0 | ok |
+| decomp/include/ui/GarageVehiclesScreen.h | - | 52 | 0 | ok |
+| decomp/include/ui/HudMenuVars.h | - | 56 | 0 | ok |
+| decomp/include/ui/HudUnlockItems.h | - | 53 | 0 | ok |
+| decomp/include/ui/MenuControllerOps.h | - | 117 | 0 | ok |
+| decomp/include/ui/MenuScreen.h | - | 52 | 0 | ok |
+| decomp/include/ui/MmDkMath.h | - | 56 | 0 | ok |
+| decomp/include/ui/MmDkMenuController.h | - | 123 | 0 | ok |
+| decomp/include/ui/MmDkRenderViewport.h | - | 54 | 0 | ok |
+| decomp/include/ui/MmDkResourceManager.h | - | 51 | 0 | ok |
+| decomp/include/ui/MmDkUiHelpers.h | - | 60 | 0 | ok |
+| decomp/include/ui/MmDkVarTable.h | - | 54 | 0 | ok |
+| decomp/include/ui/MultiplayerOnlineHud.h | - | 136 | 0 | ok |
+| decomp/include/ui/PauseMenuState.h | - | 51 | 0 | ok |
+| decomp/include/ui/PreviewIcons.h | - | 56 | 0 | ok |
+| decomp/include/ui/ProfileStatsDisplay.h | - | 56 | 0 | ok |
+| decomp/include/ui/SingleplayerHudOnline.h | - | 125 | 0 | ok |
+| decomp/include/ui/TextureSlot.h | - | 60 | 0 | ok |
+| decomp/include/ui/UiFontDialog.h | - | 126 | 0 | ok |
+| decomp/include/ui/UiHudLeaves.h | - | 107 | 0 | ok |
+| decomp/include/ui/UiHudLeavesW8B.h | - | 50 | 0 | ok |
+| decomp/include/ui/UiScreensLeaves.h | - | 155 | 0 | ok |
+| decomp/include/ui/UiTextAndAtlas.h | - | 139 | 0 | ok |
+| decomp/include/ui/UiTextCopy.h | - | 53 | 0 | ok |
+| decomp/include/ui/UiTextFormat.h | - | 52 | 0 | ok |
+| decomp/include/ui/WorldMarkerRenderer.h | - | 52 | 0 | ok |
+| decomp/include/ui/ZapVehiclePreviewInfo.h | - | 50 | 0 | ok |
+| decomp/include/vehicle/ActiveVehicleListNode.h | - | 53 | 0 | ok |
+| decomp/include/vehicle/BitFlags16.h | - | 54 | 0 | ok |
+| decomp/include/vehicle/CharacterOccupantModelMgr.h | - | 55 | 0 | ok |
+| decomp/include/vehicle/CollisionSystem.h | - | 57 | 0 | ok |
+| decomp/include/vehicle/DeleteVehicleList.h | - | 59 | 0 | ok |
+| decomp/include/vehicle/DrivingTrackers.h | - | 57 | 0 | ok |
+| decomp/include/vehicle/DynamicVehicleActor.h | - | 56 | 0 | ok |
+| decomp/include/vehicle/DynamicVehicleActorLeavesP2.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/FelonyAndVehicle.h | - | 69 | 0 | ok |
+| decomp/include/vehicle/FelonyEventsLists.h | - | 92 | 0 | ok |
+| decomp/include/vehicle/GameVehicleCore.h | - | 77 | 0 | ok |
+| decomp/include/vehicle/GameVehicleExt.h | - | 91 | 0 | ok |
+| decomp/include/vehicle/GameVehicleHandle.h | - | 56 | 0 | ok |
+| decomp/include/vehicle/GameVehicleKinematics.h | - | 196 | 0 | ok |
+| decomp/include/vehicle/GameVehicleLeaves.h | - | 61 | 0 | ok |
+| decomp/include/vehicle/GameVehicleLeavesP2.h | - | 77 | 0 | ok |
+| decomp/include/vehicle/GameVehicleTuningOverrides.h | - | 54 | 0 | ok |
+| decomp/include/vehicle/LaneTrackData.h | - | 59 | 0 | ok |
+| decomp/include/vehicle/LaneTrackDataService.h | - | 55 | 0 | ok |
+| decomp/include/vehicle/LaneTrackTrajectory.h | - | 187 | 0 | ok |
+| decomp/include/vehicle/PhysicsVehicleCalls.h | - | 51 | 0 | ok |
+| decomp/include/vehicle/PhysicsVehicleHandle.h | - | 56 | 0 | ok |
+| decomp/include/vehicle/PlayerAnalysisFelony.h | - | 97 | 0 | ok |
+| decomp/include/vehicle/PodVehicleHandle.h | - | 67 | 0 | ok |
+| decomp/include/vehicle/TrackedNearbyVehicleSet.h | - | 67 | 0 | ok |
+| decomp/include/vehicle/TrafficAndPanelQueries.h | - | 58 | 0 | ok |
+| decomp/include/vehicle/TrafficAvoidanceManager.h | - | 58 | 0 | ok |
+| decomp/include/vehicle/TrafficAvoidanceMaps.h | - | 57 | 0 | ok |
+| decomp/include/vehicle/TrafficEvent.h | - | 59 | 0 | ok |
+| decomp/include/vehicle/TrafficEventConfig.h | - | 71 | 0 | ok |
+| decomp/include/vehicle/TrafficEventSpawnerBase.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/TrafficEventsManager.h | - | 62 | 0 | ok |
+| decomp/include/vehicle/TrafficSpooler.h | - | 90 | 0 | ok |
+| decomp/include/vehicle/TrafficSpoolerLeaves.h | - | 84 | 0 | ok |
+| decomp/include/vehicle/TrafficSpoolerSupport.h | - | 106 | 0 | ok |
+| decomp/include/vehicle/TrailerPath.h | - | 58 | 0 | ok |
+| decomp/include/vehicle/TrajectoryHandles.h | - | 52 | 0 | ok |
+| decomp/include/vehicle/TrajectoryVector.h | - | 56 | 0 | ok |
+| decomp/include/vehicle/Vehicle1Hop.h | - | 85 | 0 | ok |
+| decomp/include/vehicle/VehicleActorsLeaves.h | - | 139 | 0 | ok |
+| decomp/include/vehicle/VehicleCarrierControlProxy.h | - | 57 | 0 | ok |
+| decomp/include/vehicle/VehicleCollisionConfig.h | - | 105 | 0 | ok |
+| decomp/include/vehicle/VehicleCollisionEvent.h | - | 62 | 0 | ok |
+| decomp/include/vehicle/VehicleContainersLeaves.h | - | 65 | 0 | ok |
+| decomp/include/vehicle/VehicleControlAndCallbacks.h | - | 60 | 0 | ok |
+| decomp/include/vehicle/VehicleDeformLeaves.h | - | 75 | 0 | ok |
+| decomp/include/vehicle/VehicleDeformSnapshot.h | - | 63 | 0 | ok |
+| decomp/include/vehicle/VehicleDynamicsHandle.h | - | 59 | 0 | ok |
+| decomp/include/vehicle/VehicleDynamicsLeaves.h | - | 64 | 0 | ok |
+| decomp/include/vehicle/VehicleHandle.h | - | 61 | 0 | ok |
+| decomp/include/vehicle/VehicleLightsComponent.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/VehicleLodSlot.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/VehicleManagerLeaves.h | - | 118 | 0 | ok |
+| decomp/include/vehicle/VehiclePhysicsPartsCore.h | - | 61 | 0 | ok |
+| decomp/include/vehicle/VehiclePoolRouteLeaves.h | - | 75 | 0 | ok |
+| decomp/include/vehicle/VehiclePowertrain.h | - | 62 | 0 | ok |
+| decomp/include/vehicle/VehicleProvider.h | - | 56 | 0 | ok |
+| decomp/include/vehicle/VehiclePulseOverlayComponent.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/VehicleRenderAiMathLeaves.h | - | 67 | 0 | ok |
+| decomp/include/vehicle/VehicleRenderDamageComponent.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/VehicleShadowInstance.h | - | 66 | 0 | ok |
+| decomp/include/vehicle/VehicleSimArbiter.h | - | 161 | 0 | ok |
+| decomp/include/vehicle/VehicleSmallLeaves.h | - | 60 | 0 | ok |
+| decomp/include/vehicle/VehicleSpatialGridLeaves.h | - | 60 | 0 | ok |
+| decomp/include/vehicle/VehicleSpecMathCore.h | - | 77 | 0 | ok |
+| decomp/include/vehicle/VehicleSpecVsct.h | - | 61 | 0 | ok |
+| decomp/include/vehicle/VehicleSwapLeaves.h | - | 70 | 0 | ok |
+| decomp/include/vehicle/VehicleTrailComponent.h | - | 59 | 0 | ok |
+| decomp/include/vehicle/VehicleTrailLeaves.h | - | 62 | 0 | ok |
+| decomp/include/vehicle/VehicleTrajectoryBuffer.h | - | 122 | 0 | ok |
+| decomp/include/vehicle/VehicleWatchSettings.h | - | 59 | 0 | ok |
+| decomp/include/world/AmbienceProviders.h | - | 62 | 0 | ok |
+| decomp/include/world/AnimatedPropHandle.h | - | 55 | 0 | ok |
+| decomp/include/world/AnimatedPropManager.h | - | 60 | 0 | ok |
+| decomp/include/world/AnodChunk.h | - | 64 | 0 | ok |
+| decomp/include/world/AnodProvider.h | - | 70 | 0 | ok |
+| decomp/include/world/AudioResourceInterfaces.h | - | 70 | 0 | ok |
+| decomp/include/world/BallisticPropFragment.h | - | 70 | 0 | ok |
+| decomp/include/world/BillProvider.h | - | 75 | 0 | ok |
+| decomp/include/world/BillboardManager.h | - | 62 | 0 | ok |
+| decomp/include/world/CharacterAndTerrainQueries.h | - | 72 | 0 | ok |
+| decomp/include/world/CharacterEntitySpooler.h | - | 71 | 0 | ok |
+| decomp/include/world/ChunkProvidersAsync.h | - | 133 | 0 | ok |
+| decomp/include/world/ChunkProvidersAudio.h | - | 169 | 0 | ok |
+| decomp/include/world/ChunkProvidersPropBill.h | - | 372 | 0 | ok |
+| decomp/include/world/ChunkReader.h | - | 60 | 0 | ok |
+| decomp/include/world/ChunkResourceInterfaces.h | - | 60 | 0 | ok |
+| decomp/include/world/CreditsChunkLoader.h | - | 56 | 0 | ok |
+| decomp/include/world/DynamicAtrdSpatialGrid.h | - | 60 | 0 | ok |
+| decomp/include/world/FChunkRequestFlags.h | - | 64 | 0 | ok |
+| decomp/include/world/HinfPropSystem.h | - | 132 | 0 | ok |
+| decomp/include/world/IPropSmashCallback.h | - | 50 | 0 | ok |
+| decomp/include/world/LevelChunkLoader.h | - | 52 | 0 | ok |
+| decomp/include/world/NonTrivialPtrArg.h | - | 55 | 0 | ok |
+| decomp/include/world/OrphanageAssist.h | - | 130 | 0 | ok |
+| decomp/include/world/PedestrianEvalScratch.h | - | 55 | 0 | ok |
+| decomp/include/world/PhysicsFragmentPool.h | - | 56 | 0 | ok |
+| decomp/include/world/PhysicsWorld.h | - | 55 | 0 | ok |
+| decomp/include/world/PropFragmentCommon.h | - | 58 | 0 | ok |
+| decomp/include/world/PropFragmentManager.h | - | 69 | 0 | ok |
+| decomp/include/world/PropMatrix.h | - | 60 | 0 | ok |
+| decomp/include/world/PropProvider.h | - | 64 | 0 | ok |
+| decomp/include/world/PropResource.h | - | 59 | 0 | ok |
+| decomp/include/world/PropSmashContext.h | - | 67 | 0 | ok |
+| decomp/include/world/PropSpawnParams.h | - | 69 | 0 | ok |
+| decomp/include/world/PropTypeOverrides.h | - | 62 | 0 | ok |
+| decomp/include/world/PropTypeProxyClass.h | - | 66 | 0 | ok |
+| decomp/include/world/PropTypeProxyStruct.h | - | 61 | 0 | ok |
+| decomp/include/world/PropVector.h | - | 67 | 0 | ok |
+| decomp/include/world/RenderListSentinel.h | - | 68 | 0 | ok |
+| decomp/include/world/ResourceRegistry.h | - | 67 | 0 | ok |
+| decomp/include/world/ResourceRegistryLayout.h | - | 66 | 0 | ok |
+| decomp/include/world/RuntimePropFragments.h | - | 158 | 0 | ok |
+| decomp/include/world/RuntimePropHandle.h | - | 63 | 0 | ok |
+| decomp/include/world/RuntimePropLinks.h | - | 63 | 0 | ok |
+| decomp/include/world/SceneModelLeaves.h | - | 63 | 0 | ok |
+| decomp/include/world/ShiftSceneTracking.h | - | 59 | 0 | ok |
+| decomp/include/world/ShiftTerrainManager.h | - | 61 | 0 | ok |
+| decomp/include/world/SkyDomeAnimatedProp.h | - | 144 | 0 | ok |
+| decomp/include/world/SpatialRoadProxy.h | - | 64 | 0 | ok |
+| decomp/include/world/SpolProvider.h | - | 61 | 0 | ok |
+| decomp/include/world/SpoolAsyncIoJob.h | - | 59 | 0 | ok |
+| decomp/include/world/SpoolCentrePos.h | - | 57 | 0 | ok |
+| decomp/include/world/StaticPropInstance.h | - | 61 | 0 | ok |
+| decomp/include/world/StreamingJobs.h | - | 64 | 0 | ok |
+| decomp/include/world/WorldCutsceneFx1Hop.h | - | 73 | 0 | ok |
+| decomp/include/world/WorldLightmap.h | - | 69 | 0 | ok |
+| decomp/include/world/WorldSectorPool.h | - | 81 | 0 | ok |
+| decomp/include/world/WorldSmallLeaves.h | - | 78 | 0 | ok |
+| decomp/include/world/WorldStreaming.h | - | 133 | 0 | ok |
+| decomp/include/zap/AbilityLeaves.h | - | 69 | 0 | ok |
+| decomp/include/zap/AsymmetricFloatFilter.h | - | 63 | 0 | ok |
+| decomp/include/zap/CityLockAutoPilot.h | - | 89 | 0 | ok |
+| decomp/include/zap/FixedList.h | - | 66 | 0 | ok |
+| decomp/include/zap/GhostCarLeaves.h | - | 77 | 0 | ok |
+| decomp/include/zap/IZapTransitionTaskBase.h | - | 66 | 0 | ok |
+| decomp/include/zap/IntrusiveCallbackNode.h | - | 70 | 0 | ok |
+| decomp/include/zap/PlayerVehicleMgrLeaves.h | - | 76 | 0 | ok |
+| decomp/include/zap/PlayerZapController.h | - | 83 | 0 | ok |
+| decomp/include/zap/ZapAttackShield.h | - | 69 | 0 | ok |
+| decomp/include/zap/ZapAutoPilot.h | - | 60 | 0 | ok |
+| decomp/include/zap/ZapCallbackMgr.h | - | 65 | 0 | ok |
+| decomp/include/zap/ZapCamera.h | - | 60 | 0 | ok |
+| decomp/include/zap/ZapCameraCtrls.h | - | 67 | 0 | ok |
+| decomp/include/zap/ZapCameraHandle.h | - | 57 | 0 | ok |
+| decomp/include/zap/ZapComponentBase.h | - | 60 | 0 | ok |
+| decomp/include/zap/ZapControllerBandLeaves.h | - | 80 | 0 | ok |
+| decomp/include/zap/ZapControllerLeaves.h | - | 62 | 0 | ok |
+| decomp/include/zap/ZapCore.h | - | 65 | 0 | ok |
+| decomp/include/zap/ZapCoreExtended.h | - | 118 | 0 | ok |
+| decomp/include/zap/ZapEventDispatcher.h | - | 63 | 0 | ok |
+| decomp/include/zap/ZapEventsTasks.h | - | 81 | 0 | ok |
+| decomp/include/zap/ZapFacadeLeaves.h | - | 69 | 0 | ok |
+| decomp/include/zap/ZapGameplay1Hop.h | - | 80 | 0 | ok |
+| decomp/include/zap/ZapHelperTypes.h | - | 70 | 0 | ok |
+| decomp/include/zap/ZapInputController.h | - | 76 | 0 | ok |
+| decomp/include/zap/ZapLevelConstants.h | - | 65 | 0 | ok |
+| decomp/include/zap/ZapLevelSettings.h | - | 62 | 0 | ok |
+| decomp/include/zap/ZapListsSettings.h | - | 78 | 0 | ok |
+| decomp/include/zap/ZapMathSettingsLeaves.h | - | 81 | 0 | ok |
+| decomp/include/zap/ZapSelectorSpawn.h | - | 87 | 0 | ok |
+| decomp/include/zap/ZapSettings.h | - | 62 | 0 | ok |
+| decomp/include/zap/ZapShieldZoneMgr.h | - | 62 | 0 | ok |
+| decomp/include/zap/ZapState.h | - | 79 | 0 | ok |
+| decomp/include/zap/ZapTransitionEnterL0.h | - | 102 | 0 | ok |
+| decomp/include/zap/ZapVec4Helpers.h | - | 58 | 0 | ok |
+| decomp/include/zap/ZapVehiclePool.h | - | 61 | 0 | ok |
+| decomp/include/zap/ZapVisualComponent.h | - | 64 | 0 | ok |
+| decomp/include/zap/ZapVisualController.h | - | 76 | 0 | ok |
+| decomp/src/ai/ai_path_manager_stuck.cpp | 438 | 415 | 0 | ok |
+| decomp/src/ai/ai_small_leaves.cpp | 194 | 167 | 0 | ok |
+| decomp/src/ai/ai_vehicle_pathfinder.cpp | 454 | 421 | 0 | ok |
+| decomp/src/ai/ai_vehicle_traffic_leaves.cpp | 83 | 82 | 0 | ok |
+| decomp/src/audio/audio_manager.cpp | 111 | 102 | 0 | ok |
+| decomp/src/audio/audio_small_leaves.cpp | 404 | 324 | 0 | ok |
+| decomp/src/audio/audio_subsystems.cpp | 188 | 163 | 0 | ok |
+| decomp/src/audio/commentary_event_accessors.cpp | 121 | 123 | 0 | ok |
+| decomp/src/audio/commentary_liab_leaves.cpp | 124 | 121 | 0 | ok |
+| decomp/src/audio/commentary_manager_core.cpp | 159 | 144 | 0 | ok |
+| decomp/src/audio/dialogs_leaderboard_oneshot.cpp | 158 | 143 | 0 | ok |
+| decomp/src/audio/particle_sound_median.cpp | 159 | 152 | 0 | ok |
+| decomp/src/audio/sim120hz_audio_bridge.cpp | 461 | 443 | 0 | ok |
+| decomp/src/audio/speech_particle_commentary.cpp | 206 | 190 | 1 | ok |
+| decomp/src/camera/camera.cpp | 154 | 139 | 0 | ok |
+| decomp/src/camera/camera_controller_scene.cpp | 100 | 84 | 0 | ok |
+| decomp/src/camera/camera_scene_cross_tu.cpp | 69 | 65 | 0 | ok |
+| decomp/src/camera/camera_system.cpp | 91 | 83 | 0 | ok |
+| decomp/src/citylock/citylock_active_barrier.cpp | 107 | 108 | 0 | ok |
+| decomp/src/citylock/citylock_barrier_builder.cpp | 110 | 109 | 0 | ok |
+| decomp/src/citylock/citylock_barriers.cpp | 211 | 191 | 0 | ok |
+| decomp/src/citylock/route_arrow_array.cpp | 110 | 105 | 0 | ok |
+| decomp/src/citylock/route_arrows_tracking.cpp | 153 | 135 | 0 | ok |
+| decomp/src/cockpit/cockpit_occupant.cpp | 136 | 117 | 0 | ok |
+| decomp/src/cockpit/pedestrian_accessories.cpp | 72 | 70 | 0 | ok |
+| decomp/src/common/chunk_rng_str_leaves.cpp | 68 | 68 | 0 | ok |
+| decomp/src/common/chunk_str_math_leaves.cpp | 148 | 141 | 0 | ok |
+| decomp/src/common/core_flow_cutscene_leaves.cpp | 120 | 103 | 0 | ok |
+| decomp/src/common/core_math_1hop.cpp | 71 | 69 | 0 | ok |
+| decomp/src/common/core_math_band_leaves.cpp | 89 | 78 | 0 | ok |
+| decomp/src/common/core_math_leaves.cpp | 144 | 137 | 0 | ok |
+| decomp/src/common/core_utils_leaves.cpp | 179 | 169 | 0 | ok |
+| decomp/src/common/lua_cb_race_infra_leaves.cpp | 90 | 78 | 0 | ok |
+| decomp/src/common/mat4_identity_leaf.cpp | 56 | 59 | 0 | ok |
+| decomp/src/common/misc_high_fanin_leaves.cpp | 140 | 137 | 0 | ok |
+| decomp/src/common/non_icf_stubs_leaves.cpp | 124 | 122 | 0 | ok |
+| decomp/src/common/vcall_two_hop_leaves.cpp | 67 | 69 | 0 | ok |
+| decomp/src/common/zlib_core_leaves.cpp | 87 | 81 | 0 | ok |
+| decomp/src/core/calibration_core.cpp | 123 | 117 | 0 | ok |
+| decomp/src/core/core_input_scheduler_leaves.cpp | 99 | 87 | 0 | ok |
+| decomp/src/core/engine_service_trivial_dtors.cpp | 502 | 498 | 0 | ok |
+| decomp/src/core/gear_core.cpp | 114 | 94 | 0 | ok |
+| decomp/src/core/vehicle_shadow_engine_slots.cpp | 589 | 554 | 0 | ok |
+| decomp/src/cutscene/cutscene_director_audio.cpp | 171 | 150 | 0 | ok |
+| decomp/src/cutscene/cutscene_track_core.cpp | 175 | 154 | 0 | ok |
+| decomp/src/cutscene/cutscene_track_types.cpp | 175 | 155 | 0 | ok |
+| decomp/src/fx/dynamic_light_pool.cpp | 134 | 121 | 0 | ok |
+| decomp/src/fx/particle_explosions.cpp | 199 | 172 | 0 | ok |
+| decomp/src/fx/shift_input_particle_leaves.cpp | 111 | 109 | 0 | ok |
+| decomp/src/lua/lua_host.cpp | 107 | 94 | 3 | ok |
+| decomp/src/lua/lua_markers_props.cpp | 130 | 111 | 0 | ok |
+| decomp/src/lua/lua_modules_felony_shop.cpp | 130 | 111 | 0 | ok |
+| decomp/src/lua/lua_race_atlas_modules.cpp | 182 | 155 | 0 | ok |
+| decomp/src/lua/lua_spawn_routes_modules.cpp | 202 | 180 | 0 | ok |
+| decomp/src/lua/lua_spool_props_modules.cpp | 142 | 117 | 1 | ok |
+| decomp/src/minimap/minimap_citylock_zap_small_leaves.cpp | 72 | 67 | 0 | ok |
+| decomp/src/minimap/minimap_marker_manager.cpp | 156 | 129 | 0 | ok |
+| decomp/src/minimap/minimap_mspace.cpp | 164 | 143 | 0 | ok |
+| decomp/src/minimap/pip_civilian_traffic.cpp | 200 | 180 | 0 | ok |
+| decomp/src/minimap/traffic_lane_movie.cpp | 158 | 138 | 0 | ok |
+| decomp/src/minimap/traffic_lane_reset.cpp | 125 | 122 | 0 | ok |
+| decomp/src/minimap/traffic_road_selector.cpp | 234 | 212 | 0 | ok |
+| decomp/src/network/async_net_ui_replay_1hop.cpp | 74 | 67 | 0 | ok |
+| decomp/src/network/mood_loading_online_error.cpp | 408 | 373 | 0 | ok |
+| decomp/src/network/network_event_sno.cpp | 146 | 122 | 0 | ok |
+| decomp/src/network/network_small_leaves.cpp | 89 | 79 | 0 | ok |
+| decomp/src/network/online_session_base.cpp | 159 | 145 | 0 | ok |
+| decomp/src/network/orbit_string_online_access.cpp | 204 | 183 | 0 | ok |
+| decomp/src/network/party_bus_manager.cpp | 77 | 72 | 0 | ok |
+| decomp/src/network/sno_snv_managers.cpp | 118 | 104 | 0 | ok |
+| decomp/src/network/snv_mgr_leaves.cpp | 69 | 64 | 0 | ok |
+| decomp/src/network/snv_vehicle.cpp | 83 | 73 | 0 | ok |
+| decomp/src/network/traffic_event_ids.cpp | 85 | 75 | 0 | ok |
+| decomp/src/profile/input_control_sets.cpp | 130 | 98 | 2 | ok |
+| decomp/src/profile/profile_device_task.cpp | 253 | 247 | 0 | ok |
+| decomp/src/profile/profile_ext.cpp | 472 | 415 | 2 | ok |
+| decomp/src/profile/profile_manager.cpp | 302 | 286 | 0 | ok |
+| decomp/src/profile/profile_task_leaves.cpp | 123 | 122 | 0 | ok |
+| decomp/src/render/d3d9_primitive_type.cpp | 68 | 69 | 0 | ok |
+| decomp/src/render/d3d9_profiler.cpp | 66 | 61 | 0 | ok |
+| decomp/src/render/d3d9_recycle_pool_ops.cpp | 70 | 64 | 0 | ok |
+| decomp/src/render/d3d9_state_and_display_modes.cpp | 126 | 120 | 0 | ok |
+| decomp/src/render/d3d9_texture_and_vertex_decl.cpp | 70 | 62 | 0 | ok |
+| decomp/src/render/graphics_manager_core.cpp | 168 | 152 | 0 | ok |
+| decomp/src/render/graphics_resource_mgr.cpp | 169 | 158 | 0 | ok |
+| decomp/src/render/render_d3d_leaves.cpp | 143 | 135 | 0 | ok |
+| decomp/src/render/render_small_leaves.cpp | 105 | 89 | 0 | ok |
+| decomp/src/render/renderer_math_params.cpp | 126 | 115 | 0 | ok |
+| decomp/src/render/scene_render_view.cpp | 118 | 106 | 0 | ok |
+| decomp/src/replay/film_director_ui.cpp | 123 | 106 | 0 | ok |
+| decomp/src/replay/replay_core.cpp | 59 | 62 | 0 | ok |
+| decomp/src/replay/replay_director_leaves.cpp | 147 | 135 | 0 | ok |
+| decomp/src/replay/replay_game_state.cpp | 107 | 94 | 0 | ok |
+| decomp/src/replay/replay_gameplay_leaves.cpp | 144 | 142 | 0 | ok |
+| decomp/src/replay/replay_spooler_snap.cpp | 112 | 112 | 0 | ok |
+| decomp/src/replay/replay_stream.cpp | 108 | 90 | 0 | ok |
+| decomp/src/replay/replay_system.cpp | 89 | 85 | 0 | ok |
+| decomp/src/replay/replay_system_leaves.cpp | 114 | 128 | 0 | ok |
+| decomp/src/replay/replay_ui_player_leaves.cpp | 73 | 87 | 0 | ok |
+| decomp/src/replay/replay_vehicle.cpp | 102 | 92 | 0 | ok |
+| decomp/src/replay/replay_vehicle_leaves.cpp | 94 | 81 | 0 | ok |
+| decomp/src/scoring/flow_states_scoring.cpp | 220 | 186 | 0 | ok |
+| decomp/src/scoring/flow_states_tail.cpp | 141 | 127 | 0 | ok |
+| decomp/src/scoring/player_gameplay.cpp | 97 | 89 | 0 | ok |
+| decomp/src/scoring/scoring_profile_replay_small_leaves.cpp | 76 | 74 | 0 | ok |
+| decomp/src/ui/frontend_singleplayer_hud.cpp | 153 | 139 | 0 | ok |
+| decomp/src/ui/garage_frontend.cpp | 173 | 158 | 0 | ok |
+| decomp/src/ui/menu_controller_ops.cpp | 157 | 140 | 0 | ok |
+| decomp/src/ui/mmdk_math.cpp | 98 | 91 | 0 | ok |
+| decomp/src/ui/mmdk_menu_controller.cpp | 149 | 147 | 0 | ok |
+| decomp/src/ui/mmdk_ui_helpers.cpp | 83 | 82 | 0 | ok |
+| decomp/src/ui/multiplayer_online_hud.cpp | 162 | 146 | 0 | ok |
+| decomp/src/ui/singleplayer_hud_online.cpp | 197 | 187 | 0 | ok |
+| decomp/src/ui/ui_font_dialog.cpp | 174 | 401 | 0 | ok |
+| decomp/src/ui/ui_hud_leaves.cpp | 141 | 303 | 0 | ok |
+| decomp/src/ui/ui_hud_leaves_w8b.cpp | 114 | 157 | 0 | ok |
+| decomp/src/ui/ui_screens_leaves.cpp | 304 | 266 | 0 | ok |
+| decomp/src/ui/ui_text_and_atlas.cpp | 177 | 270 | 0 | ok |
+| decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp | 235 | 167 | 0 | ok |
+| decomp/src/vehicle/felony_events_lists.cpp | 206 | 117 | 0 | ok |
+| decomp/src/vehicle/felony_vehicle_core.cpp | 86 | 81 | 0 | ok |
+| decomp/src/vehicle/game_vehicle_core.cpp | 93 | 83 | 0 | ok |
+| decomp/src/vehicle/game_vehicle_ext.cpp | 141 | 122 | 0 | ok |
+| decomp/src/vehicle/game_vehicle_kinematics.cpp | 263 | 230 | 0 | ok |
+| decomp/src/vehicle/game_vehicle_leaves.cpp | 65 | 71 | 0 | ok |
+| decomp/src/vehicle/game_vehicle_leaves_p2.cpp | 106 | 88 | 0 | ok |
+| decomp/src/vehicle/lane_track_trajectory.cpp | 273 | 244 | 0 | ok |
+| decomp/src/vehicle/lane_track_trajectory_entries.cpp | 193 | 191 | 0 | ok |
+| decomp/src/vehicle/player_analysis_felony.cpp | 182 | 162 | 0 | ok |
+| decomp/src/vehicle/traffic_spooler_leaves.cpp | 134 | 126 | 0 | ok |
+| decomp/src/vehicle/vehicle_1hop.cpp | 101 | 86 | 0 | ok |
+| decomp/src/vehicle/vehicle_actors_leaves.cpp | 153 | 151 | 0 | ok |
+| decomp/src/vehicle/vehicle_containers_leaves.cpp | 162 | 148 | 0 | ok |
+| decomp/src/vehicle/vehicle_manager_leaves.cpp | 127 | 128 | 0 | ok |
+| decomp/src/vehicle/vehicle_pool_route_leaves.cpp | 86 | 73 | 0 | ok |
+| decomp/src/vehicle/vehicle_sim_anchor_getters.cpp | 159 | 163 | 0 | ok |
+| decomp/src/vehicle/vehicle_sim_arbiter.cpp | 208 | 188 | 0 | ok |
+| decomp/src/vehicle/vehicle_small_leaves.cpp | 134 | 110 | 0 | ok |
+| decomp/src/vehicle/vehicle_spatial_grid_leaves.cpp | 107 | 100 | 0 | ok |
+| decomp/src/vehicle/vehicle_spec_vsct.cpp | 120 | 109 | 0 | ok |
+| decomp/src/vehicle/vehicle_swap_leaves.cpp | 83 | 82 | 0 | ok |
+| decomp/src/world/assist_manager_ctor.cpp | 122 | 127 | 0 | ok |
+| decomp/src/world/atrd_record.cpp | 112 | 110 | 0 | ok |
+| decomp/src/world/chunk_providers_async.cpp | 182 | 161 | 0 | ok |
+| decomp/src/world/chunk_providers_audio.cpp | 211 | 187 | 0 | ok |
+| decomp/src/world/chunk_providers_prop_bill.cpp | 446 | 427 | 0 | ok |
+| decomp/src/world/hinf_prop_system.cpp | 179 | 156 | 0 | ok |
+| decomp/src/world/orphanage_assist.cpp | 170 | 153 | 0 | ok |
+| decomp/src/world/runtime_prop_fragments.cpp | 181 | 163 | 0 | ok |
+| decomp/src/world/skydome_animated_prop.cpp | 163 | 146 | 0 | ok |
+| decomp/src/world/speech_chunk_data.cpp | 156 | 162 | 0 | ok |
+| decomp/src/world/spool_package_capacity.cpp | 75 | 69 | 0 | ok |
+| decomp/src/world/world_cutscene_fx_1hop.cpp | 77 | 68 | 0 | ok |
+| decomp/src/world/world_small_leaves.cpp | 94 | 89 | 0 | ok |
+| decomp/src/world/world_streaming.cpp | 182 | 168 | 0 | ok |
+| decomp/src/zap/ability_leaves.cpp | 71 | 65 | 0 | ok |
+| decomp/src/zap/citylock_autopilot.cpp | 97 | 89 | 0 | ok |
+| decomp/src/zap/ghost_car_leaves.cpp | 80 | 75 | 0 | ok |
+| decomp/src/zap/player_vehicle_mgr_leaves.cpp | 72 | 68 | 0 | ok |
+| decomp/src/zap/player_zap_controller.cpp | 91 | 86 | 0 | ok |
+| decomp/src/zap/zap_attack_shield.cpp | 100 | 266 | 0 | ok |
+| decomp/src/zap/zap_camera_ctrls.cpp | 170 | 255 | 0 | ok |
+| decomp/src/zap/zap_controller_band_leaves.cpp | 105 | 186 | 0 | ok |
+| decomp/src/zap/zap_core.cpp | 236 | 181 | 0 | ok |
+| decomp/src/zap/zap_core_extended.cpp | 272 | 168 | 0 | ok |
+| decomp/src/zap/zap_events_tasks.cpp | 210 | 178 | 0 | ok |
+| decomp/src/zap/zap_facade_leaves.cpp | 136 | 165 | 0 | ok |
+| decomp/src/zap/zap_gameplay_1hop.cpp | 173 | 84 | 0 | ok |
+| decomp/src/zap/zap_input_controller.cpp | 84 | 79 | 0 | ok |
+| decomp/src/zap/zap_lists_settings.cpp | 93 | 83 | 0 | ok |
+| decomp/src/zap/zap_math_settings_leaves.cpp | 84 | 82 | 0 | ok |
+| decomp/src/zap/zap_selector_spawn.cpp | 97 | 93 | 0 | ok |
+| decomp/src/zap/zap_state.cpp | 85 | 72 | 0 | ok |
+| decomp/src/zap/zap_transition_enter_l0.cpp | 119 | 107 | 0 | ok |
+| decomp/src/zap/zap_transition_tasks_l5.cpp | 70 | 72 | 0 | ok |
+| decomp/src/zap/zap_visual_controller.cpp | 76 | 77 | 0 | ok |
+
+- decomp/src/audio/speech_particle_commentary.cpp — decomp/src/audio/speech_particle_commentary.cpp(130) C4996 'sscanf': This function or variable may be unsafe. Consider using sscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/lua/lua_host.cpp — decomp/src/lua/lua_host.cpp(82) C4996 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/lua/lua_host.cpp — decomp/src/lua/lua_host.cpp(254) C4996 'sscanf': This function or variable may be unsafe. Consider using sscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/lua/lua_host.cpp — decomp/src/lua/lua_host.cpp(312) C4996 'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/lua/lua_spool_props_modules.cpp — decomp/src/lua/lua_spool_props_modules.cpp(92) C4996 'sscanf': This function or variable may be unsafe. Consider using sscanf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/profile/input_control_sets.cpp — decomp/src/profile/input_control_sets.cpp(520) C4996 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/profile/input_control_sets.cpp — decomp/src/profile/input_control_sets.cpp(549) C4996 'fopen': This function or variable may be unsafe. Consider using fopen_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/profile/profile_ext.cpp — decomp/src/profile/profile_ext.cpp(36) C4996 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+- decomp/src/profile/profile_ext.cpp — decomp/src/profile/profile_ext.cpp(132) C4996 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+
+## Unresolved externals
+
+See report.json for reference sites, matched providers, and full object inventories.
+
+### import (269)
+
+- `??0AnimNameHash@@QAE@PBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC9380 AnimEventKey_InitFromString
+- `??0LaneTrackWorkerThread@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00922D10 ??0LaneTrackWorkerThread@@QAE@XZ
+- `??0MmDkCLocalize@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADBF20 MmDkCLocalize_Construct
+- `??0MmDkCResCamera3D@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADFD20 MmDkCResCamera3D_Construct
+- `??0MmDkCResCamera@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADF940 MmDkCResCamera_Construct
+- `??0MmDkCResData@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADFF60 MmDkCResData_Construct
+- `??0MmDkCResLight3D@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADFBF0 MmDkCResLight3D_Construct
+- `??0MmDkCResLines@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADCD40 MmDkCResLines_Construct
+- `??0MmDkCResMaterial@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADFE50 MmDkCResMaterial_Construct
+- `??0MmDkCResMesh2D@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADC5A0 MmDkCResMesh2D_Construct
+- `??0MmDkCResMesh3D@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADC370 MmDkCResMesh3D_Construct
+- `??0MmDkCResRenderTarget@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADFAE0 MmDkCResRenderTarget_Construct
+- `??0MmDkCResSound@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADC9E0 MmDkCResSound_Construct
+- `??0MmDkCResSpecialTexture@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADF460 MmDkCResSpecialTexture_Construct
+- `??0MmDkCResSprite@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AD8430 MmDkCResSprite_Construct
+- `??0MmDkCResStillImage@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADF010 MmDkCResStillImage_Construct
+- `??0MmDkCResText@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADC110 MmDkCResText_Construct
+- `??0MmDkCResVideo@@QAE@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADF5A0 MmDkCResVideo_Construct
+- `??0MmDkFontData@@QAE@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00ACDFB0 MmDkFontData_Construct
+- `??0MmDkIResBase@@QAE@PAX@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00AD60B0 MmDkIResBase_Construct
+- `??0OnlineInviteSessionDesc@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00957630 ??0OnlineInviteSessionDesc@@QAE@XZ
+- `??1GearDefaultAllocator@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CF5DA0 Gear_GearDefaultAllocator_Dtor
+- `??1GearFileOwnerA@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CFB730 Gear_GearFileOwnerA_Dtor
+- `??1GearObject004010D0@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CF6D20 Gear_GearObject004010D0_Dtor
+- `??1GearObject00401130@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CF6B70 Gear_GearObject00401130_Dtor
+- `??1GearObject004012E0@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CF62D0 Gear_GearObject004012E0_Dtor
+- `??1GearObject00401360@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CEE8C0 Gear_GearObject00401360_Dtor
+- `??1GearThreadDerived@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00CF8730 Gear_GearThreadDerived_Dtor
+- `??1HermesSessionSubObj@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00957670 ??1OnlineInviteSessionDesc@@QAE@XZ
+- `??1LaneTrackWorkerThread@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00922DB0 ??1LaneTrackWorkerThread@@QAE@XZ
+- `??1MmDkFontData@@QAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner external) 0x00ACE0A0 MmDkFontData_Destruct
+- `??1MmDkIResBase@@UAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner external) 0x00AD61A0 MmDkIResBase_Destruct
+- `??1MmDk_ITexture@@UAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner external) 0x00AC6290 MmDk_ITexture_Destruct
+- `??1OnlineInviteSessionDesc@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00957670 ??1OnlineInviteSessionDesc@@QAE@XZ
+- `??4OnlineInviteSessionDesc@@QAEAAU0@ABU0@@Z` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner external) 0x009577C0 ??4OnlineInviteSessionDesc@@QAEAAU0@ABU0@@Z
+- `?AK_SoundEngine_GetIDFromString@@YAIPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C52670 AK::SoundEngine::GetIDFromString_00C52670
+- `?AK_SoundEngine_LoadBank@@YAHIPAX0H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51E70 AK::SoundEngine::LoadBank_00C51E70
+- `?AK_SoundEngine_UnloadBank@@YAHIPAX0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51FD0 AK::SoundEngine::UnloadBank_00C51FD0
+- `?Acquire@AsyncTaskManager@@QAEPAVAsyncTaskGroup@@PAPAV2@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC8BF0 AsyncTaskGroup_Acquire
+- `?AudioVoiceStream_SetCallbacks@@YAXPAX00@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00CCF3A0 AudioVoiceStream_SetCallbacks
+- `?CancelEventCallbackCookie@SoundEngine@AK@@YAXPAX@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C51860 AK::SoundEngine::CancelEventCallbackCookie
+- `?ClearPreparedEvents@SoundEngine@AK@@YAHXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C52140 AK::SoundEngine::ClearPreparedEvents
+- `?Destroy@AsyncTaskGroup@@QAEXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC8850 AsyncTaskGroup_Destroy
+- `?Destruct@AsyncTaskGroup@@QAEXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC8850 AsyncTaskGroup_Destroy
+- `?DirectoryDeleter_ForPath@@YGPAVDirectoryDeleter@@PB_W@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00B8A670 mg_OrbitClient_GetSingleton
+- `?Execute@DirectoryDeleter@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00B8A740 mg_OrbitClient_ExecuteAction
+- `?FindList@MmDkPage@@QAEPAXPBDH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00ABF910 MmDkPage_FindList
+- `?FindObject@MmDkPage@@QAEPAVMmDkObject@@PBDH@Z` (relocation, partial, single observed target, 9/10 sites with targets, estimated owner external) 0x00ABED70 MmDk_Page_FindObject
+- `?FindObject@MmDkPage@@QAEPAXPBDH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABED70 MmDk_Page_FindObject
+- `?FindPage@MmDkMenu@@QAEPAVMmDkPage@@PBD@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x00AB83C0 MmDk_Menu_FindPage
+- `?FindTimeline@MmDkTimelineManager@@QAEPAXPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AD3090 MmDkTimelineManager_FindTimeline
+- `?FindVariable@MmDkVarStore@@QAEPAHPBDH@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x00ACBE20 MmDk_Menu_FindVariable
+- `?GameAllocator_Allocate@@YAPAXI@Z` (relocation, partial, single observed target, 12/17 sites with targets, estimated owner external) 0x00C28780 Game_OperatorNew
+- `?GameAllocator_Free@@YAXPAX@Z` (relocation, partial, single observed target, 117/137 sites with targets, estimated owner external) 0x00C2875A GameAllocator_Free
+- `?Gebi_PostLoadNotify@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD75F0 Gebi_PostLoadNotify
+- `?Gepm_ParsePayload@@YAPAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD6490 Gepm_ParsePayload
+- `?GetFirstChild@MmDkObject@@QAEPAV1@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABE040 MmDkObject_GetFirstChild
+- `?GetIDFromString@SoundEngine@AK@@YAIPBD@Z` (relocation, complete, single target, 8/8 sites with targets, estimated owner external) 0x00C52670 AK::SoundEngine::GetIDFromString_00C52670
+- `?GetInstance@QuazalLanManager@@SAPAV1@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00959720 Hermes_GetLANService
+- `?GetMainContext@MmDkMenu@@QAEPAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AB5E00 MmDkMenu_GetMainContext
+- `?GetMaxLength@MmDkCResText@@QAEHXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00ADC2A0 MmDkCResText_GetMaxLength
+- `?GetNextSibling@MmDkObject@@QAEPAV1@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABE3B0 MmDkObject_GetNextSibling
+- `?GetProperty@MmDkObject@@QAEXPAX0PBX@Z` (relocation, complete, single target, 7/7 sites with targets, estimated owner external) 0x00AB2BC0 MmDkObject_GetProperty
+- `?GetScriptState@MmDkMenu@@QAEPAUMmDkMenuScriptState@@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00AB5E20 MmDkMenu_GetScriptState
+- `?GetSlot@MmDkVarTableOverflow@@QAEPAXH@Z` (relocation, partial, single observed target, 3/5 sites with targets, estimated owner external) 0x00AD7D10 MmDkVarTableOverflow_GetSlot
+- `?GetState@MmDkAnimation@@QAEHXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00AD2EB0 MmDkAnimation_GetState
+- `?GetTextureSlot@MmDkCResSprite@@QAEPAVTextureSlot@@XZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00ADA7F0 MmDk_CResSprite_GetTextureSlot
+- `?GetTextureSlot@SpriteRes@@QAEPAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ADA7F0 MmDk_CResSprite_GetTextureSlot
+- `?GetTimelineState@MmDkTimelineController@@QAEXPAFPBDHHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AE2960 MmDkTimelineController_GetTimelineState
+- `?GetUserData@MmDkPage@@QAEPAVMenuScreen@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABDFE0 MmDkPage_GetUserData
+- `?GotoPage@MmDkMenu@@QAEXPBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00AB4FE0 MmDkMenu_GotoPage
+- `?HasTimeline@MmDkTimelineController@@QAEHPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AE28A0 MmDkTimelineController_HasTimeline
+- `?Hermes_GetLANService@@YAPAVHermesLANService@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00959720 Hermes_GetLANService
+- `?Hermes_SetAllocators@@YAXP6APAXI@ZP6APAXPAXI@ZP6AX1@Z@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00958480 Hermes_SetAllocators
+- `?Init@ZapComponentBase@@UAEXPAVPlayerZapController@@@Z` (unique_name_candidate, 0/7 sites with targets, estimated owner unknown) 0x009275C0 ZapComponentBase_Init
+- `?InitFromString@AnimEventKey@@QAEXPBD@Z` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC9380 AnimEventKey_InitFromString
+- `?IsLANMode@HermesLANService@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x009580A0 HermesLANService_IsLANMode
+- `?IsLanActive@QuazalLanManager@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x009580A0 HermesLANService_IsLANMode
+- `?IsOfflineMode@OnlineSessionService@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00B8A720 OnlineSessionService_IsOfflineMode
+- `?IsSessionHost@QuazalSessionHostCheck@@SAEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x009402B0 QuazalSessionHostCheck_IsSessionHost
+- `?Jnr_ParsePayload@@YAPAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD6480 Jnr_ParsePayload
+- `?JumpToScreen@MmDkMenu@@QAEXPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AB4FE0 MmDkMenu_GotoPage
+- `?LoadBank@SoundEngine@AK@@YAHPBXIP6AXIHHPAX@Z1AAI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51ED0 AK::SoundEngine::LoadBank_00C51ED0
+- `?Lock@QuazalMutex@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x0095EBB0 QuazalMutex_Lock
+- `?LuaUpdateHook_Step@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x006093B0
+- `?MarkDirty@MmDkCResText@@QAEXHH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00AD6310 MmDkCResText_MarkDirty
+- `?MmDk_GetSecondaryContext2@@YAPAVMmDkSecondaryContext@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AD7230 MmDk_GetSecondaryContext2
+- `?MmDk_LoadMenuFromMemory@@YAXPAXPAPAUMmDkLoadResult@@HH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AE38F0 MmDk_LoadMenuFromMemory
+- `?MmDk_SetSecondaryContext2@@YAXPAVMmDkSecondaryContext@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AD7220 MmDk_SetSecondaryContext2
+- `?OnlineSessionService_Get@@YAPAVOnlineSessionService@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00B8A670 mg_OrbitClient_GetSingleton
+- `?Orbit_Alloc@@YAPAXI@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner external) 0x00C27A03 CRT_OperatorNewArray
+- `?Orbit_Free@@YAXPAX@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner external) 0x00C296F2 CRT_OperatorDeleteArray
+- `?Orbit_StrLenAnsi@@YAHPBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00B89B50 Orbit_StrLenAnsi
+- `?Orbit_StrLenWide@@YAHPBG@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00B89BA0 Orbit_StrLenWide
+- `?Orbit_ThrowOutOfRange@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00B89C80 Orbit_ThrowOutOfRange
+- `?PhysicsBody_Destroy@@YAXPAX@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFBE0 PhysicsBody_Destroy
+- `?PhysicsBody_GetAngularVelocity@@YA?AUVec4fArr@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD0A50 PhysicsBody_GetAngularVelocity
+- `?PhysicsBody_GetLinearVelocity@@YA?AUVec4fArr@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFCC0 PhysicsBody_GetLinearVelocity
+- `?PhysicsBody_GetMotionState@@YAEPAX@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFE50
+- `?PhysicsBody_GetTransform@@YA?AUMat44fEx@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFC90
+- `?PhysicsBody_GetTransformOut@@YAPAUMat44fEx@@PAU1@PAX@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFC90
+- `?PhysicsBody_SetTransform@@YAXPAXPBUMat44fEx@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD0AD0 PhysicsBody_SetTransform
+- `?PhysicsConstraint_Destroy@@YAXPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BE89B0 PhysicsConstraint_Destroy
+- `?PhysicsConstraint_SetAngular@@YAXPAXMH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BE8D40 PhysicsConstraint_SetAngular
+- `?PhysicsConstraint_SetLimitA@@YAXPAXMMH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BE6D20 PhysicsConstraint_SetLimitA
+- `?PhysicsConstraint_SetLimitB@@YAXPAXMMH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BE6E70 PhysicsConstraint_SetLimitB
+- `?PhysicsJnr_GetSectorId@@YAHPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD5930 PhysicsJnr_GetSectorId
+- `?PhysicsWall_DestroyBody@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFBE0 PhysicsBody_Destroy
+- `?PhysicsWall_InitInlineStorage@@YAXPAXI@Z` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD20B0 PhysicsWall_InitInlineStorage
+- `?PhysicsWorld_AttachSectorJnr@@YAXPAX00@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD58B0
+- `?PhysicsWorld_DetachSectorJnr@@YAXPAX0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD5910
+- `?PhysicsWorld_LookupPropShape@@YAEPAXHPBUPropPhysicsShapeDesc@@PAI@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD5940 PhysicsWorld_LookupPropShape
+- `?PhysicsWorld_RegisterGepm@@YAXPAX0I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD5810 PhysicsWorld_RegisterGepm
+- `?PhysicsWorld_ReleaseWallBody@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BCFBE0 PhysicsBody_Destroy
+- `?PhysicsWorld_ResetSector@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BE6340 PhysicsWorld_ResetSector
+- `?PhysicsWorld_UnregisterTerrainProvider@@YAXPAXHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD5AD0
+- `?PopScreen@MmDkMenu@@QAEXHHH@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x00AB85E0 MmDkMenu_PopScreen
+- `?PostEvent@SoundEngine@AK@@YAIIIIP6AXHPAX@Z0IPAUAkExternalSourceInfo@@@Z` (relocation, complete, single target, 10/10 sites with targets, estimated owner external) 0x00C54DA0 AK::SoundEngine::PostEvent_00C54DA0
+- `?PostTrigger@SoundEngine@AK@@YAHII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51370 AK::SoundEngine::PostTrigger
+- `?Prepare@MmDkMenu@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABB6A0 MmDkMenu_Prepare
+- `?PrepareBank@SoundEngine@AK@@YAHHII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C53270 AK::SoundEngine::PrepareBank_00C53270
+- `?PrepareBank@SoundEngine@AK@@YAHHIP6AXIHHPAX@Z0I@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C52050 AK::SoundEngine::PrepareBank
+- `?PrepareEvent@SoundEngine@AK@@YA?AW4AkResultEnum@@HPBII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C520B0 AK::SoundEngine::PrepareEvent
+- `?PrepareEvent@SoundEngine@AK@@YA?AW4AkResultEnum@@HPBIIP6AXIHHPAX@Z1@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C52110 AK::SoundEngine::PrepareEvent_00C52110
+- `?PushScreen@MmDkMenu@@QAEXPBDHHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AB8450 MmDkMenu_PushScreen
+- `?QuazalMemoryManager_Init@@YAPAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00964E20 QuazalMemoryManager_Init
+- `?Quazal_SetAllocators@@YAXP6APAXI@ZP6APAXPAXI@ZP6AX1@Z@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00958460 Quazal_SetAllocators
+- `?RegisterDefaultCallbacks@MmDkMenu@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABAEB0 MmDkMenu_RegisterDefaultCallbacks
+- `?RegisterGameObj@SoundEngine@AK@@YAHI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51970 AK::SoundEngine::RegisterGameObj
+- `?RegisterGameObj@SoundEngine@AK@@YAHIPBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C51970 AK::SoundEngine::RegisterGameObj
+- `?Release@AsyncTaskGroup@@QAEXXZ` (relocation, partial, single observed target, 3/6 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC8850 AsyncTaskGroup_Destroy
+- `?Release@DrawListSyncObj@@QAEXXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner unknown due to unconfirmed import) 0x00922C20 LaneTrackWorkerThread_Stop
+- `?RemovePlayerMotionDevice@MotionEngine@AK@@YAXIII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C52470 AK::MotionEngine::RemovePlayerMotionDevice
+- `?SetActiveListeners@SoundEngine@AK@@YAHII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51170 AK::SoundEngine::SetActiveListeners
+- `?SetAttenuationScalingFactor@SoundEngine@AK@@YAHIM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C510D0 AK::SoundEngine::SetAttenuationScalingFactor
+- `?SetDimensions@TextureSlot@@QAEXII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00AC6370 TextureSlot_SetDimensions
+- `?SetElementVisible@MenuPage@@QAEXPBDH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00ABEBF0 MenuPage_SetElementVisible
+- `?SetGameObjectEnvironmentsValues@SoundEngine@AK@@YAHIPAUAkEnvironmentValue@@I@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C51450 AK::SoundEngine::SetGameObjectEnvironmentsValues
+- `?SetInputState@MmDkMenu@@QAEXH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00AB4EC0 MmDkMenu_SetInputState
+- `?SetListenerPipeline@SoundEngine@AK@@YAHI_N0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51280 AK::SoundEngine::SetListenerPipeline
+- `?SetProperty@MmDkObject@@QAEXPAXPBX1HH@Z` (relocation, complete, single target, 24/24 sites with targets, estimated owner external) 0x00AB25C0 MmDkObject_SetProperty
+- `?SetRTPCValue@SoundEngine@AK@@YAHIMI@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner external) 0x00C512D0 AK::SoundEngine::SetRTPCValue
+- `?SetState@SoundEngine@AK@@YAHII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C52BB0 AK::SoundEngine::SetState
+- `?SetSwitch@SoundEngine@AK@@YAHIII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C51320 AK::SoundEngine::SetSwitch
+- `?SetVisibility@MmDkObject@@QAEXHHH@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner external) 0x00AB3220 MmDkObject_SetVisibility
+- `?Start@LaneTrackWorkerThread@@QAEXP6AXPAX@Z0HIHPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00922CA0 LaneTrackWorkerThread_Start
+- `?StaticProp_GetFullTransformMatrix@@YAPBUMat44f@@PBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BD7800 StaticProp_GetFullTransformMatrix
+- `?Stop@LaneTrackWorkerThread@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00922C20 LaneTrackWorkerThread_Stop
+- `?StopAll@SoundEngine@AK@@YAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C52380 AK::SoundEngine::StopAll
+- `?StopPlayingID@SoundEngine@AK@@YAXI@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C523D0 AK::SoundEngine::StopPlayingID
+- `?TriggerAction@MmdkMenu@@QAEXHHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AB85E0 MmDkMenu_PopScreen
+- `?TriggerEvent@MmDkMenu@@QAEXPBDHHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AB8450 MmDkMenu_PushScreen
+- `?UnloadBank@SoundEngine@AK@@YAHIP6AXIHHPAX@Z0@Z` (relocation, partial, single observed target, 4/5 sites with targets, estimated owner external) 0x00C51FD0 AK::SoundEngine::UnloadBank_00C51FD0
+- `?Unlock@QuazalMutex@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x0095EBD0 QuazalMutex_Unlock
+- `?UnregisterDefaultCallbacks@MmDkMenu@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00ABAED0 MmDkMenu_UnregisterDefaultCallbacks
+- `?UnregisterGameObj@SoundEngine@AK@@YAHI@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C519C0 AK::SoundEngine::UnregisterGameObj
+- `?Update@MmDkMenu@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00AB7680
+- `?Update@ZapComponentBase@@UAEXXZ` (unique_name_candidate, 0/6 sites with targets, estimated owner unknown) 0x0097D7B0 ZapComponentBase_Update
+- `?Wait@AsyncTaskGroup@@QAEXXZ` (relocation, partial, single observed target, 10/20 sites with targets, estimated owner unknown due to unconfirmed import) 0x00BC8B20 AsyncTaskGroup_Wait
+- `?_Raise_handler@std@@3P6AXABVexception@stdext@@@ZA` (relocation, partial, single observed target, 2/9 sites with targets, estimated owner external) 0x01224910 g_StdRaiseHandler
+- `?_Xlen@_String_base@std@@SAXXZ` (relocation, partial, single observed target, 3/13 sites with targets, estimated owner external) 0x00C27A0E std__String_base__Xlen
+- `?_Xran@_String_base@std@@SAXXZ` (name_only, 0/4 sites with targets, estimated owner external)
+- `?lua_rawset@@YAXPAUlua_State@@H@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner external) 0x005EDA20 lua_rawset
+- `_HavokShapeContainer_GetShape` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00BD2230 HavokShapeContainer_GetShape
+- `_ShiftHierarchy_PrefilterLeafMask@16` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to unconfirmed import) 0x00B9F190
+- `__CIacos` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00C2E2B0 _CIacos
+- `__CIfmod` (relocation, partial, single observed target, 4/5 sites with targets, estimated owner external) 0x00C28F2A _CIfmod
+- `__aligned_free` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C2E9BD _aligned_free
+- `__aligned_malloc` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C2E9D7 _aligned_malloc
+- `__alloca_probe_16` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C2D290 _alloca_probe_16
+- `__allshl` (relocation, complete, single target, 6/6 sites with targets, estimated owner external) 0x00C28F60 _allshl
+- `__aullshr` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C2BEA0 _aullshr
+- `__chkstk` (relocation, complete, single target, 11/11 sites with targets, estimated owner external) 0x00C287F0 _chkstk
+- `__finite` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C2D1A2 _finite
+- `__fltused` (name_only, no recorded sites, estimated owner external)
+- `__ftol2` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C28666 _ftol2
+- `__ftol2_sse` (relocation, complete, single target, 8/8 sites with targets, estimated owner external) 0x00C28630 _ftol2_sse
+- `__imp__CloseHandle@4` (relocation, partial, single observed target, 2/8 sites with targets, estimated owner external) 0x00DC91F0
+- `__imp__CreateDirectoryA@8` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00DC9244
+- `__imp__EnterCriticalSection@4` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00DC9200
+- `__imp__GetCurrentDirectoryA@8` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00DC9240
+- `__imp__InterlockedDecrement@4` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00DC915C
+- `__imp__InterlockedIncrement@4` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00DC9160
+- `__imp__MessageBoxA@16` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00DC93DC
+- `__imp__MultiByteToWideChar@24` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00DC91E4
+- `__imp__QueryPerformanceCounter@4` (relocation, partial, single observed target, 13/14 sites with targets, estimated owner external) 0x00DC91D8
+- `__imp__QueryPerformanceFrequency@4` (relocation, partial, single observed target, 6/14 sites with targets, estimated owner external) 0x00DC91D4
+- `__imp__ReleaseSemaphore@12` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00DC9288
+- `__imp__SetCurrentDirectoryA@4` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00DC923C
+- `__imp__WaitForSingleObject@8` (relocation, partial, single observed target, 9/11 sites with targets, estimated owner external) 0x00DC91F4
+- `__imp__WideCharToMultiByte@32` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00DC91E8
+- `__imp__closesocket@4` (relocation, partial, single observed target, 2/8 sites with targets, estimated owner external) 0x00DC94B8
+- `__invalid_parameter_noinfo` (relocation, partial, single observed target, 20/56 sites with targets, estimated owner external) 0x00C29685 _invalid_parameter_noinfo
+- `__purecall` (name_only, 0/104 sites with targets, estimated owner external)
+- `__stricmp` (relocation, complete, single target, 13/13 sites with targets, estimated owner external) 0x00C294D6 _stricmp
+- `__strnicmp` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C29E4A _strnicmp
+- `__tls_array` (name_only, 0/1 sites with targets, estimated owner external)
+- `__tls_index` (name_only, 0/1 sites with targets, estimated owner external)
+- `_atexit` (relocation, partial, single observed target, 4/5 sites with targets, estimated owner external) 0x00C28590 atexit
+- `_fclose` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner external) 0x00C2BA37 fclose
+- `_floor` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00C28C60 floor
+- `_fopen` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C2CC9A Game_Fopen
+- `_fread` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C2C9AE fread
+- `_free` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x00C28F7F Game_Free
+- `_fseek` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C2B8F6 fseek
+- `_ftell` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C2CB68 ftell
+- `_fwrite` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner external) 0x00C2B77C fwrite
+- `_luaL_checkinteger` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x005F6BE0 luaL_checkinteger
+- `_luaL_checklstring` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x005F69C0 luaL_checklstring
+- `_luaL_checkudata` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x005F6870 luaL_checkudata
+- `_luaL_openlibs` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00602060 luaL_openlibs
+- `_luaL_ref` (relocation, complete, single target, 7/7 sites with targets, estimated owner external) 0x005EF810 luaL_ref
+- `_luaL_register` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00602C60 luaL_register
+- `_luaL_unref` (relocation, complete, single target, 7/7 sites with targets, estimated owner external) 0x005EF8F0 luaL_unref
+- `_lua_close` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005F4F70 lua_close
+- `_lua_createtable` (relocation, complete, single target, 7/7 sites with targets, estimated owner external) 0x005F2EA0 lua_createtable
+- `_lua_equal` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x005ED7E0
+- `_lua_getfield` (relocation, complete, single target, 11/11 sites with targets, estimated owner external) 0x005EF640 lua_getfield
+- `_lua_getmetatable` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005E96D0 lua_getmetatable
+- `_lua_gettable` (relocation, complete, single target, 26/26 sites with targets, estimated owner external) 0x005EF610 lua_gettable
+- `_lua_gettop` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005E9300 lua_gettop
+- `_lua_ismatrix` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x005EF5F0 lua_ismatrix
+- `_lua_isnumber` (relocation, complete, single target, 47/47 sites with targets, estimated owner external) 0x005ED760 lua_isnumber
+- `_lua_isstring` (relocation, complete, single target, 10/10 sites with targets, estimated owner external) 0x005E9480 lua_isstring
+- `_lua_isuserdata` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x005E94B0 lua_isuserdata
+- `_lua_isvector` (relocation, complete, single target, 8/8 sites with targets, estimated owner external) 0x005EF5D0 lua_isvector
+- `_lua_newstate` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005F4E40 lua_newstate
+- `_lua_newuserdata` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005F6680 lua_newuserdata
+- `_lua_next` (relocation, complete, single target, 10/10 sites with targets, estimated owner external) 0x005F25D0 lua_next
+- `_lua_pcall` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005F1CA0 lua_pcall
+- `_lua_pushboolean` (relocation, complete, single target, 14/14 sites with targets, estimated owner external) 0x005E9660 lua_pushboolean
+- `_lua_pushcclosure` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00601540 lua_pushcclosure
+- `_lua_pushinteger` (relocation, complete, single target, 15/15 sites with targets, estimated owner external) 0x005E9640 lua_pushinteger
+- `_lua_pushmatrix` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x006013F0 lua_pushmatrix
+- `_lua_pushnil` (relocation, complete, single target, 75/75 sites with targets, estimated owner external) 0x005E9600 lua_pushnil
+- `_lua_pushnumber` (relocation, complete, single target, 9/9 sites with targets, estimated owner external) 0x005E9620 lua_pushnumber
+- `_lua_pushstring` (relocation, complete, single target, 26/26 sites with targets, estimated owner external) 0x005F2DD0 lua_pushstring
+- `_lua_pushvalue` (relocation, complete, single target, 9/9 sites with targets, estimated owner external) 0x005E93E0 lua_pushvalue
+- `_lua_pushvector` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x006013C0 lua_pushvector
+- `_lua_pushvector_raw` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x006013C0 lua_pushvector
+- `_lua_rawequal` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005ED7A0
+- `_lua_rawgeti` (relocation, complete, single target, 15/15 sites with targets, estimated owner external) 0x005ED9E0 lua_rawgeti
+- `_lua_remove` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005F2520
+- `_lua_setfield` (relocation, complete, single target, 71/71 sites with targets, estimated owner external) 0x005EF6D0 lua_setfield
+- `_lua_setmatrix` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00601490 lua_setmatrix
+- `_lua_setmetatable` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005EDA90 lua_setmetatable
+- `_lua_settable` (relocation, complete, single target, 5/5 sites with targets, estimated owner external) 0x005EF6A0 lua_settable
+- `_lua_settop` (relocation, complete, single target, 43/43 sites with targets, estimated owner external) 0x005E9310 lua_settop
+- `_lua_setvector` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00601500 lua_setvector
+- `_lua_toboolean` (relocation, complete, single target, 13/13 sites with targets, estimated owner external) 0x005E94E0 lua_toboolean
+- `_lua_tointeger` (relocation, complete, single target, 7/7 sites with targets, estimated owner external) 0x005ED8E0 lua_tointeger
+- `_lua_tointeger_u` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x005ED8E0 lua_tointeger
+- `_lua_tolstring` (relocation, complete, single target, 16/16 sites with targets, estimated owner external) 0x005F2D20 lua_tolstring
+- `_lua_tomatrix` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00601340 lua_tomatrix
+- `_lua_tonumber` (relocation, complete, single target, 56/56 sites with targets, estimated owner external) 0x005ED880 lua_tonumber
+- `_lua_topointer` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x005E9590 lua_topointer
+- `_lua_touserdata` (relocation, complete, single target, 19/19 sites with targets, estimated owner external) 0x005E9540 lua_touserdata
+- `_lua_tovector` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x006012F0 lua_tovector
+- `_lua_tovector_raw` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x006012F0 lua_tovector
+- `_lua_type` (relocation, complete, single target, 23/23 sites with targets, estimated owner external) 0x005E9410 lua_type
+- `_malloc` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x00C2905C Game_Malloc
+- `_memcpy` (relocation, partial, single observed target, 18/19 sites with targets, estimated owner external) 0x00C28820 Game_Memcpy
+- `_memcpy_s` (relocation, partial, single observed target, 18/56 sites with targets, estimated owner external) 0x00C28BD6 memcpy_s
+- `_memmove_s` (relocation, partial, single observed target, 2/10 sites with targets, estimated owner external) 0x00C29695 memmove_s
+- `_memset` (relocation, partial, single observed target, 35/47 sites with targets, estimated owner external) 0x00C286E0 memset
+- `_sprintf` (relocation, complete, single target, 2/2 sites with targets, estimated owner external) 0x00C2BC36 sprintf
+- `_sscanf` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C2BE58 sscanf
+- `_strcpy_s` (relocation, complete, single target, 3/3 sites with targets, estimated owner external) 0x00C297DC strcpy_s
+- `_strstr` (relocation, complete, single target, 4/4 sites with targets, estimated owner external) 0x00C29EB0 strstr
+
+### synthetic (55)
+
+- `?ConsumeThis@VaListHelper@@QAEXXZ` (name_only, 0/2 sites with targets, estimated owner unknown due to synthetic name)
+- `?DummyVMethod@NetMsg_CoreStatsSnapshot@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot01@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot02@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot03@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot04@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot05@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot06@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot07@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot08@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot09@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot10@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot11@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot12@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot13@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot14@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot15@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot16@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?Slot17@GearSocket@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot00@GameVehicle@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot00@MenuDescriptor@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot00@MenuScreen@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot01@MenuDescriptor@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot01@MenuScreen@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot01@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot02@MenuController@@UAEXXZ` (name_only, 0/4 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot02@MenuDescriptor@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot02@MenuScreen@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot02@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot03@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot04@MenuScreen@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot05@MenuScreen@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot06@MenuScreen@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot06@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot07@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot08@MenuScreen@@UAEXXZ` (name_only, 0/2 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot08@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot09@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot10@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot11@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot12@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot13@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot14@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot15@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot16@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot17@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot18@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot19@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot20@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot21@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot22@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VSlot23@MmDkIResBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown due to synthetic name)
+- `?VaListHelper_ConsumeArgs@@YAXPAGHPBX@Z` (name_only, 0/2 sites with targets, estimated owner unknown due to synthetic name)
+- `?vslot6@IZapTransitionTask@@UAEXXZ` (name_only, 0/3 sites with targets, estimated owner unknown due to synthetic name)
+- `_Gear_OpaqueExternal` (name_only, 0/33 sites with targets, estimated owner unknown due to synthetic name)
+
+### unmatched_native (1365)
+
+- `??0AIRouteGoal@@QAE@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004602C0 AIRouteGoal_Ctor
+- `??0AIVehicleSimState@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004156E0 AIVehicleSimState_Ctor
+- `??0AnimatedPropInstance@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005969C0 AnimatedPropInstance_Construct
+- `??0CVehicleSpecification@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00890F60 CVehicleSpecification_Construct
+- `??0CallbackHandle@@QAE@PAX0PAUCallbackTrackerList@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00701790 CallbackHandle_InitAndRegister
+- `??0CallbackHandle@@QAE@PAX0PAVCallbackTrackerList@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00701790 CallbackHandle_InitAndRegister
+- `??0CameraSceneTrackingBlock@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005AE690 CameraSceneTrackingBlock_Construct
+- `??0ChunkReader@@QAE@XZ` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x008FBE30 ChunkReader_Construct
+- `??0CommentaryLIABDebugger@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00736530 ??0CommentaryLIABDebugger@@QAE@XZ
+- `??0ControlSetActionRange@@QAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x00500D80 ??0ControlSetActionRange@@QAE@XZ
+- `??0CreditsRenderer@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083C350 CreditsRenderer_Ctor
+- `??0CutsceneTransformTrackBase@@QAE@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00822420 CutsceneTransformTrackBase_Construct
+- `??0EnvironmentLightingState@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00498C00 EnvironmentLighting_Construct
+- `??0EvidenceBoard2DContext@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00840D30 EvidenceBoard2DContext_Ctor
+- `??0EvidenceBoardScene@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083F0D0 EvidenceBoardScene_Ctor
+- `??0EvidenceBoardUI@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008427E0 EvidenceBoardInput_Ctor
+- `??0GameplaySubTrackers@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D74C0 GameplayTracking_ConstructSubTrackers
+- `??0MdxnInnerObj@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x00BBC260 ??0MdxnInnerObj@@QAE@XZ
+- `??0MdxnWrapperBase@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x00BB9700 ??0MdxnWrapperBase@@QAE@XZ
+- `??0MenuBackgroundMovie@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006DD8C0 MenuBackgroundMovie_Construct
+- `??0MoodState@@QAE@ABU0@@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x0049F380 MoodState_CopyConstruct
+- `??0MoodState@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049F350 MoodState_Construct
+- `??0NetBitStream@@QAE@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004EC150 NetBitStream_Construct
+- `??0OnlinePlayerManagerBase@@QAE@XZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x004EC080 OnlinePlayerManagerBase_Construct
+- `??0OnlinePlayerSlot@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00786FF0 OnlinePlayerSlot_Constructor
+- `??0Orphanage@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00485590 Orphanage_Ctor
+- `??0ParticleSystemDesc@@QAE@XZ` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x00519CF0 ParticleSystem_create
+- `??0ProfileBlob@@QAE@XZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00507500 ProfileDefaults_Init
+- `??0ProfileProgression@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00508760 ProfileSettings_ClearProgression
+- `??0ProfileProgressionData@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00508760 ProfileSettings_ClearProgression
+- `??0ProfileStatisticsData@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050A790 ProfileSettings_ClearStatistics
+- `??0QuadBatchRenderer64@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008671E0 QuadBatchRenderer64_Construct
+- `??0ReplayEventClient@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00736A90 ReplayEventClient_Ctor
+- `??0RoadProjectionQuery@@QAE@M@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007DC920 AIRouteGoal_ConstructWithParam
+- `??0SafeDrivingTracker@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F61D0 SafeDrivingTracker_Construct
+- `??0SceneResource@@QAE@ABV0@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x005840F0 SceneResource_CopyConstruct
+- `??0SectorCallbackPalette@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006B6100 SectorCallbackPalette_Construct
+- `??0SingleplayerHUD@@QAE@PAVMenuDescriptor@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D0860 SingleplayerHUD_Construct
+- `??0TrafficEvent@@QAE@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007EFE30 TrafficEvent_Construct
+- `??0UiSpriteDrawCmd@@QAE@ABU0@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0071DC10 UiSpriteDrawCmd_CopyCtor
+- `??0UiTextDrawCmd@@QAE@ABU0@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00722E00 UiTextDrawCmd_CopyCtor
+- `??0VehicleShadowMeshDesc@@QAE@GG@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00532BE0 VehicleShadowMeshDesc_Construct
+- `??0ViewportPostProcessContext@@QAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x005DF910 ViewportPostProcessContext_Ctor
+- `??1AIRouteGoal@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x004601F0 AIRouteGoal_Dtor
+- `??1AISessionService@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x0047FD80 AISessionService_Destroy
+- `??1ActiveLifeBehaviourSub@@QAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x00463620 ActiveLifeBehaviour_Dtor
+- `??1AnimNameHash@@QAE@XZ` (name_only, 0/2 sites with targets, estimated owner unknown)
+- `??1AnimResourceBanks@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x00861710 AnimResourceBanks_Shutdown
+- `??1BillboardManager@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x0081D8A0 BillboardManager_Destruct
+- `??1CAkDefaultIOHookBlocking@@UAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x0084DBC0 CAkDefaultIOHookBlocking_Destruct
+- `??1CheckpointTracker@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x0080B120 CheckpointTracker_Destruct
+- `??1ChunkReader@@QAE@XZ` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x008FBE80 ChunkReader_Destruct
+- `??1CreditsRenderer@@QAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x0083C840 Credits_Dtor
+- `??1CutsceneDirector@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x00824010 CutsceneDirector_Shutdown
+- `??1DynamicLightPoolManager@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050ECE0 DynamicLightPoolManager_Destruct
+- `??1EngineServiceNoOp@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x006B5CF0 EngineService_NoOpDestructStub
+- `??1EvidenceBoard2DContext@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00840F20 EvidenceBoard2DContext_Dtor
+- `??1FollowVehicleController@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x007E3330 FollowVehicleController_Reset_Thunk
+- `??1GameWorldCoordinator@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x00499F10 GameWorldCoordinator_Shutdown
+- `??1HighLevelAIRoute@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x00454C00 HighLevelAIRoute_Dtor
+- `??1InputActionMap@@QAE@XZ` (relocation, partial, single observed target, 10/21 sites with targets, estimated owner internal) 0x008618D0 InputActionMap_Destroy
+- `??1LocalPlayerCountService@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x00787140 LocalPlayerCountMgr_Destructor
+- `??1LocalePackageManager@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00847690 AudioLocalePackageManager_Dtor
+- `??1LowLevelAIDynamic@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x00442CF0 LowLevelAIDynamic_Dtor
+- `??1MdxnInnerObj@@QAE@XZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x00BBC290 RenderStateObject_Destruct
+- `??1MdxnWrapperBase@@UAE@XZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x00BB9370 MdxnWrapper_Destruct
+- `??1MenuBackgroundMovie@@QAE@XZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x006DD9B0 MenuBackgroundMovie_Destruct
+- `??1MmDkIResourceFactory@@UAE@XZ` (name_only, 0/2 sites with targets, estimated owner unknown)
+- `??1PlayerAbilityController@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x007AA670 PlayerAbilityController_Destroy
+- `??1PlayerVehicleMgr@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x007A7F80 PlayerVehicleMgr_Destroy
+- `??1PropSystem@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0058A5F0 PropSystem_Destruct
+- `??1QuadBatchRenderer64@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x008677B0 QuadBatchRenderer64_Destruct
+- `??1RaceManager@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x007DF9F0 RaceManager_Shutdown_Thunk
+- `??1RadiusCallbackManager@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x007E24D0 RadiusCallbackManager_Shutdown
+- `??1ReplayEventClient@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00736AA0 ReplayEventClient_Dtor
+- `??1ReplaySystem@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x0073B2B0 ReplaySystem_Shutdown
+- `??1ReplayTimelineRenderer@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00747640 ReplayTimelineRenderer_Destruct
+- `??1RoadProjectionQuery@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DC940 AIRouteGoal_Destruct
+- `??1SNVEventSyncComponentMgr@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x0068DC60 SNVEventSyncComponentMgr_Destruct
+- `??1SNVPhysicsSyncComponentMgr@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x006934F0 SNVPhysicsSyncComponentMgr_Destruct
+- `??1SceneViewportLayer@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x005A8A20 SceneViewportLayer_Destruct
+- `??1ScriptedBuffer@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x004EE790 ScriptedBuffer_ClearBitStream
+- `??1ScriptedBufferContainer@@UAE@XZ` (relocation, partial, single observed target, 5/13 sites with targets, estimated owner internal) 0x004EF000 ScriptedBufferContainer_Destruct
+- `??1ShiftRenderCache@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB6660 ShiftRenderCache_Destruct
+- `??1SpoolCentreManager@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x0059F770 SpoolCentreManager_Destruct
+- `??1TextFileReader@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049E6B0 TextFileReader_DestructThunk
+- `??1TimeMgr@@UAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00797160 TimeMgr_Destruct
+- `??1TrafficEventPlayerTargeted@@UAE@XZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `??1TrafficFelony@@UAE@XZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `??1TrafficPromotionArbiter@@UAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x0079FF20 TrafficPromotionArbiter_Destruct
+- `??1TrafficVehiclePool@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x0077AA10 TrafficVehiclePool_Dtor
+- `??1VehicleLightFlareRenderer@@QAE@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x0050B1F0 NonProfile_Thunk_AddECX0xE8_0x00867680
+- `??1ViewportPostProcessContext@@QAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x005DF9B0 ViewportPostProcessContext_ClearQuadBatchers
+- `??1WorldAudioZoneService@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x0053F0A0 WorldAudioZoneService_Destruct
+- `??1WorldPauseGuard@@QAE@XZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x0079E910 WorldPauseGuard_Resume_Thunk
+- `??1ZapController@@QAE@XZ` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x007AED40 ZapController_Destroy
+- `??1ZapEventDispatcher@@QAE@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD310 ZapEventDispatcher_Destroy
+- `??1ZapTransitionTask_EnterLevel0@@UAE@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x007CA1F0 ZapTransitionTask_EnterLevel0_Dtor
+- `??4CallbackHandle@@QAEAAU0@ABU0@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00835AD0 CallbackHandle_CopyAssign
+- `??4PlayerAnalysisChannel@@QAEAAV0@ABV0@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F5D70 PlayerAnalysisChannel_Assign
+- `??A?$FixedKeyedMap@HM$05@@QAEAAMABH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0067DA60 KeyedMap16Cap6_GetOrInsert
+- `??A?$FixedKeyedMap@HVPlayerAnalysisChannel@@$03@@QAEAAVPlayerAnalysisChannel@@ABH@Z` (relocation, complete, single target, 9/9 sites with targets, estimated owner internal) 0x007F5FA0 PlayerAnalysis_GetOrCreateChannel
+- `??DMat44fOps@@QBE?AU0@ABU0@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040A5D0 Mat4_Multiply
+- `?AIRng_RandFloat@@YAMXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0045C590 AIRng_RandFloat
+- `?AIRng_RandRangeInt@@YAIHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0045C520 AIRng_RandRangeInt
+- `?AIStuckDetector_TestStaticBarrierObstacle@@YAEPBVAIVehicleController@@PBUAIVec4@@1PBM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00416530 AIStuckDetector_TestStaticBarrierObstacle
+- `?AbortAllExceptPriority1@ErrorMessageManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072BAB0 ErrorMessageManager_AbortAllExceptPriority1
+- `?AbortAndResetState@QuazalSessionBrowser@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004DF6C0 QuazalSessionBrowser_AbortAndResetState
+- `?AbortInternal@TrafficFelony@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007EE790 TrafficEvent_Shutdown
+- `?AcquireInitialRoadSegment@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007AF2F0 ZapAutoPilot_AcquireInitialRoadSegment
+- `?AcquireLightsComponent@GameVehicleManager@@QAEXUVehicleHandle@@_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C81E0 GameVehicleManager_AcquireLightsComponent
+- `?AcquireNearbyVehicleToFollow@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AFCD0 ZapAutoPilot_AcquireNearbyVehicleToFollow
+- `?ActivateMood@CutsceneMoodTrack@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0082AF00 CutsceneMoodTrack_ActivateMood
+- `?ActivatePendingState@SoundAbilityAudioService@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0053C950 SoundAbilityAudioService_ActivatePendingState
+- `?Add@OccupantModelIdSet@@QAEXF@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008CD160 OccupantModelIdSet_Add
+- `?AddChaser@FelonyChaseManager@@QAEXPAVGameVehicle@@ABU?$FixedArray@PAVGameVehicle@@$09@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008015D0 Chase_AddChaser
+- `?AddEntry@TrafficEventSpawnerBase@@UAEXHI@Z` (unique_name_candidate, 0/3 sites with targets, estimated owner internal) 0x007EE1C0 TrafficEventSpawnerBase_AddEntry
+- `?AddLight@DynamicLightPoolManager@@QAEXPBUDynamicLightDesc@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050E120 DynamicLightPoolManager_AddLight
+- `?AddModelType@FelonyVehicleSpawnManager@@QAEPAUFelonySpawnModelEntry@@IM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008026F0 FelonyVehicleSpawnMgr_AddModelType
+- `?AddOrientedQuad@ProjectedQuadPool@@QAEXPBMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00535730 ProjectedQuadPool_AddOrientedQuad
+- `?AddOverlay@OverlayRenderLayer@@QAEXU?$CopyPtrHandle@VIOverlayRenderable@@@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005A8D30 OverlayRenderLayer_AddOverlay
+- `?AddPlayer@OnlineRaceManager@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DF3F0 OnlineRaceManager_AddPlayer
+- `?AddRacer@RaceInstance@@QAEXPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007E7530 RaceInstance_AddRacer
+- `?AddRoadSpanBarrier@CityLockBarrierBuilder@@QAEXPAURoadChunk@@PAURoadSplineSpan@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D2BD0 CityLockBarrierBuilder_AddRoadSpanBarrier
+- `?AddSpoolCentre@SpoolCentreManager@@QAEXULuaVec4f@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059F4A0 SpoolCentreManager_AddSpoolCentre
+- `?AddTrailType@VehicleTrailComponent@@QAEXUVehicleHandle@@II@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E8950 VehicleTrailComponent_AddTrailType
+- `?AllocNode@?$ReplayFixedHashMap@IUReplayVehicleSample@@$0DAA@$0DAB@@@QAEPAU?$FixedHashNode@IUReplayVehicleSample@@@@ABU?$FixedHashPair@IUReplayVehicleSample@@@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBEB90 Pool56_AllocNode
+- `?AllocPulseOverlayComponent@VehicleComponentMgr@@QAE?AUPulseOverlayHandle@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E5830 VehicleComponentMgr_AllocPulseOverlayComponent
+- `?AllocRenderDamageComponent@VehicleComponentMgr@@QAE?AURenderDamageHandle@@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008E5A80 VehicleComponentMgr_AllocRenderDamageComponent
+- `?AllocTrailComponent@VehicleComponentMgr@@QAE?AUTrailComponentAllocHandle@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E57E0 VehicleComponentMgr_AllocTrailComponent
+- `?Allocate@ResourceObjectPool@@QAEPAUShaderParamPoolEntry@@III@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00BB5470 ResourceObjectPool_Allocate
+- `?AnchorPtr_CompareForEviction@@YA_NPBVVehicleSimAnchor@@0@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008F8C30 VehicleSimAnchorPtr_CompareForEviction
+- `?Append@GearString@@QAEXPBDI@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x004032C0 GearString_Append
+- `?ApplyDeadzonesFromProfile@InputManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00851620 InputMgr_ApplyDeadzonesFromProfile
+- `?ApplyDisplaySettings@D3D9Device@@QAEIPBUDisplaySettings@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00BB2F80 D3D9Device_ApplyDisplaySettings
+- `?ApplyDrivingParams@AIVehicleController@@QAEXPBUAIDrivingParams@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00410A80 AIVehicleController_ApplyDrivingParams
+- `?ApplyLinearAndAngularImpulse@DynamicVehicleActor@@QAEXPBUVec4f@@0@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008DB2F0 DynamicVehicleActor_ApplyLinearAndAngularImpulse
+- `?ApplyOverrides@PropTypeProxy@@QAEXPBUPropTypeOverrides@@@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00588430 PropTypeProxy_ApplyOverrides
+- `?ApplyPerformanceMultiplier@GameVehicle@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008CFB40 GameVehicle_ApplyPerformanceMultiplier
+- `?ApplyPlannedTrajectory@AIVehicleAgent@@QAEXPAVVehicleTrajectoryBuffer@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00414E50 AIVehicleAgent_ApplyPlannedTrajectory
+- `?ApplyPointImpulse@DynamicVehicleActor@@QAEXPBUVec4f@@0@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008DB2E0 DynamicVehicleActor_ApplyPointImpulse
+- `?ApplySettingsToEngine@ProfileManager@@QAEXXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x005048C0 ProfileManager_ApplySettingsToEngine
+- `?ApplyToViewportCamera@ZapClipPlaneController@@QAEXABUZapLevel@@0M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B9C30 ZapClipPlaneController_ApplyToViewportCamera
+- `?ApplyWorldMatrix@GameVehicle@@QAEXPBUMat44f@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008D6CC0 GameVehicle_ApplyWorldMatrix
+- `?ApproxEquals@Vec4fCtor@@QBE_NPBUVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049CA20 Vec4_ApproxEquals
+- `?ApproxEquals@Vec4fEx@@QBEEABU1@@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x0049CA20 Vec4_ApproxEquals
+- `?Assign@GearString@@QAEXPBDI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00403EE0 GearString_Assign
+- `?AsyncSpoolJobManager_CancelAll@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0085A8F0 AsyncSpoolJobManager_CancelAll
+- `?AsyncSpoolJobManager_Update@@YAXXZ` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x0085A870 AsyncSpoolJobManager_Update
+- `?AtrdEventBroadcaster_Dispatch@@YAXPBUAtrdLoadEvent@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0048DCC0 AtrdEventBroadcaster_Dispatch
+- `?AtrdKdTree_TraverseCircleRecursive@@YAXUAtrdKdTreeIter@@0PBUAtrdCircleQuery@@PAVIAtrdQueryVisitor@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048DF20 AtrdKdTree_TraverseCircleRecursive
+- `?AttachCameraToPlayerVehicle@PIPManager@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0076D4A0 PIPManager_AttachCameraToPlayerVehicle
+- `?AudioEmitter_WwiseCallbackThunk@@YAXHPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084C9B0 AudioEmitter_WwiseCallbackThunk
+- `?AudioVoiceStream_ExecuteCallback@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072F6D0 VoiceAudioStream_WwiseExecuteCallback
+- `?AudioVoiceStream_FormatCallback@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072F6B0 VoiceAudioStream_WwiseFormatCallback
+- `?BeginClosePanelsForSimDemotion@GameVehicle@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008CDFE0 GameVehicle_BeginClosePanelsForSimDemotion
+- `?BeginConnection@PartyBusManager@@QAEX_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00833930 PartyBusManager_StartConnectionScreen
+- `?BeginTransition@ZapAIPresence@@QAEXPAVGameVehicle@@0HMMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007CD860 ZapAIPresence_BeginTransition
+- `?BeginViewportFrame@VehicleLightFlareRenderer@@QAEXII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050BCD0 VehicleLightFlareRenderer_BeginViewportFrame
+- `?Bind@FrontEndMenuVars@@QAEXPAVMmDkMenu@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CCBE0 FrontEndMenuVars_Bind
+- `?Bind@ReplayCallbackHandle@@QAEXPAX0PAVCallbackTrackerList@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00744E20 ReplayCallbackHandle_Bind
+- `?BindBoundaryShaderParams@CityLockManager@@QAEXPAUShaderParamBlock@@E@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007D0270 CityLockManager_BindBoundaryShaderParams
+- `?BindIconToTextureSlot@OnlineIconSpooler@@QAEXUTextureSlotRef@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083A080 OnlineIconSpooler_BindIconToTextureSlot
+- `?BindMinimapSprites@SingleplayerHUD@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CF790 SingleplayerHUD_BindMinimapSprites
+- `?BindToLua@AlleyChaserLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066B470 AlleyChaserLuaModule_BindToLua
+- `?BindToLua@BillboardManagerLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066BBA0 BillboardManagerLuaModule_BindToLua
+- `?BindToLua@GamerTagLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00660D90 GamerTagLuaModule_BindToLua
+- `?BindToLua@GuiSpoolerLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066C820 GuiSpoolerLuaModule_BindToLua
+- `?BindToLua@LocalisationSpoolerLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066CD50 LocalisationSpoolerLuaModule_BindToLua
+- `?BindToLua@LuaModule_AbandonedVehicles@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00680690 LuaModule_AbandonedVehicles_BindToLua
+- `?BindToLua@LuaModule_Chase@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00683210 LuaModule_Chase_BindToLua
+- `?BindToLua@LuaModule_FelonyVehicleSpawnManager@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00684CB0 LuaModule_FelonyVehicleSpawnManager_BindToLua
+- `?BindToLua@LuaModule_Garages@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00681AD0 LuaModule_Garages_BindToLua
+- `?BindToLua@LuaModule_Getaway@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00685370 LuaModule_Getaway_BindToLua
+- `?BindToLua@LuaModule_PlayerAnalysis@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00681140 LuaModule_PlayerAnalysis_BindToLua
+- `?BindToLua@LuaModule_Shop@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00682AD0 LuaModule_Shop_BindToLua
+- `?BindToLua@LuaModule_SplitScreen@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00682DD0 LuaModule_SplitScreen_BindToLua
+- `?BindToLua@LuaModule_damageFakerVehicleList@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0067FFA0 LuaModule_damageFakerVehicleList_BindToLua
+- `?BindToLua@LuaReflectionModuleBase@@UAEXPAUlua_State@@@Z` (name_only, 0/3 sites with targets, estimated owner unknown)
+- `?BindToLua@MarkerLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00662080 MarkerLuaModule_BindToLua
+- `?BindToLua@PropSystemLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00667F70 PropSystemLuaModule_BindToLua
+- `?BindToLua@PvsDiagnosticsLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066AF70 PvsDiagnosticsLuaModule_BindToLua
+- `?BindToLua@ScorePromptLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00667980 ScorePromptLuaModule_BindToLua
+- `?BindToLua@SpoolSystemLuaModuleBase@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066D2B0 SpoolSystemLuaModuleBase_BindToLua
+- `?BindToLua@TransitionsLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0066A890 TransitionsLuaModule_BindToLua
+- `?BindToLua@ZapControllerLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0065ABA0 ZapControllerLuaModule_BindToLua
+- `?BindToLua@ZapHighlightLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00660780 ZapHighlightLuaModule_BindToLua
+- `?BindToTextureSlot@OnlineIconManager@@QAEXUTextureSlotHandle@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083A080 OnlineIconSpooler_BindIconToTextureSlot
+- `?BootSyncFlag_Teardown@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00791700 BootSyncFlag_Teardown
+- `?Build@DynamicLightGeometryBuilder@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?BuildBoundaryTransformAtPoint@CityLockManager@@QAE?AUMat44fInit@@PBUVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D1600 CityLockManager_BuildBoundaryTransformAtPoint
+- `?BuildCameraFrustum@Orphanage@@QAEXPAUCameraFrustum@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00485290 Orphanage_BuildCameraFrustum
+- `?BuildLinearTrajectory@LowLevelAIPathManager@@QAEXPAVAIVehicleController@@PAVVehicleTrajectoryBuffer@@MI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00420FB0 AIVehicleController_BuildLinearTrajectory
+- `?BuildNetworkOrExtrapolatedTrajectory@LowLevelAIPathManager@@QAEXPAVAIVehicleController@@PAVVehicleTrajectoryBuffer@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00421CE0 AIVehicleController_BuildNetworkOrExtrapolatedTrajectory
+- `?BuildSpatialQuadtree@SceneResource@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005817E0 SceneResource_BuildSpatialQuadtree
+- `?BuildTrailerPathFromCarrier@TowingLink@@QAEXUTrajectoryHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008EA820 TowingLink_BuildTrailerPathFromCarrier
+- `?BuildWantedRoadSet@TrafficRoadSelector@@QAEXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00772800 Traffic_BuildWantedRoadSet
+- `?BuildZoneBoundaries@TrafficLaneTrack@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00768BE0 TrafficLaneTrack_BuildZoneBoundaries
+- `?Call@LuaFunctionTable@@QAEHPAUlua_State@@PBDH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0063EC30 LuaFunctionTable_Call
+- `?CallLuaFunction@@YAXPBD0@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x005E47A0 CallLuaFunction
+- `?CallLuaFunction@@YAXPBD0ZZ` (relocation, complete, single target, 10/10 sites with targets, estimated owner internal) 0x005E47A0 CallLuaFunction
+- `?CameraHandoff@PlayerZapTransitionMgr@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007C19D0 Zap_CameraHandoff
+- `?CancelActiveCheck@OnlinePassManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004DB8C0 OnlinePassManager_CancelActiveCheck
+- `?CancelRequest@HighLevelAIRouteManager@@QAEEPBH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004160B0 HighLevelAIRouteManager_CancelRequest
+- `?CancelRequest@HighLevelAIRouteManager@@QAEXPAH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004160B0 HighLevelAIRouteManager_CancelRequest
+- `?CancelRequest@LowLevelAIDynamicManager@@QAEEABH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00416150 LowLevelAIDynamicManager_CancelRequest
+- `?CancelRequest@LowLevelAIPathManager@@QAEEPBH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00416020 LowLevelAIPathManager_CancelRequest
+- `?CapturePlayerPosAndZapLevel@MoodManager@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049FE40 MoodManager_CapturePlayerPosAndZapLevel
+- `?CaptureWorldKeyframe@ReplayGameStateClient@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0074C320 ReplayGameStateClient_CaptureWorldKeyframe
+- `?CheckAndResetDevice@D3D9Device@@QAEIE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB2DB0 D3D9Device_CheckAndResetDevice
+- `?CheckNeedsReblend@MoodManager@@QAE_NH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A0190 MoodManager_CheckNeedsReblend
+- `?CheckTargetVehicleProximityCapture@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B0600 ZapAutoPilot_CheckTargetVehicleProximityCapture
+- `?CityLockBarrierSegment_DistanceToNearestPlayer@@YAMPBUCityLockBarrierSegment@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D3D60 CityLockBarrierSegment_DistanceToNearestPlayer
+- `?ClassFactory_ClassOf@@YAIPAX@Z` (relocation, partial, single observed target, 87/156 sites with targets, estimated owner internal) 0x00869E30 ClassFactory_ClassOf
+- `?ClassFactory_CreateService@@YA?AUServiceHandle@@I@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0086A4C0 ClassFactory_CreateService
+- `?ClassFactory_FreeObject@@YAXIPAX@Z` (relocation, partial, single observed target, 89/158 sites with targets, estimated owner internal) 0x00869DA0 ClassFactory_FreeObject
+- `?ClassFactory_MakeObject@@YA?AUClassFactoryHandle@@I@Z` (relocation, complete, single target, 14/14 sites with targets, estimated owner internal) 0x0086A360 ClassFactory_MakeObject
+- `?ClassFactory_MakeObject@@YAPAXPAPAXH@Z` (relocation, partial, single observed target, 16/20 sites with targets, estimated owner internal) 0x0086A360 ClassFactory_MakeObject
+- `?ClassFactory_MakeObject@@YAPAXPAXI@Z` (relocation, complete, single target, 9/9 sites with targets, estimated owner internal) 0x0086A360 ClassFactory_MakeObject
+- `?ClassFactory_MakeObject@@YAXPAPAVVehicleShadowInstance@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0086A360 ClassFactory_MakeObject
+- `?ClassFactory_MakeObject@@YAXPAPAXI@Z` (relocation, partial, single observed target, 6/8 sites with targets, estimated owner internal) 0x0086A360 ClassFactory_MakeObject
+- `?Clear@AIRoute@@QAEXXZ` (relocation, partial, single observed target, 6/12 sites with targets, estimated owner internal) 0x0044FDB0 thunk_AIRoute_Clear
+- `?Clear@AbandonedVehicles@@QAEXXZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x007F4950 AbandonedVehicles_Clear
+- `?Clear@QuadBatcher@@QAEXXZ` (relocation, partial, single observed target, 4/8 sites with targets, estimated owner internal) 0x005A98E0 QuadBatcher_Clear
+- `?ClearActiveArrows@MinimapUnderTrailerArrows@@QAEXXZ` (relocation, partial, single observed target, 2/5 sites with targets, estimated owner internal) 0x0075B560 MinimapUnderTrailerArrows_ClearActiveArrows
+- `?ClearAll@NetworkEventMgr@@QAEXE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A1AF0 NetworkEventMgr_ClearAll
+- `?ClearAll@ReplayVehicleManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0074AA30 ReplayVehicleManager_ClearAll
+- `?ClearOwnedTargets@ViewportPostProcessContext@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005DF7F0 RenderTargetPool_ClearOwnedTargets_Thunk
+- `?ClearPlayerFlashEffect@GameVehicle@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008D3CA0 GameVehicle_ClearPlayerFlashEffect
+- `?ClearTextCache@MmDkResourceBridge@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007215C0 UiTextRenderer_ClearCache
+- `?ClearTracks@CutsceneScene@@QAEXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x0081FC30 CutsceneScene_ClearTracks
+- `?ClearTrailerPath@TowingLink@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008EB710 TowingLink_ClearTrailerPath
+- `?ClearVehicle@PlayerVehicleRegistry@@QAEXE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004934F0 PlayerVehicleRegistry_ClearVehicle
+- `?CloseAsync@BinkPlayer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084FE50 BinkPlayer_CloseAsync
+- `?CloseScriptPackage@ScriptLoaderService@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0065A370 ScriptLoader_CloseScriptPackage_Thunk
+- `?CollectCandidates@RoadSpawnSearchManager@@QAEXULuaVec4f@@MMPAVRoadSpawnScorerBase@@IPAURoadSpawnCandidateArray@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007FA050 RoadSpawnSearch_CollectCandidates
+- `?CollectSpawnCandidates@TrafficLaneTrack@@QAEXPAUTrafficSpawnCandidateList@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077ED70 TrafficLaneTrack_CollectSpawnCandidates
+- `?CommitParamBlock@RenderDrawJobHeader@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006C1A10 RenderDrawJobHeader_CommitParamBlock
+- `?ComputeAlignedTrailerMatrix@TowingLink@@QAE?AUMat44f@@U2@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E9AD0 TowingLink_ComputeAlignedTrailerMatrix
+- `?ComputeAndInjectSteeringInput@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007B0190 ZapAutoPilot_ComputeAndInjectSteeringInput
+- `?ComputeAngularVelocityAtIndex@VehicleTrajectoryBuffer@@QBE?AUVec4@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F2620 VehicleTrajectoryBuffer_ComputeAngularVelocityAtIndex
+- `?ComputeClampedOrbitPosition@ZapCamera@@QAEXMMM_N00PAUVec4f@@PAM2@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B9340 ZapCamera_ComputeClampedOrbitPosition
+- `?ComputeClosestBoundaryPoint@CityLockManager@@QAEXPBUVec4f@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x007D1000 CityLockManager_ComputeClosestBoundaryPoint
+- `?ComputeCornerSpeeds@AIRoute@@QAEXMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0044D290 AIRoute_ComputeCornerSpeeds
+- `?ComputeTransform@CutsceneCharUpdateSlot@@QAEXPAUCharacterUpdateOutput@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00573D30 CutsceneCharUpdateSlot_ComputeTransform
+- `?ComputeTransform@OutdoorCharUpdateSlot@@QAEXPAUCharacterUpdateOutput@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0057DA10 OutdoorCharUpdateSlot_ComputeTransform
+- `?ComputeUpdate@InCarArmsUpdateSlot@@QAEXPAUCharacterUpdateOutput@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005756E0 InCarArmsUpdateSlot_ComputeUpdate
+- `?ComputeUpdate@PedestrianUpdateSlot@@QAEXPAXPAUCharacterUpdateOutput@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0057D4F0 PedestrianUpdateSlot_ComputeUpdate
+- `?ComputeUpdate@VehicleOccupantUpdateSlot@@QAEXPAUCharacterUpdateOutput@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0057E9A0 VehicleOccupantUpdateSlot_ComputeUpdate
+- `?ComputeWorldBounds@SceneResource@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00581AF0 SceneResource_ComputeWorldBounds
+- `?Construct@AnimControlInstance@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0085F5A0 AnimControlInstance_Construct
+- `?CopyToBuffer@NetBitStream@@QAEIPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EC8B0 NetBitStream_CopyToBuffer
+- `?Create@CityLockPhysicsWall@@QAEXUVec4f@@0M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D3810 CityLockPhysicsWall_Create
+- `?CreateDynamicMesh@GraphicsManager@@QAE_KPBUVertexDeclPosOnly@@HHHUDynamicMeshOwnerRef@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BACD90 GraphicsManager_CreateDynamicMesh
+- `?CreateDynamicMesh@GraphicsManager@@QAE_KPBXIIIUMeshGenPtr@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BACD90 GraphicsManager_CreateDynamicMesh
+- `?CreateEventInternal@NetworkEventMgr@@QAE?AU?$ObjPtrHandle@VTrafficEventNetObj@@@@ABUTrafficVehicleId@@ABUVec4f@@IHEE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A2110 NetworkEventMgr_CreateEventInternal
+- `?CreateIntelligentCamera@CameraSystem@@QAE?AUCameraPtr@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005AAA50 CameraSystem_CreateIntelligentCamera
+- `?CreateLeaveLevel0Task@PlayerZapTransitionMgr@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007C1F40 PlayerZapTransition_CreateLeaveLevel0Task
+- `?CreateLocalObject@NetworkController@@QAEXEPAVNetReplicatedObject@@E@Z` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x004E9340 NetworkController_CreateLocalObject
+- `?CreatePlayerTargetMarkers@MultiplayerHUD@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D5FD0 MultiplayerHUD_CreatePlayerTargetMarkers
+- `?CreateRenderTarget@MinimapManager@@QAEXPAIIII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0075C500 MinimapManager_CreateRenderTarget
+- `?CreateResourceByType@MmDkResourceFactory@@UAEPAVMmDkIResBase@@PAXHH@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x006C9700 MmDk_ResourceFactory_CreateResourceByType
+- `?CreateSingleton@ReplayStreamEngine@@SAPAV1@XZ` (relocation, partial, single observed target, 4/5 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?CreateTextureFromDesc@GraphicsManager@@QAE_KPBUTextureDesc48@@PAPAPAUTextureResource@@PAPAPAUD3DTextureWrapper@@_KH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAD1C0 GraphicsManager_CreateTextureFromDesc
+- `?CutsceneScene_DeserializeCtsn@@YA?AU?$PtrHandle@VCutsceneScene@@@@PBXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0081ED10 CutsceneScene_DeserializeCtsn
+- `?Cutscene_ComputeAutoZapLevel@@YA?AUZapLevel@@PAM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00823A20 Cutscene_ComputeZapLevelFromCameraHeight
+- `?DBGSendMSG@NetworkController@@QAEXPAVNetMsgBase@@HE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E5490 Network_DBGSendMSG
+- `?DBGSendMSG@NetworkController@@QAEXPAXII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E5490 Network_DBGSendMSG
+- `?DBGSendMSG@NetworkController@@QAEXPBX_NE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E5490 Network_DBGSendMSG
+- `?DeactivateSceneCamera@CameraSceneManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005ADE50 CameraSceneManager_DeactivateSceneCamera
+- `?DecodeYawMatrix@StaticPropInstance@@QBE?AUMat44f@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00582D80 StaticPropInstance_DecodeYawMatrix
+- `?DeleteBehaviour@CameraController@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005AC9A0 camera_deleteBehaviour
+- `?DeleteSNVById@SNVMgr@@QAEXIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A6A90 SNVMgr_DeleteSNVById
+- `?DemoteEntryToWreckedPool@Orphanage@@QAE_NPAUOrphanEntry@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00485BE0 Orphanage_DemoteEntryToWreckedPool
+- `?DeserializeAllSlots@ScriptedBufferContainer@@QAEXPAVNetBitStream@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x004EF4A0 ScriptedBufferContainer_DeserializeAllSlots
+- `?DeserializeFromBuffer@InputControlSetManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00503250 InputControlSetManager_DeserializeFromBuffer
+- `?DeserializeRecordedEntries@ReplayDirectorTrack@@QAEXPBXM@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0073DC80 ReplayDirectorTrack_DeserializeRecordedEntries
+- `?DespawnAndPromotePendingEvent@NetworkEventMgr@@QAEXABUTrafficVehicleId@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A2500 NetworkEventMgr_DespawnAndPromotePendingEvent
+- `?DespawnCutsceneCharacter@CharacterManager@@QAEXPAPAVCutsceneCharacter@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x0055A470 CharacterManager_DespawnCutsceneCharacter
+- `?Destroy@CAkFilePackage@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084D770 CAkFilePackage_Destroy
+- `?DestroyAnchorAndDecrementTier@VehicleSimulationArbiter@@QAEXPAVVehicleSimAnchor@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008F7AA0 VehicleSimulationArbiter_DestroyAnchorAndDecrementTier
+- `?DestroyObjectImmediate@NetworkController@@QAEXPAVNetReplicatedObject@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E93F0 NetworkController_DestroyObjectImmediate
+- `?DestroyObjectQueued@NetworkController@@QAEXPAVNetReplicatedObject@@@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x004E9380 NetworkController_DestroyObjectQueued
+- `?DestroyOrphanVehicle@Orphanage@@QAEXPAUOrphanEntry@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004858A0 Orphanage_DestroyOrphanVehicle
+- `?DestroyPlayer@BinkManager@@QAEXPAPAVBinkPlayer@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00850010 BinkManager_DestroyPlayer
+- `?DestroyRuntimePropInternal@PropSystem@@QAEXPAURuntimeProp@@I@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00589C50 PropSystem_DestroyRuntimePropInternal
+- `?DestroyVehicle@TrafficVehiclePool@@QAE_NPAVTrafficVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077AB30 TrafficVehiclePool_DestroyVehicle
+- `?DestroyViewportAndRenderTarget@ShiftRenderOwner@@QAEXPAPAX@Z` (relocation, partial, single observed target, 4/5 sites with targets, estimated owner internal) 0x00699170 ShiftRenderOwner_DestroyViewportAndRenderTarget
+- `?Destruct@GpuQueryTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB81D0 GpuQueryTracker_Destruct
+- `?Destruct@IndexBufferResource@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB9080 IndexBufferResource_Destruct
+- `?Destruct@VertexBufferResource@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB9170 VertexBufferResource_Destruct
+- `?Destruct@WorldSectorPool@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00583340 WorldSectorPool_Destruct
+- `?DetachAIAndReleaseSlot@OnlineOrphanage@@QAE_NPAUOnlineOrphanEntry@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00481EE0 OnlineOrphanage_DetachAIAndReleaseSlot
+- `?DetachComponent@NetReplicatedObject@@UAEXU?$ObjPtrHandle@VNetComponent@@@@@Z` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x007A1150 NetReplicatedObject_DetachComponent
+- `?DetachRuntimePropInternal@PropSystem@@QAEXPAURuntimeProp@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00589980 PropSystem_DetachRuntimePropInternal
+- `?DetachTrailer@GameVehicle@@QAEXE@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D4290 GameVehicle_DetachTrailer
+- `?DetachTrailer@GameVehicle@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D4290 GameVehicle_DetachTrailer
+- `?DisableAllActions@LobbyPlayerOptionsScreen@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006E8D30 LobbyPlayerOptionsScreen_DisableAllActions
+- `?DisableOverlay@PartyBusManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00833A10 PartyBusManager_DisableSessionOverlayState
+- `?DismissOrStartCreditBankAnim@SingleplayerHUD@@QAEXUIterator@?$FixedPoolHashMapBase@IUCreditEntry@@$09$0L@$0A@@@E@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CFEE0 SingleplayerHUD_DismissOrStartCreditBankAnim
+- `?DispatchAdd@ScndProviderOwner@@QAEXU?$ObjectHandle@VScndResourceWrapper@@@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00490400 TypedResourceListenerList_DispatchAdd
+- `?DispatchDeletionListeners@GameVehicleManager@@QAEXUVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C5160 GameVehicleManager_DispatchDeletionListeners
+- `?DispatchRead@StatisticsManager@@QAEXHHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004F8BE0 Statistics_dispatchRead
+- `?DispatchSimStep@LitterManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00518DE0 LitterManager_DispatchSimStep
+- `?DowngradeOccupants@DynamicVehicleActor@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DB040 DynamicVehicleActor_DowngradeOccupants
+- `?DrainReleaseQueue@ResourceManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAE6B0 ResourceReleaseList_Drain
+- `?Draw@MenuBackgroundMovie@@QAEXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006DDB60 MenuBackgroundMovie_Draw
+- `?DrawSortKey_BuildFromCameraDepth@@YAPAUDrawSortKey@@PAU1@IPBUVec4Ctor@@PBUMat44f@@GEE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050F6F0 DrawSortKey_BuildFromCameraDepth
+- `?DrawWorldAsciiText@UiTextRenderer@@QAEXPBUMat44f@@MMPAXPBDUColorRGBA@@HMH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00722700 UiTextRenderer_DrawWorldAsciiText
+- `?DrawWorldUtf16Text@UiTextRenderer@@QAEXPBUMat44f@@MMPAXPBGUColorRGBA@@HMH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00722740 UiTextRenderer_DrawWorldUtf16Text
+- `?Eight@ZapLevel@@2U1@B` (relocation, partial, single observed target, 6/7 sites with targets, estimated owner internal) 0x00F2DD8C g_ZapLevel_Eight
+- `?EmitTransitionCompleted@ZapEventDispatcher@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD510 ZapEventDispatcher_EmitTransitionCompleted
+- `?EmitTransitionStarted@ZapEventDispatcher@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD450 ZapEventDispatcher_EmitTransitionStarted
+- `?EnableOverlay@PartyBusManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008339E0 PartyBusManager_EnableSessionOverlayState
+- `?EndClosePanelsForSimDemotion@GameVehicle@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008CE040 GameVehicle_EndClosePanelsForSimDemotion
+- `?EndConnection@PartyBusManager@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008339A0 PartyBusManager_StopConnectionScreen
+- `?Engine_DestroyIntrusiveListServiceSlot@@YAXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0069A2B0 Engine_DestroyIntrusiveListServiceSlot
+- `?Engine_DestroyServiceSlot@@YAXH@Z` (relocation, partial, single observed target, 23/30 sites with targets, estimated owner internal) 0x0085D6A0 Engine_DestroyServiceSlot
+- `?Engine_GetInstanceSlow@@YAPAUEngineInstance@@XZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUAIEngineDirectory@@XZ` (relocation, partial, single observed target, 17/27 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUAudioEngineDirectory@@XZ` (relocation, partial, single observed target, 5/6 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUCameraEngineDirectory@@XZ` (relocation, partial, single observed target, 24/30 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUCityLockEngine@@XZ` (relocation, partial, single observed target, 13/14 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUCityLockEngineDirectory@@XZ` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUCommentaryEngineDirectory@@XZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUCutsceneEngineDirectory@@XZ` (relocation, partial, single observed target, 27/31 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUEngine@@XZ` (relocation, partial, single observed target, 5/8 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUEngineDirectory@@XZ` (relocation, partial, single observed target, 197/311 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAULaneTrackEngineDirectory@@XZ` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUOrphanageEngine@@XZ` (relocation, partial, single observed target, 6/8 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUParticleEngineDirectory@@XZ` (relocation, partial, single observed target, 12/16 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUReplayEngineDirectory@@XZ` (relocation, partial, single observed target, 12/15 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUSceneEngineDirectory@@XZ` (relocation, partial, single observed target, 16/19 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUScoringEngineDirectory@@XZ` (relocation, partial, single observed target, 9/13 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUSimArbiterEngineDirectory@@XZ` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUUiEngineDirectory@@XZ` (relocation, partial, single observed target, 9/11 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAUVehicleEngineDirectory@@XZ` (relocation, partial, single observed target, 65/82 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAVEngine@@XZ` (relocation, partial, single observed target, 340/455 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAVEngineDirectory@@XZ` (relocation, partial, single observed target, 7/8 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSingleton@@YAPAVLuaEngine@@XZ` (relocation, partial, single observed target, 13/16 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?Engine_GetSlot@@YA?AUGameVehicleManagerHandle@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004D1910 Engine_GetSlot
+- `?Engine_GetSlot@@YA?AUMarkerManagerHandle@@H@Z` (relocation, complete, single target, 12/12 sites with targets, estimated owner internal) 0x004D1910 Engine_GetSlot
+- `?Engine_GetSlot@@YA?AURaceManagerHandle@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004D1910 Engine_GetSlot
+- `?Engine_GetSpoolSlot@@YA?AU?$PtrHandle@VSpoolSystem@@@@H@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004D1910 Engine_GetSlot
+- `?EnqueueProfileSignIn@ProfileTaskManager@@QAEEPAUReplayCallbackHandle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00838360 ProfileTaskManager_EnqueueProfileSignIn
+- `?EnsureStatsAndPresent@RenderQueueFacade@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB82E0 RenderQueueFacade_EnsureStatsAndPresent
+- `?EnterAudioState@SoundAudioStateService@@QAE_NHIIEE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0053D190 Sound_EnterAudioState
+- `?EnterEditCameraModePage@ReplayDirectorHUD@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D9CD0 ReplayDirectorHUD_EnterEditCameraModePage
+- `?EnterFootageEditorPage@ReplayDirectorHUD@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D9C70 ReplayDirectorHUD_EnterFootageEditorPage
+- `?EnterFrontendAudio@GameSoundManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00544830 GameSoundManager_EnterFrontendAudio
+- `?EnterPausedSceneMode@CameraSceneManager@@QAEXHI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005AD9D0 CameraSceneManager_EnterPausedSceneMode
+- `?EnumerateProfileDirs@ProfileManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005052A0 ProfileManager_EnumerateProfileDirs
+- `?EnvironmentClouds_BindHorizonFadeParams@@YAXPAUShaderParamBlock@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006C3E30 EnvironmentClouds_BindHorizonFadeParams
+- `?EnvironmentClouds_BindScrollAndCoverageParams@@YAXPAUShaderParamBlock@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006C3B80 EnvironmentClouds_BindScrollAndCoverageParams
+- `?EulerYXZ_ToMat44@@YAXABUVec3fXYZ@@PAUMat44fOps@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00822BD0 EulerYXZ_ToMat44
+- `?EvaluateAndBlendStack@MoodManager@@QAEXPAUMoodState@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A0270 MoodManager_EvaluateAndBlendStack
+- `?EvaluateCommandPreview@AIManoeuvreRunner@@QBE?AUAIManoeuvreCommand@@U?$PtrHandleArg@VAIVehicleController@@@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00441820 AIManoeuvreRunner_EvaluateCommandPreview
+- `?EvaluateCubicTangent@VehicleTrajectoryKeyframe@@QBE?AUVec4@@MABU1@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F5380 VehicleTrajectoryKeyframe_EvaluateCubicTangent
+- `?EvaluateCubicWorldMatrix@VehicleTrajectoryKeyframe@@QBEPAUMat44@@PAU2@MABU1@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F5D70 VehicleTrajectoryKeyframe_EvaluateCubicWorldMatrix
+- `?EvaluateMatrix@TrafficLaneConnector@@QBE?AUMat44fWords@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0090E6B0 TrafficLaneConnector_EvaluateMatrix
+- `?EvaluateMatrixAtDistance@RoadLane@@QBE?AUMat44fWords@@MIPAURoadSplineSpanCache@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0090DD60 RoadLane_EvaluateMatrixAtDistance
+- `?EvaluatePositionAtDistance@TrafficLaneTrack@@QBE?AUVec4f@@MPAUTrafficSplineEvalCache@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0076ACD0 TrafficLaneTrack_EvaluatePositionAtDistance
+- `?EvaluateTransformAtDistance@TrafficLaneTrack@@QBE?AUMat44f@@MPAUTrafficSplineEvalCache@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0076ABD0 TrafficLaneTrack_EvaluateTransformAtDistance
+- `?EvictActiveEntryForNew@Orphanage@@QAE_NPAUOrphanEntry@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00486840 Orphanage_EvictActiveEntryForNew
+- `?EvictEntryTransitive@UiTextureAtlasCache@@QAEXPAUAtlasEntry@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00728A80 UiTextureAtlasCache_EvictEntryTransitive
+- `?EvidenceBoardDb_Reset@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008401B0 EvidenceBoardData_ReleaseLoadedData
+- `?EvidenceBoardDef_RequestSpool@@YAXPAUEvidenceBoardDef@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083FDD0 EvidenceBoardData_SpoolLoadBoard
+- `?EvidenceBoardDef_UnrequestSpool@@YAXPAUEvidenceBoardDef@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0083FF60 EvidenceBoardData_SpoolUnloadBoard
+- `?Execute@ZapEvent_OnArriveLevel0@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C4B70 ZapTransition_OnArriveLevel0
+- `?Execute@ZapEvent_OnExitZap@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C4230 ZapEvent_OnExitZap_Execute
+- `?Execute@ZapEvent_OnLeaveLevel@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C4110 ZapEvent_OnLeaveLevel_Execute
+- `?Execute@ZapEvent_OnLevelChanged@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C4480 ZapTransition_OnLevelChanged
+- `?ExecuteConsumerQueue@RenderQueueFacade@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB82A0 RenderQueueFacade_ExecuteConsumerQueue
+- `?ExecuteRestore@ReplayTrafficSpoolerProxy@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0074BA20 TrafficSpooler_restore
+- `?ExitState@SoundAudioStateService@@QAE_NH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0053D1E0 SoundAudioStateService_ExitState
+- `?ExplodeSingle@GameVehicle@@QAEHIMM_N0@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008D7330 GameVehicle_ExplodeSingle
+- `?FelonyChaseSettings_ParseLuaField@@YAXPAUlua_State@@PAUFelonyChaseSettings@@UFixedString132@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00683AE0 FelonyChaseSettings_ParseLuaField
+- `?FelonyGetawaySettings_ParseLuaField@@YAXPAUlua_State@@PAUFelonyGetawaySettings@@UFixedString132@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00685AD0 FelonyGetawaySettings_ParseLuaField
+- `?FileLayer_Close@@YAXH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008575D0 FileLayer_Close
+- `?FileLayer_GetSize@@YAIH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00857450 FileLayer_GetSize
+- `?FileLayer_IsBusy@@YAEH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008574E0 FileLayer_IsBusy
+- `?FileLayer_Open@@YAHPBDH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00857370 FileLayer_Open
+- `?FileLayer_Read@@YAXHPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008573B0 FileLayer_Read
+- `?FilmDirectorUI_OnCancelUploadConfirmed@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007424A0 FilmDirectorUI_HandleCancelUploadChoice
+- `?FilmDirectorUI_OnConfirmDialogClosed@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00740FA0 FilmDirectorUI_HandleConfirmDialogEvent
+- `?FilmDirectorUI_OnOkDialogClosed@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00740F40 FilmDirectorUI_HandleOkDialogEvent
+- `?FilmDirectorUI_OnSaveOverwriteConfirmed@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00740E60 FilmDirectorUI_HandleSaveOverwriteChoice
+- `?FilmDirectorUI_OnSaveRetryConfirmed@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00740E90 FilmDirectorUI_HandleSaveRetryChoice
+- `?Find@TextureManager@@QAEE_KPAUTextureInfo@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAC620 TextureMgr_Find
+- `?FindAction@InputActionMap@@QAE?AUInputActionHandle@@I@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00861BE0 InputActionMap_FindAction
+- `?FindActiveTrackByUid@CutsceneScene@@QAE?AU?$PtrHandle@VCutsceneTrackBase@@@@I@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0081EAA0 CutsceneScene_FindActiveTrackByUid
+- `?FindClosestRoad@RoadAtlas@@QBEPBVRoadSegment@@PBULuaVec4f@@P6A_NPBV2@@ZPAM3PAURoadSampleHint@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00906580 Atlas_ClosestRoadIndexAndDistanceAlong
+- `?FindControllerByVehicle@AIManager@@QAE?AUAIVehicleControllerHandle@@UVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040D590 AIManager_FindControllerByVehicle
+- `?FindHighestOverlappingRoad@RoadProjectionQuery@@QAEPAVRoadSegment@@PBUVec4f@@PAUZapRoadProjection@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DD1C0 RoadProjection_FindHighestOverlappingRoad
+- `?FindIterAtDistance@TrafficLaneTrack@@QBE?AUTrafficSplineIter@@MPAUTrafficSplineEvalCache@@0@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0076A510 TrafficLaneTrack_FindIterAtDistance
+- `?FindMatrixHandle@RenderViewTable@@QAEIUShaderViewId@@H@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00BB85A0 RenderViewTable_FindMatrixHandle
+- `?FindNearestSlot@TrafficLaneTrack@@QAE?AUTrafficSlotHandle@@MPBUTrafficSlotSearchFilter@@PAXPAM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077CCC0 TrafficLaneTrack_FindNearestSlot
+- `?FindNearestVehicleInList@ZapTargetSelector@@QBE_NABU?$FixedList@PAVGameVehicle@@$09@@PAUGameVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007C3190 ZapTargetSelector_FindNearestVehicleInList
+- `?FindNearestVehicleInRadius@GameVehicleManager@@QAE?AUGameVehicleHandle@@UVec4f@@MPAVIVehicleSearchFilter@@_N2@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C6D10 GameVehicleManager_FindNearestVehicleInRadius
+- `?FindNodeByRoad@AIRoute@@QBE?AUAIRouteIterator@@ABUAIRoadHandle@@HE@Z` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x0044F610 AIRoute_FindNodeByRoad
+- `?FindPlayerEngineSound@VehicleAudioManager@@QAEPAVVehicleEngineSound@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00555E40 VehicleAudioManager_FindPlayerEngineSound
+- `?FindRaceById@RaceManager@@QBE?AURaceHandle@@ABH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DF830 RaceManager_FindRaceById
+- `?FindRaceById@RaceManager@@QBE?AURaceHandle@@ABI@Z` (relocation, complete, single target, 13/13 sites with targets, estimated owner internal) 0x007DF830 RaceManager_FindRaceById
+- `?FindSlotByLaneAndVehicleId@TrafficLaneTrack@@QAE?AUTrafficSlotHandle@@HH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077EBF0 TrafficLaneTrack_FindSlotByLaneAndVehicleId
+- `?FindSlotByTrafficVehicle@TrafficLaneTrack@@QAE?AUTrafficSlotHandle@@PAVTrafficVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077ECF0 TrafficLaneTrack_FindSlotByTrafficVehicle
+- `?FindTrackByUid@CutsceneScene@@QAE?AU?$PtrHandle@VCutsceneTrackBase@@@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0081EA60 CutsceneScene_FindTrackByUid
+- `?FindTrafficSet@TrafficSettingsTable@@QAEPAURoadAtlasTrafficSetEntry@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040A780 RoadAtlasHashMap_Find
+- `?Five@ZapLevel@@2U1@B` (relocation, partial, single observed target, 5/6 sites with targets, estimated owner internal) 0x00F2DD80 g_ZapLevel_Five
+- `?FlushAndDraw@VehicleLightFlareRenderer@@QAEXU?$PtrHandle@URenderView@@@@IPAURenderParamStack@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050BC00 VehicleLightFlareRenderer_FlushAndDraw
+- `?FlushExpired@BufferRecyclePool@@QAEEPAUExpiredMeshUidList@@_K@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBE170 BufferRecyclePool_FlushExpired
+- `?FlushExpired@TextureRecyclePool@@QAEEPAUExpiredTextureUidList@@_K@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBDF40 TextureRecyclePool_FlushExpired
+- `?FlushLuaCallbacks@MoodManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049F810 MoodManager_FlushLuaCallbacks
+- `?FlushTerrainSegment@GameplayDrivingTracker@@QAEXXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x007D8C90 GameplayDrivingTracker_FlushTerrainSegment
+- `?ForceDetachablePanelsState@PhysicsVehicle@@QAEXIHMIII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00880420 PhysicsVehicle_ForceDetachablePanelsState
+- `?ForceOffTrackState@DynamicVehicleActor@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DDE00 DynamicVehicleActor_ForceOffTrackState
+- `?FormatReport@GraphicsProfiler@@QAEEPAX0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBE700 GraphicsProfiler_FormatReport
+- `?Four@ZapLevel@@2U1@B` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00F2DD7C g_ZapLevel_Four
+- `?Free@ResourceObjectPoolOwner@@QAEXPAX@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x00BB4EE0 ResourceObjectPool_Free
+- `?FreeTrailComponent@VehicleComponentMgr@@QAEXPAPAVVehicleTrailComponent@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008E5BB0 VehicleComponentMgr_FreeTrailComponent
+- `?FromRenderBoundsBox@AABB@@QAEXUVec4Ex@@000@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BA39F0 AABB_FromRenderBoundsBox
+- `?GameVehicleResource_ComputeDisplayedSpeed@@YAMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008994F0 GameVehicleResource_displayedTopSpeed
+- `?Game_LuaAlloc@@YAPAXPAX0II@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005E4AB0 Game_LuaAlloc
+- `?Game_Snprintf@@YAHPADIPBDZZ` (relocation, complete, single target, 21/21 sites with targets, estimated owner internal) 0x00903E90 Game_Snprintf
+- `?Game_Snwprintf@@YAHPAGIPBGZZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00903F60 Game_Snwprintf
+- `?Game_Vsnprintf@@YAHPADIPBD0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00903F20 Game_Vsnprintf
+- `?GetActiveRenderTarget@MinimapManager@@QAEPAPAVRenderTarget@@PAPAV2@H@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0075C650 MinimapManager_GetActiveRenderTarget
+- `?GetBoolConfig@OnlineGameConfig@@QAEEPBD0@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x004C4140 OnlineGameConfig_GetBoolConfig
+- `?GetBuffer@ScriptedBufferContainer@@QAEXAAPAVScriptedBuffer@@E@Z` (relocation, complete, single target, 11/11 sites with targets, estimated owner internal) 0x004EF300 ScriptedBufferContainer_GetBuffer
+- `?GetComponent@NetReplicatedObject@@UAE?AU?$ObjPtrHandle@VNetComponent@@@@H@Z` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x007A1110 NetReplicatedObject_GetComponent
+- `?GetCurrentCultureCode@OnlineLocale@@QAEPBDXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004D1F10 OnlineLocale_GetCurrentCultureCode
+- `?GetDigitalAction@InputActionMap@@QAE?AUDigitalActionState@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00861AC0 InputActionMap_GetDigitalAction
+- `?GetDisplayModeCount@D3D9Device@@QAEIXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB01C0 D3D9Device_GetDisplayModeCount
+- `?GetDisplayModeResolution@D3D9Device@@QAEIIPAI0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB01E0 D3D9Device_GetDisplayModeResolution
+- `?GetEffectiveWeightTransfer@DynamicVehicleActor@@QBEMXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DB540 DynamicVehicleActor_GetEffectiveWeightTransfer
+- `?GetEffectiveZapLevelFloat@MoodManager@@QAEMH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049FDD0 MoodManager_GetEffectiveZapLevelFloat
+- `?GetEndpointMatrix@RoadSegment@@QBE?AUMat44f@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x009070C0 RoadSegment_GetEndpointMatrix
+- `?GetFogShaderParams@EnvironmentLightingState@@QAEXPAUVec4f@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00498650 EnvironmentLighting_GetFogShaderParams
+- `?GetFrameAtDistance@RoadSegment@@QBE?AUMat44f@@MPAURoadSampleHint@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x009081F0 RoadSegment_GetFrameAtDistanceInPlace
+- `?GetHeading@DynamicVehicleActor@@QBEMXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DC180 DynamicVehicleActor_GetHeading
+- `?GetInstance@GraphicsProfiler@@SAPAU1@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBE920 GraphicsProfiler_GetInstance
+- `?GetInterpolatedWorldMatrix@DynamicVehicleActor@@QBE?AUMat44f@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DB870 DynamicVehicleActor_GetInterpolatedWorldMatrix
+- `?GetName@ChunkReader@@QAEXIPAD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008FB770 ChunkReader_Name
+- `?GetName@LuaReflectionModuleBase@@UAEPBDXZ` (name_only, 0/36 sites with targets, estimated owner unknown)
+- `?GetOrCreateShotAtPlayhead@FilmDirectorUI@@QAE?AUDirectorShotRef@@XZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x007414B0 FilmDirectorUI_GetOrCreateShotAtPlayhead
+- `?GetPlayerPosition3D@PlayerGamePlay@@QAE?AUVec4f@@E@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00782EF0 PlayerGamePlay_GetPlayerPosition3D
+- `?GetPlayerPosition@PlayerVehicleMgr@@QAEPAUVec4fInit@@PAU2@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A7B30 player_position
+- `?GetPlayerRank@OnlineRaceManager@@QAEHI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DEBB0 OnlineRaceManager_GetPlayerRank
+- `?GetPlayerVehicle@PlayerVehicleMgr@@QAE?AU?$PtrHandle@VGameVehicle@@@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A7650 PlayerVehicleMgr_GetPlayerVehicle
+- `?GetPlayerVelocity@PlayerVehicleMgr@@QBE?AUVec4f@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A7400 player_speed_or_velocity
+- `?GetSettings@FelonyChaseManager@@QAEPBUFelonyChaseSettings@@PAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00801690 FelonyChaseManager_GetSettings
+- `?GetSingleton@CityInitData@@SAPAU1@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00498360 CityInitData_GetSingleton
+- `?GetSingletonSlow@Engine@@SAPAV1@XZ` (relocation, partial, single observed target, 25/29 sites with targets, estimated owner internal) 0x0040A690 Engine_GetSingleton
+- `?GetSlotPtr@EngineSlotRegistry@@QAEPAPAXH@Z` (relocation, partial, single observed target, 3/5 sites with targets, estimated owner internal) 0x0040A720 Engine_GetSlotPtr
+- `?GetStartCheckpointIndex@RaceInstance@@QAEIXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007E6E50 RaceInstance_GetStartCheckpointIndex
+- `?GetSubsegmentEndPosition@RoadSplineSpan@@QBE?AUVec4f@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00910E50 RoadSplineSpan_GetSubsegmentEndPosition
+- `?GetSubsegmentStartPosition@RoadSplineSpan@@QBE?AUVec4f@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00910DF0 RoadSplineSpan_GetSubsegmentStartPosition
+- `?GetSurfaceLevel@D3DTextureWrapper@@QAEXPAUD3DSurfaceView@@I@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00BB8D20 D3DTextureWrapper_GetSurfaceLevel
+- `?GetTextureObject@ViewportPostProcessContext@@QAE?AUTextureHandle@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005DF370 RenderTargetPool_GetTextureObject
+- `?GetTransformAtDistanceAndLateral@RoadSegment@@QBE?AUMat44f@@MMPAURoadSampleHint@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00908360 RoadSegment_GetTransformAtDistanceAndLateralInPlace
+- `?GetTypeId@MmDkIResBase@@UAEIXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?GetUnlockedPlaylistCount@PartyBusManager@@QAEIXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00831880 PartyBusManager_GetUnlockedPlaylistCount
+- `?GetVehicleRoadLocationSimple@AIRoadNetwork@@QBE?AUAIRoadHandle@@U?$PtrHandleArg@VGameVehicle@@@@PAM1@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0047BAA0 AIRoadNetwork_GetVehicleRoadLocationSimple
+- `?GetVelocity@GameVehicle@@QAEPBUVec4f@@XZ` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x008D4470 GameVehicle_GetVelocity
+- `?GetViewportCamera@PlayerVehicleMgr@@QAE?AUCameraHandle@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A7990 PlayerVehicleMgr_GetViewportCamera
+- `?GraphicsParentArena_Shutdown@D3D9Device@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAF420 GraphicsParentArena_Shutdown
+- `?HandleCharInput@MmDkInputDriver@@QAEXPAVMmDkMenu@@IIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007192C0 MenuInput_HandleCharInput
+- `?HandleMouseWheel@MmDkInputDriver@@QAEXPAVMmDkMenu@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00719600 MenuInput_HandleMouseWheel
+- `?HandleVirtualKey@MmDkInputDriver@@QAEXPAVMmDkMenu@@III@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00719650 MenuInput_HandleVirtualKey
+- `?HasTransitionForEvent@AnimControlInstance@@QAE_NABUAnimEventKey@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0085E2E0 AnimControlInstance_HasTransitionForEvent
+- `?Init@IZapTransitionTask@@UAEXPAVPlayerZapController@@@Z` (name_only, 0/3 sites with targets, estimated owner unknown)
+- `?Init@InputActionMap@@QAEXII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00861880 InputActionMap_Init
+- `?Init@InputControlMap@@QAEXIPAUCompiledActionTable@@PAXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00863030 InputControlMap_Init
+- `?Init@LitterManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00518970 LitterManager_Init
+- `?Init@ParticleRibbonPool@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00515220 ParticleRibbonPool_Init
+- `?Init@PhysicsPropFragment@@QAE_NPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00593440 PhysicsPropFragment_Init
+- `?Init@PlayerZapTransitionMgr@@UAEXPAVPlayerZapController@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C1910 PlayerZapTransitionMgr_Init
+- `?Init@VehicleShadowInstance@@QAEX_KPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00534E00 VehicleShadowInstance_InitFromVehicle
+- `?Init@ZapCameraHeightController@@UAEXPAVPlayerZapController@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B6170 ZapCameraHeightController_Init
+- `?Init@ZapCameraRoadBoundaryController@@UAEXPAVPlayerZapController@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Init@ZapCameraTargetController@@UAEXPAVPlayerZapController@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C04A0 ZapCameraTargetController_Init
+- `?Init@ZapSpawnValidator@@UAEXPAVPlayerZapController@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Init@ZapTimeController@@UAEXPAVPlayerZapController@@@Z` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x007BD9B0 ZapTimeController_Init
+- `?Init@ZapTransitionTask_EnterLevel0@@QAEXPAVPlayerZapController@@UGameVehicleHandle@@EEEEEEPBUVec4f@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007C8870 ZapTransitionTask_EnterLevel0_Init
+- `?Init@ZapVisualController@@UAEXPAVPlayerZapController@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B8D80 ZapVisualController_Init
+- `?InitConstrained@PhysicsPropFragment@@QAE_NPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00593740 PhysicsPropFragment_InitConstrained
+- `?InitDefault@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXPAVPlayerZapController@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?InitExtended@ZapTransitionTask_EnterLevel0Base@@UAEXPAVPlayerZapController@@UGameVehicleHandleCopy@@EEEEPBUVec4f@@M@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007CAFF0 ZapTransitionTask_EnterLevel0Base_InitExtended
+- `?InitExtended@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXPAVPlayerZapController@@UGameVehicleHandle@@EEEEPBUVec4f@@M@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007CA420 ZapTransitionTask_EnterLevel0BaseExtern_InitExtended
+- `?InitFlowWaveToTime@TrafficLaneTrack@@QAEXMEM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077E110 TrafficLaneTrack_InitFlowWaveToTime
+- `?InitMetadata@AtlasLuaModuleBaseForDerived@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?InitMetadata@LuaModule_Garages@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?InitMetadata@SpawnLuaModuleBase@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?InitMetadata@SpawnLuaModuleBaseForDerived@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?InitMetadata@ZapHighlightLuaModule@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Initialize@BaseCamera@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B5A20 BaseCamera_Initialize
+- `?Initialize@BonnetCamera@@QAEXIPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005CD460 BonnetCamera_Initialize
+- `?Initialize@DriverEyeCamera@@QAEXIPAXIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B7C70 DriverEyeCamera_Initialize
+- `?Initialize@DriverEyeTargetCamera@@QAEXIPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B8E20 DriverEyeTargetCamera_Initialize
+- `?Initialize@DynamicVehicleBumperCamera@@QAEXIPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B5630 DynamicVehicleBumperCamera_Initialize
+- `?Initialize@DynamicVehicleChaseCamera@@QAEXIPAXIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B09C0 DynamicVehicleChaseCamera_Initialize
+- `?Initialize@RenderTarget@@QAEXPBX@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00BBCFE0 RenderTargetSet_Initialize
+- `?Initialize@RenderView@@QAEPAU1@PAURenderTarget@@IE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB4200 RenderViewport_Initialize
+- `?Initialize@ResourceHashMap@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAEE50 ResourceHash_Construct
+- `?Initialize@SceneViewportLayer@@QAEXPAVCityRenderView@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005A88E0 SceneViewportLayer_Initialize
+- `?Initialize@SubtitleManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00496370 SubtitleManager_Initialize
+- `?Initialize@VehicleChaseTargetCamera@@QAEXIPAX0I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B4720 VehicleChaseTargetCamera_Initialize
+- `?InputControllers_FlushState@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0079E3F0 InputControllers_FlushState
+- `?Insert@BufferRecyclePool@@QAEEI_KPAUExpiredMeshUidList@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBE540 BufferRecyclePool_Insert
+- `?Insert@TextureRecyclePool@@QAEEI_KPAUExpiredTextureUidList@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBE2E0 TextureRecyclePool_Insert
+- `?InsertBefore@CollisionSeverityMap@@QAE?AUCollisionSeverityIter@@PAUCollisionSeverityNode@@ABUCollisionSeverityKV@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007EE0F0 KeyedMap36_Insert
+- `?IntToString@LuaEnumTable@@QAEPBDPAUlua_State@@H@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0063ED70 LuaEnumTable_IntToString
+- `?InterpolateRuntimePropTransform@PropSystem@@QAEXPAURuntimeProp@@PBXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00589AF0 PropSystem_InterpolateRuntimePropTransform
+- `?InvertRigidAffine@Mat44fOps@@QAEXABUMat44f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004376E0 Mat4_InvertRigidAffine
+- `?InvertRigidAffine@Mat44fOps@@QAEXPBUMat44f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004376E0 Mat4_InvertRigidAffine
+- `?InvertRigidAffine@Mat44fOps@@QAEXPBV1@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004376E0 Mat4_InvertRigidAffine
+- `?IsAnyClientSpooling@ReplaySystem@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007379D0 ReplaySystem_IsAnyClientSpooling
+- `?IsCameraInsideVehicleBounds@PlayerZapController@@QAE_NIPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007CD150 ZapCamera_IsInsideVehicleBounds
+- `?IsCurrentThread@ThreadAffinityGuard@@QAEEXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x008FC840 ThreadAffinityGuard_IsCurrentThread
+- `?IsEntityLoaded@SpoolSystem@@QAE_NHG@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059CFC0 SpoolManager_IsLoaded
+- `?IsEventFromLocalPartyMember@PartySessionService@@QAEEPBUOnlineSessionInviteData@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004CBDD0 PartySessionService_IsEventFromLocalPartyMember
+- `?IsEventTypeEnabled@TrafficEventsManager@@QAE_NH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007EDB20 TrafficEventsManager_IsEventTypeEnabled
+- `?IsFileSentPageActive@ReplayDirectorHUD@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D9A00 ReplayDirectorHUD_IsFileSentPageActive
+- `?IsLoaded@SpoolManager@@QBE_NII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0059CFC0 SpoolManager_IsLoaded
+- `?IsLoaded@SpoolSystem@@QAE_NHG@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x0059CFC0 SpoolManager_IsLoaded
+- `?IsLoaded@SpoolSystem@@QAE_NHI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059CFC0 SpoolManager_IsLoaded
+- `?IsLocationResident@SpoolCentreManager@@QAE_NPBULuaVec2f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059F3A0 spoolsystem_IsLocationResident
+- `?IsMissionVehicleLoaded@TrafficSpooler@@QAE_NH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005A6EA0 TrafficSpooler_IsMissionVehicleLoaded
+- `?IsNoAccountWarningActive@ReplayDirectorHUD@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D9980 ReplayDirectorHUD_IsNoAccountWarningActive
+- `?IsOpen@GearSocket@@UAE_NXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?IsOpen@GearSocketDerivedA@@UAE_NXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?IsOpen@GearSocketDerivedB@@UAE_NXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?IsOrthonormalUpper3x3@Mat44fEx@@QBE_NM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00513F10 Mat4_IsOrthonormalUpper3x3
+- `?IsProblemSendingWarningActive@ReplayDirectorHUD@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D9A40 ReplayDirectorHUD_IsProblemSendingWarningActive
+- `?IsSendingFileActive@ReplayDirectorHUD@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D99C0 ReplayDirectorHUD_IsSendingFileActive
+- `?IsSplitScreenActive@SplitScreenManager@@QAE_NXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00846DB0 player_isSplitScreenActive
+- `?IsStalled@SpoolSystem@@QAEIXZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x0059C690 spoolsystem_IsStalled
+- `?IsUplayEnabledForRegion@UplayManager@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004D4560 UplayManager_IsUplayEnabledForRegion
+- `?IsVehicleOrTrailerInFrustum@Orphanage@@QAE_NPBUOrphanEntry@@PBUCameraFrustum@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00484690 Orphanage_IsVehicleOrTrailerInFrustum
+- `?IsVehicleZappable@ZapTargetSelectorFull@@QAE_NUGameVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007C3390 ZapTargetSelector_IsVehicleZappable
+- `?JoinLanSessionByIndex@QuazalSessionBrowser@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E0830 QuazalSessionBrowser_JoinLanSessionByIndex
+- `?LaneTrackData_ThreadProc@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F0AF0 LaneTrackData_ThreadProc
+- `?LeaveAndResetCallContext@QuazalSessionBrowser@@QAEXXZ` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x004DFA50 QuazalSessionBrowser_LeaveAndResetCallContext
+- `?LeaveParty@PartySessionService@@QAEX_N@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x004CBD40 PartySessionService_LeaveParty
+- `?LeaveSession@MatchmakingSearchMgr@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004B85C0 MatchmakingSearchMgr_LeaveSession
+- `?LitterManager_TaskCallback@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00519630 LitterManager_RenderNodeCallbackThunk
+- `?LoadBandConfigFromLua@MatchmakingSearchMgr@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004B8910 MatchmakingBandConfig_LoadFromLua
+- `?LoadBankAsync@SoundBankManager@@QAE_NIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084BC00 SoundBankManager_LoadBankAsync
+- `?LoadBuffer@NetBitStream@@QAEXPBXII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004EC1B0 NetBitStream_LoadBuffer
+- `?LoadControlSetTextFile@InputControlSetManager@@QAE_NHPBD@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x005024A0 InputControlSetManager_LoadControlSetTextFile
+- `?LoadOrResetControlsAndFFB@ProfileManager@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x005058D0 ProfileManager_LoadOrResetControlsAndFFB
+- `?LoadSyncConfigFromLua@NetZSessionManager@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004DC560 NetZSessionManager_LoadSyncConfigFromLua
+- `?LoadingPump_TickOnce@@YAXXZ` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x00836060 LoadingPump_TickOnce
+- `?LoadingPump_WaitForAsyncSpoolQueue@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008360C0 LoadingPump_WaitForAsyncSpoolQueue
+- `?LockCutscenePhysics@DynamicVehicleActor@@QAEHXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DC7C0 DynamicVehicleActor_LockCutscenePhysics
+- `?LookupById@StringManager@@QAEPBGI@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008352B0 StringManager_LookupById
+- `?LookupById@StringManager@@QAEPBXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008352B0 StringManager_LookupById
+- `?LookupByStr@StringManager@@QAEPB_WPBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008353A0 StringManager_LookupByStr
+- `?LookupEntryA@AnimEntryLookup@@QAE?AU?$PtrHandle@VAnimEntryA@@@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00861660 AnimResourceBank_LookupEntryA
+- `?LookupEntryB@AnimResourceBankB@@QAE?AU?$PtrHandle@VAnimEntryB@@@@IPAVAnimEntryA@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00847130 AnimClipBankPool_FindClip
+- `?LuaCallback_InvokeInt@@YAXPAXHI@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x0064B3A0 LuaCallback_InvokeInt
+- `?LuaCallback_InvokeVoid@@YAXPAUlua_State@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0064B350 LuaCallback_InvokeVoid
+- `?LuaCallback_InvokeVoid@@YAXPAXH@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x0064B350 LuaCallback_InvokeVoid
+- `?LuaCallback_ReleaseRef@@YAXPAUlua_State@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0064B3F0 LuaCallback_ReleaseRef
+- `?LuaCallback_ReleaseRef@@YAXPAXH@Z` (relocation, partial, single observed target, 16/24 sites with targets, estimated owner internal) 0x0064B3F0 LuaCallback_ReleaseRef
+- `?LuaController_ShutdownCameraActionMaps@@YAXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x0060DC00 LuaController_ShutdownCameraActionMaps
+- `?LuaController_Step@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0060DBC0 LuaController_Step
+- `?Lua_IsGameVehicleUserdata@@YAHPAUlua_State@@H@Z` (relocation, complete, single target, 13/13 sites with targets, estimated owner internal) 0x0064FA80 Lua_IsGameVehicleUserdata
+- `?Lua_PrintCallback@@YAHPAUlua_State@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005E9180 Lua_PrintCallback
+- `?Lua_PushGameVehicle@@YAXPAUlua_State@@UGameVehicleHandle@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x006504E0 Lua_PushGameVehicle
+- `?Lua_PushGameVehicle@@YAXPAUlua_State@@UGameVehicleHandleCopy@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006504E0 Lua_PushGameVehicle
+- `?Lua_PushGameVehicle@@YAXPAUlua_State@@UVehicleHandle@@@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x006504E0 Lua_PushGameVehicle
+- `?Lua_RegisterAllLibraries@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005E4C70 Lua_RegisterAllLibraries
+- `?Lua_UnregisterAllLibraries@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005E69C0 Lua_UnregisterAllLibraries
+- `?Lua_UnwrapGameVehicle@@YA?AUVehicleHandle@@PAUlua_State@@H@Z` (relocation, complete, single target, 8/8 sites with targets, estimated owner internal) 0x0064FB00 Lua_UnwrapGameVehicle
+- `?Lua_UnwrapGameVehicleOut@@YAPAUVehicleHandle@@PAU1@PAUlua_State@@H@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x0064FB00 Lua_UnwrapGameVehicle
+- `?MarkCancelled@MatchmakingTelemetry@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004F7B20 MatchmakingTelemetry_NoOpStub_004F7B20
+- `?Mat34_UnpackTwoAxisCompressed@@YAPAUMat34f@@PAU1@PBUVec4f@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00564700 Mat34_UnpackTwoAxisCompressed
+- `?Mat3x3_ToQuaternion@@YA?AUVec4f@@ABUMat34f@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006BE810 Mat3x3_ToQuaternion
+- `?Mat4_InterpolateBasisAndPos@@YAPAUMat44@@PAU1@ABU1@1MHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BA86E0 Mat4_InterpolateBasisAndPos
+- `?Mat4_InterpolateBasisAndPos@@YAPAUMat44f@@PAU1@PBU1@1MHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BA86E0 Mat4_InterpolateBasisAndPos
+- `?Mat4_Lerp@@YAXPAUMat44fEx@@PBU1@1M@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x005105F0 Mat4_Lerp
+- `?MeasureSerializedSize@ScriptedBufferContainer@@SAHPAVNetBitStream@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004EEDA0 ScriptedBufferContainer_MeasureSerializedSize
+- `?MigrateSNOToLocal@NetworkController@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E6950 SNO_migrateToLocal
+- `?MmDkScript_RegisterCustomFunctions@@YAXPAVMmDkMenu@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007207E0 MmDkScript_RegisterCustomFunctions
+- `?MountCoreArchives@LevelChunkLoader@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048A5A0 LevelChunkLoader_MountCoreArchives
+- `?MovieDraw@MoviePlayer@@QAEXPAXMMMMPBUMat44f@@II@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0076C5D0 MovieDraw
+- `?Multiply@Mat44fEx@@QBE?AU1@ABU1@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0040A5D0 Mat4_Multiply
+- `?Multiply@Mat44fOps@@QBE?AU1@ABUMat44f@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0040A5D0 Mat4_Multiply
+- `?MultiplyOut@Mat44fEx@@QBEPAU1@PAU1@PBU1@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040A5D0 Mat4_Multiply
+- `?NetAlloc_HermesAlloc@@YAPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3A40 MspaceAlloc_HermesCallback
+- `?NetAlloc_HermesFree@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3A80 NetAlloc_HermesFree
+- `?NetAlloc_HermesRealloc@@YAPAXPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3A60 MspaceRealloc_HermesCallback
+- `?NetAlloc_QuazalAlloc@@YAPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3AA0 MspaceAlloc_QuazalCallback
+- `?NetAlloc_QuazalFree@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3AE0 NetAlloc_QuazalFree
+- `?NetAlloc_QuazalRealloc@@YAPAXPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3AC0 MspaceRealloc_QuazalCallback
+- `?ObjectPool_Alloc@@YAPAXH@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x00869D50 ObjectPool_Alloc
+- `?ObjectPool_Create@@YAXHH@Z` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x0086A070 ObjectPool_Create
+- `?ObjectPool_Create@@YAXII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0086A070 ObjectPool_Create
+- `?ObjectPool_Destroy@@YAXH@Z` (relocation, partial, single observed target, 9/10 sites with targets, estimated owner internal) 0x00869DF0 ObjectPool_Destroy
+- `?ObjectPool_Destroy@@YAXI@Z` (relocation, partial, single observed target, 5/7 sites with targets, estimated owner internal) 0x00869DF0 ObjectPool_Destroy
+- `?ObjectPool_GetFreeCount@@YAIH@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x00869E80 ObjectPool_GetFreeCount
+- `?ObjectPool_GetFreeCount@@YAII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00869E80 ObjectPool_GetFreeCount
+- `?OnAbilityStartedThunk@GameplaySubTrackers@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D7450 GameplayTracking_OnAbilityStarted_Thunk
+- `?OnAppOrReplayModeChange@D3D9Device@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAFFB0 D3D9Device_NoOpStub_00BAFFB0
+- `?OnArriveLevel0@ZapCallbackMgr@@QAEXABUZapLevel@@U?$WeakHandle@VGameVehicle@@@@_N22@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD3A0 ZapEventDispatcher_OnArriveLevel0
+- `?OnArriveLevel0@ZapEventDispatcher@@QAEXABUZapLevel@@UGameVehicleHandle@@EEE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD3A0 ZapEventDispatcher_OnArriveLevel0
+- `?OnBackEvent@MenuScreen@@UAEXIIPAUWidgetEventInfo@@I@Z` (name_only, 0/2 sites with targets, estimated owner unknown)
+- `?OnConfigLoaded@PartyBusManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00833A40 PartyBusManager_InitializeMissionPoolsAndPlaylists
+- `?OnConnectingOverlayCb@OnlineAccessManager@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3CA0 OnlineAccessManager_OnConnectingOverlayDialogEvent
+- `?OnDisconnectQuit@PartyBusManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00832990 PartyBusManager_OnLobbySyncFailure15
+- `?OnDrivingCollisionThunk@GameplaySubTrackers@@QAEXHPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D7440 GameplayTracking_OnDrivingCollision_Thunk
+- `?OnExit@FrontEndSplashController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004978E0 FrontEndSplashController_OnExit
+- `?OnExitZapCB@ZapCallbackMgr@@QAEXUGameVehicleHandle@@_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD360 ZapController_OnExitZapCB
+- `?OnLeaderboardRowsReceived@ChallengeLeaderboardController@@QAEXPAXIE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072CB90 ChallengeLeaderboardController_OnLeaderboardRowsReceived
+- `?OnLeaveLevel@ZapCallbackMgr@@QAEXABUZapLevel@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD3F0 ZapEventDispatcher_OnLeaveLevel
+- `?OnLevelChanged@ZapCallbackMgr@@QAEXABUZapLevel@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD320 ZapEventDispatcher_OnLevelChanged
+- `?OnLevelChanged@ZapEventDispatcher@@QAEXABUZapLevel@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AD320 ZapEventDispatcher_OnLevelChanged
+- `?OnLoaded@MenuController@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?OnMissionComplete@GameplayMissionTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D78B0 GameplayMissionTracker_OnMissionComplete
+- `?OnPassedFrontNode@HighLevelAIRouteManager@@QAEXU?$PtrHandleArg@VAIVehicleController@@@@PAVAIRoute@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00458FF0 AIRoute_OnPassedFrontNode
+- `?OnPlatformUserEvent@ProfileManager@@UAEXIIHII_N@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00504440 ProfileManager_OnPlatformUserEvent
+- `?OnPlayerJoined@PlayerCoreStats@@UAEXEI@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00782210 PlayerCoreStats_OnPlayerJoined
+- `?OnPlayerJoined@PlayerGamePlay@@UAEXEI@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x00782DE0 PlayerGamePlay_OnPlayerJoined
+- `?OnPlayerLeft@ActiveVehicles@@QAEXE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0068CF50 ActiveVehicles_OnPlayerLeft
+- `?OnPlayerLeft@OnlineIconSpooler@@QAEXE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083A4A0 OnlineIconSpooler_RemovePlayer
+- `?OnPreUnload@MenuController@@UAEXXZ` (name_only, 0/2 sites with targets, estimated owner unknown)
+- `?OnPropFound@PropSystemLuaSearchVisitor@@UAEXURuntimePropHandle@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?OnRegisterCallbacks@MenuController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x006CA2A0 MenuController_OnRegisterCallbacks
+- `?OnSessionExit@GameplayMissionTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D7A90 GameplayMissionTracker_OnSessionExit
+- `?OnSpawnVehicle@GameplayZapTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DA9E0 GameplayTrackingZapStats_OnSpawnVehicle
+- `?OnSwapVehicle@GameplayZapTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DA960 GameplayTrackingZapStats_OnSwapVehicle
+- `?OnTrafficEventRemoved@SNVMgr@@QAEXUTrafficVehicleId@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A5F30 SNVMgr_OnTrafficEventRemoved
+- `?OnUnbindCleanup@LuaReflectionModuleBase@@UAEXPAUlua_State@@@Z` (name_only, 0/36 sites with targets, estimated owner unknown)
+- `?OnUnregisterCallbacks@MenuController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x006CA330 MenuController_OnUnregisterCallbacks
+- `?OnVehicleDeleted@CommentaryVehicleDeletionListener@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?OnVehicleDeleted@ZapCameraTargetController@@UAEXPAVGameVehicle@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C0050 ZapCameraTargetController_OnVehicleDeleted
+- `?OnVehicleDeleted@ZapTransitionTask_EnterLevel0Base@@UAEXPAVGameVehicle@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007CA700 ZapTransitionTask_EnterLevel0Base_OnVehicleDeleted
+- `?OnVehicleDeleted@ZapTransitionTask_EnterLevel0BaseExtern@@UAEXPAVGameVehicle@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007CA1C0 ZapTransitionTask_EnterLevel0BaseExtern_OnVehicleDeleted
+- `?OnVehicleDeleted@ZapVisualController@@UAEXPAVGameVehicle@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B8E10 ZapVisualController_OnVehicleDeleted
+- `?OnWidgetEvent0@MenuScreen@@UAEXIIII@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?OnWidgetEvent1@MenuScreen@@UAEXIIII@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?OnWidgetEvent4@MenuScreen@@UAEXIIII@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?OnWidgetEvent5@MenuScreen@@UAEXIIII@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?One@ZapLevel@@2U1@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F2DD70 g_ZapLevel_One
+- `?OnlineAccessManager_BackgroundConnectCb1@@YAXHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3E00 OnlineAccessManager_BackgroundConnectCb1
+- `?OnlineAccessManager_BackgroundConnectCb2@@YAXHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A3E10 OnlineAccessManager_BackgroundConnectCb2
+- `?OnlineAccessManager_OnOnlinePassCheckCb@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A40D0 OnlineAccessManager_StoreOnlinePassCheckResult
+- `?OnlineConnectionFlowState_OnNetworkEvent@@YAXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x00799290 OnlineConnectionFlowState_NetworkEventThunk
+- `?OnlineDialogCallbackHandle_InvokeThunk@@YAXPAXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004A5A70 OnlineDialogCallback_DispatchMemberEvent
+- `?OnlineErrorManager_OnErrorDialogEvent@@YAXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004A27B0 OnlineErrorManager_OnErrorDialogEvent
+- `?Open@PlatformKeyboardHost@@QAEXIPBG00EEI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00835990 VirtualKeyboardBuffer_SetWideText
+- `?OpenFile@MoviePlayer@@QAE_NPBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0076C0B0 MoviePlayer_OpenFile
+- `?OpenFromMemory@BinkPlayer@@QAE_NPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084F8A0 BinkPlayer_OpenFromMemory
+- `?OpenFromMemory@ChunkReader@@QAE_NPAXI@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008FC650 ChunkReader_OpenFromMemory
+- `?OpenFromMemory@ChunkReader@@QAE_NPAX_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008FC650 ChunkReader_OpenFromMemory
+- `?OpenScriptLoader@@YAXPAUlua_State@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0065A810 OpenScriptLoader
+- `?OpenScriptPackage@ScriptLoaderService@@QAEHPBD_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0065A700 ScriptLoader_OpenScriptPackage
+- `?OpenSelectionAscii@ErrorMessageManager@@QAEIHPAX0P6AX00HPAVSystemMessageDialog@@@ZPBD3333H3@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00836730 ErrorMessageManager_OpenSelectionAscii
+- `?OpenSelectionAscii@ErrorMessageManager@@QAEIIPAVCallbackTrackerList@@PAX1PBD2222I2@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00836730 ErrorMessageManager_OpenSelectionAscii
+- `?PackUpdate@SNO@@UAEHPAXHPAVNetBitStream@@@Z` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x007A2FD0 SNO_PackUpdate
+- `?Pair8_InsertionSortPred@@YAXURoadDirPairIter@@0P6A_NABURoadDirPair@@1@ZPAU2@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F95A0 Pair8_InsertionSortPred
+- `?Pair8_IntroSortPred@@YAXPAUSimScorePair@@0HP6A_NABU1@1@Z@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008F9A90 Pair8_IntroSortPred
+- `?Pair8_MakeHeapPred@@YAXURoadDirPairIter@@0P6A_NABURoadDirPair@@1@ZPAHPAU2@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F9090 Pair8_MakeHeapPred
+- `?Pair8_SortHeapPred@@YAXURoadDirPairIter@@0P6A_NABURoadDirPair@@1@Z@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F9A20 Pair8_SortHeapPred
+- `?ParseMissionChunk@SpeechChunkWrapper@@QAEGPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048F1D0 SpeechChunkWrapper_ParseMissionChunk
+- `?PauseFlowWatcher_OnNetworkError@@YAXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x007925F0 PauseFlowWatcher_OnNetworkErrorThunk
+- `?PauseRecordingInternal@ReplaySystem@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00739CB0 ReplaySystem_PauseRecordingInternal
+- `?PedestrianPropManager_RenderCallback@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00564260 PedestrianPropManager_RenderNodeCallbackThunk
+- `?PickRandomDestinationRoad@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AF810 ZapAutoPilot_PickRandomDestinationRoad
+- `?Play@MenuBackgroundMovie@@QAEXXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x006DDA70 MenuBackgroundMovie_Play
+- `?PlayAtPositionByEventId@OneShotSoundManager@@QAEIIPBUVec4f@@00H_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072E990 OneShotSound_PlayAtPositionByEventId
+- `?PlayAtPositionByEventId@OneShotSoundManager@@QAEIIPBUVec4f@@00IE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072E990 OneShotSound_PlayAtPositionByEventId
+- `?PlayByEventId@SpeechManager@@QAEHIHHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072F250 SpeechManager_PlayByEventId
+- `?PlayZapZoomDeniedSound@SoundTransitionAmbienceService@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0054C5A0 SoundTransitionAmbienceService_PlayZapZoomDeniedSound
+- `?PlayerCrossedFinishLine@OnlineRaceManager@@QAEXII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DF2F0 OnlineRaceManager_PlayerCrossedFinishLine
+- `?Poll@ChunkReader@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008FC0A0 ChunkReader_Poll
+- `?PollButtonStates@MenuController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CB2C0 MenuController_PollButtonStates
+- `?PopBoolean@ScriptedBuffer@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEA90 ScriptedBuffer_PopBoolean
+- `?PopBytes@ScriptedBuffer@@QAEXPADI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEAC0 ScriptedBuffer_PopBytes
+- `?PopFloat@ScriptedBuffer@@QAEMXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEB50 ScriptedBuffer_PopFloat
+- `?PopInt16@ScriptedBuffer@@QAEFXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEB20 ScriptedBuffer_PopInt16
+- `?PopInt32@ScriptedBuffer@@QAEHXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEB30 ScriptedBuffer_PopInt32
+- `?PopInt8@ScriptedBuffer@@QAECXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEB10 ScriptedBuffer_PopInt8
+- `?PopUInt16@ScriptedBuffer@@QAEGXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEAE0 ScriptedBuffer_PopUInt16
+- `?PopUInt32@ScriptedBuffer@@QAEIXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEAF0 ScriptedBuffer_PopUInt32
+- `?PopUInt8@ScriptedBuffer@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEAD0 ScriptedBuffer_PopUInt8
+- `?PopulateMmDkList@ProfileStatsDisplay@@QAEXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006DC0A0 ProfileStatsDisplay_PopulateMmDkList
+- `?PopulateSlots@TrafficLaneTrack@@QAEXPBUTrafficLanePopulateDesc@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077CF80 TrafficLaneTrack_PopulateSlots
+- `?PredictTransformAndVelocity@GameVehicle@@QAE?AUMat44f@@MPAUVec4f@@_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D62B0 GameVehicle_PredictTransformAndVelocity
+- `?PresentFrame@D3D9Device@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB2710 D3D9Device_PresentFrame
+- `?ProcessZoomInput@PlayerZapState@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007BAED0 PlayerZapState_ProcessZoomInput
+- `?ProjectPointGlobalOriented@RaceRoute@@QAEMPBUVec4f@@0PAMPAURouteProjectionHint@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007E1720 RaceRoute_ProjectPointGlobalOriented
+- `?PropFragmentManager_RenderCallback@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005925E0 PropFragmentManager_RenderNodeCallbackThunk
+- `?PruneEventQueue@CommentaryManager@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007319B0 CommentaryManager_PruneEventQueue
+- `?PurgeAllOnlineEntries@IOrphanage@@QAEX_N0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004829D0 OnlineOrphanage_PurgeAllEntries
+- `?PurgeAllSPEntries@IOrphanage@@QAEX_N0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00485AE0 Orphanage_PurgeAllEntries
+- `?PushFront@FixedPoolIntList4@@QAEXPBH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00635560 FixedPoolIntList_PushFront
+- `?QuatSlerpVec4@Vec4fEx@@QBEXPAUVec4f@@PBU2@PBUVec4Ctor@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00516490 Quat_SlerpVec4
+- `?Quat_UnpackSmallestThree32@@YAXPAUVec4f@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BA8AD0 Quat_UnpackSmallestThree32
+- `?QuazalSlot2_Alloc@@YAPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EB510 QuazalSlot2_Alloc
+- `?QuazalSlot2_Free@@YAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EB530 QuazalSlot2_Free
+- `?QueryVehiclesInRadius@GameVehicleManager@@QAEXPBUAIVec4@@MPAUVehicleQueryList700@@PAXEEE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C68E0 GameVehicleManager_QueryVehiclesInRadius
+- `?QueueClipUpload@ReplayCloudUploader@@QAEXPAVReplaySaveBufferRef@@IPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004B6450 ReplayCloudUploader_QueueClipUpload
+- `?QueueRequest@LowLevelAIDynamicManager@@QAEXPAVAIVehicleController@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00443060 LowLevelAIDynamicManager_QueueRequest
+- `?RaycastClusterGround@DebrisManager@@QAEXHPAXPAPAUDebrisTransformBuffer@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00510940 DebrisManager_RaycastClusterGround
+- `?RaycastSlotGroundHeights@LitterManager@@QAEXIPAULitterSimContext@@PAULitterFrameContext@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00516DE0 LitterManager_RaycastSlotGroundHeights
+- `?RaycastTargetVehicle@ZapAttackController@@QAE?AUGameVehicleHandle@@XZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B2D00 ZapAttackController_RaycastTargetVehicle
+- `?RaymarchWithQuad@HinfHeightGrid@@QAEMUVec4f@@0MPAU2@PAUHeightGridQuad@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005865F0 HinfHeightGrid_RaymarchWithQuad
+- `?ReadEntry@ChunkReader@@QAEIHPAXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008FBE90 ChunkReader_ReadEntry
+- `?ReadFromStreamImpl@MmDkIResBase@@UAE_NPAXII@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?ReadInt32@NetBitStream@@QAEHXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004EC850 NetBitStream_ReadInt32
+- `?ReadSize@ChunkReader@@QAEIHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008FB720 ChunkReader_ReadSize
+- `?ReadStat@StatisticsManager@@QAEXH@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x004F8A10 Statistics_readStat
+- `?ReadUInt16@NetBitStream@@QAEGXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EC7B0 NetBitStream_ReadUInt16
+- `?ReadUInt32@NetBitStream@@QAEIXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EC7C0 NetBitStream_ReadUInt32
+- `?ReadUInt8@NetBitStream@@QAEEXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004EC7A0 NetBitStream_ReadUInt8
+- `?RebuildOccupancy@LaneTrackData@@QAEXMPBUMat44@@PBUVec4@@1MPBVRoadLocationTracker@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008EF730 VehicleTrafficLaneOccupancy_RebuildOccupancy
+- `?RecordAttachBlastCloudToVehicle@ReplaySFXClient@@QAEXHUGameVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00753AF0 ReplaySFXClient_RecordAttachBlastCloudToVehicle
+- `?RecordCameraModeChange@ReplayDirectorTrack@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073E700 ReplayDirectorTrack_RecordCameraModeChange
+- `?RecordClearAllBlastClouds@ReplaySFXClient@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00753BF0 ReplaySFXClient_RecordClearAllBlastClouds
+- `?RecordDestroyBlastCloud@ReplaySFXClient@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00753A80 ReplaySFXClient_RecordDestroyBlastCloud
+- `?RecordSetSkyDome@ReplayMoodEventClient@@QAEXPBUNameHash@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00750BE0 ReplayMoodEventClient_RecordSetSkyDome
+- `?RecordStopBlastCloud@ReplaySFXClient@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00753B80 ReplaySFXClient_RecordStopBlastCloud
+- `?RecordUpdateBlastCloud@ReplaySFXClient@@QAEXPBUBlastCloudSlot@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00754510 ReplaySFXClient_RecordUpdateBlastCloud
+- `?Refresh@EvidenceBoardUI@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008425C0 EvidenceBoardInput_ResetForBoard
+- `?Refresh@OnlinePlayerListScreen@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006DF870 OnlinePlayerListScreen_Refresh
+- `?RefreshAchievementsPage@FrontEndMenuController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CD770 FrontEndMenuController_RefreshAchievementsPage
+- `?RefreshActiveMemberPrincipalIds@PartySessionService@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004CB890 PartySessionService_RefreshActiveMemberPrincipalIds
+- `?RefreshCameraAndVehicles@ReplaySystemFull@@QAEXE@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x00738DA0 ReplaySystem_RefreshCameraAndVehicles
+- `?RefreshCategoryCounts@ChallengeBrowserScreen@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006FBDA0 ChallengeBrowserScreen_RefreshCategoryCounts
+- `?RefreshItemList@ChallengeBrowserScreen@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006FBFC0 ChallengeBrowserScreen_RefreshItemList
+- `?RefreshSplineSpanCache@RoadSegment@@QBEXMPAURoadSplineSpanCache@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00909B10 RoadSegment_RefreshSplineSpanCache
+- `?RefreshWorldMatrix@GameVehicle@@QAEPBUMat44f@@XZ` (relocation, partial, single observed target, 6/7 sites with targets, estimated owner internal) 0x008D2290 GameVehicle_RefreshWorldMatrix
+- `?Register@LuaEnumTable@@QAEXPAUlua_State@@PBULuaEnumEntry@@@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x0063EF20 LuaEnumTable_Register
+- `?Register@LuaEnumTable@@QAEXPAUlua_State@@PBUReflectedLuaEnumEntry@@@Z` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x0063EF20 LuaEnumTable_Register
+- `?Register@LuaFunctionTable@@QAEXPAUlua_State@@PBUReflectedLuaEntry@@@Z` (relocation, complete, single target, 90/90 sites with targets, estimated owner internal) 0x0063EB80 LuaReflection_RegisterModule
+- `?RegisterActiveEvent@TrafficEventSpawner@@QAEXUTrafficEventHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F2040 TrafficEventSpawner_RegisterActiveEvent
+- `?RegisterEvictionHandler@AIManager@@QAEXHUPointerArgHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040DF40 AIManager_RegisterEvictionHandler
+- `?RegisterHandle@CallbackTrackerList@@QAEXPAUOnlineDialogCallbackHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00835A90 CallbackTrackerList_RegisterHandle
+- `?RegisterListener@PlatformUserService@@QAEXUPlatformUserListenerPtrArg@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005071D0 PlatformUserService_RegisterListener
+- `?RegisterModelFlags@SceneResource@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005819F0 SceneResource_RegisterModelFlags
+- `?RegisterNativeDeletionListener@GameVehicleManager@@QAE_NUVehicleHandle@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C85F0 GameVehicleManager_RegisterNativeDeletionListener
+- `?RegisterSpatialRoadProxy@GameVehicleManager@@QAEXUVehicleHandle@@PAVVehicleSpatialRoadProxy@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C8050 GameVehicleManager_RegisterSpatialRoadProxy
+- `?RegisterStateService@FlowStateMachine@@QAEPAPAXPAPAXHUFlowStatePtrArg@@@Z` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x0085C9F0 FlowStateMachine_RegisterStateService
+- `?RegisterTask@FrameScheduler@@QAEXPAVFrameSchedulerTaskBase@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0085D7A0 FrameScheduler_RegisterTask
+- `?RegisterTask@FrameScheduler@@QAEXPAVScheduledTask@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0085D7A0 FrameScheduler_RegisterTask
+- `?RegisterTrailVehicle@GameVehicleManager@@QAEXUVehicleHandle@@PAVVehicleTrailComponent@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C8110 GameVehicleManager_RegisterTrailVehicle
+- `?RegisterVehicle@TrafficAvoidanceManager@@QAE_NUVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F9DD0 TrafficAvoidanceManager_RegisterVehicle
+- `?Release@AnimatedPropInstance@@QAEXXZ` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x005967A0 AnimatedPropInstance_Release
+- `?Release@ReplaySaveBuffer@@QAEXXZ` (relocation, partial, single observed target, 7/11 sites with targets, estimated owner internal) 0x00736F10 ReplaySaveBuffer_Release
+- `?ReleaseComponent@SNVEventSyncComponentMgr@@QAEXPAVSNVEventSyncComponent@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0068DC00 SNVEventSyncComponentMgr_ReleaseComponent
+- `?ReleaseDynamicBuffer@ParticleRibbonPool@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005154E0 ParticleRibbonPool_ReleaseDynamicBuffer
+- `?ReleaseLightsComponent@GameVehicleManager@@QAE?AULightsListIterHandle@@UVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C8340 GameVehicleManager_ReleaseLightsComponent
+- `?ReleaseMissionVehicle@TrafficSpooler@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005A78D0 TrafficSpooler_release_hook
+- `?ReleaseRequest@AsyncFChunkLoader@@QAEXPAPAVChunkBatchLoader@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048B3D0 AsyncFChunkLoader_ReleaseRequest
+- `?ReleaseRequest@AsyncFChunkLoader@@QAEXPAPAVFChunkRequest@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048B3D0 AsyncFChunkLoader_ReleaseRequest
+- `?ReleaseRequest@AsyncFChunkLoader@@QAEXPAPAX@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0048B3D0 AsyncFChunkLoader_ReleaseRequest
+- `?ReleaseSet@RenderTarget@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00BBCA20 RenderTargetSet_Release
+- `?ReleaseVehicleKeepGameVehicle@TrafficVehiclePool@@QAEXPAVTrafficVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077AB90 TrafficVehiclePool_ReleaseVehicleKeepGameVehicle
+- `?ReleaseVertexDeclaration@SubmodelGeometry@@QAEXXZ` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x00BB89D0 SubmodelGeometry_ReleaseVertexDeclaration
+- `?ReloadPlaybackAfterSave@FilmDirectorUI@@QAEXE@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x00742550 FilmDirectorUI_ReloadPlaybackAfterSave
+- `?RelocatePointers@AnodChunkHeader@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048D950 AnodChunkData_RelocatePointers
+- `?Remove@?$PlatformFixedPoolList@UPlatformUserListenerPtr@@$09@@QAEXABUPlatformUserListenerPtr@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005072B0 PlatformUserListenerList_Remove
+- `?Remove@?$TU04FixedPoolList@UOnlineErrorListenerPtr@@$09@@QAEXABUOnlineErrorListenerPtr@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005072B0 PlatformUserListenerList_Remove
+- `?RemoveAllHighlightedVehicleModelUIDs@MinimapManager@@QAEXH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0075BCF0 minimap_RemoveAllHighlightedVehicleModelUIDs
+- `?RemoveAllTrails@VehicleTrailComponent@@QAEXUVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E9060 VehicleTrailComponent_RemoveAllTrails
+- `?RemoveAsrdWrapper@ShiftAsrdAtrdOwner@@QAEXPAU?$ObjectHandle@VAsrdResourceWrapper@@@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00488CB0 ShiftAsrdAtrdOwner_RemoveAsrdWrapper
+- `?RemoveAtrdWrapper@ShiftAsrdAtrdOwner@@QAEXPAU?$ObjectHandle@VAtrdResourceWrapper@@@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00488D30 ShiftAsrdAtrdOwner_RemoveAtrdWrapper
+- `?RemoveMood@MoodManager@@QAEXABUMoodInstanceName@@MHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049F970 MoodManager_RemoveMood
+- `?RemoveRace@RaceManager@@QAEXABI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DF960 RaceManager_RemoveRace
+- `?RemoveShot@ReplayDirectorTrack@@QAEXPAPAUDirectorShot@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073E980 ReplayDirectorTrack_RemoveShot
+- `?RemoveTrailType@VehicleTrailComponent@@QAEXUVehicleHandle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E8F80 VehicleTrailComponent_RemoveTrailType
+- `?RemoveWrapper@ScndProviderOwner@@QAEXPAU?$ObjectHandle@VScndResourceWrapper@@@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048E320 ScndProviderOwner_RemoveWrapper
+- `?Render@InCarArms@@QAEXURenderContextArg@@PAX1@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00566FD0 InCarArms_Render
+- `?Render@MmDkMenu@@QAEXPAX@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Render@SkyDomeManager@@QAEXPAX00@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005957F0 SkyDomeManager_Render
+- `?Render@SubtitleManager@@QAEXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004963B0 SubtitleManager_Render
+- `?Render@ZapShiftTargetVisual@@QAEXURenderContextHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006BF940 ZapShiftTargetVisual_Render
+- `?RenderClampedMarkers@MinimapManager@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0075B9D0 MinimapManager_RenderClampedMarkers
+- `?RenderHudOverlayPass@WorldMarkerRenderer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00813CD0 WorldMarkerRenderer_RenderHudOverlayPass
+- `?RenderLayer@TransitionsManager@@QAEXPAXH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x005E0E00 TransitionsManager_RenderLayer
+- `?RenderMarkers@WorldMap3DRenderer@@QAEXPAX0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007629C0 WorldMap3D_RenderMarkers
+- `?RenderVisibleTiles@MinimapRoadTileGrid@@QAEXPAXIMMUVec4f@@IM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007686F0 MinimapRoadTileGrid_RenderVisibleTiles
+- `?RenderWorldPass@WorldMarkerRenderer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00813BF0 WorldMarkerRenderer_RenderWorldPass
+- `?ReplayLog_WriteError@@YAXPBD0ZZ` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x0073B8B0 ReplayLog_WriteError
+- `?ReplayVehicleRecord_InterpolateAndApply@@YAXPAUReplayVehicleRecord@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00749DD0 ReplayVehicleRecord_InterpolateAndApply
+- `?Replay_Compress@@YAIPBXIPAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073F4C0 Replay_Compress
+- `?ReportFatalError@LogOutputService@@QAAXPBDZZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x0086A560 ErrorHandler_ReportFatalError
+- `?RequestEntityChecked@SpoolSystem@@QAEXHGHH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x0059DB40 SpoolSystem_RequestEntityChecked
+- `?RequestEntityChecked@SpoolSystem@@QAEXHGII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059DB40 SpoolSystem_RequestEntityChecked
+- `?RequestEntityChecked@SpoolSystem@@QAEXHGPBMH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059DB40 SpoolSystem_RequestEntityChecked
+- `?RequestEntityChecked@SpoolSystem@@QAEXHHHH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0059DB40 SpoolSystem_RequestEntityChecked
+- `?RequestEntityChecked@SpoolSystem@@QAEXHIHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059DB40 SpoolSystem_RequestEntityChecked
+- `?RequestHint@LoadingHintScreenRotating@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D2DF0 LoadingHintScreenRotating_RequestHint
+- `?RequestLoad@MdxnWrapperBase@@QAEXH@Z` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x00BB9310 MdxnWrapper_RequestLoad
+- `?RequestMissionVehicle@TrafficSpooler@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005A7860 TrafficSpooler_request_hook
+- `?RequestRoute@HighLevelAIRouteManager@@QAEHPAVAIVehicleController@@PAXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00459AC0 HighLevelAIRouteManager_RequestRoute
+- `?RequestSeek@ReplaySystemFull@@QAE_NME@Z` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00739F60 ReplaySystem_RequestSeek
+- `?RequestShutdown@SpoolSystem@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059D580 SpoolSystem_RequestShutdown
+- `?RequestSimMode@GameVehicle@@QAEXIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008D9060 GameVehicle_RequestSimMode
+- `?RequestTrafficVehicles@TrafficSpooler@@QAEXPBIH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x005A79F0 TrafficSpooler_RequestTrafficVehicles
+- `?RequestUserPresence@PresenceService@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004CDDD0 PresenceService_RequestUserPresence
+- `?RequeuePendingPathOnLodChange@AIVehicleAgent@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00415240 AIVehicleAgent_RequeuePendingPathOnLodChange
+- `?Reset@AIRouteGoal@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004602E0 AIRouteGoal_Reset
+- `?Reset@AIVehicleNavState@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00412770 AIVehicleNavState_Reset
+- `?Reset@EvidenceBoardPrompt@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00841DD0 EvidenceBoardPrompts_Reset
+- `?Reset@GameplayDrivingTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D85B0 GameplayDrivingTracker_Reset
+- `?Reset@GraphicsProfiler@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBE8F0 GraphicsProfiler_Reset
+- `?Reset@QuadBatchRenderer64@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008673B0 QuadBatchRenderer64_Reset
+- `?Reset@RepeatTimer@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00835F30 RepeatTimer_Reset
+- `?Reset@RepeatTimer@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00835F30 RepeatTimer_Reset
+- `?Reset@SectorCallbackPalette@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006B6000 SectorCallbackPalette_Reset
+- `?Reset@StuntManeuverScoring@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078D820 StuntManeuverScoring_Reset
+- `?Reset@TrafficVehiclePool@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077A9F0 TrafficVehiclePool_Reset
+- `?ResetAll@SafeDrivingTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F6140 SafeDrivingTracker_ResetAll
+- `?ResetAllLights@VehicleLightsComponent@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E8140 VehicleLightsComponent_ResetAllLights
+- `?ResetAudioOverrides@CutsceneAudioTrack@@QAEXXZ` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x00827D10 CutsceneAudioTrack_ResetAudioOverrides
+- `?ResetCameraAndTimeline@EvidenceBoardScene@@QAEXHEH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083F410 EvidenceBoardScene_StartBoardTrack
+- `?ResetDamage@PhysicsVehicle@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00885160 PhysicsVehicle_ResetDamage
+- `?ResetDefaults@EnvironmentLightingState@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00498BF0 EnvironmentLighting_ResetDefaultsThunk
+- `?ResetDeviceState@RenderQueueFacade@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB82B0 RenderQueueFacade_ResetDeviceState
+- `?ResetFrameBanks@RenderQueueFacade@@QAEXXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00BB8300 RenderQueueFacade_ResetFrameBanks
+- `?ResetPlayerSlot@PlayerGamePlay@@QAEXE@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00782980 PlayerGamePlay_ResetPlayerSlot
+- `?ResetRewardsSyncState@UplayManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004D4A50 UplayManager_ResetRewardsSyncState
+- `?ResetSectorStateStorage@ShiftRenderOwner@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00697C60 ShiftRenderOwner_ResetSectorStateStorage
+- `?ResetState@CameraSceneManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005ADB10 CameraSceneManager_ResetState
+- `?ResetStoryMode@ProfileProgression@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00508F50 ProfileProgression_ResetStoryMode
+- `?ResolveAttack@ZapAttackController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B4780 ZapAttackController_ResolveAttack
+- `?ResolveCameraName@PIPManager@@QAEHPBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0076CE60 PIPManager_ResolveCameraName
+- `?ResolveCollision@ZapCameraRoadBoundaryController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B7330 ZapCameraRoadBoundaryController_ResolveCollision
+- `?ResolveDirectionToTargetVehicle@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B0090 ZapAutoPilot_ResolveDirectionToTargetVehicle
+- `?ResolveInitialDirection@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AFF70 ZapAutoPilot_ResolveInitialDirection
+- `?ResolvePath@FilesystemIOService@@QAE_NPBDIPAD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0085B070 FilesystemIOService_ResolvePath
+- `?RestoreBrowserVars@FrontEndMenuController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CCD50 FrontEndMenuController_RestoreBrowserVars
+- `?RestoreNormalPhysics@DynamicVehicleActor@@QAEHXZ` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x008DBBA0 DynamicVehicleActor_RestoreNormalPhysics
+- `?RestoreSavedOccupantModel@GameVehicle@@QAEXH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D3650 GameVehicle_RestoreSavedOccupantModel
+- `?ResumeRecordingInternal@ReplaySystem@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00739D30 ReplaySystem_ResumeRecordingInternal
+- `?RetargetPoint@IZapTransitionTask@@UAEXPBUVec4f@@M@Z` (name_only, 0/3 sites with targets, estimated owner unknown)
+- `?RetargetPoint@ZapTransitionTask_EnterLevel0Base@@UAEXPBUVec4f@@M@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?ReturnToMainMenu@FrontEndMenuController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CD550 FrontEndMenuController_ReturnToMainMenu
+- `?RoadAtlas_IsRoadAllowedForSpawn@@YA_NPBVRoadSegment@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040ACF0 RoadAtlas_IsRoadAllowedForSpawn
+- `?SampleHeightWithQuad@HinfHeightGrid@@QAEMUVec4f@@PAUHeightGridQuad@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005864E0 HinfHeightGrid_SampleHeightWithQuad
+- `?SampleUv@TextureResource@@QAE?AUVec4Ex@@MM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBF9D0 TextureResource_SampleUv
+- `?SampleVelocityAtIndex@VehicleTrajectoryBuffer@@QBE?AUVec4@@HM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F2540 VehicleTrajectoryBuffer_SampleVelocityAtIndex
+- `?SaveBrowserStateBeforeGame@FrontEndMenuController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006CD1F0 FrontEndMenuController_SaveBrowserStateBeforeGame
+- `?SaveIni@GraphicsManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAA7E0 GraphicsConfig_SaveIni
+- `?ScanGroundHeight@ShiftSceneTracking@@QAEMPBUVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005849B0 ShiftSceneTracking_ScanA
+- `?ScriptLoader_DoFile@@YAHPAUlua_State@@PBD@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0065A9A0 ScriptLoader_DoFile
+- `?ScriptedBufferContainer_CopySerializedRecords@@YAXPAVNetBitStream@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EEE00 ScriptedBufferContainer_CopySerializedRecords
+- `?SelectActivePool@ResourceObjectPoolOwner@@QAEXHEII@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00BB5690 ResourceObjectPoolOwner_SelectActivePool
+- `?SelectBestCandidate@RoadSpawnSearchManager@@QAE_NPAVRoadSpawnScorerBase@@PAURoadSpawnCandidateArray@@PAURoadSpawnCandidate@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007FB240 RoadSpawnSearch_SelectBestCandidate
+- `?SelectBestVehicle@ZapTargetSelector@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007C3670 ZapTargetSelector_SelectBestVehicle
+- `?SelectProfileByIndex@ProfileManager@@QAE_NI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00504EB0 ProfileManager_SelectProfileByIndex
+- `?SendPacketToPlayer@NetMessenger@@QAEXEPBVNetMsgPeerKick@@HH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004E1E70 NetMessenger_SendPacketToPlayer
+- `?SerializeToBuffer@InputControlSetManager@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00502FE0 InputControlSetManager_SerializeToBuffer
+- `?ServiceRead@ReplayStream@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00746940 ReplayStream_ServiceRead
+- `?SetActiveListenerMask@AudioManager@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00849030 AudioManager_SetActiveListenerMask
+- `?SetActiveVehicleModel@GameplayDrivingTracker@@QAEXH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x007D87B0 GameplayDrivingTracker_SetActiveVehicleModel
+- `?SetAllLights@VehicleLightsComponent@@QAEX_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E7BC0 VehicleLightsComponent_SetAllLights
+- `?SetAnchorPos@AIRoute@@QAEXPBI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0044FAA0 AIRoute_SetAnchorPos
+- `?SetAngularVelocity@DynamicVehicleActor@@QAEXUVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DC270 DynamicVehicleActor_SetAngularVelocity
+- `?SetAnimatedPanelState@PhysicsVehicle@@QAEX_NI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00877260 PhysicsVehicle_SetAnimatedPanelState
+- `?SetBehaviourAndGoal@AIVehicleController@@QAEXHUAIRouteGoal@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00410700 AIVehicleController_SetBehaviourAndGoal
+- `?SetCollisionBlameTimer@DynamicVehicleActor@@QAEXMPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DC960 DynamicVehicleActor_SetCollisionBlameTimer
+- `?SetCollisionFilterTier@PhysicsVehicle@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00876530 PhysicsVehicle_SetCollisionFilterTier
+- `?SetControlMode@GameVehicle@@QAEXH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D1D00 GameVehicle_SetControlMode
+- `?SetControlMode@GameVehicle@@QAEXI@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x008D1D00 GameVehicle_SetControlMode
+- `?SetCurrentCamera@ReplayDirectorHUD@@QAEXIE@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006DA5B0 ReplayDirectorHUD_SetCurrentCamera
+- `?SetCurrentCheckpoint@OnlineRaceManager@@QAEXII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DEA00 OnlineRaceManager_SetCurrentCheckpoint
+- `?SetCurrentPlayTime@ReplayDirectorHUD@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006DA4D0 ReplayDirectorHUD_SetCurrentPlayTime
+- `?SetCurrentVehicle@OnlineRaceManager@@QAEXIUVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DEA50 OnlineRaceManager_SetCurrentVehicle
+- `?SetDamage@DynamicVehicleActor@@QAEXM@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008DB310 DynamicVehicleActor_SetDamage
+- `?SetEffectiveRateHz@ScheduledTask@@QAEXM@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0053A7E0 ScheduledTask_SetEffectiveRateHz
+- `?SetEnabled@ZapComponentBase@@UAEX_N@Z` (unique_name_candidate, 0/20 sites with targets, estimated owner internal) 0x007B5340 ZapComponentBase_SetEnabled
+- `?SetEnabled@ZapInputController@@UAEX_N@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007BA3D0 ZapInputController_SetEnabled
+- `?SetEnabled@ZapVisualController@@UAEX_N@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B9E40 ZapVisualController_SetEnabled
+- `?SetGlobalOverrideActive@MoodManager@@QAEXEH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0049F5D0 MoodManager_SetGlobalOverrideActive
+- `?SetInterceptedTrailsColor@VehicleTrailComponent@@QAEXUVehicleHandle@@PBUVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E92D0 VehicleTrailComponent_SetInterceptedTrailsColor
+- `?SetLangSpecificDirName@CAkFileLocationBase@@QAEHPB_W@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084D5A0 CAkFileLocationBase_SetLangSpecificDirName
+- `?SetLights@VehicleLightsComponent@@QAEXI_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E7AD0 Lights::setLights
+- `?SetLightsSingle@GameVehicle@@QAEXI_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008CECD0 GameVehicle_SetLightsSingle
+- `?SetLinearVelocity@DynamicVehicleActor@@QAEXUVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DC1B0 DynamicVehicleActor_SetLinearVelocity
+- `?SetLocalPlayer@OnlineRaceManager@@QAEXI_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DE9B0 OnlineRaceManager_SetLocalPlayer
+- `?SetLocalUserRawPresence@PresenceService@@QAEXHUPresenceParams@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004CEFF0 PresenceService_SetLocalUserRawPresence
+- `?SetMasterVar@MenuController@@UAEXPBDH@Z` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x006CAD80 MenuController_SetMasterVar
+- `?SetMigrationType@SNVMgr@@QAEXIH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007A5D50 SNVMgr_SetMigrationType
+- `?SetMixDuckVolume@AudioManager@@QAEXHM@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00849F10 AudioManager_SetMixDuckVolume
+- `?SetMode@ReplaySystem@@QAEXH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0073AA90 ReplaySystem_SetMode
+- `?SetMoodFocusOverride@ZapAttackController@@QAEXH_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007B1BC0 ZapAttackController_SetMoodFocusOverride
+- `?SetPackageLanguage@CAkFilePackageLowLevelIO@@QAEHPAVCAkFilePackage@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00847C30 CAkFilePackageLowLevelIO_SetCurrentLanguageFromPath
+- `?SetPartState@VehicleRenderDamageComponent@@QAEXHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E5F40 VehicleRenderDamageComponent_SetPartState
+- `?SetPartyPrivacyType@PartySessionService@@QAEXH_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004CBA50 Network_setPartyPrivacyType
+- `?SetPaused@BinkPlayer@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0084EC30 BinkPlayer_SetPaused
+- `?SetPaused@SubtitleManager@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00495790 SubtitleManager_SetPaused
+- `?SetPhysicsPriority@GameVehicle@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008CFA30 GameVehicle_SetPhysicsPriority
+- `?SetPlaybackSourceData@ReplaySystem@@QAEXHPAUReplaySaveBufferPtr@@PBD@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007387D0 ReplaySystem_SetPlaybackSourceData
+- `?SetPlayerAttackTargetState@ZapAttackController@@QAEXEPAVGameVehicle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B3CC0 ZapAttackController_SetPlayerAttackTargetState
+- `?SetPlayerIcon@OnlineIconSpooler@@QAEXEH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083A6A0 OnlineIconSpooler_SetPlayerIcon
+- `?SetPropTypeDisabledMask@SceneResource@@QAEX_KE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00581700 SceneResource_SetPropTypeDisabledMask
+- `?SetPropTypeDisabledMask@SceneResource@@QAEX_K_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00581700 SceneResource_SetPropTypeDisabledMask
+- `?SetRenderTarget@RenderViewport@@QAEXIIHHII@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00BAF180 RenderViewport_SetRenderTarget
+- `?SetSendFileName@ReplayDirectorHUD@@QAEXPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D9920 ReplayDirectorHUD_SetSendFileName
+- `?SetSettings@FelonyChaseManager@@QAEXPAVGameVehicle@@PBUFelonyChaseSettings@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00801650 FelonyChaseManager_SetSettings
+- `?SetSirenActive@VehicleSirenAudioService@@QAEXUVehicleHandle@@HI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0054EB10 VehicleSirenAudioService_SetSirenActive
+- `?SetTargetBinding@CameraSceneManager@@QAEXABUCameraSceneTarget@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005AD6F0 CameraSceneManager_SetTargetBinding
+- `?SetTargetVehicle@CutsceneVehicleTrack@@QAEXUVehicleHandle@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00830970 CutsceneVehicleTrack_SetExternalVehicle
+- `?SetTotalPlayTime@ReplayDirectorHUD@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006DA4F0 ReplayDirectorHUD_SetTotalPlayTime
+- `?SetTrailAppearance@VehicleTrailComponent@@QAEXUVehicleHandle@@IMIII@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E8BE0 VehicleTrailComponent_SetTrailAppearance
+- `?SetTransform@AudioEmitter@@QAEXPBUVec4f@@00I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084C9E0 AudioEmitter_SetTransform
+- `?SetVarInt@MenuController@@UAEXPBDH@Z` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x006CAD80 MenuController_SetMasterVar
+- `?SetVideoEnabled@BinkPlayer@@QAEXE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084EFB0 BinkPlayer_SetVideoEnabled
+- `?SetZapAttackGlowAlpha@GameVehicle@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008CE3C0 GameVehicle_SetZapAttackGlowAlpha
+- `?Seven@ZapLevel@@2U1@B` (relocation, partial, single observed target, 9/10 sites with targets, estimated owner internal) 0x00F2DD88 g_ZapLevel_Seven
+- `?ShouldAbort@TrafficFelony@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F1180 TrafficFelony_ShouldAbort
+- `?ShowSendingFileOverlay@ReplayDirectorHUD@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D98C0 ReplayDirectorHUD_ShowSendingFileOverlay
+- `?Shutdown@AIVehicleController@@QAEXE@Z` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x00410570 AIVehicleController_Shutdown
+- `?Shutdown@D3D9Device@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB1590 D3D9Device_Shutdown
+- `?Shutdown@RenderQueueFacade@@QAEEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB8290 RenderQueueFacade_Shutdown
+- `?Shutdown@ResourceObjectPoolOwner@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB5080 ResourceObjectPoolOwner_Shutdown
+- `?Shutdown@SubtitleManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00495F80 SubtitleManager_Shutdown
+- `?Shutdown@WorldAudioZoneService@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0053EC30 WorldAudioZoneService_Shutdown
+- `?ShutdownHUD@MinimapManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0075B2D0 MinimapManager_ShutdownHUD
+- `?ShutdownSession@NetZSessionManager@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004DC8A0 thunk_NetZSessionManager_ShutdownSession
+- `?ShutdownWwise@AudioManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00849B10 AudioManager_ShutdownWwise
+- `?Sim_SetSpeed@@YAXM@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x0079DAE0 Sim_SetSpeed
+- `?SingletonRegistry_RunDestructors@@YAXXZ` (relocation, partial, single observed target, 2/3 sites with targets, estimated owner internal) 0x00408390 SingletonRegistry_RunDestructors
+- `?Six@ZapLevel@@2U1@B` (relocation, partial, single observed target, 6/7 sites with targets, estimated owner internal) 0x00F2DD84 g_ZapLevel_Six
+- `?SkipIntroAnimations@EvidenceBoardScene@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083FC00 EvidenceBoardScene_SkipToEnd
+- `?SkyLua_IsEnabled@@YAEXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00635030 SkyLua_IsEnabled
+- `?Slerp@CutsceneQuatOps@@QAE?AUQuatf@@ABU2@0M@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00821190 Quat_Slerp
+- `?SmashRuntimeProp@PropSystem@@QAEXPBURuntimePropSmashContext@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0058D6B0 PropSystem_SmashRuntimeProp
+- `?SmashStaticProp@PropSystem@@QAEXPBUStaticPropSmashContext@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0058D230 PropSystem_SmashStaticProp
+- `?SnapFiltersToTarget@ZapCamera@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005BA030 ZapCamera_SnapFiltersToTarget
+- `?SnapTransform@VehicleTrailComponent@@QAEXUMat44f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008E9300 VehicleTrailComponent_SnapTransform
+- `?SortQueue@RenderQueueFacade@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB82D0 RenderQueueFacade_SortQueue
+- `?SpawnInitialVehicles@TrafficLaneTrack@@QAEXPAX00@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00780300 TrafficLaneTrack_SpawnPendingSlotVehiclesAndSyncNeighbours
+- `?SpawnOccupantSeat@DynamicVehicleActor@@QAEXHUVehicleHandle@@PAVVehicleSpec@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008DDF50 DynamicVehicleActor_SpawnOccupantSeat
+- `?SpawnRigidBodyAndInit@PhysicsPropFragment@@QAE_NPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00593E60 PhysicsPropFragment_SpawnRigidBodyAndInit
+- `?SpawnRuntimePropFromProxy@PropSystem@@QAE?AUPropHandleRet@@PBVPropTypeProxy@@PBUPropSpawnParams@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00589F50 PropSystem_SpawnRuntimePropFromProxy
+- `?SpawnTransitionParticlesAndLight@ZapAIPresence@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007CDBE0 ZapAIPresence_SpawnTransitionParticlesAndLight
+- `?SpeechChannel_WwiseCallback@@YAXHPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072EF70 SpeechChannel_WwiseCallback
+- `?SpeechChunkWrapper_LoadCallback@@YAXIHHPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048EFE0 SpeechChunkWrapper_LoadCallback
+- `?SpeechChunkWrapper_UnloadCallback@@YAXIHHPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0048F010 SpeechChunkWrapper_UnloadCallback
+- `?SplitScreenLobbyFlow_CallbackA@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00798160 SplitScreenLobbyFlow_CheckPlayerDisconnect
+- `?SplitScreenLobbyFlow_CallbackB@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007981F0 SplitScreenLobbyFlow_CheckSignOutCondition
+- `?SplitScreenPause_SetState@@YAXH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00709910 SplitScreenPause_SetState
+- `?SplitScreenViewport_GetHeight@@YAMH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006C2FA0 SplitScreenViewport_GetHeight
+- `?SplitScreenViewport_GetY@@YAMH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006C3130 SplitScreenViewport_GetY
+- `?SplitScreen_getIsDisconnectPopupShowing@@YA_NXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00707B60 SplitScreen_getIsDisconnectPopupShowing
+- `?SplitShotAtTime@ReplayDirectorTrack@@QAE_NM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073E070 ReplayDirectorTrack_SplitShotAtTime
+- `?StartEvent@TrafficEvent@@UAE_NI@Z` (name_only, 0/2 sites with targets, estimated owner unknown)
+- `?StartLogin@OnlineAccountService@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004AAA10 OnlineAccount_StartLogin
+- `?StartMission@GameplayMissionTracker@@QAEXPBDPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D7820 GameplayMissionTracker_StartMission
+- `?StartPlayback@BinkPlayer@@QAEEE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084F930 BinkPlayer_StartPlayback
+- `?StartScriptedCamera@ReplayDirectorTrack@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073E850 ReplaySystem_StartScriptedCamera
+- `?StartTransition@TransitionsManager@@QAEXHPBUColor4f@@HMMHIHHH@Z` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x005E0AB0 TransitionsManager_StartTransition
+- `?StdSort_IntroSort_Ptr32@@YAXPAPAVVehicleSimAnchor@@0HP6A_NPBV1@1@Z@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0069A1A0 StdSort_IntroSort_Ptr32
+- `?StdSort_MedianOfThree_Ptr32@@YAXUShadowPtrIter@@00P6A_NABQAVVehicleShadowInstance@@1@Z@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x00699890 StdSort_MedianOfThree_Ptr32
+- `?Std_SortIntro_DynamicLightEntry@@YAXUDynamicLightIter@@0HP6A_NABUDynamicLightEntry@@1@Z@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0050FD80 Std_SortIntro_DynamicLightEntry
+- `?Std_Throw@@YAXABVStdExtException@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner unknown due to shared empty return) 0x00598590 NullSub_Ret_0x00598590
+- `?Step@CirclingBirdTask@@QAEXPAUCharacterUpdateOutput@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0056FF90 CirclingBirdTask_Step
+- `?StepRequestedLevelUp@PlayerZapState@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007BAAE0 PlayerZapState_StepRequestedLevelUp
+- `?StepTimeCut@CutsceneWorldTrack@@QAEEHPAH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0082CE70 CutsceneWorldTrack_StepTimelineAndClock
+- `?Stl_CheckedCopy_Float14@@YAPAMPBM0PAM@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0049F480 Stl_CheckedCopy_Float14
+- `?Stl_CheckedCopy_Float48@@YAPAMPBM0PAM@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00498DD0 Stl_CheckedCopy_Float48
+- `?Stl_CheckedCopy_MoodBlendSlot2@@YAPAUMoodBlendSlot@@PBU1@0PAU1@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00498E90 Stl_CheckedCopy_MoodBlendSlot2
+- `?Stop@CreditsRenderer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0083C430 Credits_stop
+- `?Stop@MenuBackgroundMovie@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006DDAD0 MenuBackgroundMovie_Stop
+- `?StopAndClearFlag512@BinkPlayer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084F7F0 BinkPlayer_StopAndClearFlag512
+- `?StopLobbyTimer@GameplayTracking@@QAEX_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007DB7B0 GameplayTracking_StopLobbyTimer
+- `?StringToInt@LuaEnumTable@@QAEHPAUlua_State@@PBD@Z` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x0063ED00 LuaEnumTable_StringToInt
+- `?Stub10@MdxnWrapperBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Stub7@MdxnWrapperBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?SubmitAsyncJob@LaneTrackDataService@@QAE_NPAVLaneTrackData@@MPBUMat44@@PBUVec4@@2MPBVRoadLocationTracker@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F0BE0 LaneTrackDataService_SubmitAsyncJob
+- `?SubmitDraw@QuadBatchRenderer64@@QAEXPAURenderView@@_KIPAURenderParamStack@@PAUQuadDrawOptions@@E@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008677F0 QuadBatchRenderer64_SubmitDraw
+- `?SubmitDraw@SkyCloudsRenderer@@QAEXPAX0ABUMat44f@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006C3510 SkyCloudsRenderer_SubmitDraw
+- `?SubmitDynamicObject@ShiftRequestManager@@QAEXPAUDynamicRenderSubmission@@PAVVehicleShadowManager@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006B6D20 ShiftRequestManager_SubmitDynamicObject
+- `?SubmitDynamicObject@ShiftRequestManager@@QAEXPAURenderBoundsBlock@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006B6D20 ShiftRequestManager_SubmitDynamicObject
+- `?SubmitDynamicObject@ShiftRequestManager@@QAEXPBXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006B6D20 ShiftRequestManager_SubmitDynamicObject
+- `?SubmitToRenderOwner@SkyDomeManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00595460 SkyDomeManager_SubmitToRenderOwner
+- `?SwapCompletedTrackData@TrafficAvoidanceManager@@QAE_NPAVLaneTrackData@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F9D20 TrafficAvoidanceManager_SwapCompletedTrackData
+- `?SwapModel@GameVehicle@@QAEXHUVehicleShaderParams@@_N@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D88E0 GameVehicle_SwapModel
+- `?SwapRacer@RaceInstance@@QAEXPAVGameVehicle@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007E76B0 RaceInstance_SwapRacer
+- `?SweepCameraSegment@ZapCameraRoadBoundaryController@@QAE?AUCameraSweepResult@@UVec4f@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B6E90 ZapCameraRoadBoundaryController_SweepCameraSegment
+- `?SwitchToRemoteKinematic@SNVPhysicsSyncComponent@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0068E7E0 SNVTransformSyncComponent_SwitchToRemoteKinematic
+- `?SyncCachedTrailerPose@TowingLink@@QAEXUMat44f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008EA340 TowingLink_SyncCachedTrailerPose
+- `?SyncCityLockOverlayUV@ZapShieldZoneMgr@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007B13B0 ZapShieldZoneMgr_SyncCityLockOverlayUV
+- `?SyncMinimapViewportRects@SingleplayerHUD@@QAEXE@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006CF8D0 SingleplayerHUD_SyncMinimapViewportRects
+- `?SyncTrafficOnTimeCut@CutsceneScene@@QAEXPAVCutsceneWorldTrack@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0081F260 CutsceneScene_SyncTrafficOnTimeCut
+- `?SyncViewportLayerFlags@GraphicsManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BABCC0 GraphicsManager_SyncViewportLayerFlags
+- `?SystemDialogClient_DefaultCallback@@YAXPAX0HPAVSystemMessageDialog@@@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x0072A440 SystemDialogClient_OnDialogEvent
+- `?Teardown@TrafficLaneTrack@@QAEXPAVTrafficSlotPool@@PAVTrafficVehiclePool@@PAVKeyedMap16@@PAVTrafficReservationMap@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0077E890 TrafficLaneTrack_Teardown
+- `?TempFormatString@@YAPBDPBDZZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00463990 ActiveLifeBT_FormatNodeName
+- `?TestQuantizedBoundsBox16@FrustumCuller@@QBEEPBUQuantizedBoundsBox16@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BA5F20 FrustumCuller_TestQuantizedBoundsBox16
+- `?TestRenderBoundsBox@FrustumCuller@@QBE_NUVec4Ex@@000@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BA4F40 FrustumCuller_TestRenderBoundsBox
+- `?TestRoadChunkCrossing@CityLockBarrierBuilder@@QAEXPAURoadChunk@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D3530 CityLockBarrierBuilder_TestRoadChunkCrossing
+- `?TestRoadSectionCrossing@CityLockBarrierBuilder@@QAEXPAURoadChunk@@PAURoadSplineSpan@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D3400 CityLockBarrierBuilder_TestRoadSectionCrossing
+- `?Three@ZapLevel@@2U1@B` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00F2DD78 g_ZapLevel_Three
+- `?Tick30Hz@SelfRightVehicleList@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F2C80 SelfRightVehicleList_Tick30Hz
+- `?Tick@CameraController@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005AC8B0 CameraController_Tick
+- `?Tick@CameraSceneManager@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005ADFE0 CameraSceneManager_Tick
+- `?Tick@ConnectingDialog@@QAEHPAVMenuController@@_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072B050 ConnectingDialog_Tick
+- `?Tick@DamageFakerVehicleList@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007F39C0 DamageFakerVehicleList_Tick
+- `?Tick@ErrorMessageDialog@@QAEHPAVMenuController@@_N@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072AEF0 ErrorMessageDialog_Tick
+- `?Tick@PhysicsPropFragment@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00593910 PhysicsPropFragment_Tick
+- `?Tick@RepeatTimer@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00835E70 RepeatTimer_Tick
+- `?Tick@RuntimeProp@@QAEXPBUSpoolCentrePos@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0058FDA0 RuntimeProp_Tick
+- `?Tick@ZapCamera@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005B9BF0 ZapCamera_Tick
+- `?TickActiveJobs@DrspStreamer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBBBA0 DrspStreamer_TickActiveJobs
+- `?TickCreditEntryTransferAnim@SingleplayerHUD@@QAEXPAUIterator@?$FixedPoolHashMapBase@IUCreditEntry@@$09$0L@$0A@@@PA_NPAMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D0260 SingleplayerHUD_TickCreditEntryTransferAnim
+- `?TickPhysics@DroppedAccessory@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00562700 DroppedAccessory_TickPhysics
+- `?ToWorldMatrix@VehicleTrajectoryKeyframe@@QBE?AUMat44@@XZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004157C0 TrajectoryKeyframe_ToWorldMatrix
+- `?TrackPointOnRoadOrNeighbors@RoadProjectionQuery@@QAEPAVRoadSegment@@PAV2@PBUVec4f@@PAUZapRoadProjection@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007DD090 RoadProjection_TrackPointOnRoadOrNeighbors
+- `?TrafficEvent_CreateByType@@YA?AUTrafficEventHandle@@HPAVTrafficEventSpawnerBase@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007EE6E0 TrafficEvent_CreateByType
+- `?TrafficLaneTrack_CopyCtorAddr@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00771300 TrafficLaneTrack_CopyConstruct
+- `?TrafficLaneTrack_RefreshAllSpeedLimits@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00769240 TrafficLaneTrack_RefreshAllSpeedLimits
+- `?TransitionSimulationMode@GameVehicle@@QAE_NH@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x008D85C0 GameVehicle_TransitionSimulationMode
+- `?TriggerSpawn@TrafficEventLocationSpawner@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007F2210 TrafficEventLocationSpawner_TriggerSpawn
+- `?TrimEnd@ReplayDirectorTrack@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073EDF0 ReplayDirectorTrack_TrimEnd
+- `?TrimRouteBeyondHorizon@AIVehicleAgent@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00414A60 AIVehicleAgent_TrimRouteBeyondHorizon
+- `?TrimStart@ReplayDirectorTrack@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0073EDC0 ReplayDirectorTrack_TrimStart
+- `?TruncateSeekPointsFromTime@ReplaySystemTail@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00737B70 ReplaySystem_TruncateSeekPointsFromTime
+- `?TrySpawnAnimatedProp@SceneResource@@QAEXPAUStaticPropInstance@@I@Z` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x00582900 SceneResource_TrySpawnAnimatedProp
+- `?Two@ZapLevel@@2U1@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F2DD74 g_ZapLevel_Two
+- `?UnbindFromLua@AtlasLuaModuleBaseForDerived@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?UnbindFromLua@SpawnLuaModuleBaseForDerived@@UAEXPAUlua_State@@@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?UnbindFromLua@ZapControllerLuaModule@@UAEXPAUlua_State@@@Z` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x0065AD60 ZapControllerLuaModule_Unregister
+- `?UnloadScene@CutsceneDirector@@QAEXPAVCutsceneScene@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00824770 CutsceneDirector_UnloadAndDestroyScene
+- `?Unlock@D3DIndexBuffer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB9040 D3DIndexBuffer_Unlock
+- `?Unlock@D3DVertexBuffer@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB9120 D3DVertexBuffer_Unlock
+- `?UnpackVec4@AtrdPackedPos@@QBEPAUVec4fVal@@PAU2@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004892B0 AtrdPackedPos_UnpackVec4
+- `?Unregister@RenderView@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB41D0 RenderViewport_Unregister
+- `?UnregisterComponent@SNVPhysicsSyncComponentMgr@@QAEXPAVSNVPhysicsSyncComponent@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006936C0 SNVPhysicsSyncComponentMgr_UnregisterComponent
+- `?UnregisterInCarArms@CharacterUpdateScheduler@@QAEXPAPAXPAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00571BD0 CharacterUpdateScheduler_UnregisterInCarArms
+- `?UnregisterLuaDeletionListener@GameVehicleManager@@QAEXUVehicleHandle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C50A0 GameVehicleManager_UnregisterLuaDeletionListener
+- `?UnregisterNativeDeletionListener@GameVehicleManager@@QAEXUVehicleHandle@@PAX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C50F0 GameVehicleManager_UnregisterNativeDeletionListener
+- `?UnregisterObjectByPointer@NetworkController@@QAEXPAVNetReplicatedObject@@@Z` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x004E5400 NetworkController_UnregisterObjectByPointer
+- `?UnregisterObjectManager@NetworkController@@QAEXE@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004E5360 NetworkController_UnregisterObjectManager
+- `?UnregisterRef@ResourceManager@@QAEXPAX@Z` (relocation, partial, single observed target, 5/7 sites with targets, estimated owner internal) 0x00BAEA80 ResourceManager_UnregisterRef
+- `?UnregisterRef@ResourceManager@@QAEXPA_K@Z` (relocation, partial, single observed target, 1/3 sites with targets, estimated owner internal) 0x00BAEA80 ResourceManager_UnregisterRef
+- `?UnregisterSpatialRoadProxy@GameVehicleManager@@QAEXUVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008C80B0 GameVehicleManager_UnregisterSpatialRoadProxy
+- `?UnregisterStateService@FlowStateMachine@@QAEXH@Z` (relocation, partial, single observed target, 12/24 sites with targets, estimated owner internal) 0x0085CAB0 FlowStateMachine_UnregisterStateService
+- `?UnregisterTrailVehicle@GameVehicleManager@@QAEXUVehicleHandle@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008C8180 GameVehicleManager_UnregisterTrailVehicle
+- `?UnregisterVehicle@TrafficAvoidanceManager@@QAE_NUVehicleHandle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008F9E60 TrafficAvoidanceManager_UnregisterVehicle
+- `?UnrequestEntity@SpoolSystem@@QAEXHGHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059DB20 SpoolSystem_UnrequestEntityWrapper
+- `?UnrequestEntityWrapper@SpoolSystem@@QAEXHFHH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0059DB20 SpoolSystem_UnrequestEntityWrapper
+- `?UnrequestEntityWrapper@SpoolSystem@@QAEXHGHH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0059DB20 SpoolSystem_UnrequestEntityWrapper
+- `?UnrequestEntityWrapper@SpoolSystem@@QAEXHGII@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0059DB20 SpoolSystem_UnrequestEntityWrapper
+- `?UnrequestEntityWrapper@SpoolSystem@@QAEXHGPBMH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0059DB20 SpoolSystem_UnrequestEntityWrapper
+- `?Update15Hz@GameplayTracking@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D74F0 GameplayTracking_Update15Hz
+- `?Update@AnimatedPropInstance@@QAEXPBUSpoolCentrePos@@M@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00596800 AnimatedPropInstance_Update
+- `?Update@BarrelRollScoring@@QAEXPAVGameVehicle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078CFB0 BarrelRollScoring_Update
+- `?Update@BinkPlayer@@QAE_NXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084FA30 BinkPlayer_Update
+- `?Update@BoostScoring@@QAEXPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078D6C0 BoostScoring_Update
+- `?Update@BurnoutScoring@@QAEXPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078C220 BurnoutScoring_Update
+- `?Update@HandbrakeTurnScoring@@QAEXPAVGameVehicle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078C930 HandbrakeTurnScoring_Update
+- `?Update@JTurnScoring@@QAEXPAVGameVehicle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078C410 JTurnScoring_Update
+- `?Update@MdxnWrapperBase@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Update@OnlineNameplateManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004906C0 OnlineNameplateManager_Update
+- `?Update@PlayerCoreStats@@UAEXXZ` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?Update@PlayerGamePlay@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007853D0 PlayerGamePlay_Update
+- `?Update@PlayerZapTransitionMgr@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C24C0 PlayerZapTransition_Update
+- `?Update@ReplayFreeCamController@@QAEIXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007400B0 ReplayFreeCamController_Update
+- `?Update@SpinTurnScoring@@QAEXPAVGameVehicle@@I@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0078CAD0 SpinTurnScoring_Update
+- `?Update@SpoolSystem@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0059D5E0 SpoolSystem_Update
+- `?Update@SubtitleManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00495EB0 SubtitleManager_Update
+- `?Update@ZapCameraHeightController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B61B0 ZapCameraHeightController_Update
+- `?Update@ZapCameraRoadBoundaryController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B7A20 ZapCameraRoadBoundaryController_Update
+- `?Update@ZapCameraRollController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B6D20 ZapCameraRollController_Update
+- `?Update@ZapCameraTargetController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007C0E00 ZapCameraTargetController_Update
+- `?Update@ZapCameraYawController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007B6970 ZapCameraYawController_Update
+- `?Update@ZapInputController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007BA580 ZapInputController_Update
+- `?Update@ZapRoadTracker@@UAEXXZ` (unique_name_candidate, 0/2 sites with targets, estimated owner internal) 0x007B7F60 ZapRoadTracker_Update
+- `?Update@ZapShiftTargetVisual@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006BF2E0 ZapShiftTargetVisual_Update
+- `?Update@ZapSpawnValidator@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007BEE90 ZapSpawnValidator_Update
+- `?Update@ZapVehicleListMgr@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007BBF60 ZapVehicleListMgr_Update
+- `?Update@ZapVisualController@@UAEXXZ` (unique_name_candidate, 0/1 sites with targets, estimated owner internal) 0x007BA0C0 ZapVisualController_Update
+- `?UpdateActiveRoadSegments@LitterManager@@QAEXPAULitterSimContext@@PAULitterFrameContext@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00518AE0 LitterManager_UpdateActiveRoadSegments
+- `?UpdateAttachedProps@PropSystem@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0058D860 PropSystem_UpdateAttachedProps
+- `?UpdateCameraMatrix@MinimapManager@@QAEXPBUMat44f@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0075AB20 MinimapManager_UpdateCameraMatrix
+- `?UpdateCharging@ZapAttackController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B42A0 ZapAttackController_UpdateCharging
+- `?UpdateDopplerAndSpeedRTPCs@AudioEmitter@@QAEXPBUVec4f@@0@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084C450 AudioEmitter_UpdateDopplerAndSpeedRTPCs
+- `?UpdateEntryDistanceToTarget@Orphanage@@QAEXPBUVec4fInit@@PAUOrphanEntry@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004840A0 OrphanEntry_UpdateDistanceToTarget
+- `?UpdateEventFeed@MultiplayerHUD@@QAEXI@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D4C10 OnlineHUD_UpdateEventFeed
+- `?UpdateForCheckpointTracker@RouteArrowsManager@@QAEXHH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D5090 RouteArrowsManager_UpdateForCheckpointTracker
+- `?UpdateForVehicle@RouteArrowsManager@@QAEXHPAVGameVehicle@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007D4DB0 RouteArrowsManager_UpdateForVehicle
+- `?UpdateFovAndImpactMarker@ZapAttackController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B39D0 ZapAttackController_UpdateFovAndImpactMarker
+- `?UpdateJunctionTurn@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007AEF70 ZapAutoPilot_UpdateJunctionTurn
+- `?UpdateLane@TrafficLaneTrack@@QAEXMEMHPAXH00M0MME000@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00780730 TrafficLaneTrack_UpdateActiveVehiclesAndSlots
+- `?UpdateLaneOffset@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007AF980 ZapAutoPilot_UpdateLaneOffset
+- `?UpdateMarkers@MinimapManager@@QAEXIPAUMinimapViewport@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0075E7B0 MinimapManager_UpdateMarkers
+- `?UpdateMatrices@Camera@@QAEXXZ` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x005AB930 Camera_UpdateMatrices
+- `?UpdateMatrices@SceneRenderCamera@@QAEXXZ` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x006C0A70 SceneRenderCamera_UpdateMatrices
+- `?UpdateMinimapViewportRect@MultiplayerHUD@@QAEXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D63F0 OnlineHUD_UpdateMinimapViewportRect
+- `?UpdatePlayerMarkerAndFrustum@MinimapManager@@QAEXIPAUMinimapViewport@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0075B660 MinimapManager_UpdatePlayerMarkerAndFrustum
+- `?UpdatePose@InCarArms@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x005676B0 InCarArms_UpdatePose
+- `?UpdatePosition@OneShotSoundManager@@QAEXIPBUVec4f@@00@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072DA70 OneShotSound_UpdatePosition
+- `?UpdateProjection@ZapRoadTracker@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B7DE0 ZapRoadTracker_UpdateProjection
+- `?UpdateRoadSegmentFollow@ZapAutoPilot@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007AF510 ZapAutoPilot_UpdateRoadSegmentFollow
+- `?UpdateSpatialProxy@GameVehicle@@QAEXM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008D5960 GameVehicle_UpdateSpatialProxy
+- `?UpdateTrackedVehicles@AssistManager@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00487FB0 AssistManager_UpdateTrackedVehicles
+- `?UpdateTransitionMetrics@PlayerZapState@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007BB3D0 PlayerZapState_UpdateTransitionMetrics
+- `?UpdateVehicleAndZapHUD@MultiplayerHUD@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006D6BA0 OnlineHUD_UpdateVehicleAndZapHUD
+- `?UpdateVehiclePosition@VehicleSpatialGrid@@QAEXPAVGameVehicle@@UVec4f@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x008CC650 VehicleSpatialGrid_UpdateVehiclePosition
+- `?UpdateViewportEffect@CameraSystem@@SAXUCameraEffectParams@@H@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x005AAE10 CameraSystem_UpdateViewportEffect
+- `?UpdateWindup@ZapAttackController@@QAEXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B4DF0 ZapAttackController_UpdateWindup
+- `?UpgradeOccupants@DynamicVehicleActor@@QAEXXZ` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008DB010 DynamicVehicleActor_UpgradeOccupants
+- `?UploadRows@D3DSurfaceView@@QAEXPBX@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BB8E60 D3DSurfaceView_UploadRows
+- `?Vec4_SafeSqrt@@YAPAUFloatInVec@@PAU1@PBU1@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0040F6C0 Vec4_SafeSqrt
+- `?VehicleOccupant_BuildSeatAttachmentMatrix@@YA?AUMat44@@PAVGameVehicle@@H@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00560580 VehicleOccupant_BuildSeatAttachmentMatrix
+- `?VehicleShadowManager_RenderCallback@@YAXXZ` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x00536470 VehicleShadowManager_RenderNodeCallbackThunk
+- `?VertexDecl_GetPosOnly@@YAXPAUVertexDeclPosOnly@@@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x006AD9F0 VertexDecl_GetPosOnly
+- `?VirtualKeyboardController_OnErrorDialogCb@@YAXXZ` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0072BD60 VirtualKeyboardController_OnValidationDialogEvent
+- `?WorldLight_ComputeHeightAttenuatedAmbient@@YAPAUVec4f@@PAU1@PBU1@11PBUMat44fEx@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00568FE0 WorldLight_ComputeHeightAttenuatedAmbient
+- `?WrapDistance@TrafficLaneTrack@@QAEMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0064E340 TrafficLaneTrack_WrapDistance
+- `?WrapDistance@TrafficLaneTrack@@QBEMM@Z` (relocation, complete, single target, 5/5 sites with targets, estimated owner internal) 0x0064E340 TrafficLaneTrack_WrapDistance
+- `?WriteBytesToRing@ReplayStream@@QAEXPBXI@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00746650 ReplayStream_WriteBytesToRing
+- `?WriteEvent@ReplayStream@@QAEXG_NMPBXI@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007467D0 ReplayStream_WriteEvent
+- `?WriteIntStat@StatisticsManager@@QAEXHHH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x004F9990 Statistics_WriteIntStat
+- `?WriteToStreamImpl@MmDkIResBase@@UAE_NPAXII@Z` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?WriteUInt16@NetBitStream@@QAEXG@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004EC4F0 NetBitStream_WriteUInt16
+- `?WwiseFileLayer_CloseFile@@YAXH@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0084E120 WwiseFileLayer_CloseFile
+- `?ZapAutoPilot_IsRoadSegmentNavigable@@YAEPAXPAUZapAutoPilotRoute@@@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007AF0B0 ZapAutoPilot_IsRoadSegmentNavigable
+- `?ZapAutoPilot_SearchRoadRouteRecursive@@YAXPAVRoadSegment@@HABURouteGoalFilter@@PBUVec4f@@PAUZapAutoPilotRoute@@P6AEPAX3@Z3PAE@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x007B09C0 ZapAutoPilot_SearchRoadRouteRecursive
+- `?ZapCameraGetTargetHeading@@YAMMM@Z` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00408470 Math_FastAtan2
+- `?ZapFlashSingle@GameVehicle@@QAEXHPBUVec4f@@FFFH@Z` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x008D68B0 GameVehicle_ZapFlashSingle
+- `?ZapLevel_Zero@@3UZapLevel@@A` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x014373F8 ZapLevel_Zero
+- `?Zero@ZapLevel@@2U1@B` (relocation, complete, single target, 10/10 sites with targets, estimated owner internal) 0x014373F8 ZapLevel_Zero
+- `?_Throw@std@@YAXABVexception@stdext@@@Z` (relocation, partial, single observed target, 2/17 sites with targets, estimated owner unknown due to shared empty return) 0x00598590 NullSub_Ret_0x00598590
+- `?g_AIDrivingParamsPresets@@3PAUAIDrivingParams@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00FE7F60 g_AIDrivingParamsPresets
+- `?g_AsyncTaskManager@@3PAVAsyncTaskManager@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x01224994 g_AsyncTaskManager_Owner
+- `?g_BootSyncFlagTeardownNode@@3USingletonDestructorNode@@A` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x01435B98 g_BootSyncFlagTeardownNode
+- `?g_CameraRegistry@@3UCameraRegistry@@A` (relocation, partial, single observed target, 6/7 sites with targets, estimated owner internal) 0x016ED53C g_CameraRegistry
+- `?g_CityLockDefaultMaskTextureId@@3_KA` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x01244D78 g_CityLockDefaultMaskTextureId
+- `?g_CityLockMinimapOverlayParams@@3UVec4f@@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x01438854 g_CityLockMinimapOverlayParams
+- `?g_CityLockWorldOverlayParams@@3UVec4f@@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x01438844 g_CityLockWorldOverlayParams
+- `?g_Crc32LookupTable@@3PAIA` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00E97C20 g_Crc32LookupTable
+- `?g_CutsceneActiveCameraTrack_ChannelDesc@@3UCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E3116C g_CutsceneActiveCameraTrack_ChannelDesc
+- `?g_CutsceneAnimTriggerNames@@3PAPBDA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F31080 g_CutsceneAnimTriggerNames
+- `?g_CutsceneAudioTrack_ChannelDescs@@3QBUCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E31078 g_CutsceneAudioTrack_ChannelDescs
+- `?g_CutsceneCameraTrack_ChannelDescs@@3QBUCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E31350 g_CutsceneCameraTrack_ChannelDescs
+- `?g_CutsceneCameraTrack_PropTable@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E312B8 g_CutsceneCameraTrack_PropTable
+- `?g_CutsceneCharacterDescTable@@3PAUCutsceneCharacterDesc@@A` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00F31720 g_CutsceneCharacterDescTable
+- `?g_CutsceneCharacterNames@@3PAPBDA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F311A0 g_CutsceneCharacterNames
+- `?g_CutsceneCharacterPreloadTrack_ChannelDesc@@3UCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33DA0 g_CutsceneCharacterPreloadTrack_ChannelDesc
+- `?g_CutsceneCharacterPreloadTrack_PropTable@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33D94 g_CutsceneCharacterPreloadTrack_PropTable
+- `?g_CutsceneCharacterTrack_ChannelDescs@@3QBUCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E31540 g_CutsceneCharacterTrack_ChannelDescs
+- `?g_CutsceneCharacterTrack_PropTable@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E31504 g_CutsceneCharacterTrack_PropTable
+- `?g_CutsceneEffectTrack_ChannelDesc@@3UCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33E58 g_CutsceneEffectTrack_ChannelDesc
+- `?g_CutsceneMoodTrack_ChannelDesc@@3UCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33C24 g_CutsceneMoodTrack_ChannelDesc
+- `?g_CutsceneMoodTrack_PropTable@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33C18 g_CutsceneMoodTrack_PropTable
+- `?g_CutsceneMovieTrack_ChannelDescs@@3QBUCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33B00 g_CutsceneMovieTrack_ChannelDescs
+- `?g_CutsceneParticleTrack_ChannelDescs@@3QBUCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33F50 g_CutsceneParticleTrack_ChannelDescs
+- `?g_CutsceneParticleTrack_PropDesc@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33F14 g_CutsceneParticleTrack_PropDesc
+- `?g_CutsceneTriggerTrack_ChannelDesc@@3UCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33A14 g_CutsceneTriggerTrack_ChannelDesc
+- `?g_CutsceneTriggerTrack_PropTable@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E339FC g_CutsceneTriggerTrack_PropTable
+- `?g_CutsceneVehicleOccupantTrack_ChannelDesc@@3UCutsceneChannelDesc@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33CF4 g_CutsceneVehicleOccupantTrack_ChannelDesc
+- `?g_CutsceneVehicleOccupantTrack_PropTable@@3UTrackPropertyTable@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E33CE0 g_CutsceneVehicleOccupantTrack_PropTable
+- `?g_D3D9Device@@3UD3D9Device@@A` (relocation, complete, single target, 17/17 sites with targets, estimated owner internal) 0x019B0CD0 g_D3D9Device
+- `?g_DrawListThread_IsIdle@@3_NC` (relocation, partial, single observed target, 15/17 sites with targets, estimated owner internal) 0x016ECB25 g_DrawListThread_IsIdle
+- `?g_DrspStreamer@@3PAUDrspStreamer@@A` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x019BBA74 g_SubmodelOwner
+- `?g_EBoardLuaRegs@@3QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FF40 g_EBoardLuaRegs
+- `?g_Engine@@3PAUAudioEngineDirectory@@A` (relocation, partial, single observed target, 10/12 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUCameraEngineDirectory@@A` (relocation, partial, single observed target, 48/60 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUCityLockEngine@@A` (relocation, partial, single observed target, 26/28 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUCityLockEngineDirectory@@A` (relocation, partial, single observed target, 6/8 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUEngine@@A` (relocation, partial, single observed target, 4/6 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUEngineDirectory@@A` (relocation, partial, single observed target, 366/588 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUEngineInstance@@A` (relocation, partial, single observed target, 2/4 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAULaneTrackEngineDirectory@@A` (relocation, partial, single observed target, 6/8 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUOrphanageEngine@@A` (relocation, partial, single observed target, 11/15 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUReplayEngineDirectory@@A` (relocation, partial, single observed target, 24/30 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUSceneEngineDirectory@@A` (relocation, partial, single observed target, 30/36 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUScoringEngineDirectory@@A` (relocation, partial, single observed target, 18/26 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUSimArbiterEngineDirectory@@A` (relocation, partial, single observed target, 6/8 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_Engine@@3PAUVehicleEngineDirectory@@A` (relocation, partial, single observed target, 130/164 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUAIEngineDirectory@@A` (relocation, partial, single observed target, 34/54 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUCommentaryEngineDirectory@@A` (relocation, partial, single observed target, 4/6 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUCutsceneEngineDirectory@@A` (relocation, partial, single observed target, 53/61 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUEngine@@A` (relocation, partial, single observed target, 6/10 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUEngineDirectory@@A` (relocation, partial, single observed target, 28/34 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUParticleEngineDirectory@@A` (relocation, partial, single observed target, 24/32 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAUUiEngineDirectory@@A` (relocation, partial, single observed target, 18/22 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAVEngineDirectory@@A` (relocation, partial, single observed target, 14/16 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSingleton@@3PAVLuaEngine@@A` (relocation, partial, single observed target, 26/32 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?g_EngineSlotRegistry@@3UEngineSlotRegistry@@A` (relocation, partial, single observed target, 3/5 sites with targets, estimated owner internal) 0x0144984C g_EngineSlotRegistry
+- `?g_EvidenceBoardDb@@3PAVEvidenceBoardDatabase@@A` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x00F3511C g_pEvidenceBoardDatabase
+- `?g_FelonyModeLuaEnums@@3QBULuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E151C0 g_FelonyModeLuaEnums
+- `?g_FilmDirectorDialogButtonIds@@3PAPBDA` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00F28ECC g_FilmDirectorDialogButtonIds
+- `?g_FormatIdWide@@3PBGB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F2862C g_FormatIdWide
+- `?g_FrameArenaAllocatorSingleton@@3UShaderParamAllocator@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00FD2568 g_FrameArenaAllocatorSingleton
+- `?g_GearLastErrorHandler@@3P6AXIPAI@ZA` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x00FE6888 g_GearLastErrorHandler
+- `?g_Head@?$EventListenerNode@PAUNetworkErrorEvent@@@@2U1@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00F0359C g_NetworkErrorListenerListHead
+- `?g_Head@?$EventListenerNode@PAUNetworkEvent@@@@2U1@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00F035A4 g_NetworkEventListenerListHead
+- `?g_Head@?$EventListenerNode@PAUOnlineConnectEvent@@@@2U1@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00F03754 g_OnlineConnectListenerListHead
+- `?g_Head@FlowEventListenerNode@@2U1@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00F2C39C g_FlowEventListenerListHead
+- `?g_Head@NetworkEventListenerNode@@2U1@A` (relocation, partial, single observed target, 4/16 sites with targets, estimated owner internal) 0x00F035A4 g_NetworkEventListenerListHead
+- `?g_HeapManager@@3PAVMspaceTable@@A` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x012536AC g_HeapManager
+- `?g_IPropSystemListenerBaseVftable@@3PAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00DE2998 vftable_IPropSystemListener_Base
+- `?g_InputControlSetManagerA@@3VInputControlSetManager@@A` (relocation, complete, single target, 6/6 sites with targets, estimated owner internal) 0x01209E98 g_InputControlSetManagerA
+- `?g_InputControlSetManagerA@@3VInputControlSetManagerProxy@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x01209E98 g_InputControlSetManagerA
+- `?g_InputControlSetManagerB@@3VInputControlSetManager@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x01209FF8 g_InputControlSetManagerB
+- `?g_LuaModule_Spawn_CachedPtr@@3PAVSpawnLuaModule@@A` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x0123C5D8 g_LuaModule_Spawn_CachedPtr
+- `?g_LuaReflEnum_ProfileUnits@@3QBUReflectedLuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0E060 g_LuaReflEnum_ProfileUnits
+- `?g_LuaReflEnum_RoadDirection@@3QBUReflectedLuaEnumEntry@@B` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x00E0D48C g_LuaReflEnum_RoadDirection
+- `?g_LuaReflEnum_RoadExtremity@@3QBUReflectedLuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0DA48 g_LuaReflEnum_RoadExtremity
+- `?g_LuaReflEnum_SpoolPackage@@3QBUReflectedLuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E09868 g_LuaReflEnum_SpoolPackage
+- `?g_LuaReg_Cutscene@@3QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FA08 g_LuaReg_Cutscene
+- `?g_LuaReg_initialise@@3QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0F7C8 g_LuaReg_initialise
+- `?g_MarkerAnimTypeEnumEntries@@3QBULuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06BE0 g_MarkerAnimTypeEnumEntries
+- `?g_MarkerEventEnumEntries@@3QBULuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06B5C g_MarkerEventEnumEntries
+- `?g_MarkerIconEnumEntries@@3QBULuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06C48 g_MarkerIconEnumEntries
+- `?g_MarkerRadiusEnumEntries@@3QBULuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06B98 g_MarkerRadiusEnumEntries
+- `?g_MarkerTypeEnumEntries@@3QBULuaEnumEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06C90 g_MarkerTypeEnumEntries
+- `?g_MenuCallbackTable0@@3PBXB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F117DC g_MenuController_PageEventCallbacks
+- `?g_MenuCallbackTable1@@3PBXB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F117FC g_MenuController_WidgetDefaultCallbacks
+- `?g_MenuCallbackTable2@@3PBXB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F11804 g_MenuController_MenuHandleCallbacks
+- `?g_MenuCallbackTable3@@3PBXB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F11834 g_MenuController_ObjectHandleCallbacks
+- `?g_ModelBoundsTable@@3PAPBURenderBoundsBox@@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x0113A1F8 g_ModelBoundsTable
+- `?g_NetworkErrorListenerListHead@NetworkErrorListenerNode@@2U1@A` (relocation, partial, single observed target, 4/16 sites with targets, estimated owner internal) 0x00F0359C g_NetworkErrorListenerListHead
+- `?g_OkButtonIdWide@@3PBGB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E29174 g_OkButtonIdWide
+- `?g_OnlineErrorButtonOkId@@3PB_WB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E29174 g_OkButtonIdWide
+- `?g_OnlineErrorButtonRetryId@@3PB_WB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E29170 g_CancelButtonIdWide
+- `?g_OnlinePassCheckResult@@3UOnlinePassCheckResult@@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x0118DC74 g_OnlinePassCheckResult
+- `?g_OnlineRaceManager_RoadDirectionEnums@@3VLuaEnumTable@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0123CC80 g_OnlineRaceManager_RoadDirectionEnums
+- `?g_ProfileSettings_UnitsEnums@@3VLuaEnumTable@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0123CF20 g_ProfileSettings_UnitsEnums
+- `?g_PropModelLookupMap@@3VPropModelLookupMap@@A` (relocation, complete, single target, 7/7 sites with targets, estimated owner internal) 0x00F0DEE0 g_PropModelLookupMap
+- `?g_QuazalAllocator_AllocFn@@3P6APAXI@ZA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x016DB584 g_QuazalAllocator_AllocFn
+- `?g_QuazalAllocator_FreeFn@@3P6AXPAX@ZA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x016DB588 g_QuazalAllocator_FreeFn
+- `?g_QuazalMemoryManager@@3PAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x016DB594 g_QuazalMemoryManager
+- `?g_QuazalMutexBypassFlag@@3EA` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x016DB582 g_QuazalMutexBypassFlag
+- `?g_RenderPassSkyDome@@3URenderPassHash@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F3FFB4 g_SharedQuadRenderPassShader
+- `?g_RenderQueueFacade@@3URenderQueueFacade@@A` (relocation, complete, single target, 10/10 sites with targets, estimated owner internal) 0x016ED798 g_RenderQueueFacade
+- `?g_RenderStateHashTable@@3PAURenderStateHashTable@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x019B6440 g_Graphics_ShaderParamCache
+- `?g_RenderViewTable@@3URenderViewTable@@A` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x016ED798 g_RenderQueueFacade
+- `?g_ResourceManager_PendingPtrs@@3PAPAXA` (relocation, partial, single observed target, 4/5 sites with targets, estimated owner internal) 0x0185A6B8 g_ResourceManager_PendingPtrs
+- `?g_ResourceManager_PendingRefCount@@3IA` (relocation, partial, single observed target, 16/20 sites with targets, estimated owner internal) 0x0188A6B8 g_ResourceManager_PendingRefCount
+- `?g_ResourceManager_PendingUids@@3PAUPendingUidPair@@A` (relocation, partial, single observed target, 8/10 sites with targets, estimated owner internal) 0x0186A6B8 g_ResourceManager_PendingUids
+- `?g_ResourceObjectPool@@3UResourceObjectPool@@A` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x019B3BE0 g_ResourceObjectPoolOwner
+- `?g_SceneResourcePhysicsBaseVftable@@3PAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00EA5CF8 vftable_ICFSharedPureBase7
+- `?g_ShiftRenderQueueHolder@@3PAURenderQueueManager@@A` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x019B6434 g_DrawQueueHolder
+- `?g_ShiftSceneTrackingVftable@@3PAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00DE437C vftable_ShiftSceneTracking
+- `?g_StdRaiseHandler@@3P6AXABVStdExtException@@@ZA` (relocation, complete, single target, 1/1 sites with targets, estimated owner external) 0x01224910 g_StdRaiseHandler
+- `?g_SubmodelOwner@@3PAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x019BBA74 g_SubmodelOwner
+- `?g_TaskNodeListHead@@3UTaskNodeLink@@A` (relocation, partial, single observed target, 1/2 sites with targets, estimated owner internal) 0x00F0507C g_EngineRenderCallbackListHead
+- `?g_TaskNodeListTail@@3PAUTaskNodeLink@@A` (relocation, partial, single observed target, 3/6 sites with targets, estimated owner internal) 0x00F05080 g_VehicleShadowManager_ListTail
+- `?g_TerrainPatchWallBodies@@3PAPAXA` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x01223F28 g_TerrainPatchWallBodies
+- `?g_TlsMmDkRenderState@@3PAUMmDkThreadRenderState@@A` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?g_TlsMmDkSentinel@@3PAUShiftSectorStateSentinelDword@@A` (name_only, 0/1 sites with targets, estimated owner unknown)
+- `?g_TrafficLaneTrackPool@@3UTrafficLaneTrackPool@@A` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x01390A18 g_TrafficLaneTrackPool
+- `?g_UidTable@@3UUidTable@@A` (relocation, partial, single observed target, 3/4 sites with targets, estimated owner internal) 0x00FEE178 g_UidTableEntries
+- `?g_UidTable@@3VUidTable@@A` (relocation, partial, single observed target, 5/8 sites with targets, estimated owner internal) 0x00FEE178 g_UidTableEntries
+- `?g_ZapLevel_Zero@@3UZapLevel@@A` (relocation, complete, single target, 3/3 sites with targets, estimated owner internal) 0x014373F8 ZapLevel_Zero
+- `?g_cityLockDefaultOverlayUV@@3UVec4f@@A` (relocation, complete, single target, 4/4 sites with targets, estimated owner internal) 0x01438864 g_CityLock_DefaultOverlayUV
+- `?g_luaState@@3PAUlua_State@@A` (relocation, complete, single target, 25/25 sites with targets, estimated owner internal) 0x0122B498 g_lua_State
+- `?g_vftable_AIStuckPropFragmentVisitor@@3PAPAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00DD69D8 g_AIStuckPropFragmentVisitor_vftable
+- `?g_vftable_AIStuckRuntimePropVisitor@@3PAPAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00DD69E0 g_AIStuckRuntimePropVisitor_vftable
+- `?g_vftable_NetMsg_ZapAttackTargetState@@3PAXA` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00DDE63C vftable_NetMsg_ZapAttackTargetState
+- `?s_aliasName@AlleyChaserLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123BF20 AlleyChaserLuaModule_s_aliasName
+- `?s_aliasName@AtlasLuaModuleBase@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123CDEC AtlasLuaModuleBase_s_aliasName
+- `?s_aliasName@BillboardManagerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123BFB8 BillboardManagerLuaModule_s_aliasName
+- `?s_aliasName@ChaseManagerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123CA04 ChaseManagerLuaModule_s_aliasName
+- `?s_aliasName@DemoLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123CF2C DemoLuaModule_s_aliasName
+- `?s_aliasName@GamerTagLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123B6E8 GamerTagLuaModule_s_aliasName
+- `?s_aliasName@GuiSpoolerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C0D8 GuiSpoolerLuaModule_s_aliasName
+- `?s_aliasName@IntelligentCameraLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C8C4 IntelligentCameraLuaModule_s_aliasName
+- `?s_aliasName@InterestingVehicleManagerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123D06C InterestingVehicleManagerLuaModule_s_aliasName
+- `?s_aliasName@LocalisationSpoolerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C174 LocalisationSpoolerLuaModule_s_aliasName
+- `?s_aliasName@LuaModule_AbandonedVehicles@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123D7A4 g_LuaMod_AbandonedVehicles_Alias
+- `?s_aliasName@LuaModule_Chase@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123DE2C g_LuaMod_Chase_Alias
+- `?s_aliasName@LuaModule_FelonyVehicleSpawnManager@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123DF74 g_LuaMod_FelonyVehicleSpawnManager_Alias
+- `?s_aliasName@LuaModule_Garages@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123DB34 g_LuaMod_Garages_Alias
+- `?s_aliasName@LuaModule_Getaway@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123E0B4 g_LuaMod_Getaway_Alias
+- `?s_aliasName@LuaModule_PlayerAnalysis@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123D9F4 g_LuaMod_PlayerAnalysis_Alias
+- `?s_aliasName@LuaModule_Shop@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123DCF4 g_LuaMod_Shop_Alias
+- `?s_aliasName@LuaModule_SplitScreen@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123DD90 g_LuaMod_SplitScreen_Alias
+- `?s_aliasName@LuaModule_damageFakerVehicleList@@2PBDB` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0123D664 g_LuaMod_damageFakerVehicleList_Alias
+- `?s_aliasName@MarkerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123B824 MarkerLuaModule_s_aliasName
+- `?s_aliasName@OnlineRaceManagerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123CB44 OnlineRaceManagerLuaModule_s_aliasName
+- `?s_aliasName@ProfileSettingsLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123CE88 ProfileSettingsLuaModule_s_aliasName
+- `?s_aliasName@PropSystemLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123BAD4 PropSystemLuaModule_s_aliasName
+- `?s_aliasName@PvsDiagnosticsLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123BDDC PvsDiagnosticsLuaModule_s_aliasName
+- `?s_aliasName@RaceManagerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123CC8C RaceManagerLuaModule_s_aliasName
+- `?s_aliasName@RouteArrowsManagerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C780 RouteArrowsManagerLuaModule_s_aliasName
+- `?s_aliasName@ScorePromptLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123B994 ScorePromptLuaModule_s_aliasName
+- `?s_aliasName@SpawnLuaModuleBase@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C6E8 SpawnLuaModuleBase_s_aliasName
+- `?s_aliasName@SpoolSystemLuaModuleBase@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C2C0 SpoolSystemLuaModuleBase_s_aliasName
+- `?s_aliasName@TrafficSpoolerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C358 TrafficSpoolerLuaModule_s_aliasName
+- `?s_aliasName@TransitionsLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123BC14 TransitionsLuaModule_s_aliasName
+- `?s_aliasName@VehicleLodSpoolerLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123C494 VehicleLodSpoolerLuaModule_s_aliasName
+- `?s_aliasName@ZapHighlightLuaModule@@2PBDB` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x0123B64C ZapHighlightLuaModule_s_aliasName
+- `?s_instance@Engine@@2PAV1@A` (relocation, partial, single observed target, 352/447 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?s_instance@ReplayStreamEngine@@2PAV1@A` (relocation, partial, single observed target, 8/10 sites with targets, estimated owner internal) 0x00FE7228 g_Engine
+- `?s_instanceMetatableReg@MarkerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0DE68 MarkerLuaModule_s_instanceMetatableReg
+- `?s_instancePropertiesReg@MarkerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06E48 g_Marker_InstancePropsTable
+- `?s_metatableReg@AlleyChaserLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0F790 AlleyChaserLuaModule_s_metatableReg
+- `?s_metatableReg@AtlasLuaModuleBase@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FBE4 AtlasLuaModuleBase_s_metatableReg
+- `?s_metatableReg@BillboardManagerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0F7A8 BillboardManagerLuaModule_s_metatableReg
+- `?s_metatableReg@ChaseManagerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FB6C ChaseManagerLuaModule_s_metatableReg
+- `?s_metatableReg@DemoLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FC70 DemoLuaModule_s_metatableReg
+- `?s_metatableReg@GamerTagLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0DDBC GamerTagLuaModule_s_metatableReg
+- `?s_metatableReg@InterestingVehicleManagerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FC98 InterestingVehicleManagerLuaModule_s_metatableReg
+- `?s_metatableReg@LuaModule_Chase@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F100A4 LuaModule_Chase_s_metatableReg
+- `?s_metatableReg@LuaModule_FelonyVehicleSpawnManager@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F100CC LuaModule_FelonyVehicleSpawnManager_s_metatableReg
+- `?s_metatableReg@LuaModule_Shop@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F1008C LuaModule_Shop_s_metatableReg
+- `?s_metatableReg@LuaModule_damageFakerVehicleList@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FE54 LuaModule_damageFakerVehicleList_s_metatableReg
+- `?s_metatableReg@MarkerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0DE80 MarkerLuaModule_s_metatableReg
+- `?s_metatableReg@OnlineRaceManagerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FB94 OnlineRaceManagerLuaModule_s_metatableReg
+- `?s_metatableReg@PropSystemLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0DEB8 PropSystemLuaModule_s_metatableReg
+- `?s_metatableReg@RaceManagerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FBBC RaceManagerLuaModule_s_metatableReg
+- `?s_metatableReg@RouteArrowsManagerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0FB34 RouteArrowsManagerLuaModule_s_metatableReg
+- `?s_metatableReg@SpoolSystemLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0F948 SpoolSystemLuaModule_s_metatableReg
+- `?s_metatableReg@VehicleLodSpoolerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0F984 VehicleLodSpoolerLuaModule_s_metatableReg
+- `?s_metatableReg@ZapControllerLuaModule@@2QBUluaL_Reg@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00F0DD84 ZapControllerLuaModule_s_metatableReg
+- `?s_methodsReg@AlleyChaserLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E08E10 g_LuaReflMethods_AlleyChaser
+- `?s_methodsReg@AtlasLuaModuleBase@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0DA60 g_LuaReflMethods_Atlas
+- `?s_methodsReg@BillboardManagerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E09038 g_LuaReflMethods_BillboardManager
+- `?s_methodsReg@ChaseManagerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0C2A0 g_LuaReflMethods_ChaseManager
+- `?s_methodsReg@DemoLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E12AC0 g_LuaReflMethods_Demo
+- `?s_methodsReg@GamerTagLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E062A0 g_GamerTag_MethodsTable
+- `?s_methodsReg@GuiSpoolerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E09630 g_LuaReflMethods_GuiSpooler
+- `?s_methodsReg@IntelligentCameraLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0B408 g_LuaReflMethods_IntelligentCamera
+- `?s_methodsReg@InterestingVehicleManagerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E12C50 g_LuaReflMethods_InterestingVehicleManager
+- `?s_methodsReg@LocalisationSpoolerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E09744 g_LuaReflMethods_LocalisationSpooler
+- `?s_methodsReg@LuaModule_AbandonedVehicles@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E14238 LuaModule_AbandonedVehicles_s_methodsReg
+- `?s_methodsReg@LuaModule_Chase@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E151D8 LuaModule_Chase_s_methodsReg
+- `?s_methodsReg@LuaModule_FelonyVehicleSpawnManager@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E15488 LuaModule_FelonyVehicleSpawnManager_s_methodsReg
+- `?s_methodsReg@LuaModule_PlayerAnalysis@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E14390 LuaModule_PlayerAnalysis_s_methodsReg
+- `?s_methodsReg@LuaModule_Shop@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E14B38 LuaModule_Shop_s_methodsReg
+- `?s_methodsReg@LuaModule_SplitScreen@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E14C90 LuaModule_SplitScreen_s_methodsReg
+- `?s_methodsReg@LuaModule_damageFakerVehicleList@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E13FC0 LuaModule_damageFakerVehicleList_s_methodsReg
+- `?s_methodsReg@MarkerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06CC8 g_Marker_MethodsTable
+- `?s_methodsReg@OnlineRaceManagerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0D060 g_LuaReflMethods_OnlineRaceManager
+- `?s_methodsReg@ProfileSettingsLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0E080 g_LuaReflMethods_ProfileSettings
+- `?s_methodsReg@PropSystemLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E07CF0 g_PropSystem_MethodsTable
+- `?s_methodsReg@PvsDiagnosticsLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E08C10 g_LuaReflMethods_pvsdiagnostics
+- `?s_methodsReg@RaceManagerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0D4A8 g_LuaReflMethods_RaceManager
+- `?s_methodsReg@RouteArrowsManagerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0AF80 g_LuaReflMethods_RouteArrowsManager
+- `?s_methodsReg@ScorePromptLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E07B48 g_ScorePrompt_MethodsTable
+- `?s_methodsReg@SpoolSystemLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E09900 g_LuaReflMethods_spoolsystem
+- `?s_methodsReg@TrafficSpoolerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0A140 g_LuaReflMethods_TrafficSpooler
+- `?s_methodsReg@TransitionsLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E08948 g_Transitions_MethodsTable
+- `?s_methodsReg@VehicleLodSpoolerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E0A998 g_LuaReflMethods_VehicleLodSpooler
+- `?s_methodsReg@ZapControllerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E02EA8 g_ZapController_MethodsTable
+- `?s_propertiesReg@GamerTagLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06180 g_GamerTag_PropsTable
+- `?s_propertiesReg@LuaModule_damageFakerVehicleList@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E13FA0 LuaModule_damageFakerVehicleList_s_propertiesReg
+- `?s_propertiesReg@MarkerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E06D98 g_Marker_PropsTable
+- `?s_propertiesReg@PropSystemLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E07CB0 g_PropSystem_PropsTable
+- `?s_propertiesReg@SpoolSystemLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E098E0 g_LuaReflProps_spoolsystem
+- `?s_propertiesReg@ZapControllerLuaModule@@2QBUReflectedLuaEntry@@B` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00E02B18 g_ZapController_PropsTable
+- `_DefaultRenderStates_Shutdown` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBC960 DefaultRenderStates_Shutdown
+- `_FrameArena_Shutdown` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BAEF60 FrameArena_Shutdown
+- `_Gear_MemFree` (relocation, partial, single observed target, 4/6 sites with targets, estimated owner internal) 0x00407A20 Gear_MemFree
+- `_Mspace_Create` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00758EE0 Mspace_Create
+- `_Mspace_Destroy` (relocation, complete, single target, 2/2 sites with targets, estimated owner internal) 0x007588A0 Mspace_Destroy
+- `_Mspace_FreeAndNull` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00759210 Mspace_FreeAndNull
+- `_Mspace_GetUsageStats` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00758FB0 Mspace_GetUsageStats
+- `_Mspace_Malloc` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00759E00 Mspace_Malloc
+- `_Mspace_Memalign` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00759E40 Mspace_Memalign
+- `_Mspace_Realloc` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00759E90 Mspace_Realloc
+- `_RenderQueueFilter_Shutdown` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBC050 RenderQueueFilter_Shutdown
+- `_RenderQueue_FilterRange` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x00BBC0C0 RenderQueue_FilterRange
+- `_Vec4_BitwiseSelect` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x004377A0 Vec4_BitwiseSelect
+- `_VehicleShaderVariant_CopyRange` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x0088C6A0 VehicleShaderVariant_CopyRange
+- `_VertexDecl_GetMinimapVehicleQuad` (relocation, complete, single target, 1/1 sites with targets, estimated owner internal) 0x006ADCC0 VertexDecl_GetMinimapVehicleQuad

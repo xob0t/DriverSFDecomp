@@ -12,6 +12,7 @@ struct ControlRemapper {
     uint8_t m_pad_17;
     uint32_t pending_row_and_active_page[2];
 
+    uint32_t GetRowCount() const;
     bool8_t IsListening() const;
     bool8_t IsRemapCompleted() const;
     void ClearRemapCompleted();
@@ -21,5 +22,7 @@ struct ControlRemapper {
 DSF_LAYOUT_ASSERT(offsetof(ControlRemapper, slot_flag_listening_completed) == 0x14, remap_flags);
 DSF_LAYOUT_ASSERT(offsetof(ControlRemapper, pending_row_and_active_page) == 0x18, remap_row);
 DSF_LAYOUT_ASSERT(sizeof(ControlRemapper) == 0x20, remap_prefix);
+
+extern uint32_t g_ControlRemapPageRowCounts[2];
 
 #endif

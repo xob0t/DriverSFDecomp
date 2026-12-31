@@ -103,8 +103,7 @@ struct ZapSNVEntryHandle {
 
 #include "zap/ZapHelperTypes.h"
 
-class ZapLevel {
-public:
+struct ZapLevel {
     int32_t value;
 
     ZapLevel() {}
@@ -145,20 +144,22 @@ extern lua_State *g_lua_State;
 extern float g_ZapStandardTransitionGain;
 extern Vec4f g_AxisX; // { 1.0f, 0.0f, 0.0f, 0.0f }
 
-extern void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
-extern void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
-extern void __cdecl lua_pushstring(lua_State *L, const char *s);
+extern "C" {
+void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
+void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
+void __cdecl lua_pushstring(lua_State *L, const char *s);
+void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+}
 extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandleCopy gv);
 extern void __cdecl lua_rawset(lua_State *L, int32_t idx);
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, const char *funcName);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
 
 extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 extern float __cdecl Math_FastSin(float rad);
 extern float __cdecl FastMath_Acos(float x);
@@ -243,12 +244,7 @@ public:
     HighLevelAIRouteManager m_highLevelRouteManager; // +0x550
 };
 
-class SoundTransitionAmbienceService {
-public:
-    void PlayZapZoomDeniedSound(bool isZoomOut);
-    void OnZapTargetLevelChanged(int32_t level, int32_t localId);
-    void OnZapModeChanged(bool8_t isPointTracking, int32_t localId);
-};
+#include "audio/SoundTransitionAmbienceService.h"
 
 class Camera {
 public:

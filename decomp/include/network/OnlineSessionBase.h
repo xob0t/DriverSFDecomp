@@ -176,8 +176,11 @@ static __forceinline float Qpc_QueryFreqFloat() {
 }
 
 static __forceinline float Qpc_GetCachedFreqFloat() {
-    static float s_qpcFreqFloat = Qpc_QueryFreqFloat();
-    return s_qpcFreqFloat;
+    if (!(g_QpcFreqInitGuard & 1)) {
+        g_QpcFreqInitGuard |= 1;
+        g_QpcFreqFloat = Qpc_QueryFreqFloat();
+    }
+    return g_QpcFreqFloat;
 }
 
 struct QpcTimestamp {

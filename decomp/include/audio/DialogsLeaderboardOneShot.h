@@ -152,10 +152,10 @@ static inline ServiceProxy<PresenceService> GetPresenceProxy() {
 // VirtualKeyboardController
 // =========================================================================
 
-extern const uint32_t g_VirtualKeyboardModeFlags[];
-extern const uint16_t * const g_VirtualKeyboardFilterTables[];
-extern const uint16_t * const g_VirtualKeyboardErrorTitleIds[];
-extern const uint16_t * const g_VirtualKeyboardErrorBodyIds[];
+extern const uint32_t g_VirtualKeyboardModeFlags[4];
+extern const uint16_t *g_VirtualKeyboardFilterTables[4];
+extern const uint16_t *g_VirtualKeyboardErrorTitleIds[6];
+extern const uint16_t *g_VirtualKeyboardErrorBodyIds[6];
 extern void __cdecl VirtualKeyboardController_OnErrorDialogCb();
 
 // =========================================================================

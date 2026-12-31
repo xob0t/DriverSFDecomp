@@ -190,3 +190,18 @@ CameraEffectCollision::CameraEffectCollision() {
 void CameraEffectCollision::UpdateParams(const CameraEffectParams *params) {
     probe_radius = params->m_param0;
 }
+
+// FUNCTION: DRIVER 0x005CE890
+void CameraEffectCollision::Resume(CameraEffectParams params) {
+    (void)params;
+    skip_countdown = 8;
+    high_freq_frames = 10;
+}
+
+// FUNCTION: DRIVER 0x005CEB60
+void CameraEffectCollision::Start(CameraEffectParams params, void *camera) {
+    (void)params;
+    (void)camera;
+    skip_countdown = 8;
+    high_freq_frames = 10;
+}

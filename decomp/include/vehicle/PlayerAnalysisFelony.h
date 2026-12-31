@@ -323,13 +323,7 @@ public:
 // ---------------------------------------------------------------------------
 // Traffic events manager & spawners
 // ---------------------------------------------------------------------------
-class TrafficEventsManager {
-public:
-    uint8_t m_pad_000[0x5AC];
-    float   m_defaultCooldown; // +0x5AC
-
-    bool IsEventTypeEnabled(int32_t eventType);
-};
+#include "vehicle/TrafficEventsManager.h"
 
 DSF_STATIC_ASSERT(offsetof(TrafficEventsManager, m_defaultCooldown) == 0x5AC, tem_cd);
 
@@ -445,6 +439,9 @@ DSF_STATIC_ASSERT(sizeof(SelfRightVehicleList) == 0x370, sr_sz);
 // ---------------------------------------------------------------------------
 class DamageFakerVehicleList : public IActiveLifeBehaviour {
 public:
+    void SetDamageFactor(float value);
+    float GetDamageFactor() const;
+
     FixedPoolContainer<GameVehicle *, 25> m_victimVehicles;   // +0x004
     FixedPoolContainer<float, 25>         m_victimTimers;     // +0x144
     FixedPoolContainer<GameVehicle *, 25> m_attackerVehicles; // +0x284
@@ -552,6 +549,10 @@ enum PlayerAnalysisChannelId {
 
 class PlayerAnalysisChannel {
 public:
+    void SetDecayRate(float value);
+    void SetNoScoreDecayRate(float value);
+    void SetAboveSoftCapDecay(float value);
+
     FixedKeyedMap<int32_t, float, 3> m_continuousWeights;  // +0x00
     FixedKeyedMap<int32_t, float, 6> m_discreteWeights;    // +0x48
     float                            m_decayRate;          // +0xC0
@@ -606,6 +607,8 @@ public:
 
 class PlayerAnalysis {
 public:
+    void ToggleDebugGraphics();
+
     bool8_t                                          m_debugGraphicsEnabled; // +0x00
     bool8_t                                          m_isZappingPaused;      // +0x01
     uint8_t                                          m_pad_02[2];            // +0x02
@@ -638,5 +641,8 @@ DSF_STATIC_ASSERT(offsetof(PlayerAnalysis, m_channelsMap) == 0xC0, pa_cm);
 #define DSF_PLAYER_ANALYSIS_FELONY_STATIC_ASSERT(cond, name) typedef char dsf_player_analysis_felony_sa_##name[(cond) ? 1 : -1]
 DSF_PLAYER_ANALYSIS_FELONY_STATIC_ASSERT(sizeof(TrafficEventSpawner) == 0x1DC, TrafficEventSpawner_size);
 #undef DSF_PLAYER_ANALYSIS_FELONY_STATIC_ASSERT
+
+DSF_STATIC_ASSERT(offsetof(PlayerAnalysisChannel, m_noScoreDecayRate) == 0xC4, PlayerAnalysisChannel_m_noScoreDecayRate);
+DSF_STATIC_ASSERT(offsetof(PlayerAnalysisChannel, m_aboveSoftCapDecay) == 0xDC, PlayerAnalysisChannel_m_aboveSoftCapDecay);
 
 #endif // DSF_SPIKE_PLAYER_ANALYSIS_FELONY_H

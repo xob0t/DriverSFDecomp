@@ -201,3 +201,21 @@ int32_t g_ZapLevel_Five = 5; // 0x00F2DD80
 int32_t g_ZapLevel_Six = 6; // 0x00F2DD84
 int32_t g_ZapLevel_Seven = 7; // 0x00F2DD88
 int32_t g_ZapLevel_Eight = 8; // 0x00F2DD8C
+
+// FUNCTION: DRIVER 0x007BB9C0 SIZE 158
+void ZapVehicleListMgr::Init(PlayerZapController *owner) {
+    m_owner = owner;
+    m_challengePoolA.Clear();
+    m_challengePoolB.Clear();
+    m_lockedPool.Clear();
+    m_unlockedPool.Clear();
+    m_allVehiclesLockedByDefault = 0;
+}
+
+// FUNCTION: DRIVER 0x007BBB40 SIZE 57
+void ZapVehicleListMgr::OnVehicleDeleted(GameVehicle *veh) {
+    GameVehicle *value = *static_cast<GameVehicle *volatile *>(&veh);
+    m_lockedPool.Remove(value);
+    value = *static_cast<GameVehicle *volatile *>(&veh);
+    m_unlockedPool.Remove(value);
+}

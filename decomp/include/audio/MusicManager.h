@@ -14,8 +14,31 @@ struct AudioEmitter;
 struct MusicSubController {
     bool8_t m_flags[3]; // +0x00..+0x02
 
+    MusicSubController();
+    void Init();
+    void Shutdown();
     void SetCutsceneDuck(int32_t enable);
 };
+
+struct MusicBankLink {
+    MusicBankLink *prev, *next;
+};
+
+struct MusicBankNode : MusicBankLink {
+    uint32_t id, state, reserved[3];
+};
+
+struct MusicBankPool {
+    MusicBankNode *freeHead;
+    uint32_t freeCount, activeCount;
+    MusicBankNode nodes[2];
+    MusicBankLink sentinel;
+};
+
+DSF_LAYOUT_ASSERT(offsetof(MusicBankNode, state) == 12, music_bank_state);
+DSF_LAYOUT_ASSERT(sizeof(MusicBankNode) == 28, music_bank_stride);
+DSF_LAYOUT_ASSERT(offsetof(MusicBankPool, sentinel) == 0x44, music_bank_sentinel);
+DSF_LAYOUT_ASSERT(sizeof(MusicBankPool) == 0x4C, music_bank_pool);
 
 class MusicManager {
 public:
@@ -28,14 +51,16 @@ public:
     uint8_t            m_pad_37;                // +0x37
     void              *m_eventCallbackFn;       // +0x38
     void              *m_eventCallbackUserdata; // +0x3C
-    uint8_t            m_musicBankPool[0x4C];   // +0x40..+0x8B
+    MusicBankPool      m_musicBankPool;   // +0x40..+0x8B
     uint32_t           m_pad_8C;                // +0x8C
 
+    void PruneUnloadedBanks();
     uint32_t PostEvent(uint32_t eventId);
     void PostTrigger(uint32_t triggerId);
     void StopPlayingID(uint32_t playingId);
     void Pause(bool8_t pauseSecondary);
     void Resume(bool8_t resumeSecondary);
+    void SetEventCallback(void *callback, void *userData);
 };
 
 DSF_LAYOUT_ASSERT(sizeof(MusicSubController) == 0x03, MusicSubController_size);

@@ -64,18 +64,9 @@ struct FixedPoolListTU19 {
 // ---------------------------------------------------------------------------
 // ZapLevel (from ZapState.h)
 // ---------------------------------------------------------------------------
-class ZapLevel {
-public:
-    static const ZapLevel Zero;
-    static const ZapLevel One;
-    static const ZapLevel Two;
-    static const ZapLevel Three;
-    static const ZapLevel Four;
-    static const ZapLevel Five;
-    static const ZapLevel Six;
-    static const ZapLevel Seven;
-    static const ZapLevel Eight;
+#include "zap/ZapLevelConstants.h"
 
+struct ZapLevel {
     int32_t m_value;
 
     ZapLevel() {}
@@ -84,10 +75,10 @@ public:
 
     __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
         if (this != &rhs) {
-            if ((rhs.m_value >= 0 && rhs.m_value <= Five.m_value) ||
-                rhs.m_value == Six.m_value ||
-                rhs.m_value == Seven.m_value ||
-                rhs.m_value == Eight.m_value) {
+            if ((rhs.m_value >= 0 && rhs.m_value <= g_ZapLevel_Five) ||
+                rhs.m_value == g_ZapLevel_Six ||
+                rhs.m_value == g_ZapLevel_Seven ||
+                rhs.m_value == g_ZapLevel_Eight) {
                 m_value = rhs.m_value;
             }
         }
@@ -191,10 +182,20 @@ public:
     void WriteIntStat(int32_t statId, int32_t value, int32_t flag);
 };
 
+class GameVehicle;
+
 class PlayerVehicleRegistry {
 public:
+    GameVehicle *vehicles[8];
+    void *replay_multiplayer_client;
+
+    bool IsAnyPlayerVehicle(const GameVehicle *vehicle) const;
     void ClearVehicle(uint8_t playerId);
+    dsf::ObjectHandle<GameVehicle> GetVehicle(uint8_t playerId) const;
 };
+
+DSF_LAYOUT_ASSERT(offsetof(PlayerVehicleRegistry, vehicles) == 0x0, PlayerVehicleRegistry_vehicles);
+DSF_LAYOUT_ASSERT(offsetof(PlayerVehicleRegistry, replay_multiplayer_client) == 0x20, PlayerVehicleRegistry_replay_multiplayer_client);
 
 #include "common/ServiceProxy.h"
 

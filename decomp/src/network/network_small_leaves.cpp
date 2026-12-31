@@ -444,3 +444,57 @@ uint32_t NetSync::UnpackByteAndTwoDwords(const uint8_t *src) {
 void PartyReadyPool::Reset() {
     Clear();
 }
+
+// FUNCTION: DRIVER 0x004A9080
+uint32_t NetMsg_SingleByte::Deserialize(const uint8_t *src) {
+    opcode = src[0];
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x004B67E0
+void OnlineFriendsService::SetFriendsCallback(void *callback) {
+    m_friendsListCallback = callback;
+}
+
+// FUNCTION: DRIVER 0x004B7850
+HermesPairUint32::HermesPairUint32(uint32_t value)
+    : m_first(value)
+    , m_second(value)
+{
+}
+
+// FUNCTION: DRIVER 0x004CA980
+PartySessionDescriptor *PartySessionService::GetSessionDescriptor() {
+    return &m_hermesSessionBase->m_sessionDescriptor;
+}
+
+// FUNCTION: DRIVER 0x004CA990
+uint32_t PartySessionService::GetSessionId() {
+    return m_hermesSessionBase->m_sessionDescriptor.m_sessionId;
+}
+
+// FUNCTION: DRIVER 0x004CAB10
+void PartySessionService::ClearMemberDirtyFlags() {
+    m_memberDirtyFlag4D0 = 0;
+    m_memberDirtyFlag519 = 0;
+}
+
+// FUNCTION: DRIVER 0x004CAE60
+bool PartySessionService::HasPendingInvitations() const {
+    return m_invitations.m_count > 0;
+}
+
+// FUNCTION: DRIVER 0x004CFFE0
+void SocialMediaUI::SetSelectedNetwork(int32_t networkId) {
+    selected_network = networkId;
+}
+
+// FUNCTION: DRIVER 0x004DA870
+bool Quazal::SystemComponent::IsAKindOf(const char *typeName) const {
+    return typeName == "SystemComponent";
+}
+
+// FUNCTION: DRIVER 0x004F6C80
+VoiceIpv4Address VoiceSockAddr::GetIpv4Address() const {
+    return VoiceIpv4Address(m_sinAddr);
+}

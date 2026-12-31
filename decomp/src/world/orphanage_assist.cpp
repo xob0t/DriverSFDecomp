@@ -574,3 +574,24 @@ AtrdRecordIter __cdecl DynamicAtrdSpatialGrid_LowerBoundByType(
 bool Orphanage::IsVehicleWrecked(GameVehicle *) {
     return false;
 }
+
+// FUNCTION: DRIVER 0x00487770 SIZE 27
+void AssistManager::Enable(bool8_t enabled) {
+    m_isEnabled = enabled;
+    if (!enabled) m_prevZappedVehicle = 0;
+}
+
+// FUNCTION: DRIVER 0x004876E0 SIZE 0x7
+bool8_t AssistManager::IsEnabled() const {
+    return m_isEnabled;
+}
+
+// FUNCTION: DRIVER 0x00487710 SIZE 0x7
+const AssistSettings *AssistManager::GetSettings() const {
+    return &m_settings;
+}
+
+// FUNCTION: DRIVER 0x00487720 SIZE 0x7
+AssistSettings *AssistManager::ChangeSettings() {
+    return &m_settings;
+}

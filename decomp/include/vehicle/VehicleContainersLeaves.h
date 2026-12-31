@@ -146,6 +146,7 @@ struct VehicleFixedPoolList12 {
     }
 
     void PushBack(const T &val);
+    void CopyFrom(const VehicleFixedPoolList12 &source);
     void RemoveValue(const T &val);
 
     __forceinline void AppendValue(const T &val) {
@@ -295,5 +296,11 @@ DSF_LAYOUT_ASSERT(sizeof(AmbientPoolEffectAdapter) == 0x48, AmbientPoolEffectAda
 DSF_LAYOUT_ASSERT(offsetof(AmbientAlertEffectAdapter, m_array) == 0x04, AmbientAlertEffectAdapter_array);
 DSF_LAYOUT_ASSERT(offsetof(AmbientPoolEffectAdapter, m_array) == 0x04, AmbientPoolEffectAdapter_array);
 #endif
+
+typedef VehicleFixedPoolList12<void *, 64> PointerPoolList64;
+typedef VehicleFixedPoolList12<void *, 5> PointerPoolList5;
+
+DSF_LAYOUT_ASSERT(offsetof(PointerPoolList64, m_sentinel) == 0x30C, pool64_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(PointerPoolList5, m_sentinel) == 0x48, pool5_sentinel);
 
 #endif // DSF_VEHICLECONTAINERSLEAVES_H

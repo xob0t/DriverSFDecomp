@@ -40,6 +40,16 @@ struct CommentaryEvent : public CommentaryEventExtern {
     void ResetRuntimeState();
     uint8_t GetEffectivePriority() const;
     void BindData(CommentaryEventData *data);
+    const char *GetNameSuffix() const;
+    uint32_t GetLine(int32_t index, uint32_t *outSubtitleId) const;
+    int32_t GetFallbackIndex(int32_t index) const;
+    uint8_t FindFallbackIndex(uint32_t id) const;
+    uint8_t GetField8B() const;
+    void SetField8B(uint8_t value);
+    bool HasFlagBit1() const;
+    bool HasForcePriority1() const;
+    void ClearLastVariation();
+    uint8_t GetLastVariation() const;
 };
 
 class CommentaryCharacterBank {

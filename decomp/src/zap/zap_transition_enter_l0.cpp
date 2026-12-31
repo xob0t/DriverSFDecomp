@@ -1,5 +1,7 @@
 #include "zap/ZapTransitionEnterL0.h"
 
+#pragma comment(linker, "/alternatename:??0ZapTransitionTask_EnterLevel0BaseExtern@@QAE@XZ=??0ZapTransitionTask_EnterLevel0Base@@QAE@XZ")
+
 // FUNCTION: DRIVER 0x007C1790
 void ZapCallbackHelper::EmitCallbackOnZapToVehicle(GameVehicle *veh, bool8_t showPreview) {
     lua_getfield(g_lua_State, -10002, "CallbackOnZapToVehicle");
@@ -421,3 +423,6 @@ void PlayerZapController::CaptureCutsceneState(ZapCutsceneStateSnapshot *out) {
     out->m_savedCurrentLevel = m_zapState.GetCurrentLevel();
     out->m_savedRequestedLevel = m_zapState.GetRequestedLevel();
 }
+
+// PC 1.04 initial values in .data.
+float g_ZapStandardTransitionGain = 10.0f; // 0x00F2EEA0

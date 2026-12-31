@@ -51,8 +51,7 @@ static inline Engine *GetEngine() {
     return g_EngineSingleton;
 }
 
-class ZapLevel {
-public:
+struct ZapLevel {
     static const ZapLevel Zero;
     static const ZapLevel One;
     static const ZapLevel Two;

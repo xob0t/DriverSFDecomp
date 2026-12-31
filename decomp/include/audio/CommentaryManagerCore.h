@@ -20,8 +20,9 @@
 // External CRT / Engine / Win32 Declarations
 // =========================================================================
 
+extern void __cdecl GameAllocator_Free(void *ptr);
+
 extern "C" {
-    void __cdecl GameAllocator_Free(void *ptr);
     int32_t __cdecl _stricmp(const char *s1, const char *s2);
     char * __cdecl _strlwr(char *s);
 }
@@ -173,12 +174,12 @@ public:
 
     CommentaryBankPool();
     __declspec(noinline) virtual ~CommentaryBankPool();
-    virtual void ResetAllBanks() {}
+    virtual void ResetAllBanks();
     virtual void ReleaseSlot(int32_t index);
     virtual int32_t AddBankEntry(uint32_t id, uint32_t flags, uint32_t priority) { return -1; }
     virtual CommentaryCharacterBank *FindById(int32_t id);
     virtual CommentaryCharacterBank *GetBank(int32_t index);
-    virtual void ReleaseByCharacterId(int32_t characterId) {}
+    virtual void ReleaseByCharacterId(int32_t characterId);
 
     void *ScalarDeletingDtor(uint8_t flags);
 };

@@ -1,5 +1,7 @@
 #include "minimap/TrafficLaneMovie.h"
+#include "minimap/RoadPavement.h"
 #include "common/RoadSplineSpan.h"
+#include "common/RoadJunctionArm.h"
 
 uint32_t g_TrafficLaneMetaCount = 0;
 
@@ -106,4 +108,165 @@ void BinkPlayer::RequestSeek(int32_t frame, bool8_t keyframe) {
         m_seekKeyframeFlag = keyframe;
         if (m_isPlaying && m_playbackState == 5) m_playbackState = 6;
     }
+}
+
+// The ramp accessor indexes records at a stride of 0x60.
+struct RoadRamp {
+    uint8_t data[0x60];
+};
+
+DSF_LAYOUT_ASSERT(sizeof(RoadRamp) == 0x60, RoadRamp_size);
+
+RoadPavement *g_RoadSidewalkLaneTable = 0;     // 0x016DA814
+RoadRamp *g_RoadRampTable = 0;                 // 0x016DA820
+RoadOverlapLink *g_RoadOverlapLinkTable = 0;   // 0x016DA824
+RoadJunctionArm *g_RoadJunctionArmTable = 0;   // 0x016DA82C
+extern RoadSegment *g_RoadNetworkSegmentTable;
+RoadSegment *g_RoadJunctionArmRoadTable = 0;   // 0x016DA838
+RoadLane *g_RoadLaneTable = 0;                 // 0x016DA848
+RoadLaneLink *g_RoadLaneLinkTable = 0;         // 0x016DA84C
+RoadSegment *g_RoadOverlayItemRoadTable = 0;   // 0x016DA878
+
+// FUNCTION: DRIVER 0x00906DF0 SIZE 0x11
+const RoadSplineSpan * RoadSegment::GetFirstSplineSection() const {
+    return &g_RoadSplineSectionTable[m_firstSplineSectionIdx];
+}
+
+// FUNCTION: DRIVER 0x00906E90 SIZE 0x15
+RoadEndpointLink * RoadSegment::GetAdjacentLinksBegin(int32_t end) {
+    return &g_RoadAdjacentLinkTable[m_adjLinkStart[end]];
+}
+
+// FUNCTION: DRIVER 0x00906EB0 SIZE 0x15
+const RoadEndpointLink * RoadSegment::GetAdjacentLinksBegin(int32_t end) const {
+    return &g_RoadAdjacentLinkTable[m_adjLinkStart[end]];
+}
+
+// FUNCTION: DRIVER 0x00906ED0 SIZE 0x1C
+const RoadEndpointLink * RoadSegment::GetAdjacentLinksEnd(int32_t end) const {
+    return &g_RoadAdjacentLinkTable[m_adjLinkStart[end] + m_adjLinkCount[end]];
+}
+
+// FUNCTION: DRIVER 0x00906F20 SIZE 0x15
+RoadJunctionLink * RoadSegment::GetJunctionLinksBegin(int32_t end) {
+    return &g_RoadJunctionLinkTable[m_juncLinkStart[end]];
+}
+
+// FUNCTION: DRIVER 0x00906F40 SIZE 0x15
+const RoadJunctionLink * RoadSegment::GetJunctionLinksBegin(int32_t end) const {
+    return &g_RoadJunctionLinkTable[m_juncLinkStart[end]];
+}
+
+// FUNCTION: DRIVER 0x00906F60 SIZE 0x1C
+const RoadJunctionLink * RoadSegment::GetJunctionLinksEnd(int32_t end) const {
+    return &g_RoadJunctionLinkTable[m_juncLinkStart[end] + m_juncLinkCount[end]];
+}
+
+// FUNCTION: DRIVER 0x00907010 SIZE 0x18
+RoadLane * RoadSegment::GetLanesBegin(int32_t direction) const {
+    return &g_RoadSegmentLaneTable[m_laneStart[direction]];
+}
+
+// FUNCTION: DRIVER 0x00907030 SIZE 0x1E
+RoadLane * RoadSegment::GetLane(int32_t direction, uint8_t index) const {
+    return &g_RoadSegmentLaneTable[m_laneStart[direction] + index];
+}
+
+// FUNCTION: DRIVER 0x00907050 SIZE 0x17
+RoadPavement * RoadSegment::GetSidewalkLanesBegin() const {
+    return &g_RoadSidewalkLaneTable[m_firstSidewalkLaneIdx];
+}
+
+// FUNCTION: DRIVER 0x00907070 SIZE 0x1F
+RoadPavement * RoadSegment::GetSidewalkLane(uint8_t index) const {
+    return &g_RoadSidewalkLaneTable[m_firstSidewalkLaneIdx + index];
+}
+
+// FUNCTION: DRIVER 0x00907230 SIZE 0x1A
+RoadRamp * RoadSegment::GetRamp(int16_t index) const {
+    return &g_RoadRampTable[m_firstRampIdx + index];
+}
+
+// FUNCTION: DRIVER 0x00907250 SIZE 0x14
+RoadOverlapLink * RoadSegment::GetOverlapLink(int32_t index) const {
+    return &g_RoadOverlapLinkTable[m_firstOverlapLinkIdx + index];
+}
+
+// FUNCTION: DRIVER 0x00907270 SIZE 0x5
+uint16_t RoadSegment::GetOverlapLinkCount() const {
+    return m_overlapLinkCount;
+}
+
+// FUNCTION: DRIVER 0x009072F0 SIZE 0x5
+uint32_t RoadSegment::GetNameOffset() const {
+    return m_nameOffset;
+}
+
+// FUNCTION: DRIVER 0x00909EA0 SIZE 0xC
+void RoadJunctionLink::SetSegmentTable(uint32_t baseOffset, RoadSegment *roads) {
+    (void)baseOffset;
+    g_RoadNetworkSegmentTable = roads;
+}
+
+// FUNCTION: DRIVER 0x00909BC0 SIZE 0xC
+void RoadJunction::SetArmTable(RoadJunctionArm *arms) {
+    g_RoadJunctionArmTable = arms;
+}
+
+// FUNCTION: DRIVER 0x00909BD0 SIZE 0x17
+RoadJunctionArm * RoadJunction::GetArm(uint16_t index) {
+    return &g_RoadJunctionArmTable[m_armStartIndex + index];
+}
+
+// FUNCTION: DRIVER 0x0090B560 SIZE 0xC
+void RoadJunctionArm::SetRoadTable(RoadSegment *roads) {
+    g_RoadJunctionArmRoadTable = roads;
+}
+
+// FUNCTION: DRIVER 0x0090B570 SIZE 0x13
+RoadSegment * RoadJunctionArm::GetRoadSegment() {
+    return &g_RoadJunctionArmRoadTable[packed_road_end_ref & 0x7FFF];
+}
+
+// FUNCTION: DRIVER 0x0090D940 SIZE 0xE
+RoadLaneLink * RoadLane::GetOutgoingLinks() const {
+    return &g_RoadLaneLinkTable[m_outgoingLinkStartIndex];
+}
+
+// FUNCTION: DRIVER 0x0090D950 SIZE 0x17
+RoadLaneLink * RoadLane::GetOutgoingLink(uint8_t index) const {
+    return &g_RoadLaneLinkTable[m_outgoingLinkStartIndex + index];
+}
+
+// FUNCTION: DRIVER 0x0090D970 SIZE 0x11
+TrafficLaneConnector * RoadLane::GetConnectors() const {
+    return &g_TrafficLaneConnectorTable[m_connectorStartIndex];
+}
+
+// FUNCTION: DRIVER 0x0090E350 SIZE 0x11
+const RoadLane * TrafficLaneConnector::GetDestLane() const {
+    return &g_TrafficLaneConnectorLaneTable[m_dstLaneIndex];
+}
+
+// FUNCTION: DRIVER 0x0090D900 SIZE 0x15
+RoadLane * RoadLaneLink::GetLane() const {
+    return &g_RoadLaneTable[lane_ref & 0x7FFF];
+}
+
+// FUNCTION: DRIVER 0x0090FEF0 SIZE 0xC
+void RoadOverlapLink::SetSegmentTable(uint32_t baseOffset, RoadSegment *roads) {
+    (void)baseOffset;
+    g_RoadOverlayItemRoadTable = roads;
+}
+
+void *g_TrafficWeightedPairsTable = 0; // 0x016DA940
+
+// FUNCTION: DRIVER 0x00910000 SIZE 0x17
+bool RoadSplineSpan::IsSpecialCrossSectionProfile() const {
+    return g_RoadCrossSectionTable[m_crossSectionProfileIds[0]].m_profileType == 2;
+}
+
+// FUNCTION: DRIVER 0x00916860 SIZE 0xA
+void __cdecl TrafficWeightedModelSet_SetPairsTable(void *pairs) {
+    g_TrafficWeightedPairsTable = pairs;
 }

@@ -3,16 +3,10 @@
 
 #include "dsf_decomp.h"
 
+#include "zap/ZapLevelConstants.h"
+
 struct ZapLevel {
-    static const ZapLevel Zero;
-    static const ZapLevel One;
-    static const ZapLevel Two;
-    static const ZapLevel Three;
     static const ZapLevel Four;
-    static const ZapLevel Five;
-    static const ZapLevel Six;
-    static const ZapLevel Seven;
-    static const ZapLevel Eight;
 
     int32_t m_value;
 
@@ -21,10 +15,10 @@ struct ZapLevel {
     explicit ZapLevel(int32_t v) : m_value(v) {}
 
     static bool IsValidValue(int32_t v) {
-        return (v >= 0 && v <= Five.m_value) ||
-               v == Six.m_value ||
-               v == Seven.m_value ||
-               v == Eight.m_value;
+        return (v >= 0 && v <= g_ZapLevel_Five) ||
+               v == g_ZapLevel_Six ||
+               v == g_ZapLevel_Seven ||
+               v == g_ZapLevel_Eight;
     }
 
     __forceinline ZapLevel &operator=(const ZapLevel &rhs) {

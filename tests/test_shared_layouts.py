@@ -173,12 +173,20 @@ class SharedLayoutTests(unittest.TestCase):
 
     def test_ai_vehicle_controller(self):
         # The allocation continues beyond the supplied controller prefix.
-        self.check_views(["ai/ai_path_manager_stuck", "ai/ai_vehicle_pathfinder",
-                          "world/orphanage_assist", "world/assist_manager_ctor"],
-                         "AIVehicleController", 0x10E8, 4, m_agent=4, m_trackedTargets=0xBC0,
+        units = ["ai/ai_path_manager_stuck", "ai/ai_vehicle_pathfinder",
+                 "world/orphanage_assist", "world/assist_manager_ctor"]
+        # 0x0040D4E0 tests the contact flag and the driving flag at 0xCA8 + 0x2F.
+        self.check_views(units, "AIDrivingParams", 0xD4, 4, m_forceHighLodAI=0x2F)
+        self.check_views(units, "AIVehicleController", 0x10FC, 4,
+                         m_agent=4, m_trackedTargets=0xBC0,
                          m_behaviourSubcontroller=0xC8C, m_drivingParams=0xCA8,
                          m_navState=0xD7C, m_lowLodDriveState=0xF5C,
-                         m_gameVehicle=0xF98, m_aiLodLevel=0x10E4)
+                         m_gameVehicle=0xF98, m_aiLodLevel=0x10E4,
+                         m_fakeDamageContactFlag=0x10F8)
+
+    def test_particle_stop_callback(self):
+        units = ["audio/audio_subsystems", "audio/speech_particle_commentary"]
+        self.check_views(units, "AudioEmitterCallbackPayload", 8, 4, type=0, info=4)
 
     def test_city_lock(self):
         units = ["citylock/citylock_barriers", "citylock/citylock_barrier_builder",
@@ -188,6 +196,39 @@ class SharedLayoutTests(unittest.TestCase):
                          m_barrierVisualSlots=0x3C, m_activeBarrierList=0xD0,
                          m_shaderFocusPos=0xA38, m_activeMaskTextureId=0xA88,
                          m_closestBoundaryPoint=0xA98)
+
+    def test_traffic_spline_receivers(self):
+        units = ["ai/ai_small_leaves"]
+        self.check_views(units, "TrafficSplineSample", 0x24, 4,
+                         m_track=0, m_iter=4, m_refPos=0x14)
+        self.check_views(units, "TrafficSplineTarget", 0xAC, 4,
+                         m_vftable=0, m_cache=4, m_iter=0x28, m_transform=0x38,
+                         m_velocity=0x78, m_currentRoadId=0x88, m_nextRoadId=0x8A,
+                         m_track=0x8C, m_dist=0x94, m_speed=0x98, m_updated=0xA8)
+
+    def test_traffic_lane_iterators(self):
+        units = ["ai/ai_vehicle_traffic_leaves"]
+        self.check_views(units, "TrafficSlotIterator", 4, 4, m_node=0)
+        self.check_views(units, "TrafficActiveVehicleList50", 0x26C, 4,
+                         m_nodes=0xC, m_sentinel=0x264)
+        self.check_views(units, "TrafficLaneTrack", 0x7FC, 4, m_tailSlot=0x4C4,
+                         m_activeVehicles=0x4C8, m_firstVehicleId=0x7F4,
+                         m_activeVehicleIdCount=0x7F8)
+        self.check_views(["minimap/traffic_lane_movie"], "TrafficLaneTrack", 0x16C, 4,
+                         m_startLanePtr=0x164, m_field168=0x168)
+
+    def test_collision_threshold(self):
+        units = ["replay/replay_gameplay_leaves", "citylock/route_arrows_tracking",
+                 "core/vehicle_shadow_engine_slots"]
+        self.check_views(units, "GameplayDrivingTracker", 0x1D84, 4,
+                         m_lastCollidedVehicle=0x1CDC, m_seriousCollisionDeltaVThreshold=0x1CE8)
+
+    def test_effect_and_siren_collections(self):
+        self.check_views(["camera/camera"], "CameraEffectSystem", 0x230, 4, m_listeners=0x21C)
+        units = ["vehicle/game_vehicle_ext", "ai/ai_vehicle_traffic_leaves"]
+        self.check_views(units, "VehicleSirenAudioEntry", 0x18, 4, vehicle=4, distanceSq=0x10)
+        self.check_views(units, "VehicleSirenEntries", 0x124, 4, entries=0, count=0x120)
+        self.check_views(units, "VehicleSirenAudioService", 0x128, 4, m_initialized=0, m_active=4)
 
     def test_movie_player(self):
         self.check_views(["minimap/traffic_lane_movie", "minimap/pip_civilian_traffic",
@@ -219,6 +260,40 @@ class SharedLayoutTests(unittest.TestCase):
                          "PlayerZapController", 0xEE4, 4, m_visualController=0x454)
         self.check_views(["zap/zap_events_tasks"], "PlayerZapController", 0xEE4, 4,
                          m_cameraMovementCtrl=0x3CC, m_visualController=0x454)
+
+    def test_character_lifecycle_and_road_spatial(self):
+        self.check_views(["cutscene/cutscene_track_types", "common/core_flow_cutscene_leaves"],
+                         "AnimClipHandle", 4, 4, m_clip=0)
+        self.check_views(["common/chunk_str_math_leaves", "minimap/traffic_road_selector"],
+                         "RoadAtlas", 0x20, 4, m_roads=4)
+        self.check_views(["common/chunk_str_math_leaves", "minimap/traffic_road_selector"],
+                         "TrafficSettingsTable", 0x128, 4,
+                         m_spatialRoads=0x54, m_lanes=0x8C,
+                         m_spatialJunctions=0xFC, m_trafficModelIds=0x124)
+        self.check_views(["common/chunk_str_math_leaves"], "RoadJunction", 8, 2)
+        self.check_views(["world/world_small_leaves"], "SceneModelType1", 0x544, 4,
+                         state=4, buffer=0x540)
+        self.check_views(["world/world_small_leaves"], "SceneModelType2", 0x570, 4,
+                         buffer=0x20, state=0x544, mdxnLoaded=0x56A, softReleasePending=0x56D)
+
+    def test_pass512_ui_cutscene_network_and_hardening(self):
+        self.check_views(["render/graphics_manager_core"], "RenderStateHashNode", 0x10, 4,
+                         m_paramId=0x08, m_value=0x0C)
+        self.check_views(["render/graphics_manager_core"], "RenderStateHashTable", 0x26C, 4,
+                         m_buckets=0x1EC, m_head=0x268)
+        self.check_views(["citylock/citylock_active_barrier"], "CityLockRoadMask", 0x08, 4,
+                         m_bitsOffset=0x04)
+        self.check_views(["ui/ui_screens_leaves"], "OptionValueList", 0x6C, 4, m_count=0x68)
+        self.check_views(["cutscene/cutscene_track_core"], "CutsceneScene", 0xF00, 4,
+                         m_requestedVehicleLods=0xAF8, m_activeCharUpgrades=0xB54,
+                         m_spoolCentreTrackUids=0xB9C)
+        self.check_views(["network/network_small_leaves"], "PartySessionService", 0x5B4, 4,
+                         m_hermesSessionBase=0x47C, m_memberDirtyFlag4D0=0x4D0,
+                         m_memberDirtyFlag519=0x519, m_invitations=0x5A8)
+        self.check_views(["camera/camera"], "CameraEffectRam", 0xB0, 4,
+                         m_ramPhase=0x64, m_chargeRatio=0x70, m_impactStrength=0x74)
+        self.check_views(["camera/camera"], "CameraEffectPullBack", 0x10, 4,
+                         m_pullbackDistance=0x04, m_behaviourScale=0x08)
 
 
 if __name__ == "__main__":

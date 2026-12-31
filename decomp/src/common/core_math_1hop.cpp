@@ -25,7 +25,7 @@ void Vec4fExt::SetWFromSelect() {
     mask.u[1] = 0;
     mask.u[2] = 0;
     mask.u[3] = 0xFFFFFFFFu;
-    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, zero);
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, lanes, zero.lanes);
 }
 
 // FUNCTION: DRIVER 0x00903C00

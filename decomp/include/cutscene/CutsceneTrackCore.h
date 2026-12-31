@@ -14,8 +14,8 @@
 // External engine / runtime helpers
 // ============================================================================
 
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void * __cdecl ObjectPool_Alloc(int32_t poolId);
 
 template <typename T>
@@ -201,7 +201,27 @@ public:
 
 class CutsceneTrackBase;
 class CutsceneWorldTrack;
+class CutsceneActiveCameraTrack;
+class CutsceneTimeScaleTrack;
+class CutsceneMovieTrack;
 typedef PtrHandle<CutsceneWorldTrack> CutsceneWorldTrackPtr;
+typedef PtrHandle<CutsceneActiveCameraTrack> CutsceneActiveCameraTrackPtr;
+typedef PtrHandle<CutsceneTimeScaleTrack> CutsceneTimeScaleTrackPtr;
+typedef PtrHandle<CutsceneMovieTrack> CutsceneMovieTrackPtr;
+
+template <typename T, int Capacity>
+struct CutsceneFixedVector {
+    T        m_data[Capacity];
+    uint32_t m_count;
+
+    T *begin() { return m_data; }
+    T *end() { return m_data + m_count; }
+    void push_back(const T &val) {
+        T *dst = m_data + m_count;
+        new (dst) T(val);
+        ++m_count;
+    }
+};
 class CutsceneKeyframeStream;
 
 typedef PtrHandle<CutsceneTrackBase> CutsceneTrackPtr;
@@ -222,11 +242,15 @@ public:
     bool8_t               m_forceTrafficOff;   // +0x849
     uint8_t               m_pad84A[2];         // +0x84A..+0x84B
     CutsceneResourceMap   m_resourceMap;       // +0x84C..+0xAEF
-    uint8_t               m_padAF0[0x14];
+    uint8_t               m_padAF0[0x08];
+    CutsceneFixedVector<uint32_t, 2> m_requestedVehicleLods; // +0xAF8..+0xB03
     int32_t               m_inCarArmsCharIds[2]; // +0xB04
     uint32_t              m_maxCharUpgrades;    // +0xB0C
     CutsceneFixedPoolList<uint16_t, 4> m_charUpgrades; // +0xB10..+0xB53
-    uint8_t               m_padB54[0x3AC];     // +0xB54..+0xEFF
+    CutsceneFixedPoolList<uint16_t, 4> m_activeCharUpgrades; // +0xB54..+0xB97
+    int32_t               m_zapLevelOverrideMode; // +0xB98
+    CutsceneFixedVector<int32_t, 2> m_spoolCentreTrackUids; // +0xB9C..+0xBA7
+    uint8_t               m_padBA8[0x358];     // +0xBA8..+0xEFF
 
     virtual void RemoveEventListener(void *listener) {}               // +0x04
     virtual void CreateTrack(void *outHandle, int32_t typeId, uint32_t uid) {} // +0x08
@@ -242,6 +266,13 @@ public:
     virtual ICutsceneStringTable *GetStringTable() { return 0; }      // +0x30
 
     void SetStallFrames(int32_t frames);
+    void DecrementStallFrames(int32_t delta);
+    CutsceneActiveCameraTrackPtr FindActiveCameraTrack();
+    CutsceneTimeScaleTrackPtr FindTimeScaleTrack();
+    CutsceneMovieTrackPtr FindMovieTrack();
+    void RequestVehicleLodModel(uint32_t modelId);
+    void AddSpoolCentreTrackUid(int32_t trackUid);
+    bool IsCharacterUpgraded(uint16_t charId);
     void SetMaxUpgradedCharacterSlots(uint32_t slots);
     CutsceneTrackBase **GetTrackAtIndex(CutsceneTrackBase **out, uint32_t index);
     void SetPendingInCarArmsCharacter(int32_t character);
@@ -581,5 +612,17 @@ DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_tracks) == 0x4, CutsceneScene_m_trac
 DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_trackCount) == 0x404, CutsceneScene_m_trackCount);
 DSF_LAYOUT_ASSERT(offsetof(CutsceneTrackBase, m_trackTypeId) == 0x4, CutsceneTrackBase_m_trackTypeId);
 DSF_LAYOUT_ASSERT(offsetof(CutsceneTrackBase, m_isEvaluated) == 0x11, CutsceneTrackBase_m_isEvaluated);
+
+class CutsceneActiveCameraTrack : public CutsceneTrackBase {};
+class CutsceneTimeScaleTrack : public CutsceneTrackBase {};
+class ICutsceneOverlayRenderable {
+public:
+    virtual ~ICutsceneOverlayRenderable() {}
+};
+class CutsceneMovieTrack : public ICutsceneOverlayRenderable, public CutsceneTrackBase {};
+
+DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_requestedVehicleLods) == 0xAF8, CutsceneScene_reqLods);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_activeCharUpgrades) == 0xB54, CutsceneScene_activeCharUpgrades);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneScene, m_spoolCentreTrackUids) == 0xB9C, CutsceneScene_spoolCentreTrackUids);
 
 #endif // DSF_SPIKE_CUTSCENE_TRACK_CORE_H

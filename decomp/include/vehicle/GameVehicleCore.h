@@ -101,6 +101,7 @@ public:
     bool SetCutscenePhysicsLockSingle();
     bool ClearCutscenePhysicsLockSingle();
     GunTargetHandle GetGunTargetId() const;
+    int32_t IsUpsideDownOrRolledOver() const;
     bool IsGrounded() const;
     bool IsTowing() const;
     bool IsBeingTowed() const;

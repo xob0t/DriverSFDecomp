@@ -1,3 +1,4 @@
+#include "scoring/GameModeManager.h"
 #include "scoring/FlowStatesTail.h"
 
 // =========================================================================
@@ -553,4 +554,31 @@ bool8_t g_SplitScreenMainMenuActive = 0; // 0x01249B58
 EvidenceBoardPrompt::EvidenceBoardPrompt()
     : state(0), visible(0), alpha(0.0f), secondaryVisible(0), secondaryAlpha(0.0f),
       buttonGlyph(0xE06F), actionLabel(0x3C026) {
+}
+
+const char *g_ReplayLoadedFileFormat = "HDD:%s\\replays\\loaded.replay"; // 0x00F28AAC
+
+struct AdvtZoneEntry;
+AdvtZoneEntry *g_AdvtZoneTable = 0; // 0x014367E0
+int32_t g_AdvtZoneTableCount = 0;   // 0x014367E4
+
+// FUNCTION: DRIVER 0x0079FC20 SIZE 0x5
+void GameModeManager::StopCleanupPhase() {
+    m_cleanupPhase = 0;
+}
+
+// FUNCTION: DRIVER 0x0079FC30 SIZE 0x4
+uint32_t GameModeManager::GetSplitScreenMissionMode() const {
+    return m_splitscreenMissionMode;
+}
+
+// FUNCTION: DRIVER 0x0079FC40 SIZE 0xA
+void GameModeManager::SetSplitScreenMissionMode(uint32_t mode) {
+    m_splitscreenMissionMode = mode;
+}
+
+// FUNCTION: DRIVER 0x0079EA70 SIZE 0x12
+AdvtZoneEntry *__cdecl AdvtZoneTable_GetEntries(int32_t *outCount) {
+    *outCount = g_AdvtZoneTableCount;
+    return g_AdvtZoneTable;
 }

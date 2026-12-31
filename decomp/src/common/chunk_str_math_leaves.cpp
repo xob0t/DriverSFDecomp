@@ -1,3 +1,4 @@
+#include "minimap/RoadLinkFields.h"
 #include "common/RoadJunctionArm.h"
 #include "common/ChunkStrMathLeaves.h"
 #include <intrin.h>
@@ -382,4 +383,94 @@ uint32_t __cdecl SpoolBuffer_GetDefaultCapacity() {
 // FUNCTION: DRIVER 0x00904030
 float __cdecl Math_RadiansToRightAngles(float radians) {
     return radians * 0.63661975f;
+}
+
+// FUNCTION: DRIVER 0x009044A0
+Vec4f __cdecl Vec4_DirectionWithMetrics(const Vec4f *from, const Vec4f *to, Vec4f *delta,
+                                      float *lenSq, float *len, float *invLen) {
+    Vec4f temp;
+    temp.x = to->x - from->x;
+    temp.y = to->y - from->y;
+    temp.z = to->z - from->z;
+    temp.w = to->w - from->w;
+    *delta = temp;
+    Vec4f result;
+    Vec4_NormalizeWithMetrics(&result, delta, lenSq, len, invLen);
+    return result;
+}
+
+TrafficSettingsTable *g_TrafficSettingsTable = 0; // 0x00FE7AC0
+
+// FUNCTION: DRIVER 0x0090C420
+void JunctionLaneBezier::UnpackControlPoint1(Vec4f *out) const {
+    uint32_t x = words[0] & 0xFFFFFF;
+    uint32_t y = ((words[0] >> 16) & 0xFF00) | bytes[7];
+    uint32_t z = words[1] & 0xFFFFFF;
+    Vec4f point;
+    point.x = float(int(x) - 0x800000) * 0.01f;
+    point.y = float(int(y) - 0x8000) * 0.01f;
+    point.z = float(int(z) - 0x800000) * 0.01f;
+    point.w = 1.0f;
+    *out = point;
+}
+
+// FUNCTION: DRIVER 0x0069A350 SIZE 280
+void __cdecl Box3_GetFaceCornerIndices(uint32_t *out, int32_t face) {
+    uint32_t corners[24] = {
+        0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 5, 4,
+        3, 2, 6, 7, 1, 2, 6, 5, 0, 3, 7, 4
+    };
+    uint32_t i = 1;
+    switch (face) {
+    case 0: i = 0; break;
+    case 1: i = 2; break;
+    case 2: i = 3; break;
+    case 4: i = 4; break;
+    case 5: break;
+    default: i = 5;
+    }
+    out[0] = corners[i * 4];
+    out[1] = corners[i * 4 + 1];
+    out[2] = corners[i * 4 + 2];
+    out[3] = corners[i * 4 + 3];
+}
+
+RoadSegment *g_RoadGridRoadsTable = 0; // 0x016DA7F4
+uint16_t *g_RoadGridRoadIndices = 0;   // 0x016DA7F8
+
+// FUNCTION: DRIVER 0x00905BB0 SIZE 0x1E
+RoadSegment * RoadGridCell::GetRoad(uint32_t index) const {
+    return &g_RoadGridRoadsTable[g_RoadGridRoadIndices[m_firstRoadIndex + index]];
+}
+
+// Each input must belong to the corresponding spatial array of the live atlas.
+// Traffic road keys use the separate array at +4.
+
+// FUNCTION: DRIVER 0x00916BD0
+uint16_t __cdecl RoadSpatial_GetIdForRoadSegment(RoadSegment *road) {
+    return static_cast<uint16_t>(road - g_TrafficSettingsTable->m_spatialRoads);
+}
+
+// FUNCTION: DRIVER 0x00916BF0
+uint16_t __cdecl RoadSpatial_GetIdForJunction(void *junction) {
+    uint16_t index = static_cast<uint16_t>(static_cast<RoadJunction *>(junction) - g_TrafficSettingsTable->m_spatialJunctions);
+    return index | 0x8000;
+}
+
+// FUNCTION: DRIVER 0x00909BF0
+RoadJunctionArm *RoadJunction::FindArmForRoad(const RoadSegment *road) {
+    for (uint16_t i = 0; i < m_armCount; ++i) {
+        RoadJunctionArm *arm = &g_RoadJunctionArmTable[m_armStartIndex + i];
+        if (arm->GetRoadSegment() == road) return arm;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00909C40
+uint16_t RoadJunction::FindArmIndexForRoad(const RoadSegment *road) {
+    for (uint16_t i = 0; i < m_armCount; ++i) {
+        RoadJunctionArm *arm = &g_RoadJunctionArmTable[m_armStartIndex + i];
+        if (arm->GetRoadSegment() == road) return i;
+    }
+    return 0xffff;
 }

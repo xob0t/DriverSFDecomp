@@ -126,6 +126,10 @@ public:
     void SetEndSpeed(float value, int player);
     void SetDebugGraphics(bool8_t value, int player);
     bool8_t GetDebugGraphics(int player);
+    float GetJumpOffMinPlayerSpeed() const;
+    void SetJumpOffMinPlayerSpeed(float speed);
+    float GetJumpOffMinRelativeSpeed() const;
+    void SetJumpOffMinRelativeSpeed(float speed);
     void SetEnableFeedback(bool8_t value);
     void SetPlayerVehicle(int index, GameVehicle *vehicle);
 };
@@ -141,5 +145,42 @@ DSF_LAYOUT_ASSERT(offsetof(ScoringSystemStunts, enable_feedback) == 0x63A, Scori
 DSF_LAYOUT_ASSERT(offsetof(ScoringSystemStunts, enabled) == 0x63B, ScoringSystemStunts_enabled);
 DSF_LAYOUT_ASSERT(offsetof(ScoringSystemStunts, player_vehicles) == 0x63C, ScoringSystemStunts_player_vehicles);
 DSF_LAYOUT_ASSERT(sizeof(ScoringSystemStunts) == 0x644, ScoringSystemStunts_size);
+
+extern float g_JumpOffMinPlayerSpeed;
+extern float g_JumpOffMinRelativeSpeed;
+
+struct TrafficOvertakingScoring {
+    void *vftable;
+    uint8_t m_pad004[0x660];
+    GameVehicle *player_vehicles[2];
+
+    void SetPlayerVehicle(int32_t index, GameVehicle *vehicle);
+};
+
+struct ScorePromptManager {
+    struct ListNode { ListNode *prev, *next; };
+    struct Slot { ListNode link; void *entry; };
+    struct FixedPoolHeader {
+        Slot *free_cursor;
+        int32_t free_count;
+        int32_t active_count;
+    };
+
+    void *vftable;
+    FixedPoolHeader prompt_pool_header;
+    Slot slots[20];
+    ListNode active_list_sentinel;
+
+    void RemoveScorePrompts();
+};
+
+DSF_LAYOUT_ASSERT(sizeof(ScorePromptManager::ListNode) == 8, score_prompt_links);
+DSF_LAYOUT_ASSERT(sizeof(ScorePromptManager::Slot) == 12, score_prompt_stride);
+DSF_LAYOUT_ASSERT(sizeof(ScorePromptManager::FixedPoolHeader) == 12, score_prompt_header);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, vftable) == 0x0, TrafficOvertakingScoring_vftable);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, player_vehicles) == 0x664, TrafficOvertakingScoring_player_vehicles);
+DSF_LAYOUT_ASSERT(offsetof(ScorePromptManager, prompt_pool_header) == 0x4, ScorePromptManager_prompt_pool_header);
+DSF_LAYOUT_ASSERT(offsetof(ScorePromptManager, slots) == 0x10, ScorePromptManager_slots);
+DSF_LAYOUT_ASSERT(offsetof(ScorePromptManager, active_list_sentinel) == 0x100, ScorePromptManager_active_list_sentinel);
 
 #endif

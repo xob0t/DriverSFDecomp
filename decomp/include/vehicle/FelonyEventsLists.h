@@ -2,6 +2,7 @@
 #define DSF_DECOMP_FELONY_EVENTS_LISTS_H
 
 #include "dsf_decomp.h"
+#include "ai/AIDrivingParams.h"
 #include "common/CoreMathLeaves.h"
 #include "common/LaggedFibRng.h"
 #include "vehicle/TrafficEventSpawnerBase.h"
@@ -34,8 +35,8 @@ static __forceinline EngineDirectory *GetEngine() {
     return g_Engine;
 }
 
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 class GameVehicle;
 struct FelonyChaseSettings;
@@ -178,13 +179,7 @@ public:
 // ---------------------------------------------------------------------------
 extern TrafficEventHandle __cdecl TrafficEvent_CreateByType(int32_t eventType, TrafficEventSpawnerBase *spawner);
 
-class TrafficEventsManager {
-public:
-    uint8_t m_pad_000[0x5AC];
-    float   m_defaultCooldown; // +0x5AC
-
-    bool IsEventTypeEnabled(int32_t eventType);
-};
+#include "vehicle/TrafficEventsManager.h"
 
 class TrafficEventSpawner : public TrafficEventSpawnerBase {
 public:
@@ -289,14 +284,46 @@ struct GroupTakedownParams {
     uint32_t m_extra[3];      // +0x20 .. +0x28
 };
 
+struct FelonyGetawayChaser {
+    GameVehicle *m_gameVehicle;
+    uint8_t m_pad04[0x34];
+};
+
+class PatrollingVehicleManager {
+public:
+    void EnableSpawning(bool8_t enabled);
+    bool8_t IsSpawningEnabled() const;
+    void SetRequiredVehicleCount(int32_t count);
+
+    bool8_t IsEnabled() const;
+    uint8_t m_pad00[0x7D];
+    bool8_t m_enabled;
+    uint8_t m_pad7E[2];
+    int32_t m_requiredVehicleCount;
+    bool8_t m_spawningEnabled;
+};
+
 class FelonyGetaway {
 public:
-    uint8_t  m_pad_000[0x0D8];
+    int32_t GetChasersShownOnHud() const;
+    AIDrivingParams *GetSettings();
+    FelonyGetawayChaser *GetChasers();
+    int32_t GetChaserCount() const;
+    uint32_t HasRoomForChaser() const;
+
+    GameVehicle *m_evaderVehicle;
+    AIDrivingParams m_baseChaserDrivingParams;
     uint32_t m_groupTakedownParams[11];  // +0x0D8 .. +0x104
     uint8_t  m_pad_104[0x03C];
     int32_t  m_disableBustingFlag;       // +0x140
-    uint8_t  m_pad_144[0x3D8];
+    uint8_t  m_pad_144[0x98];
+    FelonyGetawayChaser m_chasers[10];   // +0x1DC
+    int32_t m_chaserCount;                // +0x40C
+    uint8_t  m_pad_410[0x10C];
     int32_t  m_groupTakedownBoostTicks;  // +0x51C
+
+    uint8_t  m_pad_520[8];
+    int32_t  m_chasersOnHudCount;        // +0x528
 
     GroupTakedownParams BuildGroupTakedownParams() const;
 };
@@ -346,6 +373,15 @@ DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointList, m_entries) ==
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointList, m_checkpointCount) == 0xB80, RaceCheckpointList_m_checkpointCount);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(RaceCheckpointList, m_routePtr) == 0xB84, RaceCheckpointList_m_routePtr);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(SelfRightVehicleList) == 0x370, SelfRightVehicleList_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetawayChaser, m_gameVehicle) == 0, chaser_vehicle);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(FelonyGetawayChaser) == 0x38, chaser_size);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_chaserCount) == 0x40C, chasers_count);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_chasers) == 0x1DC, getaway_chasers);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_chasersOnHudCount) == 0x528, getaway_hud);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_baseChaserDrivingParams) == 4, getaway_base_params);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(PatrollingVehicleManager, m_enabled) == 0x7D, patrol_is_enabled);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(PatrollingVehicleManager, m_requiredVehicleCount) == 0x80, patrol_count);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(PatrollingVehicleManager, m_spawningEnabled) == 0x84, patrol_enabled);
 #undef DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT
 
 #endif // DSF_DECOMP_FELONY_EVENTS_LISTS_H

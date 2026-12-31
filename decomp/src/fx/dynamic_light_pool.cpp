@@ -583,3 +583,7 @@ void DebrisManager::UpdateGroundRaycasts(void *param2, DebrisTransformBuffer **p
 bool __cdecl DynamicLightEntry_CompareRemainingTicks(const DynamicLightEntry &a, const DynamicLightEntry &b) {
     return a.remaining_ticks < b.remaining_ticks;
 }
+
+// PC 1.04 initial values in .data.
+uint32_t g_ProjectedQuadShaderParamA_Handle = 0xA53B86DBu; // 0x00F40D4C
+uint32_t g_ProjectedQuadShaderParamB_Handle = 0x4C7226CDu; // 0x00F40D50

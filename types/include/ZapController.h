@@ -297,7 +297,9 @@ typedef struct dsf_CityLockManager {
     dsf_vec4f                     last_pushback_pos;           /* +0x028..+0x037 */
     int32_t                       last_pushback_local_id;      /* +0x038 */
     dsf_CityLockBarrierVisualSlot barrier_visual_slots[12];    /* +0x03C..+0x0CB */
-    uint8_t                       _pad_0CC[0x96C];
+    uint8_t                       _pad_0CC[0x928];
+    int32_t                       max_barrier_visible_zap_level; /* +0x9F4 */
+    uint8_t                       _pad_9F8[0x40];
     dsf_vec4f                     shader_focus_pos;            /* +0xA38..+0xA47 */
     int32_t                       world_overlay_mode;          /* +0xA48 */
     bool8_t                       track_focus_from_camera;     /* +0xA4C */
@@ -457,6 +459,7 @@ DSF_STATIC_ASSERT(sizeof(dsf_ZapCameraTargetController) == 0x88, "dsf_ZapCameraT
 DSF_STATIC_ASSERT(sizeof(dsf_ZapTimeController) == 0x2C, "dsf_ZapTimeController size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapSpawnValidator) == 0x2C, "dsf_ZapSpawnValidator size");
 DSF_STATIC_ASSERT(sizeof(dsf_CityLockManager) == 0xAC0, "dsf_CityLockManager size");
+DSF_STATIC_ASSERT(offsetof(dsf_CityLockManager, max_barrier_visible_zap_level) == 0x9F4, "max_barrier_visible_zap_level");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapInputController) == 0x44, "dsf_ZapInputController size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapAttackController) == 0x230, "dsf_ZapAttackController size");
 DSF_STATIC_ASSERT(sizeof(dsf_ZapCameraYawController) == 0x30, "dsf_ZapCameraYawController size");

@@ -117,23 +117,7 @@ struct GraphicsPoolSlot {
     uint32_t          gpu_slot_bytes; // +0x5C
 };
 
-struct GraphicsPoolSet {
-    GraphicsPoolSlot *slots;        // +0x00
-    uint32_t          slot_count;   // +0x04
-    uint8_t           pad_08[0x54]; // +0x08..+0x5B
-};
-
-struct ResourceObjectPoolOwner {
-    uint8_t          pad_00[0x0C];    // +0x00..+0x0B
-    GraphicsPoolSet  pool_sets[21];   // +0x0C..+0x797 (21 * 0x5C = 0x78C)
-    uint8_t          pad_798[0x20B0]; // +0x798..+0x2847
-    PointerFreeList *aux_handle_pool; // +0x2848
-
-    void SelectActivePool(int32_t set_index, uint8_t flag, uint32_t slot_index, uint32_t arg4);
-    void LocateHandle(void * const *handle_addr, uint32_t *out_set, uint32_t *out_slot, uint32_t *out_lane);
-    void **AcquireAuxHandle(void *ptr, void *unused_owner);
-    void ReleaseAuxHandle(void **handle);
-};
+#include "render/ResourceObjectPoolOwner.h"
 
 struct RenderViewTable {
     uint32_t FindMatrixHandle(ShaderViewId view_id, int index);
@@ -169,8 +153,6 @@ extern int32_t  g_RenderStateStack_DepthB;
 extern int32_t  g_GraphicsPoolStack_PoolIds[10];
 extern uint32_t g_GraphicsPoolStack_SlotIndices[10];
 extern int32_t  g_GraphicsPoolStack_Depth;
-extern ResourceObjectPoolOwner g_ResourceObjectPoolOwner;
-extern ResourceManager g_ResourceManager;
 extern FrameArena *g_FrameArenaCurrent;
 extern ShaderParamAllocator g_FrameArenaAllocatorSingleton;
 extern RenderViewTable g_RenderViewTable;

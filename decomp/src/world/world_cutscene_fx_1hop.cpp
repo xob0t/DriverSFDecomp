@@ -1,3 +1,4 @@
+#include "world/PedestrianEvalScratch.h"
 #include "common/GameWorldCoordinator.h"
 #include "common/dsf_base.h"
 #include "common/ScalarFloatInVec.h"
@@ -71,4 +72,19 @@ DSF_LAYOUT_ASSERT(offsetof(KeyframeTrack, m_duration) == 0x0C, keyframe_duration
 // FUNCTION: DRIVER 0x00596AC0
 void KeyframeTrack::Reset() {
     m_duration = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0057D720
+PedestrianEvalScratch *PedestrianEvalScratch::Reset() {
+    Vec4f zero = {0.0f, 0.0f, 0.0f, 0.0f};
+    steer = zero;
+    dir = zero;
+    pos = zero;
+    right = zero;
+    PedestrianEventId empty = {0};
+    eventHash = empty;
+    stateHash = empty;
+    collidedLayer = -1;
+    turnAngle = 6.2831855f;
+    return this;
 }

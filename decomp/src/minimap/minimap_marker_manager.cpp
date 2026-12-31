@@ -1,3 +1,4 @@
+#include <new>
 #include "minimap/MinimapMarkerManager.h"
 
 // ===========================================================================
@@ -983,4 +984,122 @@ TargetMarkerPoolIter TargetMarkerPoolOps::EraseTargetNode(TargetMarkerPoolIter i
     --m_activeCount;
     m_poolFreeHead = cur;
     return it;
+}
+
+// FUNCTION: DRIVER 0x00814510 SIZE 73
+void MinimapMarkerManager::SetMinimapMarkerRadius(uint32_t id, float radius) {
+    MinimapMarkerNode *marker = m_minimapMarkerPool.Find(id);
+    marker->m_sizeXy.x = radius;
+    marker->m_sizeXy.y = radius;
+}
+
+// FUNCTION: DRIVER 0x00814680 SIZE 57
+int32_t MinimapMarkerManager::GetMinimapMarkerAnimationType(uint32_t id) {
+    return m_minimapMarkerPool.Find(id)->m_animationType;
+}
+
+// FUNCTION: DRIVER 0x00815200 SIZE 57
+int32_t MinimapMarkerManager::GetWorldMarkerAnimationType(uint32_t id) {
+    return m_worldMarkerPool.Find(id)->m_animState.m_animationType;
+}
+
+// FUNCTION: DRIVER 0x00815890 SIZE 77
+void MinimapMarkerManager::SetTargetMarkerRadius(uint32_t id, float radius) {
+    m_targetMarkerPool.Find(id)->m_radius = radius;
+}
+
+// FUNCTION: DRIVER 0x00815A50 SIZE 69
+int32_t MinimapMarkerManager::GetTargetMarkerAnimationType(uint32_t id) {
+    return m_targetMarkerPool.Find(id)->m_animationType;
+}
+
+// FUNCTION: DRIVER 0x00815B50 SIZE 87
+void MinimapMarkerManager::SetTargetMarkerShowDistance(uint32_t id, bool show) {
+    m_targetMarkerPool.Find(id)->m_showDistance = show;
+}
+
+// FUNCTION: DRIVER 0x00815C00 SIZE 87
+void MinimapMarkerManager::SetTargetMarkerZapBackPrompt(uint32_t id, bool show) {
+    m_targetMarkerPool.Find(id)->m_zapBackPrompt = show;
+}
+
+// FUNCTION: DRIVER 0x00815CB0 SIZE 87
+void MinimapMarkerManager::SetTargetMarkerZapBackPromptAboveCar(uint32_t id, bool above) {
+    m_targetMarkerPool.Find(id)->m_zapBackPromptAboveCar = above;
+}
+
+// FUNCTION: DRIVER 0x008161F0 SIZE 62
+void MinimapMarkerManager::SetShiftMarkerRadius(uint32_t id, float radius) {
+    m_shiftMarkerPool.Find(id)->m_radius = radius;
+}
+
+// FUNCTION: DRIVER 0x00816350 SIZE 57
+int32_t MinimapMarkerManager::GetShiftMarkerAnimationType(uint32_t id) {
+    return m_shiftMarkerPool.Find(id)->m_animationType;
+}
+
+// FUNCTION: DRIVER 0x005B5910
+void Vec2f::Zero() {
+    x = 0.0f;
+    y = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00818DD0
+template <>
+template <>
+TargetMarkerNode *
+MarkerHashPool<TargetMarkerNode, 32, 37>::AllocNode<TargetMarkerKeyAndEntry>(
+    const TargetMarkerKeyAndEntry &entry) {
+    TargetMarkerNode *node = m_poolFreeHead;
+    if (m_poolFreeCount != 0) {
+        TargetMarkerNode *nextFree = node->m_bucketNext;
+        new (&node->m_key) TargetMarkerKeyAndEntry(entry);
+        --m_poolFreeCount;
+        ++m_activeCount;
+        m_poolFreeHead = nextFree;
+        return node;
+    }
+    new (&node->m_key) TargetMarkerKeyAndEntry(entry);
+    m_poolFreeHead = m_poolFreeHead + 1;
+    ++m_activeCount;
+    return node;
+}
+
+// FUNCTION: DRIVER 0x00818E20
+template <>
+template <>
+ShiftMarkerNode *
+MarkerHashPool<ShiftMarkerNode, 200, 211>::AllocNode<ShiftMarkerKeyAndEntry>(
+    const ShiftMarkerKeyAndEntry &entry) {
+    ShiftMarkerNode *node = m_poolFreeHead;
+    if (m_poolFreeCount != 0) {
+        ShiftMarkerNode *nextFree = node->m_bucketNext;
+        new (&node->m_key) ShiftMarkerKeyAndEntry(entry);
+        --m_poolFreeCount;
+        ++m_activeCount;
+        m_poolFreeHead = nextFree;
+        return node;
+    }
+    new (&node->m_key) ShiftMarkerKeyAndEntry(entry);
+    m_poolFreeHead = m_poolFreeHead + 1;
+    ++m_activeCount;
+    return node;
+}
+
+// FUNCTION: DRIVER 0x00818E70
+CheckpointMarkerNode *
+CheckpointMarkerPool::AllocNode(const CheckpointMarkerKeyAndEntry &entry) {
+    CheckpointMarkerNode *node = m_poolFreeHead;
+    if (m_poolFreeCount != 0) {
+        CheckpointMarkerNode *nextFree = node->m_bucketNext;
+        new (&node->m_key) CheckpointMarkerKeyAndEntry(entry);
+        --m_poolFreeCount;
+        ++m_activeCount;
+        m_poolFreeHead = nextFree;
+        return node;
+    }
+    new (&node->m_key) CheckpointMarkerKeyAndEntry(entry);
+    m_poolFreeHead = m_poolFreeHead + 1;
+    ++m_activeCount;
+    return node;
 }

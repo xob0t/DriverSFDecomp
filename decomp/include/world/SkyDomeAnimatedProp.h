@@ -171,7 +171,7 @@ struct GlutProvider {
 class PropFragmentManager;
 class Engine;
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 
 class Engine {
 public:
@@ -199,20 +199,20 @@ public:
 
     template <typename T>
     static inline ServiceSlotRef<T> GetServiceRef(T * Engine::*member) {
-        if (g_EngineSingleton == 0) {
-            g_EngineSingleton = Engine::GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine::GetSingleton();
         }
         ServiceSlotRef<T> ref;
-        ref.ptr = g_EngineSingleton->*member;
+        ref.ptr = g_Engine->*member;
         return ref;
     }
 };
 
 __forceinline Engine *GetEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 // ============================================================================
@@ -314,6 +314,7 @@ VEHICLE_PART_FRAGMENT_STATIC_ASSERT(sizeof(VehiclePartFragment) == 0x118, size);
 
 struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5> {
     VehiclePartFragmentPool() {}
+    void PushFront(const VehiclePartFragment &val);
     void ClearVehicleParts();
     Node *AllocVehiclePartNodeCopy(const VehiclePartFragment &val);
     void SpliceNodeBefore(Iter pos, VehiclePartFragmentPool *src, Iter node);

@@ -129,7 +129,7 @@ public:
     CameraSceneTarget          m_activeTargetBinding;       // +0x023C..+0x024B
     bool8_t                    m_sceneCameraActive;         // +0x024C
     bool8_t                    m_snapshotCaptured;          // +0x024D
-    uint8_t                    m_pad_24E;                   // +0x024E
+    uint8_t                    m_sceneDebugGraphics;                   // +0x024E
     bool8_t                    m_hasActions;                // +0x024F
     bool8_t                    m_syncToReplay;              // +0x0250
     bool8_t                    m_audioPaused;               // +0x0251
@@ -156,6 +156,9 @@ public:
     void Tick(int32_t stepType);
 
     // Batch target methods
+    void SetParallelRemaining(uint32_t count);
+    void SetSceneDebugGraphics(bool8_t value);
+    void SetSyncToReplay(bool8_t value);
     CameraSceneOutput *GetOutputState();
     CameraSceneTarget *GetActiveTargetBinding();
     void Suspend();

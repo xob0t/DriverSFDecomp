@@ -84,10 +84,20 @@ public:
 // MmDk Interfaces, Render Params & Render Job
 // =========================================================================
 
+struct MeshPageBinding {
+    uint32_t name;
+    uint32_t parameter;
+    MenuScreen *screen;
+};
+
 class GameResMesh3D {
 public:
+    uint8_t m_pad_00[0x54];
+    MeshPageBinding m_bindings[1];
+
     int32_t RegisterPageBinding(uint32_t arg1, uint32_t arg2, MenuScreen *screen);
 };
+
 
 struct MmDkResourceEntry {
     uint8_t        _pad_00[0x1C];
@@ -143,11 +153,19 @@ public:
 class MmDkMenu {
 public:
     void **m_vftable; // +0x00
+    uint8_t m_pad04[0x1B4];
+    MmDkPage *m_activePage;
+    MmDkPage *m_nextPage;
+    uint8_t m_pad1C0[0x90];
+    int32_t m_transition;
+
+    MmDkPage *GetTransitionPage() const;
     MmDkPage *FindPage(const char *pageName);
     void *GetMainContext();
     void GotoPage(const char *pageName);
     void Render(void *renderContext);
 };
+
 
 struct ShiftSectorStateSentinelDword {
     uint32_t m_value; // +0x00
@@ -297,14 +315,13 @@ public:
     uint8_t   _pad_2E[0x02];       // sizeof = 0x30
 
     MenuController(MenuScreenListProvider *provider, int32_t menuId);
-    ~MenuController();
 
     virtual void ResetState();                                       // +0x00 (slot 0)
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr) {} // +0x04
     virtual void VSlot02();                                          // +0x08
     virtual void OnMenuLoaded();                                     // +0x0C
     virtual void OnEnterGameplay();                                  // +0x10
-    virtual void VSlot05();                                          // +0x14
+    virtual ~MenuController();                                       // +0x14 (slot 5)
     virtual void SetVarInt(const char *name, int32_t value);         // +0x18 (slot 6)
     virtual int32_t SetVarFloat(const char *name, float value) { return 0; }               // +0x1C
     virtual int32_t GetVarInt(const char *name, int32_t *outValue) { return 0; }           // +0x20
@@ -569,7 +586,7 @@ public:
     MmDkCResText         *m_unlockProgressTargetText;    // +0x0D24
     MmDkCResText         *m_unlockProgressSlashText;     // +0x0D28
     void                 *m_unlocksImageSprite;          // +0x0D2C
-    uint8_t               _pad_0D30;                     // +0x0D30
+    uint8_t               m_flagD30;                     // +0x0D30
     bool8_t               m_unlockTextureSpoolPending;   // +0x0D31
     uint8_t               _pad_0D32[0x006];              // +0x0D32..+0x0D37
     uint64_t              m_pendingUnlockTextureUid;     // +0x0D38
@@ -703,6 +720,14 @@ DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudCreditEntry, m_listNext) == 0x4, HudCred
 DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudCreditEntry, m_id) == 0x8, HudCreditEntry_m_id);
 DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(HudCreditEntry, m_slotIndex) == 0x1C, HudCreditEntry_m_slotIndex);
 DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(MenuScreen) == 0x10, MenuScreen_size);
+DSF_FE_SP_HUD_STATIC_ASSERT(sizeof(MeshPageBinding) == 12, mesh_binding_stride);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(GameResMesh3D, m_bindings) == 0x54, mesh_binding_offset);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(MmDkMenu, m_activePage) == 0x1B8, menu_active_page);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(MmDkMenu, m_nextPage) == 0x1BC, menu_next_page);
+DSF_FE_SP_HUD_STATIC_ASSERT(offsetof(MmDkMenu, m_transition) == 0x250, menu_transition);
 #undef DSF_FE_SP_HUD_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(SingleplayerHUD, m_flagD30) == 0xD30, SingleplayerHUD_m_flagD30);
+DSF_LAYOUT_ASSERT(offsetof(MenuController, m_isActive) == 0x1D, MenuController_m_isActive);
 
 #endif // DSF_SPIKE_FRONTEND_SINGLEPLAYER_HUD_H

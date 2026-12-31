@@ -66,10 +66,13 @@ struct D3D9Device {
     D3D9SamplerStateCache vs_sampler_cache;             // +0x64C..+0x95F
     uint8_t               pad_960[0x09];                // +0x960..+0x968
     uint8_t               needs_device_reset;           // +0x969
-    uint8_t               pad_96a[0x2182];              // +0x96A..+0x2AEB
+    uint8_t               pad_96a[4];
+    uint8_t               screenshot_pending;           // +0x96E
+    uint8_t               pad_96f[0x217D];
     uint8_t              *parent_arena_cursor;          // +0x2AEC
     uint32_t              parent_arena_remaining;       // +0x2AF0
 
+    bool CanTakeScreenshot() const;
     void     GetDisplaySettings(DisplaySettings *out_settings);
     uint32_t ApplyDisplaySettings(const DisplaySettings *new_settings);
     uint32_t GetDisplayModeCount();
@@ -123,5 +126,7 @@ DSF_LAYOUT_ASSERT(offsetof(D3D9Device, vs_sampler_cache) == 0x64C, D3D9DeviceH_D
 DSF_LAYOUT_ASSERT(offsetof(D3D9Device, needs_device_reset) == 0x969, D3D9DeviceH_D3D9Device_needs_device_reset);
 DSF_LAYOUT_ASSERT(offsetof(D3D9Device, parent_arena_cursor) == 0x2AEC, D3D9DeviceH_D3D9Device_parent_arena_cursor);
 DSF_LAYOUT_ASSERT(offsetof(D3D9Device, parent_arena_remaining) == 0x2AF0, D3D9DeviceH_D3D9Device_parent_arena_remaining);
+
+DSF_LAYOUT_ASSERT(offsetof(D3D9Device, screenshot_pending) == 0x96E, D3D9Device_screenshot_pending);
 
 #endif // DSF_RENDER_D3D9_DEVICE_H

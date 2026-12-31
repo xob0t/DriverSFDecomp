@@ -1,3 +1,4 @@
+#include "world/CharacterAndTerrainQueries.h"
 #include "world/WorldSmallLeaves.h"
 
 // FUNCTION: DRIVER 0x005A0AD0
@@ -50,4 +51,75 @@ uint32_t SpolList::FindUid(uint32_t lo, uint32_t hi) {
         ++index;
     }
     return 0xFFFF;
+}
+
+// FUNCTION: DRIVER 0x0059C620
+bool SpoolSystem::IsEntityPresent(int32_t packageId, uint16_t entityId) const {
+    return m_packages[packageId].IsEntityPresent(entityId);
+}
+
+// FUNCTION: DRIVER 0x00736080
+void OccupantModelExclusions::RecordRecentVoiceId(int16_t model) {
+    if (IsModelExcluded(model)) {
+        for (uint32_t i = 0; i < 5; ++i)
+            if (fixedModels[i] == model)
+                return;
+        for (int j = 4; j > 0; --j)
+            fixedModels[j] = fixedModels[j - 1];
+        fixedModels[0] = model;
+    }
+}
+
+// FUNCTION: DRIVER 0x005A2600
+SpoolMapRange *SpoolEvictionSwapMap::EqualRange(SpoolMapRange *out, const uint16_t *key) const {
+    const SpoolEvictionLink *first = m_sentinel.m_next;
+    while (first != &m_sentinel && static_cast<const SpoolEvictionNode *>(first)->m_incomingId < *key)
+        first = first->m_next;
+    const SpoolEvictionLink *last = first;
+    while (last != &m_sentinel && *key >= static_cast<const SpoolEvictionNode *>(last)->m_incomingId)
+        last = last->m_next;
+    out->first = first;
+    out->last = last;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x005A26F0
+SpoolMapRange *SpoolSlotMap::EqualRange(SpoolMapRange *out, const uint16_t *key) const {
+    const SpoolEvictionLink *first = m_sentinel.m_next;
+    while (first != &m_sentinel && static_cast<const SpoolSlotNode *>(first)->m_key < *key)
+        first = first->m_next;
+    const SpoolEvictionLink *last = first;
+    while (last != &m_sentinel && *key >= static_cast<const SpoolSlotNode *>(last)->m_key)
+        last = last->m_next;
+    out->first = first;
+    out->last = last;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x005A1000
+uint32_t SpoolPackageSlot::IsEntityEvictionClaimed(uint16_t id) const {
+    SpoolMapRange range;
+    m_claimed.EqualRange(&range, &id);
+    return static_cast<uint32_t>(range.first != range.last) > 0;
+}
+
+// FUNCTION: DRIVER 0x005A1040
+uint32_t SpoolPackageSlot::IsEntityInEvictionSwap(uint16_t id) const {
+    SpoolMapRange range;
+    m_inSwap.EqualRange(&range, &id);
+    return static_cast<uint32_t>(range.first != range.last) > 0;
+}
+
+// FUNCTION: DRIVER 0x005A1080
+uint32_t SpoolPackageSlot::IsEntityLoading(uint16_t id) const {
+    SpoolMapRange range;
+    m_loading.EqualRange(&range, &id);
+    return static_cast<uint32_t>(range.first != range.last) > 0;
+}
+
+// FUNCTION: DRIVER 0x005A1AB0
+uint32_t SpoolPackageSlot::ContainsSlotKey(uint16_t id) const {
+    SpoolMapRange range;
+    m_slotKeys.EqualRange(&range, &id);
+    return static_cast<uint32_t>(range.first != range.last) > 0;
 }

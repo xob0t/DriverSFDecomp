@@ -65,7 +65,7 @@ static __declspec(noinline) void GearRefString_ReleaseNode(GearStringHashNode *n
 class GearDebugDevice : public GearFileDevice {
 public:
     virtual ~GearDebugDevice() {
-        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearDeviceMgr);
+        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearSystemManager);
     }
     GearDebugDevice *ScalarDeletingDtor(uint8_t flags);
 };
@@ -73,7 +73,7 @@ public:
 class GearMemDevice : public GearFileDevice {
 public:
     virtual ~GearMemDevice() {
-        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearDeviceMgr);
+        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearSystemManager);
     }
     GearMemDevice *ScalarDeletingDtor(uint8_t flags);
 };
@@ -81,7 +81,7 @@ public:
 class GearStdioDevice : public GearFileDevice {
 public:
     virtual ~GearStdioDevice() {
-        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearDeviceMgr);
+        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearSystemManager);
     }
     GearStdioDevice *ScalarDeletingDtor(uint8_t flags);
 };
@@ -89,7 +89,7 @@ public:
 class GearTcpClientDevice : public GearFileDevice {
 public:
     virtual ~GearTcpClientDevice() {
-        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearDeviceMgr);
+        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearSystemManager);
     }
     GearTcpClientDevice *ScalarDeletingDtor(uint8_t flags);
 };
@@ -97,7 +97,7 @@ public:
 class GearDiskDevice : public GearFileDevice {
 public:
     virtual ~GearDiskDevice() {
-        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearDeviceMgr);
+        GearDeviceMgr_UnregisterDevice(reinterpret_cast<GearDevice *>(this), g_GearSystemManager);
     }
     GearDiskDevice *ScalarDeletingDtor(uint8_t flags);
 };
@@ -628,7 +628,7 @@ void *GearFixedSizeAllocator::Realloc(void *ptr, size_t size) {
 #pragma optimize("y", on)
 
 // PC 1.04 zero-filled storage.
-void *g_GearSystemManager = 0; // 0x01D726E0
+GearDeviceMgr *g_GearSystemManager = 0; // 0x01D726E0
 GearAllocator *g_GearDefaultAllocator = 0; // 0x01D726E8
 
 // FUNCTION: DRIVER 0x00407510
@@ -714,5 +714,55 @@ uint32_t GearProxyForward::Vt38(uint32_t arg0) {
 // FUNCTION: DRIVER 0x004081E0
 uint32_t GearProxyForward::Vt3C(uint32_t arg0) {
     return target->Slot3C(arg0);
+}
+#pragma optimize("y", on)
+
+#pragma optimize("y", off)
+// FUNCTION: DRIVER 0x00406BF0
+GearString::GearString(const GearString &other) {
+    m_allocator = other.m_allocator;
+    if (other.m_data != 0) {
+        _InterlockedIncrement(&other.m_data->ref_count);
+        m_data = other.m_data;
+    } else {
+        m_data = 0;
+    }
+}
+#pragma optimize("y", on)
+
+// FUNCTION: DRIVER 0x00404E40 SIZE 6
+const char *GearFixedSizeAllocator::GetVersion() const {
+    return "1.00";
+}
+
+// FUNCTION: DRIVER 0x00404E50 SIZE 6
+const char *GearFixedSizeAllocator::GetName() const {
+    return "Gear Fixed-Size Allocator";
+}
+
+// FUNCTION: DRIVER 0x00404F80 SIZE 4
+uint32_t GearFixedSizeAllocator::GetMaxAlignment() const {
+    return max_alignment;
+}
+
+// FUNCTION: DRIVER 0x00407B80 SIZE 6
+const char *GearDlMallocAllocator::GetName() const {
+    return "Gear DL Malloc";
+}
+
+// FUNCTION: DRIVER 0x00407B90 SIZE 6
+const char *GearDlMallocAllocator::GetVersion() const {
+    return "2.83";
+}
+
+#pragma optimize("y", off)
+// FUNCTION: DRIVER 0x004050B0 SIZE 0x3E
+uint32_t GearString::HashMod(uint32_t mod) const {
+    uint32_t hash = 0;
+    uint32_t length = GetLength();
+    for (uint32_t i = 0; i < length; ++i) {
+        hash = hash * 33 + static_cast<signed char>(m_data->chars[i]);
+    }
+    return hash % mod;
 }
 #pragma optimize("y", on)

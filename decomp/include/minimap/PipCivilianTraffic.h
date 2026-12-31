@@ -2,6 +2,7 @@
 #define DSF_SPIKE_PIP_CIVILIAN_TRAFFIC_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/RoadAtlas.h"
 #include "common/HashCrc32.h"
 #include "common/SafeString.h"
 #include <stddef.h>
@@ -16,8 +17,9 @@
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
 
+extern void __cdecl GameAllocator_Free(void *ptr);
+
 extern "C" {
-    void __cdecl GameAllocator_Free(void *ptr);
     int __cdecl _strnicmp(const char *s1, const char *s2, size_t n);
 }
 
@@ -65,7 +67,7 @@ class TrafficLaneConnector;
 class TrafficRoad;
 class TrafficLaneTrack;
 struct TrafficSlot;
-struct TrafficVehicle;
+class TrafficVehicle;
 struct HardcodeRoadList;
 class CivilianTrafficManager;
 
@@ -258,18 +260,6 @@ struct RoadAtlasTrafficSetEntry {
     uint16_t m_counts[5];  // +0x0E
 };
 
-struct TrafficSettingsTable {
-    uint32_t               m_pad_00;          // +0x00
-    RoadSegment           *m_roadSegments;    // +0x04
-    uint8_t                m_pad_08[0x84];    // +0x08
-    const RoadLane *m_lanes;           // +0x8C
-    uint8_t                m_pad_90[0x94];    // +0x90
-    uint16_t              *m_trafficModelIds; // +0x124
-
-    RoadAtlasTrafficSetEntry *FindTrafficSet(uint32_t setHash);
-};
-
-extern TrafficSettingsTable *g_TrafficSettingsTable;
 extern void __cdecl TrafficLaneTrack_RefreshAllSpeedLimits();
 
 // =========================================================================
@@ -280,7 +270,8 @@ inline bool TrafficSlotHandle::IsValid() const {
     return Engine::GetNetworkClock()->m_simTimeSec == m_timestamp;
 }
 
-struct TrafficVehicle {
+class TrafficVehicle {
+public:
     TrafficSlot *m_slot;         // +0x00
     int32_t      m_laneTrackId;  // +0x04
     int32_t      m_vehicleIndex; // +0x08

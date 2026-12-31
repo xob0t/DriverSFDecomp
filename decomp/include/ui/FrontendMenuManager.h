@@ -306,6 +306,17 @@ public:
     void DispatchKeyInput(uint32_t vk, uint32_t a3, uint32_t a4);
     void DispatchMouseWheelInput(int32_t delta);
     void ClearMasterVariables();
+    void SetVarFloat(float **slot, float value);
+    float GetVarFloat(float **slot);
+    void SetVarInt(int32_t **slot, int32_t value);
+    int32_t GetVarInt(int32_t **slot);
+    bool8_t IsSuspended();
+    void SetSuspended(bool8_t value);
+    void PauseTimer();
+    void ResumeTimer();
+    bool8_t IsUpdateDisabled();
+    MmDkResourceBridge *GetResourceBridge();
+    MmDkInputDriver *GetInputDriver();
     void SetLayerInputBlocked(int32_t layer, bool8_t blocked);
     virtual ~FrontendMenuManager();
     void RenderPreOverlayPass(void *renderCtx);
@@ -341,5 +352,11 @@ DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(sizeof(VirtualKeyboardController) == 0x79C, 
 DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_callbackTracker) == 0x2FC, VirtualKeyboardController_m_callbackTracker);
 DSF_FRONTEND_MENU_MGR_STATIC_ASSERT(offsetof(VirtualKeyboardController, m_dialogClient) == 0x748, VirtualKeyboardController_m_dialogClient);
 #undef DSF_FRONTEND_MENU_MGR_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_mmdkInputDriver) == 0x12758, FrontendMenuManager_m_mmdkInputDriver);
+DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_mmdkResourceBridge) == 0x12760, FrontendMenuManager_m_mmdkResourceBridge);
+DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_isSuspended) == 0x12792, FrontendMenuManager_m_isSuspended);
+DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_isTimerPaused) == 0x12793, FrontendMenuManager_m_isTimerPaused);
+DSF_LAYOUT_ASSERT(offsetof(FrontendMenuManager, m_isUpdateDisabled) == 0x12794, FrontendMenuManager_m_isUpdateDisabled);
 
 #endif

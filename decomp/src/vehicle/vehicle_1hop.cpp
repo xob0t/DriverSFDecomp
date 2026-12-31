@@ -202,3 +202,15 @@ AIVec4 VehicleSpec::GetVec4_3B2C() const {
 AIVec4 VehicleSpec::GetVec4_3B58() const {
     return vector3B58;
 }
+
+// FUNCTION: DRIVER 0x00801870 SIZE 0x39
+void FelonyVehicleSpawnManager::SetExclusionZone(Vec4f center, float radius) {
+    m_exclusionCenter = center;
+    m_exclusionRadius = radius;
+}
+
+// FUNCTION: DRIVER 0x008019A0 SIZE 0x16
+void FelonyVehicleSpawnManager::ClearModelTypes() {
+    m_entries.m_count = 0;
+    m_totalWeight = 0.0f;
+}

@@ -60,14 +60,14 @@ public:
     FixedString68 *GetName();
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 extern Engine *__cdecl Engine_GetSingleton();
 
 inline Engine *GetEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 extern const char *g_ReplayLiveFileFormat;

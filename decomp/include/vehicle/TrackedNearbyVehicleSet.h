@@ -23,6 +23,7 @@ public:
     uint8_t                m_pad_025[0x03];// +0x025..+0x027
     TrackedVehiclePool64   m_vehicles;     // +0x028..+0x33B
 
+    TrackedVehiclePool64 *MarkDirtyAndGetList();
     void RegisterDeletionListeners();
     void UnregisterDeletionListeners();
 };
@@ -36,4 +37,7 @@ DSF_LAYOUT_ASSERT(offsetof(TrackedVehiclePool64, m_nodes) == 0xC, tracked_pool_n
 DSF_LAYOUT_ASSERT(offsetof(TrackedVehiclePool64, m_sentinel) == 0x30C, tracked_pool_sentinel);
 DSF_LAYOUT_ASSERT(offsetof(TrackedNearbyVehicleSet, m_vehicles) == 0x28, tracked_set_pool);
 DSF_LAYOUT_ASSERT(sizeof(TrackedNearbyVehicleSet) == 0x33C, tracked_set_size);
+
+DSF_LAYOUT_ASSERT(offsetof(TrackedNearbyVehicleSet, m_needsRefresh) == 0x24, TrackedNearbyVehicleSet_m_needsRefresh);
+
 #endif

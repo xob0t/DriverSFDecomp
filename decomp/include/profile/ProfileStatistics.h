@@ -25,7 +25,8 @@ struct ProfileChallengeEntry12 {
 
 // Statistics prefix through the challenge table.
 struct ProfileStatistics {
-    uint8_t opaque00[0x580];
+    uint8_t opaque00[0x4E0];
+    uint32_t vehicleBitsets[4][10];
     int32_t vehicle_usage_counts[304];
     uint8_t opaqueA40[0x5C];
     ProfileCountIdEntry usage_count_id_table[40];
@@ -37,6 +38,7 @@ struct ProfileStatistics {
     int32_t CountEntries2558(bool requireFlagB) const;
     int32_t CountCompletedEntries2738() const;
     uint32_t CountPopulatedSlots0A9C() const;
+    void SetVehicleTakeARide(uint32_t id);
     int32_t GetMostUsedVehicleIndex() const;
 };
 
@@ -47,6 +49,8 @@ DSF_LAYOUT_ASSERT(offsetof(ProfileActivityEntry12, flagA) == 8, activity_entry_a
 DSF_LAYOUT_ASSERT(offsetof(ProfileActivityEntry12, flagB) == 9, activity_entry_b);
 DSF_LAYOUT_ASSERT(sizeof(ProfileChallengeEntry12) == 12, challenge_entry_size);
 DSF_LAYOUT_ASSERT(offsetof(ProfileChallengeEntry12, completed) == 8, challenge_entry_completed);
+DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, vehicleBitsets) == 0x4E0, stats_vehicle_bitsets);
+DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, vehicleBitsets) + 3 * sizeof(uint32_t[10]) == 0x558, stats_take_a_ride);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, vehicle_usage_counts) == 0x580, stats_vehicle_usage);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, usage_count_id_table) == 0xA9C, stats_usage_slots);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, recorded_vehicle_ids) == 0xBDC, stats_recorded_vehicles);

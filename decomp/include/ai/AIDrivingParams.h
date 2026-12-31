@@ -11,7 +11,8 @@ struct AIDrivingParams {
     float    m_corneringAccuracy;                  // +0x0C
     uint8_t  m_pad_10[0x1E];                       // +0x10..+0x2D
     bool8_t  m_flag2E;                             // +0x2E
-    uint8_t  m_pad_2F[0x25];                       // +0x2F..+0x53
+    bool8_t  m_forceHighLodAI;                             // +0x2F
+    uint8_t  m_pad_30[0x24];                       // +0x30..+0x53
     float    m_rubberBandVelocity0;                // +0x54
     float    m_rubberBandVelocity1;                // +0x58
     uint8_t  m_pad_5C[0x0C];                       // +0x5C..+0x67
@@ -24,6 +25,7 @@ struct AIDrivingParams {
 
 #define DSF_DRIVING_PARAMS_STATIC_ASSERT(cond, name) typedef char name[(cond) ? 1 : -1]
 DSF_DRIVING_PARAMS_STATIC_ASSERT(sizeof(AIDrivingParams) == 0xD4, dsf_ai_static_assert_driving_params_size);
+DSF_DRIVING_PARAMS_STATIC_ASSERT(offsetof(AIDrivingParams, m_forceHighLodAI) == 0x2F, dsf_ai_sa_dp_flag2f);
 DSF_DRIVING_PARAMS_STATIC_ASSERT(offsetof(AIDrivingParams, m_flag2E) == 0x2E, dsf_ai_sa_dp_flag2e);
 DSF_DRIVING_PARAMS_STATIC_ASSERT(offsetof(AIDrivingParams, m_rubberBandVelocity0) == 0x54, dsf_ai_sa_dp_rb_vel0);
 DSF_DRIVING_PARAMS_STATIC_ASSERT(offsetof(AIDrivingParams, m_rubberBandVelocity1) == 0x58, dsf_ai_sa_dp_rb_vel1);

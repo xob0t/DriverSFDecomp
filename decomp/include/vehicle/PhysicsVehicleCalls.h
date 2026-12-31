@@ -7,6 +7,7 @@ struct GunTargetHandle;
 struct TrailComponentHandle;
 class VehicleTrailComponent;
 class CVehicleSpecification;
+class GameVehicle;
 class VehicleDynamics;
 
 // Initialize (0x00878B90) writes these bytes separately. ResetDamage
@@ -18,13 +19,26 @@ struct PhysicsVehicleLifecycleAndCrushFlags {
     bool8_t m_hasCrushDeformation;
 };
 
+// Known prefix through the handling record's speed value in miles per hour.
+struct VehicleHandlingSpeed {
+    struct SpeedMph { float value; };
+    uint8_t m_pad0000[0x2BE0];
+    SpeedMph m_topSpeedMph;
+
+    SpeedMph GetTopSpeed() const { return m_topSpeedMph; }
+};
+
 // Shared global-namespace PhysicsVehicle view (size 0x1328).
 class PhysicsVehicle {
 public:
     void                               **m_vftable;                // +0x0000
-    uint8_t                              m_pad_0004[0xAA0];
+    uint8_t                              m_pad_0004[0xA4C];
+    GameVehicle                         *m_ownerGameVehicle;
+    uint8_t                              m_pad_0A54[0x50];
     CVehicleSpecification               *m_vehicleSpec;            // +0x0AA4
-    uint8_t                              m_pad_0AA8[0x178];
+    uint8_t                              m_pad_0AA8[0x40];
+    VehicleHandlingSpeed                *m_handlingAndVariantSpec;
+    uint8_t                              m_pad_0AEC[0x134];
     bool8_t                              m_isExploded;              // +0x0C20
     bool8_t                              m_fakeVisualDamageOnly;    // +0x0C21
     uint8_t                              m_pad_0C22[0x52E];
@@ -37,7 +51,9 @@ public:
     float                                m_normalizedDamage;        // +0x11C8
     uint8_t                              m_pad_11CC[0x04];          // +0x11CC..+0x11CF
     float                                m_dirtValue;              // +0x11D0
-    uint8_t                              m_pad_11D4[0x1C];
+    uint8_t                              m_pad_11D4[4];
+    uint32_t                             m_specialPartIndices[5];
+    float                                m_frontEngineDamage;
     Vec4f                                m_cachedVelocities[3];     // +0x11F0..+0x121F ([0]=linear, [1]=prevAngular)
     uint8_t                              m_pad_1220[0x104];         // +0x1220..+0x1323
     bool8_t                              m_playerGlowEnabled[2];   // +0x1324
@@ -53,6 +69,10 @@ public:
     Vec4f GetPrevAngularVelocity() const;
     Vec4f GetCachedLinearVelocity() const;
     bool8_t IsWreckedOrExploded() const;
+    float GetFrontEngineDamage() const;
+    void SetFrontEngineDamage(float damage);
+    bool8_t IsAllDamageDisabled() const;
+    float GetSpecTopSpeedMps() const;
     float GetNormalizedDamage() const;
     void ResetDamage();
     void SetSimPrioritySqrt(float priority);
@@ -71,6 +91,12 @@ DSF_LAYOUT_ASSERT(sizeof(PhysicsVehicleLifecycleAndCrushFlags) == 4, phys_flags_
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_vehicleSpec) == 0xAA4, pv_spec);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_vehicleDynamics) == 0x1150, pv_dynamics);
 DSF_LAYOUT_ASSERT(sizeof(PhysicsVehicle) == 0x1328, phys_veh_size);
+DSF_LAYOUT_ASSERT(sizeof(VehicleHandlingSpeed::SpeedMph) == 4, handling_speed_size);
+DSF_LAYOUT_ASSERT(offsetof(VehicleHandlingSpeed, m_topSpeedMph) == 0x2BE0, VehicleHandlingSpeed_m_topSpeedMph);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_ownerGameVehicle) == 0xA50, PhysicsVehicle_m_ownerGameVehicle);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_handlingAndVariantSpec) == 0xAE8, PhysicsVehicle_m_handlingAndVariantSpec);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_specialPartIndices) == 0x11D8, PhysicsVehicle_m_specialPartIndices);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_frontEngineDamage) == 0x11EC, PhysicsVehicle_m_frontEngineDamage);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_vftable) == 0, phys_veh_calls_vftable);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_simPrioritySqrt) == 0x11AC, phys_veh_sim_prio);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_lifecycleAndCrushFlags) == 0x11BA, phys_veh_flags);

@@ -1,3 +1,4 @@
+#include "vehicle/VehicleDeformLeaves.h"
 #include "vehicle/VehicleContainersLeaves.h"
 
 // FUNCTION: DRIVER 0x008CA1D0
@@ -444,4 +445,120 @@ void VehicleFixedPoolList12<uint16_t, 32>::RemoveValue(const uint16_t &val) {
 template <>
 void VehicleFixedPoolList12<int32_t, 45>::PushBack(const int32_t &val) {
     AppendValue(val);
+}
+
+// FUNCTION: DRIVER 0x0087E900 SIZE 40
+VehicleAnimatedPanel *VehicleAnimatedPanel::ResetTable() {
+    if (this) {
+        VehicleAnimatedPanel *panel = this;
+        int remaining = 31;
+        do {
+            panel->Reset();
+            ++panel;
+        } while (--remaining >= 0);
+    }
+    return this;
+}
+
+// FUNCTION: DRIVER 0x0087EB40
+void VehicleDeformablePart::SetUniformCrush(float left, float right) {
+    m_currDeform[0] = left;
+    m_prevDeform[0] = left;
+    m_currDeform[1] = right;
+    m_prevDeform[1] = right;
+    m_avgDeform = (left + right) * 0.5f;
+    SetTargetDeform(left, right);
+    m_needsDeformLerp = 0;
+}
+
+// FUNCTION: DRIVER 0x0062C270 SIZE 219
+template <>
+void PointerPoolList64::CopyFrom(const PointerPoolList64 &source) {
+    typedef IntrusiveNode<void *> Node;
+    Node *dst = m_sentinel.next;
+    const Node *src = source.m_sentinel.next;
+    while (src != source.End() && dst != End()) {
+        dst->value = src->value;
+        src = src->next;
+        dst = dst->next;
+    }
+    Node *last = dst->prev;
+    if (dst != End()) {
+        last->next = End();
+        m_sentinel.prev = last;
+        do {
+            Node *next = dst->next;
+            dst->prev = m_freeHead;
+            ++m_freeCount;
+            --m_activeCount;
+            m_freeHead = dst;
+            dst = next;
+        } while (dst != End());
+        return;
+    }
+    while (src != source.End()) {
+        Node *node = m_freeHead;
+        if (m_freeCount) {
+            Node *next = node->prev;
+            new (&node->value) void *(src->value);
+            --m_freeCount;
+            m_freeHead = next;
+        } else {
+            new (&node->value) void *(src->value);
+            ++m_freeHead;
+        }
+        ++m_activeCount;
+        node->prev = last;
+        node->next = End();
+        last->next = node;
+        m_sentinel.prev = node;
+        last = node;
+        src = src->next;
+    }
+}
+
+// FUNCTION: DRIVER 0x007EFD60 SIZE 203
+template <>
+void PointerPoolList5::CopyFrom(const PointerPoolList5 &source) {
+    typedef IntrusiveNode<void *> Node;
+    Node *dst = m_sentinel.next;
+    const Node *src = source.m_sentinel.next;
+    while (src != source.End() && dst != End()) {
+        dst->value = src->value;
+        src = src->next;
+        dst = dst->next;
+    }
+    Node *last = dst->prev;
+    if (dst != End()) {
+        last->next = End();
+        m_sentinel.prev = last;
+        do {
+            Node *next = dst->next;
+            dst->prev = m_freeHead;
+            ++m_freeCount;
+            --m_activeCount;
+            m_freeHead = dst;
+            dst = next;
+        } while (dst != End());
+        return;
+    }
+    while (src != source.End()) {
+        Node *node = m_freeHead;
+        if (m_freeCount) {
+            Node *next = node->prev;
+            new (&node->value) void *(src->value);
+            --m_freeCount;
+            m_freeHead = next;
+        } else {
+            new (&node->value) void *(src->value);
+            ++m_freeHead;
+        }
+        ++m_activeCount;
+        node->prev = last;
+        node->next = End();
+        last->next = node;
+        m_sentinel.prev = node;
+        last = node;
+        src = src->next;
+    }
 }

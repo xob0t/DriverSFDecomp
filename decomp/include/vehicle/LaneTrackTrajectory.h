@@ -86,8 +86,8 @@ extern void * __cdecl ObjectPool_Alloc(int32_t poolId);
 extern void __cdecl ObjectPool_Create(int32_t poolId, int32_t capacity);
 extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern uint32_t __cdecl ObjectPool_GetFreeCount(int32_t poolId);
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t poolId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t poolId, void *obj);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
 #include "common/ClassFactoryHandle.h"

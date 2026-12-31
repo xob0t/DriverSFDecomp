@@ -70,13 +70,18 @@ public:
 
 class GameplayDrivingTracker : public IActiveLifeBehaviour {
 public:
-    uint8_t m_pad_0004[0x2C4];          // +0x0004..+0x02C7
+    uint8_t m_pad_0004[0x22C];
+    uint32_t m_modeNameWords[16];
+    uint8_t m_pad_0270[0x58];
     int32_t m_quitReason;               // +0x02C8
     uint8_t m_pad_02CC[0x1A10];         // +0x02CC..+0x1CDB
     GameVehicle *m_lastCollidedVehicle;  // +0x1CDC
-    uint8_t m_pad_1CE0[0xA4];           // +0x1CE0..+0x1D83
+    uint8_t m_pad_1CE0[8];
+    float m_seriousCollisionDeltaVThreshold;
+    uint8_t m_pad_1CEC[0x98];
 
     GameplayDrivingTracker();
+    void SetSeriousCollisionDeltaVThreshold(float threshold);
     virtual void OnObjectDeleted(void *obj);
     void Reset();
     void SetActiveVehicleModel(int32_t modelId);
@@ -135,6 +140,7 @@ public:
     uint64_t                               m_sessionSeedQpc;       // +0x2320
 
     GameplayTracking();
+    void ClearModeNameBuffers();
     ~GameplayTracking();
 
     void InitEventNameMap();
@@ -162,10 +168,13 @@ public:
     void StopLobbyTimer(bool flag);
 };
 
+typedef char ModeNamePosition[offsetof(GameplayDrivingTracker, m_modeNameWords) == 0x230 ? 1 : -1];
+
 #define GAMEPLAY_TRACKING_STATIC_ASSERT(cond, name) typedef char assert_gameplay_tracking_##name[(cond) ? 1 : -1]
 GAMEPLAY_TRACKING_STATIC_ASSERT(sizeof(GameplayDrivingTracker) == 0x1D84, driving_size);
 GAMEPLAY_TRACKING_STATIC_ASSERT(offsetof(GameplayDrivingTracker, m_quitReason) == 0x2C8, driving_quit_reason);
 GAMEPLAY_TRACKING_STATIC_ASSERT(offsetof(GameplayDrivingTracker, m_lastCollidedVehicle) == 0x1CDC, driving_last_vehicle);
+GAMEPLAY_TRACKING_STATIC_ASSERT(offsetof(GameplayDrivingTracker, m_seriousCollisionDeltaVThreshold) == 0x1CE8, driving_collision_threshold);
 GAMEPLAY_TRACKING_STATIC_ASSERT(sizeof(GameplaySubTrackers) == 0x2254, trackers);
 GAMEPLAY_TRACKING_STATIC_ASSERT(sizeof(GameplayTracking) == 0x2328, size);
 #if defined(_MSC_VER) && !defined(__clang__)

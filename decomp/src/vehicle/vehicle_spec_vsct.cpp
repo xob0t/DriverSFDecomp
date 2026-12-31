@@ -11,20 +11,17 @@ extern EngineInstance *Engine_GetInstanceSlow();
 extern uint32_t g_AiEvadeTypeTable[25];
 // The 607 VEdit defaults at 0x0144FF0C are the parameter array at +0x2960.
 VehicleSpecConfig g_DefaultVehicleSpecConfig; // 0x0144D5AC
-extern char g_VehicleConfigPathBuffer[260];
+char g_VehicleConfigPathBuffer[260] = "Vehicles\\Configs\\vehic000.VO3"; // 0x00F3EE58
 
 extern void __cdecl VehicleSpec_GetModelNameOrUnknown(uint32_t modelId, char *dst, uint32_t dstSize);
 
+extern void __cdecl GameAllocator_Free(void *ptr);
+extern int __cdecl Game_Snprintf(char *dst, uint32_t size, const char *fmt, ...);
+
 extern "C" {
-    void GameAllocator_Free(void *ptr);
-    int __cdecl Game_Snprintf(char *dst, uint32_t size, const char *fmt, ...);
     void *HavokShapeContainer_GetShape(void *container, int32_t shapeIndex);
     void VehicleShaderVariant_CopyRange(const VehicleShaderVariant *first, const VehicleShaderVariant *last, VehicleShaderVariant *dest);
 }
-
-struct Vec4fOps : public Vec4f {
-    void SetWFromSelectMask();
-};
 
 struct UidTable {
     uint64_t m_entries[1];
@@ -366,7 +363,7 @@ void CVehicleSpecification::GetAttachmentPosition(Vec4f *outPos, uint32_t type, 
     for (; i < count; ++i) {
         if (m_modelNodes[i].type == type && subType == m_modelNodes[i].subType && -1 != m_modelNodes[i].attachmentIndex) {
             *outPos = m_attachmentData[m_modelNodes[i].attachmentIndex].position;
-            static_cast<Vec4fOps *>(outPos)->SetWFromSelectMask();
+            outPos->SetWFromSelectMask();
             return;
         }
     }
@@ -781,3 +778,9 @@ void VehicleLodSlot::RequestModel(int32_t model) {
         m_ageFrames = 0;
     }
 }
+
+uint32_t g_AiEvadeTypeTable[25] = { // 0x00F3EDD0
+    0, 2, 2, 2, 0, 1, 1, 1, 1, 0,
+    1, 1, 1, 2, 0, 0, 0, 0, 2, 2,
+    2, 2, 1, 1, 2
+};

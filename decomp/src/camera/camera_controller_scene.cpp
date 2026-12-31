@@ -407,3 +407,19 @@ CameraSceneManager *CameraSceneManager::ScalarDeletingDtor(uint32_t flags) {
     }
     return this;
 }
+
+// FUNCTION: DRIVER 0x005ACB70 SIZE 18
+void CameraSceneManager::SetParallelRemaining(uint32_t count) {
+    m_parallelRemaining = count;
+    m_parallelMaxDuration = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x005ACBE0 SIZE 13
+void CameraSceneManager::SetSceneDebugGraphics(bool8_t value) {
+    m_sceneDebugGraphics = value;
+}
+
+// FUNCTION: DRIVER 0x005ACC00 SIZE 13
+void CameraSceneManager::SetSyncToReplay(bool8_t value) {
+    m_syncToReplay = value;
+}

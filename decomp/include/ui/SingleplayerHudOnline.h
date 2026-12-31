@@ -2,6 +2,7 @@
 #define DSF_SPIKE_SINGLEPLAYER_HUD_ONLINE_H
 
 #define _HAS_EXCEPTIONS 0
+#include "vehicle/GameVehicleHandle.h"
 #include "common/dsf_base.h"
 #include "common/GameWorldCoordinator.h"
 #include "common/LocalPlayerCountService.h"
@@ -149,7 +150,7 @@ class ZapController {
 public:
     ~ZapController();
     bool8_t IsInZapOrTransitioning(int32_t playerIdx);
-    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    GameVehicleHandle GetTargetedGameVehicle(int32_t localId) const;
     void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
 
@@ -805,8 +806,11 @@ struct __declspec(align(8)) QpcTimer {
         int64_t start;
         memcpy(&start, &words, sizeof(start));
         int64_t delta = now.QuadPart - start;
-        static float s_qpcFreq = GetQpcFrequencyFloat();
-        return static_cast<float>(delta) / s_qpcFreq;
+        if (!(g_QpcFreqInitGuard & 1)) {
+            g_QpcFreqInitGuard |= 1;
+            g_QpcFreqFloat = GetQpcFrequencyFloat();
+        }
+        return static_cast<float>(delta) / g_QpcFreqFloat;
     }
 };
 

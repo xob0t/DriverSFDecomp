@@ -1,5 +1,8 @@
 #include "cutscene/CutsceneTrackCore.h"
 
+#pragma comment(linker, "/alternatename:??0CutsceneChannelBaseExtern@@QAE@XZ=??0CutsceneChannelBase@@QAE@XZ")
+#pragma comment(linker, "/alternatename:??1CutsceneChannelBaseExtern@@UAE@XZ=??1CutsceneChannelBase@@UAE@XZ")
+
 static __forceinline float ClampFloatRange(float v, float lo, float hi) {
     if (v > hi) {
         v = hi;
@@ -490,4 +493,73 @@ CutsceneTrackPtr CutsceneScene::FindPrimaryCameraTrack() {
         if (track->m_trackTypeId == 0 && track->m_isEvaluated) return track;
     }
     return CutsceneTrackPtr(0);
+}
+
+static __forceinline int32_t CutsceneMaxInt32(int32_t a, int32_t b) {
+    return (a > b) ? a : b;
+}
+
+// FUNCTION: DRIVER 0x0081E350
+void CutsceneScene::DecrementStallFrames(int32_t delta) {
+    m_stallFrames = CutsceneMaxInt32(m_stallFrames - delta, 0);
+}
+
+// FUNCTION: DRIVER 0x0081E580
+CutsceneActiveCameraTrackPtr CutsceneScene::FindActiveCameraTrack() {
+    for (uint32_t i = 0; i < m_trackCount; ++i) {
+        CutsceneTrackBase *track = m_tracks[i];
+        if (track->m_trackTypeId == 1) {
+            return static_cast<CutsceneActiveCameraTrack *>(track);
+        }
+    }
+    return CutsceneActiveCameraTrackPtr(0);
+}
+
+// FUNCTION: DRIVER 0x0081E5C0
+CutsceneTimeScaleTrackPtr CutsceneScene::FindTimeScaleTrack() {
+    for (uint32_t i = 0; i < m_trackCount; ++i) {
+        CutsceneTrackBase *track = m_tracks[i];
+        if (track->m_trackTypeId == 6) {
+            return static_cast<CutsceneTimeScaleTrack *>(track);
+        }
+    }
+    return CutsceneTimeScaleTrackPtr(0);
+}
+
+// FUNCTION: DRIVER 0x0081E600
+CutsceneMovieTrackPtr CutsceneScene::FindMovieTrack() {
+    for (uint32_t i = 0; i < m_trackCount; ++i) {
+        CutsceneTrackBase *track = m_tracks[i];
+        if (track->m_trackTypeId == 5) {
+            return static_cast<CutsceneMovieTrack *>(track);
+        }
+    }
+    return CutsceneMovieTrackPtr(0);
+}
+
+// FUNCTION: DRIVER 0x0081EC80
+void CutsceneScene::RequestVehicleLodModel(uint32_t modelId) {
+    if (modelId <= 0x130u && m_requestedVehicleLods.m_count < 2u) {
+        m_requestedVehicleLods.push_back(modelId);
+    }
+}
+
+// FUNCTION: DRIVER 0x0081ECC0
+void CutsceneScene::AddSpoolCentreTrackUid(int32_t trackUid) {
+    if (trackUid != 0 && m_spoolCentreTrackUids.m_count < 2u) {
+        m_spoolCentreTrackUids.push_back(trackUid);
+    }
+}
+
+// FUNCTION: DRIVER 0x0081EF00
+bool CutsceneScene::IsCharacterUpgraded(uint16_t charId) {
+    CutsceneUpgradeLink *end = &m_activeCharUpgrades.sentinel;
+    CutsceneUpgradeLink *it = m_activeCharUpgrades.sentinel.next;
+    while (it != end) {
+        if (static_cast<CutsceneUpgradeNode *>(it)->value == charId) {
+            break;
+        }
+        it = it->next;
+    }
+    return it != end;
 }

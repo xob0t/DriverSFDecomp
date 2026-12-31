@@ -1,4 +1,5 @@
 #include "audio/Sim120HzAudioBridge.h"
+#include "common/QpcFrequency.h"
 #include <stddef.h>
 
 // Static offset checks
@@ -110,8 +111,11 @@ static __forceinline float QueryQpcFreqFloat() {
 }
 
 static __forceinline float QpcTicksToSeconds(QpcTimestamp ts) {
-    static float s_qpcFreq = QueryQpcFreqFloat();
-    return static_cast<float>(ts.m_ticks) / s_qpcFreq;
+    if (!(g_QpcFreqInitGuard & 1)) {
+        g_QpcFreqInitGuard |= 1;
+        g_QpcFreqFloat = QueryQpcFreqFloat();
+    }
+    return static_cast<float>(ts.m_ticks) / g_QpcFreqFloat;
 }
 
 // FUNCTION: DRIVER 0x0053A740

@@ -3,8 +3,8 @@
 
 #include "dsf_decomp.h"
 
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 // Shared global-namespace class-factory smart pointer preserving VC9 COMDAT mangling.
 template <typename T>
@@ -23,7 +23,7 @@ public:
 
     void Release() {
         T *obj = m_ptr;
-        int32_t classId = ClassFactory_ClassOf(obj);
+        uint32_t classId = ClassFactory_ClassOf(obj);
         if (classId != 0x5B) {
             obj->~T();
             ClassFactory_FreeObject(classId, obj);

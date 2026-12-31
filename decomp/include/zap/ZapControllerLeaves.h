@@ -28,7 +28,7 @@ class PlayerZapController {
 public:
     uint32_t m_raw[0xEE4 / 4];
 
-    WeakHandle<GameVehicle> GetTargetedVehicle() const;
+    GameVehicleHandle GetTargetedVehicle() const;
     void InjectAutoPilotInput(float panY, float panX, bool8_t actionPressed);
     bool IsInZapOrTransitioning() const;
 };
@@ -38,7 +38,7 @@ public:
     PlayerZapController m_players[2]; // +0x0000 (stride 0xEE4)
 
     bool8_t IsInZapOrTransitioning(int32_t playerIdx);
-    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    GameVehicleHandle GetTargetedGameVehicle(int32_t localId) const;
     void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
 

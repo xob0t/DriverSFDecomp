@@ -2,6 +2,7 @@
 #define DSF_SPIKE_TRAFFIC_ROAD_SELECTOR_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/RoadAtlas.h"
 #include <stddef.h>
 #include <string.h>
 #include <float.h>
@@ -19,8 +20,9 @@
 
 #define DSF_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]
 
+extern void __cdecl GameAllocator_Free(void *ptr);
+
 extern "C" {
-    void __cdecl GameAllocator_Free(void *ptr);
     void __stdcall Array_CopyConstructRange(void *dst, const void *src, uint32_t elemSize, int32_t count, void *copyCtor);
 }
 
@@ -49,18 +51,6 @@ class CivilianTrafficManager;
 
 struct RoadAtlasTrafficSetEntry;
 
-struct TrafficSettingsTable {
-    uint32_t               m_pad_00;          // +0x00
-    RoadSegment           *m_roadSegments;    // +0x04
-    uint8_t                m_pad_08[0x84];    // +0x08
-    const RoadLane *m_lanes;           // +0x8C
-    uint8_t                m_pad_90[0x94];    // +0x90
-    uint16_t              *m_trafficModelIds; // +0x124
-
-    RoadAtlasTrafficSetEntry *FindTrafficSet(uint32_t setHash);
-};
-
-extern TrafficSettingsTable *g_TrafficSettingsTable;
 
 #include "minimap/TrafficTypes.h"
 
@@ -790,7 +780,7 @@ DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_surfaceType
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_leftHeight4cm) == 0xA, RoadCrossSectionStrip_m_leftHeight4cm);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_rightHeight4cm) == 0xB, RoadCrossSectionStrip_m_rightHeight4cm);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(RoadCrossSectionStrip, m_flags) == 0xE, RoadCrossSectionStrip_m_flags);
-DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_roadSegments) == 0x4, TrafficSettingsTable_m_roadSegments);
+DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_roads) == 0x4, TrafficSettingsTable_m_roads);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(GameVehicle, m_vftable) == 0, GameVehicle_m_vftable);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(GameVehicle, m_hideReasonMask) == 0x5D8, GameVehicle_m_hideReasonMask);
 DSF_TRAFFIC_ROAD_SEL_STATIC_ASSERT(offsetof(KeyedMap16, m_poolFreeHead) == 0, KeyedMap16_m_poolFreeHead);

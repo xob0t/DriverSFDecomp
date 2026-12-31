@@ -515,3 +515,6 @@ void VehicleCarrierCallbackMgr::SetUnlinkLuaCallback(int32_t luaRef) {
         m_luaUnlinkCallbackRef = luaL_ref(g_lua_State, -10000);
     }
 }
+
+// PC 1.04 initial values in .data.
+bool8_t g_TrajectoryUseCubicTangent = 1; // 0x00F3FCB0

@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_MENU_CONTROLLER_OPS_H
 #define DSF_SPIKE_MENU_CONTROLLER_OPS_H
 
+#include "render/ResourceManagerService.h"
 #include "render/ResourcePendingRefCount.h"
 #include "common/dsf_base.h"
 #include "ui/MenuScreen.h"
@@ -20,7 +21,6 @@ class TextureManager;
 class PlatformHost;
 class UplayManager;
 class FrontendOverlayManager;
-class ResourceManager;
 
 class MmDkIResBase;
 class MmDkCResText;
@@ -58,7 +58,6 @@ struct TextureInfo {
 // =========================================================================
 
 extern Engine          *g_Engine;
-extern ResourceManager  g_ResourceManager;
 extern PendingUidPair   g_ResourceManager_PendingUids[];
 extern void            *g_ResourceManager_PendingPtrs[];
 
@@ -112,11 +111,6 @@ public:
         uint32_t bit = 1u << layer;
         return (m_inputBlockLayerMask & ((0u - bit) ^ bit)) != 0;
     }
-};
-
-class ResourceManager {
-public:
-    void UnregisterRef(void *uidPtr);
 };
 
 #include "common/ServiceSlotRef.h"

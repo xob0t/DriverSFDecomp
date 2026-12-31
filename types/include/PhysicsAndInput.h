@@ -57,7 +57,9 @@ typedef struct dsf_VehicleDynamics {
     ptr32_t vehicle_spec;            /* +0x1270 dsf_VehicleSpec* */
     uint8_t _pad_1274[0xB8];
     ptr32_t havok_rigid_body;        /* +0x132C hkpRigidBody* */
-    uint8_t _pad_1330[0xA0];
+    uint8_t _pad_1330[0x10];
+    float   substep_accum_dt;         /* +0x1340 */
+    uint8_t _pad_1344[0x8C];
     float   barrel_roll_sign;        /* +0x13D0 */
 } dsf_VehicleDynamics;
 
@@ -77,13 +79,16 @@ typedef struct dsf_PhysicsVehicle {
     ptr32_t   detachable_part_indices;          /* +0x0AD4 */
     uint8_t   _pad_0AD8[0x08];
     uint32_t  detachable_part_count;            /* +0x0AE0 */
-    uint8_t   _pad_0AE4[0x08];
+    uint8_t   _pad_0AE4[0x04];
+    ptr32_t   handling_and_variant_spec;        /* +0x0AE8 */
     uint32_t  dynamic_flags;                    /* +0x0AEC Audit A3-002: copied from GameVehicle+0x548 */
     uint8_t   _pad_0AF0[0x10];
     dsf_vec4f fx_impact_param_vec;              /* +0x0B00 */
     uint8_t   _pad_0B10[0xF4];
     ptr32_t   deform_panel_states;              /* +0x0C04 */
-    uint8_t   _pad_0C08[0x4A];
+    uint8_t   _pad_0C08[0x20];
+    float     boost_params[9];                  /* +0x0C28 */
+    uint8_t   _pad_0C4C[0x06];
     bool8_t   panel2_is_open;                   /* +0x0C52 */
     uint8_t   _pad_0C53;
     bool8_t   panel2_requested_state;           /* +0x0C54 */
@@ -106,7 +111,10 @@ typedef struct dsf_PhysicsVehicle {
     float     normalized_damage;                /* +0x11C8 Wave D3 tu26_part3: 0..1 damage (0x0087EDE0/0x00881A00) */
     float     last_deform_damage;               /* +0x11CC Wave D3 tu26_part3: -1.0f init, 1% delta gate (0x00886370) */
     float     dirt_value;                       /* +0x11D0 Audit C2-10: float dirt synced with GameVehicle+0x520 */
-    uint8_t   _pad_11D4[0x5A];
+    uint8_t   _pad_11D4[0x04];
+    uint32_t  special_part_indices[5];          /* +0x11D8 */
+    float     front_engine_damage;              /* +0x11EC */
+    uint8_t   _pad_11F0[0x3E];
     bool8_t   skip_wheel_slot_init;             /* +0x122E */
     uint8_t   _pad_122F[0x7C];
     bool8_t   is_player_controlled;             /* +0x12AB */
@@ -123,9 +131,14 @@ typedef struct dsf_PhysicsVehicle {
     uint8_t   _pad_1395[0x03];
 } dsf_PhysicsVehicle;
 
+typedef struct dsf_ListNode {
+    ptr32_t prev; /* +0x00 */
+    ptr32_t next; /* +0x04 */
+} dsf_ListNode;
+
 /* Collision event payload dispatched to PhysicsVehicle_OnCollisionResponse (0x00886370) */
 typedef struct dsf_VehicleCollisionEvent {
-    uint8_t   _pad_000[0x08];
+    dsf_ListNode link;                  /* +0x000 intrusive pool node */
     ptr32_t   primary_vehicle;          /* +0x008 dsf_PhysicsVehicle* */
     ptr32_t   other_vehicle;            /* +0x00C dsf_PhysicsVehicle* */
     uint8_t   _pad_010[0x10];
@@ -151,11 +164,6 @@ typedef struct dsf_VehicleCollisionEvent {
     bool8_t   is_active_collision;      /* +0x380 */
     uint8_t   _pad_381[0x03];
 } dsf_VehicleCollisionEvent;
-
-typedef struct dsf_ListNode {
-    ptr32_t prev; /* +0x00 */
-    ptr32_t next; /* +0x04 */
-} dsf_ListNode;
 
 /* CollisionCallbackMgr at Engine+0x3CC (0x0062D4B0 / 0x0062D5D0) */
 typedef struct dsf_CollisionCallbackMgr {
@@ -323,15 +331,22 @@ DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, wheels_in_contact_count) == 0xDB
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, loaded_wheels_count) == 0xDB8, "VehicleDynamics::loaded_wheels_count");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, vehicle_spec) == 0x1270, "VehicleDynamics::vehicle_spec");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, havok_rigid_body) == 0x132C, "VehicleDynamics::havok_rigid_body");
+DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, substep_accum_dt) == 0x1340, "VehicleDynamics::substep_accum_dt");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleDynamics, barrel_roll_sign) == 0x13D0, "VehicleDynamics::barrel_roll_sign");
 DSF_STATIC_ASSERT(sizeof(dsf_VehicleDynamics) == 0x13D4, "dsf_VehicleDynamics size");
+DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, handling_and_variant_spec) == 0xAE8, "PhysicsVehicle::handling_and_variant_spec");
+DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, special_part_indices) == 0x11D8, "PhysicsVehicle::special_part_indices");
+DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, front_engine_damage) == 0x11EC, "PhysicsVehicle::front_engine_damage");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, dynamic_flags) == 0x0AEC, "PhysicsVehicle::dynamic_flags");
+DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, boost_params) == 0x0C28, "PhysicsVehicle::boost_params");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, vehicle_dynamics) == 0x1150, "PhysicsVehicle::vehicle_dynamics");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, active_collision_tier) == 0x1198, "PhysicsVehicle::active_collision_tier");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, dirt_value) == 0x11D0, "PhysicsVehicle::dirt_value");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, motion_mode) == 0x12BC, "PhysicsVehicle::motion_mode");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, player_glow_enabled) == 0x1324, "PhysicsVehicle::player_glow_enabled");
 DSF_STATIC_ASSERT(offsetof(dsf_PhysicsVehicle, landing_dust_active) == 0x1394, "PhysicsVehicle::landing_dust_active");
+DSF_STATIC_ASSERT(sizeof(dsf_ListNode) == 8, "ListNode size");
+DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, link) == 0, "VehicleCollisionEvent::link");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, normal_impulse) == 0x2C, "VehicleCollisionEvent::normal_impulse");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, zone_impulses) == 0x338, "VehicleCollisionEvent::zone_impulses");
 DSF_STATIC_ASSERT(offsetof(dsf_VehicleCollisionEvent, is_active_collision) == 0x380, "VehicleCollisionEvent::is_active_collision");

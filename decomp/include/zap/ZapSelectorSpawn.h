@@ -115,6 +115,14 @@ public:
     ZapCamera                *m_zapCamera;         // +0xEDC
     uint8_t                   m_pad_EE0[0x04];     // +0xEE0..+0xEE3 (PC 1.04 sizeof == 0xEE4)
 
+    float GetZapSelectionRadius() const;
+    void SetZapSelectionRadius(float value);
+    float GetZapSelectionReleaseRadius() const;
+    void SetZapSelectionReleaseRadius(float value);
+    float GetZapSelectionRadiusHigherZap() const;
+    void SetZapSelectionRadiusHigherZap(float value);
+    float GetZapSelectionReleaseRadiusHigherZap() const;
+    void SetZapSelectionReleaseRadiusHigherZap(float value);
     ZapCamera *GetZapCamera() const { return m_zapCamera; }
 };
 
@@ -174,12 +182,14 @@ public:
 
 extern lua_State *g_lua_State;
 
-extern void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
-extern void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
-extern void __cdecl lua_pushstring(lua_State *L, const char *s);
+extern "C" {
+void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
+void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
+void __cdecl lua_pushstring(lua_State *L, const char *s);
+void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+}
 extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandle gv);
 extern void __cdecl lua_rawset(lua_State *L, int32_t idx);
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 
 struct VehicleListIter {

@@ -38,27 +38,28 @@ enum {
 // External globals
 extern Engine    *g_Engine;
 extern lua_State *g_lua_State;
-extern uint32_t   g_InvalidPropHandleLo;
-extern uint32_t   g_InvalidPropHandleHi;
+#include "world/RuntimePropHandle.h"
 
 // External engine / runtime / Lua functions
 extern Engine * __cdecl Engine_GetSingleton();
 extern void * __cdecl ClassFactory_MakeObject(void *outObj, uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void * __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl Gebi_PostLoadNotify();
 
-extern void __cdecl lua_pushnumber(lua_State *L, float n);
-extern void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
-extern void __cdecl lua_pushstring(lua_State *L, const char *s);
-extern void __cdecl lua_settable(lua_State *L, int32_t idx);
-extern void __cdecl lua_setfield(lua_State *L, int32_t idx, const char *k);
-extern void __cdecl lua_settop(lua_State *L, int32_t idx);
-extern void __cdecl lua_rawgeti(lua_State *L, int32_t idx, int32_t n);
-extern int32_t __cdecl lua_rawequal(lua_State *L, int32_t idx1, int32_t idx2);
-extern int32_t __cdecl luaL_ref(lua_State *L, int32_t t);
-extern void __cdecl luaL_unref(lua_State *L, int32_t t, int32_t ref);
+extern "C" {
+void __cdecl lua_pushnumber(lua_State *L, float n);
+void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
+void __cdecl lua_pushstring(lua_State *L, const char *s);
+void __cdecl lua_settable(lua_State *L, int32_t idx);
+void __cdecl lua_setfield(lua_State *L, int32_t idx, const char *k);
+void __cdecl lua_settop(lua_State *L, int32_t idx);
+void __cdecl lua_rawgeti(lua_State *L, int32_t idx, int32_t n);
+int32_t __cdecl lua_equal(lua_State *L, int32_t idx1, int32_t idx2);
+int32_t __cdecl luaL_ref(lua_State *L, int32_t t);
+void __cdecl luaL_unref(lua_State *L, int32_t t, int32_t ref);
+}
 
 // Service proxy / slot helpers
 template <typename T>
@@ -158,7 +159,7 @@ public:
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void UnloadAndDispatchRemove();
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType();
 };
 
@@ -181,7 +182,7 @@ public:
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void UnloadAndDispatchRemove();
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType();
 };
 

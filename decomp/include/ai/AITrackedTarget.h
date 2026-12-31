@@ -26,6 +26,12 @@ struct AIRoadHandle {
     uint16_t     HasFlagBit8() const;
     uint16_t     HasFlagBit10() const;
     uint16_t     HasFlagBit2() const;
+    uint8_t GetLaneStripCount() const;
+    bool EqualsRoadSegment(const RoadSegment *segment) const;
+    uint32_t IsDividedRoad() const;
+    // Lane queries require a valid segment and a side of 0 or 1.
+    uint8_t GetSideLaneCount(uint32_t side) const;
+    uint32_t GetTotalLaneCount() const;
     bool         HasSameCarriageway(const AIRoadHandle *other) const;
 };
 

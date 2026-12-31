@@ -6,9 +6,14 @@
 #include <new>
 #include <stddef.h>
 
+#include "vehicle/VehicleCollisionEvent.h"
+
 class VehicleCollisionConfigMgr {
 public:
-    uint8_t  m_pad_00[0x7090];
+    ~VehicleCollisionConfigMgr();
+    VehicleCollisionEvent m_eventPool[32];
+    ListNode m_freeEventList;
+    ListNode m_activeEventQueue;
     float    m_roleImpulseMatrix[24][24]; // +0x7090..+0x798F
     float    m_roleDamageMatrix[24][24];  // +0x7990..+0x828F
     void    *m_eventListeners[2];         // +0x8290..+0x8297 (matches symbols/fields.jsonl:8317)
@@ -40,6 +45,10 @@ DSF_VEH_COLLISION_CFG_STATIC_ASSERT(offsetof(VehicleCollisionConfigMgr, m_damage
 DSF_VEH_COLLISION_CFG_STATIC_ASSERT(offsetof(VehicleCollisionConfigMgr, m_secondaryDamageScale) == 0x8304, VehicleCollisionConfigMgr_m_secondaryDamageScale);
 DSF_VEH_COLLISION_CFG_STATIC_ASSERT(offsetof(VehicleCollisionConfigMgr, m_kneeScaled) == 0x830C, VehicleCollisionConfigMgr_m_kneeScaled);
 DSF_VEH_COLLISION_CFG_STATIC_ASSERT(sizeof(VehicleCollisionConfigMgr) == 0x8314, VehicleCollisionConfigMgr_size);
+DSF_VEH_COLLISION_CFG_STATIC_ASSERT(sizeof(ListNode) == 8, collision_link_size);
+DSF_VEH_COLLISION_CFG_STATIC_ASSERT(sizeof(VehicleCollisionEvent) == 0x384, collision_event_size);
+DSF_VEH_COLLISION_CFG_STATIC_ASSERT(offsetof(VehicleCollisionConfigMgr, m_freeEventList) == 0x7080, collision_free);
+DSF_VEH_COLLISION_CFG_STATIC_ASSERT(offsetof(VehicleCollisionConfigMgr, m_activeEventQueue) == 0x7088, collision_active);
 #undef DSF_VEH_COLLISION_CFG_STATIC_ASSERT
 
 #endif // DSF_DECOMP_VEHICLE_COLLISION_CONFIG_H

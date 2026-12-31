@@ -17,9 +17,7 @@ struct TrafficSlotSearchFilter;
 struct TrafficSpawnCandidateList;
 
 // As in TrafficVehiclePool.h, keep the selector's class declaration for VC9.
-#ifndef DSF_SPIKE_TRAFFIC_ROAD_SELECTOR_H
-struct TrafficVehicle;
-#endif
+class TrafficVehicle;
 
 // TrafficRoad embeds five lanes before m_roadSegment at +0x27EC.
 // The separate TrafficLaneTrackPool uses a shorter stride.

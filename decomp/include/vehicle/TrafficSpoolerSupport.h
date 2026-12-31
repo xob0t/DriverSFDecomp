@@ -72,6 +72,8 @@ public:
     void    LockVehicle(int32_t modelId, bool locked);
     void    SetVehicleAge(int32_t modelId, int32_t ageFrames);
     bool    IsVehicleLoaded(int32_t modelId) const;
+    bool IsInteriorLoaded(int32_t modelId) const;
+    bool IsExteriorLoaded(int32_t modelId) const;
     int32_t GetSlotRequestedModel(uint32_t slotIdx) const;
     int32_t GetSlotAge(uint32_t slotIdx) const;
     bool8_t IsSlotLocked(uint32_t slotIdx) const;
@@ -96,5 +98,13 @@ void __cdecl QuadBatcher_FillQuads(
     QuadBatcherEntry *dstFirst,
     QuadBatcherEntry *dstLast);
 
+struct VehicleLauncherItem : IVehicleDeletionListener {
+    uint8_t pad04[0x1C];
+    GameVehicle *target_vehicle;
+
+    void UnregisterTargetListener();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleLauncherItem, target_vehicle) == 0x20, launcher_target);
 
 #endif // DSF_VEHICLE_TRAFFIC_SPOOLER_SUPPORT_H

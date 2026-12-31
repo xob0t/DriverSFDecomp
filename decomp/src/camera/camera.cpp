@@ -1,3 +1,5 @@
+#include <algorithm>
+#include "camera/HeliCamBehavior.h"
 #include "camera/CameraActionLeaves.h"
 #include "camera/CameraSystem.h"
 
@@ -484,4 +486,229 @@ void CameraEffectNitro::Stop(CameraEffectArgs) {
 // FUNCTION: DRIVER 0x005D0DA0
 void CameraEffectRam::Stop(CameraEffectArgs) {
     m_isStopping = 1;
+}
+
+// FUNCTION: DRIVER 0x005D47C0 SIZE 10
+void CameraSceneAction::SetFlag5A(bool8_t value) {
+    m_flag5a = value;
+}
+
+// FUNCTION: DRIVER 0x005C6870
+bool8_t ICamTarget::IsActive() const {
+    return m_isActive;
+}
+
+// FUNCTION: DRIVER 0x005C68A0
+int32_t ICamTarget::GetKind() const {
+    return m_targetKind;
+}
+
+// FUNCTION: DRIVER 0x005D0DB0
+bool8_t CameraEffectRam::IsFinished() const {
+    return m_isFinished;
+}
+
+// FUNCTION: DRIVER 0x005BB160 SIZE 30
+void IntelligentCamera::SignalMode5() {
+    if (m_activeEventMode == 5) {
+        m_queueFlag403c = 1;
+        m_eventFlag40a5 = 1;
+        m_eventFlag40a3 = 1;
+    }
+}
+
+// FUNCTION: DRIVER 0x005AB5D0 SIZE 7
+float Camera::GetMinimumFov() const {
+    return 0.7853981852531433f;
+}
+
+// FUNCTION: DRIVER 0x005AB5E0 SIZE 7
+float Camera::GetMaximumFov() const {
+    return 1.5707963705062866f;
+}
+
+// FUNCTION: DRIVER 0x005AB5F0 SIZE 7
+float Camera::GetFovSlot11() const {
+    return -1.0f;
+}
+
+// FUNCTION: DRIVER 0x005B5A70 SIZE 7
+float BaseCamera::GetMinimumFov() const {
+    return m_defaultAngleQuarterPi;
+}
+
+// FUNCTION: DRIVER 0x005B5A80 SIZE 7
+float BaseCamera::GetMaximumFov() const {
+    return m_defaultAngleHalfPi;
+}
+
+float g_ICamFovMin_Normal = 0.1745329350233078f;
+
+// FUNCTION: DRIVER 0x005BEF70 SIZE 7
+float IntelligentCamera::GetMinimumFov() const {
+    return g_ICamFovMin_Normal;
+}
+
+float g_ICamFovMax_Normal = 1.5707963705062866f;
+
+// FUNCTION: DRIVER 0x005BEF80 SIZE 7
+float IntelligentCamera::GetMaximumFov() const {
+    return g_ICamFovMax_Normal;
+}
+
+// FUNCTION: DRIVER 0x005C6860 SIZE 11
+bool ICamTarget::Reset(uint32_t) {
+    m_isActive = 0;
+    m_listenerRegistered = 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005CB020 SIZE 0x1A
+Mat44f *HeliCamBehavior::GetCachedFlightMatrix(Mat44f *out) const {
+    *out = m_cachedFlightMatrix;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x005CB6F0 SIZE 0x2A
+void HeliCamBehavior::SetWobbleMax(const Vec4f *value) {
+    m_wobbleMax = *value;
+}
+
+// FUNCTION: DRIVER 0x005CB790 SIZE 0x11
+void HeliCamBehavior::SetCameraCatchupFactor(float value) {
+    m_transformLerpFilter.m_catchupFactor = value;
+}
+
+// FUNCTION: DRIVER 0x005C6830 SIZE 30
+void ICamTarget::SetCustomForward(const Vec4f *direction) {
+    m_customForward = *direction;
+}
+
+// FUNCTION: DRIVER 0x005AED60 SIZE 82
+void CameraEffectSystem::AddListener(CameraEffectCompletionListener *listener) {
+    if (listener && std::find(m_listeners.Begin(), m_listeners.End(), listener) == m_listeners.End()
+            && m_listeners.m_size < 4) {
+        m_listeners.PushBack(listener);
+    }
+}
+
+// FUNCTION: DRIVER 0x005AEDC0 SIZE 89
+void CameraEffectSystem::RemoveListener(CameraEffectCompletionListener *listener) {
+    CameraEffectCompletionListener **it = std::find(m_listeners.Begin(), m_listeners.End(), listener);
+    if (it != m_listeners.End()) {
+        m_listeners.Erase(it);
+    }
+}
+
+// FUNCTION: DRIVER 0x005C60F0
+void ICamShotCandidateBank::ResetCursors() {
+    fixed_pool.cursor = 0;
+    vehicle_pool.cursor = 0;
+    road_pool.m_cursor = 0;
+    round_robin_pool_index = 0;
+}
+
+// FUNCTION: DRIVER 0x005C64F0
+void ICamShotCandidateBank::ClearAll() {
+    road_pool.m_count = 0;
+    road_pool.m_cursor = 0;
+    vehicle_pool.count = 0;
+    vehicle_pool.cursor = 0;
+    fixed_pool.count = 0;
+    fixed_pool.cursor = 0;
+}
+
+// FUNCTION: DRIVER 0x005BA560
+void SphericalCamera::SetDamping(float value) {
+    m_damping = value;
+}
+
+// FUNCTION: DRIVER 0x005C63E0
+void ICamVehicleCandidatePool::Push(GameVehicle *vehicle, Vec4f position, float time) {
+    if (count != 32) {
+        vehicles[count++] = vehicle;
+        lastQueryPosition = position;
+        lastQueryTime = time;
+    }
+}
+
+// FUNCTION: DRIVER 0x005AF030
+ListenerNotifyBinder __cdecl CameraEffectListener_ForEachNotify(
+    void **first,
+    void **last,
+    ListenerNotifyBinder binder) {
+    for (; first != last; ++first) {
+        binder.m_fn(*first, binder.m_effectType);
+    }
+    return binder;
+}
+
+// FUNCTION: DRIVER 0x005BE7C0
+float __cdecl Math_Clamp01(float value) {
+    float r = (value > 1.0f) ? 1.0f : value;
+    return (r < 0.0f) ? 0.0f : r;
+}
+
+// FUNCTION: DRIVER 0x005BE800
+float ICamCandidateQueue::GetTopScore() const {
+    return (m_count == 0) ? -1.0f : m_entries[0].m_qualityScore;
+}
+
+// FUNCTION: DRIVER 0x005BF2C0
+void ICamShake::AddImpactShake(float deltaAmplitude, float period) {
+    float *params = m_ch2ImpactParams;
+    params[0] = params[0] + deltaAmplitude;
+    params[1] = period;
+}
+
+// FUNCTION: DRIVER 0x005C6880
+Vec4f ICamTarget::GetPredictedPosition() const {
+    return m_predictedPosition;
+}
+
+// FUNCTION: DRIVER 0x005C70F0
+dsf::ObjectHandle<GameVehicle> ICamTarget::GetVehicle() const {
+    dsf::ObjectHandle<GameVehicle> result(0);
+    if (m_targetKind == 0) {
+        result.ptr = m_vehicle;
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x005D02A0
+CameraEffectPullBack::CameraEffectPullBack()
+    : m_param0(0.0f)
+    , m_pullbackDistance(0.0f)
+    , m_behaviourScale(0.0f)
+    , m_isActive(0)
+    , m_isFinished(0) {
+}
+
+// FUNCTION: DRIVER 0x005D02F0
+void CameraEffectPullBack::UpdateParams(CameraEffectParams params) {
+    m_param0 = params.m_param0;
+    m_pullbackDistance = params.m_param1;
+}
+
+// FUNCTION: DRIVER 0x005D0EF0
+void CameraEffectRam::UpdateParams(CameraEffectParams params) {
+    if (params.m_param0 != -3.4028234663852886e+38f) {
+        m_chargeRatio = params.m_param0;
+        m_impactStrength = params.m_param1;
+    }
+    if (params.m_stateOrMode != 5) {
+        m_ramPhase = params.m_stateOrMode;
+    }
+}
+
+// FUNCTION: DRIVER 0x005D6E40
+void __cdecl ShiftRenderFlags_ApplyOverride(bool8_t *flag, int32_t overrideMode) {
+    switch (overrideMode) {
+    case 1:
+        *flag = 1;
+        break;
+    case 2:
+        *flag = 0;
+        break;
+    }
 }

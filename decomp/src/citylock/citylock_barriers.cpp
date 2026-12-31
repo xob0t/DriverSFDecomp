@@ -299,9 +299,9 @@ void CityLockBarrierBuilder::ProcessRoadSectionsRange(RoadChunk *chunk, RoadSpli
 // FUNCTION: DRIVER 0x007D3630
 void CityLockBarrierBuilder::GenerateFromRoadNetwork() {
     Reset();
-    RoadNetworkTable *tbl = g_TrafficSettingsTable;
-    RoadChunk *chunk = tbl->m_chunks;
-    uint32_t count = tbl->m_chunkCount;
+    const RoadAtlas *tbl = g_TrafficSettingsTable;
+    RoadSegment *chunk = tbl->m_roads;
+    uint32_t count = tbl->m_roadCount;
     for (uint32_t i = 0; i < count; ++i) {
         TestRoadChunkCrossing(chunk);
         ++chunk;
@@ -693,4 +693,23 @@ void __cdecl LaneIntervalSort_MedianOfNine(
     } else {
         LaneIntervalSort_Median3(first, mid, last);
     }
+}
+
+// PC 1.04 initial values in .data.
+uint32_t g_ShaderParam_CityLockMaskTexture = 0x5F317DF2u; // 0x00F4017C
+uint32_t g_ShaderConstId_CityLockOverlayStyle = 0x6FB1BEB4u; // 0x00F40180
+
+// FUNCTION: DRIVER 0x007FD850
+GameVehicle **FelonyChase::GetTargetVehiclePtr() {
+    return &m_targetVehicle;
+}
+
+// FUNCTION: DRIVER 0x007FD860 SIZE 0x7
+int32_t FelonyChase::GetChaserCount() const {
+    return m_chaserCount;
+}
+
+// FUNCTION: DRIVER 0x007FD840 SIZE 7
+FelonyChaseChaser *FelonyChase::GetChasers() {
+    return m_chasers;
 }

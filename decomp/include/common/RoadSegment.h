@@ -7,14 +7,17 @@
 struct ZeroVec4;
 struct RoadEndpointLink;
 struct RoadJunctionLink;
+struct RoadJunctionArm;
+struct RoadOverlapLink;
+struct RoadPavement;
+struct RoadRamp;
 class RoadLane;
 struct RoadSampleHint;
 struct RoadSplineSpan;
 struct RoadSplineSpanCache;
 
 // The atlas and traffic tables index contiguous 0x34-byte road segments.
-class RoadSegment {
-public:
+struct RoadChunk {
     float    m_totalLength;           // +0x00
     uint16_t m_adjLinkStart[2];       // +0x04
     uint16_t m_juncLinkStart[2];      // +0x08
@@ -38,9 +41,29 @@ public:
     uint16_t m_firstOverlapLinkIdx;   // +0x30
     uint16_t m_overlapLinkCount;      // +0x32
 
+};
+
+class RoadSegment : public RoadChunk {
+public:
     __forceinline bool8_t IsTunnel() const {
         return static_cast<bool8_t>((m_flags >> 1) & 1);
     }
+    // End and direction are the two atlas indices, 0 and 1.
+    const RoadSplineSpan * GetFirstSplineSection() const;
+    RoadEndpointLink * GetAdjacentLinksBegin(int32_t end);
+    const RoadEndpointLink * GetAdjacentLinksBegin(int32_t end) const;
+    const RoadEndpointLink * GetAdjacentLinksEnd(int32_t end) const;
+    RoadJunctionLink * GetJunctionLinksBegin(int32_t end);
+    const RoadJunctionLink * GetJunctionLinksBegin(int32_t end) const;
+    const RoadJunctionLink * GetJunctionLinksEnd(int32_t end) const;
+    RoadLane * GetLanesBegin(int32_t direction) const;
+    RoadLane * GetLane(int32_t direction, uint8_t index) const;
+    RoadPavement * GetSidewalkLanesBegin() const;
+    RoadPavement * GetSidewalkLane(uint8_t index) const;
+    RoadRamp * GetRamp(int16_t index) const;
+    RoadOverlapLink * GetOverlapLink(int32_t index) const;
+    uint16_t GetOverlapLinkCount() const;
+    uint32_t GetNameOffset() const;
     uint8_t GetAdjacentLinkCount(int32_t endIdx) const;
     RoadEndpointLink *GetAdjacentLink(int32_t endIdx, uint8_t idx) const;
     uint8_t GetJunctionLinkCount(int32_t endIdx) const;
@@ -70,12 +93,19 @@ struct RoadEndpointLink {
 struct RoadJunctionLink {
     uint16_t m_packedRoadId; // +0x00
     uint16_t m_extra;        // +0x02
+
+    void SetSegmentTable(uint32_t baseOffset, RoadSegment *roads);
 };
 
 struct RoadJunction {
     uint8_t m_pad00[4];
     uint16_t m_armStartIndex;
     uint16_t m_armCount;
+
+    void SetArmTable(RoadJunctionArm *arms);
+    RoadJunctionArm * GetArm(uint16_t index);
+    RoadJunctionArm *FindArmForRoad(const RoadSegment *road);
+    uint16_t FindArmIndexForRoad(const RoadSegment *road);
 };
 
 extern RoadSegment *g_RoadSegmentTable;
@@ -99,6 +129,13 @@ ROAD_SEGMENT_STATIC_ASSERT(sizeof(RoadJunctionLink) == 4, assert_junction_link_s
 ROAD_SEGMENT_STATIC_ASSERT(sizeof(RoadJunction) == 8, assert_junction_size);
 ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadJunction, m_armStartIndex) == 4, assert_junction_arm_start);
 ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadJunction, m_armCount) == 6, assert_junction_arm_count);
+ROAD_SEGMENT_STATIC_ASSERT(sizeof(RoadChunk) == 0x34, assert_chunk_size);
+ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadSegment, m_firstSidewalkLaneIdx) == 0x1A, RoadSegment_m_firstSidewalkLaneIdx);
+ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadSegment, m_adjLinkCount) == 0x1E, RoadSegment_m_adjLinkCount);
+ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadSegment, m_juncLinkCount) == 0x20, RoadSegment_m_juncLinkCount);
+ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadSegment, m_firstRampIdx) == 0x2C, RoadSegment_m_firstRampIdx);
+ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadSegment, m_firstOverlapLinkIdx) == 0x30, RoadSegment_m_firstOverlapLinkIdx);
+ROAD_SEGMENT_STATIC_ASSERT(offsetof(RoadSegment, m_overlapLinkCount) == 0x32, RoadSegment_m_overlapLinkCount);
 #undef ROAD_SEGMENT_STATIC_ASSERT
 
 #endif // DSF_DECOMP_COMMON_ROAD_SEGMENT_H

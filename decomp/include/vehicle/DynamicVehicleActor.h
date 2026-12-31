@@ -4,6 +4,8 @@
 #include "dsf_decomp.h"
 #include <stddef.h>
 
+#include "vehicle/VehicleDynamicsHandle.h"
+
 class GameVehicle;
 class PhysicsVehicle;
 class OccupantAnimController;
@@ -24,6 +26,9 @@ public:
     uint8_t m_pad_56;
     bool    m_splineStoppedFlag;   // +0x57
 
+    __declspec(noinline) void ConfigureBoostParams(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9);
+    VehicleDynamicsHandle GetVehicleDynamicsConst() const;
     void ClearStuckTimer() {
         m_stuckTrackingActive = 0;
         m_stuckTimer = 0.0f;
@@ -49,6 +54,7 @@ public:
     void SetAngularVelocity(Vec4f angVel);
     void SetLinearVelocity(Vec4f vel);
     float GetHeading() const;
+    uint32_t GetWheelsOnMovingBodyCount() const;
     float GetDamage() const;
     void DowngradeOccupants();
     Mat44f GetInterpolatedWorldMatrix(float alpha) const;

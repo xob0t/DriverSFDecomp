@@ -9,7 +9,7 @@ void ZapAutoPilot::Update() {
             Reset();
             return;
         }
-        if (curLevel == ZapLevel::One) {
+        if (curLevel.m_value == g_ZapLevel_One) {
             Vec4f pos = Engine::Get()->m_zapController->GetZapCameraTargetPos();
             m_currentPos = pos;
             switch (m_autopilotMode) {
@@ -104,10 +104,10 @@ void ZapAttackController::UpdateIdle() {
                 m_targetVehicle = 0;
             }
             PlayerZapController *o = m_owner;
-            m_savedLevel1CamParams[0] = o->m_settings.m_levels[ZapLevel::One.m_value].m_panDamping;
-            m_savedLevel1CamParams[1] = o->m_settings.m_levels[ZapLevel::One.m_value].m_zoomRate34;
-            o->m_settings.m_levels[ZapLevel::One.m_value].m_panDamping = m_chargePanDamping;
-            m_owner->m_settings.m_levels[ZapLevel::One.m_value].m_zoomRate34 = m_chargeZoomRate;
+            m_savedLevel1CamParams[0] = o->m_settings.m_levels[g_ZapLevel_One].m_panDamping;
+            m_savedLevel1CamParams[1] = o->m_settings.m_levels[g_ZapLevel_One].m_zoomRate34;
+            o->m_settings.m_levels[g_ZapLevel_One].m_panDamping = m_chargePanDamping;
+            m_owner->m_settings.m_levels[g_ZapLevel_One].m_zoomRate34 = m_chargeZoomRate;
             if (m_hudCursorState != 1) {
                 MenuController *hud = MenuRegistry_GetControllerByName("Online_HUD");
                 hud->SetIntProperty("iZap_Attack_Cursor", 1);
@@ -151,8 +151,8 @@ void ZapAttackController::CancelAndReset() {
     m_hasReticleTarget = 0;
     m_overchargeShakeMode = 0;
     if (m_savedLevel1CamParams[0] != 0.0f) {
-        m_owner->m_settings.m_levels[ZapLevel::One.m_value].m_panDamping = m_savedLevel1CamParams[0];
-        m_owner->m_settings.m_levels[ZapLevel::One.m_value].m_zoomRate34 = m_savedLevel1CamParams[1];
+        m_owner->m_settings.m_levels[g_ZapLevel_One].m_panDamping = m_savedLevel1CamParams[0];
+        m_owner->m_settings.m_levels[g_ZapLevel_One].m_zoomRate34 = m_savedLevel1CamParams[1];
     }
     if (m_targetVehicle != 0 && m_targetVehicle->IsActive()) {
         m_targetVehicle->SetZapAttackGlowAlpha(0.0f);
@@ -249,7 +249,7 @@ bool ZapCameraRoadBoundaryController::CanCameraMoveToPosition(const Vec4f &start
     if (m_owner->m_zapState.m_cameraLevelFloat >= g_ZapRoadBoundary_YawCheckMaxLevelFloat) {
         return true;
     }
-    if (m_owner->GetZapState()->GetRequestedLevel() == ZapLevel::One) {
+    if (m_owner->GetZapState()->GetRequestedLevel().m_value == g_ZapLevel_One) {
         PlayerZapController *owner = m_owner;
         Camera *cam = owner->ReadZapCamera();
         if (cam != 0 && owner->m_transitionMgr.m_state != 1) {
@@ -317,8 +317,8 @@ ZapRoadTracker::ZapRoadTracker() {
 
 // FUNCTION: DRIVER 0x007B81E0
 void ZapVisualController::UpdateLevel5RenderDetail() {
-    bool8_t enabled = (m_owner->GetZapState()->GetCurrentLevel() != ZapLevel::Five &&
-                       m_owner->GetZapState()->GetRequestedLevel() != ZapLevel::Five) ? 1 : 0;
+    bool8_t enabled = (m_owner->GetZapState()->GetCurrentLevel().m_value != g_ZapLevel_Five &&
+                       m_owner->GetZapState()->GetRequestedLevel().m_value != g_ZapLevel_Five) ? 1 : 0;
     WorldLightmap_SetChannelEnabled(enabled, enabled);
 }
 
@@ -554,4 +554,24 @@ uint32_t NetMsg_ZapAttackTargetState::Deserialize(const uint8_t *src) {
     m_targetSnvId = packed >> 22;
     m_stateByte = static_cast<uint8_t>(packed >> 14);
     return 5;
+}
+
+// PC 1.04 initial values in .data.
+float g_ZapRoadBoundary_YawCheckMaxLevelFloat = 1.20000005f; // 0x00F2E200
+float g_ZapRoadTracker_TrackSearchRadius = 10.0f; // 0x00F2E280
+float g_ZapRoadTracker_OverlapSearchRadius = 1.0f; // 0x00F2E284
+
+// FUNCTION: DRIVER 0x007B1860 SIZE 7
+float *ZapAttackController::GetChargePanDamping() {
+    return &m_chargePanDamping;
+}
+
+// FUNCTION: DRIVER 0x007BB900 SIZE 13
+void ZapVehicleListMgr::SetAllVehiclesLocked(bool8_t locked) {
+    m_allVehiclesLockedByDefault = locked;
+}
+
+// FUNCTION: DRIVER 0x007B8E60 SIZE 12
+int32_t ZapVisualController::HasShiftRenderEffect() const {
+    return m_shiftRenderEffect.m_ptr != 0;
 }

@@ -588,7 +588,7 @@ __declspec(noinline) TrafficAvoidanceTrackHandle TrafficAvoidanceManager::FindVe
 
 // FUNCTION: DRIVER 0x008E6360
 void VehicleRenderDamageComponent::Reset() {
-    m_attachedPartMask = m_modelVariantMeta[m_variantIndex].m_defaultMask;
+    m_attachedPartMask = m_modelVariantMeta->m_data.m_regions[m_variantIndex].regionMask;
     m_ajarPartMask = 0;
     m_detachedPartMask = 0;
     m_deformSnapshot.Clear();
@@ -627,4 +627,93 @@ bool VehicleRenderDamageComponent::HasAnyVisualDamage() const {
         if (m_zoneDamage[i] > 0.05f) return true;
     }
     return false;
+}
+
+// FUNCTION: DRIVER 0x008F9BF0
+int32_t TrafficAvoidanceManager::CollectValidOnlineTrackData(int32_t frame, LaneTrackData **out, int32_t capacity) const {
+    int32_t slot = frame % 2;
+    int32_t count = 0;
+    const TrafficAvoidanceOnlineMapLink *it = m_onlineMap.m_sentinel.m_next;
+    const TrafficAvoidanceOnlineMapLink *end = &m_onlineMap.m_sentinel;
+    for (; it != end && count < capacity; it = it->m_next) {
+        LaneTrackData *track = static_cast<const TrafficAvoidanceOnlineMapNode *>(it)->m_entry.m_trackData[slot];
+        if (track->m_isValid) out[count++] = track;
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x008F9C50
+int32_t TrafficAvoidanceManager::CollectValidSinglePlayerTrackData(LaneTrackData **out, int32_t capacity) const {
+    int32_t count = 0;
+    const TrafficAvoidanceVehicleMapLink *it = m_vehicleMap.m_sentinel.m_next;
+    const TrafficAvoidanceVehicleMapLink *end = &m_vehicleMap.m_sentinel;
+    for (; it != end && count < capacity; it = it->m_next) {
+        LaneTrackData *track = static_cast<const TrafficAvoidanceVehicleMapNode *>(it)->m_entry.m_trackData;
+        if (track->m_isValid) out[count++] = track;
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x008E63B0
+bool VehicleRenderDamageComponent::IsDirtyOrDamaged() const {
+    if (m_attachedPartMask != m_modelVariantMeta->m_data.m_regions[m_variantIndex].regionMask)
+        return true;
+    return HasAnyVisualDamage();
+}
+
+// FUNCTION: DRIVER 0x008E63E0
+void VehicleRenderDamageComponent::Init(VehicleSpec *spec, uint8_t variantIndex) {
+    m_variantIndex = variantIndex;
+    m_modelVariantMeta = spec;
+    m_attachedPartMask = spec->m_data.m_regions[variantIndex].regionMask;
+    m_ajarPartMask = 0;
+    m_detachedPartMask = 0;
+    m_deformSnapshot.Clear();
+    m_zoneDamage[0] = 0.0f;
+    m_zoneDamage[1] = 0.0f;
+    m_zoneDamage[2] = 0.0f;
+    m_zoneDamage[3] = 0.0f;
+    m_overallDamage = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008CE360
+VehicleDynamicsHandle GameVehicle::GetVehicleDynamicsConst() const {
+    if (m_simMode != 3)
+        return VehicleDynamicsHandle();
+    return m_dynamicActor->GetVehicleDynamicsConst();
+}
+
+// FUNCTION: DRIVER 0x008CEA80
+void GameVehicle::TriggerNitroBurst(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9) {
+    if (m_simMode == 3)
+        m_dynamicActor->ConfigureBoostParams(p1, p2, p3, p4, p5, p6, p7, p8, p9);
+}
+
+// FUNCTION: DRIVER 0x008E5E50 SIZE 0x7
+uint8_t VehicleRenderDamageComponent::GetVariantIndex() const {
+    return m_variantIndex;
+}
+
+// FUNCTION: DRIVER 0x008E60F0 SIZE 0x1E
+void VehicleRenderDamageComponent::SetZoneDamage(const float *zones) {
+    memcpy(m_zoneDamage, zones, sizeof(m_zoneDamage));
+}
+
+// FUNCTION: DRIVER 0x008E6110 SIZE 0xE
+void VehicleRenderDamageComponent::SetOverallDamage(float damage) {
+    m_overallDamage = damage;
+}
+
+// PC 1.04 0x00E3A728, including emergency type 4 from 0x0088CF90.
+const uint32_t g_EmergencyTypeToSirenVariant[5] = { 0xFFFFFFFFu, 2, 0, 1, 3 };
+
+// FUNCTION: DRIVER 0x0054DF90 SIZE 61
+bool8_t VehicleSirenAudioService::ContainsVehicle(GameVehicle *vehicle) const {
+    if (vehicle) {
+        for (const VehicleSirenAudioEntry *it = m_active.Begin(); it != m_active.End(); ++it) {
+            if (it->vehicle == vehicle) return 1;
+        }
+    }
+    return 0;
 }

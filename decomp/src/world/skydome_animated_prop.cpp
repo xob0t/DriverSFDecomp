@@ -459,3 +459,6 @@ AnimatedPropManager *AnimatedPropManager::ScalarDeletingDtor(uint8_t flags) {
     }
     return this;
 }
+
+// Zero-initialized instance and generation at 0x0122457C.
+AnimatedPropHandle g_InvalidAnimatedPropHandle;

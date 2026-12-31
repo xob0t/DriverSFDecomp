@@ -1,3 +1,4 @@
+#include "audio/ImaAdpcm.h"
 #include "audio/AudioSubsystems.h"
 #include "audio/ParticleSoundEmitter.h"
 
@@ -535,16 +536,14 @@ void AudioEmitter::OnWwiseEventCallback(int32_t callbackType, AkEventCallbackInf
     AudioPlayingEvent *found = m_activeEvents.FindByPlayingId(callbackInfo->playingID);
     if (found != m_activeEvents.End()) {
         if (!m_pendingDestroy && found->m_callback != 0) {
-            struct CallbackPayload {
-                int32_t type;
-                AkEventCallbackInfo *info;
-            } payload;
+            AudioEmitterCallbackPayload payload;
             payload.type = callbackType;
             payload.info = callbackInfo;
             found->m_callback(1, &payload, found->m_cookie);
         }
         if (callbackType == 1) {
-            m_activeEvents.Erase(found);
+            AudioPlayingEventIter iter = {found};
+            m_activeEvents.Erase(iter);
         }
     }
 }
@@ -670,3 +669,115 @@ bool VehicleSoundBankProvider::IsVehicleBankLoaded(int32_t id) const {
     }
     return false;
 }
+
+// The original translation units use separate copies of the same IMA tables.
+#define IMA_INDEX_VALUES { -1, -1, -1, -1, 2, 4, 6, 8, -1, -1, -1, -1, \
+    2, 4, 6, 8 }
+#define IMA_STEP_VALUES { 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, \
+    23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, \
+    73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, \
+    230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, \
+    724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, \
+    2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, \
+    7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, \
+    22385, 24623, 27086, 29794, 32767 }
+
+int32_t g_ImaAdpcmIndexTable_00F023D8[16] = IMA_INDEX_VALUES; // 0x00F023D8
+int32_t g_ImaAdpcmStepTable_00F02418[89] = IMA_STEP_VALUES; // 0x00F02418
+int32_t g_ImaAdpcm_IndexTable_00F033D8[16] = IMA_INDEX_VALUES; // 0x00F033D8
+int32_t g_ImaAdpcm_StepTable_00F03418[89] = IMA_STEP_VALUES; // 0x00F03418
+int32_t g_ImaAdpcm_IndexTable_TU1[16] = IMA_INDEX_VALUES; // 0x00F05870
+int32_t g_ImaAdpcm_StepTable_TU1[89] = IMA_STEP_VALUES; // 0x00F058B0
+int32_t g_ImaAdpcm_IndexTable_TU2[16] = IMA_INDEX_VALUES; // 0x00F05C40
+int32_t g_ImaAdpcm_StepTable_TU2[89] = IMA_STEP_VALUES; // 0x00F05C80
+int32_t g_ImaAdpcm_IndexTable_TU3[16] = IMA_INDEX_VALUES; // 0x00F05DF8
+int32_t g_ImaAdpcm_StepTable_TU3[89] = IMA_STEP_VALUES; // 0x00F05E38
+int32_t g_ImaAdpcmIndexTable_MusicTU[16] = IMA_INDEX_VALUES; // 0x00F060C8
+int32_t g_ImaAdpcmStepTable_MusicTU[89] = IMA_STEP_VALUES; // 0x00F06108
+int32_t g_ImaAdpcmIndexTable_SoundMgrTU[16] = IMA_INDEX_VALUES; // 0x00F062E8
+int32_t g_ImaAdpcmStepTable_SoundMgrTU[89] = IMA_STEP_VALUES; // 0x00F06328
+int32_t g_ImaAdpcmIndexTable_OneShotTU[16] = IMA_INDEX_VALUES; // 0x00F06650
+int32_t g_ImaAdpcmStepTable_OneShotTU[89] = IMA_STEP_VALUES; // 0x00F06690
+int32_t g_ImaAdpcmIndexTable_EngineRevTU[16] = IMA_INDEX_VALUES; // 0x00F06808
+int32_t g_ImaAdpcmStepTable_EngineRevTU[89] = IMA_STEP_VALUES; // 0x00F06848
+int32_t g_ImaAdpcmIndexTable_TU1_00F06A90[16] = IMA_INDEX_VALUES; // 0x00F06A90
+int32_t g_ImaAdpcmStepTable_TU1_00F06AD0[89] = IMA_STEP_VALUES; // 0x00F06AD0
+int32_t g_ImaAdpcmIndexTable_TU2_00F06C48[16] = IMA_INDEX_VALUES; // 0x00F06C48
+int32_t g_ImaAdpcmStepTable_TU2_00F06C88[89] = IMA_STEP_VALUES; // 0x00F06C88
+int32_t g_ImaAdpcmIndexTable_TU3_00F06E00[16] = IMA_INDEX_VALUES; // 0x00F06E00
+int32_t g_ImaAdpcmStepTable_TU3_00F06E40[89] = IMA_STEP_VALUES; // 0x00F06E40
+int32_t g_ImaAdpcmIndexTable_TU4_00F07020[16] = IMA_INDEX_VALUES; // 0x00F07020
+int32_t g_ImaAdpcmStepTable_TU4_00F07060[89] = IMA_STEP_VALUES; // 0x00F07060
+int32_t g_ImaAdpcmIndexTable_00F08760[16] = IMA_INDEX_VALUES; // 0x00F08760
+int32_t g_ImaAdpcmStepTable_00F087A0[89] = IMA_STEP_VALUES; // 0x00F087A0
+int32_t g_ImaAdpcm_IndexDeltaTable_TU10[16] = IMA_INDEX_VALUES; // 0x00F08FA0
+int32_t g_ImaAdpcm_StepSizeTable_TU10[89] = IMA_STEP_VALUES; // 0x00F08FE0
+int32_t kImaAdpcmIndexTable_TU10A[16] = IMA_INDEX_VALUES; // 0x00F09E30
+int32_t kImaAdpcmStepTable_TU10A[89] = IMA_STEP_VALUES; // 0x00F09E70
+int32_t kImaAdpcmIndexTable_TU10B[16] = IMA_INDEX_VALUES; // 0x00F0A8E0
+int32_t kImaAdpcmStepTable_TU10B[89] = IMA_STEP_VALUES; // 0x00F0A920
+int32_t g_Commentary_ImaAdpcmIndexTable[16] = IMA_INDEX_VALUES; // 0x00F0C960
+int32_t g_Commentary_ImaAdpcmStepTable[89] = IMA_STEP_VALUES; // 0x00F0C9A0
+int32_t g_Music_ImaAdpcmIndexTable[16] = IMA_INDEX_VALUES; // 0x00F0CC00
+int32_t g_Music_ImaAdpcmStepTable[89] = IMA_STEP_VALUES; // 0x00F0CC40
+int32_t g_OneShotSound_ImaAdpcmIndexTable[16] = IMA_INDEX_VALUES; // 0x00F0CE10
+int32_t g_OneShotSound_ImaAdpcmStepTable[89] = IMA_STEP_VALUES; // 0x00F0CE50
+int32_t g_Sound_ImaAdpcmIndexTable[16] = IMA_INDEX_VALUES; // 0x00F0D060
+int32_t g_Sound_ImaAdpcmStepTable[89] = IMA_STEP_VALUES; // 0x00F0D0A0
+int32_t g_Speech_ImaAdpcmIndexTable[16] = IMA_INDEX_VALUES; // 0x00F0D378
+int32_t g_Speech_ImaAdpcmStepTable[89] = IMA_STEP_VALUES; // 0x00F0D3B8
+int32_t g_ImaAdpcmIndexTable_00F176A8[16] = IMA_INDEX_VALUES; // 0x00F176A8
+int32_t g_ImaAdpcmStepTable_00F176E8[89] = IMA_STEP_VALUES; // 0x00F176E8
+int32_t g_ImaAdpcmIndexTable_TuA[16] = IMA_INDEX_VALUES; // 0x00F28900
+int32_t g_ImaAdpcmStepTable_TuA[89] = IMA_STEP_VALUES; // 0x00F28940
+int32_t g_ImaAdpcmIndexTable_00F28B30[16] = IMA_INDEX_VALUES; // 0x00F28B30
+int32_t g_ImaAdpcmStepTable_00F28B70[89] = IMA_STEP_VALUES; // 0x00F28B70
+int32_t g_ImaAdpcmIndexTable_00F2A470[16] = IMA_INDEX_VALUES; // 0x00F2A470
+int32_t g_ImaAdpcmStepTable_00F2A4B0[89] = IMA_STEP_VALUES; // 0x00F2A4B0
+int32_t g_ImaAdpcmIndexTable_TU1_00F2AB40[16] = IMA_INDEX_VALUES; // 0x00F2AB40
+int32_t g_ImaAdpcmStepTable_TU1_00F2AB80[89] = IMA_STEP_VALUES; // 0x00F2AB80
+int32_t g_ImaAdpcmIndexTable_TU2_00F2AFC8[16] = IMA_INDEX_VALUES; // 0x00F2AFC8
+int32_t g_ImaAdpcmStepTable_TU2_00F2B008[89] = IMA_STEP_VALUES; // 0x00F2B008
+int32_t g_ImaAdpcmIndexTable_TU3_00F2B1E0[16] = IMA_INDEX_VALUES; // 0x00F2B1E0
+int32_t g_ImaAdpcmStepTable_TU3_00F2B220[89] = IMA_STEP_VALUES; // 0x00F2B220
+int32_t g_ImaAdpcmIndexTable_TU4_00F2B420[16] = IMA_INDEX_VALUES; // 0x00F2B420
+int32_t g_ImaAdpcmStepTable_TU4_00F2B460[89] = IMA_STEP_VALUES; // 0x00F2B460
+int32_t g_ImaAdpcmIndexTable_TU5[16] = IMA_INDEX_VALUES; // 0x00F2B640
+int32_t g_ImaAdpcmStepTable_TU5[89] = IMA_STEP_VALUES; // 0x00F2B680
+int32_t g_ImaAdpcmIndexTable_Tu19a[16] = IMA_INDEX_VALUES; // 0x00F2BD60
+int32_t g_ImaAdpcmStepTable_Tu19a[89] = IMA_STEP_VALUES; // 0x00F2BDA0
+int32_t g_ImaAdpcmIndexTable_Tu19b[16] = IMA_INDEX_VALUES; // 0x00F2C410
+int32_t g_ImaAdpcmStepTable_Tu19b[89] = IMA_STEP_VALUES; // 0x00F2C450
+int32_t g_ImaAdpcmIndexTable_Tu19c[16] = IMA_INDEX_VALUES; // 0x00F2C718
+int32_t g_ImaAdpcmStepTable_Tu19c[89] = IMA_STEP_VALUES; // 0x00F2C758
+int32_t g_ImaAdpcmIndexTable_Tu19d[16] = IMA_INDEX_VALUES; // 0x00F2CD50
+int32_t g_ImaAdpcmStepTable_Tu19d[89] = IMA_STEP_VALUES; // 0x00F2CD90
+int32_t g_ImaAdpcmIndexTable_Tu19e[16] = IMA_INDEX_VALUES; // 0x00F2D100
+int32_t g_ImaAdpcmStepTable_Tu19e[89] = IMA_STEP_VALUES; // 0x00F2D140
+int32_t g_ImaAdpcmIndexTable_00F2D460[16] = IMA_INDEX_VALUES; // 0x00F2D460
+int32_t g_ImaAdpcmStepTable_00F2D4A0[89] = IMA_STEP_VALUES; // 0x00F2D4A0
+int32_t g_ImaAdpcmIndexTable_00F2DB40[16] = IMA_INDEX_VALUES; // 0x00F2DB40
+int32_t g_ImaAdpcmStepTable_00F2DB80[89] = IMA_STEP_VALUES; // 0x00F2DB80
+int32_t g_ImaAdpcm_IndexTable_TU21[16] = IMA_INDEX_VALUES; // 0x00F2E308
+int32_t g_ImaAdpcm_StepTable_TU21[89] = IMA_STEP_VALUES; // 0x00F2E348
+int32_t g_ImaAdpcmIndexTable_tu22[16] = IMA_INDEX_VALUES; // 0x00F2F910
+int32_t g_ImaAdpcmStepTable_tu22[89] = IMA_STEP_VALUES; // 0x00F2F950
+int32_t g_ImaAdpcm_IndexTable_00F30CE8[16] = IMA_INDEX_VALUES; // 0x00F30CE8
+int32_t g_ImaAdpcm_StepTable_00F30D28[89] = IMA_STEP_VALUES; // 0x00F30D28
+int32_t g_ImaAdpcmIndexTable_TU25[16] = IMA_INDEX_VALUES; // 0x00F3BB90
+int32_t g_ImaAdpcmStepTable_TU25[89] = IMA_STEP_VALUES; // 0x00F3BBD0
+int32_t g_ImaAdpcmIndexTable_TU26[16] = IMA_INDEX_VALUES; // 0x00F3C6A0
+int32_t g_ImaAdpcmStepTable_TU26[89] = IMA_STEP_VALUES; // 0x00F3C6E0
+int32_t g_ImaAdpcmIndexTable_TU0[16] = IMA_INDEX_VALUES; // 0x00F3CB98
+int32_t g_ImaAdpcmStepTable_TU0[89] = IMA_STEP_VALUES; // 0x00F3CBD8
+int32_t g_ImaAdpcmIndexTable_TU1_00F3CDB8[16] = IMA_INDEX_VALUES; // 0x00F3CDB8
+int32_t g_ImaAdpcmStepTable_TU1_00F3CDF8[89] = IMA_STEP_VALUES; // 0x00F3CDF8
+int32_t g_ImaAdpcmIndexTableA[16] = IMA_INDEX_VALUES; // 0x00F3DFC0
+int32_t g_ImaAdpcmStepTableA[89] = IMA_STEP_VALUES; // 0x00F3E000
+int32_t g_ImaAdpcmIndexTableB[16] = IMA_INDEX_VALUES; // 0x00F3E298
+int32_t g_ImaAdpcmStepTableB[89] = IMA_STEP_VALUES; // 0x00F3E2D8
+int32_t g_ImaAdpcmIndexTable_TU27[16] = IMA_INDEX_VALUES; // 0x00F3F460
+int32_t g_ImaAdpcmStepTable_TU27[89] = IMA_STEP_VALUES; // 0x00F3F4A0
+
+#undef IMA_INDEX_VALUES
+#undef IMA_STEP_VALUES

@@ -861,3 +861,7 @@ int32_t __cdecl LuaWrap_PropSystem_SmashStaticProp(lua_State *L) {
 LuaEnumTable g_MarkerTypeEnums = {}; // 0x0123B960
 LuaEnumTable g_MarkerIconEnums = {}; // 0x0123B968
 LuaEnumTable g_MarkerAnimTypeEnums = {}; // 0x0123B970
+
+LuaEnumTable g_MarkerRadiusEnums = {}; // 0x0123B980
+
+LuaEnumTable g_MarkerEventEnums = {}; // 0x0123B988

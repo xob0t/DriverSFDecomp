@@ -1,3 +1,6 @@
+#include "ui/DialogStringIds.h"
+#include "ui/GarageManager.h"
+#include "ui/PreviewIcons.h"
 #include "ui/FrontendSingleplayerHud.h"
 
 // =========================================================================
@@ -539,3 +542,76 @@ uint32_t SingleplayerHUD::AllocCreditEntryId() {
     m_nextCreditId = id;
     return id;
 }
+
+// FUNCTION: DRIVER 0x0071C6D0
+int32_t GameResMesh3D::RegisterPageBinding(uint32_t name, uint32_t parameter, MenuScreen *screen) {
+    for (int32_t i = 0; i < 1; ++i) {
+        if (!m_bindings[i].name) {
+            m_bindings[i].name = name;
+            m_bindings[i].screen = screen;
+            m_bindings[i].parameter = parameter;
+            return i;
+        }
+    }
+    return -1;
+}
+
+// FUNCTION: DRIVER 0x004B7860
+MmDkPage *MmDkMenu::GetTransitionPage() const {
+    if (m_transition == 1 || m_transition == 4) return m_nextPage;
+    return m_activePage;
+}
+
+// FUNCTION: DRIVER 0x00839BE0
+bool8_t PreviewIconList::Contains(int32_t id) const {
+    for (const Link *it = sentinel.next; it != &sentinel; it = it->next) {
+        if (static_cast<const Node *>(it)->iconId == id) return 1;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0083AA20
+uint32_t __stdcall CompetitiveImage_MapGrid3x4ToId(uint32_t row, uint32_t column) {
+    uint32_t ids[12] = {
+        0x33, 0x2B, 0x2C, 0x2D,
+        0x31, 0x1D, 0x1E, 0x1F,
+        0x35, 0x3B, 0x3C, 0x3D
+    };
+    return ids[row * 4 + column];
+}
+
+// FUNCTION: DRIVER 0x006C4330 SIZE 28
+bool8_t GarageManager::IsMenuActive(uint32_t id) {
+    MenuController *menu = MenuRegistry_GetControllerById(id);
+    if (menu) return menu->m_isActive;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x006C4350 SIZE 27
+void GarageManager::SetMenuActive(uint32_t id, bool active) {
+    MenuController *menu = MenuRegistry_GetControllerById(id);
+    if (menu) menu->m_isActive = active;
+}
+
+// FUNCTION: DRIVER 0x006C4520 SIZE 37
+void GarageManager::SetDareProgress(uint32_t id, float progress) {
+    SingleplayerHUD *hud = static_cast<SingleplayerHUD *>(MenuRegistry_GetControllerById(2));
+    if (hud) hud->SetDareProgress(id, progress);
+}
+
+// FUNCTION: DRIVER 0x006C45F0 SIZE 27
+void GarageManager::SetHudFlagD30(bool8_t value) {
+    SingleplayerHUD *hud = static_cast<SingleplayerHUD *>(MenuRegistry_GetControllerById(2));
+    if (hud) hud->m_flagD30 = value;
+}
+
+const char *g_FrontEnd_InitialPageName = "Press_start"; // 0x00F1186C
+
+const char *const g_DialogStr_FooterYesNo = "ID:219952"; // 0x00E29154
+const char *const g_DialogStr_Cancel = "ID:219951"; // 0x00E29158
+const char *const g_DialogStr_Ok = "ID:219333"; // 0x00E2915C
+const char *const g_DialogStr_FooterSelect = "ID:219345"; // 0x00E29160
+const char *const g_DialogStr_Yes = "ID:219966"; // 0x00E29164
+const char *const g_DialogStr_No = "ID:219965"; // 0x00E29168
+
+uint32_t g_FrontEnd_LastReturnPageHash = 0xFFFFFFFFu; // 0x00F118D8

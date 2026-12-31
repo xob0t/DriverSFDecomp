@@ -397,3 +397,8 @@ void ReplaySeekTrackList::PushBack(const ReplaySeekTrackEntry &entry) {
     m_sentinel.m_prev->m_next = node;
     m_sentinel.m_prev = node;
 }
+
+// FUNCTION: DRIVER 0x00745530 SIZE 7
+uint32_t ReplayMemStream::GetMaxStreamSize() {
+    return m_logicalUncompressedSize;
+}

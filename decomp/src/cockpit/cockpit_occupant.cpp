@@ -396,7 +396,7 @@ Mat44f * __cdecl Mat4_ComposeFromMat34AndPos(Mat44f *outMat, const Mat34f *rot, 
     outMat->row1 = rot->row1;
     outMat->row2 = rot->row2;
     outMat->row3 = *pos;
-    static_cast<Vec4fInit *>(&outMat->row3)->SetWFromSelectMask();
+    outMat->row3.SetWFromSelectMask();
     return outMat;
 }
 
@@ -660,4 +660,97 @@ uint32_t __cdecl CharacterOccupant_RandomizeFemaleVariationMask() {
         mask |= 0x02000000;
     }
     return mask;
+}
+
+// FUNCTION: DRIVER 0x00567B30 SIZE 15
+void VehicleOccupant::ClearLookAtFlags() {
+    m_lookAtAndHideFlags[1] = 0;
+    m_lookAtAndHideFlags[3] = 0;
+}
+
+// FUNCTION: DRIVER 0x00566990 SIZE 21
+void __cdecl CharacterUpdate_CutsceneJob(CharacterJobPacket<CutsceneCharUpdateSlot> *p) {
+    p->scheduler.BatchStepCutsceneChars(p->pool, p->output);
+}
+
+// FUNCTION: DRIVER 0x00566A70 SIZE 21
+void __cdecl CharacterUpdate_ArmsJob(CharacterJobPacket<InCarArmsUpdateSlot> *p) {
+    p->scheduler.BatchStepInCarArms(p->pool, p->output);
+}
+
+// FUNCTION: DRIVER 0x00566CA0 SIZE 25
+void __cdecl CharacterUpdate_PedestrianJob(PedestrianJobPacket *p) {
+    p->scheduler.BatchStepPedestrians(p->context, p->pool, p->output);
+}
+
+// FUNCTION: DRIVER 0x00566D70 SIZE 21
+void __cdecl CharacterUpdate_OutdoorJob(CharacterJobPacket<OutdoorCharUpdateSlot> *p) {
+    p->scheduler.BatchStepOutdoorGroundChars(p->pool, p->output);
+}
+
+// FUNCTION: DRIVER 0x00566E50 SIZE 21
+void __cdecl CharacterUpdate_OccupantJob(CharacterJobPacket<VehicleOccupantUpdateSlot> *p) {
+    p->scheduler.BatchStepVehicleOccupants(p->pool, p->output);
+}
+
+// FUNCTION: DRIVER 0x00567290 SIZE 25
+void InCarArms::OnVehicleDeleted(GameVehicle *vehicle) {
+    if (m_attachedVehicle == vehicle) m_attachedVehicle = 0;
+}
+
+// FUNCTION: DRIVER 0x00577A20 SIZE 67
+void PedestrianUpdateSlot::ClearLookAt() {
+    m_hasLookAt = 0;
+    m_lookAtTarget = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+}
+
+// FUNCTION: DRIVER 0x005731D0 SIZE 11
+CharacterBase::~CharacterBase() {}
+
+// FUNCTION: DRIVER 0x0057F1B0
+CutsceneCharacter::CutsceneCharacter() {
+    m_archetype = 0;
+    m_schedulerTask = 0;
+    m_currentClip = 0;
+    m_previousClip = 0;
+    m_hidden = 0;
+    m_currentTime = 0.0f;
+    m_previousTime = 0.0f;
+    m_savedTime = 0.0f;
+    m_blendDuration = 0.0f;
+    m_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x00576C00
+void PedestrianUpdateSlot::StepWalkIdleTimer(CharacterUpdateOutput *out) {
+    if (idleTimer > 0.0f) {
+        idleTimer -= 0.05f;
+        if (idleTimer <= 0.0f) {
+            SchedulerHandle event;
+            event.m_val = 0xf1e7d8f2;
+            out->events[out->eventCount++] = event;
+        }
+    } else if (anim_state_ids[1] == 0x6b6c6157 && randomSample < 0.0001) {
+        SchedulerHandle event;
+        event.m_val = 0xf6eaebee;
+        out->events[out->eventCount++] = event;
+    }
+}
+
+// FUNCTION: DRIVER 0x0057D5D0
+void CharacterUpdateOutput::PushFlag(const uint32_t *hash, bool8_t enabled) {
+    flags[flagCount++] = CharacterFlagCommand(*hash, enabled);
+}
+
+// FUNCTION: DRIVER 0x00575AF0
+void CharacterUpdateOutput::PushFloat(const uint32_t *hash, float value) {
+    params[paramCount++] = CharacterParamCommand(*hash, static_cast<uint8_t>(valueCount), 1);
+    values[valueCount++] = value;
+}
+
+// FUNCTION: DRIVER 0x0057E780
+void CharacterUpdateOutput::PushVec2(const uint32_t *hash, float x, float y) {
+    params[paramCount++] = CharacterParamCommand(*hash, static_cast<uint8_t>(valueCount), 2);
+    values[valueCount++] = x;
+    values[valueCount++] = y;
 }

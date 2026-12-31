@@ -778,3 +778,91 @@ bool GameVehicle::HasSpatialRoadProxy() const {
 uint32_t ZapVehiclePreviewInfo::GetModelId() const {
     return m_vehicle->GetModelId();
 }
+
+// FUNCTION: DRIVER 0x008CD210 SIZE 0x7
+VehicleShaderParams * GameVehicle::GetShaderParams() {
+    return &m_shaderParams;
+}
+
+// FUNCTION: DRIVER 0x008CD310 SIZE 0xF
+VehicleRenderDamageComponent ** GameVehicle::GetRenderComponent(VehicleRenderDamageComponent **out) const {
+    *out = m_renderDamageComponent;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x008CD490 SIZE 0xF
+TrailComponentHandle GameVehicle::GetTrailComponent() const {
+    return TrailComponentHandle(m_trailComponent);
+}
+
+// FUNCTION: DRIVER 0x008CD4A0 SIZE 0xF
+VehiclePulseOverlayComponent ** GameVehicle::GetPulseEffectComponent(VehiclePulseOverlayComponent **out) const {
+    *out = m_pulseEffectComponent;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x008CD4B0 SIZE 0xD
+void GameVehicle::SetPulseEffectComponent(VehiclePulseOverlayComponent *component) {
+    m_pulseEffectComponent = component;
+}
+
+// FUNCTION: DRIVER 0x008CD520 SIZE 0xB
+uint32_t GameVehicle::GetHideFlagBit0() const {
+    return m_hideReasonMask & 1u;
+}
+
+// FUNCTION: DRIVER 0x008CD560 SIZE 0xE
+uint32_t GameVehicle::GetHideFlagBit4() const {
+    return (m_hideReasonMask >> 4) & 1u;
+}
+
+// FUNCTION: DRIVER 0x008CBE00 SIZE 0xC
+GameVehicle **VehicleCellList::GetHead(GameVehicle **out) const {
+    *out = m_head;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x008CBE10 SIZE 0x4
+uint32_t VehicleCellList::GetCount() const {
+    return m_count;
+}
+
+// FUNCTION: DRIVER 0x008CC0C0 SIZE 0x8
+void VehicleCellList::ClearHead() {
+    m_head = 0;
+}
+
+// FUNCTION: DRIVER 0x008CD2A0 SIZE 0xE
+bool8_t GameVehicle::GetPlayerVisFlag(int32_t playerIndex) const {
+    return m_playerGlowEnabled[playerIndex];
+}
+
+// FUNCTION: DRIVER 0x008CD320 SIZE 0xF
+int16_t GameVehicle::GetOccupantModel(int32_t seatIndex) const {
+    return static_cast<int16_t>(m_occupantSlots[seatIndex]);
+}
+
+// FUNCTION: DRIVER 0x008CD330 SIZE 0xF
+int16_t GameVehicle::GetSavedOccupantModel(int32_t seatIndex) const {
+    return static_cast<int16_t>(m_savedOccupantSlots[seatIndex]);
+}
+
+// FUNCTION: DRIVER 0x0087ECB0 SIZE 0x7
+float PhysicsVehicle::GetFrontEngineDamage() const {
+    return m_frontEngineDamage;
+}
+
+// FUNCTION: DRIVER 0x0087ECC0 SIZE 0x11
+void PhysicsVehicle::SetFrontEngineDamage(float damage) {
+    m_frontEngineDamage = damage;
+}
+
+// FUNCTION: DRIVER 0x00872F40 SIZE 0xD
+bool8_t PhysicsVehicle::IsAllDamageDisabled() const {
+    return m_ownerGameVehicle->m_disableAllDamage;
+}
+
+// FUNCTION: DRIVER 0x008700F0 SIZE 0x1B
+float PhysicsVehicle::GetSpecTopSpeedMps() const {
+    return m_handlingAndVariantSpec->GetTopSpeed().value * 0.44701925f;
+}

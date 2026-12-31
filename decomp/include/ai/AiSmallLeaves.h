@@ -3,6 +3,7 @@
 
 #include "common/dsf_integer_types.h"
 #include "ai/AIRoute.h"
+#include "ai/AiGridPathLeaves.h"
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -25,11 +26,18 @@ struct AIVehicleNavStateView {
     uint8_t m_pad_C8[0x118];         // +0xC8..+0x1DF
 };
 
+struct AIVehicleGroup;
+class GameVehicle;
+
 class AIVehicleController {
 public:
     uint8_t                    m_pad_0000[0x0CA8]; // +0x0000..+0x0CA7
     AIVehicleDrivingParamsView m_drivingParams;    // +0x0CA8..+0x0D7B
     AIVehicleNavStateView      m_navState;         // +0x0D7C..+0x0F5B
+
+    uint8_t m_pad_F5C[0x3C];
+    GameVehicle *m_gameVehicle;
+    AIVehicleGroup *m_vehicleGroup;
 
     void SetTacticalAction(float duration);
 };
@@ -52,8 +60,6 @@ struct AIRouteTransition {
     void Reset();
 };
 
-struct AIVehicleGroup;
-
 struct AIGroupFollowParams {
     float m_baseFollowDistance;
     float m_resortTimer;
@@ -64,11 +70,20 @@ struct AIGroupFollowController {
     AIGroupFollowParams m_params;
 
     void Init(AIVehicleGroup *group);
+    __declspec(noinline) AIGroupFollowParams *GetParams();
+    void OnMemberRemoved(AIVehicleController *);
+    void OnMemberAdded(AIVehicleController *);
     void SetParams(const AIGroupFollowParams *params, bool8_t includeTimer);
 };
 
 struct AIGroupTakedownController {
     AIVehicleGroup *m_owner;
+    AIGroupTakedownParams m_params;
+    float m_evalTimer;
+    float m_attackCooldownTimer;
+    bool8_t m_exclusiveSlotActive[3];
+    uint8_t m_pad2F;
+    __declspec(noinline) AIGroupTakedownParams *GetParams();
 
     void Init(AIVehicleGroup *group);
 };
@@ -105,5 +120,51 @@ struct AIDynamicPathPlanner {
 };
 DSF_LAYOUT_ASSERT(offsetof(AIDynamicPathPlanner, m_speedLut) == 0xC90, planner_speed_lut);
 DSF_LAYOUT_ASSERT(offsetof(AIDynamicPathPlanner, m_distLut) == 0xD30, planner_distance_lut);
+
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleController, m_gameVehicle) == 0xF98, ai_group_vehicle);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleController, m_vehicleGroup) == 0xF9C, ai_group_owner);
+
+struct AIVehicleGroup {
+    struct Link { Link *prev; Link *next; };
+    struct Node : Link { AIVehicleController *controller; };
+    Node *nodePoolHead;
+    uint32_t nodePoolFreeCount;
+    uint32_t memberCount;
+    Node nodes[20];
+    Link memberListSentinel;
+    AIGroupTakedownController m_takedownController;
+    AIGroupFollowController m_followController;
+
+    AIGroupFollowParams *GetFollowParams();
+    AIGroupTakedownParams *GetTakedownParams();
+    bool ContainsGameVehicle(const GameVehicle *vehicle) const;
+    void Clear();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(AIGroupTakedownController, m_params) == 0x4, AIGroupTakedownController_m_params);
+DSF_LAYOUT_ASSERT(offsetof(AIGroupTakedownController, m_evalTimer) == 0x24, AIGroupTakedownController_m_evalTimer);
+DSF_LAYOUT_ASSERT(offsetof(AIGroupTakedownController, m_attackCooldownTimer) == 0x28, AIGroupTakedownController_m_attackCooldownTimer);
+DSF_LAYOUT_ASSERT(offsetof(AIGroupTakedownController, m_exclusiveSlotActive) == 0x2C, AIGroupTakedownController_m_exclusiveSlotActive);
+DSF_LAYOUT_ASSERT(sizeof(AIGroupTakedownController) == 0x30, ai_takedown_controller_size);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleGroup, m_takedownController) == 0x104, AIVehicleGroup_m_takedownController);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleGroup, m_followController) == 0x134, AIVehicleGroup_m_followController);
+DSF_LAYOUT_ASSERT(sizeof(AIVehicleGroup::Link) == 8, ai_group_link);
+DSF_LAYOUT_ASSERT(sizeof(AIVehicleGroup::Node) == 12, ai_group_node);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleGroup, nodes) == 0x0C, ai_group_pool);
+DSF_LAYOUT_ASSERT(offsetof(AIVehicleGroup, memberListSentinel) == 0xFC, ai_group_sentinel);
+
+struct SortRecord12 {
+    uint32_t words[3];
+};
+
+template<class T> struct SortRecordIterator {
+    T *ptr;
+    T &operator*() const { return *ptr; }
+    SortRecordIterator &operator--() { --ptr; return *this; }
+    bool operator!=(const SortRecordIterator &other) const { return ptr != other.ptr; }
+};
+
+DSF_LAYOUT_ASSERT(sizeof(SortRecord12) == 12, sort_record_stride);
+DSF_LAYOUT_ASSERT(sizeof(SortRecordIterator<SortRecord12>) == 4, sort_iter_size);
 
 #endif // DSF_AISMALLLEAVES_H

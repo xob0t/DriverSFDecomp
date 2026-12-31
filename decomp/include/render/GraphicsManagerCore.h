@@ -17,8 +17,9 @@ typedef unsigned long DWORD;
 typedef long LONG;
 typedef LONG *LPLONG;
 
+extern void __cdecl GameAllocator_Free(void *ptr);
+
 extern "C" {
-    void __cdecl GameAllocator_Free(void *ptr);
     uint32_t __cdecl RenderQueue_FilterRange(const void *range, void *queue);
     uint32_t __cdecl D3D9_MapPrimitiveType(uint32_t engine_prim_type);
     __declspec(dllimport) int __stdcall ReleaseSemaphore(HANDLE hSemaphore, LONG lReleaseCount, LPLONG lpPreviousCount);
@@ -45,9 +46,28 @@ struct ResourceObjectPool {
     ShaderParamPoolEntry *Allocate(uint32_t size, uint32_t align, uint32_t flags);
 };
 
+struct RenderStateHashNode {
+    RenderStateHashNode *m_bucketNext; // +0x00
+    RenderStateHashNode *m_listNext;   // +0x04
+    uint32_t             m_paramId;    // +0x08
+    uint32_t             m_value;      // +0x0C
+};
+
 struct RenderStateHashTable {
+    RenderStateHashNode *m_poolFreeHead;  // +0x000
+    uint32_t             m_poolFreeCount; // +0x004
+    uint32_t             m_activeCount;   // +0x008
+    RenderStateHashNode  m_nodes[30];     // +0x00C..+0x1EB
+    RenderStateHashNode *m_buckets[31];   // +0x1EC..+0x267
+    RenderStateHashNode *m_head;          // +0x268
+
     uint32_t FindParam(uint32_t param_id) const;
 };
+
+DSF_LAYOUT_ASSERT(sizeof(RenderStateHashNode) == 0x10, RenderStateHashNode_size);
+DSF_LAYOUT_ASSERT(offsetof(RenderStateHashNode, m_paramId) == 0x08, RenderStateHashNode_paramId);
+DSF_LAYOUT_ASSERT(offsetof(RenderStateHashNode, m_value) == 0x0C, RenderStateHashNode_value);
+DSF_LAYOUT_ASSERT(offsetof(RenderStateHashTable, m_buckets) == 0x1EC, RenderStateHashTable_buckets);
 
 struct SamplerStateHashTable {
     uint8_t entries[32];
@@ -95,8 +115,7 @@ struct SubMeshResource : GraphicsResource {
     ~SubMeshResource() {
         geometry.ReleaseVertexDeclaration();
         if (material_uid != 0xFFFFFFFFFFFFFFFFULL) {
-            extern ResourceManager g_ResourceManager;
-            g_ResourceManager.UnregisterRef(&material_uid);
+            g_ResourceManager.UnregisterRef(static_cast<void *>(&material_uid));
         }
     }
 
@@ -168,7 +187,23 @@ struct RenderQueueManager {
     void SwapBuffers();
 };
 
+class Camera;
+
+struct RenderViewportContext {
+    uint8_t pad00[0x44];
+    int32_t registrySlot;
+};
+
 struct RenderViewport {
+    uint8_t pad00[8];
+    RenderViewportContext *context;
+    uint8_t pad0C[0x118];
+    Camera *external_camera;
+
+    void SetExternalCamera(Camera *camera);
+    Camera **GetExternalCamera(Camera **out) const;
+    int32_t GetRegistrySlot() const;
+
     void SetRenderTarget(uint32_t rt_key_lo, uint32_t rt_key_hi, int32_t w, int32_t h, uint32_t mip_level, uint32_t cube_face);
 };
 
@@ -314,7 +349,6 @@ struct GraphicsManager {
 };
 
 // External globals
-extern ResourceManager        g_ResourceManager;
 extern PendingUidPair         g_ResourceManager_PendingUids[];
 extern void                  *g_ResourceManager_PendingPtrs[];
 extern SamplerStateHashTable *g_Graphics_SamplerStateLut;
@@ -402,5 +436,9 @@ DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(GraphicsQualityPreset, lod_bands) =
 DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(sizeof(RenderView) == 0x48, RenderView_size);
 DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT(offsetof(RenderView, slot_id) == 0x44, RenderView_slot_id);
 #undef DSF_GRAPHICS_MGR_CORE_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(RenderViewportContext, registrySlot) == 0x44, RenderViewportContext_registrySlot);
+DSF_LAYOUT_ASSERT(offsetof(RenderViewport, context) == 0x8, RenderViewport_context);
+DSF_LAYOUT_ASSERT(offsetof(RenderViewport, external_camera) == 0x124, RenderViewport_external_camera);
 
 #endif // GRAPHICS_MANAGER_CORE_H

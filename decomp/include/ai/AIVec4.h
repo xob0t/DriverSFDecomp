@@ -5,6 +5,7 @@
 
 struct AIVec4 {
     union {
+        Vec4f lanes;
         struct {
             float x;
             float y;
@@ -16,6 +17,7 @@ struct AIVec4 {
         int32_t  i[4];
     };
 
+    void LengthSq3Splat(Vec4f *out) const;
     AIVec4() {}
     AIVec4(float vx, float vy, float vz, float vw) {
         x = vx;
@@ -50,7 +52,6 @@ struct AIVec4 {
     AIVec4  Lerp(const AIVec4 &target, float t) const;
     AIVec4 &operator-=(const AIVec4 &rhs);
 
-    void   SetWFromSelectMask();
     void   SetWZeroFromSelect(); // extern 0x0040A480
     AIVec4 Normalized3Copy() const;
     AIVec4 AssignReturn(const AIVec4 &rhs);
@@ -61,6 +62,8 @@ struct AIVec4 {
     bool   MemberAllGe(const AIVec4 &rhs) const;
 };
 
+#include <stddef.h>
+typedef char assert_ai_vec4_lanes[offsetof(AIVec4, lanes) == 0 ? 1 : -1];
 typedef char assert_ai_vec4_size[sizeof(AIVec4) == 0x10 ? 1 : -1];
 
 #endif

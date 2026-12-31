@@ -9,7 +9,7 @@ void VehicleCarrierCallbackMgr::ClearUnlinkLuaCallback(int32_t luaRef) {
     if (m_luaUnlinkCallbackRef != -1) {
         lua_rawgeti(g_lua_State, LUA_REGISTRYINDEX, luaRef);
         lua_rawgeti(g_lua_State, LUA_REGISTRYINDEX, m_luaUnlinkCallbackRef);
-        if (lua_rawequal(g_lua_State, -1, -2) == 1) {
+        if (lua_equal(g_lua_State, -1, -2) == 1) {
             lua_settop(g_lua_State, -3);
             luaL_unref(g_lua_State, LUA_REGISTRYINDEX, m_luaUnlinkCallbackRef);
             m_luaUnlinkCallbackRef = -1;

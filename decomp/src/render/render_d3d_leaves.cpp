@@ -192,3 +192,8 @@ void ResourceHashMap::Remove(uint64_t uid) {
 void LodThresholdTable::CopyTo(LodThresholdTable *dst) const {
     *dst = *this;
 }
+
+// FUNCTION: DRIVER 0x00BAFF90 SIZE 12
+bool D3D9Device::CanTakeScreenshot() const {
+    return !screenshot_pending;
+}

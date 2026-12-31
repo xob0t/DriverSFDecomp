@@ -229,7 +229,9 @@ public:
     int32_t *m_varAvail5684;           // +0x5684
     int32_t *m_varAvail5688;           // +0x5688
     int32_t *m_varAction568C;          // +0x568C
-    uint8_t  _pad_5690[0x0174];        // +0x5690..+0x5803
+    uint8_t  _pad_5690[0x0010];        // +0x5690..+0x569F
+    int32_t *m_varMapZoomedIn;         // +0x56A0
+    uint8_t  _pad_56A4[0x0160];        // +0x56A4..+0x5803
     Vec4f    m_garageCoords[16];       // +0x5804..+0x5903
     int32_t  m_garageMarkerIds[16];    // +0x5904..+0x5943
     uint8_t  _pad_5944[0x0400];        // +0x5944..+0x5D43
@@ -247,10 +249,12 @@ public:
 
     void Reset();
     void ResetMenuVarFlags();
+    void SetZoomedIn(bool8_t zoomedIn);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(PauseMapScreen, m_varAction5654) == 0x5654, PauseMapScreen_m_varAction5654);
 DSF_LAYOUT_ASSERT(offsetof(PauseMapScreen, m_varAction568C) == 0x568C, PauseMapScreen_m_varAction568C);
+DSF_LAYOUT_ASSERT(offsetof(PauseMapScreen, m_varMapZoomedIn) == 0x56A0, PauseMapScreen_m_varMapZoomedIn);
 DSF_LAYOUT_ASSERT(offsetof(PauseMapScreen, m_garageCoords) == 0x5804, PauseMapScreen_m_garageCoords);
 DSF_LAYOUT_ASSERT(offsetof(PauseMapScreen, m_garageMarkerIds) == 0x5904, PauseMapScreen_m_garageMarkerIds);
 DSF_LAYOUT_ASSERT(offsetof(PauseMapScreen, m_hiddenMarkerCount) == 0x5D44, PauseMapScreen_m_hiddenMarkerCount);

@@ -48,6 +48,11 @@ DSF_LAYOUT_ASSERT(offsetof(PedestrianPool, active_count) == 0, ped_pool_count);
 DSF_LAYOUT_ASSERT(offsetof(PedestrianPool, slots) == 8, ped_pool_slots);
 DSF_LAYOUT_ASSERT(sizeof(CharacterManagerSubobj) == 0x22430, ped_manager_size);
 
+struct SkinningJobInput {
+    uint8_t data[0x280];
+};
+DSF_LAYOUT_ASSERT(sizeof(SkinningJobInput) == 0x280, skinning_job_stride);
+
 class CharacterManager {
 public:
     uint8_t m_pad00[0x758];
@@ -55,6 +60,18 @@ public:
     uint8_t m_pad8B540[0xDE5A0 - 0x8B540];
     CharacterManagerSubobj m_pedestrianManager;
 
+    uint8_t m_pad1009D0[0x103600 - 0x1009D0];
+    uint32_t m_simUpdateSliceIndex;
+    uint32_t m_secondaryUpdateSliceIndex;
+
+    uint8_t m_pad103608[8];
+    uint32_t m_activeSkinningJobCount;
+    uint8_t m_pad103614[12];
+    SkinningJobInput m_skinningJobInputs[128];
+
+    SkinningJobInput *GetNextSkinningJobInput();
+    uint32_t GetSimUpdateSliceIndex() const;
+    uint32_t GetSecondaryUpdateSliceIndex() const;
     void DespawnCutsceneCharacter(CutsceneCharacter **slot);
     CharacterManagerSubobj *GetPedestrianManager();
     uint32_t GetActivePedestrianCount() const;
@@ -66,5 +83,11 @@ DSF_LAYOUT_ASSERT(offsetof(CharacterManager, m_pedestrianManager) == 0xDE5A0, pe
 
 DSF_LAYOUT_ASSERT(offsetof(CharacterManagerSubobj, m_sampledZoneDensity) == 0x223C4, ped_sampled_density);
 DSF_LAYOUT_ASSERT(offsetof(CharacterManagerSubobj, m_pedDensityMultiplier) == 0x22340, ped_density_multiplier);
+
+DSF_LAYOUT_ASSERT(offsetof(CharacterManager, m_simUpdateSliceIndex) == 0x103600, CharacterManager_m_simUpdateSliceIndex);
+DSF_LAYOUT_ASSERT(offsetof(CharacterManager, m_secondaryUpdateSliceIndex) == 0x103604, CharacterManager_m_secondaryUpdateSliceIndex);
+
+DSF_LAYOUT_ASSERT(offsetof(CharacterManager, m_activeSkinningJobCount) == 0x103610, CharacterManager_m_activeSkinningJobCount);
+DSF_LAYOUT_ASSERT(offsetof(CharacterManager, m_skinningJobInputs) == 0x103620, CharacterManager_m_skinningJobInputs);
 
 #endif

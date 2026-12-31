@@ -1,3 +1,4 @@
+#include "core/PlatformConfigBase.h"
 #include "core/CoreInputSchedulerLeaves.h"
 #include "core/InputDevicesLeaves.h"
 
@@ -371,5 +372,156 @@ float XInputPad::GetAxisValue(int32_t axis) const {
 // FUNCTION: DRIVER 0x00856DE0
 DIMouse::DIMouse() {
     m_diDevice = 0;
+    m_isConnected = 0;
+}
+
+// FUNCTION: DRIVER 0x00851320
+void InputManager::SetSyntheticKeyState(int32_t, uint32_t code, float value) {
+    if ((code & 0xF000) == 0)
+        m_keyboard.SetSyntheticKeyState(static_cast<uint8_t>(code), value);
+}
+
+// FUNCTION: DRIVER 0x00856910
+void DIKeyboard::Unacquire() {
+    if (m_diDevice)
+        m_diDevice->lpVtbl->Unacquire(m_diDevice);
+}
+
+// FUNCTION: DRIVER 0x00856930
+void DIKeyboard::Acquire() {
+    if (m_diDevice)
+        m_diDevice->lpVtbl->Acquire(m_diDevice);
+}
+
+// FUNCTION: DRIVER 0x00856E20
+void DIMouse::Unacquire() {
+    if (m_diDevice)
+        m_diDevice->lpVtbl->Unacquire(m_diDevice);
+}
+
+// FUNCTION: DRIVER 0x00856E40
+void DIMouse::Acquire() {
+    if (m_diDevice)
+        m_diDevice->lpVtbl->Acquire(m_diDevice);
+}
+
+// FUNCTION: DRIVER 0x00854100
+void DIJoystick::Unacquire() {
+    m_diDevice->lpVtbl->Unacquire(m_diDevice);
+}
+
+// FUNCTION: DRIVER 0x00854110
+void DIJoystick::Acquire() {
+    m_diDevice->lpVtbl->Acquire(m_diDevice);
+}
+
+// FUNCTION: DRIVER 0x008508E0 SIZE 84
+void InputManager::UnacquireAllDevices(int32_t) {
+    m_keyboard.Unacquire();
+    m_mouse.Unacquire();
+    for (uint16_t i = 0; i < m_diCount; ++i)
+        m_diJoysticks[i].Unacquire();
+}
+
+// FUNCTION: DRIVER 0x00850940 SIZE 84
+void InputManager::AcquireAllDevices(int32_t) {
+    m_keyboard.Acquire();
+    m_mouse.Acquire();
+    for (uint16_t i = 0; i < m_diCount; ++i)
+        m_diJoysticks[i].Acquire();
+}
+
+// FUNCTION: DRIVER 0x00867A80 SIZE 0x4
+uint32_t PlatformConfigBase::GetTerritoryId() const {
+    return territory_id;
+}
+
+// FUNCTION: DRIVER 0x00867BA0 SIZE 0x4
+int32_t PlatformConfigBase::GetDefaultTextLanguage() const {
+    return default_text_language;
+}
+
+// FUNCTION: DRIVER 0x00867BB0 SIZE 0x4
+int32_t PlatformConfigBase::GetDefaultAudioLanguage() const {
+    return default_audio_language;
+}
+
+// FUNCTION: DRIVER 0x00867BC0 SIZE 0x4
+int32_t PlatformConfigBase::GetDefaultSubtitleLanguage() const {
+    return default_subtitle_language;
+}
+
+// FUNCTION: DRIVER 0x00867C10 SIZE 0x7
+uint8_t PlatformConfigBase::GetFlag2F1() const {
+    return flag_2f1;
+}
+
+// FUNCTION: DRIVER 0x00867C20 SIZE 0x4
+uint32_t PlatformConfigBase::GetField0C() const {
+    return field_0c;
+}
+
+// FUNCTION: DRIVER 0x00867C30 SIZE 0x4
+uint32_t PlatformConfigBase::GetDisplayAspectMode() const {
+    return display_aspect_mode;
+}
+
+// FUNCTION: DRIVER 0x00867C50 SIZE 0x4
+float PlatformConfigBase::GetFontScale() const {
+    return font_scale;
+}
+
+// FUNCTION: DRIVER 0x00868640 SIZE 0x7
+uint8_t PlatformConfigBase::GetFlag2F3() const {
+    return flag_2f3;
+}
+
+// FUNCTION: DRIVER 0x00868650 SIZE 0x7
+uint8_t PlatformConfigBase::GetFlag2F4() const {
+    return flag_2f4;
+}
+
+// FUNCTION: DRIVER 0x00868660 SIZE 0x4
+int32_t PlatformConfigBase::GetSubtitleLanguage() const {
+    return active_subtitle_language;
+}
+
+// FUNCTION: DRIVER 0x00867C00 SIZE 0xD
+void PlatformConfigBase::SetFlag2F1(uint8_t value) {
+    flag_2f1 = value;
+}
+
+// FUNCTION: DRIVER 0x00850F20
+void ForceFeedbackMgr::AddCollisionDamage(float damage) {
+    m_collisionDamageAccum += damage;
+}
+
+// FUNCTION: DRIVER 0x008540D0
+void DIJoystick::Release() {
+    if (m_diDevice != 0) {
+        m_diDevice->lpVtbl->Unacquire(m_diDevice);
+        m_diDevice->lpVtbl->Release(m_diDevice);
+        m_diDevice = 0;
+    }
+    m_isConnected = 0;
+}
+
+// FUNCTION: DRIVER 0x008568E0
+void DIKeyboard::Release() {
+    if (m_diDevice != 0) {
+        m_diDevice->lpVtbl->Unacquire(m_diDevice);
+        m_diDevice->lpVtbl->Release(m_diDevice);
+        m_diDevice = 0;
+    }
+    m_isConnected = 0;
+}
+
+// FUNCTION: DRIVER 0x00856DF0
+void DIMouse::Release() {
+    if (m_diDevice != 0) {
+        m_diDevice->lpVtbl->Unacquire(m_diDevice);
+        m_diDevice->lpVtbl->Release(m_diDevice);
+        m_diDevice = 0;
+    }
     m_isConnected = 0;
 }

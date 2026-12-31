@@ -1,5 +1,7 @@
 #include "zap/ZapSelectorSpawn.h"
 
+#pragma comment(linker, "/alternatename:?SetTarget@ZapTargetSelector@@QAEXUGameVehicleHandleCopy@@_N@Z=?SetTarget@ZapTargetSelector@@QAEXPAVGameVehicle@@_N@Z")
+
 // FUNCTION: DRIVER 0x007BDEA0
 int32_t ZapSpawnValidator::IsZapSpawnActive() const {
     if (!m_owner->m_inputController.IsZapSpawnInProcess() && !m_spawnInProgress) {
@@ -209,4 +211,44 @@ void ZapTargetSelector::Init(PlayerZapController *owner) {
     m_candidateDwellTime = 0.0f;
     m_tickInterval = 4;
     m_tickCountdown = 4;
+}
+
+// FUNCTION: DRIVER 0x007CBFC0 SIZE 7
+float PlayerZapController::GetZapSelectionRadius() const {
+    return m_settings.m_selectorRangeTable.m_values[0];
+}
+
+// FUNCTION: DRIVER 0x007CBFD0 SIZE 17
+void PlayerZapController::SetZapSelectionRadius(float value) {
+    m_settings.m_selectorRangeTable.m_values[0] = value;
+}
+
+// FUNCTION: DRIVER 0x007CBFF0 SIZE 7
+float PlayerZapController::GetZapSelectionReleaseRadius() const {
+    return m_settings.m_selectorRangeTable.m_values[1];
+}
+
+// FUNCTION: DRIVER 0x007CC000 SIZE 17
+void PlayerZapController::SetZapSelectionReleaseRadius(float value) {
+    m_settings.m_selectorRangeTable.m_values[1] = value;
+}
+
+// FUNCTION: DRIVER 0x007CC020 SIZE 7
+float PlayerZapController::GetZapSelectionRadiusHigherZap() const {
+    return m_settings.m_selectorRangeTable.m_values[2];
+}
+
+// FUNCTION: DRIVER 0x007CC030 SIZE 17
+void PlayerZapController::SetZapSelectionRadiusHigherZap(float value) {
+    m_settings.m_selectorRangeTable.m_values[2] = value;
+}
+
+// FUNCTION: DRIVER 0x007CC050 SIZE 7
+float PlayerZapController::GetZapSelectionReleaseRadiusHigherZap() const {
+    return m_settings.m_selectorRangeTable.m_values[3];
+}
+
+// FUNCTION: DRIVER 0x007CC060 SIZE 17
+void PlayerZapController::SetZapSelectionReleaseRadiusHigherZap(float value) {
+    m_settings.m_selectorRangeTable.m_values[3] = value;
 }

@@ -370,3 +370,25 @@ void GameVehicle::SetCarrierSplinePaused(bool8_t paused) {
         m_controlProxyMode2->SetFlag04(paused);
     }
 }
+
+// FUNCTION: DRIVER 0x008CE5B0
+int32_t GameVehicle::IsUpsideDownOrRolledOver() const {
+    uint32_t contacts = m_simMode == 3 ? m_dynamicActor->GetWheelsInContactCount() : m_vehicleSpec->m_wheelCount;
+    return m_cachedWorldMatrix.row1.y < 0.5f - (contacts * 0.15f) / m_vehicleSpec->m_wheelCount;
+}
+
+// FUNCTION: DRIVER 0x008DB300
+float DynamicVehicleActor::GetDamage() const {
+    return m_physicsVehicle->GetNormalizedDamage();
+}
+
+// FUNCTION: DRIVER 0x008DB470
+uint32_t DynamicVehicleActor::GetWheelsOnMovingBodyCount() const {
+    VehicleDynamics *dynamics = m_physicsVehicle->m_vehicleDynamics;
+    return dynamics ? dynamics->GetWheelsOnMovingBodyCount() : m_physicsVehicle->m_vehicleSpec->m_wheelCount;
+}
+
+// FUNCTION: DRIVER 0x008AD700
+float VehicleDynamics::GetSteerAngleRadThunk() const {
+    return GetSteerAngleRad();
+}

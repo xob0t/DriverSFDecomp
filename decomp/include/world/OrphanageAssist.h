@@ -164,11 +164,7 @@ struct IOrphanageHandle {
     IOrphanageHandle(IOrphanage *p) : ptr(p) {}
 };
 
-struct VehicleDynamicsHandle {
-    const VehicleDynamics *ptr;
-    VehicleDynamicsHandle() : ptr(0) {}
-    VehicleDynamicsHandle(const VehicleDynamics *p) : ptr(p) {}
-};
+#include "vehicle/VehicleDynamicsHandle.h"
 
 struct AIVehicleControllerHandle {
     AIVehicleController *ptr;
@@ -669,6 +665,11 @@ DSF_STATIC_ASSERT(sizeof(AssistSettings) == 0x20, as_size);
 
 class AssistManager : public IVehicleDeletionListener {
 public:
+    bool8_t IsEnabled() const;
+    const AssistSettings *GetSettings() const;
+    AssistSettings *ChangeSettings();
+    void Enable(bool8_t enabled);
+
     PoolList<GameVehicle *, 20> m_trackedVehicles;   // +0x04..+0x107
     uint8_t                     m_pad_108[0x04];     // +0x108
     AssistSettings              m_settings;          // +0x10C

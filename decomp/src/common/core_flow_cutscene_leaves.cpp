@@ -68,6 +68,20 @@ void __stdcall Array_Construct(uint8_t *array, uint32_t stride, int32_t count,
     }
 }
 
+// FUNCTION: DRIVER 0x00403CC0
+int32_t __stdcall GearWString_CompareBufferToWCStr(const uint16_t *text, uint32_t length, const uint16_t *other) {
+    while (length > 0) {
+        uint16_t a = *text;
+        uint16_t b = *other;
+        --length;
+        ++text;
+        ++other;
+        if (a != b) return static_cast<int32_t>(a) - static_cast<int32_t>(b);
+        if (!b) return 0;
+    }
+    return *other ? -1 : 0;
+}
+
 #pragma optimize("y", on)
 
 // FUNCTION: DRIVER 0x0040A760
@@ -280,4 +294,19 @@ void FixedPoolList<GameVehicle *, 16>::PushBack(GameVehicle *const &val) {
     node->next = end;
     sentinel.prev->next = node;
     sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x00628C30
+ReflectedLocalPlayerMap::Node *ReflectedLocalPlayerMap::AllocNode(const Value *src) {
+    return Take(src);
+}
+
+// FUNCTION: DRIVER 0x0064E6D0
+TrafficInterloperPool::Node *TrafficInterloperPool::AllocNode(const Value *src) {
+    return Take(src);
+}
+
+// FUNCTION: DRIVER 0x00839910
+RecordPool32::Node *RecordPool32::AllocNode(const Value *src) {
+    return Take(src);
 }

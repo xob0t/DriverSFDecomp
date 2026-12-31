@@ -366,3 +366,116 @@ void ProfileProgression::ClearGaragesAndLastGarageId() {
     }
     last_garage_or_tail_id = -1;
 }
+
+// Each table uses -1 as the free ID. A new ID requires a free slot.
+template <unsigned N>
+static __forceinline ProfileProgressionEntry *FindOrClaimEntry(
+        ProfileProgressionEntry (&entries)[N], int id) {
+    ProfileProgressionEntry *freeEntry = 0;
+    ProfileProgressionEntry *entry = entries;
+    for (unsigned i = 0; i < N; ++i, ++entry) {
+        if (entry->id == id)
+            return entry;
+        if (!freeEntry && entry->id == -1)
+            freeEntry = entry;
+    }
+    freeEntry->id = id;
+    return freeEntry;
+}
+
+template <unsigned N>
+static __forceinline const ProfileProgressionEntry *FindProgressionEntry(
+        const ProfileProgressionEntry (&entries)[N], int id) {
+    const ProfileProgressionEntry *result = 0;
+    const ProfileProgressionEntry *entry = entries;
+    for (unsigned i = 0; i < N; ++i, ++entry) {
+        if (entry->id == id) {
+            result = entry;
+            break;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00507CF0
+ProfileProgressionEntry * ProfileProgression::GetVehicleFlagSlot(int id) {
+    return FindOrClaimEntry(vehicles, id);
+}
+
+// FUNCTION: DRIVER 0x00507D30
+bool ProfileProgression::TestVehicleFlag(int id, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(vehicles, id);
+    if (entry)
+        return (entry->flags & (1u << bit)) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00507E40
+bool8_t ProfileProgression::TestGarageFlag(int id, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(garages, id);
+    if (entry)
+        return ((1u << bit) & entry->flags) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00507FE0
+bool ProfileProgression::TestAbilityFlag(int id, unsigned variant, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(abilities, 3u * id + variant);
+    if (entry)
+        return (entry->flags & (1u << bit)) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00508100
+bool ProfileProgression::TestMissionFlag(int id, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(missions, id);
+    if (entry)
+        return (entry->flags & (1u << bit)) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00508250
+bool ProfileProgression::TestDareFlag(int id, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(dares, id);
+    if (entry)
+        return (entry->flags & (1u << bit)) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005083B0
+bool ProfileProgression::TestChallengeFlag(int id, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(challenges, id);
+    if (entry)
+        return (entry->flags & (1u << bit)) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00507E80
+void ProfileProgression::SetGarageFlag(int id, unsigned bit, bool value) {
+    ProfileProgressionEntry *entry = FindOrClaimEntry(garages, id);
+    if (value)
+        entry->flags |= 1u << bit;
+    else
+        entry->flags &= ~(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x00508400
+void ProfileProgression::SetChallengeFlag(int id, unsigned bit, bool value) {
+    ProfileProgressionEntry *entry = FindOrClaimEntry(challenges, id);
+    if (value)
+        entry->flags |= 1u << bit;
+    else
+        entry->flags &= ~(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x00508180 SIZE 89
+int32_t ProfileProgression::CountMissionsWithFlagMask(uint32_t mask) const {
+    int32_t total = 0;
+    for (int32_t i = 0; i < 180; ++i) {
+        if ((missions[i].flags & mask) == mask)
+            ++total;
+    }
+    return total;
+}
+
+const char *g_ActionsCtrlFilename = "actions.ctrl"; // 0x00F04CF0

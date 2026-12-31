@@ -183,6 +183,10 @@ struct VehicleCellList {
     int32_t      m_cellId;
     uint32_t     m_count;
     GameVehicle *m_head;
+
+    GameVehicle **GetHead(GameVehicle **out) const;
+    uint32_t GetCount() const;
+    void ClearHead();
 };
 
 class VehicleSpatialGrid {
@@ -332,11 +336,13 @@ extern float __cdecl ZapCameraGetTargetHeading(float x, float z);
 
 // Lua bindings for 0x008D9D10
 extern lua_State *g_lua_State;
-extern void __cdecl lua_getfield(lua_State *L, int idx, const char *k);
+extern "C" void __cdecl lua_getfield(lua_State *L, int idx, const char *k);
 extern void __cdecl Lua_PushGameVehicle(lua_State *L, VehicleHandle veh);
 extern int __cdecl Lua_PCall(lua_State *L, int nargs, int nresults, int errfunc);
-extern int __cdecl lua_toboolean(lua_State *L, int idx);
-extern void __cdecl lua_settop(lua_State *L, int idx);
+extern "C" {
+int __cdecl lua_toboolean(lua_State *L, int idx);
+void __cdecl lua_settop(lua_State *L, int idx);
+}
 
 static inline VehicleEngineDirectory *GetEngine() {
     if (g_Engine == 0) {
@@ -563,6 +569,9 @@ public:
     uint8_t                       m_pad_5F3;
 
     // External methods
+    bool8_t GetPlayerVisFlag(int32_t playerIndex) const;
+    int16_t GetOccupantModel(int32_t seatIndex) const;
+    int16_t GetSavedOccupantModel(int32_t seatIndex) const;
     const Vec4f *GetVelocity();
     const Mat44f *RefreshWorldMatrix();
     bool ReleaseRoadTracker();
@@ -616,6 +625,13 @@ public:
     void SetAngularVelocity(const Vec4f *angVel);
     void SetVelocitySingle(Vec4f vel);
     void SetVehicleRole(uint32_t role);
+    VehicleShaderParams * GetShaderParams();
+    VehicleRenderDamageComponent ** GetRenderComponent(VehicleRenderDamageComponent **out) const;
+    TrailComponentHandle GetTrailComponent() const;
+    VehiclePulseOverlayComponent ** GetPulseEffectComponent(VehiclePulseOverlayComponent **out) const;
+    void SetPulseEffectComponent(VehiclePulseOverlayComponent *component);
+    uint32_t GetHideFlagBit0() const;
+    uint32_t GetHideFlagBit4() const;
     float GetSpeed();
     float GetSpeedAtTime(float time);
     const Mat44f *GetWorldMatrix();
@@ -728,6 +744,14 @@ DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleShaderParams, m_param1) ==
 DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleRenderVisualStateBase, m_renderWorldMatrix) == 0, VehicleRenderVisualStateBase_m_renderWorldMatrix);
 DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleRenderVisualStateBase, m_field1A8) == 0x1A8, VehicleRenderVisualStateBase_m_field1A8);
 DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(sizeof(VehicleLightsComponent) == 0x2C0, VehicleLightsComponent_size);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleCellList, m_count) == 0x4, VehicleCellList_m_count);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(VehicleCellList, m_head) == 0x8, VehicleCellList_m_head);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(GameVehicle, m_playerGlowEnabled) == 0x5DD, GameVehicle_m_playerGlowEnabled);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(GameVehicle, m_occupantSlots) == 0x5CC, GameVehicle_m_occupantSlots);
+DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT(offsetof(GameVehicle, m_savedOccupantSlots) == 0x5C4, GameVehicle_m_savedOccupantSlots);
 #undef DSF_GAME_VEH_KINEMATICS_STATIC_ASSERT
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_renderDamageComponent) == 0x558, GameVehicle_m_renderDamageComponent);
+DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_pulseEffectComponent) == 0x564, GameVehicle_m_pulseEffectComponent);
 
 #endif // DSF_DECOMP_GAME_VEHICLE_KINEMATICS_H

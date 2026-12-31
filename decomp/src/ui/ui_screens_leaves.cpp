@@ -292,3 +292,43 @@ int32_t SplitScreenCoop_GetSelectedMissionId() {
 void SplitScreenMainMenu_ClearFreeDriveFlag() {
     g_SplitScreenFreeDriveSelected = 0;
 }
+
+// FUNCTION: DRIVER 0x006FCC00
+void MenuScreenFactory::DestroyInstance() {
+    if (m_instance != 0) {
+        delete m_instance;
+        m_instance = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x00701E20
+int32_t OptionItemController::FindSelectedIndex() {
+    int32_t current = GetCurrentValue();
+    const int32_t *it = std::find(m_optionList.Begin(), m_optionList.End(), current);
+    if (it != m_optionList.End()) {
+        return static_cast<int32_t>(it - m_optionList.Begin());
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00703BC0
+int32_t __cdecl SplitScreenUI_ParseTrailingDecimal(const char *str) {
+    int32_t result = 0;
+    size_t len = strlen(str);
+    if (len > 1) {
+        int32_t digitCount = 1;
+        int32_t placeValue = 1;
+        const char *p = str + len - 1;
+        do {
+            uint32_t digit = static_cast<uint32_t>(*p - '0');
+            if (digit > 9u) {
+                return result;
+            }
+            ++digitCount;
+            result += static_cast<int32_t>(digit) * placeValue;
+            --p;
+            placeValue *= 10;
+        } while (digitCount < 10);
+    }
+    return result;
+}

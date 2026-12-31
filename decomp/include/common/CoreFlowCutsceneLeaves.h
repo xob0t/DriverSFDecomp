@@ -83,15 +83,7 @@ DSF_LAYOUT_ASSERT(offsetof(FlowStateMachine, m_pendingTargetNode) == 0x150, Flow
 DSF_LAYOUT_ASSERT(offsetof(FlowStateMachine, m_wrapFallbackNode) == 0x154, FlowStateMachine_m_wrapFallbackNode);
 DSF_LAYOUT_ASSERT(sizeof(FlowStateMachine) == 0x158, FlowStateMachine_size);
 
-class AnimClipHandle {
-public:
-    void *m_clip; // +0x00
-
-    AnimClipHandle();
-    ~AnimClipHandle();
-};
-
-DSF_LAYOUT_ASSERT(sizeof(AnimClipHandle) == 0x04, AnimClipHandle_size);
+#include "common/AnimClipHandle.h"
 
 class LuaBindingManager {
 public:

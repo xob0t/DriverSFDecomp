@@ -9,6 +9,24 @@
 
 struct IDirectInputDevice8A;
 
+// Only the two device focus slots are used here.
+struct DirectInputDeviceFocusVtable {
+    void *m_beforeRelease[2];
+    uint32_t (__stdcall *Release)(IDirectInputDevice8A *);
+    void *m_beforeAcquire[4];
+    int32_t (__stdcall *Acquire)(IDirectInputDevice8A *);
+    int32_t (__stdcall *Unacquire)(IDirectInputDevice8A *);
+};
+
+struct IDirectInputDevice8A {
+    DirectInputDeviceFocusVtable *lpVtbl;
+};
+
+DSF_LAYOUT_ASSERT(offsetof(DirectInputDeviceFocusVtable, Release) == 0x08, di_release);
+DSF_LAYOUT_ASSERT(offsetof(DirectInputDeviceFocusVtable, Acquire) == 0x1C, di_acquire);
+DSF_LAYOUT_ASSERT(offsetof(DirectInputDeviceFocusVtable, Unacquire) == 0x20, di_unacquire);
+DSF_LAYOUT_ASSERT(offsetof(IDirectInputDevice8A, lpVtbl) == 0, di_device_vtable);
+
 struct GUID {
     uint32_t Data1;
     uint16_t Data2;
@@ -30,6 +48,9 @@ DSF_LAYOUT_ASSERT(sizeof(XINPUT_STATE) == 0x10, XINPUT_STATE_size);
 
 class DIJoystick {
 public:
+    __declspec(noinline) void Unacquire();
+    __declspec(noinline) void Acquire();
+
     uint32_t              m_deviceIndex;      // +0x0000
     IDirectInputDevice8A *m_diDevice;         // +0x0004
     uint8_t               m_ffbEffectMap[32]; // +0x0008
@@ -57,6 +78,7 @@ public:
     int32_t HasAxisChanged(int32_t axisIdx) const;
     bool8_t IsButtonDown(uint32_t code) const;
     bool8_t WasButtonDown(uint32_t code) const;
+    void Release();
 };
 
 DSF_LAYOUT_ASSERT(offsetof(DIJoystick, m_productName) == 0x28, DIJoystick_productName);
@@ -112,6 +134,9 @@ DSF_LAYOUT_ASSERT(sizeof(XInputPad) == 0x174, XInputPad_size);
 
 class DIKeyboard {
 public:
+    __declspec(noinline) void Unacquire();
+    __declspec(noinline) void Acquire();
+
     bool8_t               m_isConnected;            // +0x0000
     bool8_t               m_capsLockToggle;         // +0x0001
     bool8_t               m_syntheticOverrideDirty; // +0x0002
@@ -129,10 +154,11 @@ public:
     }
 
     float GetKeyValue(uint8_t dikCode) const;
-    uint8_t *SetSyntheticKeyState(uint8_t dikCode, float value);
+    __declspec(noinline) uint8_t *SetSyntheticKeyState(uint8_t dikCode, float value);
     bool FindNewlyPressedKey(uint32_t *outDikCode) const;
     uint8_t IsKeyDown(uint8_t key) const;
     uint8_t WasKeyDown(uint8_t key) const;
+    void Release();
 };
 
 DSF_LAYOUT_ASSERT(offsetof(DIKeyboard, m_syntheticOverrideDirty) == 0x02, DIKeyboard_dirty);
@@ -144,6 +170,9 @@ DSF_LAYOUT_ASSERT(sizeof(DIKeyboard) == 0x308, DIKeyboard_size);
 
 class DIMouse {
 public:
+    __declspec(noinline) void Unacquire();
+    __declspec(noinline) void Acquire();
+
     bool8_t               m_isConnected;     // +0x0000
     uint8_t               m_pad01[3];        // +0x0001
     IDirectInputDevice8A *m_diDevice;        // +0x0004
@@ -158,6 +187,7 @@ public:
     float GetAxisValue(int32_t axisCode) const;
     bool FindNewlyPressedButton(uint32_t *outCode) const;
     DIMouse();
+    void Release();
 };
 
 DSF_LAYOUT_ASSERT(offsetof(DIMouse, m_diDevice) == 0x04, DIMouse_diDevice);
@@ -166,5 +196,16 @@ DSF_LAYOUT_ASSERT(offsetof(DIMouse, m_currButtons) == 0x14, DIMouse_currButtons)
 DSF_LAYOUT_ASSERT(offsetof(DIMouse, m_prevDeltaXYZ) == 0x1C, DIMouse_prevDeltaXYZ);
 DSF_LAYOUT_ASSERT(offsetof(DIMouse, m_prevButtons) == 0x28, DIMouse_prevButtons);
 DSF_LAYOUT_ASSERT(sizeof(DIMouse) == 0x30, DIMouse_size);
+
+class ForceFeedbackMgr {
+public:
+    float   m_collisionDamageAccum;
+    bool8_t m_isFfbActive;
+    uint8_t m_pad05[3];
+
+    void AddCollisionDamage(float damage);
+};
+DSF_LAYOUT_ASSERT(offsetof(ForceFeedbackMgr, m_collisionDamageAccum) == 0x00, ForceFeedbackMgr_accum);
+DSF_LAYOUT_ASSERT(offsetof(ForceFeedbackMgr, m_isFfbActive) == 0x04, ForceFeedbackMgr_active);
 
 #endif // DSF_CORE_INPUT_DEVICES_LEAVES_H

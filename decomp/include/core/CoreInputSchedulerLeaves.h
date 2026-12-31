@@ -27,36 +27,7 @@ inline void __cdecl operator delete(void *, void *) {
 // InputManager (0x00850810)
 // =========================================================================
 
-struct PadBindingInfo {
-    uint32_t m_field00; // +0x00
-    int32_t  m_userId;  // +0x04
-};
-
-struct InputDeviceSlot { int16_t type; int16_t index; };
-DSF_LAYOUT_ASSERT(sizeof(InputDeviceSlot) == 4, input_slot_size);
-DSF_LAYOUT_ASSERT(offsetof(InputDeviceSlot, index) == 2, input_slot_index);
-
-class InputManager {
-public:
-    void   **m_vftable;       // +0x000
-    bool8_t  m_initialized;   // +0x004
-    uint8_t  m_pad_005[0x343];
-    DIJoystick m_diJoysticks[1]; // +0x348
-    uint8_t m_pad_4B4[0x190];
-    InputDeviceSlot m_deviceSlots[4]; // +0x644
-    uint16_t m_diCount;       // +0x654
-    uint16_t m_xiCount;       // +0x656
-
-    bool GetPadBindingForUser(int32_t padIndex, PadBindingInfo *outInfo);
-    uint16_t GetDeviceVendorId(int32_t deviceIndex);
-    uint16_t GetDeviceProductId(int32_t deviceIndex);
-};
-
-DSF_LAYOUT_ASSERT(sizeof(PadBindingInfo) == 0x08, pad_binding_size);
-DSF_LAYOUT_ASSERT(offsetof(InputManager, m_initialized) == 0x004, input_mgr_init);
-DSF_LAYOUT_ASSERT(offsetof(InputManager, m_diJoysticks) == 0x348, input_mgr_di_joysticks);
-DSF_LAYOUT_ASSERT(offsetof(InputManager, m_deviceSlots) == 0x644, input_mgr_device_slots);
-DSF_LAYOUT_ASSERT(offsetof(InputManager, m_diCount) == 0x654, input_mgr_di);
+#include "core/InputManager.h"
 
 // =========================================================================
 // FrameScheduler & FrameSchedulerTaskBase (0x0085D9B0)

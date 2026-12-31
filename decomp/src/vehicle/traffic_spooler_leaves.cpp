@@ -192,3 +192,29 @@ PoolListNode<TrafficOp> *__cdecl TrafficOpList_FindByModelId(PoolListNode<Traffi
     while (first != last && first->value.m_modelId != *id) first = first->next;
     return first;
 }
+
+// FUNCTION: DRIVER 0x007E87F0
+void VehicleLauncherItem::UnregisterTargetListener() {
+    if (target_vehicle) {
+        target_vehicle->UnregisterDeletionListener(DeletionListenerPtr(this), 0);
+        target_vehicle = 0;
+    }
+}
+
+// FUNCTION: DRIVER 0x005A8540 SIZE 45
+bool VehicleLodSpooler::IsInteriorLoaded(int32_t modelId) const {
+    for (uint32_t i = 0; i < 2; ++i) {
+        if (m_slots[i].m_loadedModelId == modelId && m_slots[i].m_interiorReady)
+            return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005A8570 SIZE 45
+bool VehicleLodSpooler::IsExteriorLoaded(int32_t modelId) const {
+    for (uint32_t i = 0; i < 2; ++i) {
+        if (m_slots[i].m_loadedModelId == modelId && m_slots[i].m_exteriorReady)
+            return true;
+    }
+    return false;
+}

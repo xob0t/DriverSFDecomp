@@ -527,3 +527,8 @@ __declspec(noinline) void __cdecl Lua_RegisterPrint(lua_State *L) {
 
 // PC 1.04 zero-filled storage.
 char g_LuaErrorFormatBuffer[256] = {}; // 0x0122B540
+
+// PC 1.04, 0x0122B498. Populated during Lua startup.
+lua_State *g_lua_State = 0;
+
+uint32_t g_CityStateModePresets[7] = {}; // 0x0122B47C

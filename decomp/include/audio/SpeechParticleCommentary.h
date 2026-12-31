@@ -55,7 +55,7 @@ extern void __cdecl AudioVoiceStream_SetCallbacks(void *executeCb, void *formatC
 extern void __cdecl AudioVoiceStream_ExecuteCallback();
 extern void __cdecl AudioVoiceStream_FormatCallback();
 extern void __cdecl SpeechChannel_WwiseCallback(int32_t callbackType, void *callbackInfo);
-extern void __cdecl ParticleSoundEmitter_StopCallback(int32_t callbackType, void *callbackInfo);
+extern void __cdecl ParticleSoundEmitter_StopCallback(int32_t callbackType, void *callbackInfo, void *cookie);
 
 extern void __cdecl Vec4_InitUnitX(Vec4f *out);
 extern void __cdecl Vec4_MakeZero(Vec4f *out);

@@ -1,3 +1,7 @@
+#include "render/MeshSubmission.h"
+#include "render/ShiftBuildScheduler.h"
+#include "render/LodThresholdTable.h"
+#include "render/ViewportAndShiftQueries.h"
 #include "render/ShiftRenderState.h"
 #include "render/ImposterViewport.h"
 #include "render/SkidmarkRibbon.h"
@@ -424,4 +428,303 @@ void SkidmarkManager::MoveRibbonFreeToActive(SkidmarkRibbon **ribbon) {
     (*ribbon)->list_next = active_list_head;
     (*ribbon)->list_prev = 0;
     active_list_head = *ribbon;
+}
+
+// FUNCTION: DRIVER 0x00609F70
+ViewportIndex::Link **ViewportIndex::Find(Link **out, const uint32_t *key) {
+    Link *first = sentinel.next;
+    while (first != &sentinel && static_cast<Node *>(first)->key < *key) first = first->next;
+    Link *last = first;
+    while (last != &sentinel && *key >= static_cast<Node *>(last)->key) last = last->next;
+    *out = first != last ? first : &sentinel;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x006A5B20
+void PedImpostorRenderer::SetScale(float width, float height) {
+    Vec4f dimensions = { width, height, 0, 0 };
+    sprite_scale = dimensions;
+}
+
+// FUNCTION: DRIVER 0x006B6BE0
+void ShiftSubmissionStorage::BindSubmissionStreamPointers() {
+    payloadStream.begin = payload;
+    payloadStream.end = payload;
+    maskStream.begin = masks;
+    maskStream.end = masks;
+    boundsStream.begin = bounds;
+    boundsStream.end = bounds;
+    groupStream.begin = groups;
+    groupStream.end = groups;
+}
+
+// FUNCTION: DRIVER 0x00697D80
+bool __cdecl RenderViewport_ComparePrePassPriority(ViewportPassSource *const *a, ViewportPassSource *const *b) {
+    uint32_t left = 10, right = 10;
+    ViewportPassCallback *first, *second;
+    (*a)->GetCallback(&first);
+    (*b)->GetCallback(&second);
+    if (first) left = first->PrePriority();
+    if (second) right = second->PrePriority();
+    return left < right;
+}
+
+// FUNCTION: DRIVER 0x00697DE0
+bool __cdecl RenderViewport_ComparePostPassPriority(ViewportPassSource *const *a, ViewportPassSource *const *b) {
+    uint32_t left = 10, right = 10;
+    ViewportPassCallback *first, *second;
+    (*a)->GetCallback(&first);
+    (*b)->GetCallback(&second);
+    if (first) left = first->PostPriority();
+    if (second) right = second->PostPriority();
+    return left < right;
+}
+
+// PC 1.04 .data at 0x00F104E8. Each row contains five levels.
+LodLevelEntry g_DefaultLodThresholdTable[10][5] = {
+    {
+        { 2e-05f, 5e-06f, 0x1F, 2, 0 },
+        { 2e-05f, 5e-06f, 0x0F, 1, 0 },
+        { 2e-05f, 5e-06f, 0x07, 0, 0 },
+        { 0.0f, 2.0002f, 0x03, 0, 0 },
+        { 2.001f, 2.0001f, 0x01, 0, 0 }
+    },
+    {
+        { 2.1f, 0.01f, 0x1E, 0, 0 },
+        { 2.05f, 0.005f, 0x0E, 0, 0 },
+        { 2.02f, 0.002f, 0x06, 0, 0 },
+        { 0.6002f, 0.0002f, 0x02, 0, 0 },
+        { 0.001f, 0.0001f, 0x01, 0, 0 }
+    },
+    {
+        { 0.26697f, 0.01f, 0x04, 0, 0 },
+        { 0.0643125f, 0.005f, 0x08, 0, 1 },
+        { 0.00511777f, 0.0005f, 0x10, 0, 1 },
+        { 6.8e-05f, 1e-05f, 0x01, 0, 2 },
+        { 0.0f, 1e-06f, 0x00, 0, 2 }
+    },
+    {
+        { 0.03f, 0.01f, 0x04, 0, 0 },
+        { 0.01f, 0.005f, 0x08, 0, 0 },
+        { 0.00025f, 0.0001f, 0x01, 0, 0 },
+        { 0.0f, 1e-06f, 0x00, 0, 0 },
+        { 0.0f, 1e-06f, 0x00, 0, 0 }
+    },
+    {
+        { 0.03f, 0.01f, 0x100, 0, 0 },
+        { 0.01f, 0.005f, 0x08, 0, 0 },
+        { 0.0005f, 0.0001f, 0x01, 0, 0 },
+        { 0.0f, 1e-06f, 0x00, 0, 0 },
+        { 0.0f, 1e-06f, 0x00, 0, 0 }
+    },
+    {
+        { 0.05f, 0.001f, 0x04, 0, 0 },
+        { 0.001f, 0.0005f, 0x08, 0, 0 },
+        { 1e-07f, 1e-07f, 0x01, 0, 0 },
+        { 0.0f, 1e-06f, 0x00, 0, 0 },
+        { 0.0f, 1e-06f, 0x00, 0, 0 }
+    },
+    {
+        { 1e-05f, 2.0002f, 0x02, 2, 0 },
+        { 1e-05f, 0.004f, 0x02, 1, 0 },
+        { 1e-05f, 0.002f, 0x02, 0, 0 },
+        { 0.0001f, 2.0002f, 0x02, 0, 0 },
+        { 2.001f, 2.0001f, 0x01, 0, 0 }
+    },
+    {
+        { 2e-05f, 0.0002f, 0x02, 0, 0 },
+        { 0.005f, 0.005f, 0x02, 0, 0 },
+        { 0.002f, 0.002f, 0x02, 0, 0 },
+        { 0.002f, 0.0002f, 0x02, 0, 0 },
+        { 0.0001f, 0.0001f, 0x01, 0, 0 }
+    },
+    {
+        { 0.02f, 0.01f, 0x02, 0, 0 },
+        { 0.005f, 0.005f, 0x04, 0, 1 },
+        { 0.001f, 0.0005f, 0x08, 0, 1 },
+        { 0.0002f, 1e-05f, 0x10, 0, 2 },
+        { 0.0f, 1e-06f, 0x01, 0, 2 }
+    },
+    {
+        { 0.02f, 0.02f, 0x1E, 3, 0 },
+        { 0.004f, 0.004f, 0x0E, 2, 0 },
+        { 0.002f, 0.002f, 0x06, 1, 0 },
+        { 0.0005f, 2.0002f, 0x02, 0, 0 },
+        { 2.001f, 2.0001f, 0x01, 0, 0 }
+    }
+};
+
+// FUNCTION: DRIVER 0x006A4DE0
+LodThresholdTable::LodThresholdTable() {
+    memcpy(categories, g_DefaultLodThresholdTable, sizeof(categories));
+}
+
+// FUNCTION: DRIVER 0x00530EF0
+void SkidmarkSample::Copy(const SkidmarkSample *src) {
+    words[0] = src->words[0];
+    words[1] = src->words[1];
+    words[2] = src->words[2];
+    words[3] = src->words[3];
+    words[4] = src->words[4];
+    words[5] = src->words[5];
+    words[6] = src->words[6];
+    words[7] = src->words[7];
+    words[8] = src->words[8];
+    words[9] = src->words[9];
+    words[10] = src->words[10];
+    words[11] = src->words[11];
+    alpha = src->alpha;
+    parameter = src->parameter;
+    timestamp = src->timestamp;
+}
+
+// FUNCTION: DRIVER 0x006430E0
+void RenderVector4::RotateLeftYZWX(RenderVector4 *out) const {
+    RenderVector4 rotated = { y, z, w, x };
+    *out = rotated;
+}
+
+// FUNCTION: DRIVER 0x006B4160
+void __stdcall ImposterSliceQueue_RemoveByValue(int16_t value, ImposterSliceQueue *queue) {
+    ImposterSliceLink *link = queue->sentinel.next;
+    int32_t count = queue->count;
+    for (int32_t i = 0; i < count; ++i, link = link->next) {
+        ImposterSliceNode *node = static_cast<ImposterSliceNode *>(link);
+        if (node->value == value) {
+            ImposterSliceLink *prev = node->prev;
+            ImposterSliceLink *next = node->next;
+            prev->next = next;
+            next->prev = prev;
+            node->prev = queue->free_head;
+            ++queue->free_count;
+            --queue->count;
+            queue->free_head = node;
+            break;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x006A5010
+uint32_t __cdecl LodThresholdTable_EvaluateCategory(const LodThresholdTable *table, int category,
+        float metric, float *fade, int32_t *sub, const LodScaleContext *scale) {
+    unsigned i = 0;
+    *sub = 2;
+    const LodLevelEntry *entry = table->categories[category];
+    for (; i < 5; ++i, ++entry) {
+        float value = metric;
+        if (scale)
+            value *= scale->scales[entry->scale_slot];
+        if (entry->threshold <= value) {
+            float f = (value - entry->threshold) / entry->fade_range;
+            if (f > 1.0f)
+                f = 1.0f;
+            *fade = f;
+            *sub = entry->sub_lod_id;
+            return entry->lod_mask;
+        }
+    }
+    *fade = 0;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x006B0920
+void ImposterCard::ApplyCamera() {
+    view->SetAspect(aspect);
+    view->SetFov(fov);
+    view->SetNear(nearClip);
+    view->SetFar(farClip);
+    view->SetOrtho(0);
+    view->SetMatrix(&matrix);
+}
+
+// FUNCTION: DRIVER 0x0052FE00
+SkidmarkRibbon *SkidmarkManager::FindLowestPriorityVictim(SkidmarkRibbon **exclude) {
+    float best = 1.0f;
+    SkidmarkRibbon *victim = 0;
+    for (SkidmarkRibbon *p = fading_list_head; p; p = p->list_next) {
+        if (!p->chain_prev && p->priority_score < best) {
+            victim = p;
+            best = p->priority_score;
+        }
+    }
+    if (victim)
+        return victim;
+    best = 1.0f;
+    for (SkidmarkRibbon *p = active_list_head; p; p = p->list_next) {
+        if (p != *exclude && p->priority_score < best) {
+            victim = p;
+            best = p->priority_score;
+        }
+    }
+    return victim;
+}
+
+// FUNCTION: DRIVER 0x006B94B0
+void ShiftBuildScheduler::StoreActiveRenderConfig(uint32_t direction, Mat44f viewProjection, Mat44f cameraWorld,
+                                                  bool8_t flagA, bool8_t dirty, bool8_t flagB, uint32_t viewport,
+                                                  bool8_t flagC, bool8_t extra) {
+    cursor = (cursor + 1) % 40;
+    ShiftBuildRecord &record = records[cursor];
+    record.direction = direction;
+    record.viewProjection = viewProjection;
+    record.cameraWorld = cameraWorld;
+    record.flags[0] = flagA;
+    record.flags[1] = dirty;
+    record.flags[2] = flagB;
+    record.viewport = viewport;
+    record.flags[3] = flagC;
+    record.extra = extra;
+}
+
+// FUNCTION: DRIVER 0x00697F70
+void __cdecl RenderContext_SubmitMeshInstance(MeshRenderContext *context, void *mesh, const Mat44f *world,
+                                             uint32_t arg3, uint32_t arg4, ShaderParamBlock *params,
+                                             RenderParamStack *stack, uint32_t arg7, uint32_t arg8,
+                                             uint32_t arg9, uint32_t arg10) {
+    if (params)
+        stack->blocks[stack->count++] = params;
+    context->Submit(mesh, world, arg3, arg4, stack, arg7, arg8, 0, arg9, arg10);
+    if (params)
+        --stack->count;
+}
+
+// FUNCTION: DRIVER 0x006A5AC0
+void PedImpostorRenderer::SetSpriteGrid(int32_t x, int32_t y, int32_t z) {
+    Vec4f grid = {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), 1.0f};
+    atlas_grid_dims = grid;
+}
+
+// FUNCTION: DRIVER 0x006BBBF0 SIZE 227
+void ShiftHierarchy::SkipSubtreeVisibilityBits(uint32_t node, int32_t *cursor) const {
+    uint32_t firstChild = node * 4 + 1;
+    if (firstChild < data->nodeCount) {
+        uint8_t visible[4];
+        for (int i = 0; i < 4; ++i) {
+            int bit = (*cursor)++;
+            visible[i] = (visibilityBits[bit >> 3] >> (7 - (bit & 7))) & 1;
+        }
+        for (int i = 0; i < 4; ++i)
+            if (visible[i])
+                SkipSubtreeVisibilityBits(firstChild + i, cursor);
+    }
+}
+
+// FUNCTION: DRIVER 0x006B3DB0 SIZE 7
+float ImposterRing::GetSliceScale() const {
+    return sliceScale;
+}
+
+// FUNCTION: DRIVER 0x006B3DC0 SIZE 13
+uint32_t ImposterRing::GetTextureWidth() const {
+    return slice_render_targets->textureWidth;
+}
+
+// FUNCTION: DRIVER 0x006B3DD0 SIZE 13
+uint32_t ImposterRing::GetTextureHeight() const {
+    return slice_render_targets->textureHeight;
+}
+
+// FUNCTION: DRIVER 0x006B2960 SIZE 0x8
+void ImposterViewport::Disable() {
+    is_enabled = 0;
 }

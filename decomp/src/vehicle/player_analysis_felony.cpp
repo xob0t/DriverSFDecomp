@@ -588,3 +588,33 @@ int32_t DrivingInAnAlleyTracker::GetMetricId() const {
 int32_t SafeDrivingTracker::GetMetricId() const {
     return 1;
 }
+
+// FUNCTION: DRIVER 0x007F2E60 SIZE 17
+void DamageFakerVehicleList::SetDamageFactor(float value) {
+    m_damageFactor = value;
+}
+
+// FUNCTION: DRIVER 0x007F2E80 SIZE 7
+float DamageFakerVehicleList::GetDamageFactor() const {
+    return m_damageFactor;
+}
+
+// FUNCTION: DRIVER 0x007F54C0 SIZE 9
+void PlayerAnalysis::ToggleDebugGraphics() {
+    m_debugGraphicsEnabled = !m_debugGraphicsEnabled;
+}
+
+// FUNCTION: DRIVER 0x007F4FC0 SIZE 17
+void PlayerAnalysisChannel::SetDecayRate(float value) {
+    m_decayRate = value;
+}
+
+// FUNCTION: DRIVER 0x007F4FE0 SIZE 17
+void PlayerAnalysisChannel::SetNoScoreDecayRate(float value) {
+    m_noScoreDecayRate = value;
+}
+
+// FUNCTION: DRIVER 0x007F5000 SIZE 17
+void PlayerAnalysisChannel::SetAboveSoftCapDecay(float value) {
+    m_aboveSoftCapDecay = value;
+}

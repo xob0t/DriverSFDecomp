@@ -1,3 +1,4 @@
+#include "replay/ReplayCollisionSubstruct.h"
 #include "replay/ReplayVehicleLeaves.h"
 
 // FUNCTION: DRIVER 0x00749980
@@ -114,3 +115,19 @@ ReplayVehicleIdMap::EraseNode(ReplayVehicleIdMap::Iterator it) {
     return it;
 }
 
+static Vec4f CopyCollisionBlock(float x, float y, float z, float w) {
+    Vec4f result;
+    result.x = x;
+    result.y = y;
+    result.z = z;
+    result.w = w;
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00754E90
+ReplayCollisionSubstruct *ReplayCollisionSubstruct::Copy(const ReplayCollisionSubstruct &other) {
+    blocks[0] = CopyCollisionBlock(other.blocks[0].x, other.blocks[0].y, other.blocks[0].z, other.blocks[0].w);
+    blocks[1] = CopyCollisionBlock(other.blocks[1].x, other.blocks[1].y, other.blocks[1].z, other.blocks[1].w);
+    blocks[2] = CopyCollisionBlock(other.blocks[2].x, other.blocks[2].y, other.blocks[2].z, other.blocks[2].w);
+    return this;
+}

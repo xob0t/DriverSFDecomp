@@ -72,7 +72,7 @@ void GameVehicleManager::RemoveDespawnListener(void *listener) {
 // FUNCTION: DRIVER 0x008C5DA0
 VehiclePoolListIter GameVehicleManager::RemovePulseOverlayVehicle(GameVehicle *vehicle) {
     IntrusiveNode<GameVehicle *> *end = m_pulseOverlayVehicles.End();
-    IntrusiveNode<GameVehicle *> *it = m_pulseOverlayVehicles.m_sentinel.next;
+    IntrusiveNode<GameVehicle *> *it = m_pulseOverlayVehicles.sentinel.next;
     while (it != end && it->value != vehicle) {
         it = it->next;
     }
@@ -84,7 +84,7 @@ VehiclePoolListIter GameVehicleManager::RemovePulseOverlayVehicle(GameVehicle *v
 // FUNCTION: DRIVER 0x008C5DF0
 VehiclePoolListIter GameVehicleManager::RemoveZapFlashVehicle(GameVehicle *vehicle) {
     IntrusiveNode<GameVehicle *> *end = m_zapFlashVehicles.End();
-    IntrusiveNode<GameVehicle *> *it = m_zapFlashVehicles.m_sentinel.next;
+    IntrusiveNode<GameVehicle *> *it = m_zapFlashVehicles.sentinel.next;
     while (it != end && it->value != vehicle) {
         it = it->next;
     }
@@ -96,7 +96,7 @@ VehiclePoolListIter GameVehicleManager::RemoveZapFlashVehicle(GameVehicle *vehic
 // FUNCTION: DRIVER 0x008C6030
 bool8_t GameVehicleManager::RemoveFromAmbientPoolList(GameVehicle *vehicle) {
     IntrusiveNode<GameVehicle *> *end = m_ambientPoolVehicles.End();
-    IntrusiveNode<GameVehicle *> *it = m_ambientPoolVehicles.m_sentinel.next;
+    IntrusiveNode<GameVehicle *> *it = m_ambientPoolVehicles.sentinel.next;
     bool8_t removed = 0;
     while (it != end) {
         if (it->value == vehicle) {
@@ -115,4 +115,10 @@ bool8_t GameVehicleManager::RemoveFromAmbientPoolList(GameVehicle *vehicle) {
 void __cdecl VehiclePart_GetScrapeReferenceAxis(int32_t partId, Vec4f *outAxis) {
     AIVec4 axis = GetScrapeAxisVal(partId);
     memcpy(outAxis, &axis, sizeof(axis));
+}
+
+// FUNCTION: DRIVER 0x008C6620
+void GameVehicleManager::AddZapFlashVehicle(GameVehicle *vehicle) {
+    if (m_zapFlashVehicles.active_count < 16)
+        m_zapFlashVehicles.PushBack(vehicle);
 }

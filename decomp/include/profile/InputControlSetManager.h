@@ -30,7 +30,7 @@ public:
 
     InputKeyNameEntry LocalizeKeyEntry(const InputKeyNameEntry &entry);
     void RebuildLocalizedKeyTable();
-    void LoadControlSetTextFile(int32_t deviceType, const char *filename);
+    bool LoadControlSetTextFile(int32_t deviceType, const char *filename);
     void LoadDefaultControlSetFile(int32_t deviceType);
     void SerializeToBuffer();
     void DeserializeFromBuffer();

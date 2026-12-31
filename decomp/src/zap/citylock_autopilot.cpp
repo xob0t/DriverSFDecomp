@@ -4,7 +4,7 @@
 void ZapAutoPilot::UpdateFollowedVehicleZapTimer() {
     if (m_followedVehicle != 0) {
         ZapController *zap = GetEngine()->m_zapController;
-        if (zap->GetTargetedGameVehicle(0) == m_followedVehicle) {
+        if (zap->GetTargetedGameVehicle(0).ptr == m_followedVehicle) {
             m_followedVehicleZapTimer -= (1.0f / 120.0f);
             if (m_followedVehicleZapTimer <= 0.0f) {
                 GetEngine()->m_zapController->InjectAutoPilotInput(0, 0.0f, 0.0f, 1);
@@ -274,4 +274,76 @@ float __cdecl CityLockManager_ScaleBarrierDistanceByPlayerSpeed(float baseDistan
         }
     }
     return scale * baseDistance;
+}
+
+// FUNCTION: DRIVER 0x007CD770 SIZE 43
+void ZapAIPresence::OnVehicleDeleted(GameVehicle *vehicle) {
+    if (vehicle == m_targetVehicle) m_targetVehicle = 0;
+    else if (vehicle == m_sourceVehicle) m_sourceVehicle = 0;
+    m_active = 0;
+}
+
+// FUNCTION: DRIVER 0x007CE950 SIZE 0x7
+const int32_t *CityLockManager::GetMaxBarrierVisibleZapLevel() const {
+    return &m_maxBarrierVisibleZapLevel;
+}
+
+// FUNCTION: DRIVER 0x007CE9B0 SIZE 0x11
+void CityLockManager::SetUpperBarrierHeightOffset(float value) {
+    m_upperBarrierHeightOffset = value;
+}
+
+// FUNCTION: DRIVER 0x007CE9D0 SIZE 0x7
+float CityLockManager::GetBarrierCullDistance() const {
+    return m_barrierCullDistParam;
+}
+
+// FUNCTION: DRIVER 0x007CE9E0 SIZE 0x7
+float CityLockManager::GetBarrierActivationDistance() const {
+    return m_barrierActivateDistParam;
+}
+
+// FUNCTION: DRIVER 0x007CE9F0 SIZE 0x7
+float CityLockManager::GetBarrierFadeInnerRadius() const {
+    return m_barrierFadeInnerRadius;
+}
+
+// FUNCTION: DRIVER 0x007CEA00 SIZE 0x11
+void CityLockManager::SetBarrierCullDistance(float value) {
+    m_barrierCullDistParam = value;
+}
+
+// FUNCTION: DRIVER 0x007CEA20 SIZE 0x11
+void CityLockManager::SetBarrierActivationDistance(float value) {
+    m_barrierActivateDistParam = value;
+}
+
+// FUNCTION: DRIVER 0x007CEA40 SIZE 0x11
+void CityLockManager::SetBarrierFadeInnerRadius(float value) {
+    m_barrierFadeInnerRadius = value;
+}
+
+// FUNCTION: DRIVER 0x007CEA60 SIZE 0x7
+bool8_t CityLockManager::GetSuppressWorldMask() const {
+    return m_suppressWorldMask;
+}
+
+// FUNCTION: DRIVER 0x007CEA70 SIZE 0xD
+void CityLockManager::SetSuppressWorldMask(bool8_t value) {
+    m_suppressWorldMask = value;
+}
+
+// FUNCTION: DRIVER 0x007CEAC0 SIZE 0x11
+void CityLockManager::SetPushbackThresholdDistance(float value) {
+    m_pushbackThresholdDistance = value;
+}
+
+// FUNCTION: DRIVER 0x007CEAE0 SIZE 0x7
+float CityLockManager::GetMinZapCameraVelocityMultiplier() const {
+    return m_boundaryParamA70;
+}
+
+// FUNCTION: DRIVER 0x007CEAF0 SIZE 0x11
+void CityLockManager::SetMinZapCameraVelocityMultiplier(float value) {
+    m_boundaryParamA70 = value;
 }

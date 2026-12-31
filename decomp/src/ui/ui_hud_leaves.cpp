@@ -276,3 +276,8 @@ ReplayDirectorMenuVars::ReplayDirectorMenuVars() {
     m_var78 = 0;
     m_var7C = 0;
 }
+
+// FUNCTION: DRIVER 0x006D7170
+void PauseMapScreen::SetZoomedIn(bool8_t zoomedIn) {
+    *m_varMapZoomedIn = zoomedIn;
+}

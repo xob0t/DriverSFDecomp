@@ -14,13 +14,35 @@
 class ChunkReader;
 
 struct SpoolPackageHeader {
-    uint8_t m_pad_00[0x18];
+    uint16_t m_unknown;
+    uint16_t m_entityCount;
+    uint32_t m_unknown04;
+    uint32_t m_bucketSizes[4];
     uint8_t m_bucketMaxCounts[4];
 };
 
 struct SpoolEvictionLink {
     SpoolEvictionLink *m_prev;
     SpoolEvictionLink *m_next;
+};
+
+struct SpoolMapRange {
+    const SpoolEvictionLink *first;
+    const SpoolEvictionLink *last;
+};
+
+struct SpoolSlotNode : SpoolEvictionLink {
+    uint16_t m_key;
+    uint8_t m_value[6];
+};
+
+struct SpoolSlotMap {
+    uint8_t m_poolHeader[0xC];
+    SpoolSlotNode m_nodes[64];
+    SpoolEvictionLink m_sentinel;
+    uint8_t m_tail[0x41C];
+
+    __declspec(noinline) SpoolMapRange *EqualRange(SpoolMapRange *out, const uint16_t *key) const;
 };
 
 struct SpoolEvictionNode : SpoolEvictionLink {
@@ -35,6 +57,8 @@ struct SpoolEvictionSwapMap {
     SpoolEvictionNode m_nodes[64];
     SpoolEvictionLink m_sentinel;
     uint8_t m_trailing[4];
+
+    __declspec(noinline) SpoolMapRange *EqualRange(SpoolMapRange *out, const uint16_t *key) const;
 };
 
 struct SpoolFreeStack {
@@ -42,24 +66,44 @@ struct SpoolFreeStack {
     uint32_t m_count;
 };
 
+struct SpoolEntityEntry {
+    uint16_t m_entityId;
+    uint16_t m_unknown[2];
+};
+
 struct SpoolPackageSlot {
     uint8_t m_pad_00[0x10];    // +0x00..+0x0F
     int32_t m_state;           // +0x10 (+0xAF78 in SpoolSystem for package 0)
     uint8_t m_pad_14[0x5720];
     SpoolFreeStack m_freeStacks[4]; // +0x5734
-    uint8_t m_pad_5B44[0xE60];
+    SpoolSlotMap m_slotKeys;
+    SpoolEvictionSwapMap m_loading;
+    SpoolEvictionSwapMap m_loaded;
     SpoolEvictionSwapMap m_evictionSwapMap; // +0x69A4
-    uint8_t m_pad_6CBC[0x630];
+    SpoolEvictionSwapMap m_claimed;
+    SpoolEvictionSwapMap m_inSwap;
     void *m_handler; // +0x72EC
     uint8_t m_pad_72F0[8];
     SpoolPackageHeader *m_header; // +0x72F8
-    uint8_t m_pad_72FC[0x50];
+    SpoolEntityEntry *m_entities;
+    uint8_t m_pad_7300[0x4C];
+
+    float EstimateLoadTime(uint32_t count, uint32_t bucket) const;
+    uint32_t IsEntityEvictionClaimed(uint16_t id) const;
+    uint32_t IsEntityInEvictionSwap(uint16_t id) const;
+    uint32_t IsEntityLoading(uint16_t id) const;
+    uint32_t ContainsSlotKey(uint16_t id) const;
+    bool IsEntityPresent(uint16_t entityId) const;
 
     bool8_t IsEntityBeingEvicted(uint16_t entityId) const;
     bool IsEntityEvictionVictim(int16_t entityId) const;
     uint32_t GetFreeSlotCount(int32_t bucket) const;
     uint32_t GetMaxSpooledVehicles(int32_t bucketIndex);
 };
+
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageHeader, m_entityCount) == 2, spool_entity_count);
+DSF_LAYOUT_ASSERT(sizeof(SpoolEntityEntry) == 6, spool_entry_size);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_entities) == 0x72FC, spool_entries);
 
 class SpoolSystem {
 public:
@@ -68,6 +112,7 @@ public:
 
     uint32_t m_state; // +0x6FD90
 
+    bool IsEntityPresent(int32_t packageId, uint16_t entityId) const;
     void SetPackageHandler(int32_t id, void *handler);
     bool8_t IsEntityBeingEvicted(int32_t packageId, uint16_t entityId);
     uint32_t GetPackageBucketCapacity(int32_t packageId, int32_t bucketIndex);
@@ -130,5 +175,115 @@ struct SpolList {
 DSF_LAYOUT_ASSERT(sizeof(SpolUid) == 8, spol_uid_size);
 DSF_LAYOUT_ASSERT(offsetof(SpolList, m_entries) == 0, spol_entries);
 DSF_LAYOUT_ASSERT(offsetof(SpolList, m_count) == 0x2260, spol_count);
+
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageHeader, m_bucketSizes) == 0x8, SpoolPackageHeader_m_bucketSizes);
+
+typedef SpoolPackageSlot dsf_SpoolPackage;
+
+struct ShiftGridKey {
+    uint32_t words[2];
+};
+
+struct ShiftGridCell {
+    void **vftable;
+    uint32_t pad04;
+    ShiftGridKey m_key;
+    dsf_SpoolPackage *owner_package;
+    void *backing_model;
+    float priority_score;
+    float m_loadTime;
+    float priority_bias;
+    uint16_t m_sizeUnits;
+    uint16_t resource_id;
+    int16_t entity_id;
+    int16_t evicted_entity_id;
+    int32_t backing_state;
+    uint8_t m_pad30[8];
+    int32_t request_type;
+    uint8_t m_pad3C[8];
+    int32_t job_state;
+    uint8_t pad48;
+    bool m_flag49;
+    uint8_t m_pad4A[3];
+    uint8_t active;
+    bool m_hasKey;
+    uint8_t m_pad4F;
+
+    int16_t GetEntityId() const;
+    void SetLoadTime(float value);
+    void SetStateNine();
+    void SetStateOne();
+    bool IsStateNine() const;
+    bool GetFlag49() const;
+    bool IsStateFive() const;
+    bool IsStateSix() const;
+    bool IsStateSeven() const;
+    bool HasNoOwnerPackage() const;
+    bool HasBackingModel() const;
+    void ResetPriority();
+    void ReducePriority(float value);
+    bool IsStateEight() const;
+    void SetPriority(float value);
+    uint32_t GetResourceId() const;
+    void SetKey(const ShiftGridKey *key);
+    const ShiftGridKey *GetKey() const;
+    void SetState(int32_t state);
+    float EstimateLoadTime() const;
+    dsf_SpoolPackage **GetOwnerPackage(dsf_SpoolPackage **out) const;
+    void SetActive(uint8_t value);
+    uint8_t IsActive() const;
+    int32_t GetRequestType() const;
+};
+
+DSF_LAYOUT_ASSERT(sizeof(ShiftGridKey) == 8, shift_grid_key_size);
+DSF_LAYOUT_ASSERT(sizeof(ShiftGridCell) == 0x50, shift_grid_cell_size);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, entity_id) == 0x28, ShiftGridCell_entity_id);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, backing_model) == 0x14, ShiftGridCell_backing_model);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, m_key) == 0x8, ShiftGridCell_m_key);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, owner_package) == 0x10, ShiftGridCell_owner_package);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, priority_score) == 0x18, ShiftGridCell_priority_score);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, m_loadTime) == 0x1C, ShiftGridCell_m_loadTime);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, m_sizeUnits) == 0x24, ShiftGridCell_m_sizeUnits);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, resource_id) == 0x26, ShiftGridCell_resource_id);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, backing_state) == 0x2C, ShiftGridCell_backing_state);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, request_type) == 0x38, ShiftGridCell_request_type);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, job_state) == 0x44, ShiftGridCell_job_state);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, m_flag49) == 0x49, ShiftGridCell_m_flag49);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, active) == 0x4D, ShiftGridCell_active);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCell, m_hasKey) == 0x4E, ShiftGridCell_m_hasKey);
+
+DSF_LAYOUT_ASSERT(sizeof(SpoolMapRange) == 8, spool_range_size);
+DSF_LAYOUT_ASSERT(sizeof(SpoolSlotNode) == 0x10, spool_slot_node_size);
+DSF_LAYOUT_ASSERT(offsetof(SpoolSlotNode, m_key) == 8, spool_slot_node_key);
+DSF_LAYOUT_ASSERT(offsetof(SpoolSlotMap, m_sentinel) == 0x40C, spool_slot_map_end);
+DSF_LAYOUT_ASSERT(sizeof(SpoolSlotMap) == 0x830, spool_slot_map_span);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_slotKeys) == 0x5B44, SpoolPackageSlot_m_slotKeys);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_loading) == 0x6374, SpoolPackageSlot_m_loading);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_loaded) == 0x668C, SpoolPackageSlot_m_loaded);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_claimed) == 0x6CBC, SpoolPackageSlot_m_claimed);
+DSF_LAYOUT_ASSERT(offsetof(SpoolPackageSlot, m_inSwap) == 0x6FD4, SpoolPackageSlot_m_inSwap);
+
+struct SpoolRenderPoolItem {
+    uint8_t object[0x80];
+    uint16_t previous;
+    uint16_t next;
+    uint8_t tail[4];
+};
+struct SpoolRenderPool {
+    uint16_t count;
+    uint16_t freeHead;
+    uint16_t activeHead;
+    uint16_t reserved;
+    SpoolRenderPoolItem items[64];
+    SpoolRenderPoolItem *Allocate();
+};
+
+DSF_LAYOUT_ASSERT(sizeof(SpoolRenderPoolItem) == 0x88, spool_render_item_size);
+DSF_LAYOUT_ASSERT(offsetof(SpoolRenderPoolItem, previous) == 0x80, SpoolRenderPoolItem_previous);
+DSF_LAYOUT_ASSERT(offsetof(SpoolRenderPoolItem, next) == 0x82, SpoolRenderPoolItem_next);
+DSF_LAYOUT_ASSERT(offsetof(SpoolRenderPool, count) == 0x0, SpoolRenderPool_count);
+DSF_LAYOUT_ASSERT(offsetof(SpoolRenderPool, freeHead) == 0x2, SpoolRenderPool_freeHead);
+DSF_LAYOUT_ASSERT(offsetof(SpoolRenderPool, activeHead) == 0x4, SpoolRenderPool_activeHead);
+DSF_LAYOUT_ASSERT(offsetof(SpoolRenderPool, items) == 0x8, SpoolRenderPool_items);
 
 #endif // DSF_WORLDSMALLLEAVES_H

@@ -378,7 +378,7 @@ void ShaderParamBlock::AddScalar(const uint32_t *param_id, float value) {
 void ShaderParamBlock::UnregisterTextureRefs() {
     for (uint32_t i = 0; i < count; ++i) {
         if (keys_array[i].type == 5) {
-            g_ResourceManager.UnregisterRef(&values_array[i]);
+            g_ResourceManager.UnregisterRef(static_cast<void *>(&values_array[i]));
         }
     }
 }
@@ -823,3 +823,17 @@ void __cdecl ShiftDrawStats_ResetFrameCounters() {
     g_ShiftTotalSectorDescriptorCount = 0;
     if (g_ShiftPeakSectorDescriptorsPerFrame <= count) g_ShiftPeakSectorDescriptorsPerFrame = count;
 }
+
+// PC 1.04 initial values in .data.
+uint32_t g_FastRandFloatExpMask = 0x3F800000u; // 0x00FD249C
+uint32_t g_FastRandFloatMantissaMask = 0x007FFFFFu; // 0x00FD24A0
+uint32_t g_FastRandState = 0x00000000u; // 0x016EC804
+
+// PC 1.04, 0x019B3BE0 through 0x019B642B, initially zero.
+ResourceObjectPoolOwner g_ResourceObjectPoolOwner;
+
+// Each stack is indexed by its own depth, except the paired pool ID and slot stacks.
+uint32_t g_GraphicsPoolStack_SlotIndices[10]; // 0x016EC808
+int32_t g_GraphicsPoolStack_PoolIds[10];      // 0x016EC830
+uint8_t g_RenderStateStack_LayerB[12];        // 0x016EC86C
+uint8_t g_RenderStateStack_LayerA[12];        // 0x016EC878

@@ -575,3 +575,62 @@ void CutsceneCoronaTrack::Activate() {
     CutsceneTrackBase::Activate();
     m_coronaHandle = -1;
 }
+
+// PC 1.04 initial values in .data.
+float g_CameraShakeFreqMin = 0.392699093f; // 0x00F30F90
+float g_CameraShakeFreqMax = 100.530968f; // 0x00F30F94
+
+// FUNCTION: DRIVER 0x00829170 SIZE 7
+uint32_t CutsceneCameraTrack::GetPropertyD4() const {
+    return m_properties[1];
+}
+
+// FUNCTION: DRIVER 0x00829180 SIZE 12
+int32_t CutsceneCameraTrack::IsPropertyD8Set() const {
+    return m_properties[2] != 0;
+}
+
+// FUNCTION: DRIVER 0x00829190 SIZE 12
+int32_t CutsceneCameraTrack::IsPropertyDCClear() const {
+    return m_properties[3] == 0;
+}
+
+// FUNCTION: DRIVER 0x008291A0 SIZE 7
+bool8_t CutsceneCameraTrack::GetShadowNearOverride() const {
+    return m_shadowNearOverride;
+}
+
+// FUNCTION: DRIVER 0x008291B0 SIZE 7
+float CutsceneCameraTrack::GetClipNearZ() const {
+    return m_clipNearZ;
+}
+
+// FUNCTION: DRIVER 0x008291C0 SIZE 7
+float CutsceneCameraTrack::GetClipFarZ() const {
+    return m_clipFarZ;
+}
+
+// FUNCTION: DRIVER 0x0082CBF0 SIZE 7
+uint32_t CutscenePropTrack::GetPropertyDC() const {
+    return m_propertyDC;
+}
+
+// FUNCTION: DRIVER 0x0082CC00 SIZE 12
+int32_t CutscenePropTrack::HasPropertyE0() const {
+    return m_propertyE0 != 0;
+}
+
+// FUNCTION: DRIVER 0x0085DC60
+AnimClipHandle::AnimClipHandle(void *clip) {
+    m_clip = clip;
+}
+
+// FUNCTION: DRIVER 0x0085DD20
+float AnimClipHandle::GetZeroFloat() const {
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0085DD60 SIZE 7
+bool8_t AnimClipHandle::IsValid() const {
+    return m_clip != 0;
+}

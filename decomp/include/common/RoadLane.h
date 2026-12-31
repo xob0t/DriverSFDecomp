@@ -19,6 +19,8 @@ public:
     float GetRoadLength() const;
 };
 
+struct RoadLaneLink;
+
 class RoadLane {
 public:
     RoadOffsetCurve m_offsetCurve;              // +0x00
@@ -34,6 +36,9 @@ public:
     uint8_t         m_packedDirAndLaneIndex;
 
     uint8_t GetOutgoingLinkCount() const;
+    RoadLaneLink * GetOutgoingLinks() const;
+    RoadLaneLink * GetOutgoingLink(uint8_t index) const;
+    TrafficLaneConnector * GetConnectors() const;
     TrafficLaneConnector *GetConnector(uint8_t index) const;
     Mat44fWords EvaluateMatrixAtDistance(float dist, uint32_t dir, RoadSplineSpanCache *cache) const;
 };
@@ -49,5 +54,7 @@ DSF_LAYOUT_ASSERT(offsetof(RoadLane, m_speedLimitProfileOffset) == 0x14, road_la
 DSF_LAYOUT_ASSERT(offsetof(RoadLane, m_camberSin) == 0x18, road_lane_sine);
 DSF_LAYOUT_ASSERT(offsetof(RoadLane, m_camberCos) == 0x1C, road_lane_cosine);
 DSF_LAYOUT_ASSERT(offsetof(RoadLane, m_packedDirAndLaneIndex) == 0x23, road_lane_dir);
+
+DSF_LAYOUT_ASSERT(offsetof(RoadLane, m_outgoingLinkStartIndex) == 0xC, RoadLane_m_outgoingLinkStartIndex);
 
 #endif

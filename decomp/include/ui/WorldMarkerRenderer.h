@@ -40,6 +40,23 @@ public:
 
     void RenderWorldPass();
     void RenderHudOverlayPass();
+    float GetTargetShowDistance() const;
+    void SetTargetShowDistance(float value);
+    float GetTargetHideDistance() const;
+    void SetTargetHideDistance(float value);
+    float GetTargetHideBehindDistance() const;
+    void SetTargetHideBehindDistance(float value);
+    float GetTargetOpponentShowBehindDistance() const;
+    void SetTargetOpponentShowBehindDistance(float value);
+    float GetTargetFlashDistance() const;
+    void SetTargetFlashDistance(float value);
+    uint32_t GetPriorityFadeAlpha() const;
+    void SetPriorityFadeAlpha(uint32_t value);
+    bool8_t GetWillpowerTagsEnabled() const;
+    void SetWillpowerTagsEnabled(bool8_t value);
+    bool8_t GetTargetPriorityEnabled() const;
+    void SetTargetPriorityEnabled(bool8_t value);
+    int32_t GetTargetBufferSteps() const;
     void SetUiVisible(bool8_t value);
     void SetTargetBufferSteps(int32_t value);
     void SetTagMinHeightOffset(float value);

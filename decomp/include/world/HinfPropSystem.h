@@ -36,8 +36,8 @@ inline void * __cdecl operator new(size_t, void *p) {
 inline void __cdecl operator delete(void *, void *) {
 }
 
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 template <typename T>
 class ClassFactoryPtr {
@@ -119,13 +119,13 @@ public:
     }
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 
 __forceinline Engine *GetEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline ServiceSlotRef<WwiseMotionManager> GetWwiseMotionManagerRef() {
@@ -156,7 +156,7 @@ inline ServiceSlotRef<ShiftRenderOwner> GetShiftRenderOwnerRef() {
 // Group 1: HinfProvider & HinfHeightGrid (0x00586140..0x00586A30)
 // ============================================================================
 
-extern void *g_HinfResourceTypeDesc;
+extern const int32_t g_ResourceWrapperOffset8_VbTable[2];
 extern void *g_vftable_ResourceWrapperBase;
 extern void *g_vftable_SharedEmbeddedProvider;
 extern void *g_vftable_HinfResourceWrapper;
@@ -179,28 +179,32 @@ struct IProviderBase {
 };
 
 struct ResourceWrapperData {
-    void    *m_desc;     // +0x00 (provider +0x08)
+    const int32_t *m_vbtable; // +0x00 (provider +0x08)
     void    *m_data;     // +0x04 (provider +0x0C)
     uint32_t m_tag;      // +0x08 (provider +0x10)
 
-    ResourceWrapperData(void *desc, uint32_t tag) : m_desc(desc), m_tag(tag) {}
+    ResourceWrapperData(const int32_t *vbtable, uint32_t tag) : m_vbtable(vbtable), m_tag(tag) {}
 };
 
 struct ResourceWrapperBase : public ResourceWrapperData {
     virtual void VSlot00() {}
 
-    ResourceWrapperBase(void *desc, uint32_t tag) : ResourceWrapperData(desc, tag) {}
+    ResourceWrapperBase(const int32_t *vbtable, uint32_t tag) : ResourceWrapperData(vbtable, tag) {}
 };
 
 struct HinfProvider : public IProviderBase, public ResourceWrapperBase {
     virtual void VSlot00() {}
 
-    HinfProvider() : ResourceWrapperBase(&g_HinfResourceTypeDesc, 0x464E4948) {
+    HinfProvider() : ResourceWrapperBase(g_ResourceWrapperOffset8_VbTable, 0x464E4948) {
         m_data = 0;
     }
 
     static ServiceHandle<HinfProvider> __cdecl Create();
 };
+
+DSF_LAYOUT_ASSERT(offsetof(HinfProvider, m_vbtable) == 0x8, HinfProvider_m_vbtable);
+DSF_LAYOUT_ASSERT(offsetof(HinfProvider, m_data) == 0xC, HinfProvider_m_data);
+DSF_LAYOUT_ASSERT(offsetof(HinfProvider, m_tag) == 0x10, HinfProvider_m_tag);
 
 struct HeightGridQuad {
     Vec4f m_v0; // +0x00
@@ -257,9 +261,14 @@ struct TerrainBspLayer {
 };
 
 struct TerrainBspResource {
-    uint8_t                   m_pad00[0x48];
+    uint8_t                   m_pad00[0x30];
+    const uint8_t            *m_packedTags; // +0x30
+    uint8_t                   m_pad34[0x14];
     const PackedTerrainPlane *m_planes; // +0x48
 };
+
+DSF_LAYOUT_ASSERT(offsetof(TerrainBspResource, m_packedTags) == 0x30, TerrainBspResource_m_packedTags);
+DSF_LAYOUT_ASSERT(offsetof(TerrainBspResource, m_planes) == 0x48, TerrainBspResource_m_planes);
 
 class TerrainHeightBspQuery {
 public:
@@ -272,6 +281,8 @@ public:
     float                     m_localX;   // +0x18
     float                     m_localZ;   // +0x1C
 
+    // The caller checks the index against the resource count.
+    uint32_t ClassifyTag(int32_t index) const;
     void EvalLayerPlane(const TerrainBspLayer *layer, const PackedTerrainPlane **outPlane, float *outHeight);
 };
 
@@ -661,6 +672,7 @@ public:
     void DeleteRuntimeProp(PropHandle handle, uint32_t arg);
     bool8_t EnumerateActiveRuntimeProps(IPropVisitor *visitor);
     bool8_t FindRuntimeProps(const Vec4f *center, float radius, IPropVisitor *visitor);
+    bool8_t FindRuntimePropsFiltered(const Vec4f *center, float radius, IPropVisitor *visitor);
     void CollectAttachedPropsForVehicle(NonTrivialPtrArg<void> vehicle, RuntimePropPoolList *outList);
     void SubmitRenderPrimitives();
 };

@@ -17,6 +17,7 @@ public:
     uint8_t m_pad_000000[0x46B204]; // +0x000000..+0x46B203
     int32_t m_activeViewportIndex;  // +0x46B204
 
+    int32_t SwapActiveViewportIndex(int32_t index);
     int32_t GetActiveViewportIndexClamped();
 };
 

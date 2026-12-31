@@ -801,3 +801,5 @@ bool8_t g_SpoolAvailabilityTableInitialized = 0; // 0x0123C214
 uint32_t g_PvsDiag_Stat0; // 0x0123BD64
 uint32_t g_PvsDiag_Stat1; // 0x0123BD54
 uint32_t g_PvsDiag_Stat2; // 0x0123BD5C
+
+const char *g_SpoolAvailabilityTableName = "spoolavailability"; // 0x00F0F934

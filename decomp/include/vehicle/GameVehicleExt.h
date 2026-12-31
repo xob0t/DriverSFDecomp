@@ -91,6 +91,9 @@ struct OccupantModelNameHandle {
 
 #include "vehicle/LaneTrackData.h"
 
+DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSubMeshRegion) == 0x30, damage_region_stride);
+DSF_DECOMP_STATIC_ASSERT(offsetof(CVehicleSpecification, m_regions) + offsetof(VehicleSubMeshRegion, regionMask) == 0x2C, damage_default_mask);
+
 // Init and SpawnOccupantSeat take VehicleSpec*. Their argument and the
 // CVehicleSpecification receiver in SetSiren are the same pointer at +0x5B4.
 class VehicleSpec {
@@ -217,10 +220,36 @@ public:
     void RequestEntityChecked(int32_t entityType, uint16_t entityId, int32_t param3, int32_t priority);
 };
 
+struct VehicleSirenAudioEntry {
+    int32_t type;
+    GameVehicle *vehicle;
+    uint32_t objectId;
+    float timer;
+    float distanceSq[2];
+};
+
+struct VehicleSirenEntries {
+    VehicleSirenAudioEntry entries[12];
+    int32_t count;
+
+    const VehicleSirenAudioEntry *Begin() const { return entries; }
+    const VehicleSirenAudioEntry *End() const { return entries + count; }
+};
+
 class VehicleSirenAudioService {
 public:
+    bool8_t m_initialized;
+    uint8_t m_pad01[3];
+    VehicleSirenEntries m_active;
+
+    bool8_t ContainsVehicle(GameVehicle *vehicle) const;
     void SetSirenActive(VehicleHandle veh, int32_t active, uint32_t sirenVariant);
 };
+
+DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSirenAudioEntry) == 0x18, siren_entry_size);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSirenAudioEntry, vehicle) == 4, siren_entry_vehicle);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSirenAudioService, m_active) == 4, siren_entries);
+DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSirenAudioService, m_active) + offsetof(VehicleSirenEntries, count) == 0x124, siren_count);
 
 #include "vehicle/CharacterOccupantModelMgr.h"
 
@@ -262,7 +291,7 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_trafficAvoidanceMgr)
 extern VehicleEngineDirectory *g_Engine;
 extern VehicleEngineDirectory * __cdecl Engine_GetSingleton();
 extern GameVehicleManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
-extern uint32_t g_EmergencyTypeToSirenVariant[];
+extern const uint32_t g_EmergencyTypeToSirenVariant[5];
 
 static inline VehicleEngineDirectory *GetEngine() {
     if (g_Engine == 0) {
@@ -384,6 +413,9 @@ public:
     }
 
     // Target 45 methods
+    VehicleDynamicsHandle GetVehicleDynamicsConst() const;
+    void TriggerNitroBurst(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9);
     void SetBoostActive(bool active);
     void SetDisableHandbrake(bool disable);
     void SetLights(int32_t targetScope, uint32_t mask, bool enable);
@@ -464,5 +496,25 @@ DSF_DECOMP_STATIC_ASSERT(sizeof(GameVehicle) == 0x5F4, gv_size);
 
 
 DSF_DECOMP_STATIC_ASSERT(offsetof(CharacterOccupantModelMgr, m_modelIdSet) == 0x14, comm_modelIdSet);
+
+struct AIVehicleCandidate {
+    Vec4f position;
+    Vec4f forward;
+    Vec4f length;
+    GameVehicle *vehicle;
+    bool8_t isPlayer;
+    bool8_t isRamming;
+    bool8_t passLeft;
+    bool8_t passRight;
+
+    AIVehicleCandidate *Init(GameVehicle *v, bool8_t player, bool8_t ramming, bool8_t left, bool8_t right);
+};
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(AIVehicleCandidate, position) == 0x0, AIVehicleCandidate_position);
+DSF_DECOMP_STATIC_ASSERT(offsetof(AIVehicleCandidate, forward) == 0x10, AIVehicleCandidate_forward);
+DSF_DECOMP_STATIC_ASSERT(offsetof(AIVehicleCandidate, length) == 0x20, AIVehicleCandidate_length);
+DSF_DECOMP_STATIC_ASSERT(offsetof(AIVehicleCandidate, vehicle) == 0x30, AIVehicleCandidate_vehicle);
+DSF_DECOMP_STATIC_ASSERT(offsetof(AIVehicleCandidate, isPlayer) == 0x34, AIVehicleCandidate_isPlayer);
+DSF_DECOMP_STATIC_ASSERT(offsetof(AIVehicleCandidate, passRight) == 0x37, AIVehicleCandidate_passRight);
 
 #endif // DSF_DECOMP_GAME_VEHICLE_EXT_H

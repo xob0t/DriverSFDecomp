@@ -1,5 +1,7 @@
 #include "zap/ZapEventsTasks.h"
 
+int32_t g_ZapTransitionPool0x2ARefCount; // 0x01437DBC
+
 template <typename T>
 inline T *ClassFactory_CreateTask(uint32_t classId) {
     void *raw;
@@ -199,3 +201,6 @@ IZapTransitionTask::IZapTransitionTask()
 
 // FUNCTION: DRIVER 0x007C5D10
 IZapTransitionTask::~IZapTransitionTask() {}
+
+const char *g_LuaZapCallbackNamespace = "zap"; // 0x00F2ED24
+const char *g_LuaCallbackOnZapLevelReachedName = "CallbackOnZapLevelReached"; // 0x00F2ED28

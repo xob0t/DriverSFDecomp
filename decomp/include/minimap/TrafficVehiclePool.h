@@ -5,9 +5,7 @@
 #include "dsf_decomp.h"
 
 // The selector already declares TrafficVehicle as a class. Keep its VC9 pointer mangling.
-#ifndef DSF_SPIKE_TRAFFIC_ROAD_SELECTOR_H
-struct TrafficVehicle;
-#endif
+class TrafficVehicle;
 
 struct TrafficDirtDamageRange {
     float m_maxDirt;

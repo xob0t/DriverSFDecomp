@@ -23,8 +23,8 @@ class StringManager;
 // =========================================================================
 // ClassFactory smart pointer (matches decomp/include/zap/ZapInputController.h)
 // =========================================================================
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 
 #include "common/ClassFactoryPtr.h"
 
@@ -354,23 +354,16 @@ public:
 };
 
 // External globals & dialog callbacks
-extern int32_t     g_DirectorCameraCycleTable[6];
-extern int32_t     g_DirectorSpeedCycleTable[3];
+extern const int32_t g_DirectorCameraCycleTable[6];
+extern const int32_t g_DirectorSpeedCycleTable[3];
 extern const char *g_FilmDirectorDialogTitleIds[];
 extern const char *g_FilmDirectorDialogBodyIds[];
 extern const char *g_FilmDirectorDialogButtonIds[];
 
-extern const char *g_DialogStr_Ok;           // 0x00E2915C ("ID:219333")
-extern const char *g_DialogStr_Cancel;       // 0x00E29158 ("ID:219951")
-extern const char *g_DialogStr_FooterSelect; // 0x00E29160 ("ID:219345")
-extern const char *g_DialogStr_FooterYesNo;  // 0x00E29154 ("ID:219952")
-extern const char *g_DialogStr_Yes;          // 0x00E29164 ("ID:219966")
-extern const char *g_DialogStr_No;           // 0x00E29168 ("ID:219965")
+#include "ui/DialogStringIds.h"
 #include "common/PlatformUserId.h"       // 0x00DE2240 (-1)
 extern float       g_TimelineLeadOffsetSec;  // 0x00E2A1E8 (10.0f)
 extern float       g_TimelineWindowWidthSec; // 0x00E2A1E4 (40.0f)
-extern uint32_t    g_QpcFreqInitGuard;       // 0x00FEA754
-extern float       g_QpcFreqFloat;           // 0x00FEA750
 
 extern void __cdecl FilmDirectorUI_OnOkDialogClosed();
 extern void __cdecl FilmDirectorUI_OnConfirmDialogClosed();

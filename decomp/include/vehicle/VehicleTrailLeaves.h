@@ -51,6 +51,9 @@ public:
 
 class VehicleTrailManager {
 public:
+    float GetSlotTrailLength(int8_t slotIdx) const;
+    void SetSlotTrailLength(int8_t slotIdx, float length);
+
     uint8_t                  m_pad_00[0x10];           // +0x00000..+0x0000F
     VehicleTrail             m_standardTrails[16];     // +0x00010..+0x0860F
     InterceptingVehicleTrail m_interceptingTrails[16]; // +0x08610..+0x10D4F

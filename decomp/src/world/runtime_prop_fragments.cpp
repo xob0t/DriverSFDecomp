@@ -1,3 +1,4 @@
+#include "world/CharacterAndTerrainQueries.h"
 #include "world/RuntimePropFragments.h"
 
 // ============================================================================
@@ -16,7 +17,9 @@ PropHandleRet PropSystem::SpawnRuntimePropByUid(const PropSpawnParams *params, u
     uint64_t uid = params->m_propUid;
     PropTypeProxy proxy;
     if (!GetPropProviderRef()->QueryOwnedWrappers(uid, &proxy)) {
-        return g_InvalidPropHandle;
+        PropHandleRet result;
+        memcpy(&result, &g_InvalidPropHandle, sizeof(result));
+        return result;
     }
     return SpawnRuntimePropFromProxy(&proxy, params, arg3);
 }
@@ -757,4 +760,38 @@ void StaticFragmentPool::SpliceStaticNodeBefore(Iter pos, StaticFragmentPool *sr
             }
         }
     }
+}
+
+RuntimePropHandle g_InvalidPropHandle; // 0x01224064
+
+// FUNCTION: DRIVER 0x00887710
+void VehiclePartFragmentPool::PushFront(const VehiclePartFragment &val) {
+    Node *node = m_poolFreeHead;
+    if (m_freeCount) {
+        Node *nextFree = node->prev;
+        new (&node->value) VehiclePartFragment(val);
+        --m_freeCount;
+        m_poolFreeHead = nextFree;
+    } else {
+        new (&node->value) VehiclePartFragment(val);
+        ++m_poolFreeHead;
+    }
+    ++m_activeCount;
+    node->prev = End();
+    node->next = m_sentinel.next;
+    m_sentinel.next->prev = node;
+    m_sentinel.next = node;
+}
+
+// FUNCTION: DRIVER 0x0056ED80
+PedSidewalkSegment::PedSidewalkSegment() {
+    geometry.startAndDirection = AIVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    geometry.startY = 0.0f;
+    geometry.deltaY = 0.0f;
+    geometry.lengthXZ = 0.0f;
+    geometry.slopeY = 0.0f;
+    links_and_flags.nextSegment = 0xffff;
+    links_and_flags.previousSegment = 0xffff;
+    links_and_flags.ownerChain = 0xffff;
+    links_and_flags.flags = 0;
 }

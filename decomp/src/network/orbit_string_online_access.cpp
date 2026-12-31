@@ -679,11 +679,11 @@ void OnlineAccessManager::StartRequest(int32_t reqType, int32_t userId) {
                 5,
                 GetDialogTitleId(reqType),
                 "ID:246353",
-                g_SignInDialogOpt1,
-                g_SignInDialogOpt2,
-                g_SignInDialogConfirmBtn,
+                g_DialogStr_Yes,
+                g_DialogStr_No,
+                g_DialogStr_FooterYesNo,
                 1,
-                g_SignInDialogCancelBtn);
+                g_DialogStr_Cancel);
             m_fsmState = 1;
         } else if (RequiresPlatformSignIn(reqType)) {
             BeginPlatformSignIn(userId);

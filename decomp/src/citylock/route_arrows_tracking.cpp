@@ -1,4 +1,12 @@
+#include "citylock/RadiusCallbackEntry.h"
 #include "citylock/RouteArrowsTracking.h"
+
+#pragma comment(linker, "/alternatename:?Insert@?$KeyedMap16@HH$0EA@@@QAE?AU?$KeyedMapIter@HH@@PAU?$KeyedMapNode@HH@@ABU?$KeyedMapPair@HH@@@Z=?Insert@?$FixedKeyedMap@HPBD$0L@@@QAE?AU?$KeyedMapIterator@U?$KeyedMapPair@HPBD@@@@U2@ABU?$KeyedMapPair@HPBD@@@Z")
+#pragma comment(linker, "/alternatename:?Insert@KeyedMap16@@QAE?AUKeyedMap16Iter@@PAUKeyedMap16Node@@ABUKeyedMap16Entry@@@Z=?Insert@?$FixedKeyedMap@HPBD$0L@@@QAE?AU?$KeyedMapIterator@U?$KeyedMapPair@HPBD@@@@U2@ABU?$KeyedMapPair@HPBD@@@Z")
+#pragma comment(linker, "/alternatename:?InsertBefore@CameraMap@@QAE?AUCameraMapIterator@@PAUCameraMapNode@@ABUCameraMapPair@@@Z=?Insert@?$FixedKeyedMap@HPBD$0L@@@QAE?AU?$KeyedMapIterator@U?$KeyedMapPair@HPBD@@@@U2@ABU?$KeyedMapPair@HPBD@@@Z")
+#pragma comment(linker, "/alternatename:?InsertNode@?$FixedKeyedMap@HM$02@@QAE?AU?$KeyedMapIterator@HM@@U2@ABU?$KeyedMapPair@HM@@@Z=?Insert@?$FixedKeyedMap@HPBD$0L@@@QAE?AU?$KeyedMapIterator@U?$KeyedMapPair@HPBD@@@@U2@ABU?$KeyedMapPair@HPBD@@@Z")
+#pragma comment(linker, "/alternatename:?InsertNode@CStrKeyedMap16@@QAEPAPAUCStrMapNode@@PAPAU2@PAU2@PBUCStrIntPair@@@Z=?Insert@?$FixedKeyedMap@HPBD$0L@@@QAE?AU?$KeyedMapIterator@U?$KeyedMapPair@HPBD@@@@U2@ABU?$KeyedMapPair@HPBD@@@Z")
+#pragma comment(linker, "/alternatename:?InsertOut@KeyedMap16SceneExtern@@QAEPAUKeyedMapSceneIterPod@@PAU2@PAU?$KeyedMapNode@HU?$PtrHandle@VCutsceneScene@@@@@@ABUKeyedMapScenePairPod@@@Z=?Insert@?$FixedKeyedMap@HPBD$0L@@@QAE?AU?$KeyedMapIterator@U?$KeyedMapPair@HPBD@@@@U2@ABU?$KeyedMapPair@HPBD@@@Z")
 
 // ============================================================================
 // RouteArrowsManager & RouteArrowsPlayerSlot
@@ -527,4 +535,100 @@ void GameplayTracking::ResetSubTrackers() {
 // FUNCTION: DRIVER 0x007D7430
 __declspec(noinline) void GameplaySubTrackers::UnregisterDrivingVehicleListenerThunk() {
     m_drivingTracker.UnregisterCollidedVehicleListener();
+}
+
+// FUNCTION: DRIVER 0x007DAD30
+void GameplayTracking::ClearModeNameBuffers() {
+    uint32_t *words = m_subTrackers.m_drivingTracker.m_modeNameWords;
+    words[0] = 0;
+    words[1] = 0;
+    words[2] = 0;
+    words[3] = 0;
+    words[4] = 0;
+    words[5] = 0;
+    words[6] = 0;
+    words[7] = 0;
+    words[8] = 0;
+    words[9] = 0;
+    words[10] = 0;
+    words[11] = 0;
+    words[12] = 0;
+    words[13] = 0;
+    words[14] = 0;
+    words[15] = 0;
+}
+
+static __forceinline void SwapRouteEntries(RouteArrowEntry &a, RouteArrowEntry &b) {
+    if (&a != &b) {
+        RouteArrowEntry temp = a;
+        a = b;
+        b = temp;
+    }
+}
+
+// FUNCTION: DRIVER 0x007D5990 SIZE 221
+void __cdecl RouteArrowArray_OrderThree(RouteArrowIter first, RouteArrowIter middle, RouteArrowIter last, RouteArrowCmpFn pred) {
+    if (pred(*middle, *first))
+        SwapRouteEntries(*middle, *first);
+    if (pred(*last, *middle))
+        SwapRouteEntries(*last, *middle);
+    if (pred(*middle, *first))
+        SwapRouteEntries(*middle, *first);
+}
+
+// FUNCTION: DRIVER 0x007D5BA0 SIZE 177
+void __cdecl RouteArrowArray_GuessMedian(RouteArrowIter first, RouteArrowIter middle, RouteArrowIter last, RouteArrowCmpFn pred) {
+    ptrdiff_t count = last - first;
+    if (count > 40) {
+        ptrdiff_t step = (count + 1) / 8;
+        RouteArrowArray_OrderThree(first, first + step, first + 2 * step, pred);
+        RouteArrowArray_OrderThree(middle - step, middle, middle + step, pred);
+        RouteArrowArray_OrderThree(last - 2 * step, last - step, last, pred);
+        RouteArrowArray_OrderThree(first + step, middle, last - step, pred);
+    } else {
+        RouteArrowArray_OrderThree(first, middle, last, pred);
+    }
+}
+
+// FUNCTION: DRIVER 0x007E1970
+GameVehicle **RadiusCallbackEntry::GetAttachedVehicle(GameVehicle **out) const {
+    *out = center_vehicle;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x007E1980
+RadiusCallbackSpec RadiusCallbackEntry::GetCallbackSpec() const {
+    RadiusCallbackSpec spec = { callback_type, callback_handle };
+    return spec;
+}
+
+// FUNCTION: DRIVER 0x007E19A0
+void RadiusCallbackEntry::SetRadius(float radius) {
+    radius_sq = radius * radius;
+}
+
+// FUNCTION: DRIVER 0x007E19F0
+bool8_t RadiusCallbackEntry::IsAlive() const {
+    return is_alive;
+}
+
+// FUNCTION: DRIVER 0x007E1B20
+void RadiusCallbackEntry::SetTargetInsideState(GameVehicle *vehicle, bool8_t inside) {
+    targetArray.SetInside(vehicle, inside);
+}
+
+// FUNCTION: DRIVER 0x007E1F80
+RadiusTargetIter RadiusTargetArray::Erase(RadiusTargetIter position) {
+    RadiusTargetVehicle *src = position.ptr + 1;
+    RadiusTargetVehicle *end = targets + target_count;
+    RadiusTargetVehicle *out = position.ptr;
+    while (src != end) *out++ = *src++;
+    --target_count;
+    return position;
+}
+
+// FUNCTION: DRIVER 0x007E19C0 SIZE 35
+void RadiusCallbackEntry::SetOutsideTimer(float seconds) {
+    seconds *= 120.0f;
+    outside_timer_ticks = static_cast<int32_t>(seconds * (1.0f / 30.0f));
 }

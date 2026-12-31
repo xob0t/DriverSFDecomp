@@ -1,6 +1,7 @@
 #ifndef DSF_CHUNKSTRMATHLEAVES_H
 #define DSF_CHUNKSTRMATHLEAVES_H
 
+#include "common/RoadAtlas.h"
 #include "common/RoadSegment.h"
 #include "common/dsf_base.h"
 #include "common/dsf_math.h"
@@ -169,7 +170,7 @@ DSF_LAYOUT_ASSERT(offsetof(Vec2fAligned, y) == 0x04, vec2f_aligned_y);
 void __cdecl Quat_FromEulerHalfAngles(Vec4f *outQuat, float halfX, float halfY, float halfZ);
 
 // 0x00904310
-void __cdecl Vec4_NormalizeWithMetrics(
+__declspec(noinline) void __cdecl Vec4_NormalizeWithMetrics(
     Vec4f *outUnit,
     const Vec4f *inVec,
     float *outLenSq,
@@ -200,6 +201,8 @@ Vec2fAligned __cdecl Vec2_DirectionWithMetrics(
 struct RoadGridCell {
     uint16_t m_roadCount;      // +0x00
     uint16_t m_firstRoadIndex; // +0x02
+
+    RoadSegment * GetRoad(uint32_t index) const;
 };
 
 DSF_LAYOUT_ASSERT(sizeof(RoadGridCell) == 4, road_grid_cell_size);
@@ -210,37 +213,9 @@ DSF_LAYOUT_ASSERT(sizeof(RoadSegment) == 0x34, road_segment_size);
 DSF_LAYOUT_ASSERT(offsetof(RoadSegment, m_adjLinkCount) == 0x1E, road_segment_adj_count);
 DSF_LAYOUT_ASSERT(offsetof(RoadSegment, m_juncLinkCount) == 0x20, road_segment_junc_count);
 
-class RoadAtlas {
-public:
-    uint32_t      m_roadCount;     // +0x00
-    RoadSegment  *m_roads;         // +0x04
-    int32_t       m_gridMinX;      // +0x08
-    int32_t       m_gridMinZ;      // +0x0C
-    int32_t       m_gridWidth;     // +0x10
-    int32_t       m_gridHeight;    // +0x14
-    uint32_t      m_gridCellCount; // +0x18
-    RoadGridCell *m_gridCells;     // +0x1C
-
-    // 0x00905E80
-    int32_t GetGridCellIndex(int32_t cellX, int32_t cellZ) const;
-    // 0x00905EA0
-    bool8_t IsGridCellInBounds(int32_t cellX, int32_t cellZ) const;
-};
-
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_roadCount) == 0x00, road_atlas_road_count);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_roads) == 0x04, road_atlas_roads);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_gridMinX) == 0x08, road_atlas_grid_min_x);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_gridMinZ) == 0x0C, road_atlas_grid_min_z);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_gridWidth) == 0x10, road_atlas_grid_width);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_gridHeight) == 0x14, road_atlas_grid_height);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_gridCellCount) == 0x18, road_atlas_grid_cell_count);
-DSF_LAYOUT_ASSERT(offsetof(RoadAtlas, m_gridCells) == 0x1C, road_atlas_grid_cells);
-DSF_LAYOUT_ASSERT(sizeof(RoadAtlas) == 0x20, road_atlas_size);
-
-// 0x00905FB0
-int32_t __cdecl RoadSegment_HasAnyEndpointLinks(const RoadSegment *road);
-
 uint32_t __cdecl SpoolBuffer_GetDefaultCapacity();
 float __cdecl Math_RadiansToRightAngles(float radians);
+
+void __cdecl Box3_GetFaceCornerIndices(uint32_t *out, int32_t face);
 
 #endif // DSF_CHUNKSTRMATHLEAVES_H

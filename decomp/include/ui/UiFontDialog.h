@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_UI_FONT_DIALOG_H
 #define DSF_SPIKE_UI_FONT_DIALOG_H
 
+#include "render/ResourceManagerService.h"
 #include "ui/UiTextCopy.h"
 #include "common/HashCrc32.h"
 #include "common/dsf_base.h"
@@ -280,13 +281,6 @@ public:
     void *ScalarDeletingDtor(uint8_t flags);
 };
 
-class ResourceManager {
-public:
-    void UnregisterRef(uint64_t *refSlot);
-};
-
-extern ResourceManager g_ResourceManager;
-
 class FontPageTexture : public MmDk_ITexture {
 public:
     uint8_t  m_pad04[0x2C]; // +0x04..+0x2F
@@ -382,14 +376,13 @@ public:
     void *ScalarDeletingDtor(uint8_t flags);
 };
 
-
 // =========================================================================
 // Engine Directory & Services
 // =========================================================================
 
 class StringManager {
 public:
-    const uint16_t *LookupByStr(const char *str);
+    const wchar_t *LookupByStr(const char *str);
 };
 
 class FrontendOverlayManager;
@@ -473,7 +466,7 @@ public:
 
     SystemDialogClient();
     bool8_t ShowSimpleDialog(int32_t priority, const char *title, const char *body, const char *confirmBtn);
-    bool8_t ShowSelectionDialog(int32_t priority, const char *title, const char *body, const char *opt1, const char *opt2, const char *confirmBtn, const char *cancelBtn, int32_t defaultHighlight);
+    bool8_t ShowSelectionDialog(int32_t priority, const char *title, const char *body, const char *opt1, const char *opt2, const char *confirmBtn, int32_t defaultHighlight, const char *cancelBtn);
     bool8_t ShowConnectingDialog(int32_t priority, const char *title, const char *body, uint32_t allowCancel);
     void Dismiss();
 };
@@ -567,7 +560,7 @@ public:
     uint32_t         m_field117AC;             // +0x117AC
 
     uint32_t OpenSimpleAscii(int32_t priority, void *trackerList, void *cbTarget, SystemDialogCallbackFn cbFn, const char *title, const char *body, const char *confirmBtn);
-    uint32_t OpenSelectionAscii(int32_t priority, void *trackerList, void *cbTarget, SystemDialogCallbackFn cbFn, const char *title, const char *body, const char *opt1, const char *opt2, const char *confirmBtn, const char *cancelBtn, int32_t defaultHighlight);
+    uint32_t OpenSelectionAscii(int32_t priority, void *trackerList, void *cbTarget, SystemDialogCallbackFn cbFn, const char *title, const char *body, const char *opt1, const char *opt2, const char *confirmBtn, int32_t defaultHighlight, const char *cancelBtn);
     uint32_t OpenConnectingAscii(int32_t priority, void *trackerList, void *cbTarget, SystemDialogCallbackFn cbFn, const char *title, const char *body, uint32_t allowCancel);
     void RequestCloseDialog(int32_t priority, uint32_t dialogId);
 };

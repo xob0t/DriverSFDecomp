@@ -289,3 +289,5 @@ int32_t __cdecl ReplayDirector_QuantizeSpeedPreset(float speed) {
     }
     return best;
 }
+
+const char *g_ReplayLiveFileFormat = "HDD:%s\\replays\\dng.replay"; // 0x00F28AA4

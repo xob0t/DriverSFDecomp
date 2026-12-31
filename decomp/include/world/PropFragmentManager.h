@@ -94,6 +94,7 @@ struct StaticFragmentPool : public FragmentPoolList<StaticPropFragment, 20> {
 
 struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5> {
     __forceinline VehiclePartFragmentPool() {}
+    void PushFront(const VehiclePartFragment &val);
     void ClearVehicleParts();
     Node *AllocVehiclePartNodeCopy(const VehiclePartFragment &val);
     void SpliceNodeBefore(Iter pos, VehiclePartFragmentPool *src, Iter node);

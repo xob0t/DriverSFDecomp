@@ -73,3 +73,16 @@ ProfileStatsDisplay::~ProfileStatsDisplay() {
 // FUNCTION: DRIVER 0x004B8500
 void MatchmakingSearchMgr::EndConnectionTransition() {
 }
+
+// FUNCTION: DRIVER 0x00697CD0 SIZE 0x13
+int32_t ShiftRenderOwner::SwapActiveViewportIndex(int32_t index) {
+    int32_t oldIndex = m_activeViewportIndex;
+    m_activeViewportIndex = index;
+    return oldIndex;
+}
+
+// FUNCTION: DRIVER 0x0051E790 SIZE 27
+bool8_t ParticleSystemManager::HasCapacity(uint32_t requested) const {
+    return static_cast<uint32_t>(m_releasedCount) - static_cast<uint32_t>(m_allocatedCount)
+        + 0x4000u >= requested;
+}

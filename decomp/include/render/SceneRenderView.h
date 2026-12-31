@@ -274,7 +274,15 @@ struct RenderParamBlockHeader {
 };
 
 struct RenderDrawRecord {
-    uint8_t          m_body[0xB0];  // +0x00..+0xAF
+    Mat44f m_matrices[2];
+    uint8_t m_field80;
+    uint8_t m_pad81[3];
+    uint32_t m_words[8];
+    uint8_t m_fieldA4;
+    uint8_t m_padA5;
+    uint16_t m_indices[4];
+    uint8_t m_fieldAE;
+    uint8_t m_padAF;
     RenderRelocEntry m_paramBlock;  // +0xB0..+0xB3
     uint32_t         m_fieldB4;     // +0xB4..+0xB7
 
@@ -507,7 +515,7 @@ DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(PrimaryRenderViewBase) == 0x12C, Prim
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(SharedParamSlotBankEntry) == 0x54, SharedParamSlotBankEntry_size);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SharedParamSlotBankEntry, m_slots) == 0, SharedParamSlotBankEntry_m_slots);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(RenderDrawRecord) == 0xB8, RenderDrawRecord_size);
-DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_body) == 0, RenderDrawRecord_m_body);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_matrices) == 0, RenderDrawRecord_matrices);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_paramBlock) == 0xB0, RenderDrawRecord_m_paramBlock);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderDrawRecord, m_fieldB4) == 0xB4, RenderDrawRecord_m_fieldB4);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(CityRenderView) == 0x2EB0, CityRenderView_size);
@@ -581,5 +589,11 @@ DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderPassContext, m_passHash) == 0
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderPassContext, m_litSubPassEn) == 0xC, RenderPassContext_m_litSubPassEn);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(RenderPassContext, m_skyOverride) == 0x10, RenderPassContext_m_skyOverride);
 #undef DSF_SCENE_RENDER_VIEW_STATIC_ASSERT
+
+DSF_LAYOUT_ASSERT(offsetof(RenderDrawRecord, m_field80) == 0x80, RenderDrawRecord_m_field80);
+DSF_LAYOUT_ASSERT(offsetof(RenderDrawRecord, m_words) == 0x84, RenderDrawRecord_m_words);
+DSF_LAYOUT_ASSERT(offsetof(RenderDrawRecord, m_fieldA4) == 0xA4, RenderDrawRecord_m_fieldA4);
+DSF_LAYOUT_ASSERT(offsetof(RenderDrawRecord, m_indices) == 0xA6, RenderDrawRecord_m_indices);
+DSF_LAYOUT_ASSERT(offsetof(RenderDrawRecord, m_fieldAE) == 0xAE, RenderDrawRecord_m_fieldAE);
 
 #endif // DSF_SPIKE_SCENE_RENDER_VIEW_H

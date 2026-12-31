@@ -46,6 +46,10 @@ public:
 
 class Camera {
 public:
+    float GetMinimumFov() const;
+    float GetMaximumFov() const;
+    float GetFovSlot11() const;
+
     void    *m_renderListenerVftable; // +0x004
     Mat44f   m_viewMatrix;            // +0x008
     Mat44f   m_projMatrix;            // +0x048
@@ -92,6 +96,13 @@ public:
 
 class BaseCamera : public Camera {
 public:
+    float GetMinimumFov() const;
+    float GetMaximumFov() const;
+
+    uint8_t m_pad_208[0x43C - 0x208];
+    float m_defaultAngleQuarterPi;
+    float m_defaultAngleHalfPi;
+
     void Initialize(uint32_t handle);
 };
 
@@ -150,6 +161,7 @@ public:
     int16_t m_polarDir;        // +0x474
     int16_t m_azimuthDir;      // +0x476
 
+    void SetDamping(float value);
     void StepInertiaAndDamping();
     void SetAzimuthVelocity(float speed);
 };
@@ -227,6 +239,8 @@ DSF_CAMERA_SYSTEM_STATIC_ASSERT(sizeof(Vec4HistoryBuffer5::Iter) == 0x04, Vec4Hi
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(IndexedFloatRef, m_vec) == 0x00, IndexedFloatRef_m_vec);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(IndexedFloatRef, m_lane) == 0x04, IndexedFloatRef_m_lane);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(sizeof(IndexedFloatRef) == 0x08, IndexedFloatRef_size);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(BaseCamera, m_defaultAngleQuarterPi) == 0x43C, BaseCamera_m_defaultAngleQuarterPi);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(BaseCamera, m_defaultAngleHalfPi) == 0x440, BaseCamera_m_defaultAngleHalfPi);
 #undef DSF_CAMERA_SYSTEM_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CAMERA_SYSTEM_H

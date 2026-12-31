@@ -61,8 +61,8 @@ class VehicleTrajectoryPoolMgr;
 
 // External C helpers
 extern void    __cdecl GameAllocator_Free(void *ptr);
-extern int32_t __cdecl ClassFactory_ClassOf(void *ptr);
-extern void    __cdecl ClassFactory_FreeObject(int32_t classId, void *ptr);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *ptr);
+extern void     __cdecl ClassFactory_FreeObject(uint32_t classId, void *ptr);
 extern void    __cdecl ClassFactory_DestroyObjectPtr(LowLevelAIPathRequest **ptr);
 extern float   __cdecl Math_FastSin(float angle);
 
@@ -76,7 +76,7 @@ extern float   __cdecl Math_FastSin(float angle);
 // ---------------------------------------------------------------------------
 // Trajectory samples and matrix helpers
 // ---------------------------------------------------------------------------
-extern AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const AIVec4 &a, const AIVec4 &b);
+extern AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const Vec4f &a, const Vec4f &b);
 
 AIVec4 __cdecl Vec4_Abs_Impl(const AIVec4 &v);
 AIVec4 __cdecl Vec4_CmpNeqMask_Impl(const AIVec4 &a, const AIVec4 &b);
@@ -198,11 +198,12 @@ public:
     bool8_t  m_field_241;           // +0x241
     uint8_t  m_pad_242[0xE];        // +0x242..+0x24F
     int32_t  m_requestId;           // +0x250
-    uint32_t m_field_254;           // +0x254
+    AIVehicleController *m_controller;           // +0x254
     void    *m_completionCallback;  // +0x258
     AIRoute *m_resultRoute;         // +0x25C
     void    *m_workspace;           // +0x260
 
+    void BindContext(void *workspace, AIVehicleController *controller, void *callback, AIRoute *route);
     ~HighLevelAIRoute();
     void Deactivate();
     static void operator delete(void *p) { GameAllocator_Free(p); }
@@ -264,7 +265,7 @@ public:
     virtual void SetRequestId(const int32_t &id) { m_requestId = id; }
 
     LowLevelAIPathRequest *ScalarDeletingDtor(uint8_t flags);
-    void Init(AIVehicleController *ctrl, void *cb, float spliceStart, float planStart, float sampleDt, bool isReverseRecovery);
+    __declspec(noinline) void Init(AIVehicleController *ctrl, void *cb, float spliceStart, float planStart, float sampleDt, bool isReverseRecovery);
     const char *GetStateName() const;
 };
 DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIPathRequest, m_state) == 0x04, req_state);
@@ -512,5 +513,15 @@ __declspec(noinline) bool8_t __cdecl AIStuckDetector_TestPropObstacle_Impl(const
 __declspec(noinline) bool8_t __cdecl AIStuckDetector_TestPropFragmentObstacle_Impl(const AIVec4 *pos, float radius);
 __declspec(noinline) bool __cdecl AIStuckDetector_TestVehicleObstacle_Impl(const AIVehicleController *ctrl, const AIVec4 *pos, const float *radiusSq);
 int32_t __cdecl AIStuckDetector_HasAnyObstacleInFront_Impl(const AIVehicleController * volatile ctrl, const AIVec4 *pos, const AIVec4 *pos2, float radius, const float *radiusSq);
+
+DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRoute, m_controller) == 0x254, HighLevelAIRoute_m_controller);
+DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRoute, m_resultRoute) == 0x25C, HighLevelAIRoute_m_resultRoute);
+DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRoute, m_workspace) == 0x260, HighLevelAIRoute_m_workspace);
+DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRoute, m_isActive) == 0x240, HighLevelAIRoute_m_isActive);
+
+class LowLevelAIPathLowLodRequest : public LowLevelAIPathRequest {
+public:
+    void Init(AIVehicleController *ctrl, void *cb, float spliceStart, float planStart, float sampleDt);
+};
 
 #endif // DSF_DECOMP_AI_PATH_MANAGER_STUCK_H

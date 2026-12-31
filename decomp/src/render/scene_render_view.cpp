@@ -486,3 +486,40 @@ SharedParamSlotBankEntry g_ShadowPassSharedParamBank[2] = {}; // 0x01245150
 
 uint32_t g_SkinningBatchCountA = 0; // 0x01245018
 uint32_t g_SkinningBatchCountB = 0; // 0x0124501C
+
+// FUNCTION: DRIVER 0x006C27F0
+void RenderDrawRecord::CopyFrom(const RenderDrawRecord &src) {
+    // The destination retains its final word and padding.
+    m_matrices[0] = src.m_matrices[0];
+    m_matrices[1] = src.m_matrices[1];
+    m_field80 = src.m_field80;
+    m_words[0] = src.m_words[0];
+    m_words[1] = src.m_words[1];
+    m_words[2] = src.m_words[2];
+    m_words[3] = src.m_words[3];
+    m_words[4] = src.m_words[4];
+    m_words[5] = src.m_words[5];
+    m_words[6] = src.m_words[6];
+    m_words[7] = src.m_words[7];
+    m_fieldA4 = src.m_fieldA4;
+    m_indices[0] = src.m_indices[0];
+    m_indices[1] = src.m_indices[1];
+    m_indices[2] = src.m_indices[2];
+    m_indices[3] = src.m_indices[3];
+    m_fieldAE = src.m_fieldAE;
+    m_paramBlock = src.m_paramBlock;
+}
+
+// PC 1.04 initial values in .data.
+uint32_t g_RenderPassSkipLodRecordB = 0xC41D2DA4u; // 0x00F3FFF4
+uint32_t g_RenderPassLodFallbackHash = 0xF59DDF6Du; // 0x00F4069C
+
+SplitScreenViewportRect g_SplitScreenViewportRects[2] = { // 0x00F08624
+    { 0.0f, 0.0f, 0.5f, 1.0f },
+    { 0.5f, 0.0f, 0.5f, 1.0f }
+};
+
+// Initialized writable pass hashes at 0x00F401CC, 0x00F401D0 and 0x00F401F4.
+RenderPassHash g_RenderPassLitSubPass1(0x903058BCu);
+RenderPassHash g_RenderPassLitSubPass2(0x09390906u);
+RenderPassHash g_RenderPassLodFallbackOut(0x71240C6Eu);

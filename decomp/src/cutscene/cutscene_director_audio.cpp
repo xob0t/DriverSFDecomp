@@ -426,7 +426,7 @@ bool CutsceneDirector::RequestCutscene(int32_t cutsceneId) {
             return true;
         }
         SpoolSystem *spool = GetEngine()->m_spoolSystem;
-        if (spool->IsEntityPresent(6, cutsceneId)) {
+        if (spool->IsEntityPresent(6, static_cast<uint16_t>(cutsceneId))) {
             spool->RequestEntityChecked(6, cutsceneId, 0, 2);
             m_requestedCutsceneId = cutsceneId;
             return true;
@@ -440,7 +440,7 @@ bool CutsceneDirector::HintNext(int32_t cutsceneId) {
     if (m_requestedCutsceneId == 0x7FFFFFFF) {
         ClearHintedNext();
         SpoolSystem *spool = GetEngine()->m_spoolSystem;
-        if (spool->IsEntityPresent(6, cutsceneId)) {
+        if (spool->IsEntityPresent(6, static_cast<uint16_t>(cutsceneId))) {
             spool->RequestEntityChecked(6, cutsceneId, 0, 2);
             m_hintedNextCutsceneId = cutsceneId;
             return true;
@@ -627,4 +627,39 @@ CutsceneAudioTrack *CutsceneAudioTrack::ScalarDeletingDtor(uint32_t flags) {
         GameAllocator_Free(this);
     }
     return this;
+}
+
+// FUNCTION: DRIVER 0x00555820
+void VehicleAudioManager::RemovePriorityOverride(GameVehicleCopyHandle vehicle, bool8_t clearAll) {
+    VehiclePriorityPool &pool = priority_override_pool;
+    if (clearAll) {
+        pool.freeCount = 0;
+        pool.activeCount = 0;
+        VehiclePriorityLink *end = &pool.sentinel;
+        pool.freeHead = pool.nodes;
+        pool.sentinel.next = end;
+        end->prev = end;
+        return;
+    }
+    VehiclePriorityLink *it = pool.sentinel.next;
+    while (it != &pool.sentinel) {
+        VehiclePriorityNode *node = static_cast<VehiclePriorityNode *>(it);
+        if (node->vehicle == vehicle.m_ptr) {
+            VehiclePriorityLink *prev = it->prev;
+            VehiclePriorityLink *next = it->next;
+            prev->next = next;
+            next->prev = prev;
+            it->prev = pool.freeHead;
+            ++pool.freeCount;
+            --pool.activeCount;
+            pool.freeHead = node;
+            return;
+        }
+        it = it->next;
+    }
+}
+
+// FUNCTION: DRIVER 0x005557C0 SIZE 0xB
+void VehicleAudioManager::SetChallengers() {
+    challenger_vehicle_count = 0;
 }

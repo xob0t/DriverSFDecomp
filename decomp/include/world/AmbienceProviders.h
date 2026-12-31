@@ -43,7 +43,7 @@ public:
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex) {}
     virtual void Unload() {}
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType();
 };
 

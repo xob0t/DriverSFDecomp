@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_LUA_RACE_ATLAS_MODULES_H
 #define DSF_SPIKE_LUA_RACE_ATLAS_MODULES_H
 
+#include "common/RoadAtlas.h"
 #include "common/dsf_base.h"
 #include "lua/LuaVec4f.h"
 #include "common/RoadSegment.h"
@@ -243,28 +244,7 @@ struct RoadSampleHint {
 
 DSF_STATIC_ASSERT(sizeof(RoadSampleHint) == 0x10, road_hint_size);
 
-typedef bool (__cdecl *RoadAtlasFilterFn)(const RoadSegment *seg);
-extern bool __cdecl RoadAtlas_IsRoadAllowedForSpawn(const RoadSegment *seg);
-
-class RoadAtlas {
-public:
-    uint32_t     m_roadCount; // +0x00
-    RoadSegment *m_roads;     // +0x04
-
-    const RoadSegment *FindClosestRoad(
-        const LuaVec4f *pos,
-        RoadAtlasFilterFn filter,
-        float *outDistAlong,
-        float *outDistAcross,
-        RoadSampleHint *outHint,
-        float maxDist) const;
-};
-
-DSF_STATIC_ASSERT(offsetof(RoadAtlas, m_roadCount) == 0x00, atlas_count);
-DSF_STATIC_ASSERT(offsetof(RoadAtlas, m_roads) == 0x04, atlas_roads);
-
 extern RoadAtlas *g_LuaModule_Atlas_RoadNetworkPtr;
-extern RoadAtlas *g_TrafficSettingsTable;
 
 // ---------------------------------------------------------------------------
 // ProfileManager, ProfileProgressionData, ProfileStatisticsData

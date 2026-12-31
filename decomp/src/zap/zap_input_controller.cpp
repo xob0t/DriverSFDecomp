@@ -87,7 +87,7 @@ bool ZapInputController::IsZapSpawnInProcess() const {
 
 // FUNCTION: DRIVER 0x007BA440
 ZapInputController::ZapInputController()
-    : ZapInputComponentBase()
+    : ZapComponentBase()
     , m_inputActionMap()
 {
     m_prevZoomAxis = 0.0f;

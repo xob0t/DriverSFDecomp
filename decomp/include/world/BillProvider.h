@@ -80,7 +80,7 @@ public:
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex) {}
     virtual void vslot04() {}
     virtual void UnloadAndDispatchRemove() {}
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
 
     bool GetBillboardPosition(int16_t id, Vec4f *outPos);

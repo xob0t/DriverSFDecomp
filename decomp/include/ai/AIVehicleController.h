@@ -66,6 +66,9 @@ public:
     uint8_t                 m_pad_F9C[0x148];          // +0x0F9C..+0x10E3
     int32_t                 m_aiLodLevel;              // +0x10E4
 
+    uint8_t                 m_pad_10E8[0x10];
+    bool8_t                 m_fakeDamageContactFlag;       // +0x10F8
+
     virtual ~AIVehicleController();
     AIVehicleController *ScalarDeletingDtor(uint8_t flags);
 
@@ -77,6 +80,7 @@ public:
     void    SetTacticalAction(float duration);
 
     void    CollectTrackedTargetRoads(TrackedRoadIdArray *outRoads);
+    int32_t HasContactOrFlagCD7() const;
     void    SetLodLevel(int32_t lodLevel);
     bool    DetachTrailerIfRoadLocked();
     bool    HasTrackedTarget(const GameVehicle *target) const;
@@ -95,11 +99,12 @@ DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(offsetof(AIVehicleController, m_drivingP
 DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(offsetof(AIVehicleController, m_navState) == 0xD7C, ctrl_nav);
 DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(offsetof(AIVehicleController, m_lowLodDriveState) == 0xF5C, ctrl_lowlod);
 DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(offsetof(AIVehicleController, m_gameVehicle) == 0xF98, ctrl_veh);
+DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(offsetof(AIVehicleController, m_fakeDamageContactFlag) == 0x10F8, ctrl_contact);
 DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(offsetof(AIVehicleController, m_aiLodLevel) == 0x10E4, ctrl_lod);
 #endif
 
 // End of the represented fields. The allocation extends beyond this view.
-DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(sizeof(AIVehicleController) == 0x10E8, ctrl_view_size);
+DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(sizeof(AIVehicleController) == 0x10FC, ctrl_view_size);
 DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT(__alignof(AIVehicleController) == 4, ctrl_align);
 
 #undef DSF_AI_VEHICLE_CONTROLLER_STATIC_ASSERT

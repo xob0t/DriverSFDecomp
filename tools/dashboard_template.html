@@ -192,6 +192,7 @@ const parts = typeof a.switch_table_bytes==="number" ? [
   ["Internal gaps",a.gap_bytes],["Additional code beyond indexed sizes",a.code_extension_bytes],["Tail exclusions",-a.tail_exclusion_bytes]
 ] : [["Switch-table data, alignment, gaps, code extensions and tail exclusions","unknown"]];
 if(indexed) parts.push([`Unindexed functions (${a.unindexed_funcs})`,a.unindexed_bytes]);
+if(indexed && a.unindexed_noncode_bytes>0) parts.push(["Gaps and switch data already counted above",-a.unindexed_noncode_bytes]);
 el("spans").innerHTML = `<b>Span reconciliation · ${indexed?signed(a.byte_delta)+" B":"unknown"}</b>
   <p class="parts">${parts.map(([label,n])=>`<span>${label} <b>${typeof n==="number"?signed(n)+" B":"unknown"}</b></span>`).join("")}</p>`;
 el("audit").innerHTML = `<p>Both percentages use native code bytes from the Reflections bands of the TU atlas inside the PE .text section. The landing gate counts original spans. Fuzzy scores are weighted by those spans. Remaining values subtract landed spans and functions from the atlas.</p>

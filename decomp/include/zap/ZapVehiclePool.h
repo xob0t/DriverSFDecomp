@@ -48,6 +48,18 @@ struct FixedPoolList<GameVehicle *, Capacity> {
         return reinterpret_cast<IntrusiveNode<GameVehicle *> *>(&sentinel);
     }
 
+    __forceinline IntrusiveNode<GameVehicle *> *EraseNode(IntrusiveNode<GameVehicle *> *node) {
+        IntrusiveNode<GameVehicle *> *prev = node->prev;
+        IntrusiveNode<GameVehicle *> *next = node->next;
+        prev->next = next;
+        next->prev = prev;
+        node->prev = pool_free_head;
+        ++free_count;
+        --active_count;
+        pool_free_head = node;
+        return next;
+    }
+
     void Remove(GameVehicle *const &val);
     void PushBack(GameVehicle *const &val);
 };

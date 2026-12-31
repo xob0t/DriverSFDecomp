@@ -1,7 +1,5 @@
 #include "audio/DialogsLeaderboardOneShot.h"
 
-const uint16_t k_EmptyWideString = L'\0';
-
 // =========================================================================
 // SystemMessageDialog / ErrorMessageDialog / ConnectingDialog / ErrorMessageSlot / ErrorMessageManager
 // =========================================================================
@@ -615,3 +613,45 @@ AkPlayingID OneShotSoundManager::PlayGUIByEventId(AkUniqueID eventId, bool8_t pr
 
 // Zero-filled .data in PC 1.04.
 uint32_t g_NextSystemDialogId = 0; // 0x0124A7B0
+
+extern const uint16_t k_KeyboardAlphanumeric[] = {
+    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
+    'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
+    'Y', 'Z', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',
+    'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v',
+    'w', 'x', 'y', 'z', '0', '1', '2', '3', '4', '5', '6', '7',
+    '8', '9', ' ', 0
+};
+extern const uint16_t k_KeyboardId243756[] = { 'I', 'D', ':', '2', '4', '3', '7', '5', '6', 0 };
+extern const uint16_t k_KeyboardId221591[] = { 'I', 'D', ':', '2', '2', '1', '5', '9', '1', 0 };
+extern const uint16_t k_KeyboardId243757[] = { 'I', 'D', ':', '2', '4', '3', '7', '5', '7', 0 };
+extern const uint16_t k_KeyboardId243758[] = { 'I', 'D', ':', '2', '4', '3', '7', '5', '8', 0 };
+extern const uint16_t k_KeyboardId243759[] = { 'I', 'D', ':', '2', '4', '3', '7', '5', '9', 0 };
+extern const uint16_t k_KeyboardId248723[] = { 'I', 'D', ':', '2', '4', '8', '7', '2', '3', 0 };
+extern const uint16_t k_KeyboardId221771[] = { 'I', 'D', ':', '2', '2', '1', '7', '7', '1', 0 };
+
+const uint32_t g_VirtualKeyboardModeFlags[4] = { 0, 12, 12, 3 };
+const uint16_t *g_VirtualKeyboardFilterTables[4] = {
+    &k_EmptyWideString,
+    k_KeyboardAlphanumeric,
+    k_KeyboardAlphanumeric,
+    &k_EmptyWideString
+};
+const uint16_t *g_VirtualKeyboardErrorTitleIds[6] = {
+    k_KeyboardId243756,
+    k_KeyboardId243756,
+    k_KeyboardId243756,
+    k_KeyboardId243756,
+    k_KeyboardId221591,
+    k_KeyboardId221591
+};
+const uint16_t *g_VirtualKeyboardErrorBodyIds[6] = {
+    k_KeyboardId243757,
+    k_KeyboardId243758,
+    k_KeyboardId243759,
+    k_KeyboardId248723,
+    k_KeyboardId221771,
+    0
+};
+
+const uint16_t k_EmptyWideString = L'\0';

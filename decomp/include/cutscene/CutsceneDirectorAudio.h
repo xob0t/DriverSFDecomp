@@ -102,13 +102,14 @@ typedef PtrHandle<TowingLink>             TowingLinkPtr;
 // External engine / runtime functions & globals
 // ============================================================================
 
-extern void *g_lua_State;
+struct lua_State;
+extern lua_State *g_lua_State;
 extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t ref);
 extern void __cdecl LuaCallback_InvokeVoid(void *luaState, int32_t ref);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
 
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void * __cdecl ClassFactory_MakeObject(void **outPtr, int32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(int32_t classId);
 extern void __cdecl GameAllocator_Free(void *ptr);
@@ -145,7 +146,7 @@ extern CutsceneScenePtr __cdecl CutsceneScene_DeserializeCtsn(const void *data, 
 
 class SpoolSystem {
 public:
-    bool8_t IsEntityPresent(int32_t packageId, int32_t entityId);
+    bool IsEntityPresent(int32_t packageId, uint16_t entityId) const;
     void UnrequestEntityWrapper(int32_t packageId, int16_t entityId, int32_t arg3, int32_t arg4);
     void RequestEntityChecked(int32_t packageId, int32_t entityId, int32_t arg3, int32_t arg4);
 };
@@ -155,10 +156,7 @@ public:
     GameVehiclePtr GetPlayerVehicle(int32_t playerIndex);
 };
 
-class VehicleAudioManager {
-public:
-    void RemovePriorityOverride(GameVehicleCopyHandle vehicle, bool8_t clearAll);
-};
+#include "audio/VehicleAudioManager.h"
 
 class FlowStateBase {
 public:
@@ -244,17 +242,15 @@ inline ServiceSlotRef<GameSoundManager> GetGameSoundManager() {
 // ZapLevel
 // ============================================================================
 
-class ZapLevel {
-public:
+#include "zap/ZapLevelConstants.h"
+
+struct ZapLevel {
     static const ZapLevel Zero;
     static const ZapLevel One;
     static const ZapLevel Two;
     static const ZapLevel Three;
     static const ZapLevel Four;
     static const ZapLevel Five;
-    static const ZapLevel Six;
-    static const ZapLevel Seven;
-    static const ZapLevel Eight;
 
     int32_t m_value;
 
@@ -266,10 +262,10 @@ public:
 
     __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
         if (this != &rhs) {
-            if ((rhs.m_value >= 0 && rhs.m_value <= Five.m_value) ||
-                rhs.m_value == Six.m_value ||
-                rhs.m_value == Seven.m_value ||
-                rhs.m_value == Eight.m_value) {
+            if ((rhs.m_value >= 0 && rhs.m_value <= g_ZapLevel_Five) ||
+                rhs.m_value == g_ZapLevel_Six ||
+                rhs.m_value == g_ZapLevel_Seven ||
+                rhs.m_value == g_ZapLevel_Eight) {
                 m_value = rhs.m_value;
             }
         }

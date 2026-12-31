@@ -1,3 +1,4 @@
+#include "profile/ProfileStatisticsBlocks.h"
 #include "scoring/StatVariant.h"
 #include "scoring/ScoringSystemStunts.h"
 
@@ -17,9 +18,8 @@ void BoostScoring::Reset() {
 
 // FUNCTION: DRIVER 0x0078D9B0
 void StuntManeuverScoring::Update(GameVehicleHandle vehicle, uint32_t wheelsInContact) {
-    VehicleDynamics *dyn;
-    vehicle.ptr->GetVehicleDynamicsConst(&dyn);
-    if (dyn != NULL) {
+    VehicleDynamicsHandle dyn = vehicle.ptr->GetVehicleDynamicsConst();
+    if (dyn.ptr != NULL) {
         m_jturn.Update(vehicle.ptr, wheelsInContact);
         m_handbrakeTurn.Update(vehicle.ptr, wheelsInContact);
         m_spinTurn.Update(vehicle.ptr, wheelsInContact);
@@ -829,3 +829,183 @@ bool8_t g_PauseMenuActiveFlag = 0; // 0x01435CF0
 
 // PC 1.04 zero-filled storage.
 uint8_t *g_BootSyncFlagPtr = 0; // 0x01435BA4
+
+// FUNCTION: DRIVER 0x0078BF70
+void BarrelRollScoring::Reset() {
+    ScoringVec4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+    m_initialAxis = zero;
+    m_prevRoll = 0.0f;
+    m_totalRoll = 0.0f;
+    m_landedWheels = 0;
+    m_airborneTicks = 0;
+    m_active = 0;
+}
+
+// FUNCTION: DRIVER 0x0078C110
+BarrelRollScoring::BarrelRollScoring() {
+    ScoringVec4 zero(0.0f, 0.0f, 0.0f, 0.0f);
+    m_initialAxis = zero;
+    m_prevRoll = 0.0f;
+    m_totalRoll = 0.0f;
+    m_landedWheels = 0;
+    m_airborneTicks = 0;
+    m_active = 0;
+}
+
+// FUNCTION: DRIVER 0x00509270
+ProfileStats1298::ProfileStats1298() {
+    counters[0] = 0;
+    counters[1] = 0;
+    counters[2] = 0;
+    counters[3] = 0;
+    counters[4] = 0;
+    counters[5] = 0;
+    counters[6] = 0;
+    counters[7] = 0;
+    counters[8] = 0;
+    counters[9] = 0;
+    counters[10] = 0;
+    counters[11] = 0;
+    counters[12] = 0;
+    counters[13] = 0;
+    counters[14] = 0;
+    counters[15] = 0;
+    counters[16] = 0;
+    counters[17] = 0;
+    counters[18] = 0;
+    counters[19] = 0;
+    counters[20] = 0;
+    counters[21] = 0;
+    counters[22] = 0;
+    counters[23] = 0;
+    counters[24] = 0;
+    counters[25] = 0;
+    counters[26] = 0;
+    counters[27] = 0;
+    counters[28] = 0;
+    counters[29] = 0;
+    counters[31] = 0;
+    counters[30] = 0;
+    counters[32] = 0;
+    counters[33] = 0;
+    counters[34] = 0;
+    counters[35] = 0;
+    counters[36] = 0;
+    counters[37] = 0;
+    counters[38] = 0;
+    counters[39] = 0;
+    counters[40] = 0;
+    tail = 0;
+    enabled = 1;
+    ids[0] = -1;
+    ids[1] = -1;
+    ids[2] = -1;
+    ids[3] = -1;
+    ids[4] = -1;
+    ids[5] = -1;
+    ids[6] = -1;
+    ids[7] = -1;
+    ids[8] = -1;
+    ids[9] = -1;
+    ids[10] = -1;
+    ids[11] = -1;
+    ids[12] = -1;
+    ids[13] = -1;
+    ids[14] = -1;
+    ids[15] = -1;
+    ids[16] = -1;
+    ids[17] = -1;
+    ids[18] = -1;
+    ids[19] = -1;
+}
+
+// FUNCTION: DRIVER 0x0050AF60
+ProfileTelemetry::ProfileTelemetry() {
+    counters[0] = 0;
+    counters[1] = 0;
+    counters[2] = 0;
+    counters[3] = 0;
+    counters[4] = 0;
+    counters[5] = 0;
+    counters[6] = 0;
+    counters[7] = 0;
+    counters[8] = 0;
+    counts[0] = 0;
+    counts[1] = 0;
+    counts[2] = 0;
+    counts[3] = 0;
+    counts[4] = 0;
+    counts[5] = 0;
+    values[0] = 0.0f;
+    values[1] = 0.0f;
+    values[2] = 0.0f;
+    values[3] = 0.0f;
+    values[4] = 0.0f;
+    values[5] = 0.0f;
+    values[6] = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0050AFC0
+void ProfileTelemetry::Reset() {
+    counters[0] = 0;
+    counters[1] = 0;
+    counters[2] = 0;
+    counters[3] = 0;
+    counters[4] = 0;
+    counters[5] = 0;
+    counters[6] = 0;
+    counters[7] = 0;
+    counters[8] = 0;
+    counts[0] = 0;
+    counts[1] = 0;
+    counts[2] = 0;
+    counts[3] = 0;
+    counts[4] = 0;
+    counts[5] = 0;
+    values[1] = 0.0f;
+    values[0] = 0.0f;
+    values[2] = 0.0f;
+    values[3] = 0.0f;
+    values[4] = 0.0f;
+    values[5] = 0.0f;
+    values[6] = 0.0f;
+}
+
+bool8_t g_TitleScreenEnteredFlag = 0; // 0x01435AF0
+
+float g_JumpOffMinPlayerSpeed = 22.5f;
+float g_JumpOffMinRelativeSpeed = 13.5f;
+
+// FUNCTION: DRIVER 0x0078B610 SIZE 0x7
+float ScoringSystemStunts::GetJumpOffMinPlayerSpeed() const {
+    return g_JumpOffMinPlayerSpeed;
+}
+
+// FUNCTION: DRIVER 0x0078B620 SIZE 0x11
+void ScoringSystemStunts::SetJumpOffMinPlayerSpeed(float speed) {
+    g_JumpOffMinPlayerSpeed = speed;
+}
+
+// FUNCTION: DRIVER 0x0078B640 SIZE 0x7
+float ScoringSystemStunts::GetJumpOffMinRelativeSpeed() const {
+    return g_JumpOffMinRelativeSpeed;
+}
+
+// FUNCTION: DRIVER 0x0078B650 SIZE 0x11
+void ScoringSystemStunts::SetJumpOffMinRelativeSpeed(float speed) {
+    g_JumpOffMinRelativeSpeed = speed;
+}
+
+// FUNCTION: DRIVER 0x00789D10 SIZE 0x12
+void TrafficOvertakingScoring::SetPlayerVehicle(int32_t index, GameVehicle *vehicle) {
+    player_vehicles[index] = vehicle;
+}
+
+// FUNCTION: DRIVER 0x0081A050 SIZE 0x1D
+void ScorePromptManager::RemoveScorePrompts() {
+    prompt_pool_header.free_cursor = &slots[0];
+    prompt_pool_header.free_count = 0;
+    prompt_pool_header.active_count = 0;
+    active_list_sentinel.next = &active_list_sentinel;
+    active_list_sentinel.prev = &active_list_sentinel;
+}

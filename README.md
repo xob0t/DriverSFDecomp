@@ -10,12 +10,12 @@ The scope is the Reflections engine in the PC executable. The [code atlas](resea
 
 | Measurement | Verified snapshot |
 | --- | ---: |
-| Functions matching with relocation fields masked | 5,425 / 18,242 (29.74%) |
-| Matching code spans | 431,765 / 4,117,174 bytes (10.49%) |
-| Functions that also pass relocation verification | 4,800 (372,783 bytes) |
+| Functions matching with relocation fields masked | 6,426 / 18,242 (35.23%) |
+| Matching code spans | 500,041 / 4,117,174 bytes (12.15%) |
+| Functions that also pass relocation verification | 5,922 (452,000 bytes) |
 | C++ translation units compiled | 176 |
-| Standalone headers compiled | 509 |
-| Unresolved external names in the link probe | 1,882 |
+| Standalone headers compiled | 546 |
+| Unresolved external names in the link probe | 1,689 |
 
 **Why two match counts?** A compiler can emit the expected instructions but leave the linker to fill in an address. A call can therefore match while pointing to the wrong function. The stricter count includes only functions whose tracked relocations also check out. The link probe still fails. Naming a function or assigning it to a subsystem does not count as recovering its implementation.
 
@@ -23,7 +23,7 @@ The scope is the Reflections engine in the PC executable. The [code atlas](resea
 
 - [Symbols](symbols/) and [Lua bindings](bindings/lua.jsonl) connect addresses to names, evidence and confidence levels. The [schema](SCHEMA.md) explains the records.
 - [C++ headers](decomp/include/) describe shared layouts. [Standalone C tests](tests/test_reconstructions.c) exercise individual behaviors without loading the game.
-- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 488**.
+- [Verification checkpoints](research/shared-build-checkpoint.md) document accepted and rejected changes. The latest accepted snapshot is **pass 512**.
 - [Ghidra scripts](ghidra/scripts/) and the [matching guide](docs/MATCHING.md) describe the analysis workflow.
 
 ## Run the offline checks

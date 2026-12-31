@@ -24,8 +24,6 @@ struct Vec4fInit : public Vec4f {
     Vec4fInit operator+(const Vec4f &rhs) const {
         return Vec4fInit(x + rhs.x, y + rhs.y, z + rhs.z, w + rhs.w);
     }
-
-    void SetWFromSelectMask();
 };
 
 static __forceinline float Vec4_LengthSSE(const Vec4f *v) {
@@ -308,25 +306,62 @@ struct SchedulerHandle {
     }
 };
 
+struct CharacterParamCommand {
+    uint32_t hash;
+    uint8_t index;
+    uint8_t count;
+
+    CharacterParamCommand() {}
+    CharacterParamCommand(uint32_t id, uint8_t slot, uint8_t n)
+        : hash(id), index(slot), count(n) {}
+
+    CharacterParamCommand &operator=(const CharacterParamCommand &other) {
+        if (this != &other) hash = other.hash;
+        index = other.index;
+        count = other.count;
+        return *this;
+    }
+};
+
+struct CharacterFlagCommand {
+    uint32_t hash;
+    bool8_t enabled;
+
+    CharacterFlagCommand() {}
+    CharacterFlagCommand(uint32_t id, bool8_t value) : hash(id), enabled(value) {}
+
+    CharacterFlagCommand &operator=(const CharacterFlagCommand &other) {
+        if (this != &other) hash = other.hash;
+        enabled = other.enabled;
+        return *this;
+    }
+};
+
+// Commands refer to the float array by starting slot and component count.
+// Producers must reserve room for both the command and its payload.
 struct CharacterUpdateOutput {
     Mat44           m_matrix;    // +0x00
-    uint8_t         m_pad40[0x20];
-    uint32_t        m_field60;   // +0x60
-    uint8_t         m_pad64[0x40];
-    uint32_t        m_fieldA4;   // +0xA4
-    uint8_t         m_padA8[0x28];
-    uint32_t        m_fieldD0;   // +0xD0
-    uint8_t         m_padD4[0x40];
-    uint32_t        m_field114;  // +0x114
+    SchedulerHandle events[8];
+    uint32_t eventCount;
+    CharacterParamCommand params[8];
+    uint32_t paramCount;
+    float values[10];
+    uint32_t valueCount;
+    CharacterFlagCommand flags[8];
+    uint32_t flagCount;
     float           m_field118;  // +0x118 (-1.0f)
     SchedulerHandle m_field11C;  // +0x11C
 
+    void PushFlag(const uint32_t *hash, bool8_t enabled);
+    void PushFloat(const uint32_t *hash, float value);
+    void PushVec2(const uint32_t *hash, float x, float y);
+
     void Reset() {
         m_matrix.SetIdentity();
-        m_field60 = 0;
-        m_fieldA4 = 0;
-        m_fieldD0 = 0;
-        m_field114 = 0;
+        eventCount = 0;
+        paramCount = 0;
+        valueCount = 0;
+        flagCount = 0;
         m_field118 = -1.0f;
         SchedulerHandle zero;
         zero.m_val = 0;
@@ -379,7 +414,18 @@ struct InCarArmsUpdateSlot {
 };
 
 struct PedestrianUpdateSlot {
-    uint8_t m_data[0xA4];
+    uint8_t m_pad00[0x40];
+    Vec4f m_lookAtTarget;
+    uint8_t m_pad50[0x30];
+    float randomSample;
+    float idleTimer;
+    uint32_t anim_state_ids[2];
+    uint8_t m_pad90[0xC];
+    bool8_t m_hasLookAt;
+    uint8_t m_pad9D[7];
+
+    void StepWalkIdleTimer(CharacterUpdateOutput *out);
+    void ClearLookAt();
     void ComputeUpdate(void *ctx, CharacterUpdateOutput *out);
 };
 
@@ -434,6 +480,8 @@ public:
 
 class InCarArms : public IActiveLifeBehaviour {
 public:
+    void OnVehicleDeleted(GameVehicle *vehicle);
+
     CharacterBase m_base;                     // +0x04
     Vec4f         m_shaderTintColor;          // +0x330
     void         *m_modelDescs[2];            // +0x340
@@ -500,6 +548,7 @@ public:
     void SetShaderTintColor(const Vec4f *color);
     void AddImpactForce(const Vec4f *impulse, const Vec4f *force);
     void TriggerLookAtEvent(uint32_t eventId, Vec4f target);
+    void ClearLookAtFlags();
     void ClearLookAtActive();
 };
 
@@ -513,6 +562,10 @@ extern Mat44 __cdecl VehicleOccupant_BuildSeatAttachmentMatrix(GameVehicle *veh,
 
 #include <stddef.h>
 #define DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(cond, name) typedef char dsf_cockpit_occupant_sa_##name[(cond) ? 1 : -1]
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(VehicleOccupant, m_lookAtAndHideFlags) == 0x38B, occupant_flags);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(PedestrianUpdateSlot, m_lookAtTarget) == 0x40, ped_look_at_target);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(PedestrianUpdateSlot, m_hasLookAt) == 0x9C, ped_has_look_at);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(PedestrianUpdateSlot) == 0xA4, ped_update_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(Mat34f) == 0x30, Mat34f_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Mat34f, row0) == 0, Mat34f_row0);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(Mat34f, row1) == 0x10, Mat34f_row1);
@@ -523,6 +576,20 @@ DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterHeldAccessory, m_attachBone
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(BallisticPropFragment) == 0x98, BallisticPropFragment_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(BallisticPropFragment, m_alignForce) == 0, BallisticPropFragment_m_alignForce);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(BallisticPropFragment, m_field80) == 0x80, BallisticPropFragment_m_field80);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, events) == 0x40, CharacterUpdateOutput_events);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, eventCount) == 0x60, CharacterUpdateOutput_eventCount);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, params) == 0x64, CharacterUpdateOutput_params);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, paramCount) == 0xA4, CharacterUpdateOutput_paramCount);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, values) == 0xA8, CharacterUpdateOutput_values);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, valueCount) == 0xD0, CharacterUpdateOutput_valueCount);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, flags) == 0xD4, CharacterUpdateOutput_flags);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, flagCount) == 0x114, CharacterUpdateOutput_flagCount);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(PedestrianUpdateSlot, randomSample) == 0x80, PedestrianUpdateSlot_randomSample);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(PedestrianUpdateSlot, idleTimer) == 0x84, PedestrianUpdateSlot_idleTimer);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(PedestrianUpdateSlot, anim_state_ids) == 0x88, PedestrianUpdateSlot_anim_state_ids);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterParamCommand, index) == 0x4, CharacterParamCommand_index);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterParamCommand, count) == 0x5, CharacterParamCommand_count);
+DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterFlagCommand, enabled) == 0x4, CharacterFlagCommand_enabled);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(CharacterUpdateOutput) == 0x120, CharacterUpdateOutput_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, m_matrix) == 0, CharacterUpdateOutput_m_matrix);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(offsetof(CharacterUpdateOutput, m_field11C) == 0x11C, CharacterUpdateOutput_m_field11C);
@@ -546,5 +613,35 @@ DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(InCarArms) == 0x3A4, InCarArms_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(VehicleOccupant) == 0x39C, VehicleOccupant_size);
 DSF_COCKPIT_OCCUPANT_STATIC_ASSERT(sizeof(AnimControlInstance) == 0x24C, AnimControlInstance_size);
 #undef DSF_COCKPIT_OCCUPANT_STATIC_ASSERT
+
+template <class T>
+struct CharacterJobPacket {
+    uint32_t header[3];
+    CharacterUpdateScheduler scheduler;
+    uint8_t schedulerPadding[3];
+    SchedulerSlotPool<T> *pool;
+    CharacterUpdateOutput *output;
+};
+struct PedestrianJobPacket {
+    uint32_t header[3];
+    CharacterUpdateScheduler scheduler;
+    uint8_t schedulerPadding[3];
+    void *context;
+    SchedulerSlotPool<PedestrianUpdateSlot> *pool;
+    CharacterUpdateOutput *output;
+};
+typedef CharacterJobPacket<CutsceneCharUpdateSlot> CutsceneJobPacket;
+DSF_LAYOUT_ASSERT(offsetof(CutsceneJobPacket, scheduler) == 0x0C, cutscene_job_scheduler);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneJobPacket, pool) == 0x10, cutscene_job_pool);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneJobPacket, output) == 0x14, cutscene_job_output);
+DSF_LAYOUT_ASSERT(offsetof(PedestrianJobPacket, scheduler) == 0x0C, pedestrian_job_scheduler);
+DSF_LAYOUT_ASSERT(offsetof(PedestrianJobPacket, context) == 0x10, pedestrian_job_context);
+DSF_LAYOUT_ASSERT(offsetof(PedestrianJobPacket, pool) == 0x14, pedestrian_job_pool);
+DSF_LAYOUT_ASSERT(offsetof(PedestrianJobPacket, output) == 0x18, pedestrian_job_output);
+void __cdecl CharacterUpdate_CutsceneJob(CharacterJobPacket<CutsceneCharUpdateSlot> *p);
+void __cdecl CharacterUpdate_ArmsJob(CharacterJobPacket<InCarArmsUpdateSlot> *p);
+void __cdecl CharacterUpdate_PedestrianJob(PedestrianJobPacket *p);
+void __cdecl CharacterUpdate_OutdoorJob(CharacterJobPacket<OutdoorCharUpdateSlot> *p);
+void __cdecl CharacterUpdate_OccupantJob(CharacterJobPacket<VehicleOccupantUpdateSlot> *p);
 
 #endif // DSF_SPIKE_COCKPIT_OCCUPANT_H

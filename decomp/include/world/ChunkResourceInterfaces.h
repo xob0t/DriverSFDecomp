@@ -10,7 +10,7 @@ public:
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex) {} // +0x00
     virtual void vslot04() {}                                                          // +0x04
     virtual void UnloadAndDispatchRemove() {}                                          // +0x08
-    virtual void vslot0C() {}                                                          // +0x0C
+    virtual bool IsReady() { return false; }                                           // +0x0C
     virtual uint32_t GetType() { return 0; }                                           // +0x10
     virtual ~IResourceWrapper() {}                                                     // +0x14
 };

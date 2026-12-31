@@ -192,7 +192,7 @@ uint32_t Hash_ComputeCrc32DefaultSeed(const void *data, uint32_t size) {
 void MaterialTextureSlot::SetUid(uint64_t new_uid) {
     if (uid != new_uid) {
         if (uid != 0xFFFFFFFFFFFFFFFFULL) {
-            g_ResourceManager.UnregisterRef(&uid);
+            g_ResourceManager.UnregisterRef(static_cast<void *>(&uid));
         }
         uid = new_uid;
         QueuePendingUid(&uid);
@@ -203,7 +203,7 @@ void MaterialTextureSlot::SetUid(uint64_t new_uid) {
 void SubMeshResource::SetMaterialUid(uint64_t new_uid) {
     if (material_uid != new_uid) {
         if (material_uid != 0xFFFFFFFFFFFFFFFFULL) {
-            g_ResourceManager.UnregisterRef(&material_uid);
+            g_ResourceManager.UnregisterRef(static_cast<void *>(&material_uid));
         }
         material_uid = new_uid;
         if (new_uid != 0xFFFFFFFFFFFFFFFFULL) {
@@ -879,3 +879,37 @@ uint32_t g_Graphics_ViewportLayerFlags[128] = {}; // 0x017329C0
 
 volatile uint32_t g_RenderQueue_DeferredResetPending = 0; // 0x019B6430
 SamplerStateHashTable *g_Graphics_SamplerStateLut = 0; // 0x019B6450
+
+// FUNCTION: DRIVER 0x00BA9720 SIZE 55
+void ShaderParamBlock::AddBool(const uint32_t *param_id, bool value) {
+    values_array[count].boolean = value;
+    keys_array[count].type = 1;
+    keys_array[count].id = *param_id;
+    ++count;
+}
+
+// FUNCTION: DRIVER 0x00699960 SIZE 13
+void RenderViewport::SetExternalCamera(Camera *camera) {
+    external_camera = camera;
+}
+
+// FUNCTION: DRIVER 0x00699970 SIZE 15
+Camera **RenderViewport::GetExternalCamera(Camera **out) const {
+    *out = external_camera;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00699D30 SIZE 7
+int32_t RenderViewport::GetRegistrySlot() const {
+    return context->registrySlot;
+}
+
+// FUNCTION: DRIVER 0x00718E40
+uint32_t RenderStateHashTable::FindParam(uint32_t param_id) const {
+    uint32_t bucket = param_id % 31u;
+    RenderStateHashNode *node = m_buckets[bucket];
+    while (node != 0 && node->m_paramId != param_id) {
+        node = node->m_bucketNext;
+    }
+    return node->m_value;
+}

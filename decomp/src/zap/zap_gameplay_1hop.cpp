@@ -129,3 +129,30 @@ void OnlineRaceManager::RemovePlayer(uint32_t id) {
         map->pool_free_head = it;
     }
 }
+
+// FUNCTION: DRIVER 0x007DE860
+void OnlineRaceManager::Clear() {
+    m_isActive = 0;
+    m_route.Clear();
+    m_checkpoints.Clear();
+    m_players.Clear();
+}
+
+// FUNCTION: DRIVER 0x007DE910 SIZE 69
+bool OnlineRaceManager::HasPlayer(uint32_t id) {
+    OnlineRacePlayerRange range;
+    OnlineRacePlayerList *players = &m_players;
+    players->EqualRange(&range, id);
+    OnlineRacePlayerLink *it = range.first;
+    if (it == range.second)
+        it = &players->sentinel;
+    return it != &m_players.sentinel;
+}
+
+// FUNCTION: DRIVER 0x007DF3A0
+void OnlineRaceManager::Init() {
+    m_isActive = 0;
+    m_route.Clear();
+    m_checkpoints.Clear();
+    m_players.Clear();
+}

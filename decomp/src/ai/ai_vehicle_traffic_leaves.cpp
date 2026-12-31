@@ -77,3 +77,49 @@ void LuaMat44f::SetTransposedScalars(
     row2 = MakeVec4fLocal(m02, m12, m22, m32);
     row3 = MakeVec4fLocal(m03, m13, m23, m33);
 }
+
+// FUNCTION: DRIVER 0x00428E50
+AIVehicleCandidate *AIVehicleCandidate::Init(GameVehicle *v, bool8_t player, bool8_t ramming,
+                                             bool8_t left, bool8_t right) {
+    vehicle = v;
+    position = v->m_cachedWorldMatrix.row3;
+    forward = v->m_cachedWorldMatrix.row2;
+    float len = v->GetLength();
+    Vec4f lengths = {len, len, len, len};
+    length = lengths;
+    isPlayer = player;
+    isRamming = ramming;
+    passLeft = left;
+    passRight = right;
+    return this;
+}
+
+// FUNCTION: DRIVER 0x004270C0 SIZE 7
+TrafficActiveVehicleList50 *TrafficLaneTrack::GetVehicleList() {
+    return &m_activeVehicles;
+}
+
+// FUNCTION: DRIVER 0x00428D50 SIZE 15
+TrafficActiveIterator TrafficActiveVehicleList50::Begin() const {
+    return TrafficActiveIterator(m_sentinel.m_next);
+}
+
+// FUNCTION: DRIVER 0x00428D60 SIZE 6
+IntrusiveNode<TrafficSlot> *&TrafficSlotIterator::operator*() const {
+    return m_node->value;
+}
+
+// FUNCTION: DRIVER 0x0077BE70 SIZE 7
+int32_t TrafficLaneTrack::GetFirstVehicleId() const {
+    return m_firstVehicleId;
+}
+
+// FUNCTION: DRIVER 0x0077BE80 SIZE 7
+int32_t TrafficLaneTrack::GetActiveVehicleIdCount() const {
+    return m_activeVehicleIdCount;
+}
+
+// FUNCTION: DRIVER 0x0077BE90 SIZE 15
+TrafficSlotIterator TrafficLaneTrack::GetTailSlotIter() const {
+    return m_tailSlot;
+}

@@ -203,3 +203,13 @@ bool8_t VehicleTrailManager::IsSlotActive(int8_t slotIdx) const {
 bool VehicleTrailManager::IsInterceptingSlot(int8_t slotIdx) const {
     return slotIdx > 15;
 }
+
+// FUNCTION: DRIVER 0x008A1B80 SIZE 21
+float VehicleTrailManager::GetSlotTrailLength(int8_t slotIdx) const {
+    return m_slotPtrs[slotIdx]->m_trailLength;
+}
+
+// FUNCTION: DRIVER 0x008A1C40 SIZE 29
+void VehicleTrailManager::SetSlotTrailLength(int8_t slotIdx, float length) {
+    m_slotPtrs[slotIdx]->m_trailLength = length;
+}

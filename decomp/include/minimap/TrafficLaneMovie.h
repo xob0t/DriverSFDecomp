@@ -2,6 +2,7 @@
 #define DSF_SPIKE_TRAFFIC_LANE_MOVIE_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/RoadAtlas.h"
 #include "common/HashCrc32.h"
 #include <stddef.h>
 #include <string.h>
@@ -26,10 +27,8 @@ static __forceinline void WriteVolatile(T &dst, T val) {
     *reinterpret_cast<volatile T *>(&dst) = val;
 }
 
-extern "C" {
-    void __cdecl GameAllocator_Free(void *ptr);
-    int __cdecl Game_Snprintf(char *buf, size_t size, const char *fmt, ...);
-}
+extern void __cdecl GameAllocator_Free(void *ptr);
+extern int __cdecl Game_Snprintf(char *buf, size_t size, const char *fmt, ...);
 
 // =========================================================================
 // Engine & External Services
@@ -273,18 +272,6 @@ struct TrafficLaneMeta {
 
 struct RoadAtlasTrafficSetEntry;
 
-struct TrafficSettingsTable {
-    uint32_t               m_pad_00;          // +0x00
-    RoadSegment           *m_roadSegments;    // +0x04
-    uint8_t                m_pad_08[0x84];    // +0x08
-    const RoadLane *m_lanes;           // +0x8C
-    uint8_t                m_pad_90[0x94];    // +0x90
-    uint16_t              *m_trafficModelIds; // +0x124
-
-    RoadAtlasTrafficSetEntry *FindTrafficSet(uint32_t setHash);
-};
-
-extern TrafficSettingsTable *g_TrafficSettingsTable;
 extern TrafficLaneMeta       g_TrafficLaneMetaTable[9000];
 extern uint32_t              g_TrafficLaneMetaCount;
 
@@ -428,7 +415,7 @@ DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(MinimapRoadTileGrid) == 0x8D38, Mini
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(TrafficLaneMeta) == 0x3C, TrafficLaneMeta_size);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficLaneMeta, m_startDist) == 0x4, TrafficLaneMeta_m_startDist);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficLaneMeta, m_endDist) == 0x8, TrafficLaneMeta_m_endDist);
-DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_roadSegments) == 0x4, TrafficSettingsTable_m_roadSegments);
+DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_roads) == 0x4, TrafficSettingsTable_m_roads);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(offsetof(TrafficSettingsTable, m_lanes) == 0x8C, TrafficSettingsTable_m_lanes);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkVideoHandle) == 0x1C, BinkVideoHandle_size);
 DSF_TRAFFIC_LANE_MOVIE_STATIC_ASSERT(sizeof(BinkPlaneTextureHandles) == 0x20, BinkPlaneTextureHandles_size);

@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_MULTIPLAYER_ONLINE_HUD_H
 #define DSF_SPIKE_MULTIPLAYER_ONLINE_HUD_H
 
+#include "vehicle/GameVehicleHandle.h"
 #include "ui/UiTextCopy.h"
 #include <stddef.h>
 #include <stdarg.h>
@@ -109,7 +110,7 @@ class ZapController {
 public:
     ~ZapController();
     bool8_t IsInZapOrTransitioning(int32_t playerIdx);
-    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    GameVehicleHandle GetTargetedGameVehicle(int32_t localId) const;
     void InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 };
 
@@ -161,6 +162,7 @@ public:
 
     void Update();
     __declspec(noinline) bool8_t RecomputeSlotWidthIfDirty(int32_t slotIdx);
+    int32_t FindSlotByPlayerId(uint32_t playerId) const;
 };
 
 class Engine {

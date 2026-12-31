@@ -65,13 +65,13 @@ public:
     static Engine * __cdecl GetSingleton();
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 
 __forceinline Engine *GetEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline ServiceSlotRef<PropProvider> GetPropProviderRef() {
@@ -110,7 +110,7 @@ struct PropHandleRet {
     __forceinline PropHandleRet() {}
 };
 
-extern PropHandleRet g_InvalidPropHandle;
+#include "world/RuntimePropHandle.h"
 
 struct RuntimePropRenderSubmission {
     RenderBoundsBox         m_bounds; // +0x00 (0x40 bytes)

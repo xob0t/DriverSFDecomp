@@ -30,12 +30,55 @@ struct CharacterUpdateResult {
     void PushEvent(const uint32_t *eventId);
 };
 
+class OutdoorCharacter {
+public:
+    CharacterBase m_base;
+    uint8_t m_pad32C[0x18];
+    uint32_t m_stateFlags;
+    uint8_t m_pad348[8];
+    OutdoorCharUpdateSlot *m_schedulerTask;
+
+    OutdoorCharacter();
+    ~OutdoorCharacter();
+    CharacterBase *GetBase();
+    void SetStateFlags(uint32_t mask, bool enabled);
+};
+
+class AnimClipHandle;
+
 class CutsceneCharacter {
 public:
     CharacterBase m_base;
+    void *m_archetype;
+    uint32_t m_spawnParam;
+    CutsceneCharUpdateSlot *m_schedulerTask;
+    AnimClipHandle *m_currentClip;
+    AnimClipHandle *m_previousClip;
+    float m_currentTime;
+    float m_previousTime;
+    float m_savedTime;
+    float m_blendDuration;
+    bool8_t m_visible;
+    bool8_t m_hidden;
 
+    CutsceneCharacter();
+    ~CutsceneCharacter();
     CharacterBase *GetBase();
 };
+
+DSF_LAYOUT_ASSERT(offsetof(OutdoorCharacter, m_base) == 0, outdoor_base);
+DSF_LAYOUT_ASSERT(offsetof(OutdoorCharacter, m_stateFlags) == 0x344, outdoor_state_flags);
+DSF_LAYOUT_ASSERT(offsetof(OutdoorCharacter, m_schedulerTask) == 0x350, outdoor_task);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_archetype) == 0x32C, cutscene_archetype);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_schedulerTask) == 0x334, cutscene_task);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_currentClip) == 0x338, cutscene_clip);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_previousClip) == 0x33C, cutscene_prev_clip);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_currentTime) == 0x340, cutscene_time);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_previousTime) == 0x344, cutscene_prev_time);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_savedTime) == 0x348, cutscene_saved_time);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_blendDuration) == 0x34C, cutscene_blend);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_visible) == 0x350, cutscene_visible);
+DSF_LAYOUT_ASSERT(offsetof(CutsceneCharacter, m_hidden) == 0x351, cutscene_hidden);
 
 DSF_LAYOUT_ASSERT(offsetof(Pedestrian, shader_tint_color) == 0x33C, ped_tint);
 DSF_LAYOUT_ASSERT(offsetof(Pedestrian, impostor_or_hide_flag) == 0x3A8, ped_impostor);

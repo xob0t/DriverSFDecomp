@@ -510,3 +510,31 @@ ObjectHandle<GepmProvider> __cdecl GepmProvider_Create() {
 // FUNCTION: DRIVER 0x0048BD60
 void BillProvider::ReleaseSharedWrapper(void *wrapper) {
 }
+
+// FUNCTION: DRIVER 0x00858690
+PodPtrIter<IResourceWrapper *> __cdecl ResourceWrapperArray_FindFirstReady(
+    PodPtrIter<IResourceWrapper *> first,
+    PodPtrIter<IResourceWrapper *> last,
+    IsResourceWrapperReady pred) {
+    for (; first != last; ++first) {
+        if (pred(*first)) {
+            break;
+        }
+    }
+    return first;
+}
+
+// FUNCTION: DRIVER 0x008586D0
+PodPtrIter<IResourceWrapper *> __cdecl ResourceWrapperArray_CompactPending(
+    PodPtrIter<IResourceWrapper *> first,
+    PodPtrIter<IResourceWrapper *> last,
+    PodPtrIter<IResourceWrapper *> dst,
+    IsResourceWrapperReady pred,
+    UncheckedIteratorTag) {
+    for (; first != last; ++first) {
+        if (!pred(*first)) {
+            *dst++ = *first;
+        }
+    }
+    return dst;
+}

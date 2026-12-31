@@ -111,3 +111,11 @@ void VehicleTrailComponent::OnAttach(VehicleHandle /*veh*/) {
 
 // FUNCTION: DRIVER 0x005933E0
 PhysicsPropFragment::~PhysicsPropFragment() {}
+
+// FUNCTION: DRIVER 0x00842ED0 SIZE 0x16
+EvidenceBoardSubB::EvidenceBoardSubB() {
+    m_field00 = 0;
+    m_field04 = 0;
+    m_field08 = 0;
+    m_boardIndex = g_InvalidBoardIndex;
+}

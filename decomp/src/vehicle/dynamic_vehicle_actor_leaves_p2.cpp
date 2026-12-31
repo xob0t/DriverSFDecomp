@@ -1,3 +1,4 @@
+#include "vehicle/VehicleDynamicsLeaves.h"
 #include "vehicle/DynamicVehicleActorLeavesP2.h"
 
 #include <intrin.h>
@@ -257,4 +258,41 @@ void DynamicVehicleActor::SetTrailerRehitchCooldown(float seconds) {
 VehicleTireSprayFX *VehicleTireSprayFX::ResetOwner() {
     owner_physics_vehicle = 0;
     return this;
+}
+
+// FUNCTION: DRIVER 0x00872060
+void PhysicsVehicle::ConfigureBoostParams(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9) {
+    m_boostParams[0] = p1;
+    m_boostParams[1] = p9;
+    m_boostParams[2] = p2;
+    m_boostParams[3] = p3;
+    m_boostParams[4] = p4;
+    m_boostParams[5] = p5;
+    m_boostParams[6] = p6;
+    m_boostParams[7] = p7;
+    m_boostParams[8] = p8;
+    m_vehicleDynamics->ResetBoostState();
+}
+
+// FUNCTION: DRIVER 0x008DB3E0
+void DynamicVehicleActor::ConfigureBoostParams(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9) {
+    m_physicsVehicle->ConfigureBoostParams(p1, p2, p3, p4, p5, p6, p7, p8, p9);
+}
+
+// FUNCTION: DRIVER 0x008AD730 SIZE 147
+float VehicleDynamics::GetAverageActiveWheelSpeed() const {
+    float total = 0.0f;
+    float active = 0.0f;
+    uint32_t count = m_wheelCount;
+    for (uint32_t i = 0; i != count; ++i) {
+        if (static_cast<const VehicleSpecWheelMask *>(m_vehicleSpec)->present[i]) {
+            total += GetWheelConst(i)->m_wheelSurfaceSpeed;
+            active += 1.0f;
+        }
+    }
+    if (active > 0.0f)
+        total /= active;
+    return total;
 }

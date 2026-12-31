@@ -3,6 +3,7 @@
 
 #include "dsf_decomp.h"
 #include "common/Vec4fInit.h"
+#include "vehicle/VehiclePowertrain.h"
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -152,7 +153,7 @@ public:
     float        m_effectiveDriveCmd;         // +0x00D4
     float        m_effectiveBrakeCmd;         // +0x00D8
     float        m_steeringInput;             // +0x00DC
-    uint8_t      m_powertrain[0xCC];          // +0x00E0..+0x01AB
+    VehiclePowertrain m_powertrain;            // +0x00E0..+0x01AB
     VehicleWheel m_wheels[8];                 // +0x01AC..+0x0CCB
     uint8_t      m_pad_0CCC[0x20];            // +0x0CCC..+0x0CEB
     bool8_t      m_wheelBurstOrMissing[8];    // +0x0CEC..+0x0CF3
@@ -180,7 +181,8 @@ public:
     uint8_t      m_pad_1274[0xB8];
     void        *m_havokRigidBody;            // +0x132C
     int32_t      m_dynamicsSimState;          // +0x1330
-    uint8_t      m_pad_1334[0x10];
+    uint8_t      m_pad_1334[0x0C];
+    float        m_substepAccumDt;            // +0x1340
     bool8_t      m_flag1344;                  // +0x1344
     uint8_t      m_pad_1345[0x03];            // +0x1345..+0x1347
     Mat44f       m_prevWorldMatrix;           // +0x1348..+0x1387
@@ -202,6 +204,7 @@ public:
     __declspec(noinline) VehicleWheel *GetWheelThunk(uint32_t wheelIdx);
     VehicleWheel *GetWheel(uint32_t wheelIdx);
     const VehicleWheel *GetWheelConst(uint32_t wheelIdx) const;
+    float GetAverageActiveWheelSpeed() const;
     float GetDamagePowerScale() const;
     float GetForwardSpeed() const;
     void ApplyGravityOrAirborneAccel(const VehicleDynamicsSpec *spec, VehicleStepForces *stepForces) const;
@@ -214,6 +217,11 @@ public:
     float GetThrottleInput() const;
     float GetThrottleMinusBrakeConst() const;
     uint32_t GetWheelsOnMovingBodyCount() const;
+    float GetSubstepInterpAlpha() const;
+    int32_t GetCurrentGear() const;
+    bool IsInReverseGear() const;
+    float GetSteerAngleRadThunk() const;
+    float GetSteerAngleRad() const;
     float GetSteerAngleScaled() const;
 };
 
@@ -279,4 +287,15 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_havokRigidBody) == 0x132C, vd_m_ha
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_wheelsOnMovingBodyCount) == 0xDB4, vd_m_wheelsOnMovingBodyCount);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_powertrain) == 0xE0, vd_m_powertrain);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_steeringInput) == 0xDC, vd_m_steeringInput);
+
+struct VehicleSpecWheelMask {
+    uint8_t pad00[0x4937];
+    bool8_t present[8];
+};
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleSpecWheelMask, present) == 0x4937, vehicle_spec_present);
+
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_substepAccumDt) == 0x1340, VehicleDynamics_m_substepAccumDt);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_steerAngleScaled) == 0xBC, VehicleDynamics_m_steerAngleScaled);
+
 #endif // DSF_VEHICLEDYNAMICSLEAVES_H

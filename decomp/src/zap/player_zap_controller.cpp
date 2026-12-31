@@ -188,3 +188,58 @@ PlayerZapController *PlayerZapController::ScalarDeletingDtor(uint8_t flags) {
     }
     return this;
 }
+
+// FUNCTION: DRIVER 0x007CC080 SIZE 0x7
+float PlayerZapController::GetZapSelectionRadiusMajor() const {
+    return m_visualController.m_selectionRadiusMajor;
+}
+
+// FUNCTION: DRIVER 0x007CC090 SIZE 0x11
+void PlayerZapController::SetZapSelectionRadiusMajor(float value) {
+    m_visualController.m_selectionRadiusMajor = value;
+}
+
+// FUNCTION: DRIVER 0x007CC0B0 SIZE 0x7
+float PlayerZapController::GetZapSelectionRadiusMinor() const {
+    return m_visualController.m_selectionRadiusMinor;
+}
+
+// FUNCTION: DRIVER 0x007CC0C0 SIZE 0x11
+void PlayerZapController::SetZapSelectionRadiusMinor(float value) {
+    m_visualController.m_selectionRadiusMinor = value;
+}
+
+// FUNCTION: DRIVER 0x007CC0E0 SIZE 0x7
+float PlayerZapController::GetZapSelectionParamB4() const {
+    return m_visualController.m_selectionParamB4;
+}
+
+// FUNCTION: DRIVER 0x007CC0F0 SIZE 0x11
+void PlayerZapController::SetZapSelectionParamB4(float value) {
+    m_visualController.m_selectionParamB4 = value;
+}
+
+// FUNCTION: DRIVER 0x007CC110 SIZE 0xB
+void PlayerZapController::ZapAttackShoot() {
+    m_attackController.m_state = 4;
+}
+
+// FUNCTION: DRIVER 0x007CC210 SIZE 0x8
+void PlayerZapController::ZapAttackLowAbilityWarning() {
+    m_attackController.m_overchargeShakeMode = 1;
+}
+
+// FUNCTION: DRIVER 0x007CC370 SIZE 0x11
+void PlayerZapController::SetZapSelectionHeightOffset(float offset) {
+    m_visualController.m_selectionHeightOffset = offset;
+}
+
+// FUNCTION: DRIVER 0x007CC3A0 SIZE 0x8
+void PlayerZapController::SetVisualFlagD1() {
+    m_visualController.m_flagD1 = 1;
+}
+
+// FUNCTION: DRIVER 0x007CC3B0 SIZE 0xF
+GameVehicleHandle PlayerZapController::GetZapAttackVehicle() const {
+    return GameVehicleHandle(m_attackController.m_targetVehicle);
+}

@@ -80,6 +80,7 @@ public:
     uint32_t         m_slotCount;   // +0x1410
 
     void Init(uint32_t header, CompiledActionTable *table, void *tableEnd, int32_t playerIndex);
+    InputControlSlot **GetSlotByActionId(InputControlSlot **out, int32_t action);
     void InitDualPlayer(uint32_t controlSetId);
 };
 
@@ -142,7 +143,6 @@ extern uint8_t       g_ShiftVisDebugSelectionValid;
 extern uint8_t       g_ShiftVisExpandedMaskCache[0x4000];
 extern VisMaskBuffer g_ShiftSectorVisibility_MaskVec;
 extern uint8_t       g_ShiftSectorVisibility_ZeroMask[0x100];
-extern uint8_t       g_ShiftSectorVisibility_AllOnesMask[0x100];
 
 struct VisMask256 {
     uint8_t m_bytes[0x100];
@@ -293,13 +293,13 @@ public:
     static Engine * __cdecl GetSingleton();
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 
 __forceinline Engine *GetEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine::GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine::GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 extern void *g_SceneResourcePhysicsVftable;

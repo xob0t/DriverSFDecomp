@@ -23,6 +23,7 @@ struct RoadSplineSpan {
     uint8_t  m_pad_44[8];                 // +0x44
     void    *m_packedSplineData;          // +0x4C
 
+    bool IsSpecialCrossSectionProfile() const;
     const RoadCrossSectionStrip *GetCrossSectionStrip(uint32_t stripIdx, uint32_t profileIdx) const;
     Vec4f GetSubsegmentStartPosition(int32_t subsegIndex) const;
     Vec4f GetSubsegmentEndPosition(int32_t subsegIndex) const;
@@ -47,12 +48,14 @@ struct RoadCrossSectionStrip {
 struct RoadCrossSectionProfile {
     uint16_t m_stripStartIndex; // +0x00
     uint16_t m_stripCount;      // +0x02
-    uint32_t m_pad_04;          // +0x04
+    uint8_t  m_profileType;     // +0x04
+    uint8_t  m_pad_05[3];
 };
 
 ROAD_SPAN_STATIC_ASSERT(sizeof(RoadCrossSectionProfile) == 8, assert_section_profile_size);
 ROAD_SPAN_STATIC_ASSERT(offsetof(RoadCrossSectionProfile, m_stripStartIndex) == 0, assert_section_first_strip);
 ROAD_SPAN_STATIC_ASSERT(sizeof(RoadCrossSectionStrip) == 16, assert_section_strip_size);
+ROAD_SPAN_STATIC_ASSERT(offsetof(RoadCrossSectionProfile, m_profileType) == 4, assert_section_profile_type);
 #undef ROAD_SPAN_STATIC_ASSERT
 
 extern RoadCrossSectionProfile *g_RoadCrossSectionTable;

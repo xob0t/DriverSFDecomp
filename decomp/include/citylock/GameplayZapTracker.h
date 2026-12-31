@@ -6,6 +6,8 @@
 
 // Counter names and signedness are provisional where not established by usage.
 struct ZapCounterBlock {
+    void SubtractSnapshot(const ZapCounterBlock *s);
+
     uint32_t m_zapCount;
     uint32_t m_zapAttackHitCount;
     uint32_t m_zapAttackMissCount;
@@ -50,6 +52,7 @@ public:
     uint8_t m_pad109[3];
 
     void Reset();
+    ZapCounterBlock *ComputeMissionDelta(ZapCounterBlock *out) const;
     void ResetMissionCounters();
     void SnapshotMissionStart();
     void OnSwapVehicle();

@@ -147,6 +147,9 @@ public:
     bool8_t              m_isActive;    // +0x298C
     uint8_t              m_pad298D[3];
 
+    void Clear();
+    void Init();
+    bool HasPlayer(uint32_t id);
     ~OnlineRaceManager();
     void RemovePlayer(uint32_t id);
 };

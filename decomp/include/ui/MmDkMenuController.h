@@ -126,6 +126,7 @@ class MmDkCResMesh2D : public MmDkIResBase {
 public:
     uint8_t _pad_2C[0x24]; // sizeof = 0x50
     MmDkCResMesh2D(void *owner);
+    int32_t SupportsType(int32_t type) const;
 };
 
 class MmDkCResSound : public MmDkIResBase {
@@ -252,23 +253,23 @@ public:
     virtual MmDkIResBase *CreateGameCResFont(void *owner) { return 0; }
     virtual MmDkIResBase *CreateCResSpriteNamed(void *owner, const char *name) { return 0; }
     virtual MmDkIResBase *CreateGameCResSprite(void *owner) { return 0; }
-    virtual MmDkIResBase *CreateCResTextNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCLocalizeNamed(void *owner, const char *name) { return 0; }
+    virtual MmDkIResBase *CreateCResTextNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCLocalizeNamed(void *owner, const char *name);
     virtual MmDkIResBase *CreateCResMesh3DNamed(void *owner, const char *name) { return 0; }
     virtual MmDkIResBase *CreateGameCResMesh3D(void *owner) { return 0; }
     virtual MmDkIResBase *CreateCResMesh2DNamed(void *owner, const char *name) { return 0; }
     virtual MmDkIResBase *CreateGameCResMesh2D(void *owner) { return 0; }
-    virtual MmDkIResBase *CreateCResSoundNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResLinesNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResStillImageNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResSpecialTextureNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResVideoNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResCameraNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResRenderTargetNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResLight3DNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResCamera3DNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResMaterialNamed(void *owner, const char *name) { return 0; }
-    virtual MmDkIResBase *CreateCResDataNamed(void *owner, const char *name) { return 0; }
+    virtual MmDkIResBase *CreateCResSoundNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResLinesNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResStillImageNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResSpecialTextureNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResVideoNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResCameraNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResRenderTargetNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResLight3DNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResCamera3DNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResMaterialNamed(void *owner, const char *name);
+    virtual MmDkIResBase *CreateCResDataNamed(void *owner, const char *name);
     virtual MmDkIResBase *CreateResourceByType(void *owner, int32_t typeIndex, int32_t flags);
 
     __forceinline MmDkIResBase *CreateRes(void *owner, int32_t typeIndex, int32_t flags) {
@@ -408,7 +409,7 @@ public:
     virtual void VSlot00(); // +0x00
     virtual void VSlot01(); // +0x04
     virtual void VSlot02(); // +0x08
-    virtual MenuController *GetController(); // +0x0C (slot 3)
+    virtual MenuController *GetController() = 0; // +0x0C (slot 3)
 };
 
 class MenuController {
@@ -468,7 +469,7 @@ public:
 // =========================================================================
 
 extern MenuDescriptor *g_MenuDescriptorRegistry[13];
-extern void           *g_MenuGuiArchiveHandle;
+extern uint32_t g_GuiMenuId;
 
 extern volatile bool8_t       g_MenuDeferPageCallbacksFlag;
 extern MenuScreen * volatile  g_MenuDeferredEventTargets[32];
@@ -486,7 +487,7 @@ MenuDescriptor * __cdecl MenuRegistry_GetDescriptorById(uint32_t menuId);
 MenuDescriptor * __cdecl MenuRegistry_FindDescriptorByName(const char *menuName);
 MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 MenuController * __cdecl MenuRegistry_GetControllerByName(const char *menuName);
-void __cdecl MenuRegistry_SetGuiArchiveHandle(void *archiveHandle);
+void __cdecl MenuRegistry_SetGuiMenuId(uint32_t menuId);
 void __cdecl MenuController_OnMmDkPageEvent(
     void *param1, MmDkPage *page, uint32_t eventArgA, uint32_t eventArgB, uint32_t eventKind);
 

@@ -636,3 +636,69 @@ float MinimapManager::GetRoadOutlineWidthInLanes(int32_t idx) {
 }
 
 bool8_t g_PauseMapExitFlag = 0; // 0x0124A404
+
+uint32_t g_WorldMap3D_RoadParam = 0x3ADC7F7Du;
+
+// FUNCTION: DRIVER 0x0075A610 SIZE 0x18
+void MinimapManager::SetHighlightedVehicleGadgetID(const uint64_t &uid) {
+    m_iconUidAE = uid;
+}
+
+// FUNCTION: DRIVER 0x0075A630 SIZE 0x11
+void MinimapManager::SetHighlightedVehicleMarkerIconScale(float scale) {
+    m_highlightedIconScale = scale;
+}
+
+// FUNCTION: DRIVER 0x0075A650 SIZE 0x11
+void MinimapManager::SetHighlightedVehicleMarkerIconYOffset(float offset) {
+    m_highlightedIconYOffset = offset;
+}
+
+// FUNCTION: DRIVER 0x0075A530 SIZE 0x14
+uint32_t *MinimapManager::GetRoadOutlineColour(int viewportIdx) {
+    return &m_viewports[viewportIdx].m_roadOutlineColour;
+}
+
+// FUNCTION: DRIVER 0x0075B0B0 SIZE 0x18
+void MinimapManager::RemoveAllExcludedFromHighlights(int viewportIdx) {
+    m_viewports[viewportIdx].m_excludedHighlightVehicleCount = 0;
+}
+
+// FUNCTION: DRIVER 0x0075AB00 SIZE 0x1C
+void MinimapManager::SetRotationDampeningFactor(float value, int viewportIdx) {
+    m_viewports[viewportIdx].m_rotationDampeningFactor = value;
+}
+
+// FUNCTION: DRIVER 0x0075A5D0 SIZE 26
+void MinimapManager::SetVehicleColour(const uint32_t *colour, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_vehicleColours.vehicle = *colour;
+}
+
+// FUNCTION: DRIVER 0x0075A5F0 SIZE 26
+void MinimapManager::SetHighlightedVehicleColour(const uint32_t *colour, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_vehicleColours.highlighted = *colour;
+}
+
+// FUNCTION: DRIVER 0x0075A750 SIZE 28
+void MinimapManager::SetValue19FAC(float value, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_value19FAC = value;
+}
+
+// FUNCTION: DRIVER 0x0075A9A0 SIZE 28
+void MinimapManager::SetValue1A044(float value, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_value1A044 = value;
+}
+
+// FUNCTION: DRIVER 0x0075A9C0 SIZE 28
+void MinimapManager::SetValue1A048(float value, int32_t viewportIdx) {
+    m_viewports[viewportIdx].m_value1A048 = value;
+}
+
+// FUNCTION: DRIVER 0x0049D220
+void WorldRenderController::SetRenderModeAllViewports(int32_t renderMode) {
+    for (int32_t i = 0; i < 2; ++i) {
+        if (m_viewports[i] != 0) {
+            m_viewports[i]->m_renderMode = renderMode;
+        }
+    }
+}

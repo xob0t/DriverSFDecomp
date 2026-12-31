@@ -378,3 +378,12 @@ uint32_t __cdecl NetBitStream_WrapSeq3Bit(int32_t seq) {
 void InteractiveIconsManager::SetZapMode(bool8_t enabled) {
     m_isInZapMode = enabled;
 }
+
+// FUNCTION: DRIVER 0x00844DF0 SIZE 0x25
+void InteractiveIconsManager::SetEnabled(bool8_t enabled) {
+    m_enabled = enabled;
+    m_lastPlayerCellIndex = -1;
+    if (!enabled) {
+        m_activeBufferCount = 0;
+    }
+}

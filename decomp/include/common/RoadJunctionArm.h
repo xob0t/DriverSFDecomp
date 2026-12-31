@@ -3,6 +3,10 @@
 
 #include "common/dsf_base.h"
 
+class RoadSegment;
+struct RoadJunctionArm;
+extern RoadJunctionArm *g_RoadJunctionArmTable;
+
 struct RoadJunctionArm {
     Vec4f position;                             // +0x00
     uint8_t opaque_10[0x10];                    // +0x10
@@ -14,6 +18,8 @@ struct RoadJunctionArm {
     uint16_t packed_road_end_ref;               // +0x34
     uint8_t opaque_36[0xA];                     // +0x36
 
+    void SetRoadTable(RoadSegment *roads);
+    RoadSegment * GetRoadSegment();
     uint16_t GetRoadEnd();
     Vec4f GetPosition() const;
     float Green() const;

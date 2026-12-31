@@ -238,7 +238,7 @@ public:
     virtual void SeekRaw(uint32_t offset) {}
     virtual void ReadRaw(void *dst, uint32_t size) {}
     virtual void WriteRaw(const void *src, uint32_t size);
-    virtual uint32_t GetMaxStreamSize() { return m_logicalUncompressedSize; }
+    virtual uint32_t GetMaxStreamSize();
 
     void FindCompressedBlock(
         uint32_t logicalOffset,

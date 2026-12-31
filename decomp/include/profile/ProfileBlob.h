@@ -17,6 +17,8 @@ struct ProfileControllerConfig {
 struct ProfileProgressionEntry { int id; uint32_t flags; };
 class ProfileProgression {
 public:
+    int32_t CountMissionsWithFlagMask(uint32_t mask) const;
+
     uint8_t  m_data00[0x24];
     uint32_t m_activeMissionIndex; // +0x24, passed to SetSelectedIndex at 0x00792C70
     uint32_t m_eboardFlags;        // +0x28, bit 0 cleared at 0x00792CF0
@@ -40,6 +42,15 @@ public:
     int32_t CountCollectablesWithFlagMask(uint32_t mask) const;
     void ClearGaragesAndLastGarageId();
     ProfileProgression();
+    ProfileProgressionEntry * GetVehicleFlagSlot(int id);
+    bool TestVehicleFlag(int id, unsigned bit) const;
+    bool8_t TestGarageFlag(int id, unsigned bit) const;
+    bool TestAbilityFlag(int id, unsigned variant, unsigned bit) const;
+    bool TestMissionFlag(int id, unsigned bit) const;
+    bool TestDareFlag(int id, unsigned bit) const;
+    bool TestChallengeFlag(int id, unsigned bit) const;
+    void SetGarageFlag(int id, unsigned bit, bool value);
+    void SetChallengeFlag(int id, unsigned bit, bool value);
     void ResetStoryMode();
     uint32_t GetMissionFlagsBySlot(int index) const;
     uint32_t GetChallengeFlagsBySlot(int index) const;

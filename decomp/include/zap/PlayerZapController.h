@@ -29,7 +29,13 @@ public:
 
 class ZapAttackControllerFull : public ZapComponentBaseV {
 public:
-    uint8_t m_pad_14[0x21C];
+    uint8_t m_pad_14[0x70];
+    int32_t m_state;
+    uint8_t m_pad_88[0x4D];
+    bool8_t m_overchargeShakeMode;
+    uint8_t m_pad_D6[0xA6];
+    GameVehicle *m_targetVehicle;
+    uint8_t m_pad_180[0xB0];
 };
 
 class ZapTargetSelectorFull : public ZapTargetSelector {
@@ -118,6 +124,17 @@ public:
     void                 SetTargetedVehicle(GameVehicleHandle vehicle);
     GameVehicleHandle    GetTargetedVehicle() const;
     void                 SetZapSelectionColour(const Vec4f &primaryRgba, const Vec4f &secondaryRgba);
+    float GetZapSelectionRadiusMajor() const;
+    void SetZapSelectionRadiusMajor(float value);
+    float GetZapSelectionRadiusMinor() const;
+    void SetZapSelectionRadiusMinor(float value);
+    float GetZapSelectionParamB4() const;
+    void SetZapSelectionParamB4(float value);
+    void ZapAttackShoot();
+    void ZapAttackLowAbilityWarning();
+    void SetZapSelectionHeightOffset(float offset);
+    void SetVisualFlagD1();
+    GameVehicleHandle GetZapAttackVehicle() const;
     bool                 IsVehicleZappable(GameVehicleHandle vehicle);
     bool                 AddChallengeVehicle(GameVehicleHandle vehicle);
     bool                 RemoveChallengeVehicle(GameVehicleHandle vehicle);
@@ -184,5 +201,9 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(PlayerZapController, m_zapCamera) == 0xEDC, of
 
 DSF_DECOMP_STATIC_ASSERT(offsetof(ZapCamera, m_localId) == 0x4E0, zap_cam_local_id);
 DSF_DECOMP_STATIC_ASSERT(offsetof(ZapCamera, m_cameraCollisionEnabled) == 0x4E6, zap_cam_col_enabled);
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(ZapAttackControllerFull, m_state) == 0x84, ZapAttackControllerFull_m_state);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ZapAttackControllerFull, m_overchargeShakeMode) == 0xD5, ZapAttackControllerFull_m_overchargeShakeMode);
+DSF_DECOMP_STATIC_ASSERT(offsetof(ZapAttackControllerFull, m_targetVehicle) == 0x17C, ZapAttackControllerFull_m_targetVehicle);
 
 #endif // DSF_DECOMP_PLAYER_ZAP_CONTROLLER_H

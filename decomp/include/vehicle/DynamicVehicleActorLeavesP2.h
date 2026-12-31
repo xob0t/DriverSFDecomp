@@ -17,12 +17,7 @@
 class GameVehicle;
 class VehicleDynamics;
 
-// Matches VehicleDynamicsHandle in decomp/include/world/OrphanageAssist.h
-struct VehicleDynamicsHandle {
-    const VehicleDynamics *ptr;
-    VehicleDynamicsHandle() : ptr(0) {}
-    VehicleDynamicsHandle(const VehicleDynamics *p) : ptr(p) {}
-};
+#include "vehicle/VehicleDynamicsHandle.h"
 
 struct MutableVehicleDynamicsHandle {
     VehicleDynamics *ptr;
@@ -32,10 +27,14 @@ struct MutableVehicleDynamicsHandle {
 
 class PhysicsVehicle {
 public:
+    __declspec(noinline) void ConfigureBoostParams(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9);
     void            **m_vftable;                 // +0x0000
     uint8_t           m_pad_0004[0x604];         // +0x0004..+0x0607
     uint8_t           m_wheelAudioDamageFlags[8];// +0x0608..+0x060F
-    uint8_t           m_pad_0610[0xB40];         // +0x0610..+0x114F
+    uint8_t           m_pad_0610[0x618];
+    float             m_boostParams[9];         // +0xC28
+    uint8_t           m_pad_0C4C[0x504];
     VehicleDynamics  *m_vehicleDynamics;         // +0x1150
     uint8_t           m_pad_1154[0x1D4];         // +0x1154..+0x1327
 };
@@ -67,6 +66,8 @@ public:
     bool8_t         m_splineCollisionEventFlag; // +0x2C5
     uint8_t         m_pad_2C6[0x02];            // +0x2C6..+0x2C7
 
+    __declspec(noinline) void ConfigureBoostParams(float p1, float p2, float p3, float p4, float p5,
+                              float p6, float p7, float p8, float p9);
     bool8_t IsOffSplineTrack() const;
     ObjPtrHandle<const PhysicsVehicle> GetPhysicsVehicleConst() const;
     VehicleDynamicsHandle GetVehicleDynamicsConst() const;
@@ -222,5 +223,7 @@ DSF_LAYOUT_ASSERT(sizeof(VehicleTireSprayFX) == 0x1C, spray_size);
 // =========================================================================
 
 int32_t __cdecl PhysicsCollision_IsVehicleOrDynamicBodyType(int32_t bodyType);
+
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_boostParams) == 0xC28, PhysicsVehicle_m_boostParams);
 
 #endif // DSF_DYNAMICVEHICLEACTORLEAVESP2_H

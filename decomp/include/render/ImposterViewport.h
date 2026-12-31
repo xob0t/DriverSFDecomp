@@ -3,14 +3,33 @@
 
 #include "common/dsf_base.h"
 
+struct ImposterView {
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03();
+    virtual void v04(); virtual void v05(); virtual void v06(); virtual void v07();
+    virtual void v08(); virtual void v09(); virtual void v10(); virtual void v11();
+    virtual void SetFov(float); virtual void v13(); virtual void SetAspect(float); virtual void v15();
+    virtual void SetNear(float); virtual void v17(); virtual void SetFar(float); virtual void SetOrtho(int);
+    virtual void v20(); virtual void SetMatrix(const Mat44f *);
+};
+
 struct ImposterCard {
     void *vftable;
-    uint8_t pad04[0x19C];
+    uint8_t pad04[8];
+    ImposterView *view;
+    uint8_t pad10[0x88];
+    Mat44f matrix;
+    uint8_t padD8[0xC8];
     float card_half_height;
     float card_half_width;
     uint8_t pad1A8[2];
     bool8_t matrices_dirty;
-    uint8_t pad1AB[0x45];
+    uint8_t pad1AB[0x15];
+    uint32_t textureWidth;
+    uint32_t textureHeight;
+    float nearClip, farClip, fov, aspect;
+    uint8_t pad1D8[0x18];
+
+    void ApplyCamera();
 
     void SetHalfExtents(float width, float height);
 };
@@ -39,10 +58,28 @@ DSF_LAYOUT_ASSERT(offsetof(ImposterQuadVBGen, width) == 0x10, ImposterQuadVBGen_
 DSF_LAYOUT_ASSERT(offsetof(ImposterQuadVBGen, height) == 0x14, ImposterQuadVBGen_height);
 DSF_LAYOUT_ASSERT(sizeof(ImposterQuadVBGen) == 0x18, ImposterQuadVBGen_size);
 
+struct ImposterRing {
+    uint8_t pad00[0x22D8];
+    ImposterCard *slice_render_targets;
+    uint8_t pad22DC[0x10];
+    float sliceScale;
+    uint8_t pad22F0[0x40];
+
+    float GetSliceScale() const;
+    uint32_t GetTextureWidth() const;
+    uint32_t GetTextureHeight() const;
+};
+
+DSF_LAYOUT_ASSERT(sizeof(ImposterRing) == 0x2330, imposter_ring_stride);
+DSF_LAYOUT_ASSERT(offsetof(ImposterRing, slice_render_targets) == 0x22D8, ImposterRing_slice_render_targets);
+DSF_LAYOUT_ASSERT(offsetof(ImposterRing, sliceScale) == 0x22EC, ImposterRing_sliceScale);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, textureWidth) == 0x1C0, ImposterCard_textureWidth);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, textureHeight) == 0x1C4, ImposterCard_textureHeight);
+
 struct ImposterViewport {
     uint8_t pad00[0xD0];
     ImposterCard cards[16];
-    uint8_t pad1FD0[0x2330];
+    ImposterRing ring;
     ImposterQuadVBGen quad_vb_gen;
     uint8_t pad4318[0x80];
     uint64_t blend_material_uid;
@@ -53,6 +90,7 @@ struct ImposterViewport {
     uint32_t ring_reset_mask;
     uint8_t pad43C4[0x2C];
 
+    void Disable();
     void Enable();
     uint64_t GetBlendMaterialUid(int cardIndex) const;
 };
@@ -124,5 +162,16 @@ DSF_LAYOUT_ASSERT(offsetof(ImposterSliceQueue, count) == 0x08, ImposterSliceQueu
 DSF_LAYOUT_ASSERT(offsetof(ImposterSliceQueue, nodes) == 0x0C, ImposterSliceQueue_nodes);
 DSF_LAYOUT_ASSERT(offsetof(ImposterSliceQueue, sentinel) == 0xCC, ImposterSliceQueue_sentinel);
 DSF_LAYOUT_ASSERT(sizeof(ImposterSliceQueue) == 0xD4, ImposterSliceQueue_size);
+
+void __stdcall ImposterSliceQueue_RemoveByValue(int16_t value, ImposterSliceQueue *queue);
+
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, view) == 0xC, ImposterCard_view);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, matrix) == 0x98, ImposterCard_matrix);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, nearClip) == 0x1C8, ImposterCard_nearClip);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, farClip) == 0x1CC, ImposterCard_farClip);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, fov) == 0x1D0, ImposterCard_fov);
+DSF_LAYOUT_ASSERT(offsetof(ImposterCard, aspect) == 0x1D4, ImposterCard_aspect);
+
+DSF_LAYOUT_ASSERT(offsetof(ImposterViewport, ring) == 0x1FD0, ImposterViewport_ring);
 
 #endif

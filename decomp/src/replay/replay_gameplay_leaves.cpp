@@ -1,5 +1,5 @@
+#include "replay/CollisionBodyData.h"
 #include "replay/ReplayLeaves.h"
-#pragma comment(linker, "/alternatename:?GetTargetedVehicle@PlayerZapController@@QBE?AV?$WeakHandle@VGameVehicle@@@@XZ=?GetTargetedVehicle@PlayerZapController@@QBE?AUGameVehicleHandle@@XZ")
 
 
 #include "citylock/GameplayTrackingLeaves.h"
@@ -228,7 +228,7 @@ bool8_t ZapController::IsInZapOrTransitioning(int32_t playerIdx) {
 }
 
 // FUNCTION: DRIVER 0x007ADA80
-WeakHandle<GameVehicle> ZapController::GetTargetedGameVehicle(int32_t localId) const {
+GameVehicleHandle ZapController::GetTargetedGameVehicle(int32_t localId) const {
     return m_players[localId].GetTargetedVehicle();
 }
 
@@ -377,4 +377,67 @@ void GameplayZapTracker::SnapshotMissionStart() {
     m_accumZapInDuration[1] = 0;
     m_cumulativeCounters.m_avgZapInDuration = 0;
     m_accumZapDistance[1] = 0;
+}
+
+// FUNCTION: DRIVER 0x007D9F10
+void ZapCounterBlock::SubtractSnapshot(const ZapCounterBlock *s) {
+    m_zapCount = s->m_zapCount;
+    m_zapAttackHitCount -= s->m_zapAttackHitCount;
+    m_zapAttackMissCount -= s->m_zapAttackMissCount;
+    m_swapCount -= s->m_swapCount;
+    m_impulseCount -= s->m_impulseCount;
+    m_spawnCount -= s->m_spawnCount;
+    m_slot1Hits -= s->m_slot1Hits;
+    m_slot2Hits -= s->m_slot2Hits;
+    m_activeSlotSwitchCount -= s->m_activeSlotSwitchCount;
+    m_totalZapTime -= s->m_totalZapTime;
+    m_currentZapTime -= s->m_currentZapTime;
+    m_avgCameraSpeed -= s->m_avgCameraSpeed;
+    m_unknown74 -= s->m_unknown74;
+    m_zapAttackLockOnMissCount -= s->m_zapAttackLockOnMissCount;
+    m_level1Time -= s->m_level1Time;
+    m_cancelledLevel1 -= s->m_cancelledLevel1;
+    m_level2Time -= s->m_level2Time;
+    m_cancelledLevel2 -= s->m_cancelledLevel2;
+    m_level3Time -= s->m_level3Time;
+    m_cancelledLevel3 -= s->m_cancelledLevel3;
+    m_level4Time -= s->m_level4Time;
+    m_cancelledLevel4 -= s->m_cancelledLevel4;
+    m_succeededLevel1 -= s->m_succeededLevel1;
+    m_succeededLevel2 -= s->m_succeededLevel2;
+    m_succeededLevel3 -= s->m_succeededLevel3;
+    m_succeededLevel4 -= s->m_succeededLevel4;
+    m_succeededLevel5 -= s->m_succeededLevel5;
+    m_avgZapInDuration = s->m_avgZapInDuration;
+    m_avgZapDistance = s->m_avgZapDistance;
+}
+
+// FUNCTION: DRIVER 0x007DA060
+ZapCounterBlock *GameplayZapTracker::ComputeMissionDelta(ZapCounterBlock *out) const {
+    *out = m_counters;
+    out->SubtractSnapshot(&m_cumulativeCounters);
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00757BA0 SIZE 65
+CollisionBodyData::CollisionBodyData() {
+    bodies[0].enabled = 1;
+    bodies[0].scale = 1.0f;
+    bodies[0].index = 0xFF;
+    bodies[1].enabled = 1;
+    bodies[1].scale = 1.0f;
+    bodies[1].index = 0xFF;
+    flags = 0;
+}
+
+// FUNCTION: DRIVER 0x007D7CC0 SIZE 52
+GameplayPositionTracker::GameplayPositionTracker() {
+    m_samples.Clear();
+    m_elapsed = 3.402823466e+38F;
+    m_hasPosition = 0;
+}
+
+// FUNCTION: DRIVER 0x007D8020 SIZE 17
+void GameplayDrivingTracker::SetSeriousCollisionDeltaVThreshold(float threshold) {
+    m_seriousCollisionDeltaVThreshold = threshold;
 }

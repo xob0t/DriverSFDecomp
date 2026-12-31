@@ -8,7 +8,8 @@
 typedef uint32_t AkUniqueID;
 typedef uint32_t AkGameObjectID;
 
-extern void *g_lua_State;
+struct lua_State;
+extern lua_State *g_lua_State;
 extern void __cdecl LuaCallback_InvokeInt(void *luaState, int32_t cbRef, uint32_t arg);
 extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t cbRef);
 

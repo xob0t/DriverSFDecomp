@@ -376,8 +376,13 @@ public:
         , m_components(rhs.m_components) {}
 
     // Object setters precede the replication hooks. NetComponent uses +0x10/+0x18.
-    virtual void SetIsLocal(bool8_t isLocal); // +0x04
-    virtual void SetNetId(int32_t netId);     // +0x08
+    virtual void SetIsLocal(bool8_t isLocal);                                          // +0x04
+    virtual void SetNetId(int32_t netId);                                              // +0x08
+    virtual bool8_t ShouldExcludeFromReplication(void *station, float distance) { return 0; } // +0x0C
+    virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 0; }     // +0x10
+    virtual void SetMigrationType(uint32_t migrationType);                                    // +0x14
+    virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream) = 0;        // +0x18
+    virtual void UnpackUpdate(NetBitStream *stream) = 0;                                      // +0x1C
 
     __forceinline void SetIsLocalInline(bool8_t isLocal) {
         m_isLocal = isLocal;
@@ -412,6 +417,11 @@ public:
     void SetSplineMotion(const TrafficLaneMeta *laneMeta, float baseDistance, float refPulseTimeSec);
     void SetUpdateToken(uint32_t token);
 
+    virtual bool8_t ShouldExcludeFromReplication(void *station, float distance) { return 0; }
+    virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 1; }
+    virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream) { return 0; }
+    virtual void UnpackUpdate(NetBitStream *stream) {}
+
     TrafficVehicleId GetTrafficIds() const;
     Vec4f GetPosition() const;
 };
@@ -425,8 +435,11 @@ public:
 
     void SetInitialised();
     void OnBeforeDestroy();
-    void UnpackUpdate(NetBitStream *stream);
     virtual void SetIsLocal(bool8_t isLocal);
+    virtual bool8_t ShouldExcludeFromReplication(void *station, float distance) { return 0; }
+    virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 1; }
+    virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream);
+    virtual void UnpackUpdate(NetBitStream *stream);
     SNO *ScalarDeletingDtor(uint8_t flags);
     int32_t MeasureInitialPacketSize(NetBitStream *stream) const;
     int32_t MeasureDeltaPacketSize(NetBitStream *stream, uint32_t unused) const;

@@ -1,3 +1,5 @@
+#include "vehicle/TrailerPath.h"
+#include "vehicle/TrafficAndPanelQueries.h"
 #include "vehicle/CollisionSystem.h"
 #include "vehicle/VehiclePowertrain.h"
 #include "vehicle/VehicleSmallLeaves.h"
@@ -702,12 +704,12 @@ int32_t VehicleDynamics::GetSimState() const {
 
 // FUNCTION: DRIVER 0x008AD620
 void *VehicleDynamics::GetPowertrain() {
-    return m_powertrain;
+    return &m_powertrain;
 }
 
 // FUNCTION: DRIVER 0x008AD630
 const void *VehicleDynamics::GetPowertrainConst() const {
-    return m_powertrain;
+    return &m_powertrain;
 }
 
 // FUNCTION: DRIVER 0x008AD6D0
@@ -873,4 +875,214 @@ bool VehicleSpatialRoadProxy::TickUpdateCountdown() {
     }
     --m_updateCountdown;
     return false;
+}
+
+// FUNCTION: DRIVER 0x0086FF50
+int32_t VehiclePanelState::IsPanel2Idle() const {
+    if (panel2Active == 0 && !panel2Open) return 1;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x008730F0
+DeformPanelState *VehiclePanelState::GetDeformPanelState(int32_t index) const {
+    if (panels && partCount > 0) return panels + index;
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00875A50
+void VehiclePanelState::SetInCarArmsMatrix(const Mat44f *matrix) {
+    inCarArms = *matrix;
+}
+
+// FUNCTION: DRIVER 0x008DB930
+Vec4f *VehicleActorVelocity::GetLinearVelocity(Vec4f *out) {
+    physics->GetLinearVelocity(out);
+    return out;
+}
+
+// FUNCTION: DRIVER 0x008DC760
+Vec4f *VehicleActorVelocity::GetFullBodyLinearVelocity(Vec4f *out, uint32_t) {
+    physics->GetLinearVelocity(out);
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0077A160
+bool CivilianLaneRestrictions::IsLaneTrackStopped(const TrafficLaneChain *lane) const {
+    if (enabled) {
+        int32_t id = lane->trackId;
+        const Link *end = &tracks;
+        const Link *it = tracks.next;
+        while (it != end && static_cast<const Node *>(it)->trackId != id) it = it->next;
+        return it == end;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x0077A1B0
+bool CivilianLaneRestrictions::IsLaneTrackAbandoned(const TrafficLaneChain *lane) const {
+    if (enabled && checkAbandoned) {
+        int32_t id = lane->trackId;
+        const Link *end = &tracks;
+        const Link *it = tracks.next;
+        while (it != end && static_cast<const Node *>(it)->trackId != id) it = it->next;
+        return it == end;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005594A0 SIZE 78
+bool CharacterOccupantModelMgr::SelectPot(uint32_t hash) {
+    m_selectedPot = 0;
+    for (uint16_t i = 0; i < m_table->m_potCount; ++i) {
+        if (m_table->m_pots[i].hash == hash) {
+            m_selectedPot = &m_table->m_pots[i];
+            return true;
+        }
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x008EC2E0 SIZE 28
+void TrailerPathBuffer96::ResetTiming() {
+    startTime = 0.0f;
+    sampleDt = 0.0f;
+    invSampleDt = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008ECAE0 SIZE 38
+void TrailerPathBuffer96::Clear() {
+    sample_count = 0;
+    startTime = 0.0f;
+    sampleDt = 0.0f;
+    invSampleDt = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008EC3D0 SIZE 12
+bool TrailerPathBuffer96::HasSamples() const {
+    return sample_count != 0;
+}
+
+// FUNCTION: DRIVER 0x008EC340 SIZE 7
+float TrailerPathBuffer96::GetStartTime() const {
+    return startTime;
+}
+
+// FUNCTION: DRIVER 0x008EC320 SIZE 17
+void TrailerPathBuffer96::SetStartTime(float value) {
+    startTime = value;
+}
+
+// FUNCTION: DRIVER 0x008EC380 SIZE 7
+float TrailerPathBuffer96::GetSampleDt() const {
+    return sampleDt;
+}
+
+// FUNCTION: DRIVER 0x008EC350 SIZE 37
+void TrailerPathBuffer96::SetSampleDt(float value) {
+    sampleDt = value;
+    invSampleDt = 1.0f / value;
+}
+
+// FUNCTION: DRIVER 0x008EC3B0 SIZE 7
+uint32_t TrailerPathBuffer96::GetCount() const {
+    return sample_count;
+}
+
+// FUNCTION: DRIVER 0x008EC390 SIZE 6
+uint32_t TrailerPathBuffer96::GetCapacity() const {
+    return 96;
+}
+
+// FUNCTION: DRIVER 0x008EC3C0 SIZE 14
+TrailerPathSample *TrailerPathBuffer96::GetSample(uint32_t index) {
+    return &samples[index];
+}
+
+// FUNCTION: DRIVER 0x008EC3E0 SIZE 20
+float TrailerPathBuffer96::GetEndTime() const {
+    return startTime + samples[sample_count - 1].pos_xyz_and_time_w.w;
+}
+
+// FUNCTION: DRIVER 0x008EC300 SIZE 28
+void TrailerPathBuffer20::ResetTiming() {
+    startTime = 0.0f;
+    sampleDt = 0.0f;
+    invSampleDt = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008ED0D0 SIZE 38
+void TrailerPathBuffer20::Clear() {
+    sample_count = 0;
+    startTime = 0.0f;
+    sampleDt = 0.0f;
+    invSampleDt = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008ECDC0 SIZE 12
+bool TrailerPathBuffer20::HasSamples() const {
+    return sample_count != 0;
+}
+
+// FUNCTION: DRIVER 0x008ECD60 SIZE 7
+float TrailerPathBuffer20::GetStartTime() const {
+    return startTime;
+}
+
+// FUNCTION: DRIVER 0x008ECD40 SIZE 17
+void TrailerPathBuffer20::SetStartTime(float value) {
+    startTime = value;
+}
+
+// FUNCTION: DRIVER 0x008ECDA0 SIZE 7
+float TrailerPathBuffer20::GetSampleDt() const {
+    return sampleDt;
+}
+
+// FUNCTION: DRIVER 0x008ECD70 SIZE 37
+void TrailerPathBuffer20::SetSampleDt(float value) {
+    sampleDt = value;
+    invSampleDt = 1.0f / value;
+}
+
+// FUNCTION: DRIVER 0x008ECDB0 SIZE 7
+uint32_t TrailerPathBuffer20::GetCount() const {
+    return sample_count;
+}
+
+// FUNCTION: DRIVER 0x008ECDD0 SIZE 20
+float TrailerPathBuffer20::GetEndTime() const {
+    return startTime + samples[sample_count - 1].pos_xyz_and_time_w.w;
+}
+
+float g_VehiclePowertrainLaunchSpeedFactor = 2.5f; // 0x00F3F36C
+
+// FUNCTION: DRIVER 0x008ABC70 SIZE 0xD
+float VehicleDynamics::GetSubstepInterpAlpha() const {
+    return m_substepAccumDt * 25.0f;
+}
+
+// FUNCTION: DRIVER 0x008AD7F0 SIZE 0x7
+int32_t VehicleDynamics::GetCurrentGear() const {
+    return m_powertrain.currentGear;
+}
+
+// FUNCTION: DRIVER 0x008BBDC0 SIZE 0xC
+bool VehicleDynamics::IsInReverseGear() const {
+    return m_powertrain.currentGear == 0;
+}
+
+// FUNCTION: DRIVER 0x008BBD50 SIZE 0xD
+float VehicleDynamics::GetSteerAngleRad() const {
+    return m_steerAngleScaled * 0.0015339808305725455f;
+}
+
+// FUNCTION: DRIVER 0x008C2800 SIZE 0x7
+float VehiclePowertrain::GetSmoothedLoad() const {
+    return smoothedLoad;
+}
+
+// FUNCTION: DRIVER 0x008C2960 SIZE 0x1B
+float VehiclePowertrain::GetMinFirstGearSpeed() const {
+    float speed = idleRpm * (gearRatios[1] * wheelRadiusScaled * finalDriveRatio * 0.10471976f);
+    return fabsf(speed) * g_VehiclePowertrainLaunchSpeedFactor;
 }

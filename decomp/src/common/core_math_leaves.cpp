@@ -1,3 +1,4 @@
+#include "common/IndexedVectorLane.h"
 #include "common/CoreMathLeaves.h"
 #include "world/ChunkProvidersAsync.h"
 
@@ -52,14 +53,15 @@ static __forceinline Vec4Ex Vec4Ex_SplatIdx(const Vec4Ex &v, int idx) {
 } // namespace
 
 // FUNCTION: DRIVER 0x004085D0
-AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const AIVec4 &a, const AIVec4 &b) {
-    AIVec4 av = a;
-    AIVec4 bv = b;
+AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const Vec4f &a, const Vec4f &b) {
+    uint32_t av[4], bv[4];
+    memcpy(av, &a, sizeof(av));
+    memcpy(bv, &b, sizeof(bv));
     AIVec4 tmp;
-    tmp.u[0] = (~mask.u[0] & av.u[0]) | (mask.u[0] & bv.u[0]);
-    tmp.u[1] = (~mask.u[1] & av.u[1]) | (mask.u[1] & bv.u[1]);
-    tmp.u[2] = (~mask.u[2] & av.u[2]) | (mask.u[2] & bv.u[2]);
-    tmp.u[3] = (~mask.u[3] & av.u[3]) | (mask.u[3] & bv.u[3]);
+    tmp.u[0] = (~mask.u[0] & av[0]) | (mask.u[0] & bv[0]);
+    tmp.u[1] = (~mask.u[1] & av[1]) | (mask.u[1] & bv[1]);
+    tmp.u[2] = (~mask.u[2] & av[2]) | (mask.u[2] & bv[2]);
+    tmp.u[3] = (~mask.u[3] & av[3]) | (mask.u[3] & bv[3]);
     AIVec4 out;
     out = tmp;
     return out;
@@ -140,14 +142,14 @@ void Mat44fEx::FromQuatAndTranslation(const Vec4f *quat, const AIVec4 *translati
     tmp1 = Nmsub(zxyw_2, zxyw, tmp1);
     tmp2 = Nmsub(wwww, zxyw_2, tmp2);
 
-    tmp3 = Vec4_Select(maskX, tmp0, tmp1);
-    tmp4 = Vec4_Select(maskX, tmp1, tmp2);
-    tmp5 = Vec4_Select(maskX, tmp2, tmp0);
+    tmp3 = Vec4_Select(maskX, tmp0.lanes, tmp1.lanes);
+    tmp4 = Vec4_Select(maskX, tmp1.lanes, tmp2.lanes);
+    tmp5 = Vec4_Select(maskX, tmp2.lanes, tmp0.lanes);
 
-    StoreRow(row0, Vec4_Select(maskW, Vec4_Select(maskZ, tmp3, tmp2), zero));
-    StoreRow(row1, Vec4_Select(maskW, Vec4_Select(maskZ, tmp4, tmp0), zero));
-    StoreRow(row2, Vec4_Select(maskW, Vec4_Select(maskZ, tmp5, tmp1), zero));
-    StoreRow(row3, Vec4_Select(maskW, *translation, one));
+    StoreRow(row0, Vec4_Select(maskW, Vec4_Select(maskZ, tmp3.lanes, tmp2.lanes).lanes, zero.lanes));
+    StoreRow(row1, Vec4_Select(maskW, Vec4_Select(maskZ, tmp4.lanes, tmp0.lanes).lanes, zero.lanes));
+    StoreRow(row2, Vec4_Select(maskW, Vec4_Select(maskZ, tmp5.lanes, tmp1.lanes).lanes, zero.lanes));
+    StoreRow(row3, Vec4_Select(maskW, translation->lanes, one.lanes));
 }
 
 // FUNCTION: DRIVER 0x004086C0
@@ -240,7 +242,7 @@ void Vec4MaskOps::MaskKeepX() {
     mask.u[3] = 0u;
     AIVec4 zero(0.0f, 0.0f, 0.0f, 0.0f);
     mask.u[0] = 0xFFFFFFFFu;
-    static_cast<AIVec4 &>(*this) = Vec4_Select(mask, *this, zero);
+    static_cast<AIVec4 &>(*this) = Vec4_Select(mask, lanes, zero.lanes);
 }
 
 // FUNCTION: DRIVER 0x005C2840
@@ -261,4 +263,85 @@ float __cdecl Math_EaseInOutPow(float t, uint32_t exponent) {
         x *= x;
     }
     return 1.0f - result * 0.5f;
+}
+
+// FUNCTION: DRIVER 0x004209E0
+Mat44fEx * __cdecl Mat4_ConstructFromQuatAndTranslation(Mat44fEx *out, const Vec4f *q, const AIVec4 *t) {
+    out->FromQuatAndTranslation(q, t);
+    return out;
+}
+
+// FUNCTION: DRIVER 0x005CADF0
+IndexedScaleVector *IndexedScaleVector::ScaleByIndexedFloatRef(IndexedScaleVector *out,
+                                                            const IndexedVectorLane *ref) const {
+    FloatLanes copy = *ref->value;
+    float value = copy.values[ref->index];
+    IndexedScaleVector temp;
+    temp.x = x * value;
+    temp.y = y * value;
+    temp.z = z * value;
+    temp.w = w * value;
+    *out = temp;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x0040F390
+AIVec4 __cdecl Vec4_CmpLtMask(const Vec4f &a, const Vec4f &b) {
+    AIVec4 r;
+    r.u[0] = b.x > a.x ? 0xffffffffu : 0;
+    r.u[1] = b.y > a.y ? 0xffffffffu : 0;
+    r.u[2] = b.z > a.z ? 0xffffffffu : 0;
+    r.u[3] = b.w > a.w ? 0xffffffffu : 0;
+    return r;
+}
+
+// FUNCTION: DRIVER 0x0040F400
+AIVec4 __cdecl Vec4_CmpGtMask(const Vec4f &a, const Vec4f &b) {
+    AIVec4 r;
+    r.u[0] = a.x > b.x ? 0xffffffffu : 0;
+    r.u[1] = a.y > b.y ? 0xffffffffu : 0;
+    r.u[2] = a.z > b.z ? 0xffffffffu : 0;
+    r.u[3] = a.w > b.w ? 0xffffffffu : 0;
+    return r;
+}
+
+// FUNCTION: DRIVER 0x0040F4F0
+bool __cdecl Vec4_AllLt(const Vec4f &a, const Vec4f &b) {
+    int x = b.x > a.x ? -1 : 0;
+    int y = b.y > a.y ? -1 : 0;
+    int z = b.z > a.z ? -1 : 0;
+    int w = b.w > a.w ? -1 : 0;
+    return x && y && z && w;
+}
+
+// FUNCTION: DRIVER 0x0040F560
+bool __cdecl Vec4_AllGt(const Vec4f &a, const Vec4f &b) {
+    int x = a.x > b.x ? -1 : 0;
+    int y = a.y > b.y ? -1 : 0;
+    int z = a.z > b.z ? -1 : 0;
+    int w = a.w > b.w ? -1 : 0;
+    return x && y && z && w;
+}
+
+// FUNCTION: DRIVER 0x0040F650
+bool Vec4f::AllGreater(const Vec4f &b) const {
+    int a = x > b.x ? -1 : 0;
+    int c = y > b.y ? -1 : 0;
+    int d = z > b.z ? -1 : 0;
+    int e = w > b.w ? -1 : 0;
+    return a && c && d && e;
+}
+
+// FUNCTION: DRIVER 0x0040F310
+Vec4f __cdecl Vec4_AddAssignReturnStatic(Vec4f &a, const Vec4f &b) {
+    Vec4f result = {a.x + b.x, a.y + b.y, a.z + b.z, a.w + b.w};
+    a = result;
+    return a;
+}
+
+// FUNCTION: DRIVER 0x0040F5D0
+Vec4f Vec4f::AddAssignReturn(const Vec4f &b) {
+    Vec4f result = {b.x + x, b.y + y, b.z + z, b.w + w};
+    *this = result;
+    return *this;
 }

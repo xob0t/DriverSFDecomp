@@ -24,8 +24,8 @@ extern float __cdecl CameraClipPreset_GetNearPlane(int32_t level);
 
 extern void *__cdecl ClassFactory_MakeObject(void **outObj, int32_t classId);
 extern void *__cdecl ClassFactory_GetClassInfo(int32_t classId);
-extern int32_t __cdecl ClassFactory_ClassOf(const void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 #include "zap/ZapVisualComponent.h"
@@ -44,12 +44,7 @@ struct CityStateSlot {
 
 #include "common/GamerTagManager.h"
 
-class SoundTransitionAmbienceService {
-public:
-    void PlayZapZoomDeniedSound(bool isZoomOut);
-    void OnZapTargetLevelChanged(int32_t level, int32_t localId);
-    void OnZapModeChanged(bool8_t isPointTracking, int32_t localId);
-};
+#include "audio/SoundTransitionAmbienceService.h"
 
 class OneShotSoundManager;
 
@@ -105,6 +100,10 @@ public:
 
 class PlayerZapController {
 public:
+    void SetLevelOneReticleScale(float scale);
+    void SetLevelTwoReticleScale(float scale);
+    void SetLevelThreeReticleScale(float scale);
+
     uint8_t            m_pad_000[0xC4];
     ZapInputController m_inputController;  // +0x0C4..+0x107
     uint8_t            m_pad_108[0x294];

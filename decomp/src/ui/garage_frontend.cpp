@@ -356,8 +356,11 @@ void FrontendMenuManager::UpdateTimers() {
     cur.HighPart = ReadVolatileI32(now.HighPart);
     prev.HighPart = ReadVolatileI32(m_lastQpcCounter.HighPart);
     now.QuadPart = cur.QuadPart - prev.QuadPart;
-    static float s_qpcFreq = GetQpcFreqFloat();
-    float dt = (float)now.QuadPart / s_qpcFreq;
+    if (!(g_QpcFreqInitGuard & 1)) {
+        g_QpcFreqInitGuard |= 1;
+        g_QpcFreqFloat = GetQpcFreqFloat();
+    }
+    float dt = (float)now.QuadPart / g_QpcFreqFloat;
     if (!m_isTimerPaused) {
         m_pausableElapsedSec += dt;
     }
@@ -667,3 +670,235 @@ MmDkResourceBridge *g_MmDkResourceBridge = 0; // 0x016E5354
 
 const uint64_t g_HiResMapATextureUid = 0x2AC6B99EF4491250ui64; // 0x00E186B8
 const uint64_t g_HiResMapBTextureUid = 0x2AC6B924F2491250ui64; // 0x00E186A0
+
+// PC 1.04 initial values in .data.
+uint32_t g_ShaderConstId_ShiftShadowUvTransform = 0x7011EF1Bu; // 0x00F404AC
+uint32_t g_ShaderParam_ShiftShadowTexture = 0x9C8DB674u; // 0x00F404B4
+uint32_t g_ShaderConstId_HiResMapAUv = 0xB76799ABu; // 0x00F404C4
+uint32_t g_ShaderParam_HiResMapATexture = 0x3029BE22u; // 0x00F404C8
+uint32_t g_ShaderConstId_LowResMapUv = 0x97DEA85Au; // 0x00F40588
+
+// FUNCTION: DRIVER 0x006C4F50 SIZE 18
+void GarageManager::ResetVehicleStates() {
+    for (int i = 0; i < 305; ++i) m_vehicleStates[i] = 1;
+}
+
+// FUNCTION: DRIVER 0x006C4F70 SIZE 11
+uint32_t GarageManager::GetVehicleState(uint32_t index) const {
+    return m_vehicleStates[index];
+}
+
+// FUNCTION: DRIVER 0x006C7D40 SIZE 7
+int32_t GarageManager::GetVehicleGroupCount() const {
+    return m_vehicleGroups.m_count;
+}
+
+// FUNCTION: DRIVER 0x006C55A0 SIZE 21
+uint32_t GarageManager::GetGroupCar(int32_t group, int32_t car) const {
+    return m_vehicleGroups.m_entries[group].m_vehicles.m_ids[car];
+}
+
+// FUNCTION: DRIVER 0x006C55C0 SIZE 32
+void GarageManager::CopyGroup(int32_t group, GarageVehicleGroupRecord *out) const {
+    *out = m_vehicleGroups.m_entries[group];
+}
+
+// FUNCTION: DRIVER 0x006C55E0 SIZE 55
+bool8_t GarageManager::CopyChallenge(GarageChallengeRecord *out, const uint32_t *index) const {
+    if (*index >= 40 || !m_challenges.m_count) return 0;
+    *out = m_challenges.m_entries[*index];
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x006C5620 SIZE 69
+bool8_t GarageManager::FindChallenge(GarageChallengeRecord *out, const uint32_t *id) const {
+    const GarageChallengeRecord *begin = m_challenges.m_entries;
+    const GarageChallengeRecord *end = begin + m_challenges.m_count;
+    for (const GarageChallengeRecord *it = begin; it != end; ++it) {
+        if (it->m_data[1] == *id) {
+            *out = *it;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x006C5670 SIZE 84
+bool8_t GarageManager::CopyGroupedChallenge(GarageChallengeRecord *out, const uint32_t *group, const uint32_t *index) const {
+    if (*group >= 9 || !m_challengeGroups.m_count ||
+        *index >= 8 || !m_challengeGroups.m_entries[*group].m_count) return 0;
+    *out = m_challengeGroups.m_entries[*group].m_entries[*index];
+    return 1;
+}
+
+// FUNCTION: DRIVER 0x006C83E0 SIZE 23
+void FrontendMenuManager::SetVarFloat(float **slot, float value) {
+    if (slot) **slot = value;
+}
+
+// FUNCTION: DRIVER 0x006C8400 SIZE 20
+float FrontendMenuManager::GetVarFloat(float **slot) {
+    if (slot) return **slot;
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x006C8420 SIZE 19
+void FrontendMenuManager::SetVarInt(int32_t **slot, int32_t value) {
+    if (slot) **slot = value;
+}
+
+// FUNCTION: DRIVER 0x006C8440 SIZE 20
+int32_t FrontendMenuManager::GetVarInt(int32_t **slot) {
+    return slot ? **slot : 0;
+}
+
+// FUNCTION: DRIVER 0x006C90B0 SIZE 7
+bool8_t FrontendMenuManager::IsSuspended() {
+    return m_isSuspended;
+}
+
+// FUNCTION: DRIVER 0x006C90C0 SIZE 13
+void FrontendMenuManager::SetSuspended(bool8_t value) {
+    m_isSuspended = value;
+}
+
+// FUNCTION: DRIVER 0x006C90D0 SIZE 8
+void FrontendMenuManager::PauseTimer() {
+    m_isTimerPaused = 1;
+}
+
+// FUNCTION: DRIVER 0x006C90E0 SIZE 8
+void FrontendMenuManager::ResumeTimer() {
+    m_isTimerPaused = 0;
+}
+
+// FUNCTION: DRIVER 0x006C90F0 SIZE 7
+bool8_t FrontendMenuManager::IsUpdateDisabled() {
+    return m_isUpdateDisabled;
+}
+
+// FUNCTION: DRIVER 0x006C9100 SIZE 7
+MmDkResourceBridge *FrontendMenuManager::GetResourceBridge() {
+    return m_mmdkResourceBridge;
+}
+
+// FUNCTION: DRIVER 0x006C90A0 SIZE 7
+MmDkInputDriver *FrontendMenuManager::GetInputDriver() {
+    return m_mmdkInputDriver;
+}
+
+// FUNCTION: DRIVER 0x0080CB80 SIZE 0x4
+float WorldMarkerRenderer::GetTargetShowDistance() const {
+    return target_show_distance;
+}
+
+// FUNCTION: DRIVER 0x0080CB90 SIZE 0xE
+void WorldMarkerRenderer::SetTargetShowDistance(float value) {
+    target_show_distance = value;
+}
+
+// FUNCTION: DRIVER 0x0080CBA0 SIZE 0x4
+float WorldMarkerRenderer::GetTargetHideDistance() const {
+    return target_hide_distance;
+}
+
+// FUNCTION: DRIVER 0x0080CBB0 SIZE 0xE
+void WorldMarkerRenderer::SetTargetHideDistance(float value) {
+    target_hide_distance = value;
+}
+
+// FUNCTION: DRIVER 0x0080CBC0 SIZE 0x4
+float WorldMarkerRenderer::GetTargetHideBehindDistance() const {
+    return target_hide_behind_distance;
+}
+
+// FUNCTION: DRIVER 0x0080CBD0 SIZE 0xE
+void WorldMarkerRenderer::SetTargetHideBehindDistance(float value) {
+    target_hide_behind_distance = value;
+}
+
+// FUNCTION: DRIVER 0x0080CBE0 SIZE 0x4
+float WorldMarkerRenderer::GetTargetOpponentShowBehindDistance() const {
+    return target_opponent_show_behind_distance;
+}
+
+// FUNCTION: DRIVER 0x0080CBF0 SIZE 0xE
+void WorldMarkerRenderer::SetTargetOpponentShowBehindDistance(float value) {
+    target_opponent_show_behind_distance = value;
+}
+
+// FUNCTION: DRIVER 0x0080CC00 SIZE 0x4
+float WorldMarkerRenderer::GetTargetFlashDistance() const {
+    return target_flash_distance;
+}
+
+// FUNCTION: DRIVER 0x0080CC10 SIZE 0xE
+void WorldMarkerRenderer::SetTargetFlashDistance(float value) {
+    target_flash_distance = value;
+}
+
+// FUNCTION: DRIVER 0x0080CC50 SIZE 0x4
+uint32_t WorldMarkerRenderer::GetPriorityFadeAlpha() const {
+    return priority_fade_alpha_u8;
+}
+
+// FUNCTION: DRIVER 0x0080CC60 SIZE 0xA
+void WorldMarkerRenderer::SetPriorityFadeAlpha(uint32_t value) {
+    priority_fade_alpha_u8 = value;
+}
+
+// FUNCTION: DRIVER 0x0080CC90 SIZE 0x4
+bool8_t WorldMarkerRenderer::GetWillpowerTagsEnabled() const {
+    return willpower_tags_enabled;
+}
+
+// FUNCTION: DRIVER 0x0080CCA0 SIZE 0xA
+void WorldMarkerRenderer::SetWillpowerTagsEnabled(bool8_t value) {
+    willpower_tags_enabled = value;
+}
+
+// FUNCTION: DRIVER 0x0080CCB0 SIZE 0x4
+bool8_t WorldMarkerRenderer::GetTargetPriorityEnabled() const {
+    return target_priority_enabled;
+}
+
+// FUNCTION: DRIVER 0x0080CCC0 SIZE 0xA
+void WorldMarkerRenderer::SetTargetPriorityEnabled(bool8_t value) {
+    target_priority_enabled = value;
+}
+
+// FUNCTION: DRIVER 0x0080CD10 SIZE 0x4
+int32_t WorldMarkerRenderer::GetTargetBufferSteps() const {
+    return target_buffer_steps;
+}
+
+// FUNCTION: DRIVER 0x006C7D00 SIZE 0x4
+uint8_t GarageManager::GetFlag04() const {
+    return m_flag04;
+}
+
+// FUNCTION: DRIVER 0x006C7D10 SIZE 0x4
+uint8_t GarageManager::GetFlag05() const {
+    return m_flag05;
+}
+
+// FUNCTION: DRIVER 0x006C5150 SIZE 0x4
+uint8_t GarageManager::GetFlag09() const {
+    return m_flag09;
+}
+
+// FUNCTION: DRIVER 0x006C5160 SIZE 0xA
+void GarageManager::SetFlag09(uint8_t value) {
+    m_flag09 = value;
+}
+
+// FUNCTION: DRIVER 0x006C52D0 SIZE 0x7
+uint16_t * GarageManager::GetWord3260() {
+    return &m_unk3260;
+}
+
+// FUNCTION: DRIVER 0x0071A8D0
+MmDkPair::MmDkPair() {
+    m_second = 0;
+    m_first = 0;
+}

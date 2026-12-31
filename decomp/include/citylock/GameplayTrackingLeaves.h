@@ -67,13 +67,18 @@ public:
 
 class GameplayDrivingTracker : public IActiveLifeBehaviour {
 public:
-    uint8_t m_pad_0004[0x2C4];          // +0x0004..+0x02C7
+    uint8_t m_pad_0004[0x22C];
+    uint32_t m_modeNameWords[16];
+    uint8_t m_pad_0270[0x58];
     int32_t m_quitReason;               // +0x02C8
     uint8_t m_pad_02CC[0x1A10];         // +0x02CC..+0x1CDB
     GameVehicle *m_lastCollidedVehicle;  // +0x1CDC
-    uint8_t m_pad_1CE0[0xA4];           // +0x1CE0..+0x1D83
+    uint8_t m_pad_1CE0[8];
+    float m_seriousCollisionDeltaVThreshold;
+    uint8_t m_pad_1CEC[0x98];
 
     GameplayDrivingTracker();
+    void SetSeriousCollisionDeltaVThreshold(float threshold);
     virtual void OnObjectDeleted(void *obj);
     void Reset();
     void SetActiveVehicleModel(int32_t modelId);
@@ -89,8 +94,9 @@ struct GameplayPositionSample {
 
 class GameplayPositionTracker {
 public:
+    GameplayPositionTracker();
     TrackingFixedPoolList<GameplayPositionSample, 20> m_samples;     // +0x000..+0x243
-    uint32_t                                          m_pad_244;     // +0x244
+    float                                             m_elapsed;     // +0x244
     bool8_t                                           m_hasPosition; // +0x248
     uint8_t                                           m_pad_249[3];  // +0x249..+0x24B (total 0x24C)
 
@@ -149,6 +155,7 @@ public:
 DSF_LAYOUT_ASSERT(sizeof(GameplayDrivingTracker) == 0x1D84, Driving_size);
 DSF_LAYOUT_ASSERT(offsetof(GameplayDrivingTracker, m_quitReason) == 0x2C8, Driving_quitReason);
 DSF_LAYOUT_ASSERT(offsetof(GameplayDrivingTracker, m_lastCollidedVehicle) == 0x1CDC, Driving_lastVehicle);
+DSF_LAYOUT_ASSERT(offsetof(GameplayDrivingTracker, m_seriousCollisionDeltaVThreshold) == 0x1CE8, driving_collision_threshold);
 DSF_LAYOUT_ASSERT(sizeof(ZapCounterBlock) == 0x78, Zap_block_size);
 DSF_LAYOUT_ASSERT(offsetof(GameplayZapTracker, m_counters) == 4, Zap_block);
 DSF_LAYOUT_ASSERT(offsetof(GameplayZapTracker, m_zapInStartTime) == 0xF4, Zap_tail);
@@ -173,5 +180,7 @@ DSF_LAYOUT_ASSERT(sizeof(GameplayTracking) == 0x2328, Tracking_size);
 DSF_LAYOUT_ASSERT(offsetof(GameplayTracking, m_eventNameMap) == 0x2254, Tracking_map);
 DSF_LAYOUT_ASSERT(offsetof(GameplayTracking, m_isEnabled) == 0x231C, Tracking_enabled);
 DSF_LAYOUT_ASSERT(offsetof(GameplayTracking, m_sessionSeedQpc) == 0x2320, Tracking_seed);
+
+DSF_LAYOUT_ASSERT(offsetof(GameplayPositionTracker, m_elapsed) == 0x244, GameplayPositionTracker_m_elapsed);
 
 #endif // DSF_GAMEPLAYTRACKINGLEAVES_H

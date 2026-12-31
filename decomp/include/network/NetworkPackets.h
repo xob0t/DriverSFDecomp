@@ -326,6 +326,7 @@ struct SocialMediaUI {
     const char *GetNetworkTitleStringId();
     const char *GetNetworkWordStringId();
     void InvokeAndClearCallback(int32_t result);
+    void SetSelectedNetwork(int32_t networkId);
 };
 
 struct IDirectSoundCaptureBuffer8;
@@ -404,5 +405,28 @@ DSF_LAYOUT_ASSERT(offsetof(NetMsg_BytePayload, value) == 0x8, NetMsg_BytePayload
 DSF_LAYOUT_ASSERT(offsetof(NetSync, opcode) == 0x4, NetSync_opcode);
 DSF_LAYOUT_ASSERT(offsetof(NetSync, first) == 0x8, NetSync_first);
 DSF_LAYOUT_ASSERT(offsetof(NetSync, second) == 0xC, NetSync_second);
+
+struct NetMsg_SingleByte {
+    void    *vftable;
+    uint8_t  opcode;
+
+    uint32_t Deserialize(const uint8_t *src);
+};
+DSF_LAYOUT_ASSERT(offsetof(NetMsg_SingleByte, vftable) == 0x00, NetMsg_SingleByte_vftable);
+DSF_LAYOUT_ASSERT(offsetof(NetMsg_SingleByte, opcode) == 0x04, NetMsg_SingleByte_opcode);
+
+struct VoiceIpv4Address {
+    uint32_t m_addr;
+    __forceinline VoiceIpv4Address(uint32_t addr) : m_addr(addr) {}
+};
+
+struct VoiceSockAddr {
+    uint16_t m_sinFamily;
+    uint16_t m_sinPort;
+    uint32_t m_sinAddr;
+
+    VoiceIpv4Address GetIpv4Address() const;
+};
+DSF_LAYOUT_ASSERT(offsetof(VoiceSockAddr, m_sinAddr) == 0x04, VoiceSockAddr_sinAddr);
 
 #endif

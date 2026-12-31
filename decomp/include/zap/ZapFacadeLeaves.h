@@ -15,8 +15,7 @@ public:
 };
 
 // Matches class ZapLevel (VZapLevel@@) used by zap_state.cpp (0x007CBC60) & zap_transition_enter_l0.cpp (0x007CCA40)
-class ZapLevel {
-public:
+struct ZapLevel {
     int32_t m_value;
 
     ZapLevel() {}

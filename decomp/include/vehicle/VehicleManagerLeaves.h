@@ -2,6 +2,7 @@
 #define DSF_VEHICLEMANAGERLEAVES_H
 
 #define _HAS_EXCEPTIONS 0
+#include "zap/ZapVehiclePool.h"
 #include "dsf_decomp.h"
 #include <float.h>
 #include <intrin.h>
@@ -73,55 +74,6 @@ struct VehiclePoolListIter {
     IntrusiveNode<GameVehicle *> *m_node;
 };
 
-template <typename T, int Capacity>
-struct VehiclePoolList {
-    IntrusiveNode<T>         *m_freeHead;
-    uint32_t                  m_freeCount;
-    uint32_t                  m_activeCount;
-    IntrusiveNode<T>          m_nodes[Capacity];
-    IntrusiveListSentinel<T>  m_sentinel;
-
-    IntrusiveNode<T> *End() {
-        return reinterpret_cast<IntrusiveNode<T> *>(&m_sentinel);
-    }
-
-    __declspec(noinline) void PushBack(const T &val) {
-        IntrusiveNode<T> *node = m_freeHead;
-        T *dst = &node->value;
-        if (m_freeCount != 0) {
-            IntrusiveNode<T> *nextFree = node->prev;
-            if (dst != 0) {
-                *dst = val;
-            }
-            --m_freeCount;
-            m_freeHead = nextFree;
-        } else {
-            if (dst != 0) {
-                *dst = val;
-            }
-            ++m_freeHead;
-        }
-        ++m_activeCount;
-        IntrusiveNode<T> *end = End();
-        node->prev = end->prev;
-        node->next = end;
-        end->prev->next = node;
-        end->prev = node;
-    }
-
-    __forceinline IntrusiveNode<T> *EraseNode(IntrusiveNode<T> *node) {
-        IntrusiveNode<T> *prev = node->prev;
-        IntrusiveNode<T> *next = node->next;
-        prev->next = next;
-        next->prev = prev;
-        node->prev = m_freeHead;
-        ++m_freeCount;
-        --m_activeCount;
-        m_freeHead = node;
-        return next;
-    }
-};
-
 // Layout-compatible view of GameVehicleManager matching symbols/fields.jsonl,
 // GameVehicleKinematics.h (+0x0018 spatialGrid, +0x89B0 observer), and VehicleSimArbiter.h (+0x71A0 head).
 class GameVehicleManager {
@@ -130,9 +82,9 @@ public:
     uint8_t                             m_pad_000C[0x7194];           // +0x000C..+0x719F
     ActiveVehicleListNode              *m_activeDynamicHead;          // +0x71A0
     uint8_t                             m_pad_71A4[0x1140];           // +0x71A4..+0x82E3
-    VehiclePoolList<GameVehicle *, 16>  m_pulseOverlayVehicles;       // +0x82E4..+0x83B7 (sentinel +0x83B0)
-    VehiclePoolList<GameVehicle *, 16>  m_zapFlashVehicles;           // +0x83B8..+0x848B (sentinel +0x8484)
-    VehiclePoolList<GameVehicle *, 16>  m_ambientPoolVehicles;        // +0x848C..+0x855F (sentinel +0x8558)
+    FixedPoolList<GameVehicle *, 16>  m_pulseOverlayVehicles;       // +0x82E4..+0x83B7 (sentinel +0x83B0)
+    FixedPoolList<GameVehicle *, 16>  m_zapFlashVehicles;           // +0x83B8..+0x848B (sentinel +0x8484)
+    FixedPoolList<GameVehicle *, 16>  m_ambientPoolVehicles;        // +0x848C..+0x855F (sentinel +0x8558)
     uint8_t                             m_pad_8560[0x430];            // +0x8560..+0x898F
     VehicleListenerArray3               m_spawnListeners;             // +0x8990..+0x899F
     VehicleListenerArray3               m_despawnListeners;           // +0x89A0..+0x89AF
@@ -163,7 +115,7 @@ DSF_LAYOUT_ASSERT(offsetof(ActiveVehicleListNode, m_vehicle) == 0x0C, ActiveVehi
 DSF_LAYOUT_ASSERT(sizeof(VehicleSimulationArbiter) == 0xC34, VehicleSimulationArbiter_size);
 DSF_LAYOUT_ASSERT(sizeof(VehicleListenerArray3) == 0x10, VehicleListenerArray3_size);
 DSF_LAYOUT_ASSERT(offsetof(VehicleListenerArray3, m_count) == 0x0C, VehicleListenerArray3_count);
-DSF_LAYOUT_ASSERT(sizeof(VehiclePoolList<GameVehicle *, 16>) == 0xD4, VehiclePoolList16_size);
+DSF_LAYOUT_ASSERT(sizeof(FixedPoolList<GameVehicle *, 16>) == 0xD4, VehiclePoolList16_size);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_activeDynamicHead) == 0x71A0, GVM_activeDynamicHead);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_pulseOverlayVehicles) == 0x82E4, GVM_pulseOverlayVehicles);
 DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_zapFlashVehicles) == 0x83B8, GVM_zapFlashVehicles);

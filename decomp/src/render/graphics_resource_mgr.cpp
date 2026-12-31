@@ -9,6 +9,8 @@ extern "C" void __cdecl __debugbreak(void);
 #pragma intrinsic(_InterlockedExchange)
 #pragma intrinsic(__debugbreak)
 
+ResourceManager g_ResourceManager; // 0x01732BF0
+
 static inline void DrawListThread_WaitIdle_Inline() {
     if (!g_DrawListThread_IsIdle) {
         if (g_DrawListSyncObj1.m_workDispatched) {

@@ -73,7 +73,9 @@ typedef struct dsf_AIDrivingParams {
     bool8_t  ignore_player;          /* +0x27 "IgnorePlayer" */
     bool8_t  ignore_hidden_vehicles; /* +0x28 */
     bool8_t  avoided_by_traffic;     /* +0x29 "AvoidedByTraffic" */
-    uint8_t  _pad_2a[0x0E];
+    uint8_t  _pad_2a[5];
+    bool8_t  force_high_lod_ai;      /* +0x2F "forceHighLodAI" */
+    uint8_t  _pad_30[8];
     bool8_t  small_teleport;         /* +0x38 "SmallTeleport" */
     uint8_t  _pad_39[0x17];
     float    spawn_speed;            /* +0x50 initial linear velocity on spawn */
@@ -182,6 +184,7 @@ DSF_STATIC_ASSERT(offsetof(dsf_ScheduledTask, is_paused) == 0x20, "ScheduledTask
 DSF_STATIC_ASSERT(sizeof(dsf_SimClock120Hz) == 0x0C, "dsf_SimClock120Hz size");
 DSF_STATIC_ASSERT(sizeof(dsf_AIDrivingParams) == 0xD4, "dsf_AIDrivingParams must be 0xD4 bytes");
 DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, ignore_civilian) == 0x25, "ignore_civilian");
+DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, force_high_lod_ai) == 0x2F, "force_high_lod_ai");
 DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, small_teleport) == 0x38, "small_teleport");
 DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, spawn_speed) == 0x50, "spawn_speed");
 DSF_STATIC_ASSERT(offsetof(dsf_AIDrivingParams, auto_detach_tow_time) == 0xD0, "auto_detach_tow_time");

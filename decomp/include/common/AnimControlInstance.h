@@ -37,6 +37,7 @@ struct AnimControlInstance {
     uint32_t field_244;                         // +0x244
     void *active_transition;                    // +0x248
 
+    __declspec(noinline) ~AnimControlInstance();
     void Construct();
     void PushEvent(const uint32_t *eventId);
     bool HasTransitionForEvent(const AnimEventKey &eventKey);

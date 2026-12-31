@@ -177,6 +177,7 @@ public:
     float m_normMax;    // +0x18
     float m_invRange;   // +0x1C
 
+    float Evaluate(float t) const;
     void SetParams(float bias, float steepness);
 };
 
@@ -195,8 +196,10 @@ extern lua_State *g_luaState;
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
-extern void __cdecl lua_gettable(lua_State *L, int32_t idx);
+extern "C" {
+void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+void __cdecl lua_gettable(lua_State *L, int32_t idx);
+}
 extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandle gv);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);

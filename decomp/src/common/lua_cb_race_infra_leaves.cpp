@@ -377,3 +377,13 @@ void SpoolCentreManager::SetCameraTracking(uint8_t enabled, int32_t slot) {
 uint8_t SpoolCentreManager::IsCameraTrackingEnabled(int32_t slot) const {
     return m_slots[slot].m_cameraTracking;
 }
+
+// FUNCTION: DRIVER 0x007E6BC0 SIZE 0xD
+void RaceInstance::SetTotalLaps(uint32_t laps) {
+    m_totalLaps = laps;
+}
+
+// FUNCTION: DRIVER 0x007E6C00
+RaceCheckpointList *RaceInstance::GetCheckpointList() {
+    return &m_checkpointList;
+}

@@ -46,6 +46,9 @@ struct SkidmarkManager {
     uint8_t pad00[0x15C24];
     SkidmarkRibbon *free_list_head;
     SkidmarkRibbon *active_list_head;
+    SkidmarkRibbon *fading_list_head;
+
+    SkidmarkRibbon *FindLowestPriorityVictim(SkidmarkRibbon **exclude);
 
     void MoveRibbonFreeToActive(SkidmarkRibbon **ribbon);
 };
@@ -55,5 +58,9 @@ DSF_LAYOUT_ASSERT(offsetof(SkidmarkRibbon, list_next) == 0x55C, SkidmarkRibbon_l
 DSF_LAYOUT_ASSERT(offsetof(SkidmarkRibbon, list_prev) == 0x560, SkidmarkRibbon_list_prev);
 DSF_LAYOUT_ASSERT(offsetof(SkidmarkManager, free_list_head) == 0x15C24, SkidmarkManager_free_list_head);
 DSF_LAYOUT_ASSERT(offsetof(SkidmarkManager, active_list_head) == 0x15C28, SkidmarkManager_active_list_head);
+
+DSF_LAYOUT_ASSERT(offsetof(SkidmarkManager, fading_list_head) == 0x15C2C, SkidmarkManager_fading_list_head);
+DSF_LAYOUT_ASSERT(offsetof(SkidmarkRibbon, priority_score) == 0x544, SkidmarkRibbon_priority_score);
+DSF_LAYOUT_ASSERT(offsetof(SkidmarkRibbon, chain_prev) == 0x564, SkidmarkRibbon_chain_prev);
 
 #endif

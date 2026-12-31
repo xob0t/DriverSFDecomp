@@ -1,5 +1,6 @@
 #include "common/CoreUtilsLeaves.h"
 #include <algorithm>
+#include <intrin.h>
 #include <new>
 #include <string.h>
 #include <wchar.h>
@@ -424,4 +425,72 @@ void AsyncSpoolJobManager::ReturnJobToIdle(void *job) {
     node->next = &idle_job_list.sentinel;
     idle_job_list.sentinel.prev->next = node;
     idle_job_list.sentinel.prev = node;
+}
+
+// FUNCTION: DRIVER 0x0086B120
+float VehicleDynamicsSnapshot::GetSteerInput() const {
+    return m_steerInput;
+}
+
+// FUNCTION: DRIVER 0x0086B130
+float VehicleDynamicsSnapshot::GetInitialSpeed() const {
+    return m_initialSpeed;
+}
+
+// FUNCTION: DRIVER 0x0086B140
+float VehicleDynamicsSnapshot::GetEngineRpm() const {
+    return m_engineRpm;
+}
+
+// FUNCTION: DRIVER 0x0086B150
+float VehicleDynamicsSnapshot::GetSmoothedLoad() const {
+    return m_smoothedLoad;
+}
+
+// FUNCTION: DRIVER 0x0086B160
+int32_t VehicleDynamicsSnapshot::GetGearIndex() const {
+    return m_gearIndex;
+}
+
+// FUNCTION: DRIVER 0x0086B170
+float VehicleDynamicsSnapshot::GetThrottleInput() const {
+    return m_throttleInput;
+}
+
+// FUNCTION: DRIVER 0x0086B180
+float VehicleDynamicsSnapshot::GetBrakeInput() const {
+    return m_brakeInput;
+}
+
+// FUNCTION: DRIVER 0x0086B190
+bool8_t VehicleDynamicsSnapshot::GetHandbrakeFlag() const {
+    return m_handbrakeActive;
+}
+
+// FUNCTION: DRIVER 0x0086B1A0
+bool8_t VehicleDynamicsSnapshot::GetBoostStateFlag() const {
+    return m_boostStateActive;
+}
+
+// FUNCTION: DRIVER 0x0086B1B0
+bool8_t VehicleDynamicsSnapshot::GetHornSirenInputFlag() const {
+    return m_hornSirenButton;
+}
+
+#pragma intrinsic(_InterlockedExchangeAdd, _InterlockedIncrement, _InterlockedDecrement)
+volatile long g_AsyncSpoolPendingCount = 0; // 0x0144749C
+
+// FUNCTION: DRIVER 0x0085A930 SIZE 0xF
+void __cdecl AsyncSpoolJobManager_IncrementPendingCount() {
+    _InterlockedIncrement(&g_AsyncSpoolPendingCount);
+}
+
+// FUNCTION: DRIVER 0x0085A940 SIZE 0xD
+void __cdecl AsyncSpoolJobManager_DecrementPendingCount() {
+    _InterlockedDecrement(&g_AsyncSpoolPendingCount);
+}
+
+// FUNCTION: DRIVER 0x0085A950 SIZE 0xC
+int32_t __cdecl AsyncSpoolJobManager_GetPendingCount() {
+    return _InterlockedExchangeAdd(&g_AsyncSpoolPendingCount, 0);
 }

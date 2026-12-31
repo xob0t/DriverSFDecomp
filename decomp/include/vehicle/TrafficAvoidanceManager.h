@@ -15,6 +15,8 @@ public:
     TrafficAvoidanceOnlineMap m_onlineMap;   // +0x0C8
 
     TrafficAvoidanceTrackHandle FindVehicleTrackData(VehicleHandle veh);
+    int32_t CollectValidOnlineTrackData(int32_t frame, LaneTrackData **out, int32_t capacity) const;
+    int32_t CollectValidSinglePlayerTrackData(LaneTrackData **out, int32_t capacity) const;
     bool RegisterVehicle(VehicleHandle veh);
     bool UnregisterVehicle(VehicleHandle veh);
     bool SwapCompletedTrackData(LaneTrackData *targetData, LaneTrackData *stagingData);

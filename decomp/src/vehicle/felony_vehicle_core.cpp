@@ -1,3 +1,4 @@
+#include "camera/CameraActionLeaves.h"
 #include "vehicle/FelonyAndVehicle.h"
 #include "vehicle/DeleteVehicleList.h"
 
@@ -40,4 +41,12 @@ template DamageFakerVehicleList *DeleteVehicleList(DamageFakerVehicleList *, uin
 // FUNCTION: DRIVER 0x008A0E70
 bool InterceptingVehicleTrail::IsInterceptedBy(GameVehicle *veh) const {
     return m_interceptingVehicle == veh;
+}
+
+// FUNCTION: DRIVER 0x005C6BC0
+float ICamTarget::GetSpeed() {
+    if (m_targetKind == 0) {
+        return m_vehicle->GetSpeed();
+    }
+    return 0.0f;
 }

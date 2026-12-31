@@ -1287,6 +1287,25 @@ class DashboardTests(unittest.TestCase):
         path.write_text(json.dumps(dict(functions=functions)))
         self.run_cli("--aot-index", str(path), error="TU-02: function index disagrees")
 
+    def test_unindexed_span_counts_gaps_and_switch_data_once(self):
+        path = self.root / "builds/size-boundaries.json"
+        proof = dict(sha256=dashboard.load(self.root / "builds/pc-1.04.json")["sha256"], functions={
+            "0x00401000": dict(code=23, table=8, gap=2, pad=0, aot=None)})
+        path.write_text(json.dumps(proof))
+        pin = (dashboard.quality.digest((self.root / dashboard.quality.REMOTE).read_text()),
+               dashboard.quality.digest(path.read_text()))
+        with patch.object(dashboard.quality, "REVALIDATED_SNAPSHOT", pin):
+            self.run_cli("--out-dir", str(self.out))
+        report = dashboard.load(self.out / "dashboard.json")
+        a = report["accounting"]
+        self.assertEqual((a["gap_bytes"], a["switch_table_bytes"], a["switch_alignment_bytes"]), (2, 8, 1))
+        self.assertEqual((a["unindexed_bytes"], a["unindexed_noncode_bytes"], a["byte_delta"]), (32, 11, 32))
+        self.assertEqual(report["summary"]["matched_span_bytes"], 87)
+        self.assertIn("already counted above | −11", (self.out / "PROGRESS.md").read_text(encoding="utf-8"))
+        a["unindexed_noncode_bytes"] = 0
+        with self.assertRaisesRegex(ValueError, "totals disagree"):
+            dashboard.reconcile(report)
+
     def test_span_reconciliation_and_boundary_validation(self):
         self.cpp.write_text(self.cpp.read_text().replace("0x00401020\n", "0x00401020 SIZE 55\n"))
         path = self.root / "builds/size-boundaries.json"

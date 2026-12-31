@@ -6,13 +6,13 @@
 #include "common/PoolListLink.h"
 #include <stddef.h>
 #include <string.h>
+#ifndef _HAS_EXCEPTIONS
+#define _HAS_EXCEPTIONS 0
+#endif
+#include <algorithm>
+#include <new>
 #include <intrin.h>
-
-inline void * __cdecl operator new(size_t, void *p) {
-    return p;
-}
-inline void __cdecl operator delete(void *, void *) {
-}
+#pragma intrinsic(strlen)
 
 class MmDkObject;
 class MmDkMenu;
@@ -33,7 +33,7 @@ public:
     // Landed at 0x006CC9F0 (decomp/src/ui/frontend_singleplayer_hud.cpp)
     MenuScreen(MenuController *controller, const char *pageName);
 
-    virtual void VSlot00() {}
+    virtual ~MenuScreen() {}
 };
 
 DSF_LAYOUT_ASSERT(sizeof(MenuScreen) == 0x10, MenuScreen_size);
@@ -543,5 +543,60 @@ int32_t SplitScreenCoop_GetSelectedModeIndex();
 int32_t SplitScreenCoop_GetSelectedMissionId();
 
 void SplitScreenMainMenu_ClearFreeDriveFlag();
+
+class MenuScreenFactory {
+public:
+    MenuScreenFactory *m_next;     // +0x04
+    MenuScreen        *m_instance; // +0x08
+    const char        *m_pageName; // +0x0C
+
+    virtual void VSlot00();
+    virtual void Attach(MenuController *ctrl);
+    virtual void DestroyInstance();
+};
+DSF_LAYOUT_ASSERT(offsetof(MenuScreenFactory, m_instance) == 0x08, MenuScreenFactory_m_instance);
+DSF_LAYOUT_ASSERT(offsetof(MenuScreenFactory, m_pageName) == 0x0C, MenuScreenFactory_m_pageName);
+
+struct OptionValueList {
+    int32_t m_values[26]; // +0x00..+0x67
+    int32_t m_count;      // +0x68
+
+    __forceinline const int32_t *Begin() const { return m_values; }
+    __forceinline const int32_t *End() const { return m_values + m_count; }
+};
+DSF_LAYOUT_ASSERT(sizeof(OptionValueList) == 0x6C, OptionValueList_size);
+DSF_LAYOUT_ASSERT(offsetof(OptionValueList, m_count) == 0x68, OptionValueList_m_count);
+
+class OptionItemController : public MenuScreen {
+public:
+    const char     *m_varName;     // +0x10
+    int32_t        *m_varPtr;      // +0x14
+    OptionValueList m_optionList;  // +0x18..+0x83
+    bool8_t         m_initialized; // +0x84
+    uint8_t         _pad_85[3];
+
+    virtual void VSlot01();
+    virtual void VSlot02();
+    virtual void VSlot03();
+    virtual void VSlot04();
+    virtual void VSlot05();
+    virtual void VSlot06();
+    virtual void VSlot07();
+    virtual void VSlot08();
+    virtual void VSlot09();
+    virtual void VSlot10();
+    virtual void VSlot11();
+    virtual void VSlot12();
+    virtual void VSlot13();
+    virtual void VSlot14();
+    virtual void VSlot15();
+    virtual int32_t GetCurrentValue();
+
+    int32_t FindSelectedIndex();
+};
+DSF_LAYOUT_ASSERT(offsetof(OptionItemController, m_optionList) == 0x18, OptionItemController_m_optionList);
+DSF_LAYOUT_ASSERT(offsetof(OptionItemController, m_initialized) == 0x84, OptionItemController_m_initialized);
+
+int32_t __cdecl SplitScreenUI_ParseTrailingDecimal(const char *str);
 
 #endif // DSF_UISCREENSLEAVES_H

@@ -19,6 +19,13 @@ typedef uint32_t AkPlayingID;
 struct AkEnvironmentValue;
 struct AkEventCallbackInfo;
 
+struct AudioEmitterCallbackPayload {
+    int32_t type;
+    AkEventCallbackInfo *info;
+};
+typedef char audio_callback_payload_size[sizeof(AudioEmitterCallbackPayload) == 8 ? 1 : -1];
+typedef char audio_callback_payload_info[offsetof(AudioEmitterCallbackPayload, info) == 4 ? 1 : -1];
+
 struct AudioPlayingEvent {
     AkUniqueID               m_eventId;   // +0x00
     AkPlayingID              m_playingId; // +0x04
@@ -32,8 +39,6 @@ struct AudioPlayingEvent {
 
 struct AudioPlayingEventIter {
     AudioPlayingEvent *m_ptr;
-    AudioPlayingEventIter() {}
-    AudioPlayingEventIter(AudioPlayingEvent *p) : m_ptr(p) {}
 };
 
 struct AudioPlayingEventArray {
@@ -66,7 +71,7 @@ struct AudioPlayingEventArray {
 
     inline void PushBack(const AudioPlayingEvent &val);
     inline AudioPlayingEvent *FindByPlayingId(AkPlayingID playingId);
-    AudioPlayingEventIter Erase(AudioPlayingEvent *pos);
+    AudioPlayingEventIter Erase(AudioPlayingEventIter iter);
 };
 
 struct AudioEmitter {
@@ -102,8 +107,6 @@ struct AudioEmitter {
     bool IsPlayingID(AkPlayingID playingId) const;
     void OnWwiseEventCallback(int32_t callbackType, AkEventCallbackInfo *callbackInfo);
     AkPlayingID PostEvent(AkUniqueID eventId, AudioEmitterUserCallback callback, void *cookie, AkUInt32 flags);
-    // Unresolved particle stop call. Its supplied callback has only two parameters.
-    AkPlayingID PostEvent(AkUniqueID eventId, void *callback, void *cookie, AkUInt32 flags);
     AkPlayingID PostEventSimple(AkUniqueID eventId);
     void SetTransform(const Vec4f *pos, const Vec4f *front, const Vec4f *vel, uint32_t mask);
     float GetSquaredDistanceToListener0() const;

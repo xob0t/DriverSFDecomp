@@ -585,3 +585,19 @@ float CharacterManagerSubobj::DivideByEffectiveDensity(float value) const {
     if (pedestrian_density_cap < density) density = pedestrian_density_cap;
     return (1.0f / (density * 0.063f)) * value;
 }
+
+// FUNCTION: DRIVER 0x0055A200 SIZE 0x7
+uint32_t CharacterManager::GetSimUpdateSliceIndex() const {
+    return m_simUpdateSliceIndex;
+}
+
+// FUNCTION: DRIVER 0x0055A210 SIZE 0x7
+uint32_t CharacterManager::GetSecondaryUpdateSliceIndex() const {
+    return m_secondaryUpdateSliceIndex;
+}
+
+// FUNCTION: DRIVER 0x0055A230
+SkinningJobInput *CharacterManager::GetNextSkinningJobInput() {
+    if (m_activeSkinningJobCount < 128) return &m_skinningJobInputs[m_activeSkinningJobCount];
+    return 0;
+}

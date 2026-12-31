@@ -791,3 +791,63 @@ void AStarNodePool::AllocNode(const AStarRouteNode &initVal) {
     m_sentinel.prev->next = node;
     m_sentinel.prev = node;
 }
+
+// FUNCTION: DRIVER 0x004524C0
+void AStarRoadCostEvaluator::Init(void *graph, void *costContext, const HighLevelAIRoute *request,
+                                  float offroad, float width, float avoid, uint16_t road, bool prefer) {
+    dynamicCostContext = costContext;
+    avoidPenalty = avoid;
+    graphData = graph;
+    routeRequest = request;
+    offroadPenalty = offroad;
+    preferredWidth = width;
+    forbiddenRoad = road;
+    preferStraight = prefer;
+}
+
+// FUNCTION: DRIVER 0x00455F70 SIZE 29
+HighLevelAIRouteWorkspace::HighLevelAIRouteWorkspace() {
+    taskGroup = 0;
+    output.Init();
+}
+
+// FUNCTION: DRIVER 0x004123C0 SIZE 0xE
+bool8_t AITrackedTarget::MatchesVehicle(const GameVehicle *target) const {
+    return m_vehicle == target ? 1 : 0;
+}
+
+// FUNCTION: DRIVER 0x0043D3E0
+uint8_t AIRoadHandle::GetLaneStripCount() const {
+    return GetSegmentPtr()->m_laneStripCount;
+}
+
+// FUNCTION: DRIVER 0x0043D410
+bool AIRoadHandle::EqualsRoadSegment(const RoadSegment *segment) const {
+    return GetSegmentPtr() == segment;
+}
+
+// FUNCTION: DRIVER 0x0047EA00
+uint32_t AIRoadHandle::IsDividedRoad() const {
+    return GetSegmentPtr()->m_flags & 1;
+}
+
+// FUNCTION: DRIVER 0x0047E870
+__forceinline uint8_t AIRoadHandle::GetSideLaneCount(uint32_t side) const {
+    uint32_t dir = m_raw >> 14;
+    switch (dir) {
+    case 0: return side == 0 ? GetSegmentPtr()->m_laneCount[0] : 0;
+    case 1: return side == 1 ? GetSegmentPtr()->m_laneCount[1] : 0;
+    default: return GetSegmentPtr()->m_laneCount[side];
+    }
+}
+
+// FUNCTION: DRIVER 0x0047F590
+uint32_t AIRoadHandle::GetTotalLaneCount() const {
+    return GetSideLaneCount(0) + GetSideLaneCount(1);
+}
+
+// FUNCTION: DRIVER 0x0040D4E0
+int32_t AIVehicleController::HasContactOrFlagCD7() const {
+    if (m_fakeDamageContactFlag || m_drivingParams.m_forceHighLodAI) return 1;
+    return 0;
+}

@@ -129,7 +129,9 @@ public:
     CityLockBarrierVisualSlot m_barrierVisualSlots[12];    // +0x3C..+0xCB
     uint8_t                   m_pad_0CC[4];                // +0xCC
     CityLockActiveBarrierList m_activeBarrierList;         // +0xD0..+0x9E7
-    uint8_t                   m_pad_9E8[0x50];             // +0x9E8..+0xA37
+    uint8_t                   m_pad_9E8[0x0C];             // +0x9E8..+0x9F3
+    int32_t                   m_maxBarrierVisibleZapLevel; // +0x9F4
+    uint8_t                   m_pad_9F8[0x40];             // +0x9F8..+0xA37
     Vec4f                     m_shaderFocusPos;            // +0xA38
     int32_t                   m_worldOverlayMode;          // +0xA48
     bool8_t                   m_trackFocusFromCamera;      // +0xA4C
@@ -180,6 +182,19 @@ public:
     void          RequestLockPackage(uint32_t packageEntityId);
     void          OnLockPackageSpoolEvent(int32_t resourceKind);
 
+    const int32_t *GetMaxBarrierVisibleZapLevel() const;
+    void SetUpperBarrierHeightOffset(float value);
+    float GetBarrierCullDistance() const;
+    float GetBarrierActivationDistance() const;
+    float GetBarrierFadeInnerRadius() const;
+    void SetBarrierCullDistance(float value);
+    void SetBarrierActivationDistance(float value);
+    void SetBarrierFadeInnerRadius(float value);
+    bool8_t GetSuppressWorldMask() const;
+    void SetSuppressWorldMask(bool8_t value);
+    void SetPushbackThresholdDistance(float value);
+    float GetMinZapCameraVelocityMultiplier() const;
+    void SetMinZapCameraVelocityMultiplier(float value);
     bool8_t  IsBoundaryActive() const;
     void     SetBoundaryActive(bool active);
     float    GetPushbackThresholdDistance() const;
@@ -197,6 +212,14 @@ public:
 CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_maskUvTransform) == 0x18, mask_uv);
 CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_barrierVisualSlots) == 0x3C, visual_slots);
 CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_activeBarrierList) == 0xD0, active_list);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_maxBarrierVisibleZapLevel) == 0x9F4, maxBarrierVisibleZapLevel);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_suppressWorldMask) == 0xA4F, suppressWorldMask);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_barrierFadeInnerRadius) == 0xA50, barrierFadeInnerRadius);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_barrierActivateDistParam) == 0xA54, barrierActivateDistParam);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_barrierCullDistParam) == 0xA58, barrierCullDistParam);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_upperBarrierHeightOffset) == 0xA5C, upperBarrierHeightOffset);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_pushbackThresholdDistance) == 0xA6C, pushbackThresholdDistance);
+CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_boundaryParamA70) == 0xA70, boundaryParamA70);
 CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_shaderFocusPos) == 0xA38, focus);
 CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_activeMaskTextureId) == 0xA88, mask_texture);
 CITY_LOCK_STATIC_ASSERT(offsetof(CityLockManager, m_closestBoundaryPoint) == 0xA98, closest_point);

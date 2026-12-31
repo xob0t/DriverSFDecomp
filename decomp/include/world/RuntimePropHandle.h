@@ -34,4 +34,6 @@ DSF_LAYOUT_ASSERT(offsetof(RuntimePropHandle, m_generation) == 4, runtime_prop_h
 #undef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
 #endif
 
+extern RuntimePropHandle g_InvalidPropHandle;
+
 #endif

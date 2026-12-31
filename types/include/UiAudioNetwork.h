@@ -78,7 +78,9 @@ typedef struct dsf_MinimapViewport {
     float                     viewport_param7;                   /* +0x1A00C */
     float                     viewport_param8;                   /* +0x1A010 */
     float                     viewport_scale_factor;             /* +0x1A014 */
-    uint8_t                   _pad_1A018[0xD8];
+    uint8_t                   _pad_1A018[0x48];
+    float                     rotation_dampening_factor;         /* +0x1A060 */
+    uint8_t                   _pad_1A064[0x8C];
     bool8_t                   is_visible;                        /* +0x1A0F0 */
     uint8_t                   _pad_1A0F1[0x02];
     bool8_t                   is_pause_map_override;             /* +0x1A0F3 */
@@ -97,7 +99,8 @@ typedef struct dsf_MinimapManager {
     uint8_t             current_city_zone_id;       /* +0x34258 */
     uint8_t             _pad_34259[0x07];
     uint64_t            icon_uid_ae;                /* +0x34260 */
-    uint8_t             _pad_34268[0x08];
+    float               highlighted_icon_scale;     /* +0x34268 */
+    float               highlighted_icon_y_offset;  /* +0x3426C */
     bool8_t             location_prompts_enabled;   /* +0x34270 */
     bool8_t             init_started;               /* +0x34271 */
     bool8_t             init_complete;              /* +0x34272 */
@@ -498,8 +501,11 @@ DSF_STATIC_ASSERT(sizeof(dsf_SNVPeerSyncEntry) == 0x0C, "dsf_SNVPeerSyncEntry si
 DSF_STATIC_ASSERT(sizeof(dsf_MinimapViewport) == 0x1A120, "dsf_MinimapViewport stride must be 0x1A120");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, highlighted_vehicle_models) == 0x1091C, "highlighted_vehicle_models");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, vehicle_quad_mesh_uid) == 0x19F98, "vehicle_quad_mesh_uid");
+DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, rotation_dampening_factor) == 0x1A060, "rotation_dampening_factor");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapViewport, road_colour) == 0x1A100, "road_colour");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, local_player_count) == 0x34254, "MinimapManager::local_player_count");
+DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, highlighted_icon_scale) == 0x34268, "MinimapManager::highlighted_icon_scale");
+DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, highlighted_icon_y_offset) == 0x3426C, "MinimapManager::highlighted_icon_y_offset");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, init_complete) == 0x34272, "MinimapManager::init_complete");
 DSF_STATIC_ASSERT(offsetof(dsf_MinimapManager, mmdk_var_road_sign) == 0x3437C, "MinimapManager::mmdk_var_road_sign");
 DSF_STATIC_ASSERT(sizeof(dsf_MinimapManager) == 0x34380, "dsf_MinimapManager size");

@@ -174,3 +174,18 @@ Vec4f ZapCamera::GetSmoothedPosition() const {
         m_eyePosFilters[2][0],
         1.0f);
 }
+
+// FUNCTION: DRIVER 0x007B6650 SIZE 10
+void ZapCameraYawController::Init(PlayerZapController *owner) {
+    m_owner = owner;
+}
+
+// FUNCTION: DRIVER 0x007B6BB0 SIZE 10
+void ZapCameraRollController::Init(PlayerZapController *owner) {
+    m_owner = owner;
+}
+
+// FUNCTION: DRIVER 0x007B7BA0 SIZE 10
+void ZapRoadTracker::Init(PlayerZapController *owner) {
+    m_owner = owner;
+}

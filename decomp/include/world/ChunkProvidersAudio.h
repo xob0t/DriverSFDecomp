@@ -151,7 +151,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload();
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0x444F4E41u; }
 };
 
@@ -262,7 +262,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload();
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
 
     void QueryCircle(const AtrdCircleQueryInput *input, IAtrdQueryVisitor *visitor);
@@ -310,7 +310,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload() {}
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
 
     bool FindRangeByUid(uint64_t uid, const void **outBegin, const void **outEnd) const;
@@ -338,7 +338,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload() {}
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0x444E4353u; }
 };
 
@@ -437,7 +437,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload();
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
 
     SpeechMissionEntry *GetMissionData() const;

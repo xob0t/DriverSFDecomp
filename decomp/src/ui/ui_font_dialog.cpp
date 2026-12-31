@@ -433,7 +433,7 @@ struct VaListHelper {
 extern void __cdecl VaListHelper_ConsumeArgs(uint16_t *dstWide, int32_t maxChars, const void *fmt);
 
 // Temporary static stubs to model MSVC LTCG custom-register-arg calling convention (va_list in ECX, 3 stack args)
-static __declspec(noinline) void __cdecl UiText_VFormatWide_Impl(va_list args, uint16_t *dstWide, int32_t maxChars, const uint16_t *fmtWide) {
+static __declspec(noinline) void __cdecl UiText_VFormatWide_Impl(va_list args, uint16_t *dstWide, int32_t maxChars, const void *fmtWide) {
     reinterpret_cast<VaListHelper *>(args)->ConsumeThis();
     VaListHelper_ConsumeArgs(dstWide, maxChars, fmtWide);
 }
@@ -445,7 +445,7 @@ static __declspec(noinline) void __cdecl UiText_VFormatAsciiToWide_Impl(va_list 
 
 // FUNCTION: DRIVER 0x0072A390
 void __cdecl UiText_FormatLocalized(uint16_t *dstWide, int32_t maxChars, const char *keyOrFmt, va_list args) {
-    const uint16_t *localized = GetUiEngine()->m_stringManager->LookupByStr(keyOrFmt);
+    const wchar_t *localized = GetUiEngine()->m_stringManager->LookupByStr(keyOrFmt);
     if (localized != 0) {
         UiText_VFormatWide_Impl(args, dstWide, maxChars, localized);
     } else {
@@ -490,13 +490,13 @@ bool8_t SystemDialogClient::ShowSimpleDialog(int32_t priority, const char *title
 }
 
 // FUNCTION: DRIVER 0x0072A570
-bool8_t SystemDialogClient::ShowSelectionDialog(int32_t priority, const char *title, const char *body, const char *opt1, const char *opt2, const char *confirmBtn, const char *cancelBtn, int32_t defaultHighlight) {
+bool8_t SystemDialogClient::ShowSelectionDialog(int32_t priority, const char *title, const char *body, const char *opt1, const char *opt2, const char *confirmBtn, int32_t defaultHighlight, const char *cancelBtn) {
     if (m_priority == 11 || m_dialogId == 0) {
         FrontendOverlayManager *overlay = GetUiEngine()->m_frontendOverlayManager;
         if (overlay != 0) {
             ErrorMessageManager *errMgr = overlay->GetErrorMessageManager();
             if (errMgr != 0) {
-                uint32_t id = errMgr->OpenSelectionAscii(priority, &m_callbackTracker, this, &SystemDialogClient_DefaultCallback, title, body, opt1, opt2, confirmBtn, cancelBtn, defaultHighlight);
+                uint32_t id = errMgr->OpenSelectionAscii(priority, &m_callbackTracker, this, &SystemDialogClient_DefaultCallback, title, body, opt1, opt2, confirmBtn, defaultHighlight, cancelBtn);
                 m_priority = priority;
                 m_dialogId = id;
                 m_response = -1;

@@ -16,15 +16,15 @@ public:
     static Engine *GetSingleton();
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 
-extern InputKeyNameEntry g_DefaultKeyboardKeyTable[143];
-extern InputKeyNameEntry g_MouseButtonKeyTable[8];
-extern InputKeyNameEntry g_XInputButtonKeyTable[16];
-extern InputKeyNameEntry g_DirectInputButtonKeyTable[48];
-extern InputKeyNameEntry g_MouseAxisKeyTable[3];
-extern InputKeyNameEntry g_XInputAxisKeyTable[4];
-extern InputKeyNameEntry g_DirectInputAxisKeyTable[8];
+extern const InputKeyNameEntry g_DefaultKeyboardKeyTable[143];
+extern const InputKeyNameEntry g_MouseButtonKeyTable[8];
+extern const InputKeyNameEntry g_XInputButtonKeyTable[16];
+extern const InputKeyNameEntry g_DirectInputButtonKeyTable[48];
+extern const InputKeyNameEntry g_MouseAxisKeyTable[3];
+extern const InputKeyNameEntry g_XInputAxisKeyTable[4];
+extern const InputKeyNameEntry g_DirectInputAxisKeyTable[8];
 
 extern const char *g_InputAxisPlaceholderNames[1];
 extern const char *g_InputActionNameTable[168];

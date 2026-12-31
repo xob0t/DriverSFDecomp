@@ -30,10 +30,7 @@ DSF_LAYOUT_ASSERT(offsetof(FixedPoolListVeh32, sentinel) == 0x18C, fixed_pool_32
 // AIVehicleController::SetIndicators (0x0040FDC0)
 // =========================================================================
 
-class GameVehicle {
-public:
-    void SetLights(int32_t targetScope, uint32_t mask, bool enable);
-};
+#include "vehicle/GameVehicleExt.h"
 
 struct AIVehicleNavState {
     uint8_t  m_pad_000[0x114];
@@ -61,7 +58,8 @@ DSF_LAYOUT_ASSERT(offsetof(AIVehicleController, m_gameVehicle) == 0xF98, ai_ctrl
 // TrafficLaneTrack::UnlinkVehicleFromActiveList (0x0077D840)
 // =========================================================================
 
-struct TrafficVehicle {
+class TrafficVehicle {
+public:
     TrafficSlot *m_slot; // +0x00
 };
 
@@ -74,23 +72,53 @@ struct TrafficActiveNode : public TrafficActiveLink {
     TrafficVehicle *m_value; // +0x08
 };
 
-struct TrafficActiveVehicleList50 {
-    TrafficActiveNode *m_poolFreeHead; // +0x000
-    uint32_t           m_freeCount;    // +0x004
-    uint32_t           m_activeCount;  // +0x008
-    TrafficActiveNode  m_nodes[50];    // +0x00C (50 * 12 = 0x258)
-    TrafficActiveLink  m_sentinel;     // +0x264
+struct TrafficActiveIterator {
+    TrafficActiveLink *m_link;
+
+    explicit TrafficActiveIterator(TrafficActiveLink *link) : m_link(link) {}
 };
 
+struct TrafficActiveVehicleList50 {
+    TrafficActiveNode *m_poolFreeHead;
+    uint32_t m_freeCount;
+    uint32_t m_activeCount;
+    TrafficActiveNode m_nodes[50];
+    TrafficActiveLink m_sentinel;
+
+    TrafficActiveIterator Begin() const;
+};
+
+struct TrafficSlotIterator {
+    IntrusiveNode<IntrusiveNode<TrafficSlot> *> *m_node;
+
+    TrafficSlotIterator() : m_node(0) {}
+    explicit TrafficSlotIterator(IntrusiveNode<IntrusiveNode<TrafficSlot> *> *node) : m_node(node) {}
+    IntrusiveNode<TrafficSlot> *&operator*() const;
+};
+
+// Road-embedded runtime lanes have stride 0x7FC. The pooled spline
+// tracks used for distance evaluation have a separate 0x16C stride.
 class TrafficLaneTrack {
 public:
-    uint8_t                    m_pad_000[0x4C8];
-    TrafficActiveVehicleList50 m_activeVehicles; // +0x4C8 (sentinel @ +0x72C)
-    uint8_t                    m_pad_734[0xC8];
+    uint8_t m_pad_000[0x4C4];
+    TrafficSlotIterator m_tailSlot;
+    TrafficActiveVehicleList50 m_activeVehicles;
+    uint8_t m_pad_734[0xC0];
+    int32_t m_firstVehicleId;
+    int32_t m_activeVehicleIdCount;
 
+    TrafficActiveVehicleList50 *GetVehicleList();
+    int32_t GetFirstVehicleId() const;
+    int32_t GetActiveVehicleIdCount() const;
+    TrafficSlotIterator GetTailSlotIter() const;
     bool UnlinkVehicleFromActiveList(TrafficSlot *slot);
 };
 
+DSF_LAYOUT_ASSERT(sizeof(TrafficActiveIterator) == 4, traffic_active_iterator_size);
+DSF_LAYOUT_ASSERT(sizeof(TrafficSlotIterator) == 4, traffic_slot_iterator_size);
+DSF_LAYOUT_ASSERT(offsetof(TrafficLaneTrack, m_tailSlot) == 0x4C4, traffic_tail_slot);
+DSF_LAYOUT_ASSERT(offsetof(TrafficLaneTrack, m_firstVehicleId) == 0x7F4, traffic_first_vehicle);
+DSF_LAYOUT_ASSERT(offsetof(TrafficLaneTrack, m_activeVehicleIdCount) == 0x7F8, traffic_vehicle_count);
 DSF_LAYOUT_ASSERT(sizeof(TrafficActiveNode) == 0x0C, traffic_node_size);
 DSF_LAYOUT_ASSERT(offsetof(TrafficActiveVehicleList50, m_sentinel) == 0x264, traffic_sent_off);
 DSF_LAYOUT_ASSERT(offsetof(TrafficLaneTrack, m_activeVehicles) == 0x4C8, traffic_list_off);

@@ -1,3 +1,4 @@
+#include "common/Vec4fInit.h"
 #include "core/VehicleShadowEngineSlots.h"
 
 // =========================================================================
@@ -539,4 +540,94 @@ void BillboardManager::BlendBillBoardOut(int32_t id, float delay, float duration
             return;
         }
     }
+}
+
+// PC 1.04 0x00FE7228. The engine is installed on the first service lookup.
+Engine *g_Engine = 0;
+
+// FUNCTION: DRIVER 0x007E4690 SIZE 0x8
+void HeliCam::SoundStarted() {
+    in_vehicle_timer_paused = 1;
+}
+
+// FUNCTION: DRIVER 0x007E46A0 SIZE 0x8
+void HeliCam::SoundStopped() {
+    in_vehicle_timer_paused = 0;
+}
+
+// FUNCTION: DRIVER 0x007E46B0 SIZE 0x11
+void HeliCam::SetScanSpeed(float value) {
+    scan_rate_per_tick = value;
+}
+
+// FUNCTION: DRIVER 0x007E46D0 SIZE 0x11
+void HeliCam::SetCursorAcceleration(float value) {
+    cursor_accel_scale = value;
+}
+
+// FUNCTION: DRIVER 0x007E46F0 SIZE 0x11
+void HeliCam::SetCursorFriction(float value) {
+    cursor_friction = value;
+}
+
+// FUNCTION: DRIVER 0x007E4710 SIZE 0x11
+void HeliCam::SetCursorMaxVelocity(float value) {
+    cursor_max_step = value;
+}
+
+// FUNCTION: DRIVER 0x007E48F0 SIZE 0xB
+void HeliCam::DisableUserControl() {
+    state = 12;
+}
+
+float g_BillboardCallbackRange = 70.0f; // 0x00F3061C
+
+// FUNCTION: DRIVER 0x0081D710 SIZE 0x11
+void BillboardManager::SetCallbackRange(float range) {
+    g_BillboardCallbackRange = range;
+}
+
+// FUNCTION: DRIVER 0x0081DA30 SIZE 0xF
+void BillboardManager::Clear() {
+    active_count = 0;
+    candidate_count = 0;
+}
+
+// FUNCTION: DRIVER 0x007E48D0 SIZE 0x1B
+void HeliCam::BlockScan(bool8_t locked) {
+    scan_locked_out = locked;
+    if (locked) state = 0;
+}
+
+// FUNCTION: DRIVER 0x007E4940
+void HeliCam::TickInVehicleTimer() {
+    ++in_vehicle_ticks;
+    if (!in_vehicle_timer_paused && in_vehicle_ticks >= max_time_in_vehicle_ticks) {
+        in_vehicle_ticks = 0;
+        state = 11;
+    }
+}
+
+// FUNCTION: DRIVER 0x007E4C40
+void HeliCam::ResetCursorState() {
+    cursor_accel = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    cursor_vel = Vec4fInit(0.0f, 0.0f, 0.0f, 0.0f);
+    cursor_screen_pos = Vec4fInit(0.5f, 0.5f, 0.0f, 1.0f);
+}
+
+// FUNCTION: DRIVER 0x0081DF20
+BillboardEntryIter BillboardEntryArray::Erase(BillboardEntryIter pos) {
+    BillboardEntry *it = pos.m_ptr;
+    BillboardEntry *src = it + 1;
+    BillboardEntry *end = m_data + m_count;
+    if (src != end) {
+        BillboardEntry *dst = it;
+        do {
+            *dst = *src;
+            ++src;
+            ++dst;
+        } while (src != end);
+    }
+    --m_count;
+    return pos;
 }

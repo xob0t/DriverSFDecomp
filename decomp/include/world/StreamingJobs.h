@@ -8,15 +8,21 @@ public:
     void *model;                                // +0x00
     uint32_t state;                             // +0x04
     int32_t task_type;                          // +0x08
-    uint8_t opaque_0C[0xC];                     // +0x0C
+    uint32_t unknown_0c;                        // +0x0C
+    void *owner;                                // +0x10
+    uint32_t tag;                               // +0x14
     uint8_t is_destroyed;                       // +0x18
     uint8_t pending_release;                    // +0x19
     uint8_t supports_soft_release;              // +0x1A
     uint8_t opaque_1B[0x1];                     // +0x1B
 
+    ShiftGridTask(int32_t type, void *modelArg, void *ownerArg, uint32_t tagArg, uint8_t flag);
     uint32_t MarkDestroyed();
 };
 
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, unknown_0c) == 0xC, ShiftGridTask_unknown_0c);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, owner) == 0x10, ShiftGridTask_owner);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, tag) == 0x14, ShiftGridTask_tag);
 DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, model) == 0x00, ShiftGridTask_model);
 DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, state) == 0x04, ShiftGridTask_state);
 DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, task_type) == 0x08, ShiftGridTask_task_type);

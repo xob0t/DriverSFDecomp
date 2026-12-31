@@ -58,7 +58,7 @@ struct GearDeviceMgr {
     uint32_t m_dummy;
 };
 
-extern GearDeviceMgr *g_GearDeviceMgr;
+extern GearDeviceMgr *g_GearSystemManager;
 
 struct GearAllocatorTable {
     uint8_t        m_pad000[0x1B4];
@@ -307,15 +307,7 @@ public:
         : m_allocator(g_GearDefaultAllocator)
         , m_data(0) {}
     GearString(const char *str);
-    GearString(const GearString &other) {
-        m_allocator = other.m_allocator;
-        if (other.m_data != 0) {
-            _InterlockedIncrement(&other.m_data->ref_count);
-            m_data = other.m_data;
-        } else {
-            m_data = 0;
-        }
-    }
+    GearString(const GearString &other);
     ~GearString() {
         if (m_data != 0) {
             if (_InterlockedDecrement(&m_data->ref_count) == 0) {
@@ -492,6 +484,10 @@ struct GearCallbackInterface {
 
 class GearFixedSizeAllocator {
 public:
+    const char *GetVersion() const;
+    const char *GetName() const;
+    uint32_t GetMaxAlignment() const;
+
     virtual void Reserved00() = 0;
     virtual void *Alloc(uint32_t size) = 0;
     virtual void Reserved08() = 0;
@@ -554,5 +550,11 @@ struct GearProxyForward {
 };
 
 DSF_LAYOUT_ASSERT(offsetof(GearProxyForward, target) == 8, gear_proxy_target);
+
+class GearDlMallocAllocator {
+public:
+    const char *GetName() const;
+    const char *GetVersion() const;
+};
 
 #endif // GEAR_CORE_H

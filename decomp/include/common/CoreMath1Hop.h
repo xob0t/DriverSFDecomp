@@ -22,7 +22,7 @@
 extern "C" void __cdecl Gear_MemFree(uint32_t kind, void *ptr, const char *file, uint32_t line);
 
 // 0x004085D0 (000F07C4): ?Vec4_Select@@YA?AUAIVec4@@ABU1@00@Z
-extern AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const AIVec4 &a, const AIVec4 &b);
+extern AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const Vec4f &a, const Vec4f &b);
 
 // 0x00519AB0 (000F07CD): ?SetTransposedScalars@LuaMat44f@@QAEXMMMMMMMMMMMMMMMM@Z
 

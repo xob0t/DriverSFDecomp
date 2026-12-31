@@ -4,12 +4,50 @@
 #include "common/dsf_base.h"
 
 struct OutdoorAudioEmitterSlot {
-    uint32_t words[2];
+    uint32_t m_wwiseObj;
+    int16_t  m_groupId;
+    int16_t  m_pad06;
 };
 
 struct OutdoorAudioSource {
-    uint32_t words[6];
+    uint32_t m_unk00[4];
+    int16_t  m_groupId;
+    int16_t  m_pad12;
+    uint32_t m_unk14;
 };
+
+struct OutdoorAudioSourceGroupPred {
+    int16_t m_groupId;
+    bool operator()(OutdoorAudioSource elem) const {
+        return m_groupId == elem.m_groupId;
+    }
+};
+
+struct OutdoorAudioEmitterGroupPred {
+    int16_t m_groupId;
+    bool operator()(OutdoorAudioEmitterSlot elem) const {
+        return m_groupId == elem.m_groupId;
+    }
+};
+
+struct OutdoorAudioSourceIter {
+    OutdoorAudioSource *m_ptr;
+    OutdoorAudioSource &operator*() const { return *m_ptr; }
+    OutdoorAudioSourceIter &operator++() { ++m_ptr; return *this; }
+    bool operator!=(const OutdoorAudioSourceIter &rhs) const { return m_ptr != rhs.m_ptr; }
+};
+
+struct OutdoorAudioEmitterIter {
+    OutdoorAudioEmitterSlot *m_ptr;
+    OutdoorAudioEmitterSlot &operator*() const { return *m_ptr; }
+    OutdoorAudioEmitterIter &operator++() { ++m_ptr; return *this; }
+    bool operator!=(const OutdoorAudioEmitterIter &rhs) const { return m_ptr != rhs.m_ptr; }
+};
+
+OutdoorAudioSourceIter __cdecl OutdoorAudioSource_FindByGroupId(
+    OutdoorAudioSourceIter first, OutdoorAudioSourceIter last, OutdoorAudioSourceGroupPred pred);
+OutdoorAudioEmitterIter __cdecl OutdoorAudioEmitter_FindByGroupId(
+    OutdoorAudioEmitterIter first, OutdoorAudioEmitterIter last, OutdoorAudioEmitterGroupPred pred);
 
 DSF_LAYOUT_ASSERT(sizeof(OutdoorAudioEmitterSlot) == 0x08, OutdoorAudioEmitterSlot_size);
 DSF_LAYOUT_ASSERT(sizeof(OutdoorAudioSource) == 0x18, OutdoorAudioSource_size);

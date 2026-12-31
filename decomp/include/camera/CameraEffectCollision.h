@@ -14,6 +14,8 @@ public:
 
     CameraEffectCollision();
     void UpdateParams(const CameraEffectParams *params);
+    void Resume(CameraEffectParams params);
+    void Start(CameraEffectParams params, void *camera);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(CameraEffectCollision, skip_countdown) == 0x00, CameraEffectCollision_skip_countdown);

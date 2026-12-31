@@ -1,3 +1,4 @@
+#include "zap/ZapLevelConstants.h"
 #include "zap/ZapVisualController.h"
 
 // FUNCTION: DRIVER 0x007B82A0
@@ -106,4 +107,19 @@ ZapVisualController *ZapVisualController::ScalarDeletingDtor(uint8_t flags) {
         GameAllocator_Free(this);
     }
     return this;
+}
+
+// FUNCTION: DRIVER 0x007CC310 SIZE 26
+void PlayerZapController::SetLevelOneReticleScale(float scale) {
+    m_settings.m_levels[g_ZapLevel_One].m_reticleScale = scale;
+}
+
+// FUNCTION: DRIVER 0x007CC330 SIZE 26
+void PlayerZapController::SetLevelTwoReticleScale(float scale) {
+    m_settings.m_levels[g_ZapLevel_Two].m_reticleScale = scale;
+}
+
+// FUNCTION: DRIVER 0x007CC350 SIZE 26
+void PlayerZapController::SetLevelThreeReticleScale(float scale) {
+    m_settings.m_levels[g_ZapLevel_Three].m_reticleScale = scale;
 }

@@ -808,3 +808,5 @@ LuaEnumTable g_Atlas_RoadExtremityEnums = {}; // 0x0123CDD8
 LuaEnumTable g_Atlas_RoadDirectionEnums = {}; // 0x0123CDE0
 
 const ReflectedLuaEntry g_LuaReflection_EmptyPropertyTable[1] = { { 0, 0, 0, 0 } };
+
+RoadAtlas *g_LuaModule_Atlas_RoadNetworkPtr = 0; // 0x0123CDD4

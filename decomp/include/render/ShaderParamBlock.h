@@ -19,6 +19,7 @@ struct ShaderParamValue {
             uint32_t d0;
             uint32_t d1;
         };
+        bool     boolean;
         float    scalar;      // type 2
         uint64_t texture_uid; // type 5
     };
@@ -43,6 +44,7 @@ struct ShaderParamBlock {
     uint8_t               pad_1d[3];    // +0x1D
     ShaderParamAllocator *allocator;    // +0x20
 
+    void AddBool(const uint32_t *param_id, bool value);
     void AddScalar(const uint32_t *param_id, float value);
     void UnregisterTextureRefs();
     void AddMatrixPtr(const uint32_t *param_id, const Mat44Ex *mat);

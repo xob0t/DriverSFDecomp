@@ -127,7 +127,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload() {}
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
 
     bool FindRangeByUid(uint64_t uid, const void **outBegin, const void **outEnd) const;
@@ -140,7 +140,7 @@ public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
     virtual void vslot04() {}
     virtual void Unload();
-    virtual void vslot0C() {}
+    virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
 
     void QueryCircle(const AtrdCircleQueryInput *input, IAtrdQueryVisitor *visitor);
@@ -285,7 +285,7 @@ struct AtrdPackedScale10x3 {
 };
 
 struct Mat44fEx : public Mat44f {
-    void FromQuatAndTranslation(const Vec4f *quat, const AIVec4 *translation);
+    __declspec(noinline) void FromQuatAndTranslation(const Vec4f *quat, const AIVec4 *translation);
 };
 
 struct AtrdPackedQuat {
@@ -437,5 +437,23 @@ DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, vehicleType) == 0x0
 DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, occupantRig) == 0x03, VsctRecord_occupantRig);
 DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT(offsetof(VsctRecord, name) == 0x06, VsctRecord_name);
 #undef DSF_CHUNK_PROVIDERS_ASYNC_STATIC_ASSERT
+
+struct IsResourceWrapperReady {
+    bool operator()(IResourceWrapper *wrapper) const {
+        return wrapper->IsReady();
+    }
+};
+
+PodPtrIter<IResourceWrapper *> __cdecl ResourceWrapperArray_FindFirstReady(
+    PodPtrIter<IResourceWrapper *> first,
+    PodPtrIter<IResourceWrapper *> last,
+    IsResourceWrapperReady pred);
+
+PodPtrIter<IResourceWrapper *> __cdecl ResourceWrapperArray_CompactPending(
+    PodPtrIter<IResourceWrapper *> first,
+    PodPtrIter<IResourceWrapper *> last,
+    PodPtrIter<IResourceWrapper *> dst,
+    IsResourceWrapperReady pred,
+    UncheckedIteratorTag);
 
 #endif // DSF_SPIKE_CHUNK_PROVIDERS_ASYNC_H

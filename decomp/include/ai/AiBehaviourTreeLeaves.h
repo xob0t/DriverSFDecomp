@@ -74,7 +74,7 @@ DSF_LAYOUT_ASSERT(offsetof(AIBTTree, rootNode) == 8, aibt_tree_root);
 struct AIBTNode {
     virtual ~AIBTNode();
     virtual void Init(AIBTTree *tree);
-    virtual void Shutdown();
+    __declspec(noinline) virtual void Shutdown();
     virtual bool8_t Start();
     virtual bool8_t Stop();
     virtual void Reserved14() = 0;
@@ -192,5 +192,12 @@ DSF_LAYOUT_ASSERT(offsetof(AIBTTimerNode, duration) == 0x14, bt_timer_duration);
 DSF_LAYOUT_ASSERT(offsetof(AIBTUpdateDynamicPath, asyncStatus) == 0x14, bt_dynamic_status);
 DSF_LAYOUT_ASSERT(offsetof(AIBTUpdateDynamicPath, jobHandle) == 0x18, bt_dynamic_handle);
 DSF_LAYOUT_ASSERT(offsetof(AIBTExecuteBehaviour, behaviour) == 0x10, bt_nested_behaviour);
+
+struct ActiveLifeBTComposite : AIBTNode {
+    virtual void Shutdown();
+    virtual void Reserved1C() = 0;
+    virtual void Reserved20() = 0;
+    virtual void ClearChildren() = 0;
+};
 
 #endif

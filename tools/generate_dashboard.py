@@ -261,7 +261,8 @@ def span_accounting(root, source, sizes, markers, records, stats):
     overrides = {a for a, (_, size) in markers.items() if size is not None}
     path = root / quality.PROOF
     parts = dict.fromkeys(("switch_table_count", "switch_table_bytes", "switch_alignment_bytes",
-                           "gap_bytes", "code_extension_bytes", "tail_exclusion_bytes"), UNKNOWN)
+                           "gap_bytes", "code_extension_bytes", "tail_exclusion_bytes",
+                           "unindexed_noncode_bytes"), UNKNOWN)
     indexed = sizes
     if path.is_file():
         proof = load(path)
@@ -281,15 +282,20 @@ def span_accounting(root, source, sizes, markers, records, stats):
             gap, table, tail = (row.get(k, 0) for k in ("gap", "table", "target_bytes"))
             align = (-code) % 4 if table else 0
             require(sizes is None or sizes.get(a) == aot, f"{va(a)}: size boundary disagrees with index")
-            if a not in exact or aot is None:
-                continue  # Unindexed spans are counted in full, exactly once.
-            indexed[a] = aot
-            extension = code - gap + tail - aot
-            require(extension >= 0, f"{va(a)}: unexplained indexed tail exclusion")
+            if a not in exact:
+                continue
             parts["switch_table_count"] += bool(table)
             parts["switch_table_bytes"] += table
             parts["switch_alignment_bytes"] += align
             parts["gap_bytes"] += gap
+            if aot is None:
+                # The audit includes these components in both the full unindexed
+                # span and the component totals. Count them once in the delta.
+                parts["unindexed_noncode_bytes"] += gap + table + align
+                continue
+            indexed[a] = aot
+            extension = code - gap + tail - aot
+            require(extension >= 0, f"{va(a)}: unexplained indexed tail exclusion")
             parts["code_extension_bytes"] += extension
             parts["tail_exclusion_bytes"] += tail
 
@@ -341,14 +347,17 @@ def reconcile_spans(s, audit):
             and 0 <= audit["unindexed_bytes"] <= span and span - indexed == audit["byte_delta"],
             "indexed code coverage totals disagree")
     additions = ("switch_table_bytes", "switch_alignment_bytes", "gap_bytes", "code_extension_bytes")
-    components = (*additions, "tail_exclusion_bytes", "switch_table_count")
+    components = (*additions, "tail_exclusion_bytes", "switch_table_count", "unindexed_noncode_bytes")
     if all(audit[k] == UNKNOWN for k in components):
         return
     require(all(type(audit[k]) is int and audit[k] >= 0 for k in components)
             and audit["switch_alignment_bytes"] <= 3 * audit["switch_table_count"]
             and audit["switch_table_count"] <= audit["size_overrides"]
-            and sum(audit[k] for k in additions) - audit["tail_exclusion_bytes"] + audit["unindexed_bytes"]
-            == audit["byte_delta"], "matched-span reconciliation totals disagree")
+            and audit["unindexed_noncode_bytes"] <= audit["unindexed_bytes"] - audit["unindexed_funcs"]
+            and audit["unindexed_noncode_bytes"] <= sum(audit[k] for k in additions if k != "code_extension_bytes")
+            and sum(audit[k] for k in additions) - audit["tail_exclusion_bytes"]
+            + audit["unindexed_bytes"] - audit["unindexed_noncode_bytes"] == audit["byte_delta"],
+            "matched-span reconciliation totals disagree")
 
 
 def relocation_digest(root, files, pe_sha256):
@@ -1878,8 +1887,10 @@ def markdown(report):
                       f"| Tail exclusions | −{audit['tail_exclusion_bytes']:,} |"]
         else:
             lines += ["| Switch-table data, alignment, gaps, code extensions and tail exclusions | unknown |"]
-        lines += [f"| Unindexed functions ({audit['unindexed_funcs']}) | +{audit['unindexed_bytes']:,} |",
-                  f"| **Matched spans** | **{s['matched_span_bytes']:,}** |", ""]
+        lines += [f"| Unindexed functions ({audit['unindexed_funcs']}) | +{audit['unindexed_bytes']:,} |"]
+        if audit["unindexed_noncode_bytes"] not in (UNKNOWN, 0):
+            lines += [f"| Gaps and switch data already counted above | −{audit['unindexed_noncode_bytes']:,} |"]
+        lines += [f"| **Matched spans** | **{s['matched_span_bytes']:,}** |", ""]
         if audit["unindexed_vas"]:
             lines += ["Unindexed entries · " + " ".join(f"`{a}`" for a in audit["unindexed_vas"]),
                       " · ".join(f"`{p}`" for p in audit["unindexed_files"]), ""]

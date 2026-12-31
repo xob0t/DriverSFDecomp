@@ -524,3 +524,5 @@ void OnlineMenuController::HideVoiceChatSlot(int32_t slotIdx) {
     Game_Snprintf(buf, 0x20, "%s%02d", g_VoiceChatVarPrefix, slotIdx + 1);
     MenuRegistry_GetControllerByName("Online_HUD")->SetMasterVar(buf, 0);
 }
+
+const char *g_VoiceChatVarPrefix = "iMulti_Voicechat_"; // 0x00F11B74

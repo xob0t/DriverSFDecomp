@@ -2,6 +2,7 @@
 #define DSF_COMMON_RACE_INSTANCE_H
 
 #include "common/dsf_integer_types.h"
+#include "common/RaceCheckpointList.h"
 #include <stddef.h>
 
 class GameVehicle;
@@ -48,7 +49,8 @@ struct RaceRacerMap {
 
 class RaceInstance {
 public:
-    uint8_t m_pad_0000[0x2794];
+    uint8_t m_pad_0000[0x1C0C];
+    RaceCheckpointList m_checkpointList;
     RaceRacerMap m_racers;                            // +0x2794
     uint8_t m_pad_2968[4];
     int32_t m_raceId;                                 // +0x296C
@@ -67,6 +69,8 @@ public:
     bool8_t m_wrongWayEnabled;                            // +0x2985
     uint8_t m_pad_2986[2];
 
+    void SetTotalLaps(uint32_t laps);
+    RaceCheckpointList *GetCheckpointList();
     float GetBoostThreshold();
     bool8_t IsLeading();
     void SetLeading(bool8_t value);
@@ -103,6 +107,7 @@ DSF_RACE_INSTANCE_STATIC_ASSERT(offsetof(RaceRacerMap, sentinel) == 0x1CC, map_s
 DSF_RACE_INSTANCE_STATIC_ASSERT(sizeof(RaceRacerMap) == 0x1D4, map_size);
 DSF_RACE_INSTANCE_STATIC_ASSERT(offsetof(RaceInstance, m_racers) == 0x2794, racers);
 DSF_RACE_INSTANCE_STATIC_ASSERT(offsetof(RaceInstance, m_raceId) == 0x296C, race_id);
+DSF_LAYOUT_ASSERT(offsetof(RaceInstance, m_checkpointList) == 0x1C0C, RaceInstance_m_checkpointList);
 DSF_RACE_INSTANCE_STATIC_ASSERT(offsetof(RaceInstance, m_totalLaps) == 0x2970, total_laps);
 DSF_RACE_INSTANCE_STATIC_ASSERT(offsetof(RaceInstance, m_progressPerformanceBoostThreshold) == 0x2974, boost);
 DSF_RACE_INSTANCE_STATIC_ASSERT(offsetof(RaceInstance, m_maxSpeedReductionAfterLeading) == 0x2978, reduction);

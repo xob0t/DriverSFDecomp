@@ -46,7 +46,7 @@ DSF_LAYOUT_ASSERT(offsetof(Vec4fCtor, z) == 0x08, Vec4fCtor_z);
 DSF_LAYOUT_ASSERT(offsetof(Vec4fCtor, w) == 0x0C, Vec4fCtor_w);
 
 float __cdecl Math_FastSin(float angle);
-AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const AIVec4 &a, const AIVec4 &b);
+AIVec4 __cdecl Vec4_Select(const AIVec4 &mask, const Vec4f &a, const Vec4f &b);
 const char * __cdecl debugOptions_versionString();
 void __cdecl Vec4_MakeZero(Vec4f *out);
 
@@ -55,5 +55,11 @@ struct Vec4MaskOps : public AIVec4 {
 };
 
 DSF_LAYOUT_ASSERT(sizeof(Vec4MaskOps) == 0x10, vec4_mask_ops_size);
+
+AIVec4 __cdecl Vec4_CmpLtMask(const Vec4f &a, const Vec4f &b);
+AIVec4 __cdecl Vec4_CmpGtMask(const Vec4f &a, const Vec4f &b);
+bool __cdecl Vec4_AllLt(const Vec4f &a, const Vec4f &b);
+bool __cdecl Vec4_AllGt(const Vec4f &a, const Vec4f &b);
+Vec4f __cdecl Vec4_AddAssignReturnStatic(Vec4f &a, const Vec4f &b);
 
 #endif // DSF_COREMATHLEAVES_H

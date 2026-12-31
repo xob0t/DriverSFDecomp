@@ -4,6 +4,7 @@
 #include "common/EngineServiceSlot.h"
 #include "common/SafeString.h"
 #include "ui/PauseMenuState.h"
+#include "ui/GarageManager.h"
 #include "render/RenderFrameCounter.h"
 #include <stddef.h>
 #include <string.h>
@@ -88,8 +89,10 @@ extern void __cdecl EnvironmentClouds_BindScrollAndCoverageParams(ShaderParamBlo
 extern void __cdecl EnvironmentClouds_BindHorizonFadeParams(ShaderParamBlock *block);
 
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
-extern void __cdecl lua_getfield(void *L, int32_t idx, const char *k);
-extern int32_t __cdecl lua_type(void *L, int32_t idx);
+extern "C" {
+void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
+int32_t __cdecl lua_type(lua_State *L, int32_t idx);
+}
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t unusedFlag);
 
 extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
@@ -282,11 +285,7 @@ void __cdecl WorldEnvironmentShaderBlock_BuildGlobalBlock();
 // GarageManager, GarageVehicleGroup, GarageChallengeEntry, VehicleInfoRecord
 // =========================================================================
 
-struct GarageChallengeEntry {
-    char     m_strA[16];     // +0x00
-    char     m_strB[16];     // +0x10
-    uint32_t m_data[8];      // +0x20
-
+struct GarageChallengeEntry : GarageChallengeRecord {
     GarageChallengeEntry &operator=(const GarageChallengeEntry &rhs);
     __forceinline GarageChallengeEntry(const GarageChallengeEntry &rhs) {
         for (int i = 0; i < 8; ++i) {
@@ -326,18 +325,7 @@ struct FixedVecIter {
     FixedVecIter(T *p) : m_ptr(p) {}
 };
 
-struct GarageVehicleGroup {
-    struct VehicleList {
-        uint32_t m_ids[20]; // +0x00
-        int32_t  m_count;   // +0x50
-    };
-
-    VehicleList m_vehicles;    // +0x00
-    char     m_groupName[16];  // +0x54
-    char     m_groupCode[2];   // +0x64
-    uint8_t  m_pad_66[2];      // +0x66
-    uint32_t m_sortOrder;      // +0x68
-
+struct GarageVehicleGroup : GarageVehicleGroupRecord {
     GarageVehicleGroup() { m_vehicles.m_count = 0; }
     GarageVehicleGroup(const GarageVehicleGroup &rhs);
     FixedVecIter<uint32_t> InsertSlot(FixedVecIter<uint32_t> pos, const uint32_t &val);
@@ -362,38 +350,6 @@ GARAGE_STATIC_ASSERT(sizeof(GarageVehicleGroup) == 0x6C, assert_vehicle_group_si
 GARAGE_STATIC_ASSERT(offsetof(GarageGroupVector, m_count) == 0x10E0, assert_group_count);
 GARAGE_STATIC_ASSERT(sizeof(GarageGroupVector) == 0x10E4, assert_group_vector_size);
 #undef GARAGE_STATIC_ASSERT
-
-template <int PadBytes>
-struct GarageFixedVecStorage {
-    uint8_t m_storage[PadBytes];
-    int32_t m_count;
-    GarageFixedVecStorage() : m_count(0) {}
-};
-
-class GarageManager : public IActiveLifeBehaviour {
-public:
-    uint8_t                       m_flag04;             // +0x0004
-    uint8_t                       m_flag05;             // +0x0005
-    uint8_t                       m_flag06;             // +0x0006
-    uint8_t                       m_flag07;             // +0x0007
-    uint8_t                       m_flag08;             // +0x0008
-    uint8_t                       m_flag09;             // +0x0009
-    uint8_t                       m_pad_000A[2];        // +0x000A
-    GarageFixedVecStorage<0x0EC4> m_vec000C;            // count at +0x0ED0
-    GarageFixedVecStorage<0x1224> m_vec0ED4;            // count at +0x20F8
-    GarageFixedVecStorage<0x10E0> m_vec20FC;            // count at +0x31DC
-    GarageFixedVecStorage<0x0050> m_vec31E0;            // count at +0x3230
-    uint8_t                       m_pad_3234[0x002C];   // +0x3234
-    uint16_t                      m_unk3260;            // +0x3260
-    uint16_t                      m_unk3262;            // +0x3262
-    int32_t                       m_vehicleSortKeys[304]; // +0x3264
-    uint8_t                       m_pad_3724[0x0004];     // +0x3724..+0x3727 (PC 1.04 0x006C7D90: new(0x3728))
-
-    GarageManager();
-    virtual ~GarageManager();
-    GarageManager *ScalarDeletingDtor(uint8_t flags);
-    void GroupAddCar(GarageVehicleGroup &group, int32_t vehicleId);
-};
 
 // =========================================================================
 // FrontendMenuManager, MenuChunkLoader & MmDk
@@ -574,6 +530,7 @@ struct MmDkPair {
     uint32_t m_first;  // +0x00
     uint32_t m_second; // +0x04
 
+    MmDkPair();
     MmDkPair &Set(uint32_t a, uint32_t b);
 };
 

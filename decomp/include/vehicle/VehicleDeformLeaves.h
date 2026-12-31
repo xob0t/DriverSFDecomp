@@ -2,6 +2,7 @@
 #define DSF_VEHICLEDEFORMLEAVES_H
 
 #include "dsf_decomp.h"
+#include "ai/AIMat44.h"
 #include "common/Vec4fInit.h"
 #include "render/ShaderParamBlock.h"
 #include <math.h>
@@ -49,8 +50,8 @@ public:
 // ---------------------------------------------------------------------------
 class VehicleAnimatedPanel {
 public:
-    Mat44f  m_currentMatrix;             // +0x00..+0x3F
-    Mat44f  m_previousMatrix;            // +0x40..+0x7F
+    AIMat44 m_currentMatrix;             // +0x00..+0x3F
+    AIMat44 m_previousMatrix;            // +0x40..+0x7F
     float   m_animTime;                  // +0x80
     bool8_t m_isRest;                    // +0x84
     bool8_t m_overrideActive;            // +0x85
@@ -59,7 +60,9 @@ public:
     uint8_t m_activeAndQueuedAnimIdx[2]; // +0x88..+0x89
     uint8_t m_pad_8A[2];                 // +0x8A..+0x8B
 
-    void SetOverrideMatrix(const Mat44f *mat, bool8_t isRest, bool8_t overrideActive);
+    void Reset();
+    VehicleAnimatedPanel *ResetTable();
+    void SetOverrideMatrix(const AIMat44 *mat, bool8_t isRest, bool8_t overrideActive);
 };
 
 // ---------------------------------------------------------------------------
@@ -126,6 +129,7 @@ public:
     void Reset();
     void AccumulateScratchDamage(float amount, float blendU);
     void SetTargetDeform(float targetA, float targetB);
+    void SetUniformCrush(float left, float right);
     void UpdateDamageStageFromAverage();
 };
 

@@ -4,6 +4,7 @@
 #ifndef _HAS_EXCEPTIONS
 #define _HAS_EXCEPTIONS 0
 #endif
+#include "common/RoadAtlas.h"
 #include "citylock/CityLockMask.h"
 #include "ai/AIVec4.h"
 #include "ai/AIDrivingParams.h"
@@ -44,10 +45,12 @@ struct Mat44fInit {
 struct lua_State;
 extern lua_State *g_luaState;
 
-extern void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
-extern void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
-extern void __cdecl lua_pushstring(lua_State *L, const char *s);
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+extern "C" {
+void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
+void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
+void __cdecl lua_pushstring(lua_State *L, const char *s);
+void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+}
 extern void __cdecl lua_rawset(lua_State *L, int32_t idx);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern void __cdecl LuaCallback_InvokeVoid(lua_State *L, int32_t luaRef);
@@ -64,8 +67,17 @@ struct CityLockBarrierSegment {
 extern float __cdecl CityLockBarrierSegment_DistanceToNearestPlayer(const CityLockBarrierSegment *segment);
 
 struct CityLockRoadMask {
+    uint32_t m_roadCount;
+    uint32_t m_bitsOffset;
+
+    __forceinline const uint32_t *GetBits() const {
+        return reinterpret_cast<const uint32_t *>(
+            reinterpret_cast<const uint8_t *>(this) + m_bitsOffset);
+    }
+
     bool IsRoadAllowed(uint32_t roadId) const;
 };
+DSF_LAYOUT_ASSERT(offsetof(CityLockRoadMask, m_bitsOffset) == 0x04, CityLockRoadMask_bitsOffset);
 
 struct RoadMaskRange {
     uint32_t m_begin;
@@ -208,17 +220,6 @@ struct CityLockBarrierDesc {
     ~CityLockBarrierDesc();
     __declspec(noinline) void Clear();
 };
-
-struct RoadChunk {
-    uint8_t m_pad_00[0x34];
-};
-
-struct RoadNetworkTable {
-    uint32_t   m_chunkCount; // +0x00
-    RoadChunk *m_chunks;     // +0x04
-};
-
-extern RoadNetworkTable *g_TrafficSettingsTable;
 
 class CityLockBarrierBuilder {
 public:
@@ -464,6 +465,22 @@ public:
     void Tick();
 };
 
+struct FelonyChaseChaser {
+    uint8_t m_pad00[8];
+    bool8_t m_inSight;
+    bool8_t m_isAiChaser;
+    bool8_t m_isWrecked;
+    bool8_t m_useGlobalDrivingParams;
+    bool8_t m_aiActive;
+    uint8_t m_pad0D[3];
+    int32_t m_minimapInsightIconId;
+    int32_t m_minimapOutOfSightIconId;
+    int32_t m_worldDamageBarId;
+    int32_t m_worldReturnArrowId;
+    uint8_t m_hudFadeStep;
+    uint8_t m_pad21[3];
+};
+
 class FelonyChase {
 public:
     GameVehicle     *m_targetVehicle;                   // +0x000
@@ -480,10 +497,16 @@ public:
     float            m_fullPaRbPlayerFollowDistance;    // +0x250
     float            m_fullPaRbPlayerFollowRange;       // +0x254
     float            m_fullPaRbCatchupPerformanceTweak; // +0x258
-    uint8_t          m_pad_25C[0x274];                  // +0x25C..+0x4CF
+    uint8_t          m_pad_25C[0x38];
+    FelonyChaseChaser m_chasers[10];                   // +0x294
+    int32_t          m_chaserCount;                     // +0x3FC
+    uint8_t          m_pad_400[0xD0];
     int32_t          m_catchupWindowTicks;              // +0x4D0
     int32_t          m_getawayHelperTicks;              // +0x4D4
 
+    GameVehicle **GetTargetVehiclePtr();
+    FelonyChaseChaser *GetChasers();
+    int32_t GetChaserCount() const;
     AIDrivingParams BuildGetawayDrivingParams() const;
 };
 
@@ -543,6 +566,14 @@ DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_stepRate) == 0x08, 
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_isPaused) == 0x0C, FelonyTimer_m_isPaused);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyTimer, m_hasExpired) == 0x0D, FelonyTimer_m_hasExpired);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_baseGetawayDrivingParams) == 0x020, FelonyChase_m_baseGetawayDrivingParams);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(FelonyChaseChaser) == 0x24, chase_chaser_stride);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChaseChaser, m_inSight) == 0x8, FelonyChaseChaser_m_inSight);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChaseChaser, m_aiActive) == 0xC, FelonyChaseChaser_m_aiActive);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChaseChaser, m_minimapInsightIconId) == 0x10, FelonyChaseChaser_m_minimapInsightIconId);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChaseChaser, m_hudFadeStep) == 0x20, FelonyChaseChaser_m_hudFadeStep);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_targetVehicle) == 0x0, FelonyChase_m_targetVehicle);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_chasers) == 0x294, FelonyChase_m_chasers);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_chaserCount) == 0x3FC, FelonyChase_m_chaserCount);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_radius) == 0x1FC, FelonyChase_m_radius);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_normalRbRadiusFollowDistMult) == 0x234, FelonyChase_m_normalRbRadiusFollowDistMult);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyChase, m_fullPaRbVelocity0) == 0x244, FelonyChase_m_fullPaRbVelocity0);

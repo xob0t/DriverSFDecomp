@@ -282,4 +282,51 @@ typedef SortedRecordIndex<uint32_t, 0xAC> TrafficEventParamIndexLayout;
 DSF_LAYOUT_ASSERT(offsetof(TrafficEventParamIndexLayout, sentinel) == 0xAC, TrafficEventParamIndexLayout_sentinel);
 DSF_LAYOUT_ASSERT(sizeof(TrafficEventParamIndex::Link) == 8, TrafficEventParamIndex_stride);
 
+template<unsigned Words>
+struct RecordNodePool {
+    struct Value { uint32_t words[Words]; };
+    struct Node { Node *prev, *next; Value value; };
+    Node *head;
+    uint32_t freeCount;
+    uint32_t usedCount;
+
+
+    DSF_LAYOUT_ASSERT(sizeof(Node) == 8 + 4 * Words, node_stride);
+
+    __forceinline Node *Take(const Value *src) {
+        Node *node = head;
+        if (freeCount) {
+            Node *next = node->prev;
+            if (&node->value)
+                node->value = *src;
+            --freeCount;
+            ++usedCount;
+            head = next;
+        } else {
+            if (&node->value)
+                node->value = *src;
+            ++head;
+            ++usedCount;
+        }
+        return node;
+    }
+};
+
+struct ReflectedLocalPlayerMap : RecordNodePool<10> {
+    Node *AllocNode(const Value *src);
+};
+struct TrafficInterloperPool : RecordNodePool<16> {
+    Node *AllocNode(const Value *src);
+};
+struct RecordPool32 : RecordNodePool<6> {
+    Node *AllocNode(const Value *src);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(ReflectedLocalPlayerMap::Node, value) == 8, player_node_value);
+DSF_LAYOUT_ASSERT(offsetof(TrafficInterloperPool::Node, value) == 8, traffic_node_value);
+DSF_LAYOUT_ASSERT(offsetof(RecordPool32::Node, value) == 8, record32_value);
+DSF_LAYOUT_ASSERT(sizeof(ReflectedLocalPlayerMap::Node) == 48, local_player_node);
+DSF_LAYOUT_ASSERT(sizeof(TrafficInterloperPool::Node) == 72, traffic_interloper_node);
+DSF_LAYOUT_ASSERT(sizeof(RecordPool32::Node) == 32, record32_node);
+
 #endif

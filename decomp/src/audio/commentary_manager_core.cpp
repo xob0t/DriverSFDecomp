@@ -138,8 +138,58 @@ void CommentaryEvent::BindData(CommentaryEventData *data) {
 }
 
 // =========================================================================
-// 3. CommentaryBankPool<20> & CommentaryBankPool<60> (10 functions)
+// 3. CommentaryBankPool<20> & CommentaryBankPool<60> (16 functions)
 // =========================================================================
+
+// FUNCTION: DRIVER 0x00731370 SIZE 44
+template <>
+void CommentaryBankPool<20>::ResetAllBanks() {
+    for (int32_t i = 0; i < 20; ++i)
+        m_banks[i].Clear();
+    m_count = 0;
+}
+
+// FUNCTION: DRIVER 0x00731470 SIZE 27
+template <>
+CommentaryCharacterBank *CommentaryBankPool<20>::GetBank(int32_t index) {
+    return index < 20 ? &m_banks[index] : 0;
+}
+
+// FUNCTION: DRIVER 0x00731490 SIZE 57
+template <>
+void CommentaryBankPool<20>::ReleaseByCharacterId(int32_t characterId) {
+    for (int32_t i = 0; i < 20; ++i) {
+        if (m_banks[i].m_bankId == characterId) {
+            m_banks[i].Clear();
+            --m_count;
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x007314D0 SIZE 44
+template <>
+void CommentaryBankPool<60>::ResetAllBanks() {
+    for (int32_t i = 0; i < 60; ++i)
+        m_banks[i].Clear();
+    m_count = 0;
+}
+
+// FUNCTION: DRIVER 0x007315D0 SIZE 27
+template <>
+CommentaryCharacterBank *CommentaryBankPool<60>::GetBank(int32_t index) {
+    return index < 60 ? &m_banks[index] : 0;
+}
+
+// FUNCTION: DRIVER 0x007315F0 SIZE 57
+template <>
+void CommentaryBankPool<60>::ReleaseByCharacterId(int32_t characterId) {
+    for (int32_t i = 0; i < 60; ++i) {
+        if (m_banks[i].m_bankId == characterId) {
+            m_banks[i].Clear();
+            --m_count;
+        }
+    }
+}
 
 // FUNCTION: DRIVER 0x00731630 SIZE 0x52
 template <>

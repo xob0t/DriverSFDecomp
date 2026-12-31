@@ -1,3 +1,4 @@
+#include "fx/ParticleSystemManager.h"
 #include "fx/ParticleExplosions.h"
 #include "fx/ShiftCoronaRenderer.h"
 #include "fx/ExplosionManager.h"
@@ -308,7 +309,7 @@ ParticleSystemBase16 *ParticleSystemBase16::ScalarDeletingDtor(uint8_t flags) {
 
 // FUNCTION: DRIVER 0x0051C620
 void WireParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
-    IParticleSimBackend *be = &m_backend;
+    IParticleSimBackend *be = &m_sim.backend;
     if (useFast) {
         be->StepFast(dt, b, c);
     } else {
@@ -318,44 +319,44 @@ void WireParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool u
 
 // FUNCTION: DRIVER 0x0051C660
 void WireParticleSystem::EnableVisibility() {
-    m_isVisible = 1;
+    m_sim.emitter.is_visible = 1;
 }
 
 // FUNCTION: DRIVER 0x0051C670
 void WireParticleSystem::DisableVisibility() {
-    m_isVisible = 0;
+    m_sim.emitter.is_visible = 0;
 }
 
 // FUNCTION: DRIVER 0x0051C680
 void WireParticleSystem::SetPosition(const Vec4f *pos) {
-    m_position = *pos;
+    m_sim.emitter.position = *pos;
 }
 
 // FUNCTION: DRIVER 0x0051C6D0
 void WireParticleSystem::SetVisibility(bool visible) {
-    m_isVisible = visible;
+    m_sim.emitter.is_visible = visible;
 }
 
 // FUNCTION: DRIVER 0x0051C6E0
 void WireParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
     Mat44fEx tmp;
     tmp.SetRows(vel, vel, vel, vel);
-    m_emissionVelocity = tmp;
+    m_sim.emitter.emission_velocity = tmp;
 }
 
 // FUNCTION: DRIVER 0x0051C710
 void WireParticleSystem::SetParticleSize(float size) {
-    m_particleSize = size;
+    m_sim.emitter.particle_size = size;
 }
 
 // FUNCTION: DRIVER 0x0051C730
 void WireParticleSystem::SetEmissionRate(const Vec4f *rate) {
-    m_emissionRate = *rate;
+    m_sim.emitter.emission_rate = *rate;
 }
 
 // FUNCTION: DRIVER 0x0051CBF0
 WireParticleSystem *WireParticleSystem::ScalarDeletingDtor(uint8_t flags) {
-    IParticleSimBackend *be = &m_backend;
+    IParticleSimBackend *be = &m_sim.backend;
     be->Release(0);
     this->IActiveLifeBehaviourB::~IActiveLifeBehaviourB();
     this->IActiveLifeBehaviour::~IActiveLifeBehaviour();
@@ -564,4 +565,753 @@ void ShiftCoronaRenderer::SetModeTransition(uint32_t targetMode, float duration,
         m_invTransitionDuration = 1.0f / duration;
         if (resetProgress) m_transitionProgress = 0.0f;
     }
+}
+
+// FUNCTION: DRIVER 0x00515130
+void ParticleRibbonPool::FreeSlot(int32_t index) {
+    m_slotOccupied[index] = 0;
+    Vec4f zero = { 0, 0, 0, 0 };
+    for (int32_t i = 0; i < 9; ++i) m_ribbonSlots[index][i] = zero;
+}
+
+// FUNCTION: DRIVER 0x0051ECD0
+ParticleSystemDesc ParticleSystemManager::GetSystemDesc(uint32_t handle) {
+    return reinterpret_cast<IParticleSystem *>(handle)->GetDesc();
+}
+
+// FUNCTION: DRIVER 0x0051E5D0
+void ParticleSpawnRequest::Construct(const ParticleSystemDesc *source, void *object,
+        uint32_t lo, uint32_t hi, uint8_t a, float size, uint32_t p7, uint32_t p8,
+        uint8_t b, const Vec4f *plane, uint8_t c) {
+    desc = *source;
+    groundPlane = *plane;
+    attachment = object;
+    eventLo = lo;
+    eventHi = hi;
+    scale = size;
+    param7 = p7;
+    param8 = p8;
+    flagA = a;
+    flagC = c;
+    flagB = b;
+}
+
+// FUNCTION: DRIVER 0x00523C00
+ParticleRecord &ParticleRecord::Copy(const ParticleRecord &src) {
+    words[0] = src.words[0];
+    words[1] = src.words[1];
+    words[2] = src.words[2];
+    words[3] = src.words[3];
+    words[4] = src.words[4];
+    words[5] = src.words[5];
+    words[6] = src.words[6];
+    words[7] = src.words[7];
+    words[8] = src.words[8];
+    words[9] = src.words[9];
+    words[10] = src.words[10];
+    words[11] = src.words[11];
+    words[12] = src.words[12];
+    words[13] = src.words[13];
+    words[14] = src.words[14];
+    words[15] = src.words[15];
+    words[16] = src.words[16];
+    words[17] = src.words[17];
+    words[18] = src.words[18];
+    words[19] = src.words[19];
+    words[20] = src.words[20];
+    words[21] = src.words[21];
+    words[22] = src.words[22];
+    words[23] = src.words[23];
+    words[24] = src.words[24];
+    values[0] = src.values[0];
+    values[1] = src.values[1];
+    values[2] = src.values[2];
+    values[3] = src.values[3];
+    flags[0] = src.flags[0];
+    flags[1] = src.flags[1];
+    flags[2] = src.flags[2];
+    flags[3] = src.flags[3];
+    return *this;
+}
+
+// FUNCTION: DRIVER 0x005196E0 SIZE 7
+const ParticleRenderDesc *DustRestingParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x00519700 SIZE 61
+void DustRestingParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x00519740 SIZE 11
+void DustRestingParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x00519750 SIZE 11
+void DustRestingParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x00519760 SIZE 42
+void DustRestingParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x00519790 SIZE 4
+ParticleEmitterDesc *DustRestingParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x005197A0 SIZE 4
+const ParticleEmitterDesc *DustRestingParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x005197B0 SIZE 14
+void DustRestingParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x005197C0 SIZE 46
+void DustRestingParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x005197F0 SIZE 17
+void DustRestingParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x00519810 SIZE 42
+void DustRestingParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x00519840 SIZE 12
+void DustRestingParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051A840 SIZE 13
+void DustRestingParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051A850 SIZE 7
+uint8_t DustRestingParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051A860 SIZE 7
+uint8_t DustRestingParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051A870 SIZE 42
+void DustRestingParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051A8A0 SIZE 42
+Vec4f DustRestingParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051A900 SIZE 7
+const ParticleRenderDesc *DustVortexParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051A920 SIZE 61
+void DustVortexParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x0051A960 SIZE 11
+void DustVortexParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x0051A970 SIZE 11
+void DustVortexParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x0051A980 SIZE 42
+void DustVortexParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x0051A9B0 SIZE 4
+ParticleEmitterDesc *DustVortexParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051A9C0 SIZE 4
+const ParticleEmitterDesc *DustVortexParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051A9D0 SIZE 14
+void DustVortexParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x0051A9E0 SIZE 46
+void DustVortexParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x0051AA10 SIZE 17
+void DustVortexParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x0051AA30 SIZE 42
+void DustVortexParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x0051AA60 SIZE 12
+void DustVortexParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051AD00 SIZE 13
+void DustVortexParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051AD10 SIZE 7
+uint8_t DustVortexParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051AD20 SIZE 7
+uint8_t DustVortexParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051AD30 SIZE 42
+void DustVortexParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051AD60 SIZE 42
+Vec4f DustVortexParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051ADF0 SIZE 7
+const ParticleRenderDesc *FluidParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051AE10 SIZE 61
+void FluidParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x0051AE50 SIZE 11
+void FluidParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x0051AE60 SIZE 11
+void FluidParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x0051AE70 SIZE 42
+void FluidParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x0051AEA0 SIZE 4
+ParticleEmitterDesc *FluidParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051AEB0 SIZE 4
+const ParticleEmitterDesc *FluidParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051AEC0 SIZE 14
+void FluidParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x0051AED0 SIZE 46
+void FluidParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x0051AF00 SIZE 17
+void FluidParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x0051AF20 SIZE 42
+void FluidParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x0051AF50 SIZE 12
+void FluidParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051B220 SIZE 13
+void FluidParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051B230 SIZE 7
+uint8_t FluidParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051B240 SIZE 7
+uint8_t FluidParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051B250 SIZE 42
+void FluidParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051B280 SIZE 42
+Vec4f FluidParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051B2E0 SIZE 7
+const ParticleRenderDesc *GenericParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051B300 SIZE 61
+void GenericParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x0051B340 SIZE 11
+void GenericParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x0051B350 SIZE 11
+void GenericParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x0051B360 SIZE 42
+void GenericParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x0051B390 SIZE 4
+ParticleEmitterDesc *GenericParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051B3A0 SIZE 4
+const ParticleEmitterDesc *GenericParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051B3B0 SIZE 14
+void GenericParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x0051B3C0 SIZE 46
+void GenericParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x0051B3F0 SIZE 17
+void GenericParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x0051B410 SIZE 42
+void GenericParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x0051B440 SIZE 12
+void GenericParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051B660 SIZE 13
+void GenericParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051B670 SIZE 7
+uint8_t GenericParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051B680 SIZE 7
+uint8_t GenericParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051B690 SIZE 42
+void GenericParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051B6C0 SIZE 42
+Vec4f GenericParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051B720 SIZE 7
+const ParticleRenderDesc *RainParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051B740 SIZE 61
+void RainParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x0051B780 SIZE 11
+void RainParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x0051B790 SIZE 11
+void RainParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x0051B7A0 SIZE 42
+void RainParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x0051B7D0 SIZE 4
+ParticleEmitterDesc *RainParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051B7E0 SIZE 4
+const ParticleEmitterDesc *RainParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051B7F0 SIZE 14
+void RainParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x0051B800 SIZE 46
+void RainParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x0051B830 SIZE 17
+void RainParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x0051B850 SIZE 42
+void RainParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x0051B880 SIZE 12
+void RainParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051BB40 SIZE 13
+void RainParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051BB50 SIZE 7
+uint8_t RainParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051BB60 SIZE 7
+uint8_t RainParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051BB70 SIZE 42
+void RainParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051BBA0 SIZE 42
+Vec4f RainParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051BC00 SIZE 7
+const ParticleRenderDesc *SandParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051BC20 SIZE 61
+void SandParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x0051BC60 SIZE 11
+void SandParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x0051BC70 SIZE 11
+void SandParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x0051BC80 SIZE 42
+void SandParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x0051BCB0 SIZE 4
+ParticleEmitterDesc *SandParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051BCC0 SIZE 4
+const ParticleEmitterDesc *SandParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051BCD0 SIZE 14
+void SandParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x0051BCE0 SIZE 46
+void SandParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x0051BD10 SIZE 17
+void SandParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x0051BD30 SIZE 42
+void SandParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x0051BD60 SIZE 12
+void SandParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051C020 SIZE 13
+void SandParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051C030 SIZE 7
+uint8_t SandParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051C040 SIZE 7
+uint8_t SandParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051C050 SIZE 42
+void SandParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051C080 SIZE 42
+Vec4f SandParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051C0E0 SIZE 7
+const ParticleRenderDesc *SmokeParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051C100 SIZE 61
+void SmokeParticleSystem::StepSimulation(float dt, uint32_t b, uint32_t c, bool useFast) {
+    IParticleSimBackend *backend = &m_sim.backend;
+    if (useFast)
+        backend->StepFast(dt, b, c);
+    else
+        backend->StepSlow(dt, b, c);
+}
+
+// FUNCTION: DRIVER 0x0051C140 SIZE 11
+void SmokeParticleSystem::EnableVisibility() {
+    m_sim.emitter.is_visible = 1;
+}
+
+// FUNCTION: DRIVER 0x0051C150 SIZE 11
+void SmokeParticleSystem::DisableVisibility() {
+    m_sim.emitter.is_visible = 0;
+}
+
+// FUNCTION: DRIVER 0x0051C160 SIZE 42
+void SmokeParticleSystem::SetPosition(const Vec4f *pos) {
+    m_sim.emitter.position = *pos;
+}
+
+// FUNCTION: DRIVER 0x0051C190 SIZE 4
+ParticleEmitterDesc *SmokeParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051C1A0 SIZE 4
+const ParticleEmitterDesc *SmokeParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051C1B0 SIZE 14
+void SmokeParticleSystem::SetVisibility(bool visible) {
+    m_sim.emitter.is_visible = visible;
+}
+
+// FUNCTION: DRIVER 0x0051C1C0 SIZE 46
+void SmokeParticleSystem::SetUniformEmissionVelocity(const Vec4f *vel) {
+    Mat44f tmp;
+    tmp.SetRows(vel, vel, vel, vel);
+    m_sim.emitter.emission_velocity = tmp;
+}
+
+// FUNCTION: DRIVER 0x0051C1F0 SIZE 17
+void SmokeParticleSystem::SetParticleSize(float size) {
+    m_sim.emitter.particle_size = size;
+}
+
+// FUNCTION: DRIVER 0x0051C210 SIZE 42
+void SmokeParticleSystem::SetEmissionRate(const Vec4f *rate) {
+    m_sim.emitter.emission_rate = *rate;
+}
+
+// FUNCTION: DRIVER 0x0051C240 SIZE 12
+void SmokeParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051C510 SIZE 13
+void SmokeParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051C520 SIZE 7
+uint8_t SmokeParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051C530 SIZE 7
+uint8_t SmokeParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051C540 SIZE 42
+void SmokeParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051C570 SIZE 42
+Vec4f SmokeParticleSystem::GetAuxVector() const {
+    return m_auxVector;
+}
+
+// FUNCTION: DRIVER 0x0051C600 SIZE 7
+const ParticleRenderDesc *WireParticleSystem::GetRenderDesc() const {
+    return &m_renderDesc;
+}
+
+// FUNCTION: DRIVER 0x0051C6B0 SIZE 4
+ParticleEmitterDesc *WireParticleSystem::GetMutableEmitterDesc() {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051C6C0 SIZE 4
+const ParticleEmitterDesc *WireParticleSystem::GetEmitterDesc() const {
+    return &m_sim.emitter;
+}
+
+// FUNCTION: DRIVER 0x0051C770 SIZE 12
+void WireParticleSystem::ResetAccumulator() {
+    m_sim.accumulator = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x0051CAC0 SIZE 13
+void WireParticleSystem::SetAuxFlag(uint8_t flag) {
+    m_auxFlag = flag;
+}
+
+// FUNCTION: DRIVER 0x0051CAD0 SIZE 7
+uint8_t WireParticleSystem::GetAuxFlag() const {
+    return m_auxFlag;
+}
+
+// FUNCTION: DRIVER 0x0051CAE0 SIZE 7
+uint8_t WireParticleSystem::GetCollisionFlag() const {
+    return m_enableCollisions;
+}
+
+// FUNCTION: DRIVER 0x0051CAF0 SIZE 42
+void WireParticleSystem::SetAuxVector(const Vec4f *value) {
+    m_auxVector = *value;
+}
+
+// FUNCTION: DRIVER 0x0051CB20 SIZE 42
+Vec4f WireParticleSystem::GetAuxVector() const {
+    return m_auxVector;
 }

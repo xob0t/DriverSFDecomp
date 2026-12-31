@@ -612,15 +612,19 @@ void OnlineErrorManager::ShowErrorDialog(int32_t errorCode, uint32_t flags) {
         if (overlayMgr != 0 && &overlayMgr->m_dialogHost != 0) {
             int32_t handle;
             if (errorCode == 2) {
-                handle = overlayMgr->m_dialogHost.OpenSimple(
+                handle = static_cast<int32_t>(overlayMgr->m_dialogHost.OpenSimpleWithCallback(
                     flags, &m_dialogCallbackTracker, this,
                     reinterpret_cast<void *>(&OnlineErrorManager_OnErrorDialogEvent),
-                    GetTitleStringId(errorCode), GetBodyStringId(errorCode), g_OnlineErrorButtonRetryId);
+                    reinterpret_cast<const uint16_t *>(GetTitleStringId(errorCode)),
+                    reinterpret_cast<const uint16_t *>(GetBodyStringId(errorCode)),
+                    reinterpret_cast<const uint16_t *>(g_OnlineErrorButtonRetryId)));
             } else {
-                handle = overlayMgr->m_dialogHost.OpenSimple(
+                handle = static_cast<int32_t>(overlayMgr->m_dialogHost.OpenSimpleWithCallback(
                     flags, &m_dialogCallbackTracker, this,
                     reinterpret_cast<void *>(&OnlineErrorManager_OnErrorDialogEvent),
-                    GetTitleStringId(errorCode), GetBodyStringId(errorCode), g_OnlineErrorButtonOkId);
+                    reinterpret_cast<const uint16_t *>(GetTitleStringId(errorCode)),
+                    reinterpret_cast<const uint16_t *>(GetBodyStringId(errorCode)),
+                    reinterpret_cast<const uint16_t *>(g_OnlineErrorButtonOkId)));
             }
             m_activeDialogHandle = handle;
             m_isDialogOpen = (handle != 0);
@@ -732,4 +736,18 @@ uint32_t OrbitString::GetCapacity() const {
         return reinterpret_cast<const uint32_t *>(m_data)[-1];
     }
     return 0;
+}
+
+// FUNCTION: DRIVER 0x0049F7A0
+void MoodManager::SetInCarCameraActive(bool active, int32_t playerIdx) {
+    if (static_cast<bool8_t>(active) != m_playerMoodStacks[playerIdx].in_car_camera_active) {
+        TU04PoolNode<MoodEntry> *end = m_playerMoodStacks[playerIdx].active_moods.End();
+        for (TU04PoolNode<MoodEntry> *it = m_playerMoodStacks[playerIdx].active_moods.prev; it != end; it = it->prev) {
+            if (it->value.meta.mood_type == 5) {
+                it->value.meta.is_fading_out = 0;
+                it->value.meta.weight = active ? 1.0f : 0.0f;
+            }
+        }
+        m_playerMoodStacks[playerIdx].in_car_camera_active = static_cast<bool8_t>(active);
+    }
 }

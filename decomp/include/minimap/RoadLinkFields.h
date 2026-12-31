@@ -3,10 +3,17 @@
 
 #include "common/dsf_base.h"
 
+struct RoadPavement;
+class RoadLane;
+class RoadSegment;
+
 struct RoadPavementCorner {
     uint16_t pavement_a_ref;
     uint16_t pavement_b_ref;
 
+    void SetPavementTable(uint32_t baseOffset, RoadPavement *pavements);
+    RoadPavement * GetPavementA() const;
+    RoadPavement * GetPavementB() const;
     uint16_t GetEndA() const;
     uint16_t GetEndB() const;
 };
@@ -15,6 +22,7 @@ struct RoadPavementLink {
     uint16_t pavement_ref;
     uint16_t reserved02;
 
+    RoadPavement * GetPavement() const;
     uint16_t GetEnd() const;
 };
 
@@ -22,6 +30,7 @@ struct RoadLaneLink {
     uint16_t lane_ref;
     uint16_t reserved02;
 
+    RoadLane * GetLane() const;
     uint16_t GetDirection() const;
 };
 
@@ -30,13 +39,19 @@ struct RoadOverlapLink {
     uint16_t target_road_id;
     uint8_t reserved06[2];
 
+    void SetSegmentTable(uint32_t baseOffset, RoadSegment *roads);
     uint16_t GetTargetRoadId() const;
 };
 
 struct JunctionLaneBezier {
-    uint8_t control_points[0x0E];
+    union {
+        uint8_t bytes[8];
+        uint32_t words[2];
+    };
+    uint8_t tail[6];
     uint16_t endpoint_flags;
 
+    void UnpackControlPoint1(Vec4f *out) const;
     void SetEndpointFlags(uint32_t baseOffset, int32_t sourceEnd, int32_t destinationEnd);
 };
 

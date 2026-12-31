@@ -189,7 +189,7 @@ class __declspec(align(8)) MoviePlayer {
 public:
     void **m_vftable; // +0x00
     void StopAndClose();
-    bool8_t OpenFile(const char *path);
+    bool OpenFile(const char *path);
     void SetVideoEnabled(bool8_t enabled);
 };
 
@@ -204,7 +204,7 @@ DSF_STATIC_ASSERT(sizeof(MoodInstanceName) == 0x20, mood_name_size);
 
 class SpoolSystem {
 public:
-    bool IsEntityPresent(int32_t packageId, uint16_t entityId);
+    bool IsEntityPresent(int32_t packageId, uint16_t entityId) const;
     bool IsLoaded(int32_t packageId, uint16_t entityId);
 };
 
@@ -261,15 +261,7 @@ inline ServiceSlotRef<MoodManager> GetMoodManager() {
 // AnimClipHandle & AnimHash
 // ============================================================================
 
-class AnimClipHandle {
-public:
-    void *m_clip; // +0x00
-
-    AnimClipHandle();
-    ~AnimClipHandle();
-};
-
-DSF_STATIC_ASSERT(sizeof(AnimClipHandle) == 4, anim_clip_sz);
+#include "common/AnimClipHandle.h"
 
 class AnimNameHash {
 public:
@@ -515,6 +507,12 @@ public:
     uint8_t                             m_pad149[3];
 
     CutsceneCameraTrack();
+    virtual uint32_t GetPropertyD4() const;
+    virtual int32_t IsPropertyD8Set() const;
+    virtual int32_t IsPropertyDCClear() const;
+    virtual bool8_t GetShadowNearOverride() const;
+    virtual float GetClipNearZ() const;
+    virtual float GetClipFarZ() const;
     void ResetShake();
     virtual void Activate();
     virtual void PreStepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
@@ -524,7 +522,9 @@ public:
 
 DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_properties) == 0xD0, cam_prop);
 DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_targetTrack) == 0xE0, cam_tgt);
+DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_shadowNearOverride) == 0xE4, cam_shadow_near);
 DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_clipNearZ) == 0xE8, cam_near);
+DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_clipFarZ) == 0xEC, cam_far);
 DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_shakeLayers) == 0xF0, cam_shake);
 DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_shakeTransScale) == 0x12C, cam_ts);
 DSF_STATIC_ASSERT(offsetof(CutsceneCameraTrack, m_shakeRotScale) == 0x138, cam_rs);
@@ -801,12 +801,19 @@ public:
     int32_t  m_modelIndex;       // +0xCC
     float    m_startVelocity[3]; // +0xD0..+0xDB
 
+    uint32_t m_propertyDC;
+    uint32_t m_propertyE0;
+
     Vec4fOps GetStartVelocity() const;
+    uint32_t GetPropertyDC() const;
+    int32_t HasPropertyE0() const;
 };
 
 DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_propProxyVftable) == 0xC8, prop_proxy);
 DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_modelIndex) == 0xCC, prop_model);
 DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_startVelocity) == 0xD0, prop_vel);
+DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_propertyDC) == 0xDC, prop_dc);
+DSF_STATIC_ASSERT(offsetof(CutscenePropTrack, m_propertyE0) == 0xE0, prop_e0);
 
 class CutsceneCoronaTrack : public CutsceneTrackBase {
 public:

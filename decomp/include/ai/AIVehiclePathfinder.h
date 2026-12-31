@@ -319,7 +319,8 @@ DSF_AI_STATIC_ASSERT(sizeof(AIVehicleNavState) == 0x1E0, nav_size);
 // ---------------------------------------------------------------------------
 // VehicleTrajectoryBuffer
 // ---------------------------------------------------------------------------
-struct VehicleTrajectoryBuffer {
+class VehicleTrajectoryBuffer {
+public:
     void     *m_keyframes;         // +0x00
     void     *m_controls;          // +0x04
     uint32_t  m_sampleCount;       // +0x08
@@ -578,8 +579,8 @@ inline AIEngineDirectory *AIEngineDirectory::Get() {
 extern float    __cdecl AIRng_RandFloat();
 extern uint32_t __cdecl AIRng_RandRangeInt(int32_t lo, int32_t hi);
 extern void     __cdecl GameAllocator_Free(void *ptr);
-extern int32_t  __cdecl ClassFactory_ClassOf(void *ptr);
-extern void     __cdecl ClassFactory_FreeObject(int32_t classId, void *ptr);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *ptr);
+extern void     __cdecl ClassFactory_FreeObject(uint32_t classId, void *ptr);
 extern void     __cdecl ClassFactory_DestroyAIRoutePtr_Impl(AIRoute **routePtr);
 
 #define DSF_AI_VEHICLE_PATHFINDER_STATIC_ASSERT(cond, name) typedef char dsf_ai_vehicle_pathfinder_sa_##name[(cond) ? 1 : -1]
@@ -654,6 +655,8 @@ public:
     bool8_t preferStraight;
 
     AStarRoadCostEvaluator();
+    void Init(void *graph, void *costContext, const HighLevelAIRoute *request,
+              float offroad, float width, float avoid, uint16_t road, bool prefer);
     void ClearContext();
 };
 
@@ -811,5 +814,21 @@ DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionManager, m_entrySentinel) == 0x305
 DSF_LAYOUT_ASSERT(sizeof(PredictionLink) == 8, prediction_link_size);
 DSF_LAYOUT_ASSERT(offsetof(PredictionLink, next) == 4, prediction_link_next);
 DSF_LAYOUT_ASSERT(offsetof(PredictionTaskArray24, m_items) == 0, prediction_items);
+
+struct HighLevelAIRouteWorkspace {
+    struct Output {
+        uint8_t storage[0xC00];
+        uint32_t count;
+        __forceinline void Init() { if (this) count = 0; }
+    };
+
+    void *taskGroup;
+    uint8_t pad04[0xF55C];
+    Output output;
+    HighLevelAIRouteWorkspace();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(HighLevelAIRouteWorkspace, output) == 0xF560, route_workspace_output);
+DSF_LAYOUT_ASSERT(offsetof(HighLevelAIRouteWorkspace::Output, count) == 0xC00, route_workspace_count);
 
 #endif // DSF_DECOMP_AI_VEHICLE_PATHFINDER_H

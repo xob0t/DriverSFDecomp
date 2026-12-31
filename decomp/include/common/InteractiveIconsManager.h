@@ -44,6 +44,7 @@ public:
     uint8_t               m_pad_312C[0x10C];        // +0x312C..+0x3237
 
     ~InteractiveIconsManager();
+    void SetEnabled(bool8_t enabled);
     void SetZapMode(bool8_t enabled);
     int32_t GatherNeighborCells(int32_t centerCell, int32_t *outCells) const;
 };

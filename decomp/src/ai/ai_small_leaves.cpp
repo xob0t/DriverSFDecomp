@@ -206,7 +206,7 @@ void AIMathVec4::SetW(AIVec4 wSplat) {
     mask.u[1] = 0;
     mask.u[2] = 0;
     mask.u[3] = 0xFFFFFFFFu;
-    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, wSplat);
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, lanes, wSplat.lanes);
 }
 
 // FUNCTION: DRIVER 0x0042BDA0
@@ -684,7 +684,7 @@ void AIMathVec4::SetX(AIVec4 xSplat) {
     mask.u[1] = 0;
     mask.u[2] = 0;
     mask.u[3] = 0;
-    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, xSplat);
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, lanes, xSplat.lanes);
 }
 
 // FUNCTION: DRIVER 0x0041E410
@@ -694,7 +694,7 @@ void AIMathVec4::SetY(AIVec4 ySplat) {
     mask.u[1] = 0xFFFFFFFFu;
     mask.u[2] = 0;
     mask.u[3] = 0;
-    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, ySplat);
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, lanes, ySplat.lanes);
 }
 
 // FUNCTION: DRIVER 0x00419AC0
@@ -704,7 +704,7 @@ void AIMathVec4::SetZ(AIVec4 zSplat) {
     mask.u[1] = 0;
     mask.u[2] = 0xFFFFFFFFu;
     mask.u[3] = 0;
-    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, *this, zSplat);
+    *static_cast<AIVec4 *>(this) = Vec4_Select(mask, lanes, zSplat.lanes);
 }
 
 // FUNCTION: DRIVER 0x004178B0
@@ -718,4 +718,185 @@ AIVec4 AIMathVec4::SplatW() const {
 // FUNCTION: DRIVER 0x0041E3B0
 uint32_t AIMathVec4::IsLengthSqLessThan(float threshold) const {
     return Vec4f_Dot4Splat(*this, *this).x < threshold * threshold ? 1 : 0;
+}
+
+// FUNCTION: DRIVER 0x0046F990
+bool AIVehicleGroup::ContainsGameVehicle(const GameVehicle *vehicle) const {
+    const Link *end = &memberListSentinel;
+    for (const Link *it = memberListSentinel.next; it != end; it = it->next) {
+        if (static_cast<const Node *>(it)->controller->m_gameVehicle == vehicle) return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x0046FCD0
+void AIVehicleGroup::Clear() {
+    for (Link *it = memberListSentinel.next; it != &memberListSentinel; it = it->next) {
+        static_cast<Node *>(it)->controller->m_vehicleGroup = 0;
+    }
+    nodePoolFreeCount = 0;
+    memberCount = 0;
+    nodePoolHead = nodes;
+    memberListSentinel.next = &memberListSentinel;
+    memberListSentinel.prev = &memberListSentinel;
+}
+
+// FUNCTION: DRIVER 0x00428E00
+SortRecordIterator<SortRecord12> __cdecl StlSort12_CopyBackward(
+    SortRecordIterator<const SortRecord12> first, SortRecordIterator<const SortRecord12> last,
+    SortRecordIterator<SortRecord12> dest) {
+    while (first != last) *--dest = *--last;
+    return dest;
+}
+
+// FUNCTION: DRIVER 0x0064E4B0
+TrafficSplineSample *TrafficSplineSample::Init(const TrafficLaneTrack *track,
+                                              const TrafficSplineIter *iter, const Vec4f *refPos) {
+    m_track = track;
+    m_iter = *iter;
+    m_refPos = *refPos;
+    return this;
+}
+
+// FUNCTION: DRIVER 0x00417900
+void AIVec4::LengthSq3Splat(Vec4f *out) const {
+    float n = x * x + y * y + z * z;
+    Vec4f result = {n, n, n, n};
+    *out = result;
+}
+
+// FUNCTION: DRIVER 0x00419A00
+void __cdecl Vec4_Saturate(Vec4f *out, const Vec4f *v) {
+    float x = v->x > 1 ? 1 : v->x;
+    float y = v->y > 1 ? 1 : v->y;
+    float z = v->z > 1 ? 1 : v->z;
+    float w = v->w > 1 ? 1 : v->w;
+    Vec4f result = {x < 0 ? 0 : x, y < 0 ? 0 : y, z < 0 ? 0 : z, w < 0 ? 0 : w};
+    *out = result;
+}
+
+// FUNCTION: DRIVER 0x004249F0
+void AIVehicleObstacleBuffer::SetCorridorClipPlanes(const Vec4f *a, const Vec4f *b,
+        const Vec4f *c, const Vec4f *d, bool secondaryBox) {
+    if (secondaryBox) {
+        secondary[0] = *a;
+        secondary[1] = *b;
+        secondary[2] = *c;
+        secondary[3] = *d;
+    } else {
+        primary[0] = *a;
+        primary[1] = *b;
+        primary[2] = *c;
+        primary[3] = *d;
+    }
+}
+
+// FUNCTION: DRIVER 0x00466C90
+void ActiveLifeBTComposite::Shutdown() {
+    if (isInitialized) {
+        ClearChildren();
+        AIBTNode::Shutdown();
+    }
+}
+
+// FUNCTION: DRIVER 0x00472370
+AIGroupFollowParams *AIGroupFollowController::GetParams() {
+    return &m_params;
+}
+
+// FUNCTION: DRIVER 0x00472320
+void AIGroupFollowController::OnMemberRemoved(AIVehicleController *) {
+    m_params.m_resortTimer = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00472330
+void AIGroupFollowController::OnMemberAdded(AIVehicleController *) {
+    m_params.m_resortTimer = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00472510
+AIGroupTakedownParams *AIGroupTakedownController::GetParams() {
+    return &m_params;
+}
+
+// FUNCTION: DRIVER 0x0046F900
+AIGroupFollowParams *AIVehicleGroup::GetFollowParams() {
+    return m_followController.GetParams();
+}
+
+// FUNCTION: DRIVER 0x0046F910
+AIGroupTakedownParams *AIVehicleGroup::GetTakedownParams() {
+    return m_takedownController.GetParams();
+}
+
+// FUNCTION: DRIVER 0x00462A10 SIZE 4
+Mat44f *TrafficSplineTarget::GetTransform() {
+    return &m_transform;
+}
+
+// FUNCTION: DRIVER 0x00462A40 SIZE 4
+Mat44f *TrafficSplineTarget::GetTransformSlot6() {
+    return &m_transform;
+}
+
+// FUNCTION: DRIVER 0x00462A50 SIZE 3
+float TrafficSplineTarget::GetSlot13() const {
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00462A60 SIZE 7
+float TrafficSplineTarget::GetSpeed() const {
+    return m_speed;
+}
+
+// FUNCTION: DRIVER 0x00462A70 SIZE 3
+float TrafficSplineTarget::GetSlot15() const {
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00462A80 SIZE 17
+uint16_t *TrafficSplineTarget::GetCurrentRoadId(uint16_t *out) const {
+    *out = m_currentRoadId;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00462AA0 SIZE 3
+bool TrafficSplineTarget::QuerySlot11() const {
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00462AB0 SIZE 4
+Vec4f *TrafficSplineTarget::GetVelocity() {
+    return &m_velocity;
+}
+
+// FUNCTION: DRIVER 0x00462AD0 SIZE 7
+float TrafficSplineTarget::GetRoadDistance() const {
+    return m_roadDistance;
+}
+
+// FUNCTION: DRIVER 0x00462AE0 SIZE 3
+float TrafficSplineTarget::GetSlot9() const {
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00462AF0 SIZE 6
+uint32_t TrafficSplineTarget::GetTargetType() const {
+    return 2;
+}
+
+// FUNCTION: DRIVER 0x00462B00 SIZE 4
+uint32_t TrafficSplineTarget::GetDirectionFlags() const {
+    return m_iter.m_directionFlags;
+}
+
+// FUNCTION: DRIVER 0x00462C90 SIZE 13
+uint32_t *TrafficSplineTarget::ClearSlot10Output(uint32_t *out) const {
+    *out = 0;
+    return out;
+}
+
+// FUNCTION: DRIVER 0x00463130 SIZE 7
+bool8_t TrafficSplineTarget::IsUpdated() const {
+    return m_updated;
 }

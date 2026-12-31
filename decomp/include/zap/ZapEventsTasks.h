@@ -22,13 +22,13 @@ struct ZapLevel {
 // External C / engine functions
 extern void __cdecl ObjectPool_Create(uint32_t poolId, uint32_t capacity);
 extern void __cdecl ObjectPool_Destroy(uint32_t poolId);
-extern int32_t __cdecl ClassFactory_ClassOf(void *obj);
-extern void __cdecl ClassFactory_FreeObject(int32_t classId, void *obj);
+extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
+extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
 extern bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, const char *funcName);
-extern void __cdecl lua_pushinteger(lua_State *L, int32_t n);
+extern "C" void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errFlag);
 
 struct EngineDirectory {

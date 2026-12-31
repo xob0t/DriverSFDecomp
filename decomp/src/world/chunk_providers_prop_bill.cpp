@@ -261,7 +261,7 @@ int32_t PropLuaWatchManager::RemoveWatchByCallbackAndContext(int32_t callbackRef
         PropLuaWatchNode *it = static_cast<PropLuaWatchNode *>(link);
         if (it->value.m_contextId == contextId) {
             lua_rawgeti(g_lua_State, LUA_REGISTRYINDEX, it->value.m_luaCallbackRef);
-            bool eq = (lua_rawequal(g_lua_State, -1, -2) == 1);
+            bool eq = (lua_equal(g_lua_State, -1, -2) == 1);
             lua_settop(g_lua_State, -2);
             if (eq) {
                 luaL_unref(g_lua_State, LUA_REGISTRYINDEX, it->value.m_luaCallbackRef);
@@ -286,7 +286,7 @@ int32_t PropLuaWatchManager::RemoveWatchByCallbackAndHandle(
         if (it->value.m_runtimePropHandle.m_lo == handle->m_lo &&
             it->value.m_runtimePropHandle.m_hi == handle->m_hi) {
             lua_rawgeti(g_lua_State, LUA_REGISTRYINDEX, it->value.m_luaCallbackRef);
-            bool eq = (lua_rawequal(g_lua_State, -1, -2) == 1);
+            bool eq = (lua_equal(g_lua_State, -1, -2) == 1);
             lua_settop(g_lua_State, -2);
             if (eq) {
                 luaL_unref(g_lua_State, LUA_REGISTRYINDEX, it->value.m_luaCallbackRef);
@@ -311,7 +311,7 @@ int32_t PropLuaWatchManager::RemoveChildPropCreateWatch(int32_t callbackRef) {
         for (PropLuaWatchLink *link = m_watchPool.m_sentinel.next; link != &m_watchPool.m_sentinel; link = link->next) {
             PropLuaWatchNode *it = static_cast<PropLuaWatchNode *>(link);
             lua_rawgeti(g_lua_State, LUA_REGISTRYINDEX, it->value.m_luaCallbackRef);
-            bool eq = (lua_rawequal(g_lua_State, -1, -2) == 1);
+            bool eq = (lua_equal(g_lua_State, -1, -2) == 1);
             lua_settop(g_lua_State, -2);
             if (eq) {
                 luaL_unref(g_lua_State, LUA_REGISTRYINDEX, it->value.m_luaCallbackRef);
@@ -345,8 +345,8 @@ int32_t PropLuaWatchManager::AddSpatialWatch(
     entry.m_position = *pos;
     entry.m_radius = radius;
     entry.m_modelUid = *modelUid;
-    entry.m_runtimePropHandle.m_lo = g_InvalidPropHandleLo;
-    entry.m_runtimePropHandle.m_hi = g_InvalidPropHandleHi;
+    entry.m_runtimePropHandle.m_lo = reinterpret_cast<uint32_t>(g_InvalidPropHandle.m_prop);
+    entry.m_runtimePropHandle.m_hi = g_InvalidPropHandle.m_generation;
     entry.m_isChildPropCreateWatch = 0;
     m_watchPool.PushBack(&entry);
     return 1;

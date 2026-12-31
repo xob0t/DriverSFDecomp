@@ -72,18 +72,18 @@ void PhysicsVehicle::BlendSidePanelDeform() {
 
     PanelBodyState *panels = m_deformPanels;
     if (panels != 0) {
-        int32_t frontIdx = static_cast<int32_t>(m_specialPartIndicesAndEngineDmg[0]);
+        int32_t frontIdx = static_cast<int32_t>(m_specialPartIndices[0]);
         if (frontIdx != -1) {
             frontDeform[0] = panels[frontIdx].m_deformLeft;
             frontDeform[1] = panels[frontIdx].m_deformRight;
         }
         if (!m_ownerGameVehicle->IsVisualDeformationDisabled()) {
-            int32_t rearIdx = static_cast<int32_t>(m_specialPartIndicesAndEngineDmg[2]);
+            int32_t rearIdx = static_cast<int32_t>(m_specialPartIndices[2]);
             if (rearIdx != -1) {
                 rearDeform[0] = panels[rearIdx].m_deformLeft;
                 rearDeform[1] = panels[rearIdx].m_deformRight;
             } else {
-                int32_t fallbackIdx = static_cast<int32_t>(m_specialPartIndicesAndEngineDmg[1]);
+                int32_t fallbackIdx = static_cast<int32_t>(m_specialPartIndices[1]);
                 if (fallbackIdx != -1) {
                     rearDeform[0] = panels[fallbackIdx].m_deformLeft;
                     rearDeform[1] = panels[fallbackIdx].m_deformRight;

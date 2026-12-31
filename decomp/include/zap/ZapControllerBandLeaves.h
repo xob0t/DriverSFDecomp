@@ -1,6 +1,7 @@
 #ifndef DSF_SPIKE_000F07E0_ZAP_CONTROLLER_LEAVES_H
 #define DSF_SPIKE_000F07E0_ZAP_CONTROLLER_LEAVES_H
 
+#include "vehicle/GameVehicleHandle.h"
 #include "dsf_decomp.h"
 #include "zap/ZapCameraHandle.h"
 #include "zap/ZapCore.h"
@@ -31,7 +32,13 @@ public:
 
 class ZapAttackControllerFull : public ZapComponentBaseV {
 public:
-    uint8_t m_pad_14[0x21C];
+    uint8_t m_pad_14[0x70];
+    int32_t m_state;
+    uint8_t m_pad_88[0x4D];
+    bool8_t m_overchargeShakeMode;
+    uint8_t m_pad_D6[0xA6];
+    GameVehicle *m_targetVehicle;
+    uint8_t m_pad_180[0xB0];
 };
 
 class ZapTargetSelectorFull : public ZapTargetSelector {
@@ -107,7 +114,7 @@ public:
 
     ~ZapController();
     bool8_t                 IsInZapOrTransitioning(int32_t playerIdx);
-    WeakHandle<GameVehicle> GetTargetedGameVehicle(int32_t localId) const;
+    GameVehicleHandle GetTargetedGameVehicle(int32_t localId) const;
     void                    InjectAutoPilotInput(int32_t localId, float steer, float accel, uint32_t triggerZapIn);
 
     void              RemoveChallengeVehicle(int32_t localId, GameVehicleHandle vehicle);
@@ -170,5 +177,9 @@ DSF_LAYOUT_ASSERT(offsetof(ZapLevelSettings, m_zoomRate38) == 0x38, ZapLevelSett
 DSF_LAYOUT_ASSERT(offsetof(ZapLevelSettings, m_canZoomOut) == 0x4A, ZapLevelSettings_m_canZoomOut);
 DSF_LAYOUT_ASSERT(offsetof(ZapLevelSettings, m_canAdjustZoom4E) == 0x4E, ZapLevelSettings_m_canAdjustZoom4E);
 DSF_LAYOUT_ASSERT(offsetof(ZapLevelSettings, m_flag50) == 0x50, ZapLevelSettings_m_flag50);
+
+DSF_LAYOUT_ASSERT(offsetof(ZapAttackControllerFull, m_state) == 0x84, ZapAttackControllerFull_m_state);
+DSF_LAYOUT_ASSERT(offsetof(ZapAttackControllerFull, m_overchargeShakeMode) == 0xD5, ZapAttackControllerFull_m_overchargeShakeMode);
+DSF_LAYOUT_ASSERT(offsetof(ZapAttackControllerFull, m_targetVehicle) == 0x17C, ZapAttackControllerFull_m_targetVehicle);
 
 #endif // DSF_SPIKE_000F07E0_ZAP_CONTROLLER_LEAVES_H
