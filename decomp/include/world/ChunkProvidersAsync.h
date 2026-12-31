@@ -69,27 +69,7 @@ struct PodHandle {
 };
 
 // Non-POD iterator wrapper (returned via sret) & POD iterator
-template <typename T>
-struct FixedArrayIter {
-    T *m_ptr;
-
-    FixedArrayIter() {}
-    FixedArrayIter(T *p) : m_ptr(p) {}
-    FixedArrayIter(const FixedArrayIter &other) : m_ptr(other.m_ptr) {}
-
-    T &operator*() const { return *m_ptr; }
-    FixedArrayIter &operator++() {
-        ++m_ptr;
-        return *this;
-    }
-    FixedArrayIter operator++(int) {
-        FixedArrayIter tmp = *this;
-        ++m_ptr;
-        return tmp;
-    }
-    bool operator==(const FixedArrayIter &rhs) const { return m_ptr == rhs.m_ptr; }
-    bool operator!=(const FixedArrayIter &rhs) const { return m_ptr != rhs.m_ptr; }
-};
+#include "common/FixedArrayIter.h"
 
 template <typename T>
 struct PodPtrIter {

@@ -12,6 +12,13 @@
 class GameVehicle;
 
 // Shared global-namespace Zap selector, camera mode, towing link, and ray hit helpers.
+struct GameVehicleHandleCopy {
+    GameVehicle *ptr;
+    GameVehicleHandleCopy() : ptr(0) {}
+    GameVehicleHandleCopy(GameVehicle *p) : ptr(p) {}
+    GameVehicleHandleCopy(const GameVehicleHandleCopy &o) : ptr(o.ptr) {}
+};
+
 struct TowingLink {
     GameVehicle *m_tractor;
 };
@@ -38,6 +45,7 @@ struct ZapSelectorRangeTable {
     float m_values[7];
 };
 
+DSF_LAYOUT_ASSERT(sizeof(GameVehicleHandleCopy) == 0x04, GameVehicleHandleCopy_size);
 DSF_LAYOUT_ASSERT(sizeof(TowingLink) == 0x04, TowingLink_size);
 DSF_LAYOUT_ASSERT(offsetof(TowingLink, m_tractor) == 0x00, TowingLink_m_tractor);
 DSF_LAYOUT_ASSERT(sizeof(TowingLinkHandle) == 0x04, TowingLinkHandle_size);

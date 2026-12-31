@@ -2,12 +2,12 @@
   "target": "Driver.exe (pc-1.04)",
   "native_engine_total_funcs": 18242,
   "native_engine_total_bytes": 4117174,
-  "tracked_funcs": 6426,
-  "exact_match_funcs": 6426,
-  "exact_match_bytes": 500041,
-  "perfect_match_pct_funcs": 35.2264,
-  "perfect_match_pct_bytes": 12.1452,
-  "fuzzy_match_pct_bytes": 12.1452,
+  "tracked_funcs": 6637,
+  "exact_match_funcs": 6637,
+  "exact_match_bytes": 510631,
+  "perfect_match_pct_funcs": 36.3831,
+  "perfect_match_pct_bytes": 12.4025,
+  "fuzzy_match_pct_bytes": 12.4025,
   "functions": {
     "0x00401000": {
       "va": "0x00401000",
@@ -4952,7 +4952,7 @@
     "0x0048C790": {
       "va": "0x0048C790",
       "file": "decomp/src/world/chunk_providers_prop_bill.cpp",
-      "symbol": "??0PropHandle@@QAE@XZ",
+      "symbol": "??0PropKeyframeHandle@@QAE@XZ",
       "orig_size": 7,
       "compiled_size": 7,
       "exact": true,
@@ -9729,6 +9729,66 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00508640": {
+      "va": "0x00508640",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountVehiclesWithFlagBit@ProfileProgression@@QBEHI@Z",
+      "orig_size": 24,
+      "compiled_size": 24,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00508660": {
+      "va": "0x00508660",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountGaragesWithFlagBit@ProfileProgression@@QBEII@Z",
+      "orig_size": 24,
+      "compiled_size": 24,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00508680": {
+      "va": "0x00508680",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountAbilitiesWithFlagBit@ProfileProgression@@QBEHI@Z",
+      "orig_size": 24,
+      "compiled_size": 24,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005086C0": {
+      "va": "0x005086C0",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountDaresWithFlagBit@ProfileProgression@@QBEHI@Z",
+      "orig_size": 24,
+      "compiled_size": 24,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00508700": {
+      "va": "0x00508700",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountChallengesWithFlagBits@ProfileProgression@@QBEHPBHH@Z",
+      "orig_size": 54,
+      "compiled_size": 54,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00508740": {
+      "va": "0x00508740",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountCollectablesWithFlagBit@ProfileProgression@@QBEHI@Z",
+      "orig_size": 24,
+      "compiled_size": 24,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00509270": {
       "va": "0x00509270",
       "file": "decomp/src/scoring/flow_states_scoring.cpp",
@@ -9775,6 +9835,16 @@
       "symbol": "?SetPropsSmashed@ProfileStatisticsData@@QAEXI@Z",
       "orig_size": 10,
       "compiled_size": 10,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005096C0": {
+      "va": "0x005096C0",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?GetChallengeTimeStat@ProfileStatistics@@QBEMH@Z",
+      "orig_size": 55,
+      "compiled_size": 55,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -9869,6 +9939,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00509D60": {
+      "va": "0x00509D60",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?GetTotalMissionsCompleted@ProfileStatistics@@QBEHXZ",
+      "orig_size": 32,
+      "compiled_size": 32,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00509E20": {
+      "va": "0x00509E20",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?CountRecordedVehicles@ProfileStatistics@@QBEHXZ",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00509E80": {
       "va": "0x00509E80",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
@@ -9899,6 +9989,96 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0050A2B0": {
+      "va": "0x0050A2B0",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?ClearChallengeSyncBit@ProfileStatistics@@QAEXI@Z",
+      "orig_size": 35,
+      "compiled_size": 35,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050A400": {
+      "va": "0x0050A400",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?FindOrInsert@ProfileAchievementTable@@QAEPAUProfileAchievementEntry@@H@Z",
+      "orig_size": 56,
+      "compiled_size": 56,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050A440": {
+      "va": "0x0050A440",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?IsAchievementUnlocked@ProfileStatistics@@QBE_NH@Z",
+      "orig_size": 41,
+      "compiled_size": 41,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050A470": {
+      "va": "0x0050A470",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?RecordAchievementUnlocked@ProfileStatistics@@QAEXHH@Z",
+      "orig_size": 26,
+      "compiled_size": 26,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050A720": {
+      "va": "0x0050A720",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?HasEntry2558FlagA@ProfileStatistics@@QBE_NH@Z",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050AC60": {
+      "va": "0x0050AC60",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?SetDistanceTravelled@ProfileStatistics@@QAEXM@Z",
+      "orig_size": 51,
+      "compiled_size": 51,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050ACA0": {
+      "va": "0x0050ACA0",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?SetDistanceTravelledAlt@ProfileStatistics@@QAEXM@Z",
+      "orig_size": 51,
+      "compiled_size": 51,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050AEF0": {
+      "va": "0x0050AEF0",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?SetWillpowerSpent@ProfileStatistics@@QAEXH@Z",
+      "orig_size": 54,
+      "compiled_size": 54,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050AF30": {
+      "va": "0x0050AF30",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "?SetNumZaps@ProfileStatistics@@QAEXI@Z",
+      "orig_size": 47,
+      "compiled_size": 47,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0050AF60": {
       "va": "0x0050AF60",
       "file": "decomp/src/scoring/flow_states_scoring.cpp",
@@ -9915,6 +10095,16 @@
       "symbol": "?Reset@ProfileTelemetry@@QAEXXZ",
       "orig_size": 85,
       "compiled_size": 85,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0050B040": {
+      "va": "0x0050B040",
+      "file": "decomp/src/profile/profile_ext.cpp",
+      "symbol": "??0ProfileSection6@@QAE@XZ",
+      "orig_size": 33,
+      "compiled_size": 33,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -17059,6 +17249,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00598490": {
+      "va": "0x00598490",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?AmbientPathEntry_FillRange@@YAXPBUAmbientPathEntry@@PAU1@1@Z",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00598AF0": {
+      "va": "0x00598AF0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?FindUidIndex@SpolUidTable32@@QAEIII@Z",
+      "orig_size": 59,
+      "compiled_size": 59,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00599000": {
       "va": "0x00599000",
       "file": "decomp/src/common/core_utils_leaves.cpp",
@@ -17105,6 +17315,26 @@
       "symbol": "??0ShiftGridJob@@QAE@XZ",
       "orig_size": 22,
       "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00599DC0": {
+      "va": "0x00599DC0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?Find@ShiftGridResourceMap@@QAEPAUShiftGridGrilPair@@H@Z",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00599F50": {
+      "va": "0x00599F50",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?AppendActivePollTask@ShiftGridResourceMap@@QAEXPAVShiftGridTask@@@Z",
+      "orig_size": 32,
+      "compiled_size": 32,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -17349,12 +17579,52 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0059B150": {
+      "va": "0x0059B150",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?IsInRequestQueue@GuiSpooler@@QBE_NF@Z",
+      "orig_size": 46,
+      "compiled_size": 46,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0059B180": {
+      "va": "0x0059B180",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?IsInLoadedList@GuiSpooler@@QBE_NF@Z",
+      "orig_size": 46,
+      "compiled_size": 46,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0059B1B0": {
+      "va": "0x0059B1B0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?IsInReleaseQueue@GuiSpooler@@QBE_NF@Z",
+      "orig_size": 46,
+      "compiled_size": 46,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0059B5A0": {
       "va": "0x0059B5A0",
       "file": "decomp/src/world/spool_package_capacity.cpp",
       "symbol": "?FindUid@SpolList@@QAEIII@Z",
       "orig_size": 59,
       "compiled_size": 59,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0059B5E0": {
+      "va": "0x0059B5E0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?PopFront@?$VehicleFixedPoolList12@G$0CA@@@QAEXXZ",
+      "orig_size": 38,
+      "compiled_size": 38,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -17679,6 +17949,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0059DFD0": {
+      "va": "0x0059DFD0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?PushBack@PtrVec64@@QAEXABQAX@Z",
+      "orig_size": 30,
+      "compiled_size": 30,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0059F1C0": {
       "va": "0x0059F1C0",
       "file": "decomp/src/common/lua_cb_race_infra_leaves.cpp",
@@ -17769,6 +18049,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0059F830": {
+      "va": "0x0059F830",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?SpoolCentreSlotArray_FillCopy@@YAXPBUSpoolCentreSlot@@PAU1@1@Z",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A0A60": {
+      "va": "0x005A0A60",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?IsIdleOrReady@SpoolPackageFull@@QBE_NXZ",
+      "orig_size": 29,
+      "compiled_size": 29,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x005A0A80": {
       "va": "0x005A0A80",
       "file": "decomp/src/world/world_small_leaves.cpp",
@@ -17799,12 +18099,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x005A0C90": {
+      "va": "0x005A0C90",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?PopFreeSlot@SpoolPackageFull@@QAE?AUSceneModelHandle@@GH@Z",
+      "orig_size": 62,
+      "compiled_size": 62,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x005A0CD0": {
       "va": "0x005A0CD0",
       "file": "decomp/src/world/spool_package_capacity.cpp",
       "symbol": "?GetFreeSlotCount@SpoolPackageSlot@@QBEIH@Z",
       "orig_size": 20,
       "compiled_size": 20,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A0EF0": {
+      "va": "0x005A0EF0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?FindEvictionSwapByVictim@SpoolPackageFull@@QBEPBUSpoolEvictionLink@@GF@Z",
+      "orig_size": 37,
+      "compiled_size": 37,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -17889,6 +18209,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x005A31A0": {
+      "va": "0x005A31A0",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?AddSpoolCentre@ShiftTerrainManager@@QAEXPAUSpoolCentrePos@@_N@Z",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A5370": {
+      "va": "0x005A5370",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?EraseAt@FixedPtrVector256@@QAE?AUIterator@1@U21@@Z",
+      "orig_size": 57,
+      "compiled_size": 57,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x005A56A0": {
       "va": "0x005A56A0",
       "file": "decomp/src/common/core_utils_leaves.cpp",
@@ -17929,12 +18269,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x005A6440": {
+      "va": "0x005A6440",
+      "file": "decomp/src/vehicle/traffic_spooler_leaves.cpp",
+      "symbol": "?IncrementPendingRequest@TrafficSpooler@@QAE_NH@Z",
+      "orig_size": 51,
+      "compiled_size": 51,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x005A6480": {
       "va": "0x005A6480",
       "file": "decomp/src/vehicle/traffic_spooler_leaves.cpp",
       "symbol": "?CountNetPendingDelta@TrafficSpooler@@QAEHXZ",
       "orig_size": 65,
       "compiled_size": 65,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A6810": {
+      "va": "0x005A6810",
+      "file": "decomp/src/vehicle/traffic_spooler_leaves.cpp",
+      "symbol": "?IncrementRetainedRef@TrafficSpooler@@QAE_NH@Z",
+      "orig_size": 55,
+      "compiled_size": 55,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -17959,12 +18319,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x005A7EB0": {
+      "va": "0x005A7EB0",
+      "file": "decomp/src/vehicle/traffic_spooler_leaves.cpp",
+      "symbol": "?TrafficListenerList_ForEach@@YA?AUTrafficListenerCallback@@U?$PoolListIter@PAVITrafficSpoolerListener@@@@0U1@@Z",
+      "orig_size": 56,
+      "compiled_size": 56,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x005A7F20": {
       "va": "0x005A7F20",
       "file": "decomp/src/vehicle/vehicle_spec_vsct.cpp",
       "symbol": "??0VehicleLodSlot@@QAE@XZ",
       "orig_size": 57,
       "compiled_size": 57,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A7F70": {
+      "va": "0x005A7F70",
+      "file": "decomp/src/vehicle/traffic_spooler_leaves.cpp",
+      "symbol": "?Reset@VehicleLodSlot@@QAEXXZ",
+      "orig_size": 61,
+      "compiled_size": 61,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -17985,6 +18365,16 @@
       "symbol": "?RequestModel@VehicleLodSlot@@QAEXH@Z",
       "orig_size": 42,
       "compiled_size": 42,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A7FF0": {
+      "va": "0x005A7FF0",
+      "file": "decomp/src/vehicle/traffic_spooler_leaves.cpp",
+      "symbol": "?CancelModel@VehicleLodSlot@@QAEXH@Z",
+      "orig_size": 57,
+      "compiled_size": 57,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -18105,6 +18495,16 @@
       "symbol": "?UnlockAll@VehicleLodSpooler@@QAEXXZ",
       "orig_size": 28,
       "compiled_size": 28,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x005A8820": {
+      "va": "0x005A8820",
+      "file": "decomp/src/world/world_small_leaves.cpp",
+      "symbol": "?GetViewportHandle@SceneViewportLayerFull@@QBE?AUViewportHandle@@XZ",
+      "orig_size": 12,
+      "compiled_size": 12,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -21792,7 +22192,7 @@
     "0x0066E8A0": {
       "va": "0x0066E8A0",
       "file": "decomp/src/lua/lua_spawn_routes_modules.cpp",
-      "symbol": "?InitMetadata@TrafficSpoolerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@TrafficSpoolerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 152,
       "compiled_size": 152,
       "exact": true,
@@ -21832,7 +22232,7 @@
     "0x0066EEF0": {
       "va": "0x0066EEF0",
       "file": "decomp/src/lua/lua_spawn_routes_modules.cpp",
-      "symbol": "?InitMetadata@VehicleLodSpoolerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@VehicleLodSpoolerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 160,
       "compiled_size": 160,
       "exact": true,
@@ -22062,7 +22462,7 @@
     "0x00673F20": {
       "va": "0x00673F20",
       "file": "decomp/src/lua/lua_spawn_routes_modules.cpp",
-      "symbol": "?InitMetadata@RouteArrowsManagerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@RouteArrowsManagerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 176,
       "compiled_size": 176,
       "exact": true,
@@ -22092,7 +22492,7 @@
     "0x00675100": {
       "va": "0x00675100",
       "file": "decomp/src/lua/lua_spawn_routes_modules.cpp",
-      "symbol": "?InitMetadata@IntelligentCameraLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@IntelligentCameraLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 152,
       "compiled_size": 152,
       "exact": true,
@@ -22132,7 +22532,7 @@
     "0x00675590": {
       "va": "0x00675590",
       "file": "decomp/src/lua/lua_spawn_routes_modules.cpp",
-      "symbol": "?InitMetadata@ChaseManagerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@ChaseManagerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 160,
       "compiled_size": 160,
       "exact": true,
@@ -22252,7 +22652,7 @@
     "0x006762B0": {
       "va": "0x006762B0",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
-      "symbol": "?InitMetadata@OnlineRaceManagerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@OnlineRaceManagerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 176,
       "compiled_size": 176,
       "exact": true,
@@ -22432,7 +22832,7 @@
     "0x00677790": {
       "va": "0x00677790",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
-      "symbol": "?InitMetadata@RaceManagerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@RaceManagerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 176,
       "compiled_size": 176,
       "exact": true,
@@ -22502,7 +22902,7 @@
     "0x006784C0": {
       "va": "0x006784C0",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
-      "symbol": "?InitMetadata@AtlasLuaModuleBase@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@AtlasLuaModuleBaseBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 202,
       "compiled_size": 202,
       "exact": true,
@@ -22572,7 +22972,7 @@
     "0x0067C630": {
       "va": "0x0067C630",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
-      "symbol": "?InitMetadata@ProfileSettingsLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@ProfileSettingsLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 168,
       "compiled_size": 168,
       "exact": true,
@@ -22612,7 +23012,7 @@
     "0x0067CC60": {
       "va": "0x0067CC60",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
-      "symbol": "?InitMetadata@DemoLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@DemoLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 160,
       "compiled_size": 160,
       "exact": true,
@@ -22622,7 +23022,7 @@
     "0x0067D330": {
       "va": "0x0067D330",
       "file": "decomp/src/lua/lua_race_atlas_modules.cpp",
-      "symbol": "?InitMetadata@InterestingVehicleManagerLuaModule@@UAEXPAUlua_State@@@Z",
+      "symbol": "?InitMetadata@InterestingVehicleManagerLuaModuleBinding@@UAEXPAUlua_State@@@Z",
       "orig_size": 160,
       "compiled_size": 160,
       "exact": true,
@@ -23159,6 +23559,86 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0068D370": {
+      "va": "0x0068D370",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "?AccumulateDamage@SNVDamageEventComponent@@QAEXMI@Z",
+      "orig_size": 26,
+      "compiled_size": 26,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0068D3B0": {
+      "va": "0x0068D3B0",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "?GetPacketByteSize@SNVDamageEventComponent@@SAHPBXH@Z",
+      "orig_size": 15,
+      "compiled_size": 15,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0068D3C0": {
+      "va": "0x0068D3C0",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "??0SNVDamageEventComponent@@QAE@XZ",
+      "orig_size": 44,
+      "compiled_size": 44,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0068DB80": {
+      "va": "0x0068DB80",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "?FindByGameVehicle@SNVEventSyncComponentMgr@@QAE?AU?$ObjectHandle@VSNVDamageEventComponent@@@dsf@@PBVGameVehicle@@@Z",
+      "orig_size": 57,
+      "compiled_size": 57,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0068DC60": {
+      "va": "0x0068DC60",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "??1SNVEventSyncComponentMgr@@QAE@XZ",
+      "orig_size": 32,
+      "compiled_size": 32,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0068DDD0": {
+      "va": "0x0068DDD0",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "?GetKinematicState@SNVTransformSyncComponent@@QBE?AU?$ObjectHandle@X@dsf@@XZ",
+      "orig_size": 15,
+      "compiled_size": 15,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0068DE00": {
+      "va": "0x0068DE00",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "?ClampPacketTimestamp@SNVTransformSyncComponent@@QBEII@Z",
+      "orig_size": 46,
+      "compiled_size": 46,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00694720": {
+      "va": "0x00694720",
+      "file": "decomp/src/network/snv_mgr_leaves.cpp",
+      "symbol": "?SNVQuantizedDelta_ExceedsDeadzone@@YA_NGG@Z",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00697C80": {
       "va": "0x00697C80",
       "file": "decomp/src/audio/audio_small_leaves.cpp",
@@ -23269,6 +23749,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x006999A0": {
+      "va": "0x006999A0",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?GetRenderCallback@RenderViewport@@QBE?AU?$ObjectHandle@UViewportPassCallback@@@dsf@@XZ",
+      "orig_size": 12,
+      "compiled_size": 12,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00699D30": {
       "va": "0x00699D30",
       "file": "decomp/src/render/graphics_manager_core.cpp",
@@ -23359,6 +23849,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x006A51B0": {
+      "va": "0x006A51B0",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?RegisterTextureParamSlot@RenderQueueTextureParamRegistry@@QAEXPB_K@Z",
+      "orig_size": 53,
+      "compiled_size": 53,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x006A5AC0": {
       "va": "0x006A5AC0",
       "file": "decomp/src/render/render_small_leaves.cpp",
@@ -23395,6 +23895,16 @@
       "symbol": "?Copy6Planes@ShadowPolyhedron@@QBEXPAUVec4f@@@Z",
       "orig_size": 221,
       "compiled_size": 221,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x006AE140": {
+      "va": "0x006AE140",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?ClearWrappers@DecalCompositeProvider@@QAEXXZ",
+      "orig_size": 28,
+      "compiled_size": 28,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -23559,12 +24069,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x006B62B0": {
+      "va": "0x006B62B0",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?TestSingle@ShiftAvailabilityMask@@QBEIPBI@Z",
+      "orig_size": 29,
+      "compiled_size": 29,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x006B6BE0": {
       "va": "0x006B6BE0",
       "file": "decomp/src/render/render_small_leaves.cpp",
       "symbol": "?BindSubmissionStreamPointers@ShiftSubmissionStorage@@QAEXXZ",
       "orig_size": 67,
       "compiled_size": 67,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x006B6C70": {
+      "va": "0x006B6C70",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?AcquireSectorState@ShiftRequestManager@@QAEPAUShiftSectorRenderState@@XZ",
+      "orig_size": 42,
+      "compiled_size": 42,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -23579,12 +24109,42 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x006B9800": {
+      "va": "0x006B9800",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?ArrayFill_Mat44f@@YAXPBUMat44f@@PAU1@1@Z",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x006B9880": {
       "va": "0x006B9880",
       "file": "decomp/src/render/render_small_leaves.cpp",
       "symbol": "?Resize@FixedByteVector1000@@QAEXIPBE@Z",
       "orig_size": 79,
       "compiled_size": 79,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x006B9D70": {
+      "va": "0x006B9D70",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?SetFlag@ShiftCallbackFlagSlotA@@QAEXEH@Z",
+      "orig_size": 15,
+      "compiled_size": 15,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x006B9DD0": {
+      "va": "0x006B9DD0",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?SetFlag@ShiftCallbackFlagSlotB@@QAEXEH@Z",
+      "orig_size": 15,
+      "compiled_size": 15,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -23639,6 +24199,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x006BCA70": {
+      "va": "0x006BCA70",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?WorldLightmap_GetDefaultIntensityPair@@YA?AULightmapIntensityPair@@XZ",
+      "orig_size": 41,
+      "compiled_size": 41,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x006BDCA0": {
       "va": "0x006BDCA0",
       "file": "decomp/src/render/graphics_resource_mgr.cpp",
@@ -23659,12 +24229,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x006BDED0": {
+      "va": "0x006BDED0",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?SetDebugFlag@LightmapVolumeManager@@QAEXE@Z",
+      "orig_size": 13,
+      "compiled_size": 13,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x006BE930": {
       "va": "0x006BE930",
       "file": "decomp/src/common/mat4_identity_leaf.cpp",
       "symbol": "?Mat4_ExtractQuaternion@@YA?AUVec4f@@ABUMat44f@@@Z",
       "orig_size": 115,
       "compiled_size": 115,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x006BEA60": {
+      "va": "0x006BEA60",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?ArrayFill_Uint64@@YAXPB_KPA_K1@Z",
+      "orig_size": 40,
+      "compiled_size": 40,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -24932,7 +25522,7 @@
     "0x006C9320": {
       "va": "0x006C9320",
       "file": "decomp/src/ui/mmdk_menu_controller.cpp",
-      "symbol": "?ReturnZeroFloat@MmDkCResFont@@UAEMI@Z",
+      "symbol": "?ReturnZeroFloat@MmDkCResFont@@QAEMI@Z",
       "orig_size": 5,
       "compiled_size": 5,
       "exact": true,
@@ -31339,6 +31929,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x007379D0": {
+      "va": "0x007379D0",
+      "file": "decomp/src/replay/replay_system.cpp",
+      "symbol": "?IsAnyClientSpooling@ReplaySystem@@QAE_NXZ",
+      "orig_size": 62,
+      "compiled_size": 62,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00737A10": {
+      "va": "0x00737A10",
+      "file": "decomp/src/replay/replay_system.cpp",
+      "symbol": "?IsAnyClientPending@ReplaySystem@@QAE_NXZ",
+      "orig_size": 62,
+      "compiled_size": 62,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00737BD0": {
       "va": "0x00737BD0",
       "file": "decomp/src/replay/replay_system_leaves.cpp",
@@ -33462,7 +34072,7 @@
     "0x0074BEF0": {
       "va": "0x0074BEF0",
       "file": "decomp/src/replay/replay_game_state.cpp",
-      "symbol": "?GetTrafficSpoolerTracker@ReplaySystemTail@@QAEPAUReplayTrafficSpoolerTracker@@XZ",
+      "symbol": "?GetTrafficSpoolerTracker@ReplaySystemTail@@QAEPAVReplayTrafficSpoolerProxy@@XZ",
       "orig_size": 7,
       "compiled_size": 7,
       "exact": true,
@@ -38742,7 +39352,7 @@
     "0x007A0F70": {
       "va": "0x007A0F70",
       "file": "decomp/src/network/network_event_sno.cpp",
-      "symbol": "?GetPosition@TrafficEventNetObj@@QBE?AUVec4f@@XZ",
+      "symbol": "?GetPosition@TrafficEventNetObj@@UBE?AUVec4f@@XZ",
       "orig_size": 201,
       "compiled_size": 201,
       "exact": true,
@@ -50229,6 +50839,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00831610": {
+      "va": "0x00831610",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "?SetMenuSelectionState@PartyBusManager@@QAEXII@Z",
+      "orig_size": 13,
+      "compiled_size": 13,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00831630": {
       "va": "0x00831630",
       "file": "decomp/src/network/party_bus_manager.cpp",
@@ -50639,6 +51259,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00837720": {
+      "va": "0x00837720",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "??0SaveDevicePromptConfig@@QAE@PBD000I@Z",
+      "orig_size": 39,
+      "compiled_size": 39,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00837A50": {
       "va": "0x00837A50",
       "file": "decomp/src/profile/profile_device_task.cpp",
@@ -50699,12 +51329,52 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0083AAA0": {
+      "va": "0x0083AAA0",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "?MapSubCategoryToId_4A@CompetitiveImageSpooler@@QAEIH@Z",
+      "orig_size": 47,
+      "compiled_size": 47,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0083AAD0": {
+      "va": "0x0083AAD0",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "?MapSubCategoryToId_6@CompetitiveImageSpooler@@QAEIH@Z",
+      "orig_size": 63,
+      "compiled_size": 63,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0083AB10": {
+      "va": "0x0083AB10",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "?MapSubCategoryToId_4B@CompetitiveImageSpooler@@QAEIH@Z",
+      "orig_size": 47,
+      "compiled_size": 47,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0083B170": {
       "va": "0x0083B170",
       "file": "decomp/src/common/lua_cb_race_infra_leaves.cpp",
       "symbol": "?AllocNode@BlockedLanePool144@@QAEPAU?$IntrusiveNode@UBlockedLaneEntry@@@@ABUBlockedLaneEntry@@@Z",
       "orig_size": 89,
       "compiled_size": 89,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0083B2E0": {
+      "va": "0x0083B2E0",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "?ClearSecondarySlot@OnlineVehicleSmallImageSpooler@@QAEXH@Z",
+      "orig_size": 18,
+      "compiled_size": 18,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -50755,6 +51425,16 @@
       "symbol": "?FindBoardByHash@EvidenceBoardDatabase@@QAEHI@Z",
       "orig_size": 88,
       "compiled_size": 88,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00840260": {
+      "va": "0x00840260",
+      "file": "decomp/src/network/party_bus_manager.cpp",
+      "symbol": "?ColorRGBA_NotEqual@@YA_NABUColorRGBA@@0@Z",
+      "orig_size": 65,
+      "compiled_size": 65,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -52049,6 +52729,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0084D820": {
+      "va": "0x0084D820",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?ScalarDeletingDtor@CAkFilePackage@@QAEPAV1@I@Z",
+      "orig_size": 39,
+      "compiled_size": 39,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0084D880": {
       "va": "0x0084D880",
       "file": "decomp/src/audio/audio_manager.cpp",
@@ -52065,6 +52755,26 @@
       "symbol": "?ToLower@StringMap@CAkFilePackageLUT@@SAXPA_W@Z",
       "orig_size": 68,
       "compiled_size": 68,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0084DBC0": {
+      "va": "0x0084DBC0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "??1CAkDefaultIOHookBlocking@@UAE@XZ",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0084DFA0": {
+      "va": "0x0084DFA0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?ScalarDeletingDtor@CAkDefaultIOHookBlocking@@QAEPAV1@I@Z",
+      "orig_size": 65,
+      "compiled_size": 65,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -52375,6 +53085,16 @@
       "symbol": "?SetSyntheticKeyState@InputManager@@QAEXHIM@Z",
       "orig_size": 31,
       "compiled_size": 31,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008522A0": {
+      "va": "0x008522A0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?ResetFromIni@ForceFeedbackMgr@@QAEXXZ",
+      "orig_size": 52,
+      "compiled_size": 52,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -52759,6 +53479,66 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00857370": {
+      "va": "0x00857370",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?FileLayer_Open@@YAHPBDH@Z",
+      "orig_size": 60,
+      "compiled_size": 60,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008573B0": {
+      "va": "0x008573B0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?FileLayer_Read@@YAXHPAXI@Z",
+      "orig_size": 70,
+      "compiled_size": 70,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00857450": {
+      "va": "0x00857450",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?FileLayer_GetSize@@YAIH@Z",
+      "orig_size": 62,
+      "compiled_size": 62,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008574E0": {
+      "va": "0x008574E0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?FileLayer_IsBusy@@YAEH@Z",
+      "orig_size": 81,
+      "compiled_size": 81,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00857540": {
+      "va": "0x00857540",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?FileLayer_IsHandleInvalid@@YA_NH@Z",
+      "orig_size": 66,
+      "compiled_size": 66,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008575D0": {
+      "va": "0x008575D0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?FileLayer_Close@@YAXH@Z",
+      "orig_size": 71,
+      "compiled_size": 71,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00857850": {
       "va": "0x00857850",
       "file": "decomp/src/world/world_small_leaves.cpp",
@@ -52905,6 +53685,16 @@
       "symbol": "?DecompressChunk@LzDict12Decoder@@QAEHPBEIPAEPAHE@Z",
       "orig_size": 481,
       "compiled_size": 481,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0085A8B0": {
+      "va": "0x0085A8B0",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?AsyncSpoolJobManager_FlushAll@@YAXXZ",
+      "orig_size": 63,
+      "compiled_size": 63,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53079,12 +53869,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0085D770": {
+      "va": "0x0085D770",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?ScalarDeletingDtor@ApplicationBase@@QAEPAV1@I@Z",
+      "orig_size": 30,
+      "compiled_size": 30,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0085D9B0": {
       "va": "0x0085D9B0",
       "file": "decomp/src/core/core_input_scheduler_leaves.cpp",
       "symbol": "?UnregisterTask@FrameScheduler@@QAEXPAVFrameSchedulerTaskBase@@@Z",
       "orig_size": 38,
       "compiled_size": 38,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0085DA60": {
+      "va": "0x0085DA60",
+      "file": "decomp/src/core/file_layer_io.cpp",
+      "symbol": "?ScalarDeletingDtor@Win32Application@@QAEPAV1@I@Z",
+      "orig_size": 36,
+      "compiled_size": 36,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53219,6 +54029,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00861880": {
+      "va": "0x00861880",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?Init@InputActionMap@@QAEXII@Z",
+      "orig_size": 75,
+      "compiled_size": 75,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008619A0": {
+      "va": "0x008619A0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?BindDigitalAction@InputActionMapExt@@QAEXUDigitalEvalHandle@@H@Z",
+      "orig_size": 53,
+      "compiled_size": 53,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00861C90": {
       "va": "0x00861C90",
       "file": "decomp/src/zap/zap_input_controller.cpp",
@@ -53229,12 +54059,62 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00861D10": {
+      "va": "0x00861D10",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?BindEngineServiceSlot@InputActionMapExt@@QAEXH@Z",
+      "orig_size": 56,
+      "compiled_size": 56,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00862220": {
+      "va": "0x00862220",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "??0InputButtonBinding@@QAE@HI@Z",
+      "orig_size": 59,
+      "compiled_size": 59,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00862260": {
+      "va": "0x00862260",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "??0InputAxisBinding@@QAE@HI@Z",
+      "orig_size": 59,
+      "compiled_size": 59,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00862790": {
       "va": "0x00862790",
       "file": "decomp/src/profile/input_control_sets.cpp",
       "symbol": "?GetRowCount@ControlRemapper@@QBEIXZ",
       "orig_size": 11,
       "compiled_size": 11,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008627D0": {
+      "va": "0x008627D0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?GetAssignedButton@ControlRemapperExt@@QBEPBDHI@Z",
+      "orig_size": 70,
+      "compiled_size": 70,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00862820": {
+      "va": "0x00862820",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?GetAssignedButtonIcon@ControlRemapperExt@@QBEIHI@Z",
+      "orig_size": 67,
+      "compiled_size": 67,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53275,6 +54155,36 @@
       "symbol": "?MarkRemapCompleted@ControlRemapper@@QAEXXZ",
       "orig_size": 5,
       "compiled_size": 5,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00862E30": {
+      "va": "0x00862E30",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?UpdateAll@InputControlMap@@QAEXXZ",
+      "orig_size": 77,
+      "compiled_size": 77,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00862E80": {
+      "va": "0x00862E80",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?LatchAllActive@InputControlMap@@QAEXXZ",
+      "orig_size": 77,
+      "compiled_size": 77,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00862ED0": {
+      "va": "0x00862ED0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?SetAllEnabled@InputControlMap@@QAEXE@Z",
+      "orig_size": 65,
+      "compiled_size": 65,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53325,6 +54235,26 @@
       "symbol": "?InputControlDesc_Skip@@YAXPAPBE@Z",
       "orig_size": 36,
       "compiled_size": 36,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00863450": {
+      "va": "0x00863450",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?Update@InputControlSlotOps@@QAEXPAPBEI@Z",
+      "orig_size": 63,
+      "compiled_size": 63,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00863490": {
+      "va": "0x00863490",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?LatchIfActive@InputControlSlotOps@@QAEXPAPBEI@Z",
+      "orig_size": 46,
+      "compiled_size": 46,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53415,6 +54345,16 @@
       "symbol": "??0LaggedFibRng@@QAE@XZ",
       "orig_size": 13,
       "compiled_size": 13,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00866710": {
+      "va": "0x00866710",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?Stop@ShiftRenderService@@QAEXPAX@Z",
+      "orig_size": 58,
+      "compiled_size": 58,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53609,6 +54549,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00869990": {
+      "va": "0x00869990",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?ObjectPoolTable_Create@@YAPAUObjectPoolSlot@@XZ",
+      "orig_size": 127,
+      "compiled_size": 127,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00869A90": {
       "va": "0x00869A90",
       "file": "decomp/src/common/core_utils_leaves.cpp",
@@ -53659,6 +54609,46 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00869D50": {
+      "va": "0x00869D50",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?ObjectPool_Alloc@@YAPAXH@Z",
+      "orig_size": 67,
+      "compiled_size": 67,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00869DA0": {
+      "va": "0x00869DA0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?ClassFactory_FreeObject@@YAXIPAX@Z",
+      "orig_size": 69,
+      "compiled_size": 69,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00869DF0": {
+      "va": "0x00869DF0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?ObjectPool_Destroy@@YAXH@Z",
+      "orig_size": 63,
+      "compiled_size": 63,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00869E30": {
+      "va": "0x00869E30",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?ClassFactory_ClassOf@@YAIPAX@Z",
+      "orig_size": 72,
+      "compiled_size": 72,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0086A280": {
       "va": "0x0086A280",
       "file": "decomp/src/common/core_utils_leaves.cpp",
@@ -53685,6 +54675,46 @@
       "symbol": "?ClassFactory_GetClassInfo@@YAPBDI@Z",
       "orig_size": 6,
       "compiled_size": 6,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086A4C0": {
+      "va": "0x0086A4C0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?ClassFactory_CreateService@@YA?AUClassFactoryHandle@@I@Z",
+      "orig_size": 43,
+      "compiled_size": 43,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086A760": {
+      "va": "0x0086A760",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?Shutdown@ErrorService@@QAEXXZ",
+      "orig_size": 71,
+      "compiled_size": 71,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086A7B0": {
+      "va": "0x0086A7B0",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "??1ErrorService@@QAE@XZ",
+      "orig_size": 77,
+      "compiled_size": 77,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086A800": {
+      "va": "0x0086A800",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?InitDefault@ErrorService@@QAEXXZ",
+      "orig_size": 75,
+      "compiled_size": 75,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -53959,6 +54989,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0086B420": {
+      "va": "0x0086B420",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?FindBySpid@VehicleProviderEF@@QAEPAXH@Z",
+      "orig_size": 75,
+      "compiled_size": 75,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086B4A0": {
+      "va": "0x0086B4A0",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "??0VehicleProviderEF@@QAE@XZ",
+      "orig_size": 95,
+      "compiled_size": 95,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0086B6B0": {
       "va": "0x0086B6B0",
       "file": "decomp/src/vehicle/vehicle_containers_leaves.cpp",
@@ -53969,12 +55019,52 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0086B980": {
+      "va": "0x0086B980",
+      "file": "decomp/src/common/input_factory_leaves.cpp",
+      "symbol": "?IsModelAvailable@VehicleSpecManager@@QAEHH@Z",
+      "orig_size": 83,
+      "compiled_size": 83,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086BCF0": {
+      "va": "0x0086BCF0",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?LoadResource@VehicleSpecManager@@QAEXPBUVehicleSpecResourceInfo@@@Z",
+      "orig_size": 70,
+      "compiled_size": 70,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0086BDC0": {
       "va": "0x0086BDC0",
       "file": "decomp/src/common/core_flow_cutscene_leaves.cpp",
       "symbol": "?EqualRange@VehicleSpecIndex@@QAEPAURange@?$SortedRecordIndex@H$0EEE@@@PAU23@PBH@Z",
       "orig_size": 73,
       "compiled_size": 73,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086BE90": {
+      "va": "0x0086BE90",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?Erase@VehicleSpecIndexOps@@QAEHPBH@Z",
+      "orig_size": 76,
+      "compiled_size": 76,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0086C340": {
+      "va": "0x0086C340",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "??0VehicleProviderED@@QAE@XZ",
+      "orig_size": 95,
+      "compiled_size": 95,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -54042,7 +55132,7 @@
     "0x0086CC00": {
       "va": "0x0086CC00",
       "file": "decomp/src/vehicle/vehicle_spec_vsct.cpp",
-      "symbol": "?LoadTable@GwldChunk@@QAEXPAUChunkReader@@I@Z",
+      "symbol": "?LoadTable@GwldChunk@@QAEXPAVChunkReader@@I@Z",
       "orig_size": 165,
       "compiled_size": 165,
       "exact": true,
@@ -54545,6 +55635,16 @@
       "symbol": "?ImaAdpcm_DecodeStreamChunk_Dup@@YAXPAPBCPAUImaAdpcmDecodeState@@PAF@Z",
       "orig_size": 420,
       "compiled_size": 420,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00888A10": {
+      "va": "0x00888A10",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?VehicleSpecAllocator_GetOrCreate@@YAXXZ",
+      "orig_size": 87,
+      "compiled_size": 87,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -56089,6 +57189,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008C1B70": {
+      "va": "0x008C1B70",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?CopyThunk@VehicleWheelContact@@QAEAAU1@ABU1@@Z",
+      "orig_size": 19,
+      "compiled_size": 19,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008C2400": {
       "va": "0x008C2400",
       "file": "decomp/src/vehicle/vehicle_small_leaves.cpp",
@@ -56219,6 +57329,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008C4860": {
+      "va": "0x008C4860",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?ReleaseLuaRef@VehicleDeletionCallbackNode@@QAEXXZ",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C48E0": {
+      "va": "0x008C48E0",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?InitPool@VehicleDeletionCallbackMap@@QAEXXZ",
+      "orig_size": 27,
+      "compiled_size": 27,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008C4900": {
       "va": "0x008C4900",
       "file": "decomp/src/vehicle/game_vehicle_core.cpp",
@@ -56269,6 +57399,36 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008C4F00": {
+      "va": "0x008C4F00",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?VehicleDeletionCallbackNode_DestroyByPtr@@YAXPAPAUVehicleDeletionCallbackNode@@@Z",
+      "orig_size": 19,
+      "compiled_size": 19,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C4F80": {
+      "va": "0x008C4F80",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?FindVehicleSimAnchor@GameVehicleManager@@QAE?AUVehicleSimAnchorHandle@@UPodVehicleHandle@@@Z",
+      "orig_size": 28,
+      "compiled_size": 28,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C4FA0": {
+      "va": "0x008C4FA0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?AddDefaultVehicleSimAnchor@GameVehicleManager@@QAEXUPodVehicleHandle@@H@Z",
+      "orig_size": 56,
+      "compiled_size": 56,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008C5030": {
       "va": "0x008C5030",
       "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
@@ -56285,6 +57445,36 @@
       "symbol": "?HasDeletionListeners@GameVehicleManager@@QBE_NUVehicleHandle@@@Z",
       "orig_size": 19,
       "compiled_size": 19,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C5160": {
+      "va": "0x008C5160",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?DispatchDeletionListeners@GameVehicleManager@@QAEXUVehicleHandle@@@Z",
+      "orig_size": 19,
+      "compiled_size": 19,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C5970": {
+      "va": "0x008C5970",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?DispatchDynamicVehicleAsyncUpdate@GameVehicleManager@@QAEXXZ",
+      "orig_size": 44,
+      "compiled_size": 44,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C59A0": {
+      "va": "0x008C59A0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?FinishDynamicVehicleAsyncUpdate@GameVehicleManager@@QAEXXZ",
+      "orig_size": 41,
+      "compiled_size": 41,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -56415,6 +57605,26 @@
       "symbol": "?FindRoleOwner@GameVehicleManager@@QAE?AURoleOwnerHandle@@I@Z",
       "orig_size": 89,
       "compiled_size": 89,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C94A0": {
+      "va": "0x008C94A0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?StepAmbientAlertEffects@GameVehicleManager@@QAEXXZ",
+      "orig_size": 61,
+      "compiled_size": 61,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008C94E0": {
+      "va": "0x008C94E0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?StepAmbientPoolEffects@GameVehicleManager@@QAEXXZ",
+      "orig_size": 61,
+      "compiled_size": 61,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -56705,6 +57915,16 @@
       "symbol": "?UnregisterDeletionListeners@TrackedNearbyVehicleSet@@QAEXXZ",
       "orig_size": 47,
       "compiled_size": 47,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CCDF0": {
+      "va": "0x008CCDF0",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "??1TrackedNearbyVehicleSet@@UAE@XZ",
+      "orig_size": 22,
+      "compiled_size": 22,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -57099,6 +58319,36 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008CDEB0": {
+      "va": "0x008CDEB0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?StepCarrierBlendTimer@GameVehicle@@QAE_NXZ",
+      "orig_size": 46,
+      "compiled_size": 46,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CDEE0": {
+      "va": "0x008CDEE0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?SetControllingLocalPlayer@GameVehicle@@QAEXH@Z",
+      "orig_size": 52,
+      "compiled_size": 52,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CDF20": {
+      "va": "0x008CDF20",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?SetSecondaryControlFlag@GameVehicle@@QAEXH@Z",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008CDF50": {
       "va": "0x008CDF50",
       "file": "decomp/src/vehicle/game_vehicle_leaves_p2.cpp",
@@ -57119,6 +58369,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008CDFB0": {
+      "va": "0x008CDFB0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?HasAnyWheelInContact@GameVehicle@@QBE_NXZ",
+      "orig_size": 48,
+      "compiled_size": 48,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008CE010": {
       "va": "0x008CE010",
       "file": "decomp/src/vehicle/vehicle_1hop.cpp",
@@ -57129,12 +58389,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008CE040": {
+      "va": "0x008CE040",
+      "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
+      "symbol": "?EndClosePanelsForSimDemotion@GameVehicle@@QAEXXZ",
+      "orig_size": 26,
+      "compiled_size": 26,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008CE0F0": {
       "va": "0x008CE0F0",
       "file": "decomp/src/vehicle/game_vehicle_leaves_p2.cpp",
       "symbol": "?SetVisualLodHint@GameVehicle@@QAEXI@Z",
       "orig_size": 62,
       "compiled_size": 62,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CE130": {
+      "va": "0x008CE130",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?GetActiveRenderLodMask@GameVehicle@@QBEIXZ",
+      "orig_size": 42,
+      "compiled_size": 42,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -57229,6 +58509,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008CE390": {
+      "va": "0x008CE390",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?GetVehicleDynamics@GameVehicle@@QAE?AUMutableVehicleDynamicsHandle@@XZ",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008CE490": {
       "va": "0x008CE490",
       "file": "decomp/src/vehicle/game_vehicle_leaves.cpp",
@@ -57269,12 +58559,42 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008CE560": {
+      "va": "0x008CE560",
+      "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
+      "symbol": "?GetWheelsOnMovingBodyCount@GameVehicle@@QBEIXZ",
+      "orig_size": 23,
+      "compiled_size": 23,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CE590": {
+      "va": "0x008CE590",
+      "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
+      "symbol": "?GetWheelSurfaceTypes@GameVehicle@@QBE_NPAHI@Z",
+      "orig_size": 25,
+      "compiled_size": 25,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008CE5B0": {
       "va": "0x008CE5B0",
       "file": "decomp/src/vehicle/game_vehicle_core.cpp",
       "symbol": "?IsUpsideDownOrRolledOver@GameVehicle@@QBEHXZ",
       "orig_size": 121,
       "compiled_size": 121,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CE810": {
+      "va": "0x008CE810",
+      "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
+      "symbol": "?GetDamage@GameVehicle@@QBEMXZ",
+      "orig_size": 27,
+      "compiled_size": 27,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -57319,12 +58639,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008CEA40": {
+      "va": "0x008CEA40",
+      "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
+      "symbol": "?SetupInCarArms@GameVehicle@@QAEXXZ",
+      "orig_size": 26,
+      "compiled_size": 26,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008CEA80": {
       "va": "0x008CEA80",
       "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
       "symbol": "?TriggerNitroBurst@GameVehicle@@QAEXMMMMMMMMM@Z",
       "orig_size": 97,
       "compiled_size": 97,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CEB40": {
+      "va": "0x008CEB40",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?DetachWheelByIndex@GameVehicle@@QAEXHH@Z",
+      "orig_size": 51,
+      "compiled_size": 51,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -57443,6 +58783,16 @@
       "va": "0x008CEE30",
       "file": "decomp/src/vehicle/game_vehicle_leaves_p2.cpp",
       "symbol": "?GetSirenType@GameVehicle@@QBEHXZ",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008CEE80": {
+      "va": "0x008CEE80",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?FillAudioRecord@GameVehicle@@QBE_NPAX@Z",
       "orig_size": 49,
       "compiled_size": 49,
       "exact": true,
@@ -58809,6 +60159,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008DADD0": {
+      "va": "0x008DADD0",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?VehicleActorPool_Init@@YAXXZ",
+      "orig_size": 22,
+      "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008DADF0": {
+      "va": "0x008DADF0",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?VehicleActorPool_Shutdown@@YAXXZ",
+      "orig_size": 18,
+      "compiled_size": 18,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008DAFC0": {
       "va": "0x008DAFC0",
       "file": "decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp",
@@ -58889,6 +60259,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008DB150": {
+      "va": "0x008DB150",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?Detach@DynamicVehicleActorListener@@QAEXXZ",
+      "orig_size": 41,
+      "compiled_size": 41,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008DB1B0": {
       "va": "0x008DB1B0",
       "file": "decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp",
@@ -58935,6 +60315,46 @@
       "symbol": "?GetDamage@DynamicVehicleActor@@QBEMXZ",
       "orig_size": 8,
       "compiled_size": 8,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008DB310": {
+      "va": "0x008DB310",
+      "file": "decomp/src/vehicle/game_vehicle_core.cpp",
+      "symbol": "?SetDamage@DynamicVehicleActor@@QAEXM@Z",
+      "orig_size": 19,
+      "compiled_size": 19,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008DB330": {
+      "va": "0x008DB330",
+      "file": "decomp/src/vehicle/game_vehicle_core.cpp",
+      "symbol": "?GetAngularVelocity@DynamicVehicleActor@@QBE?AUVec4f@@XZ",
+      "orig_size": 20,
+      "compiled_size": 20,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008DB350": {
+      "va": "0x008DB350",
+      "file": "decomp/src/vehicle/game_vehicle_core.cpp",
+      "symbol": "?GetRawLinearAcceleration@DynamicVehicleActor@@QBE?AUVec4f@@XZ",
+      "orig_size": 26,
+      "compiled_size": 26,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008DB370": {
+      "va": "0x008DB370",
+      "file": "decomp/src/vehicle/game_vehicle_core.cpp",
+      "symbol": "?GetLinearAcceleration@DynamicVehicleActor@@QBE?AUVec4f@@XZ",
+      "orig_size": 26,
+      "compiled_size": 26,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -58989,6 +60409,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008DBBA0": {
+      "va": "0x008DBBA0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?RestoreNormalPhysics@DynamicVehicleActor@@QAE_NXZ",
+      "orig_size": 47,
+      "compiled_size": 47,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008DBC30": {
       "va": "0x008DBC30",
       "file": "decomp/src/vehicle/dynamic_vehicle_actor_leaves_p2.cpp",
@@ -59005,6 +60435,16 @@
       "symbol": "?GetWheelAudioDamageFlag@DynamicVehicleActor@@QBEEH@Z",
       "orig_size": 17,
       "compiled_size": 17,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008DC270": {
+      "va": "0x008DC270",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?SetAngularVelocity@DynamicVehicleActor@@QAEXUVec4f@@@Z",
+      "orig_size": 58,
+      "compiled_size": 58,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -59125,6 +60565,26 @@
       "symbol": "?NormalizedLengthInRange@Vec4RampOps@@QBEMMM@Z",
       "orig_size": 215,
       "compiled_size": 215,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008E4960": {
+      "va": "0x008E4960",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?CreateManualProxy@VehicleControlProxyPoolMgr@@QAE?AUManualControlProxyHandle@@XZ",
+      "orig_size": 47,
+      "compiled_size": 47,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008E4990": {
+      "va": "0x008E4990",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?CreateCarrierProxy@VehicleControlProxyPoolMgr@@QAE?AUCarrierControlProxyHandle@@XZ",
+      "orig_size": 47,
+      "compiled_size": 47,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -59269,6 +60729,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008E6030": {
+      "va": "0x008E6030",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?SetPartPresent@VehicleRenderDamageComponent@@QAEXI_N@Z",
+      "orig_size": 48,
+      "compiled_size": 48,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008E6060": {
       "va": "0x008E6060",
       "file": "decomp/src/vehicle/game_vehicle_ext.cpp",
@@ -59359,6 +60829,36 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008E6720": {
+      "va": "0x008E6720",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?Configure@VehicleLightSlot@@QAEXEEE@Z",
+      "orig_size": 29,
+      "compiled_size": 29,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008E6740": {
+      "va": "0x008E6740",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?Reset@VehicleLightSlot@@QAEXXZ",
+      "orig_size": 24,
+      "compiled_size": 24,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008E7BC0": {
+      "va": "0x008E7BC0",
+      "file": "decomp/src/vehicle/vehicle_manager_batch3.cpp",
+      "symbol": "?SetAllLights@VehicleLightsComponent@@QAEX_N@Z",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008E8920": {
       "va": "0x008E8920",
       "file": "decomp/src/common/non_icf_stubs_leaves.cpp",
@@ -59395,6 +60895,16 @@
       "symbol": "?GetIntensity@VehiclePulseOverlayComponent@@QBEMXZ",
       "orig_size": 22,
       "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008E9780": {
+      "va": "0x008E9780",
+      "file": "decomp/src/vehicle/game_vehicle_core.cpp",
+      "symbol": "??1VehicleAlertFxComponent@@QAE@XZ",
+      "orig_size": 24,
+      "compiled_size": 24,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -59595,6 +61105,26 @@
       "symbol": "?Clear@TrailerPathBuffer20@@QAEXXZ",
       "orig_size": 38,
       "compiled_size": 38,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008ED3B0": {
+      "va": "0x008ED3B0",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?CreatePools@TrailerPathPoolMgr@@QAEXXZ",
+      "orig_size": 22,
+      "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008ED3D0": {
+      "va": "0x008ED3D0",
+      "file": "decomp/src/vehicle/vehicle_manager_leaves.cpp",
+      "symbol": "?DestroyPools@TrailerPathPoolMgr@@QAEXXZ",
+      "orig_size": 18,
+      "compiled_size": 18,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -60689,6 +62219,36 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008FB260": {
+      "va": "0x008FB260",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?ChainRead@ChunkReader@@QAEXPAXI@Z",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FB2A0": {
+      "va": "0x008FB2A0",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?ChainWait@ChunkReader@@QAEXXZ",
+      "orig_size": 45,
+      "compiled_size": 45,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FB2D0": {
+      "va": "0x008FB2D0",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?ChainBusy@ChunkReader@@QAEEXZ",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008FB330": {
       "va": "0x008FB330",
       "file": "decomp/src/common/chunk_rng_str_leaves.cpp",
@@ -60759,12 +62319,82 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008FB5E0": {
+      "va": "0x008FB5E0",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?Seek@ChunkReader@@QAEXI@Z",
+      "orig_size": 59,
+      "compiled_size": 59,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008FB6F0": {
       "va": "0x008FB6F0",
       "file": "decomp/src/common/chunk_str_math_leaves.cpp",
       "symbol": "?AlignedSize@ChunkReader@@QBEII@Z",
       "orig_size": 34,
       "compiled_size": 34,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FB770": {
+      "va": "0x008FB770",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?GetName@ChunkReader@@QAEXIPAD@Z",
+      "orig_size": 143,
+      "compiled_size": 143,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FB880": {
+      "va": "0x008FB880",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?SetData@ChunkReader@@QAEXIPAXIHH@Z",
+      "orig_size": 184,
+      "compiled_size": 184,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FBE90": {
+      "va": "0x008FBE90",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?ReadEntry@ChunkReader@@QAEPAXIPAXH@Z",
+      "orig_size": 151,
+      "compiled_size": 151,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FC400": {
+      "va": "0x008FC400",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?LoadMem@ChunkReader@@QAE_NPBXHI@Z",
+      "orig_size": 210,
+      "compiled_size": 210,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FC530": {
+      "va": "0x008FC530",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?Open@ChunkReader@@QAE_NPBD_N1@Z",
+      "orig_size": 136,
+      "compiled_size": 136,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FC760": {
+      "va": "0x008FC760",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?Resize@?$ChunkFixedArray@UChunkEntry@@$0EEM@@@QAEXIABUChunkEntry@@@Z",
+      "orig_size": 58,
+      "compiled_size": 58,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -60799,6 +62429,46 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x008FC870": {
+      "va": "0x008FC870",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?SpoolBuffer_AcquireOwner@@YA_NPAX@Z",
+      "orig_size": 49,
+      "compiled_size": 49,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FC8B0": {
+      "va": "0x008FC8B0",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?SpoolBuffer_ReleaseOwner@@YAXPAX@Z",
+      "orig_size": 82,
+      "compiled_size": 82,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FC910": {
+      "va": "0x008FC910",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?SpoolSlot_PrepareBuffer@@YAXPAXI@Z",
+      "orig_size": 106,
+      "compiled_size": 106,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FC980": {
+      "va": "0x008FC980",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?SpoolSlot_GetBuffer@@YAPAXPAX@Z",
+      "orig_size": 55,
+      "compiled_size": 55,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x008FCC30": {
       "va": "0x008FCC30",
       "file": "decomp/src/common/zlib_core_leaves.cpp",
@@ -60815,6 +62485,16 @@
       "symbol": "?ZLib_PutShortMSB@@YAXPAUZLibDeflateState@@I@Z",
       "orig_size": 39,
       "compiled_size": 39,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x008FD7E0": {
+      "va": "0x008FD7E0",
+      "file": "decomp/src/common/zlib_core_leaves.cpp",
+      "symbol": "?ZLib_FlushPending@@YAXPAUZLibDeflateStream@@@Z",
+      "orig_size": 78,
+      "compiled_size": 78,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -60969,6 +62649,36 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00903E90": {
+      "va": "0x00903E90",
+      "file": "decomp/src/common/chunk_rng_str_leaves.cpp",
+      "symbol": "?Game_Snprintf@@YAHPADIPBDZZ",
+      "orig_size": 58,
+      "compiled_size": 58,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00903F20": {
+      "va": "0x00903F20",
+      "file": "decomp/src/common/chunk_rng_str_leaves.cpp",
+      "symbol": "?Game_Vsnprintf@@YAHPADIPBD0@Z",
+      "orig_size": 58,
+      "compiled_size": 58,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00903F60": {
+      "va": "0x00903F60",
+      "file": "decomp/src/common/chunk_rng_str_leaves.cpp",
+      "symbol": "?Game_Snwprintf@@YAHPAGIPBGZZ",
+      "orig_size": 61,
+      "compiled_size": 61,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00904030": {
       "va": "0x00904030",
       "file": "decomp/src/common/chunk_str_math_leaves.cpp",
@@ -61065,6 +62775,16 @@
       "symbol": "?RoadSegment_HasAnyEndpointLinks@@YAHPBVRoadSegment@@@Z",
       "orig_size": 68,
       "compiled_size": 68,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x009066E0": {
+      "va": "0x009066E0",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?FindClosestConnectedRoad@RoadAtlas@@QBEPBVRoadSegment@@PBULuaVec4f@@PAM1PAURoadSampleHint@@M@Z",
+      "orig_size": 41,
+      "compiled_size": 41,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -61269,6 +62989,26 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x009070C0": {
+      "va": "0x009070C0",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetEndpointMatrix@RoadSegment@@QBE?AUMat44f@@I@Z",
+      "orig_size": 81,
+      "compiled_size": 81,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00907120": {
+      "va": "0x00907120",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetEndpointPosition@RoadSegment@@QBE?AUVec4f@@I@Z",
+      "orig_size": 81,
+      "compiled_size": 81,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00907180": {
       "va": "0x00907180",
       "file": "decomp/src/minimap/traffic_lane_reset.cpp",
@@ -61345,6 +63085,36 @@
       "symbol": "?GetNameOffset@RoadSegment@@QBEIXZ",
       "orig_size": 5,
       "compiled_size": 5,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00907760": {
+      "va": "0x00907760",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetEndpointEdgeOffset@RoadSegment@@QBEMEH@Z",
+      "orig_size": 79,
+      "compiled_size": 79,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x009077B0": {
+      "va": "0x009077B0",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetEndpointCurbOffset@RoadSegment@@QBEMEH@Z",
+      "orig_size": 79,
+      "compiled_size": 79,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00908360": {
+      "va": "0x00908360",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetTransformAtDistanceAndLateral@RoadSegment@@QBE?AUMat44f@@MMPAURoadSampleHint@@@Z",
+      "orig_size": 41,
+      "compiled_size": 41,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -61499,6 +63269,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0090C280": {
+      "va": "0x0090C280",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?EvaluateEndpointPosition@RoadOffsetCurve@@QBE?AUVec4f@@IH@Z",
+      "orig_size": 60,
+      "compiled_size": 60,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0090C2C0": {
       "va": "0x0090C2C0",
       "file": "decomp/src/minimap/traffic_lane_movie.cpp",
@@ -61589,6 +63369,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x0090D9C0": {
+      "va": "0x0090D9C0",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetSpeedLimitForZone@RoadLane@@QBEMI@Z",
+      "orig_size": 83,
+      "compiled_size": 83,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x0090E330": {
       "va": "0x0090E330",
       "file": "decomp/src/minimap/traffic_lane_reset.cpp",
@@ -61605,6 +63395,36 @@
       "symbol": "?GetDestLane@TrafficLaneConnector@@QBEPBVRoadLane@@XZ",
       "orig_size": 17,
       "compiled_size": 17,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0090E410": {
+      "va": "0x0090E410",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?EvaluatePosition@TrafficLaneConnector@@QBE?AUVec4f@@M@Z",
+      "orig_size": 78,
+      "compiled_size": 78,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0090E460": {
+      "va": "0x0090E460",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?EvaluateEndpointPosition@TrafficLaneConnector@@QBE?AUVec4f@@H@Z",
+      "orig_size": 66,
+      "compiled_size": 66,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x0090E4B0": {
+      "va": "0x0090E4B0",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?ProjectPointToDistance@TrafficLaneConnector@@QBEMPBUVec4f@@@Z",
+      "orig_size": 70,
+      "compiled_size": 70,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -61759,12 +63579,92 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00911510": {
+      "va": "0x00911510",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?UpdateSubsegmentCache@RoadSplineSpan@@QBEHUVec4f@@PAURoadSplineSubsegCache@@@Z",
+      "orig_size": 46,
+      "compiled_size": 46,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00911700": {
+      "va": "0x00911700",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?EvaluateMatrixAtDistance@RoadSplineSpan@@QBEXPAUMat44f@@UVec4f@@PBURoadSplineSubsegCache@@@Z",
+      "orig_size": 60,
+      "compiled_size": 60,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00911940": {
+      "va": "0x00911940",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?EvaluatePositionAtDistanceCached@RoadSplineSpan@@QBE?AUVec4f@@U2@PAURoadSplineSubsegCache@@@Z",
+      "orig_size": 55,
+      "compiled_size": 55,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00911980": {
+      "va": "0x00911980",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?EvaluatePositionAtDistance@RoadSplineSpan@@QBE?AUVec4f@@U2@PBURoadSplineSubsegCache@@@Z",
+      "orig_size": 65,
+      "compiled_size": 65,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00916510": {
+      "va": "0x00916510",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?GetSettingsForZone@TrafficZoneProfile@@QBEPAUTrafficZoneSettings@@I@Z",
+      "orig_size": 60,
+      "compiled_size": 60,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00916770": {
+      "va": "0x00916770",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?SampleFloat@TrafficRngRange@@QBEMI@Z",
+      "orig_size": 61,
+      "compiled_size": 61,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x009167B0": {
+      "va": "0x009167B0",
+      "file": "decomp/src/minimap/traffic_lane_reset.cpp",
+      "symbol": "?RollProbability@TrafficRngRange@@QBE_NI@Z",
+      "orig_size": 76,
+      "compiled_size": 76,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00916860": {
       "va": "0x00916860",
       "file": "decomp/src/minimap/traffic_lane_reset.cpp",
       "symbol": "?TrafficWeightedModelSet_SetPairsTable@@YAXPAX@Z",
       "orig_size": 10,
       "compiled_size": 10,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00916870": {
+      "va": "0x00916870",
+      "file": "decomp/src/world/chunk_spool_pool.cpp",
+      "symbol": "?PickWeightedModel@TrafficWeightedModelSet@@QBEHI@Z",
+      "orig_size": 138,
+      "compiled_size": 138,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -63229,6 +65129,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00BAEF60": {
+      "va": "0x00BAEF60",
+      "file": "decomp/src/render/renderer_math_params.cpp",
+      "symbol": "_FrameArena_Shutdown",
+      "orig_size": 28,
+      "compiled_size": 28,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00BAF120": {
       "va": "0x00BAF120",
       "file": "decomp/src/render/graphics_manager_core.cpp",
@@ -63389,6 +65299,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00BB01C0": {
+      "va": "0x00BB01C0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?GetDisplayModeCount@D3D9Device@@QAEIXZ",
+      "orig_size": 28,
+      "compiled_size": 28,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00BB3110": {
       "va": "0x00BB3110",
       "file": "decomp/src/render/render_d3d_leaves.cpp",
@@ -63469,12 +65389,32 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00BB41E0": {
+      "va": "0x00BB41E0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?BindRenderPass@RenderView@@QAEXIPBX@Z",
+      "orig_size": 27,
+      "compiled_size": 27,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00BB4500": {
       "va": "0x00BB4500",
       "file": "decomp/src/render/render_d3d_leaves.cpp",
       "symbol": "?CopyFrom@SubmodelDrawRecord@@QAEAAU1@PBU1@@Z",
       "orig_size": 68,
       "compiled_size": 68,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB4730": {
+      "va": "0x00BB4730",
+      "file": "decomp/src/render/renderer_math_params.cpp",
+      "symbol": "??1GraphicsRangePool@@QAE@XZ",
+      "orig_size": 26,
+      "compiled_size": 26,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -63559,6 +65499,76 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00BB6490": {
+      "va": "0x00BB6490",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?PushFlushMarker@RenderQueueHolder@@QAEXE@Z",
+      "orig_size": 22,
+      "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB64B0": {
+      "va": "0x00BB64B0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?BeginFrame@RenderQueueHolder@@QAEXXZ",
+      "orig_size": 28,
+      "compiled_size": 28,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB7FC0": {
+      "va": "0x00BB7FC0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?EndQuery@GpuQueryTracker@@QAEXPBI@Z",
+      "orig_size": 22,
+      "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB8260": {
+      "va": "0x00BB8260",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?PushFlushMarker@RenderQueueFacade@@QAEXXZ",
+      "orig_size": 22,
+      "compiled_size": 22,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB82B0": {
+      "va": "0x00BB82B0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?ResetDeviceState@RenderQueueFacade@@QAEXXZ",
+      "orig_size": 25,
+      "compiled_size": 25,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB82E0": {
+      "va": "0x00BB82E0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?EnsureStatsAndPresent@RenderQueueFacade@@QAEXXZ",
+      "orig_size": 20,
+      "compiled_size": 20,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB8300": {
+      "va": "0x00BB8300",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?ResetFrameBanks@RenderQueueFacade@@QAEXXZ",
+      "orig_size": 20,
+      "compiled_size": 20,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00BB8370": {
       "va": "0x00BB8370",
       "file": "decomp/src/render/render_d3d_leaves.cpp",
@@ -63595,6 +65605,16 @@
       "symbol": "?HasAllVertexStreams@SubmodelGeometryFull@@QBE_NXZ",
       "orig_size": 53,
       "compiled_size": 53,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BB8A50": {
+      "va": "0x00BB8A50",
+      "file": "decomp/src/render/render_small_leaves.cpp",
+      "symbol": "?IsComplete@SubmodelGeometryFull@@QBEIXZ",
+      "orig_size": 29,
+      "compiled_size": 29,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -63839,6 +65859,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00BB9760": {
+      "va": "0x00BB9760",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?ScalarDeletingDtor@MdxnWrapperBase@@QAEPAU1@E@Z",
+      "orig_size": 30,
+      "compiled_size": 30,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00BB9A60": {
       "va": "0x00BB9A60",
       "file": "decomp/src/render/render_small_leaves.cpp",
@@ -63865,6 +65895,56 @@
       "symbol": "?MaterialParam_MatchesDefault@@YA_NPBUMaterialParamChunk@@UShaderParamPoolHandleGeom@@@Z",
       "orig_size": 331,
       "compiled_size": 331,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BBBBF0": {
+      "va": "0x00BBBBF0",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?PollStatus@DrspJob@@QAEEXZ",
+      "orig_size": 26,
+      "compiled_size": 26,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BBBF70": {
+      "va": "0x00BBBF70",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?RenderQueueFilter_SignalConsumer@@YAXXZ",
+      "orig_size": 19,
+      "compiled_size": 19,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BBBF90": {
+      "va": "0x00BBBF90",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?RenderQueueFilter_WaitForOutput@@YAXI@Z",
+      "orig_size": 34,
+      "compiled_size": 34,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BBC940": {
+      "va": "0x00BBC940",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?ResetAll@DefaultRenderStates@@QAEX_N@Z",
+      "orig_size": 29,
+      "compiled_size": 29,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BBC960": {
+      "va": "0x00BBC960",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "_DefaultRenderStates_Shutdown",
+      "orig_size": 34,
+      "compiled_size": 34,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -63925,6 +66005,16 @@
       "symbol": "?CopyFrom@ProfilerMetricMap@@QAEXPBU1@@Z",
       "orig_size": 205,
       "compiled_size": 205,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BBFB50": {
+      "va": "0x00BBFB50",
+      "file": "decomp/src/render/d3d9_texture_and_vertex_decl.cpp",
+      "symbol": "?ScalarDeletingDtor@D3D9VertexDeclaration@@QAEPAU1@E@Z",
+      "orig_size": 30,
+      "compiled_size": 30,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
@@ -64099,6 +66189,16 @@
       "fuzzy_pct": 100.0,
       "byte_diffs": 0
     },
+    "0x00BC29B0": {
+      "va": "0x00BC29B0",
+      "file": "decomp/src/render/d3d9_texture_and_vertex_decl.cpp",
+      "symbol": "?SetVertexDeclaration@Shader@@QAEXPBUVertexElementDescSpan@@@Z",
+      "orig_size": 28,
+      "compiled_size": 28,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
     "0x00BC3750": {
       "va": "0x00BC3750",
       "file": "decomp/src/render/d3d9_state_and_display_modes.cpp",
@@ -64195,6 +66295,16 @@
       "symbol": "?AllocNode@RenderQueueProfiler@@QAEPAURenderProfileNode@@PBURenderProfileKeyVal@@@Z",
       "orig_size": 76,
       "compiled_size": 76,
+      "exact": true,
+      "fuzzy_pct": 100.0,
+      "byte_diffs": 0
+    },
+    "0x00BC5400": {
+      "va": "0x00BC5400",
+      "file": "decomp/src/render/d3d9_recycle_pool_ops.cpp",
+      "symbol": "?ScalarDeletingDtor@MaterialResource@@QAEPAU1@E@Z",
+      "orig_size": 30,
+      "compiled_size": 30,
       "exact": true,
       "fuzzy_pct": 100.0,
       "byte_diffs": 0

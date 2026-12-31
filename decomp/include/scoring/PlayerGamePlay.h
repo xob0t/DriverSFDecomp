@@ -66,25 +66,7 @@ struct FixedPoolListTU19 {
 // ---------------------------------------------------------------------------
 #include "zap/ZapLevelConstants.h"
 
-struct ZapLevel {
-    int32_t m_value;
-
-    ZapLevel() {}
-    ZapLevel(const ZapLevel &rhs) : m_value(rhs.m_value) {}
-    explicit ZapLevel(int32_t v) : m_value(v) {}
-
-    __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
-        if (this != &rhs) {
-            if ((rhs.m_value >= 0 && rhs.m_value <= g_ZapLevel_Five) ||
-                rhs.m_value == g_ZapLevel_Six ||
-                rhs.m_value == g_ZapLevel_Seven ||
-                rhs.m_value == g_ZapLevel_Eight) {
-                m_value = rhs.m_value;
-            }
-        }
-        return *this;
-    }
-};
+#include "zap/ZapLevel.h"
 
 // ---------------------------------------------------------------------------
 // External Engine Services
@@ -199,7 +181,8 @@ DSF_LAYOUT_ASSERT(offsetof(PlayerVehicleRegistry, replay_multiplayer_client) == 
 
 #include "common/ServiceProxy.h"
 
-struct ScoringEngineDirectory {
+class Engine {
+public:
     uint8_t                          m_pad_000[0x7C];
     SimClock120Hz                   *m_simClock120Hz;          // +0x7C
     uint8_t                          m_pad_080[0xD0];
@@ -216,10 +199,10 @@ struct ScoringEngineDirectory {
     PlayerVehicleRegistry * volatile m_playerVehicleRegistry;  // +0x660
 };
 
-extern ScoringEngineDirectory *g_Engine;
-extern ScoringEngineDirectory *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
-static __forceinline ScoringEngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -235,15 +218,15 @@ static inline ServiceProxy<NetworkController> GetNetworkControllerProxy() {
 }
 
 static inline ServiceProxy<OnlineIconSpooler> GetOnlineIconSpoolerProxy() {
-    ScoringEngineDirectory *eng = GetEngine();
+    Engine *eng = GetEngine();
     return ServiceProxy<OnlineIconSpooler>(*reinterpret_cast<OnlineIconSpooler * volatile *>(&eng->m_onlineIconSpooler));
 }
 
-static inline ServiceProxy<ActiveVehicles> GetActiveVehiclesProxy(ScoringEngineDirectory *eng) {
+static inline ServiceProxy<ActiveVehicles> GetActiveVehiclesProxy(Engine *eng) {
     return ServiceProxy<ActiveVehicles>(eng->m_activeVehiclesManager);
 }
 
-static inline OnlineSessionBaseManager *GetOnlineSessionBaseMgr(ScoringEngineDirectory *eng) {
+static inline OnlineSessionBaseManager *GetOnlineSessionBaseMgr(Engine *eng) {
     return *reinterpret_cast<OnlineSessionBaseManager * volatile *>(&eng->m_onlineSessionBaseMgr);
 }
 
@@ -413,13 +396,13 @@ DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlinePlayerSlot, m_vehicleSyncState)
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlinePlayerSlot, m_handshakeAckFlag) == 0x77, OnlinePlayerSlot_m_handshakeAckFlag);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(NetMsg_CoreStatsSnapshot) == 0x14, NetMsg_CoreStatsSnapshot_size);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_sessionState) == 0x38, OnlineSessionBaseManager_m_sessionState);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_simClock120Hz) == 0x7C, ScoringEngineDirectory_m_simClock120Hz);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_activeVehiclesManager) == 0x150, ScoringEngineDirectory_m_activeVehiclesManager);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_onlineIconSpooler) == 0x390, ScoringEngineDirectory_m_onlineIconSpooler);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_netzNetworkController) == 0x588, ScoringEngineDirectory_m_netzNetworkController);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_onlineSessionBaseMgr) == 0x630, ScoringEngineDirectory_m_onlineSessionBaseMgr);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_statisticsManager) == 0x638, ScoringEngineDirectory_m_statisticsManager);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(ScoringEngineDirectory, m_playerVehicleRegistry) == 0x660, ScoringEngineDirectory_m_playerVehicleRegistry);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, ScoringEngineDirectory_m_simClock120Hz);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_activeVehiclesManager) == 0x150, ScoringEngineDirectory_m_activeVehiclesManager);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_onlineIconSpooler) == 0x390, ScoringEngineDirectory_m_onlineIconSpooler);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_netzNetworkController) == 0x588, ScoringEngineDirectory_m_netzNetworkController);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseMgr) == 0x630, ScoringEngineDirectory_m_onlineSessionBaseMgr);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_statisticsManager) == 0x638, ScoringEngineDirectory_m_statisticsManager);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_playerVehicleRegistry) == 0x660, ScoringEngineDirectory_m_playerVehicleRegistry);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(PlayerCoreStats) == 0x80, PlayerCoreStats_size);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(PlayerGamePlay) == 0x57C, PlayerGamePlay_size);
 #undef DSF_PLAYER_GAMEPLAY_STATIC_ASSERT

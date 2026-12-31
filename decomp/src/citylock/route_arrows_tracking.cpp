@@ -56,7 +56,7 @@ void RouteArrowsManager::ClearArrows(int32_t playerIdx) {
     for (int32_t i = 0; i < 10; ++i) {
         if (m_slots[playerIdx].m_markerSlots[i].m_markerHandle != -1) {
             int32_t *p = &m_slots[playerIdx].m_markerSlots[i].m_markerHandle;
-            EngineDirectory *eng = GetEngine();
+            Engine *eng = GetEngine();
             int32_t h = *p;
             MinimapMarkerManager *mm = eng->m_minimapMarkerManager;
             mm->DeleteWorldMarker(h, 0);

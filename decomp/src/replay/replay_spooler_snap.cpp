@@ -43,6 +43,8 @@ ReplayTrafficSpoolerProxy::~ReplayTrafficSpoolerProxy() {
     }
 }
 
+#pragma comment(linker, "/alternatename:?IsBusyBool@ReplayTrafficSpoolerProxy@@QBE_NXZ=?IsBusy@ReplayTrafficSpoolerProxy@@QBEHXZ")
+
 // FUNCTION: DRIVER 0x0074B760
 int32_t ReplayTrafficSpoolerProxy::IsBusy() const {
     if (m_restoreState == 0 && GetEngine()->m_trafficSpooler->AllTrafficVehiclesLoaded()) {
@@ -131,7 +133,7 @@ ReplayTrafficSpoolerProxy *ReplayTrafficSpoolerProxy::ScalarDeletingDtor(uint32_
 
 // FUNCTION: DRIVER 0x0074BC40
 bool Quatf::IsFinite() const {
-    FloatInVec normSq = LengthSqr();
+    FloatInVec normSq = FloatInVec::Splat(LengthSqrScalar());
     return (normSq.x == normSq.x && _finite((double)normSq.x) != 0);
 }
 

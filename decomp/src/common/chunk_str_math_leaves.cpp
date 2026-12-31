@@ -145,7 +145,7 @@ void ChunkReader::SetEntry(uint32_t entryIndex, uint32_t size, uint8_t isBorrowe
         ++alignShift;
     }
     m_entries[entryIndex].m_alignShift = alignShift;
-    m_payloadPtrs.m_data[entryIndex] = 0;
+    m_payloadPtrs[entryIndex] = 0;
 }
 
 // FUNCTION: DRIVER 0x008FB6F0

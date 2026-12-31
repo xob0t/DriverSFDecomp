@@ -3,7 +3,7 @@
 // FUNCTION: DRIVER 0x0073B3B0
 ReplayStreamHeader *ReplaySystem::GetActiveStreamHeader() const {
     if (m_activeStream != 0) {
-        return &m_activeStream->m_header;
+        return &m_activeStream->m_headerPage.m_header;
     }
     return 0;
 }
@@ -11,7 +11,7 @@ ReplayStreamHeader *ReplaySystem::GetActiveStreamHeader() const {
 // FUNCTION: DRIVER 0x0073B3D0
 ReplayStreamHeader *ReplaySystem::GetSaveStreamHeader() const {
     if (m_saveStream != 0) {
-        return &m_saveStream->m_header;
+        return &m_saveStream->m_headerPage.m_header;
     }
     return 0;
 }

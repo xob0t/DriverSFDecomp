@@ -382,7 +382,7 @@ void PlayerGamePlay::OnPlayerLeft(uint8_t playerId) {
             m_lastSeq3d[i] = 0;
         }
     }
-    ScoringEngineDirectory *eng = GetEngine();
+    Engine *eng = GetEngine();
     if (GetOnlineSessionBaseMgr(eng)->GetSessionState() != 0x30) {
         GetActiveVehiclesProxy(eng)->OnPlayerLeft(playerId);
     }

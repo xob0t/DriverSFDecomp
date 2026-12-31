@@ -110,7 +110,7 @@ const Mat44f &Camera::GetProjectionMatrix() {
 
 // FUNCTION: DRIVER 0x005ABC90
 Camera::Camera() {
-    ICameraRenderListener **slot = &g_CameraRegistry.m_entries[g_CameraRegistry.m_count];
+    ICameraRenderListener **slot = g_CameraRegistry.m_entries + g_CameraRegistry.m_count;
     if (slot != 0) {
         *slot = static_cast<ICameraRenderListener *>(this);
     }

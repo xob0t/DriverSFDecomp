@@ -45,6 +45,7 @@ struct SubmodelGeometryFull {
 
     bool Initialize(const SubmodelGeomDesc *desc);
     bool HasAllVertexStreams() const;
+    uint32_t IsComplete() const;
 };
 
 // ============================================================================

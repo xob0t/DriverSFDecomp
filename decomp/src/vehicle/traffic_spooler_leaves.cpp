@@ -56,14 +56,14 @@ void DamageFakerVehicleList::UnregisterAndClear() {
         it->value->UnregisterDeletionListener(DeletionListenerPtr(static_cast<IActiveLifeBehaviour *>(this)), 0);
     }
     m_victimVehicles.ClearPtrList();
-    m_victimTimers.ClearValueList();
+    m_victimTimers.ClearValueListCountsFirst();
 
     PoolListNode<GameVehicle *> *endA = m_attackerVehicles.End();
     for (PoolListNode<GameVehicle *> *it = m_attackerVehicles.next; it != endA; it = it->next) {
         it->value->UnregisterDeletionListener(DeletionListenerPtr(static_cast<IActiveLifeBehaviour *>(this)), 0);
     }
     m_attackerVehicles.ClearPtrList();
-    m_attackerTimers.ClearValueList();
+    m_attackerTimers.ClearValueListCountsFirst();
 }
 
 // ===========================================================================
@@ -217,4 +217,71 @@ bool VehicleLodSpooler::IsExteriorLoaded(int32_t modelId) const {
             return true;
     }
     return false;
+}
+
+// FUNCTION: DRIVER 0x005A6440
+bool TrafficSpooler::IncrementPendingRequest(int32_t modelId) {
+    FixedPoolContainer<TrafficOp, 50>::Node *it = m_pendingOpQueue.next;
+    FixedPoolContainer<TrafficOp, 50>::Node *end = m_pendingOpQueue.End();
+    while (it != end) {
+        if (it->value.m_modelId == modelId && it->value.m_opType == 0) {
+            ++it->value.m_refCount;
+            return true;
+        }
+        it = it->next;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005A6810
+bool TrafficSpooler::IncrementRetainedRef(int32_t modelId) {
+    FixedPoolContainer<TrafficOp, 50>::Iterator it =
+        std::find(m_retainedMissionList.begin(), m_retainedMissionList.end(), modelId);
+    if (it != m_retainedMissionList.end() && it->m_refCount > 0) {
+        ++it->m_refCount;
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x005A7EB0
+TrafficListenerCallback __cdecl TrafficListenerList_ForEach(
+    PoolListIter<ITrafficSpoolerListener *> first,
+    PoolListIter<ITrafficSpoolerListener *> last,
+    TrafficListenerCallback fn) {
+    PoolListNode<ITrafficSpoolerListener *> *end = last.m_node;
+    for (PoolListNode<ITrafficSpoolerListener *> *it = first.m_node; it != end; it = it->next) {
+        fn(it->value);
+    }
+    return fn;
+}
+
+// FUNCTION: DRIVER 0x005A7F70
+void VehicleLodSlot::Reset() {
+    m_state = 1;
+    m_loadedModelId = -1;
+    m_activeInterior = 0xFFFF;
+    m_activeExterior = 0xFFFF;
+    m_requestedModelId = -1;
+    m_desiredInterior = 0xFFFF;
+    m_desiredExterior = 0xFFFF;
+    m_unloadingInterior = 0xFFFF;
+    m_unloadingExterior = 0xFFFF;
+    m_ageFrames = 0;
+    m_interiorReady = 0;
+    m_exteriorReady = 0;
+    m_isLocked = 0;
+}
+
+// FUNCTION: DRIVER 0x005A7FF0
+void VehicleLodSlot::CancelModel(int32_t modelId) {
+    if (m_loadedModelId == modelId && m_requestedModelId == modelId) {
+        m_desiredInterior = 0xFFFF;
+        m_desiredExterior = 0xFFFF;
+        m_requestedModelId = -1;
+        m_isLocked = 0;
+    }
+    if (m_loadedModelId != modelId && m_requestedModelId == modelId) {
+        m_requestedModelId = m_loadedModelId;
+    }
 }

@@ -107,4 +107,25 @@ struct VehicleLauncherItem : IVehicleDeletionListener {
 
 DSF_LAYOUT_ASSERT(offsetof(VehicleLauncherItem, target_vehicle) == 0x20, launcher_target);
 
+class ITrafficSpoolerListener {
+public:
+    virtual void VSlot00() = 0;
+    virtual void OnEvent() = 0;
+};
+
+struct TrafficListenerCallback {
+    typedef void (ITrafficSpoolerListener::*Fn)();
+    Fn m_fn;
+    explicit TrafficListenerCallback(Fn f) : m_fn(f) {}
+    TrafficListenerCallback(const TrafficListenerCallback &o) : m_fn(o.m_fn) {}
+    void operator()(ITrafficSpoolerListener *p) const {
+        (p->*m_fn)();
+    }
+};
+
+TrafficListenerCallback __cdecl TrafficListenerList_ForEach(
+    PoolListIter<ITrafficSpoolerListener *> first,
+    PoolListIter<ITrafficSpoolerListener *> last,
+    TrafficListenerCallback fn);
+
 #endif // DSF_VEHICLE_TRAFFIC_SPOOLER_SUPPORT_H

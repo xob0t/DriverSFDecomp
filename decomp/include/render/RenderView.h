@@ -52,6 +52,7 @@ struct RenderView {
     RenderView *Initialize(RenderTarget *target, uint32_t param3, uint8_t param4);
     void SetDimensions(float w, float h);
     void Unregister();
+    void BindRenderPass(uint32_t pass_key, const void *pass_desc);
 };
 
 DSF_LAYOUT_ASSERT(sizeof(RenderView) == 0x48, RenderView_size);

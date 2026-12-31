@@ -156,7 +156,7 @@ typedef struct dsf_ReplayDirectorMetadata {
 } dsf_ReplayDirectorMetadata;
 
 typedef struct dsf_ReplayTrafficSpoolerTracker {
-    uint32_t unk00; /* +0x00 */
+    uint8_t opaque[0x270]; /* +0x00..+0x26F (embedded ReplayTrafficSpoolerProxy) */
 } dsf_ReplayTrafficSpoolerTracker;
 
 /* Exact 0x8598-byte base ReplayStream layout (Band 4B: +0x855C ring_buf_size, +0x8560 ring_buf_base) */
@@ -193,8 +193,8 @@ typedef struct dsf_ReplaySystem {
     uint8_t  _pad_00000[0x12B68];
     uint8_t  multiplayer_state_slots[0x200]; /* +0x12B68..+0x12D67 */
     uint8_t  _pad_12D68[0x30B7C];
-    dsf_ReplayTrafficSpoolerTracker traffic_spooler_tracker; /* +0x438E4 */
-    uint8_t  _pad_438E8[0xAC98];
+    dsf_ReplayTrafficSpoolerTracker traffic_spooler_tracker; /* +0x438E4..+0x43B53 */
+    uint8_t  _pad_43B54[0xAA2C];
     ptr32_t  client_list_head;         /* +0x4E580 */
     uint8_t  _pad_4E584[0x04];
     int32_t  mode;                     /* +0x4E588 dsf_ReplayMode */
@@ -364,7 +364,7 @@ DSF_STATIC_ASSERT(offsetof(dsf_ReplaySerializedShot, fov) == 0x1C, "ReplaySerial
 DSF_STATIC_ASSERT(offsetof(dsf_ReplaySerializedShot, start_time_50hz) == 0x20, "ReplaySerializedShot::start_time_50hz");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplaySerializedShot, camera_mode) == 0x24, "ReplaySerializedShot::camera_mode");
 DSF_STATIC_ASSERT(sizeof(dsf_ReplayDirectorMetadata) == 0x3408, "dsf_ReplayDirectorMetadata size must be 0x3408");
-DSF_STATIC_ASSERT(sizeof(dsf_ReplayTrafficSpoolerTracker) == 4, "dsf_ReplayTrafficSpoolerTracker size");
+DSF_STATIC_ASSERT(sizeof(dsf_ReplayTrafficSpoolerTracker) == 0x270, "dsf_ReplayTrafficSpoolerTracker size");
 DSF_STATIC_ASSERT(sizeof(dsf_ReplayStream) == 0x8598, "dsf_ReplayStream size must be 0x8598");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplayStream, ring_buf_size) == 0x855C, "ReplayStream::ring_buf_size");
 DSF_STATIC_ASSERT(offsetof(dsf_ReplayStream, ring_buf_base) == 0x8560, "ReplayStream::ring_buf_base");

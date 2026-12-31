@@ -527,7 +527,7 @@ __declspec(noinline) void VehicleSimulationArbiter::ExtractSortedActiveScores(Fi
     SimScoreMapNode *end = reinterpret_cast<SimScoreMapNode *>(&m_activeDynamicScores.m_sentinelPrev);
     for (SimScoreMapNode *it = m_activeDynamicScores.m_sentinelNext; it != end; it = it->m_next) {
         if (static_cast<uint32_t>(outScores->m_count) < 48) {
-            SimScorePair *slot = &outScores->m_data[outScores->m_count];
+            SimScorePair *slot = outScores->m_data + outScores->m_count;
             if (slot != 0) {
                 *slot = it->m_entry.m_value;
             }
@@ -545,7 +545,7 @@ void VehicleSimulationArbiter::ExtractSortedCandidateScores(CandidateScoreArray1
     SimScoreMapNode *end = reinterpret_cast<SimScoreMapNode *>(&m_candidatePromotionScores.m_sentinelPrev);
     for (SimScoreMapNode *it = m_candidatePromotionScores.m_sentinelNext; it != end; it = it->m_next) {
         if (m_activeDynamicScores.m_activeCount < 48) {
-            SimScorePair *slot = &outScores->m_data[outScores->m_count];
+            SimScorePair *slot = outScores->m_data + outScores->m_count;
             if (slot != 0) {
                 *slot = it->m_entry.m_value;
             }
@@ -562,7 +562,7 @@ __declspec(noinline) bool VehicleSimulationArbiter::EvictLowerTier2Anchor(float 
     FixedArray4Cap25 *anchors = &m_anchors;
     VehicleSimAnchor **first = anchors->Begin();
     VehicleSimAnchor **last = anchors->End();
-    StdSort_IntroSort_Ptr32(first, last, last - first, AnchorPtr_CompareForEviction);
+    StdSort_IntroSort_Ptr32(first, last, last - first, VehicleSimAnchorPtr_CompareForEviction);
     if (first != anchors->End() &&
         (*first)->m_priorityTier == 2 &&
         secondaryPriority < (*first)->m_secondaryPriority) {
@@ -581,7 +581,7 @@ __declspec(noinline) bool VehicleSimulationArbiter::EvictLowestTier2Anchor() {
     FixedArray4Cap25 *anchors = &m_anchors;
     VehicleSimAnchor **first = anchors->Begin();
     VehicleSimAnchor **last = anchors->End();
-    StdSort_IntroSort_Ptr32(first, last, last - first, AnchorPtr_CompareForEviction);
+    StdSort_IntroSort_Ptr32(first, last, last - first, VehicleSimAnchorPtr_CompareForEviction);
     if (first != anchors->End() && (*first)->m_priorityTier == 2) {
         --m_tier2AnchorCount;
         DestroyAnchorPtr(first);
@@ -647,7 +647,7 @@ void VehicleSimulationArbiter::AddVehicleTargetAnchor(
     if (reserved) {
         VehicleSimAnchorHandle anchor = AllocVehicleTargetAnchor(
             veh, innerRadius, outerRadius, priorityWeight, secondaryPriority, priorityTier, roleMode, isEnabled);
-        VehicleSimAnchor **slot = &m_anchors.m_data[m_anchors.m_count];
+        VehicleSimAnchor **slot = m_anchors.m_data + m_anchors.m_count;
         if (slot != 0) {
             *slot = anchor.m_ptr;
         }
@@ -667,7 +667,7 @@ void VehicleSimulationArbiter::AddPropAnchor(const RuntimePropHandle &propHandle
     }
     ++m_tier1AnchorCount;
     VehicleSimAnchorHandle anchor = AllocPropAnchor(propHandle, 50.0f, 0.0f, 1.0f, 2, 0);
-    VehicleSimAnchor **slot = &m_anchors.m_data[m_anchors.m_count];
+    VehicleSimAnchor **slot = m_anchors.m_data + m_anchors.m_count;
     if (slot != 0) {
         *slot = anchor.m_ptr;
     }

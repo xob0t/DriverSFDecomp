@@ -4,19 +4,7 @@
 #include "dsf_decomp.h"
 #include <stddef.h>
 
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-
-    __forceinline Vec3f operator*(float s) const {
-        Vec3f r;
-        r.x = x * s;
-        r.y = y * s;
-        r.z = z * s;
-        return r;
-    }
-};
+#include "common/Vec3f.h"
 
 struct PropTypeRecord {
     Mat44f   m_localMat;        // +0x00

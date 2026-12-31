@@ -91,10 +91,7 @@ struct __declspec(align(8)) ProfileManager {
     ProfileBlobData m_players[2]; // +0xA4
 };
 
-struct ShiftRequestManager {
-    uint8_t m_pad00[0x40];
-    void SubmitDynamicObject(const void *renderSubmission, void *ownerCallback);
-};
+#include "render/ShiftRequestManager.h"
 
 struct ShiftRenderOwner {
     uint8_t             m_pad00[0x40];
@@ -296,11 +293,7 @@ public:
     virtual void Update() = 0;
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-    virtual void Update() = 0;
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class ActiveLifeInputBehaviour : public IActiveLifeBehaviour {
 public:
@@ -596,20 +589,7 @@ struct PropEventListenerEntry {
     void               *m_userData;
 };
 
-class IReplayPropEventRecorder {
-public:
-    virtual void VSlot00() = 0;
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void OnDestroyProp(RuntimeProp *prop, int32_t generation) = 0; // +0x0C
-    virtual void VSlot10() = 0;
-    virtual void VSlot14() = 0;
-    virtual void VSlot18() = 0;
-    virtual void OnDetachProp(RuntimeProp *prop, int32_t generation, uint32_t impulseArg) = 0; // +0x1C
-    virtual void OnSetIndestructible(RuntimeProp *prop, int32_t generation, uint32_t value) = 0; // +0x20
-    virtual void OnSetSmashByPlayerOnly(RuntimeProp *prop, int32_t generation, uint32_t value) = 0; // +0x24
-    virtual void OnSetBreakThreshold(RuntimeProp *prop, int32_t generation, int32_t tier) = 0; // +0x28
-};
+#include "world/IReplayPropEventRecorder.h"
 
 class IPropVisitor {
 public:

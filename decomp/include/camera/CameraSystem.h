@@ -214,10 +214,10 @@ uint32_t __cdecl Int64_LessThan(int64_t a, int64_t b);
 
 #include <stddef.h>
 #define DSF_CAMERA_SYSTEM_STATIC_ASSERT(cond, name) typedef char dsf_camera_system_sa_##name[(cond) ? 1 : -1]
-DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSubController) == 0x2C0, CameraEngineDirectory_m_cameraSubController);
-DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSystem) == 0x348, CameraEngineDirectory_m_cameraSystem);
-DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraController) == 0x34C, CameraEngineDirectory_m_cameraController);
-DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSceneManager) == 0x350, CameraEngineDirectory_m_cameraSceneManager);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Engine, m_cameraSubController) == 0x2C0, CameraEngineDirectory_m_cameraSubController);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, CameraEngineDirectory_m_cameraSystem);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, CameraEngineDirectory_m_cameraController);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Engine, m_cameraSceneManager) == 0x350, CameraEngineDirectory_m_cameraSceneManager);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(sizeof(Camera) == 0x208, Camera_size);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(DriverEyeCamera, m_targetVehicle) == 0x438, DriverEyeCamera_m_targetVehicle);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(DriverEyeCamera, m_eyeOffsetRest) == 0x448, DriverEyeCamera_m_eyeOffsetRest);

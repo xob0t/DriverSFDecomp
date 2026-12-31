@@ -38,6 +38,9 @@ public:
 struct VehicleAlertFxComponent {
     GameVehicle *m_ownerVehicle;    // +0x00
     uint8_t      m_activeFlagMask;  // +0x04
+    uint8_t      m_pad_05[3];
+
+    ~VehicleAlertFxComponent();
 };
 
 #include "vehicle/GameVehicleTuningOverrides.h"
@@ -60,7 +63,9 @@ public:
     Mat44f                      m_renderWorldMatrix;        // +0x0F0..+0x12F
     uint8_t                     m_pad_130[0x30];
     RenderPoseBlock             m_renderPoseBlock;          // +0x160
-    uint8_t                     m_pad_164[0x3D0];
+    uint8_t                     m_pad_164[0x3A4];
+    float                       m_cachedDamage;             // +0x508
+    uint8_t                     m_pad_50C[0x28];
     int32_t                     m_trailerAttachLuaRef;         // +0x534
     int32_t                     m_trailerDetachLuaRef;         // +0x538
     DynamicVehicleActor        *m_dynamicActor;             // +0x53C
@@ -118,6 +123,12 @@ public:
     float GetMaxAllowedDamage() const;
     void SetSingleImpactDamageCap(float cap);
     float GetSingleImpactDamageCap() const;
+    void SetLights(int32_t targetScope, uint32_t mask, bool enable);
+    void EndClosePanelsForSimDemotion();
+    uint32_t GetWheelsOnMovingBodyCount() const;
+    bool GetWheelSurfaceTypes(int32_t *outTypes, uint32_t maxWheels) const;
+    float GetDamage() const;
+    void SetupInCarArms();
     float GetCollisionDampingScale() const;
     float GetPostCollisionSpinDamping() const;
     void SetDamageDealtMultiplier(float mult);

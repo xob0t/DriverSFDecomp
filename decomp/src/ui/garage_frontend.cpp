@@ -225,9 +225,9 @@ GarageManager::GarageManager()
       m_flag09(0),
       m_unk3260(0x255),
       m_unk3262(0) {
-    ServiceHandle h = ClassFactory_CreateService(0x1C8);
+    ClassFactoryHandle h = ClassFactory_CreateService(0x1C8);
     ChallengeLeaderboardController *ctrl =
-        static_cast<ChallengeLeaderboardController *>(h.ptr);
+        static_cast<ChallengeLeaderboardController *>(h.m_ptr);
     Engine::Get()->m_challengeLeaderboardController = ctrl;
 }
 
@@ -242,7 +242,7 @@ GarageVehicleGroup::GarageVehicleGroup(const GarageVehicleGroup &rhs) {
 
 // FUNCTION: DRIVER 0x006C7B40
 FixedVecIter<uint32_t> GarageVehicleGroup::InsertSlot(FixedVecIter<uint32_t> pos, const uint32_t &val) {
-    uint32_t *end = &m_vehicles.m_ids[m_vehicles.m_count];
+    uint32_t *end = m_vehicles.m_ids + m_vehicles.m_count;
     if (pos.m_ptr == end) {
         if (end != 0) {
             *end = val;
@@ -268,8 +268,8 @@ FixedVecIter<uint32_t> GarageVehicleGroup::InsertSlot(FixedVecIter<uint32_t> pos
 // FUNCTION: DRIVER 0x006C7BB0
 FixedVecIter<GarageVehicleGroup> GarageGroupVector::Insert(
     FixedVecIter<GarageVehicleGroup> pos, const GarageVehicleGroup &val) {
-    if (pos.m_ptr == &m_groups[m_count]) {
-        GarageVehicleGroup *e = &m_groups[m_count];
+    if (pos.m_ptr == m_groups + m_count) {
+        GarageVehicleGroup *e = m_groups + m_count;
         if (e != 0) {
             new (e) GarageVehicleGroup(val);
         }
@@ -277,7 +277,7 @@ FixedVecIter<GarageVehicleGroup> GarageGroupVector::Insert(
         return pos;
     }
     GarageVehicleGroup *p = pos.m_ptr;
-    GarageVehicleGroup *end = &m_groups[m_count];
+    GarageVehicleGroup *end = m_groups + m_count;
     if (end != 0) {
         new (end) GarageVehicleGroup(*(end - 1));
     }

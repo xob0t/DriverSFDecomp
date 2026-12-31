@@ -86,17 +86,15 @@ struct RenderBoundsBlock {
     uint8_t  m_pad48[0x08];
 };
 
-class ShiftRequestManager {
-public:
-    void SubmitDynamicObject(RenderBoundsBlock *bounds, void *owner);
-};
+#include "render/ShiftRequestManager.h"
 
 struct ShiftRenderOwner {
     uint8_t             m_pad00[0x40];
     ShiftRequestManager m_requestManager; // +0x40
 };
 
-struct Engine {
+class Engine {
+public:
     uint8_t                    m_pad000[0x014];
     ShiftRenderOwner * volatile m_shiftRenderOwner;        // +0x014
     uint8_t                    m_pad018[0x28C];
@@ -241,7 +239,7 @@ public:
 // PedestrianPropManager & its base classes
 // ---------------------------------------------------------------------------
 extern RenderListSentinel g_VehicleShadowManager_ListHead;
-extern void __cdecl PedestrianPropManager_RenderCallback();
+extern void __cdecl PedestrianPropManager_RenderNodeCallbackThunk();
 
 class ShiftRenderableLinkBase {
 public:

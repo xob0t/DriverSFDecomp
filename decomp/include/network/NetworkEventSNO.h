@@ -383,6 +383,13 @@ public:
     virtual void SetMigrationType(uint32_t migrationType);                                    // +0x14
     virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream) = 0;        // +0x18
     virtual void UnpackUpdate(NetBitStream *stream) = 0;                                      // +0x1C
+    virtual bool8_t ShouldSerializeMode(int32_t mode, void *context) { return 0; }            // +0x20
+    virtual void PackInitialState(void *station, int32_t mode, NetBitStream *stream) = 0;     // +0x24
+    virtual Vec4f GetPosition() const = 0;                                                    // +0x28
+    virtual void AttachComponent(ObjPtrHandle<NetComponent> comp);                            // +0x2C
+    virtual void DetachComponent(ObjPtrHandle<NetComponent> comp);                            // +0x30
+    virtual ObjPtrHandle<NetComponent> GetComponentConst(int32_t compType) const { return ObjPtrHandle<NetComponent>(); } // +0x34
+    virtual ObjPtrHandle<NetComponent> GetComponent(int32_t compType);                        // +0x38
 
     __forceinline void SetIsLocalInline(bool8_t isLocal) {
         m_isLocal = isLocal;
@@ -421,9 +428,10 @@ public:
     virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 1; }
     virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream) { return 0; }
     virtual void UnpackUpdate(NetBitStream *stream) {}
+    virtual void PackInitialState(void *station, int32_t mode, NetBitStream *stream) {}
+    virtual Vec4f GetPosition() const;
 
     TrafficVehicleId GetTrafficIds() const;
-    Vec4f GetPosition() const;
 };
 
 class SNO : public NetReplicatedObject, public ScriptedBufferContainer {
@@ -440,6 +448,9 @@ public:
     virtual bool8_t ShouldReplicateToStation(void *station, float distance) { return 1; }
     virtual int32_t PackUpdate(void *station, int32_t mode, NetBitStream *stream);
     virtual void UnpackUpdate(NetBitStream *stream);
+    virtual bool8_t ShouldSerializeMode(int32_t mode, void *context) { return 0; }
+    virtual void PackInitialState(void *station, int32_t mode, NetBitStream *stream) {}
+    virtual Vec4f GetPosition() const;
     SNO *ScalarDeletingDtor(uint8_t flags);
     int32_t MeasureInitialPacketSize(NetBitStream *stream) const;
     int32_t MeasureDeltaPacketSize(NetBitStream *stream, uint32_t unused) const;

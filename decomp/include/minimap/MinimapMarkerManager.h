@@ -50,17 +50,7 @@ DSF_LAYOUT_ASSERT(offsetof(MarkerModelUid, m_high) == 0x04, marker_model_uid_hig
 // MinimapMarker payload (embedded at MinimapMarkerNode +0x10, size 0x1A0)
 // ---------------------------------------------------------------------------
 
-struct Vec2f {
-    float x;
-    float y;
-
-    Vec2f() {}
-    void Zero();
-};
-
-DSF_LAYOUT_ASSERT(sizeof(Vec2f) == 0x08, vec2f_size);
-DSF_LAYOUT_ASSERT(offsetof(Vec2f, x) == 0x00, vec2f_x);
-DSF_LAYOUT_ASSERT(offsetof(Vec2f, y) == 0x04, vec2f_y);
+#include "common/Vec2f.h"
 
 struct MinimapMarkerViewportSlot {
     uint32_t m_words[32]; // +0x00 .. +0x80

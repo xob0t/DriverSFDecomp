@@ -47,18 +47,7 @@ struct FloatInVec {
     }
 };
 
-struct Quatf {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    inline FloatInVec LengthSqr() const {
-        return FloatInVec::Splat(x * x + y * y + z * z + w * w);
-    }
-
-    bool IsFinite() const;
-};
+#include "common/Quatf.h"
 
 struct SpoolCentre2D {
     float x;
@@ -71,59 +60,25 @@ struct SpoolCentre2D {
 // Engine & TrafficSpooler / ReplayTrafficSpoolerProxy (0x0074B6E0..0x0074BBF0)
 // ============================================================================
 
-struct ReplayEngineDirectory {
+class Engine {
+public:
     uint8_t         m_pad_000[0x214];
     TrafficSpooler *m_trafficSpooler; // +0x214
 };
 
-typedef char assert_replay_traffic_spooler_slot[offsetof(ReplayEngineDirectory, m_trafficSpooler) == 0x214 ? 1 : -1];
+typedef char assert_replay_traffic_spooler_slot[offsetof(Engine, m_trafficSpooler) == 0x214 ? 1 : -1];
 
-extern ReplayEngineDirectory *g_Engine;
-extern ReplayEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline ReplayEngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
     return g_Engine;
 }
 
-struct TrafficSpoolerSnapshot {
-    int32_t m_trafficVehicleCount;     // +0x000
-    int32_t m_trafficVehicleIds[50];   // +0x004
-    int32_t m_missionVehicleCount;     // +0x0CC
-    int32_t m_missionVehicleRefs[100]; // +0x0D0
-    int32_t m_playerVehicleModelId;    // +0x260
-}; // sizeof == 0x264 (0x99 dwords)
-
-class IReplaySpoolerObserver {
-public:
-    virtual ~IReplaySpoolerObserver() {}
-};
-
-class ReplayTrafficSpoolerProxy : public IReplaySpoolerObserver {
-public:
-    uint32_t               m_field_04;        // +0x004
-    int32_t                m_restoreState;    // +0x008 (0=idle, 1=wait_idle, 2=restoring)
-    TrafficSpoolerSnapshot m_pendingSnapshot; // +0x00C (0x264 bytes)
-
-    ReplayTrafficSpoolerProxy();
-    virtual ~ReplayTrafficSpoolerProxy();
-
-    int32_t IsBusy() const;
-    bool IsRequestedOrLoaded(int32_t modelId);
-    bool IsMissionVehicleLoaded(int32_t modelId);
-    void RequestTrafficVehicles(const uint32_t *modelIds, int32_t count);
-    void RequestMissionVehicle(int32_t modelId);
-    void ReleaseMissionVehicle(int32_t modelId);
-    void SetAsPlayerVehicle(int32_t modelId);
-
-    static bool __cdecl IsSpoolerIdle();
-    void ExecuteRestore();
-    void Update();
-    void BeginRestore(const TrafficSpoolerSnapshot *snapshot);
-    ReplayTrafficSpoolerProxy *ScalarDeletingDtor(uint32_t flags);
-};
+#include "replay/ReplayTrafficSpoolerProxy.h"
 
 // ============================================================================
 // City Prop Snapshot / GameVehicle / PropSystem / ReplayGameStateFooter
@@ -155,16 +110,12 @@ public:
     bool8_t GetForceOpenPanels() const;
 };
 
-class RuntimeProp {
-public:
+struct RuntimeProp {
     void *m_listLinks[2]; // +0x00
     Vec4fArr GetLinearVelocity();
 };
 
-struct PropHandle {
-    RuntimeProp *m_prop;       // +0x00
-    int32_t      m_generation; // +0x04
-};
+#include "world/RuntimePropLinks.h"
 
 class PropSystem {
 public:
@@ -202,7 +153,7 @@ struct ReplayGameStateFooter {
 extern "C" int __cdecl _finite(double x);
 
 #define DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(cond, name) typedef char dsf_replay_spooler_snap_sa_##name[(cond) ? 1 : -1]
-DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(ReplayEngineDirectory, m_trafficSpooler) == 0x214, ReplayEngineDirectory_m_trafficSpooler);
+DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(Engine, m_trafficSpooler) == 0x214, Engine_m_trafficSpooler);
 DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(sizeof(TrafficSpoolerSnapshot) == 0x264, TrafficSpoolerSnapshot_size);
 DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(TrafficSpoolerSnapshot, m_trafficVehicleCount) == 0, TrafficSpoolerSnapshot_m_trafficVehicleCount);
 DSF_REPLAY_SPOOLER_SNAP_STATIC_ASSERT(offsetof(TrafficSpoolerSnapshot, m_missionVehicleCount) == 0xCC, TrafficSpoolerSnapshot_m_missionVehicleCount);

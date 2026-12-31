@@ -89,7 +89,10 @@ struct SortedRecordIndex {
     DSF_LAYOUT_ASSERT(sizeof(Node) == sizeof(Link) + sizeof(Key), node_size);
     DSF_LAYOUT_ASSERT(sizeof(Range) == 8, range_size);
 
-    uint8_t storage[SentinelOffset];
+    Node *poolHead;
+    uint32_t freeCount;
+    uint32_t activeCount;
+    uint8_t nodes[SentinelOffset - 0x0C];
     Link sentinel;
 
     __forceinline Range *FindRange(Range *out, const Key *key) {

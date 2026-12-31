@@ -91,7 +91,7 @@ void ListenerPairArray::RemoveByKey(void *key) {
 
 // FUNCTION: DRIVER 0x005925C0
 PropFragmentManager *PropFragmentManager::ScalarDeletingDtor(uint8_t flags) {
-    this->PropFragmentManager::~PropFragmentManager();
+    this->Destruct();
     if ((flags & 1) != 0) {
         GameAllocator_Free(this);
     }

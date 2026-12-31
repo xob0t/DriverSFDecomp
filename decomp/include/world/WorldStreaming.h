@@ -13,12 +13,10 @@
 #include <math.h>
 #include <intrin.h>
 
-// Placement new / delete for fixed containers
-inline void * __cdecl operator new(size_t, void *p) {
-    return p;
-}
-inline void __cdecl operator delete(void *, void *) {
-}
+#ifndef _HAS_EXCEPTIONS
+#define _HAS_EXCEPTIONS 0
+#endif
+#include <new>
 
 __forceinline float DsfFsel(float a, float b, float c) {
     return (0.0f > a) ? c : b;
@@ -62,16 +60,13 @@ struct CompiledActionTable {
     CompiledActionEntry m_entries[1];
 };
 
-// The world unit uses a separate external view at the manager address.
-// The view adds no storage. Compiled entries have six slots, unlike raw entries.
-class InputControlSetManagerProxy : public InputControlSetManager {};
 #define WORLD_CONTROL_STATIC_ASSERT(cond, name) typedef char world_control_check_##name[(cond) ? 1 : -1]
-WORLD_CONTROL_STATIC_ASSERT(sizeof(InputControlSetManagerProxy) == 0x160, manager_size);
+WORLD_CONTROL_STATIC_ASSERT(sizeof(InputControlSetManager) == 0x160, manager_size);
 WORLD_CONTROL_STATIC_ASSERT(sizeof(CompiledActionEntry) == 0x1C, compiled_entry);
 WORLD_CONTROL_STATIC_ASSERT(offsetof(CompiledActionTable, m_entries) == 4, compiled_entries);
 #undef WORLD_CONTROL_STATIC_ASSERT
 
-extern InputControlSetManagerProxy g_InputControlSetManagerA;
+extern InputControlSetManager g_InputControlSetManagerA;
 
 class InputControlMap {
 public:

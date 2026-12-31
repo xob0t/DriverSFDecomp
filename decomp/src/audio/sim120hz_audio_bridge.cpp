@@ -74,9 +74,11 @@ void __stdcall ZapAIPresence_Destroy(ZapAIPresenceMgr *obj) {
     }
 }
 
+extern void __fastcall Engine_ShutdownSubsystems(SimWorldSession *self);
+
 // FUNCTION: DRIVER 0x0053A3D0
 SimWorldSession *SimWorldSession::ScalarDeletingDtor(uint8_t flags) {
-    this->SimWorldSession::~SimWorldSession();
+    Engine_ShutdownSubsystems(this);
     if (flags & 1) {
         operator delete(this);
     }

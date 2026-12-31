@@ -272,10 +272,10 @@ void MenuController::RegisterCallbacks() {
         m_mmdkMenu->RegisterDefaultCallbacks();
         OnRegisterCallbacks();
         m_mmdkMenu->m_eventRegistrar->RegisterTables(
-            &g_MenuCallbackTable0, 4,
-            &g_MenuCallbackTable1, 1,
-            &g_MenuCallbackTable2, 6,
-            &g_MenuCallbackTable3, 1,
+            &g_MenuController_PageEventCallbacks, 4,
+            &g_MenuController_WidgetDefaultCallbacks, 1,
+            &g_MenuController_MenuHandleCallbacks, 6,
+            &g_MenuController_ObjectHandleCallbacks, 1,
             m_callbackTable, m_screenCount,
             0, 0);
     }

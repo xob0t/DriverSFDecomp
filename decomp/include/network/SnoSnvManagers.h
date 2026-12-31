@@ -183,11 +183,7 @@ public:
     void UnregisterComponent(SNVPhysicsSyncComponent *comp);
 };
 
-class SNVEventSyncComponentMgr {
-public:
-    ~SNVEventSyncComponentMgr();
-    void ReleaseComponent(SNVEventSyncComponent *comp);
-};
+#include "network/SNVEventSyncComponentMgr.h"
 
 class NetMsgBase;
 

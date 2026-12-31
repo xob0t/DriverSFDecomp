@@ -163,12 +163,12 @@ LitterManager::~LitterManager() {
 
 // FUNCTION: DRIVER 0x005195B0
 LitterManager::LitterManager()
-    : TaskNodeLink((void *)&LitterManager_TaskCallback) {
+    : TaskNodeLink((void *)&LitterManager_RenderNodeCallbackThunk) {
     new (&m_simState) LitterSimState(0);
     m_litterModelUids[0] = 0xFFFFFFFF;
     m_litterModelUids[1] = 0xFFFFFFFF;
     m_activeRoadSegmentCount = 0;
-    m_asyncTaskGroup = g_AsyncTaskManager->Acquire(&m_asyncTaskGroup);
+    m_asyncTaskGroup = g_AsyncTaskManager_Owner->Acquire(&m_asyncTaskGroup);
     Init();
 }
 

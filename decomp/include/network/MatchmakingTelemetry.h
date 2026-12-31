@@ -44,7 +44,7 @@ public:
     uint64_t search_start_qpc;                  // +0x2D8
     uint64_t conn_start_qpc;                    // +0x2E0
 
-    void MarkCancelled();
+    void NoOpStub_004F7B20();
     void SetTimeNoWait(uint32_t unused, int32_t value);
     void AddMergeCount(int32_t value);
     void RecordJoinFailure(int32_t reason);

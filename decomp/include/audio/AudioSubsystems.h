@@ -110,7 +110,8 @@ public:
 
 class SoundBankManager;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                  m_pad00[0x1C];       // +0x000
     PlatformHost            *m_platformHost;      // +0x01C
     uint8_t                  m_pad20[0x30];       // +0x020
@@ -124,10 +125,10 @@ struct EngineDirectory {
     ProfileManager          *m_profileManager;    // +0x36C
 };
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline EngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -138,20 +139,7 @@ static inline EngineDirectory *GetEngine() {
 // ChunkReader & Chunk-backed audio resources
 // =========================================================================
 
-class ChunkReader {
-public:
-    uint32_t     m_field00;        // +0x0000
-    int32_t      m_sourceType;     // +0x0004
-    uint8_t      m_pad08[0x55FC];  // +0x0008..+0x5603
-    ChunkReader *m_parent;         // +0x5604
-
-    bool RequiresAsyncCopy();
-    uint32_t Size(int32_t entryIndex);
-    void *Ptr(int32_t entryIndex);
-    uint32_t ReadSize(int32_t entryIndex, int32_t sectorSize);
-    uint32_t ReadEntry(int32_t entryIndex, void *dst, int32_t flags);
-    bool Poll();
-};
+#include "world/ChunkReader.h"
 
 class ChunkResourceBase {
 public:
@@ -275,14 +263,14 @@ DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(sizeof(AkListenerPosition) == 0x24, AkListene
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(AkListenerPosition, orientationFront) == 0, AkListenerPosition_orientationFront);
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(AkListenerPosition, orientationTop) == 0x0C, AkListenerPosition_orientationTop);
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(AkListenerPosition, position) == 0x18, AkListenerPosition_position);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_platformHost) == 0x1C, EngineDirectory_m_platformHost);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_soundBankManager) == 0x5C, EngineDirectory_m_soundBankManager);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_wwiseMotionManager) == 0x64, EngineDirectory_m_wwiseMotionManager);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_inputMgr) == 0x68, EngineDirectory_m_inputMgr);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(EngineDirectory, m_profileManager) == 0x36C, EngineDirectory_m_profileManager);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(ChunkReader, m_sourceType) == 0x04, ChunkReader_m_sourceType);
-DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(ChunkReader, m_parent) == 0x5604, ChunkReader_m_parent);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, EngineDirectory_m_platformHost);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(Engine, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(Engine, m_soundBankManager) == 0x5C, EngineDirectory_m_soundBankManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(Engine, m_wwiseMotionManager) == 0x64, EngineDirectory_m_wwiseMotionManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(Engine, m_inputMgr) == 0x68, EngineDirectory_m_inputMgr);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(Engine, m_profileManager) == 0x36C, EngineDirectory_m_profileManager);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(ChunkReader, m_sourceMode) == 0x04, ChunkReader_m_sourceType);
+DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(ChunkReader, m_parentReader) == 0x5604, ChunkReader_m_parent);
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(sizeof(ChunkSoundBank) == 0x18, ChunkSoundBank_size);
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(sizeof(SoundBankEntry) == 0x14, SoundBankEntry_size);
 DSF_AUDIO_SUBSYSTEMS_STATIC_ASSERT(offsetof(SoundBankEntry, m_bankId) == 0, SoundBankEntry_m_bankId);

@@ -16,6 +16,11 @@
 #endif
 
 #include "vehicle/PodVehicleHandle.h"
+#include "vehicle/VehicleHandle.h"
+#include "vehicle/VehicleSimAnchorHandle.h"
+#include "vehicle/VehicleDeletionCallbackMap.h"
+#include "vehicle/TrackedNearbyVehicleSet.h"
+#include "vehicle/VehicleControlAndCallbacks.h"
 
 class IVehicleEventObserver;
 
@@ -33,12 +38,51 @@ public:
 
 #include "vehicle/ActiveVehicleListNode.h"
 
+struct VehicleWheelContact {
+    float    m_suspensionCompressionDist; // +0x00
+    float    m_rayHitFraction;            // +0x04
+    float    m_wheelRadius;               // +0x08
+    Vec4f    m_wheelHubWorldPos;          // +0x0C..+0x1B
+    Vec4f    m_contactWorldPos;           // +0x1C..+0x2B
+    Vec4f    m_contactNormal;             // +0x2C..+0x3B
+    int32_t  m_surfaceMaterialId;         // +0x3C
+    void    *m_contactedRigidBody;        // +0x40
+    Mat44f   m_surfaceBasisMat;           // +0x44..+0x83
+    Vec4f    m_steeredLateralAxis;        // +0x84..+0x93
+    float    m_steerAngleRad;             // +0x94
+    uint32_t m_cachedBodyUid;             // +0x98
+    bool8_t  m_hasDynamicBodyContact;     // +0x9C
+    bool8_t  m_hasContact;                // +0x9D
+    uint8_t  m_pad_9E[2];                 // +0x9E..+0x9F
+
+    void Copy(const VehicleWheelContact *src);
+    VehicleWheelContact &CopyThunk(const VehicleWheelContact &src);
+};
+
+struct VehicleDeletionCallbackNodeDeleter {
+    uint32_t m_pad;
+    void DestroyAndFree(VehicleDeletionCallbackNode *node);
+};
+
+class TrailerPathPoolMgr {
+public:
+    void CreatePools();
+    void DestroyPools();
+};
+
+extern void __cdecl ObjectPool_Create(int32_t poolId, int32_t capacity);
+extern void __cdecl ObjectPool_Destroy(int32_t poolId);
+void __cdecl VehicleDeletionCallbackNode_DestroyByPtr(VehicleDeletionCallbackNode **nodePtr);
+void __cdecl VehicleActorPool_Init();
+void __cdecl VehicleActorPool_Shutdown();
+
 // Compatible with decomp/include/vehicle/VehicleSimArbiter.h (sizeof == 0xC34)
 class VehicleSimulationArbiter {
 public:
     uint8_t m_pad_000[0xC34];
 
     __declspec(noinline) void RemoveVehicleTargetAnchor(PodVehicleHandle veh, int32_t priorityTier);
+    VehicleSimAnchorHandle FindVehicleAnchor(PodVehicleHandle veh);
 };
 
 // Fixed-capacity array of listener pointers (data[3] + count = 16 bytes)
@@ -90,6 +134,7 @@ public:
     VehicleListenerArray3               m_despawnListeners;           // +0x89A0..+0x89AF
     IVehicleEventObserver              *m_vehicleEventObserver;       // +0x89B0
     VehicleSimulationArbiter            m_simArbiter;                 // +0x89B4..+0x95E7
+    VehicleDeletionCallbackMap          m_deletionCallbacks;          // +0x95E8..+0xC1C3
 
     void RemoveVehicleSimAnchor(PodVehicleHandle vehicle, int32_t anchorType);
     void InvalidateDynamicVehicleCaches();
@@ -101,6 +146,8 @@ public:
     VehiclePoolListIter RemoveZapFlashVehicle(GameVehicle *vehicle);
     bool8_t RemoveFromAmbientPoolList(GameVehicle *vehicle);
     void AddZapFlashVehicle(GameVehicle *vehicle);
+    VehicleSimAnchorHandle FindVehicleSimAnchor(PodVehicleHandle vehicle);
+    void DispatchDeletionListeners(VehicleHandle vehicle);
 };
 
 DSF_LAYOUT_ASSERT(sizeof(PodVehicleHandle) == 4, PodVehicleHandle_size);
@@ -126,5 +173,9 @@ DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_vehicleEventObserver) == 0x89B0
 DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_simArbiter) == 0x89B4, GVM_simArbiter);
 
 void __cdecl VehiclePart_GetScrapeReferenceAxis(int32_t partId, Vec4f *outAxis);
+
+DSF_LAYOUT_ASSERT(sizeof(VehicleWheelContact) == 0xA0, vwc_size);
+DSF_LAYOUT_ASSERT(offsetof(VehicleWheelContact, m_surfaceBasisMat) == 0x44, vwc_basis);
+DSF_LAYOUT_ASSERT(offsetof(GameVehicleManager, m_deletionCallbacks) == 0x95E8, gvm_del_cbs);
 
 #endif // DSF_VEHICLEMANAGERLEAVES_H

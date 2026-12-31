@@ -60,10 +60,7 @@ public:
     uint8_t   m_pad1E[0x12];   // +0x1E..+0x2F (PC 1.04 sizeof == 0x30)
 };
 
-class StringManager {
-public:
-    const uint16_t *LookupById(uint32_t stringId);
-};
+#include "ui/StringManager.h"
 
 class PlatformKeyboardHost {
 public:
@@ -104,7 +101,7 @@ class ChallengeLeaderboardController;
 
 #include "common/ServiceProxy.h"
 
-class EngineDirectory {
+class Engine {
 public:
     uint8_t                                    m_pad000[0x11C];            // +0x000..+0x11B
     StringManager                             *m_stringManager;            // +0x11C
@@ -124,21 +121,21 @@ public:
     ChallengeLeaderboardController * volatile  m_challengeLeaderboardCtrl; // +0x720
 };
 
-extern EngineDirectory *g_EngineSingleton;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline EngineDirectory *GetEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+static inline Engine *GetEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 static inline ServiceProxy<OnlineErrorManager> GetOnlineErrorProxy() {
     return ServiceProxy<OnlineErrorManager>(GetEngine()->m_onlineErrorManager);
 }
 
-static inline ServiceSlotRef<OnlineAccessManager> GetOnlineAccessRef(EngineDirectory *eng) {
+static inline ServiceSlotRef<OnlineAccessManager> GetOnlineAccessRef(Engine *eng) {
     ServiceSlotRef<OnlineAccessManager> ref;
     ref.ptr = *reinterpret_cast<OnlineAccessManager * volatile *>(&eng->m_onlineAccessManager);
     return ref;
@@ -156,7 +153,7 @@ extern const uint32_t g_VirtualKeyboardModeFlags[4];
 extern const uint16_t *g_VirtualKeyboardFilterTables[4];
 extern const uint16_t *g_VirtualKeyboardErrorTitleIds[6];
 extern const uint16_t *g_VirtualKeyboardErrorBodyIds[6];
-extern void __cdecl VirtualKeyboardController_OnErrorDialogCb();
+extern void __cdecl VirtualKeyboardController_OnValidationDialogEvent();
 
 // =========================================================================
 // ChallengeLeaderboardController & ChallengeLeaderboardFriendList
@@ -307,14 +304,14 @@ public:
 
 #define DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(cond, name) typedef char dsf_dialogs_lb_oneshot_sa_##name[(cond) ? 1 : -1]
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(PlatformUserService, m_localUserId) == 0x90, PlatformUserService_m_localUserId);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_stringManager) == 0x11C, EngineDirectory_m_stringManager);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_platformKeyboardHost) == 0x360, EngineDirectory_m_platformKeyboardHost);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_platformUserService) == 0x370, EngineDirectory_m_platformUserService);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_presenceService) == 0x5C0, EngineDirectory_m_presenceService);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineAccessManager) == 0x648, EngineDirectory_m_onlineAccessManager);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineErrorManager) == 0x64C, EngineDirectory_m_onlineErrorManager);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_frontendOverlayManager) == 0x71C, EngineDirectory_m_frontendOverlayManager);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(EngineDirectory, m_challengeLeaderboardCtrl) == 0x720, EngineDirectory_m_challengeLeaderboardCtrl);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_stringManager) == 0x11C, EngineDirectory_m_stringManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_platformKeyboardHost) == 0x360, EngineDirectory_m_platformKeyboardHost);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_platformUserService) == 0x370, EngineDirectory_m_platformUserService);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_presenceService) == 0x5C0, EngineDirectory_m_presenceService);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_onlineAccessManager) == 0x648, EngineDirectory_m_onlineAccessManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_onlineErrorManager) == 0x64C, EngineDirectory_m_onlineErrorManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, EngineDirectory_m_frontendOverlayManager);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_challengeLeaderboardCtrl) == 0x720, EngineDirectory_m_challengeLeaderboardCtrl);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(sizeof(LeaderboardRow) == 0x38, LeaderboardRow_size);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_playerName) == 0, LeaderboardRow_m_playerName);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_formattedValue) == 0x20, LeaderboardRow_m_formattedValue);

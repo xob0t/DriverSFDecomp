@@ -41,79 +41,19 @@ public:
     CameraSystem *m_cameraSystem; // +0x348
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 extern Engine * __cdecl Engine_GetSingleton();
 
 static inline Engine *GetEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
-struct ZapLevel {
-    static const ZapLevel Zero;
-    static const ZapLevel One;
-    static const ZapLevel Two;
-    static const ZapLevel Three;
-    static const ZapLevel Four;
-    static const ZapLevel Five;
-    static const ZapLevel Six;
-    static const ZapLevel Seven;
-    static const ZapLevel Eight;
+#include "zap/ZapLevel.h"
 
-    int32_t m_value;
-
-    ZapLevel() {}
-    ZapLevel(const ZapLevel &rhs) : m_value(rhs.m_value) {}
-    explicit ZapLevel(int32_t v) : m_value(v) {}
-
-    static bool IsValidValue(int32_t v) {
-        return (v >= 0 && v <= Five.m_value) ||
-               v == Six.m_value ||
-               v == Seven.m_value ||
-               v == Eight.m_value;
-    }
-
-    __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
-        if (this != &rhs) {
-            if ((rhs.m_value >= 0 && rhs.m_value <= Five.m_value) ||
-                rhs.m_value == Six.m_value ||
-                rhs.m_value == Seven.m_value ||
-                rhs.m_value == Eight.m_value) {
-                m_value = rhs.m_value;
-            }
-        }
-        return *this;
-    }
-
-    bool operator==(const ZapLevel &rhs) const {
-        return m_value == rhs.m_value;
-    }
-
-    bool operator!=(const ZapLevel &rhs) const {
-        return m_value != rhs.m_value;
-    }
-
-    bool operator<(const ZapLevel &rhs) const {
-        return m_value < rhs.m_value;
-    }
-
-    bool operator>(const ZapLevel &rhs) const {
-        return m_value > rhs.m_value;
-    }
-
-    ZapLevel operator++();
-    ZapLevel operator--();
-};
-
-class PlayerZapTransitionMgr : public ZapComponentBase {
-public:
-    int32_t m_state; // +0x14 (PlayerZapController+0x378)
-    uint8_t m_pad_18[0x20];
-
-    void AbortActiveTask();
-};
+#include "zap/PlayerZapTransitionMgr.h"
 
 #include "zap/ZapVisualComponent.h"
 
@@ -134,56 +74,9 @@ public:
     }
 };
 
-class PlayerZapState : public ZapComponentBase {
-public:
-    ZapLevel m_currentLevel;       // +0x14
-    ZapLevel m_requestedLevel;     // +0x18
-    ZapLevel m_level1C;            // +0x1C
-    float    m_cameraLevelFloat;   // +0x20
-    ZapLevel m_committedLevel;     // +0x24
-    float    m_transitionProgress; // +0x28
-    bool     m_flag2C;             // +0x2C
-    bool     m_overrideAltitude;   // +0x2D
-    uint8_t  m_pad_2E[2];          // +0x2E
+#include "zap/PlayerZapState.h"
 
-    PlayerZapState();
-    virtual void Init(PlayerZapController *owner);
-    virtual ~PlayerZapState();
-    virtual void Update();
-
-    float GetTransitionProgress() const;
-
-    bool StepRequestedLevelUp();
-    bool StepRequestedLevelDown();
-    void ProcessZoomInput();
-    void UpdateTransitionMetrics();
-
-    void ForceLevelAndProgress(ZapLevel current, ZapLevel requested, float progress, bool abortTransition);
-    void ForceLevelsExact(ZapLevel current, ZapLevel requested, float progress, float cameraLevelFloat, bool abortTransition);
-    void SnapToLevel(ZapLevel level, bool emitArriveEvent, bool abortTransition);
-    void SetCurrentLevel(ZapLevel level);
-    void RequestLevel(ZapLevel level);
-};
-
-class ZapTimeController : public ZapComponentBase {
-public:
-    float    m_slowMotionMultiplier; // +0x14
-    float    m_desiredSimSpeed;      // +0x18
-    float    m_appliedSimSpeed;      // +0x1C
-    float    m_param20;              // +0x20
-    ZapLevel m_savedLevel24;         // +0x24
-    bool     m_timeControlDisabled;  // +0x28
-    bool     m_forceApplySpeed;      // +0x29
-    bool     m_forceSlowMoAtLevel0;  // +0x2A
-    uint8_t  m_pad_2B;               // +0x2B
-
-    ZapTimeController();
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapTimeController();
-    virtual void Update();
-
-    void SetTimeControlDisabled(bool8_t disabled);
-};
+#include "zap/ZapTimeController.h"
 
 class PlayerZapController {
 public:

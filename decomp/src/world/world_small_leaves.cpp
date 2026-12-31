@@ -307,3 +307,186 @@ uint8_t *SceneModelType1::GetBufferData() const {
 uint8_t *SceneModelType2::GetBufferData() const {
     return buffer->m_data;
 }
+
+template <class FwdIt, class T>
+static __forceinline void WorldFillUninitializedRange(FwdIt first, FwdIt last, const T &val) {
+    for (; first != last; ++first) {
+        new (static_cast<void *>(first)) T(val);
+    }
+}
+
+// FUNCTION: DRIVER 0x00598490
+void __cdecl AmbientPathEntry_FillRange(
+    const AmbientPathEntry *prototypeEntry,
+    AmbientPathEntry *first,
+    AmbientPathEntry *last) {
+    WorldFillUninitializedRange(first, last, *prototypeEntry);
+}
+
+// FUNCTION: DRIVER 0x00598AF0
+uint32_t SpolUidTable32::FindUidIndex(uint32_t lo, uint32_t hi) {
+    uint32_t index = 0;
+    SpolUid *end = m_entries + m_count;
+    SpolUid *entry = m_entries;
+    while (entry != end) {
+        if (lo == entry->lo && hi == entry->hi) {
+            return index;
+        }
+        ++entry;
+        ++index;
+    }
+    return 0xFFFF;
+}
+
+// FUNCTION: DRIVER 0x00599DC0
+ShiftGridGrilPair *ShiftGridResourceMap::Find(int32_t cellResourceId) {
+    ShiftGridGrilPair *it = m_grilPairs;
+    ShiftGridGrilPair *ret = 0;
+    uint32_t i = 0;
+    while (ret == 0 && i < *m_gilhCountPtr) {
+        if (it->m_resourceId == cellResourceId) {
+            ret = it;
+            break;
+        }
+        ++i;
+        ++it;
+    }
+    return ret;
+}
+
+// FUNCTION: DRIVER 0x00599F50
+void ShiftGridResourceMap::AppendActivePollTask(ShiftGridTask *task) {
+    void **slot = m_activePollQueue + m_activePollQueueCount;
+    if (slot != 0) {
+        new (slot) void *(task);
+    }
+    ++m_activePollQueueCount;
+}
+
+// FUNCTION: DRIVER 0x0059B150
+bool GuiSpooler::IsInRequestQueue(int16_t entityId) const {
+    const void *end = &m_requestQueue.m_sentinel;
+    const IntrusiveNode<uint16_t> *it = m_requestQueue.m_sentinel.next;
+    while (it != end && it->value != static_cast<uint16_t>(entityId)) {
+        it = it->next;
+    }
+    return it != end;
+}
+
+// FUNCTION: DRIVER 0x0059B180
+bool GuiSpooler::IsInLoadedList(int16_t entityId) const {
+    const void *end = &m_loadedList.m_sentinel;
+    const IntrusiveNode<uint16_t> *it = m_loadedList.m_sentinel.next;
+    while (it != end && it->value != static_cast<uint16_t>(entityId)) {
+        it = it->next;
+    }
+    return it != end;
+}
+
+// FUNCTION: DRIVER 0x0059B1B0
+bool GuiSpooler::IsInReleaseQueue(int16_t entityId) const {
+    const void *end = &m_releaseQueue.m_sentinel;
+    const IntrusiveNode<uint16_t> *it = m_releaseQueue.m_sentinel.next;
+    while (it != end && it->value != static_cast<uint16_t>(entityId)) {
+        it = it->next;
+    }
+    return it != end;
+}
+
+// FUNCTION: DRIVER 0x0059B5E0
+template <>
+void VehicleFixedPoolList12<uint16_t, 32>::PopFront() {
+    IntrusiveNode<uint16_t> *node = m_sentinel.next;
+    IntrusiveNode<uint16_t> *nextNode = node->next;
+    node->prev = m_freeHead;
+    ++m_freeCount;
+    --m_activeCount;
+    m_freeHead = node;
+    nextNode->prev = End();
+    m_sentinel.next = nextNode;
+}
+
+// FUNCTION: DRIVER 0x0059DFD0
+void PtrVec64::PushBack(void *const &elem) {
+    push_back(elem);
+}
+
+// FUNCTION: DRIVER 0x0059F830
+void __cdecl SpoolCentreSlotArray_FillCopy(
+    const SpoolCentreSlot *value,
+    SpoolCentreSlot *first,
+    SpoolCentreSlot *last) {
+    WorldFillUninitializedRange(first, last, *value);
+}
+
+// FUNCTION: DRIVER 0x005A0A60
+bool SpoolPackageFull::IsIdleOrReady() const {
+    switch (m_state) {
+    case 0:
+        return true;
+    case 5:
+        if (m_header != 0) {
+            return true;
+        }
+        return false;
+    default:
+        return false;
+    }
+}
+
+// FUNCTION: DRIVER 0x005A0C90
+SceneModelHandle SpoolPackageFull::PopFreeSlot(uint16_t entityId, int32_t bucketIdx) {
+    (void)entityId;
+    if (!m_freeStacks[bucketIdx].empty()) {
+        SceneModelHandle model = m_freeStacks[bucketIdx].back();
+        m_freeStacks[bucketIdx].pop_back();
+        return model;
+    }
+    return SceneModelHandle(0);
+}
+
+// FUNCTION: DRIVER 0x005A0EF0
+const SpoolEvictionLink *SpoolPackageFull::FindEvictionSwapByVictim(
+    uint16_t incomingId,
+    int16_t victimEntityId) const {
+    (void)incomingId;
+    const SpoolEvictionLink *end = &m_evictionSwapMap.m_sentinel;
+    const SpoolEvictionLink *it = end->m_next;
+    while (it != end &&
+           static_cast<const SpoolEvictionNode *>(it)->m_victimId != static_cast<uint16_t>(victimEntityId)) {
+        it = it->m_next;
+    }
+    return it;
+}
+
+// FUNCTION: DRIVER 0x005A31A0
+void ShiftTerrainManager::AddSpoolCentre(SpoolCentrePos *centre, bool isPrimary) {
+    if (isPrimary) {
+        m_primarySpoolCentre = centre;
+    }
+    uint32_t idx = m_spoolCentreCount;
+    SpoolCentrePos **slot = &m_spoolCentres[idx];
+    if (slot != 0) {
+        new (slot) SpoolCentrePos *(centre);
+    }
+    ++m_spoolCentreCount;
+}
+
+// FUNCTION: DRIVER 0x005A5370
+FixedPtrVector256::Iterator FixedPtrVector256::EraseAt(Iterator pos) {
+    void **dst = pos.m_ptr;
+    void **src = dst + 1;
+    void **end = m_data + m_count;
+    while (src != end) {
+        *dst = *src;
+        ++dst;
+        ++src;
+    }
+    --m_count;
+    return pos;
+}
+
+// FUNCTION: DRIVER 0x005A8820
+ViewportHandle SceneViewportLayerFull::GetViewportHandle() const {
+    return ViewportHandle(m_viewportHandle);
+}

@@ -81,7 +81,8 @@ class PropSystem;
 class AlleyChaser;
 class BillboardManager;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t               m_pad_000[0x1E4];
     BillProvider         *m_billProvider;           // +0x1E4
     uint8_t               m_pad_1E8[0x1C];
@@ -99,19 +100,19 @@ struct EngineDirectory {
     BillboardManager     *m_billboardManager;       // +0x7D8
 };
 
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_billProvider) == 0x1E4, eng_billprov);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_spoolSystem) == 0x204, eng_spoolsys);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_spoolCentreManager) == 0x210, eng_spoolctr);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_worldSectorPool) == 0x240, eng_wsp);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_propSystem) == 0x244, eng_prop);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_alleyChaser) == 0x7BC, eng_alley);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_billboardManager) == 0x7D8, eng_billmgr);
+DSF_STATIC_ASSERT(offsetof(Engine, m_billProvider) == 0x1E4, eng_billprov);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, eng_spoolsys);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolCentreManager) == 0x210, eng_spoolctr);
+DSF_STATIC_ASSERT(offsetof(Engine, m_worldSectorPool) == 0x240, eng_wsp);
+DSF_STATIC_ASSERT(offsetof(Engine, m_propSystem) == 0x244, eng_prop);
+DSF_STATIC_ASSERT(offsetof(Engine, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
+DSF_STATIC_ASSERT(offsetof(Engine, m_alleyChaser) == 0x7BC, eng_alley);
+DSF_STATIC_ASSERT(offsetof(Engine, m_billboardManager) == 0x7D8, eng_billmgr);
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }

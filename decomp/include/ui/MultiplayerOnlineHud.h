@@ -446,6 +446,7 @@ public:
     OnlineMenuController(MenuScreenListProvider *provider);
     virtual void ResetState();
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlay) {}
+    virtual void VSlot02() {}
     virtual void OnLoaded() {}
 
     void CallVirtualResetState();
@@ -547,6 +548,7 @@ public:
 
     virtual void ResetState() {}
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr);
+    virtual void VSlot02() {}
     virtual void OnLoaded() {}
     virtual void OnPreUnload() {}
 

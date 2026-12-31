@@ -21,8 +21,8 @@ struct ZapVehiclePreviewInfo {
     uint8_t      m_pad_0D[3];      // +0x0D..+0x0F
     float        m_previewScale;   // +0x10
 
-    ZapVehiclePreviewInfo();
     void Reset();
+    __forceinline ZapVehiclePreviewInfo() { Reset(); }
     void SetVehicle(GameVehicle *vehicle);
     uint32_t GetModelId() const;
     bool IsVehicleValid() const;

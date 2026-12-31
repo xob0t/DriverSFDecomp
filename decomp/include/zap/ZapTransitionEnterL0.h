@@ -70,12 +70,7 @@ static inline Vec4f Vec4Sub(const Vec4f &a, const Vec4f &b) {
 
 #include "vehicle/GameVehicleHandle.h"
 
-struct GameVehicleHandleCopy {
-    GameVehicle *ptr;
-    GameVehicleHandleCopy() : ptr(0) {}
-    GameVehicleHandleCopy(GameVehicle *p) : ptr(p) {}
-    GameVehicleHandleCopy(const GameVehicleHandleCopy &o) : ptr(o.ptr) {}
-};
+
 
 struct RouteQueryHandle {
     int32_t value;
@@ -103,36 +98,9 @@ struct ZapSNVEntryHandle {
 
 #include "zap/ZapHelperTypes.h"
 
-struct ZapLevel {
-    int32_t value;
-
-    ZapLevel() {}
-    ZapLevel(int32_t v) : value(v) {}
-    ZapLevel(const ZapLevel &rhs) : value(rhs.value) {}
-
-    bool operator==(const ZapLevel &rhs) const { return value == rhs.value; }
-    bool operator!=(const ZapLevel &rhs) const { return value != rhs.value; }
-    bool operator<=(const ZapLevel &rhs) const { return value <= rhs.value; }
-    bool operator<(const ZapLevel &rhs) const { return value < rhs.value; }
-    bool operator>(const ZapLevel &rhs) const { return value > rhs.value; }
-
-    __forceinline ZapLevel &operator=(const ZapLevel &rhs);
-};
+#include "zap/ZapLevel.h"
 
 extern ZapLevel g_ZapLevel_Zero;
-#include "zap/ZapLevelConstants.h"
-
-__forceinline ZapLevel &ZapLevel::operator=(const ZapLevel &rhs) {
-    if (this != &rhs) {
-        if ((rhs.value >= 0 && rhs.value <= g_ZapLevel_Five) ||
-            rhs.value == g_ZapLevel_Six ||
-            rhs.value == g_ZapLevel_Seven ||
-            rhs.value == g_ZapLevel_Eight) {
-            value = rhs.value;
-        }
-    }
-    return *this;
-}
 
 // ZapCameraMode provided by zap/ZapHelperTypes.h
 
@@ -151,7 +119,7 @@ void __cdecl lua_pushstring(lua_State *L, const char *s);
 void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 }
 extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandleCopy gv);
-extern void __cdecl lua_rawset(lua_State *L, int32_t idx);
+extern "C" void __cdecl lua_rawset(lua_State *L, int32_t idx);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, const char *funcName);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
@@ -230,13 +198,7 @@ struct RoutePathCallbackHandle {
 // Engine & Subsystems
 // ---------------------------------------------------------------------------
 
-class HighLevelAIRouteManager {
-public:
-    void   **m_vftable; // +0x00
-    uint8_t  m_data[0x101FC]; // +0x04
-
-    void CancelRequest(int32_t *queryHandle);
-};
+#include "ai/AIRouteManagers.h"
 
 class AIManager {
 public:
@@ -305,7 +267,8 @@ public:
 
 class SNVMgr;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                                   m_pad_000[0x138];
     AIManager                                *m_aiManager;                    // +0x138
     uint8_t                                   m_pad_13C[0x148];
@@ -321,10 +284,10 @@ struct EngineDirectory {
     PlayerVehicleMgr * volatile               m_playerVehicleMgr;             // +0x684
 };
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline EngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -642,94 +605,11 @@ public:
     ZapTransitionTask_EnterLevel0 *ScalarDeletingDtor(uint8_t flags);
 };
 
-class PlayerZapTransitionMgr : public ZapComponentBase {
-public:
-    int32_t               m_state;               // +0x14
-    IZapTransitionTask   *m_activeTask;          // +0x18
-    GameVehicle          *m_attachedVehicle;     // +0x1C
-    ZapCameraMode         m_savedCameraType;     // +0x20
-    ZapCameraMode         m_requestedCameraMode; // +0x24
-    AsymmetricFloatFilter m_fovFilter;           // +0x28..+0x37
+#include "zap/PlayerZapTransitionMgr.h"
 
-    PlayerZapTransitionMgr();
-    virtual ~PlayerZapTransitionMgr();
+#include "zap/PlayerZapState.h"
 
-    void SetAttachedVehicle(GameVehicle *veh) { m_attachedVehicle = veh; }
-
-    int32_t GetResolvedCameraMode() const;
-    void DestroyActiveTask();
-    void ResetForNewTask();
-    void CameraHandoff();
-    void CreateStandardTask();
-    void CreateLeaveLevel0Task(float param);
-    void CreateLeaveLevel5Task();
-    void CreateEnterLevel5Task();
-    void CreateSimpleEnterLevel0Task(GameVehicleHandle targetVeh);
-    void ZapTransitionToPointTracking(const Vec4f *pt, bool8_t isLongDistance, float yawRad);
-    void CreateEnterLevel0Task(
-        GameVehicleHandle targetVeh,
-        bool8_t isZapReturn,
-        bool8_t flag4,
-        bool8_t isLongDistance,
-        bool8_t isTwoPhaseLongZap,
-        bool8_t flag6,
-        float param8);
-    void Dispatch(const ZapLevel &fromLevel, const ZapLevel &toLevel);
-};
-
-class PlayerZapState : public ZapComponentBase {
-public:
-    ZapLevel m_currentLevel;       // +0x14
-    ZapLevel m_requestedLevel;     // +0x18
-    ZapLevel m_level1C;            // +0x1C
-    float    m_cameraLevelFloat;   // +0x20
-    ZapLevel m_committedLevel;     // +0x24
-    float    m_transitionProgress; // +0x28
-    bool8_t  m_flag2C;             // +0x2C
-    bool8_t  m_overrideAltitude;   // +0x2D
-    uint8_t  m_pad_2E[2];
-
-    PlayerZapState();
-    virtual ~PlayerZapState();
-
-    ZapLevel GetCurrentLevel() const;
-    ZapLevel GetRequestedLevel() const;
-    ZapLevel GetLevel1C() const { return m_level1C; }
-    bool IsAtOrBelowLevel1() const { return m_level1C.value <= g_ZapLevel_One; }
-    void RequestLevel(ZapLevel level);
-    void SnapToLevel(ZapLevel level, bool emitArrive, bool abortTrans);
-    void UpdateTransitionMetrics();
-};
-
-class ZapCameraTargetController : public ZapComponentBase, public IVehicleDeletionListener {
-public:
-    Vec4f                 m_lerpTargetPos;           // +0x18
-    Vec4f                 m_lerpStartPos;            // +0x28
-    float                 m_lerpDuration;            // +0x38
-    float                 m_lerpElapsed;             // +0x3C
-    Vec4Point             m_targetPos;               // +0x40
-    float                 m_groundHeightOffset;      // +0x50
-    Vec4Vector            m_velocity;                // +0x54
-    AsymmetricFloatFilter m_groundHeightSmoother;    // +0x64
-    int32_t               m_mode;                    // +0x74
-    int32_t               m_field78;                 // +0x78
-    GameVehicle          *m_trackedVehicle;          // +0x7C
-    GameVehicle          *m_secondaryTrackedVehicle; // +0x80
-    bool8_t               m_flag84;                  // +0x84
-    bool8_t               m_selectionEnabled;        // +0x85
-    bool8_t               m_allowWallSlide;          // +0x86
-    bool8_t               m_breakTrackOnInput;       // +0x87
-
-    ZapCameraTargetController();
-    virtual ~ZapCameraTargetController();
-    virtual void OnVehicleDeleted(GameVehicle *veh);
-
-    Vec4f GetTargetPos() const;
-    void SetTargetPos(const Vec4f &pos);
-    void SyncGroundHeight();
-    void StartPointTracking(const Vec4f &pt, float duration);
-    void SetZapActionTrackVehicle(GameVehicleHandle vehicle, bool8_t stopOnInput);
-};
+#include "zap/ZapCameraTargetController.h"
 
 #include "zap/ZapEventDispatcher.h"
 
@@ -762,32 +642,9 @@ public:
     uint8_t m_pad_14[0x10]; // total 0x24
 };
 
-class ZapVehicleListMgr : public ZapComponentBase {
-public:
-    ZapVehicleListMgr();
-    virtual ~ZapVehicleListMgr();
+#include "zap/ZapVehicleListMgr.h"
 
-    uint8_t m_pad_14[0x4D0]; // total 0x4E4
-};
-
-class ZapTimeController : public ZapComponentBase {
-public:
-    ZapTimeController();
-    virtual ~ZapTimeController();
-
-    float    m_slowMotionMultiplier; // +0x14
-    float    m_desiredSimSpeed;      // +0x18
-    float    m_appliedSimSpeed;      // +0x1C
-    float    m_param20;              // +0x20
-    ZapLevel m_savedLevel24;         // +0x24
-    bool8_t  m_timeControlDisabled;  // +0x28
-    bool8_t  m_forceApplySpeed;      // +0x29
-    bool8_t  m_forceSlowMoAtLevel0;  // +0x2A
-    uint8_t  m_pad_2B;               // total 0x2C
-
-    void SetForceSlowMoAtLevel0(bool8_t flag) { m_forceSlowMoAtLevel0 = flag; }
-    void SetTimeControlDisabled(bool8_t disabled);
-};
+#include "zap/ZapTimeController.h"
 
 class ZapSpawnValidator : public ZapComponentBase {
 public:
@@ -797,61 +654,13 @@ public:
     uint8_t m_pad_14[0x18]; // total 0x2C
 };
 
-class ZapCameraRoadBoundaryController : public ZapComponentBase {
-public:
-    ZapCameraRoadBoundaryController();
-    virtual ~ZapCameraRoadBoundaryController();
-
-    int32_t m_collisionState;  // +0x14
-    float   m_cooldownElapsed; // +0x18
-    bool8_t m_flag1C;          // +0x1C
-    uint8_t m_pad_1D[3];       // total 0x20
-
-    void ResolveCollision();
-};
+#include "zap/ZapCameraRoadBoundaryController.h"
 
 // ZapSelectorRangeTable provided by zap/ZapHelperTypes.h
 
-class ZapSettings {
-public:
-    ZapSettings();
+#include "zap/ZapSettings.h"
 
-    ZapLevelSettings      m_levels[9];          // +0x000..+0x2F3
-    ZapSelectorRangeTable m_selectorRangeTable; // +0x2F4..+0x30F
-    uint8_t               m_pad_310[0x50];      // +0x310..+0x35F
-    float                 m_leaveLevel0Param;   // +0x360
-    float                 m_param364;           // +0x364
-    float                 m_angleRateClamp;     // +0x368 (PlayerZapController + 0xEC0)
-    PlayerZapController  *m_ownerPlayerZap;     // +0x36C
-    float                 m_boostVelScale;      // +0x370
-    float                 m_boostVelFactor;     // +0x374
-    float                 m_boostDotMin;        // +0x378
-    float                 m_boostDotGain;       // +0x37C
-};
-
-class ZapCutsceneStateSnapshot {
-public:
-    bool8_t  m_componentEnabled00;  // +0x00
-    bool8_t  m_componentEnabled01;  // +0x01
-    bool8_t  m_componentEnabled02;  // +0x02
-    bool8_t  m_componentEnabled03;  // +0x03
-    bool8_t  m_componentEnabled04;  // +0x04
-    bool8_t  m_componentEnabled05;  // +0x05
-    bool8_t  m_componentEnabled06;  // +0x06
-    bool8_t  m_componentEnabled07;  // +0x07
-    bool8_t  m_componentEnabled08;  // +0x08
-    bool8_t  m_componentEnabled09;  // +0x09
-    bool8_t  m_componentEnabled10;  // +0x0A
-    bool8_t  m_componentEnabled11;  // +0x0B
-    bool8_t  m_componentEnabled12;  // +0x0C
-    bool8_t  m_componentEnabled13;  // +0x0D
-    bool8_t  m_componentEnabled14;  // +0x0E
-    bool8_t  m_timeControlDisabled; // +0x0F
-    bool8_t  m_selectionSuppressed; // +0x10
-    uint8_t  m_pad_11[3];           // +0x11..+0x13
-    ZapLevel m_savedCurrentLevel;   // +0x14
-    ZapLevel m_savedRequestedLevel; // +0x18
-};
+#include "zap/ZapCutsceneStateSnapshot.h"
 
 class PlayerZapController {
 public:
@@ -966,13 +775,13 @@ DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(ZapRayHitResult, m_score) == 0x4, 
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(ZapRayHitResult, m_hit) == 0x8, ZapRayHitResult_m_hit);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_onlineSessionActive) == 0x3C, OnlineSessionBaseManager_m_onlineSessionActive);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(SNVEntry, m_modelId) == 0x10, SNVEntry_m_modelId);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_aiManager) == 0x138, EngineDirectory_m_aiManager);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_soundTransitionAmbience) == 0x284, EngineDirectory_m_soundTransitionAmbience);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_cameraSystem) == 0x348, EngineDirectory_m_cameraSystem);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_cameraController) == 0x34C, EngineDirectory_m_cameraController);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineSessionBaseManager) == 0x630, EngineDirectory_m_onlineSessionBaseManager);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_snvMgr) == 0x658, EngineDirectory_m_snvMgr);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(EngineDirectory, m_playerVehicleMgr) == 0x684, EngineDirectory_m_playerVehicleMgr);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, EngineDirectory_m_aiManager);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_soundTransitionAmbience) == 0x284, EngineDirectory_m_soundTransitionAmbience);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, EngineDirectory_m_cameraSystem);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, EngineDirectory_m_cameraController);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseManager) == 0x630, EngineDirectory_m_onlineSessionBaseManager);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_snvMgr) == 0x658, EngineDirectory_m_snvMgr);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, EngineDirectory_m_playerVehicleMgr);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(ZapCallbackHelper, m_owner) == 0x4, ZapCallbackHelper_m_owner);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(sizeof(ZapCamera) == 0x4FC, ZapCamera_size);
 #undef DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT

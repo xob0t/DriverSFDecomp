@@ -418,7 +418,7 @@ void GraphicsManager::SetProfilerCallback(void *callback, void *arg1, void *arg2
 
 // FUNCTION: DRIVER 0x00BAB020 SIZE 0x0A
 void GraphicsManager_OnAppOrReplayModeChange() {
-    g_D3D9Device.OnAppOrReplayModeChange();
+    g_D3D9Device.NoOpStub_00BAFFB0();
 }
 
 // FUNCTION: DRIVER 0x00BAB060
@@ -540,7 +540,7 @@ void GraphicsManager::BindRenderViewTarget2D(RenderView *view, const RenderTarge
     int32_t slot_id = *reinterpret_cast<const volatile int32_t *>(&view->slot_id);
     RenderTarget *rt = target_desc->target;
     RenderViewport *vp = g_RenderQueueFacade.GetSlotValue(slot_id);
-    if (rt == &backbuffer_target) {
+    if (rt == &m_backbufferRenderTarget) {
         vp->SetRenderTarget(rt->target_key_lo, rt->target_key_hi, g_BackbufferWidth, g_BackbufferHeight, 0, 0);
         return;
     }
@@ -565,7 +565,7 @@ void GraphicsManager::DestroyRenderTarget(RenderTarget **rt_ptr) {
 
 // FUNCTION: DRIVER 0x00BAB8B0
 void GraphicsManager::GetBackbufferRenderTarget(RenderTarget **out_rt) {
-    *out_rt = &backbuffer_target;
+    *out_rt = &m_backbufferRenderTarget;
 }
 
 // FUNCTION: DRIVER 0x00BAB8C0

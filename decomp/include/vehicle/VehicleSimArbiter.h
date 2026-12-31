@@ -138,7 +138,8 @@ extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 // ============================================================================
 // Engine directory
 // ============================================================================
-struct SimArbiterEngineDirectory {
+class Engine {
+public:
     uint8_t                          m_pad_000[0x210];
     SpoolCentreManager              *m_spoolCentreManager; // +0x210
     uint8_t                          m_pad_214[0x18];
@@ -148,14 +149,14 @@ struct SimArbiterEngineDirectory {
 
 };
 
-DSF_STATIC_ASSERT(offsetof(SimArbiterEngineDirectory, m_spoolCentreManager) == 0x210, eng_scm);
-DSF_STATIC_ASSERT(offsetof(SimArbiterEngineDirectory, m_replayMgr) == 0x22C, eng_rm);
-DSF_STATIC_ASSERT(offsetof(SimArbiterEngineDirectory, m_gameVehicleManager) == 0x794, eng_gvm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolCentreManager) == 0x210, eng_scm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_replayMgr) == 0x22C, eng_rm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_gvm);
 
-extern SimArbiterEngineDirectory *g_Engine;
-extern SimArbiterEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline SimArbiterEngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -237,15 +238,15 @@ DSF_STATIC_ASSERT(offsetof(GameVehicleManager, m_activeDynamicHead) == 0x71A0, g
 // ============================================================================
 // VehicleCarrierCallbackMgr (0x48 bytes)
 // ============================================================================
-struct FixedPoolIntList4 : public FixedPoolList<int32_t, 4> {
+struct FixedPoolIntList : public FixedPoolList<int32_t, 4> {
     void PushFront(const int32_t *val);
 };
 
-DSF_STATIC_ASSERT(offsetof(FixedPoolIntList4, sentinel) == 0x3C, fpil4_sent);
+DSF_STATIC_ASSERT(offsetof(FixedPoolIntList, sentinel) == 0x3C, fpil4_sent);
 
 class VehicleCarrierCallbackMgr {
 public:
-    FixedPoolIntList4 m_mountCallbacks;       // +0x00..+0x43
+    FixedPoolIntList m_mountCallbacks;       // +0x00..+0x43
     int32_t           m_luaUnlinkCallbackRef; // +0x44
 
     void ClearUnlinkLuaCallback(int32_t luaRef);
@@ -365,12 +366,7 @@ public:
 
 DSF_STATIC_ASSERT(sizeof(VehicleSimAnchor) == 0x24, vsa_size);
 
-struct VehicleSimAnchorHandle {
-    VehicleSimAnchor *m_ptr;
-    VehicleSimAnchorHandle() {}
-    VehicleSimAnchorHandle(VehicleSimAnchor *p) : m_ptr(p) {}
-    VehicleSimAnchorHandle(const VehicleSimAnchorHandle &o) : m_ptr(o.m_ptr) {}
-};
+#include "vehicle/VehicleSimAnchorHandle.h"
 
 class VehicleTargetSimAnchor : public VehicleSimAnchor {
 public:
@@ -504,7 +500,7 @@ typedef bool (__cdecl *AnchorPtrPred)(const VehicleSimAnchor *a, const VehicleSi
 
 extern bool __cdecl SimScorePair_CompareAsc(const SimScorePair &a, const SimScorePair &b);
 extern bool __cdecl SimScorePair_CompareDesc(const SimScorePair &a, const SimScorePair &b);
-extern bool __cdecl AnchorPtr_CompareForEviction(const VehicleSimAnchor *a, const VehicleSimAnchor *b);
+extern bool __cdecl VehicleSimAnchorPtr_CompareForEviction(const VehicleSimAnchor *a, const VehicleSimAnchor *b);
 
 extern void __cdecl Pair8_IntroSortPred(SimScorePair *first, SimScorePair *last, int32_t depth, SimScorePairPred pred);
 extern void __cdecl StdSort_IntroSort_Ptr32(VehicleSimAnchor **first, VehicleSimAnchor **last, int32_t depth, AnchorPtrPred pred);

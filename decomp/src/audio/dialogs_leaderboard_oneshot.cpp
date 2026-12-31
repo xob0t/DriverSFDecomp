@@ -308,7 +308,7 @@ void VirtualKeyboardController::ShowValidationError(int32_t errorCode) {
     const uint16_t *okBtn = g_OkButtonIdWide;
     const uint16_t *body = g_VirtualKeyboardErrorBodyIds[errorCode];
     {
-        CallbackHandle cb(this, reinterpret_cast<void *>(&VirtualKeyboardController_OnErrorDialogCb), &m_callbackTracker);
+        CallbackHandle cb(this, reinterpret_cast<void *>(&VirtualKeyboardController_OnValidationDialogEvent), &m_callbackTracker);
         errMgr->OpenSimple(9, cb, title, body, okBtn);
     }
     GetEngine()->m_overlayFeedbackService->OnValidationError();
@@ -362,7 +362,7 @@ struct OnlineServiceRef {
     T *ptr;
 };
 
-static inline OnlineServiceRef<PresenceService> GetPresenceSlotRef(EngineDirectory *eng) {
+static inline OnlineServiceRef<PresenceService> GetPresenceSlotRef(Engine *eng) {
     OnlineServiceRef<PresenceService> ref;
     ref.ptr = eng->m_presenceService;
     return ref;

@@ -14,11 +14,9 @@
 // Fixed-capacity 68-byte string used for profile names (stride 0x48)
 #include "common/FixedString68.h"
 
-class IPlatformUserListener {
-public:
-    virtual ~IPlatformUserListener() {}
-    virtual void OnPlatformUserEvent(uint32_t p1, uint32_t p2, int32_t userId, uint32_t p4, uint32_t p5, bool isActiveUser) = 0;
-};
+#include "common/IActiveLifeBehaviour.h"
+
+#include "common/IPlatformUserListener.h"
 
 class ProfileManager : public IPlatformUserListener {
 public:

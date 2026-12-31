@@ -100,7 +100,7 @@ void SingleplayerHUD::InitMetricAndOfflineVars() {
     *m_menuVars.iSpeedometer_Km = useMetric;
     *m_menuVars.iZap_Reticule = 0;
     *m_menuVars.iZap_Blocked = 0;
-    bool8_t offline = OnlineSessionService_Get()->IsOfflineMode();
+    bool8_t offline = mg_OrbitClient_GetSingleton()->IsOfflineMode();
     *m_menuVars.PC_OfflineMode = (offline != 0);
 }
 
@@ -191,7 +191,7 @@ void SingleplayerHUD::FlushWorldNumericMarkers() {
                 0.009f,
                 0.009f,
                 font,
-                TempFormatString("%d", m_worldNumericMarkers.Data()[i].m_value),
+                ActiveLifeBT_FormatNodeName("%d", m_worldNumericMarkers.Data()[i].m_value),
                 color,
                 1,
                 0.1f,

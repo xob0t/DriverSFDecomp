@@ -322,7 +322,8 @@ struct VehiclePartFragmentPool : public FragmentPoolList<VehiclePartFragment, 5>
 
 class __declspec(align(8)) PropFragmentManager : public IPropSystemListenerBase, public ShiftRenderableNodeBase {
 public:
-    virtual ~PropFragmentManager();
+    void Destruct();
+    virtual ~PropFragmentManager() { Destruct(); }
     PropFragmentManager *ScalarDeletingDtor(uint8_t flags);
     bool CanUnregisterVehicleListener(VehiclePtr vehicle, const VehiclePartFragment *exclude);
     bool IsPropFragmentWithinSpoolRadius(const IntrusiveNode<BallisticPropFragment> *node, float maxDistSq);

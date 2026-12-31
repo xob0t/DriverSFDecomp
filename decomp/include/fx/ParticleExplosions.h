@@ -25,7 +25,8 @@ class GameVehicle;
 class CameraBase;
 struct DrawSortKey;
 
-struct ParticleEngineDirectory {
+class Engine {
+public:
     uint8_t                             m_pad_000[0x00C];
     GraphicsManager * volatile          graphics_manager;           // +0x00C
     uint8_t                             m_pad_010[0x21C];
@@ -38,14 +39,14 @@ struct ParticleEngineDirectory {
     GameVehicleManager                 *game_vehicle_manager;       // +0x794
 };
 
-extern ParticleEngineDirectory *g_EngineSingleton;
-extern ParticleEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-inline ParticleEngineDirectory *GetParticleEngine() {
-    if (!g_EngineSingleton) {
-        g_EngineSingleton = Engine_GetSingleton();
+inline Engine *GetParticleEngine() {
+    if (!g_Engine) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline GraphicsManager *GetGraphicsManagerVolatile() {
@@ -104,7 +105,7 @@ public:
     AsyncTaskGroup *Acquire(AsyncTaskGroup **ownerSlot);
 };
 
-extern AsyncTaskManager *g_AsyncTaskManager;
+extern AsyncTaskManager *g_AsyncTaskManager_Owner;
 
 struct TaskNodeLink {
     TaskNodeLink *next;     // +0x00 (object +0x04)
@@ -121,7 +122,7 @@ struct TaskNodeLink {
 
 extern TaskNodeLink  g_TaskNodeListHead;
 extern TaskNodeLink *g_TaskNodeListTail;
-extern void __cdecl  LitterManager_TaskCallback();
+extern void __cdecl  LitterManager_RenderNodeCallbackThunk();
 
 inline TaskNodeLink::TaskNodeLink(void *cb) {
     callback = cb;
@@ -847,11 +848,11 @@ DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(GenericParticleSystem) == 0x518, Ge
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(RainParticleSystem) == 0x660, RainParticleSystem_size);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(SandParticleSystem) == 0x420, SandParticleSystem_size);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(BlastCloudDesc) == 0x5C, BlastCloudDesc_size);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, graphics_manager) == 0xC, ParticleEngineDirectory_graphics_manager);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, replay_manager) == 0x22C, ParticleEngineDirectory_replay_manager);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, dynamic_light_pool_manager) == 0x314, ParticleEngineDirectory_dynamic_light_pool_manager);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, movie_player) == 0x748, ParticleEngineDirectory_movie_player);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleEngineDirectory, game_vehicle_manager) == 0x794, ParticleEngineDirectory_game_vehicle_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, graphics_manager) == 0xC, ParticleEngineDirectory_graphics_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, replay_manager) == 0x22C, ParticleEngineDirectory_replay_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, dynamic_light_pool_manager) == 0x314, ParticleEngineDirectory_dynamic_light_pool_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, movie_player) == 0x748, ParticleEngineDirectory_movie_player);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, game_vehicle_manager) == 0x794, ParticleEngineDirectory_game_vehicle_manager);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(ParticleSystemDesc) == 0x490, ParticleSystemDesc_size);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, emission_velocity) == 0, ParticleSystemDesc_emitter);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(ParticleSystemDesc, render) == 0x2A0, ParticleSystemDesc_render);

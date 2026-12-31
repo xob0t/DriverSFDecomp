@@ -39,7 +39,7 @@ public:
     float GetEffectiveWeightTransfer() const;
     float GetAverageDrivenTireHeat() const;
     int32_t LockCutscenePhysics();
-    int32_t RestoreNormalPhysics();
+    bool RestoreNormalPhysics();
     PhysicsVehicleHandle GetPhysicsVehicle() const;
     uint32_t GetWheelsInContactCount() const;
     bool IsCollisionBlameActive() const;
@@ -60,6 +60,11 @@ public:
     Mat44f GetInterpolatedWorldMatrix(float alpha) const;
     OccupantAnimController *GetOccupantActor(uint32_t seatIndex);
     void ForceOffTrackState(float duration);
+    bool GetWheelSurfaceTypes(int32_t *outTypes, uint32_t maxWheels) const;
+    void SetupPlayerInCarArms(VehicleHandle vehicle);
+    Vec4f GetAngularVelocity() const;
+    Vec4f GetRawLinearAcceleration() const;
+    Vec4f GetLinearAcceleration() const;
 };
 
 #define DSF_DECOMP_STATIC_ASSERT(cond, name) typedef char dsf_static_assert_##name[(cond) ? 1 : -1]

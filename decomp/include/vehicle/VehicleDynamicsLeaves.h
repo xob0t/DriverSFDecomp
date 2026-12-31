@@ -196,6 +196,7 @@ public:
     void ClearTrailerMassRatio();
     void ClearWheelSkidBit(uint32_t wheelIdx, bool8_t clearFlag);
     Vec4f GetWorldAcceleration() const;
+    Vec4f GetFilteredWorldAccel() const;
     void ResetBoostState();
     int32_t GetBoostStatus(float *outIntensity, float *outTimer, float *outMeter, int32_t *outState) const;
     float GetEffectiveThrottleDisplay() const;

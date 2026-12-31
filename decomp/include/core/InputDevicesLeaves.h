@@ -204,6 +204,9 @@ public:
     uint8_t m_pad05[3];
 
     void AddCollisionDamage(float damage);
+    void StopAndReleaseAllEffects();
+    void BuildAndUploadEffects();
+    void ResetFromIni();
 };
 DSF_LAYOUT_ASSERT(offsetof(ForceFeedbackMgr, m_collisionDamageAccum) == 0x00, ForceFeedbackMgr_accum);
 DSF_LAYOUT_ASSERT(offsetof(ForceFeedbackMgr, m_isFfbActive) == 0x04, ForceFeedbackMgr_active);

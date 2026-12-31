@@ -3,7 +3,7 @@
 
 // FUNCTION: DRIVER 0x00749980
 GameVehicleHandle ReplayVehicleManager::FindVehicleById(uint32_t replayVehicleId) const {
-    ActiveMap::Node *node = m_activeVehicles.find_inline(replayVehicleId).m_node;
+    LeafActiveMap::Node *node = m_activeVehicles.find_inline(replayVehicleId).m_node;
     if (node != 0) {
         return GameVehicleHandle(node->m_entry.second.m_gameVehicle);
     }
@@ -11,17 +11,17 @@ GameVehicleHandle ReplayVehicleManager::FindVehicleById(uint32_t replayVehicleId
 }
 
 // FUNCTION: DRIVER 0x0074A600
-ReplayVehicleManager::ActiveMap::Iterator
+ReplayVehicleManager::LeafActiveMap::Iterator
 ReplayVehicleManager::InsertMappings(uint32_t replayVehicleId, GameVehicle *veh) {
     uint32_t uid = veh->m_uid;
     ReplayVehicleRecord rec;
-    m_uidToRvid.Insert(IdMap::ValuePair(uid, replayVehicleId));
-    m_rvidToUid.Insert(IdMap::ValuePair(replayVehicleId, uid));
+    m_uidToRvid.Insert(LeafIdMap::ValuePair(uid, replayVehicleId));
+    m_rvidToUid.Insert(LeafIdMap::ValuePair(replayVehicleId, uid));
     rec.m_prevSample.m_replayVehicleId = replayVehicleId;
     rec.m_currSample.m_replayVehicleId = replayVehicleId;
     rec.m_gameVehicle = veh;
     rec.m_teleported = 0;
-    return m_activeVehicles.Insert(ActiveMap::ValuePair(replayVehicleId, rec)).first;
+    return m_activeVehicles.Insert(LeafActiveMap::ValuePair(replayVehicleId, rec)).first;
 }
 
 // FUNCTION: DRIVER 0x0074A940

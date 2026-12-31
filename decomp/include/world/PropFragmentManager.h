@@ -15,7 +15,7 @@ struct VehiclePtr {
 #include "world/PropFragmentCommon.h"
 
 extern RenderListSentinel g_VehicleShadowManager_ListHead;
-extern void __cdecl PropFragmentManager_RenderCallback();
+extern void __cdecl PropFragmentManager_RenderNodeCallbackThunk();
 
 class RenderListLinkBase {
 public:

@@ -122,3 +122,76 @@ void GameVehicleManager::AddZapFlashVehicle(GameVehicle *vehicle) {
     if (m_zapFlashVehicles.active_count < 16)
         m_zapFlashVehicles.PushBack(vehicle);
 }
+
+// FUNCTION: DRIVER 0x008C1B70
+VehicleWheelContact &VehicleWheelContact::CopyThunk(const VehicleWheelContact &src) {
+    Copy(&src);
+    return *this;
+}
+
+// FUNCTION: DRIVER 0x008C48E0
+void VehicleDeletionCallbackMap::InitPool() {
+    ObjectPool_Create(0x56, 700);
+    m_isDispatching = 0;
+}
+
+// FUNCTION: DRIVER 0x008C4F00
+void __cdecl VehicleDeletionCallbackNode_DestroyByPtr(VehicleDeletionCallbackNode **nodePtr) {
+    VehicleDeletionCallbackNodeDeleter deleter;
+    deleter.DestroyAndFree(*nodePtr);
+}
+
+// FUNCTION: DRIVER 0x008C4F80
+VehicleSimAnchorHandle GameVehicleManager::FindVehicleSimAnchor(PodVehicleHandle vehicle) {
+    return m_simArbiter.FindVehicleAnchor(vehicle);
+}
+
+// FUNCTION: DRIVER 0x008C5160
+void GameVehicleManager::DispatchDeletionListeners(VehicleHandle vehicle) {
+    m_deletionCallbacks.DispatchAndClear(vehicle.ptr);
+}
+
+// FUNCTION: DRIVER 0x008CCDF0
+TrackedNearbyVehicleSet::~TrackedNearbyVehicleSet() {
+    UnregisterDeletionListeners();
+}
+
+// FUNCTION: DRIVER 0x008DADD0
+void __cdecl VehicleActorPool_Init() {
+    ObjectPool_Create(0x47, 0x30);
+    ObjectPool_Create(0x48, 0x30);
+}
+
+// FUNCTION: DRIVER 0x008DADF0
+void __cdecl VehicleActorPool_Shutdown() {
+    ObjectPool_Destroy(0x48);
+    ObjectPool_Destroy(0x47);
+}
+
+// FUNCTION: DRIVER 0x008E6720
+void VehicleLightSlot::Configure(uint8_t lightType, uint8_t patternIndex, uint8_t colorIndex) {
+    light_type = lightType;
+    pattern_index = patternIndex;
+    color_index = colorIndex;
+    InitCapabilityFlags();
+}
+
+// FUNCTION: DRIVER 0x008E6740
+void VehicleLightSlot::Reset() {
+    flags = 0x200;
+    current_intensity = 0.0f;
+    pattern_timer = 0.0f;
+    InitCapabilityFlags();
+}
+
+// FUNCTION: DRIVER 0x008ED3B0
+void TrailerPathPoolMgr::CreatePools() {
+    ObjectPool_Create(0x4E, 20);
+    ObjectPool_Create(0x4D, 12);
+}
+
+// FUNCTION: DRIVER 0x008ED3D0
+void TrailerPathPoolMgr::DestroyPools() {
+    ObjectPool_Destroy(0x4E);
+    ObjectPool_Destroy(0x4D);
+}

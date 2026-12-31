@@ -182,3 +182,19 @@ void __cdecl DDS_GetD3DFormatInfo(D3DFormatInfo *out_info, const DdsSurfaceDesc 
         out_info->is_compressed = 0;
     }
 }
+
+extern void __cdecl GameAllocator_Free(void *ptr);
+
+// FUNCTION: DRIVER 0x00BBFB50
+D3D9VertexDeclaration *D3D9VertexDeclaration::ScalarDeletingDtor(uint8_t flags) {
+    this->D3D9VertexDeclaration::~D3D9VertexDeclaration();
+    if ((flags & 1) != 0) {
+        GameAllocator_Free(this);
+    }
+    return this;
+}
+
+// FUNCTION: DRIVER 0x00BC29B0
+void Shader::SetVertexDeclaration(const VertexElementDescSpan *desc_list) {
+    pVertexDecl = g_VertexDeclarationCache.GetOrCreate(desc_list);
+}

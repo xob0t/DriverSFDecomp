@@ -1,3 +1,4 @@
+#include "common/LaggedFibRng.h"
 #include "minimap/TrafficLaneMovie.h"
 #include "minimap/RoadPavement.h"
 #include "common/RoadSplineSpan.h"
@@ -269,4 +270,187 @@ bool RoadSplineSpan::IsSpecialCrossSectionProfile() const {
 // FUNCTION: DRIVER 0x00916860 SIZE 0xA
 void __cdecl TrafficWeightedModelSet_SetPairsTable(void *pairs) {
     g_TrafficWeightedPairsTable = pairs;
+}
+
+// FUNCTION: DRIVER 0x009066E0
+const RoadSegment *RoadAtlas::FindClosestConnectedRoad(
+    const LuaVec4f *pos,
+    float *outDistAlong,
+    float *outDistAcross,
+    RoadSampleHint *outHint,
+    float maxDist) const
+{
+    return FindClosestRoad(
+        pos,
+        reinterpret_cast<RoadAtlasFilterFn>(&RoadSegment_HasAnyEndpointLinks),
+        outDistAlong,
+        outDistAcross,
+        outHint,
+        maxDist);
+}
+
+// FUNCTION: DRIVER 0x009070C0
+Mat44f RoadSegment::GetEndpointMatrix(uint32_t endpointIdx) const {
+    if (endpointIdx == 0) {
+        return g_RoadSplineSectionTable[m_firstSplineSectionIdx].EvaluateEndpointMatrix(0);
+    }
+    return g_RoadSplineSectionTable[m_splineSectionCount + m_firstSplineSectionIdx - 1].EvaluateEndpointMatrix(1);
+}
+
+// FUNCTION: DRIVER 0x00907120
+Vec4f RoadSegment::GetEndpointPosition(uint32_t endpointIdx) const {
+    if (endpointIdx == 0) {
+        return g_RoadSplineSectionTable[m_firstSplineSectionIdx].EvaluateEndpointPosition(0);
+    }
+    return g_RoadSplineSectionTable[m_splineSectionCount + m_firstSplineSectionIdx - 1].EvaluateEndpointPosition(1);
+}
+
+// FUNCTION: DRIVER 0x00907760
+float RoadSegment::GetEndpointEdgeOffset(uint8_t side, int32_t endIndex) const {
+    const RoadSplineSpan *span;
+    if (endIndex == 0) {
+        span = &g_RoadSplineSectionTable[m_firstSplineSectionIdx];
+    } else {
+        span = &g_RoadSplineSectionTable[m_splineSectionCount + m_firstSplineSectionIdx - 1];
+    }
+    return span->GetOuterEdgeAtEnd(side, endIndex).x;
+}
+
+// FUNCTION: DRIVER 0x009077B0
+float RoadSegment::GetEndpointCurbOffset(uint8_t side, int32_t endIndex) const {
+    const RoadSplineSpan *span;
+    if (endIndex == 0) {
+        span = &g_RoadSplineSectionTable[m_firstSplineSectionIdx];
+    } else {
+        span = &g_RoadSplineSectionTable[m_splineSectionCount + m_firstSplineSectionIdx - 1];
+    }
+    return span->GetCarriagewayEdgeAtEnd(side, endIndex).x;
+}
+
+// FUNCTION: DRIVER 0x00908360
+Mat44f RoadSegment::GetTransformAtDistanceAndLateral(
+    float distAlong,
+    float distAcross,
+    RoadSampleHint *hint) const
+{
+    return GetTransformAtDistanceAndLateralEx(distAlong, distAcross, hint, hint);
+}
+
+// FUNCTION: DRIVER 0x0090C280
+Vec4f RoadOffsetCurve::EvaluateEndpointPosition(uint32_t endIndex, int32_t direction) const {
+    Mat44f mat = EvaluateEndpointMatrix(endIndex, direction);
+    return mat.row3;
+}
+
+// FUNCTION: DRIVER 0x0090D9C0
+float RoadLane::GetSpeedLimitForZone(uint32_t zoneHash) const {
+    const RoadAtlasTrafficSetEntry *entry = g_TrafficSettingsTable->FindTrafficSet(zoneHash);
+    if (entry != 0) {
+        return static_cast<float>(
+            g_TrafficSettingsTable->m_laneSpeedLimits[entry->m_zoneIndex + m_speedLimitProfileOffset]);
+    }
+    return static_cast<float>(
+        g_TrafficSettingsTable->m_laneSpeedLimits[m_speedLimitProfileOffset]);
+}
+
+// FUNCTION: DRIVER 0x0090E410
+Vec4f TrafficLaneConnector::EvaluatePosition(float distAlong) const {
+    return JunctionLaneBezier::EvaluatePosition(
+        distAlong,
+        m_length,
+        &g_TrafficLaneConnectorLaneTable[m_srcLaneIndex],
+        endpoint_flags & 1u,
+        &g_TrafficLaneConnectorLaneTable[m_dstLaneIndex],
+        (endpoint_flags >> 1) & 1u);
+}
+
+// FUNCTION: DRIVER 0x0090E460
+Vec4f TrafficLaneConnector::EvaluateEndpointPosition(int32_t endSelector) const {
+    return JunctionLaneBezier::EvaluateEndpointPosition(
+        endSelector,
+        &g_TrafficLaneConnectorLaneTable[m_srcLaneIndex],
+        endpoint_flags & 1u,
+        &g_TrafficLaneConnectorLaneTable[m_dstLaneIndex],
+        (endpoint_flags >> 1) & 1u);
+}
+
+static __forceinline const RoadLane *Connector_GetSrcLane(const TrafficLaneConnector *self) {
+    return &g_TrafficLaneConnectorLaneTable[self->m_srcLaneIndex];
+}
+
+static __forceinline const RoadLane *Connector_GetDstLane(const TrafficLaneConnector *self) {
+    return &g_TrafficLaneConnectorLaneTable[self->m_dstLaneIndex];
+}
+
+// FUNCTION: DRIVER 0x0090E4B0
+float TrafficLaneConnector::ProjectPointToDistance(const Vec4f *worldPos) const {
+    int32_t dstEnd = (endpoint_flags >> 1) & 1;
+    int32_t srcEnd = endpoint_flags & 1;
+    return JunctionLaneBezier::ProjectPointToDistance(
+        worldPos,
+        m_length,
+        Connector_GetSrcLane(this),
+        srcEnd,
+        Connector_GetDstLane(this),
+        dstEnd);
+}
+
+// FUNCTION: DRIVER 0x00911510
+int32_t RoadSplineSpan::UpdateSubsegmentCache(
+    Vec4f distSplat,
+    RoadSplineSubsegCache *inoutCache) const
+{
+    return FindSubsegmentForDistance(distSplat, inoutCache, inoutCache);
+}
+
+// FUNCTION: DRIVER 0x00911700
+void RoadSplineSpan::EvaluateMatrixAtDistance(
+    Mat44f *outMat,
+    Vec4f distSplat,
+    const RoadSplineSubsegCache *inCache) const
+{
+    RoadSplineSubsegCache dummyCache;
+    EvaluateMatrixAtDistanceEx(outMat, distSplat, inCache, &dummyCache);
+}
+
+// FUNCTION: DRIVER 0x00911940
+Vec4f RoadSplineSpan::EvaluatePositionAtDistanceCached(
+    Vec4f distSplat,
+    RoadSplineSubsegCache *inoutCache) const
+{
+    return EvaluatePositionAtDistanceEx(distSplat, inoutCache, inoutCache);
+}
+
+// FUNCTION: DRIVER 0x00911980
+Vec4f RoadSplineSpan::EvaluatePositionAtDistance(
+    Vec4f distSplat,
+    const RoadSplineSubsegCache *inCache) const
+{
+    RoadSplineSubsegCache dummyCache;
+    return EvaluatePositionAtDistanceEx(distSplat, inCache, &dummyCache);
+}
+
+// FUNCTION: DRIVER 0x00916510
+TrafficZoneSettings *TrafficZoneProfile::GetSettingsForZone(uint32_t zoneHash) const {
+    const RoadAtlasTrafficSetEntry *entry = g_TrafficSettingsTable->FindTrafficSet(zoneHash);
+    if (entry != 0) {
+        return &g_TrafficSettingsTable->m_zoneSettings[entry->m_zoneIndex + m_zoneSettingsBaseIndex];
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00916770
+float TrafficRngRange::SampleFloat(uint32_t seed) const {
+    LaggedFibRng rng(seed | 1u);
+    float minVal = m_minVal;
+    return minVal + rng.NextFloat01() * (m_maxVal - minVal);
+}
+
+// FUNCTION: DRIVER 0x009167B0
+bool TrafficRngRange::RollProbability(uint32_t seed) const {
+    if (m_itemCount == 0) {
+        return false;
+    }
+    LaggedFibRng rng(seed | 1u);
+    return rng.NextFloat01() < m_probability;
 }

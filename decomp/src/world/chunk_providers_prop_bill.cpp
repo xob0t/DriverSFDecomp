@@ -238,7 +238,7 @@ void LuaVehicleAvailabilityHelper::PopulateVehiclesAvailableGlobal() {
 // =========================================================================
 
 // FUNCTION: DRIVER 0x0048C790
-PropHandle::PropHandle() : m_activeFlag(0) {
+PropKeyframeHandle::PropKeyframeHandle() : m_activeFlag(0) {
 }
 
 static inline int32_t PropUid64_Equal(const PropUid64 *a, const PropUid64 *b) {

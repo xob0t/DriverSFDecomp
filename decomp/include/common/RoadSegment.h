@@ -80,6 +80,10 @@ public:
     void RefreshSplineSpanCache(float dist, RoadSplineSpanCache *outCache) const;
     Mat44f GetTransformAtDistanceAndLateral(float distAlong, float distAcross, RoadSampleHint *hint) const;
     Mat44f GetFrameAtDistance(float distAlong, RoadSampleHint *hint) const;
+    Mat44f GetTransformAtDistanceAndLateralEx(float distAlong, float distAcross, const RoadSampleHint *inHint, RoadSampleHint *outHint) const;
+    Vec4f GetEndpointPosition(uint32_t endpointIdx) const;
+    float GetEndpointEdgeOffset(uint8_t side, int32_t endIndex) const;
+    float GetEndpointCurbOffset(uint8_t side, int32_t endIndex) const;
 };
 
 struct RoadEndpointLink {

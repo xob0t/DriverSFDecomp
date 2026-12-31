@@ -26,7 +26,7 @@ class GameVehicleManager;
 class VehicleComponentMgr;
 struct SimClock120Hz;
 struct NetworkClock;
-struct VehicleEngineDirectory;
+class Engine;
 struct lua_State;
 
 struct Vec4fCtor {
@@ -179,47 +179,7 @@ public:
     virtual void OnGunTargetChanged(VehicleHandle veh, GunTargetHandle targetId, const Vec4f *pos) = 0;      // +0x68
 };
 
-struct VehicleCellList {
-    int32_t      m_cellId;
-    uint32_t     m_count;
-    GameVehicle *m_head;
-
-    GameVehicle **GetHead(GameVehicle **out) const;
-    uint32_t GetCount() const;
-    void ClearHead();
-};
-
-class VehicleSpatialGrid {
-public:
-    // 0x008CCC20 inserts a key and a VehicleCellList after the two links.
-    struct CellNode {
-        CellNode       *m_bucketNext;
-        CellNode       *m_iterNext;
-        uint32_t        m_key;
-        VehicleCellList m_vehicles;
-    };
-
-    struct CellPoolHeader {
-        CellNode *m_nextFreeOrBump;
-        uint32_t  m_freeCount;
-        uint32_t  m_activeCount;
-    };
-
-    CellPoolHeader               m_cellPoolHdr;           // +0x0000
-    CellNode                     m_cellNodes[700];        // +0x000C
-    CellNode                    *m_cellHashBuckets[701];  // +0x41AC
-    CellNode                    *m_activeCellsHead;       // +0x4CA0
-    // 0x008CC210 clears [0x41AC, 0x4CA4). The queue starts at 0x4CA8.
-    uint8_t                      m_unknown_4CA4[4];
-    FixedPoolList<uint32_t, 700> m_reindexCellQueue;      // +0x4CA8
-    uint32_t                     m_reindexFramesRemaining; // +0x6D8C
-    float                        m_originX;               // +0x6D90
-    float                        m_originZ;               // +0x6D94
-    uint32_t                     m_gridDimsCells[2];      // +0x6D98
-    uint32_t                     m_halfGridDimsCells[2];  // +0x6DA0 (0x008CC990)
-
-    void UpdateVehiclePosition(GameVehicle *veh, Vec4f pos);
-};
+#include "vehicle/VehicleSpatialGrid.h"
 DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleCellList) == 0x0C, vsg_list);
 DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSpatialGrid::CellNode) == 0x18, vsg_node);
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid::CellNode, m_vehicles) == 0x0C, vsg_value);
@@ -233,47 +193,7 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_gridDimsCells) == 0x6D98
 DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSpatialGrid, m_halfGridDimsCells) == 0x6DA0, vsg_half_dims);
 DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleSpatialGrid) == 0x6DA8, vsg_size);
 
-struct VehicleDeletionCallbackNode;
-struct ListenerMapLink {
-    ListenerMapLink *prev;
-    ListenerMapLink *next;
-};
-struct ListenerMapNode : ListenerMapLink {
-    GameVehicle *key;
-    VehicleDeletionCallbackNode *value;
-};
-struct ListenerRange {
-    ListenerMapLink *first;
-    ListenerMapLink *last;
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(ListenerRange) == 8, deletion_range_size);
-
-class VehicleDeletionCallbackMap {
-public:
-    ListenerMapNode *freeHead;
-    uint32_t freeCount;
-    uint32_t activeCount;
-    ListenerMapNode entries[700];
-    ListenerMapLink sentinel;       // +0x2BCC
-    uint8_t m_pad_2BD4[4];
-    bool8_t m_isDispatching;        // +0x2BD8
-    uint8_t m_pad_2BD9[3];
-    __declspec(noinline) ListenerRange *EqualRange(ListenerRange *range, GameVehicle *const *key) const;
-    __declspec(noinline) bool HasListeners(GameVehicle *vehicle) const;
-};
-DSF_DECOMP_STATIC_ASSERT(sizeof(ListenerMapLink) == 8, deletion_link_size);
-DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapLink, prev) == 0, deletion_link_prev);
-DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapLink, next) == 4, deletion_link_next);
-DSF_DECOMP_STATIC_ASSERT(sizeof(ListenerMapNode) == 0x10, deletion_node_size);
-DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapNode, key) == 8, deletion_node_key);
-DSF_DECOMP_STATIC_ASSERT(offsetof(ListenerMapNode, value) == 0xC, deletion_node_value);
-DSF_DECOMP_STATIC_ASSERT(sizeof(VehicleDeletionCallbackMap) == 0x2BDC, deletion_map_size);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, freeHead) == 0, deletion_free_head);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, freeCount) == 4, deletion_free_count);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, activeCount) == 8, deletion_active_count);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, entries) == 0xC, deletion_entries);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, sentinel) == 0x2BCC, deletion_sentinel);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleDeletionCallbackMap, m_isDispatching) == 0x2BD8, deletion_dispatching);
+#include "vehicle/VehicleDeletionCallbackMap.h"
 
 class GameVehicleManager {
 public:
@@ -313,7 +233,8 @@ public:
     void FreeTrailComponent(VehicleTrailComponent **trail);
 };
 
-struct VehicleEngineDirectory {
+class Engine {
+public:
     uint8_t                         m_pad_000[0x7C];
     SimClock120Hz * volatile        m_simClock120Hz;        // +0x07C
     uint8_t                         m_pad_080[0x504];
@@ -324,14 +245,14 @@ struct VehicleEngineDirectory {
     VehicleComponentMgr            *m_vehicleComponentMgr;  // +0x7A4
     LaneTrackDataService * volatile m_laneTrackDataService; // +0x7A8
 };
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_simClock120Hz) == 0x07C, eng_7c);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_networkClock) == 0x584, eng_584);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_gameVehicleManager) == 0x794, eng_794);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_vehicleComponentMgr) == 0x7A4, eng_7a4);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_laneTrackDataService) == 0x7A8, eng_7a8);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x07C, eng_7c);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_networkClock) == 0x584, eng_584);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_794);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_vehicleComponentMgr) == 0x7A4, eng_7a4);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_laneTrackDataService) == 0x7A8, eng_7a8);
 
-extern VehicleEngineDirectory *g_Engine;
-extern VehicleEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 extern float __cdecl ZapCameraGetTargetHeading(float x, float z);
 
 // Lua bindings for 0x008D9D10
@@ -344,7 +265,7 @@ int __cdecl lua_toboolean(lua_State *L, int idx);
 void __cdecl lua_settop(lua_State *L, int idx);
 }
 
-static inline VehicleEngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -352,7 +273,7 @@ static inline VehicleEngineDirectory *GetEngine() {
 }
 
 template <typename T>
-static inline ServiceHandle<T> GetService(T * VehicleEngineDirectory::*member) {
+static inline ServiceHandle<T> GetService(T * Engine::*member) {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }

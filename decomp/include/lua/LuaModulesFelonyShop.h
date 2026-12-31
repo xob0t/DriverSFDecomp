@@ -61,7 +61,8 @@ class FelonyChaseManager;
 class FelonyGetawayManager;
 class FelonyVehicleSpawnManager;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                    m_pad_000[0x3D4];
     LuaScriptBindingManager   *m_luaScriptBindingManager;  // +0x3D4
     uint8_t                    m_pad_3D8[0x318];
@@ -72,15 +73,15 @@ struct EngineDirectory {
     FelonyVehicleSpawnManager *m_felonyVehicleSpawnManager; // +0x714
 };
 
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_garagesManager) == 0x6F0, eng_garages);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_chaseManager) == 0x704, eng_chase);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_felonyVehicleSpawnManager) == 0x714, eng_fvsm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
+DSF_STATIC_ASSERT(offsetof(Engine, m_garagesManager) == 0x6F0, eng_garages);
+DSF_STATIC_ASSERT(offsetof(Engine, m_chaseManager) == 0x704, eng_chase);
+DSF_STATIC_ASSERT(offsetof(Engine, m_felonyVehicleSpawnManager) == 0x714, eng_fvsm);
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }

@@ -171,9 +171,9 @@ float GameVehicle::GetTimeSinceSpawn() const {
 // FUNCTION: DRIVER 0x008D1F00
 void GameVehicle::TriggerVisualOverlay564(uint32_t effectId) {
     if (m_pulseEffectComponent == 0) {
-        m_pulseEffectComponent = GetService(&VehicleEngineDirectory::m_vehicleComponentMgr)->AllocPulseOverlayComponent().ptr;
+        m_pulseEffectComponent = GetService(&Engine::m_vehicleComponentMgr)->AllocPulseOverlayComponent().ptr;
         if (m_pulseEffectComponent != 0) {
-            GetService(&VehicleEngineDirectory::m_gameVehicleManager)->AddPulseOverlayVehicle(VehicleHandle(this));
+            GetService(&Engine::m_gameVehicleManager)->AddPulseOverlayVehicle(VehicleHandle(this));
         }
     }
     if (m_pulseEffectComponent != 0) {
@@ -184,7 +184,7 @@ void GameVehicle::TriggerVisualOverlay564(uint32_t effectId) {
 // FUNCTION: DRIVER 0x008D1F80
 void GameVehicle::SetTrafficAvoidanceFlagC4A(bool flag) {
     EnsureEngine();
-    TrafficAvoidanceTrackHandle track = GetService(&VehicleEngineDirectory::m_trafficAvoidanceMgr)->FindVehicleTrackData(VehicleHandle(this));
+    TrafficAvoidanceTrackHandle track = GetService(&Engine::m_trafficAvoidanceMgr)->FindVehicleTrackData(VehicleHandle(this));
     if (track.ptr != 0) {
         track->m_isPriorityOrOnline = flag;
     }
@@ -193,7 +193,7 @@ void GameVehicle::SetTrafficAvoidanceFlagC4A(bool flag) {
 // FUNCTION: DRIVER 0x008D1FE0
 bool GameVehicle::ReleaseRoadTracker() {
     if (m_spatialRoadProxy != 0) {
-        GetService(&VehicleEngineDirectory::m_gameVehicleManager)->UnregisterSpatialRoadProxy(VehicleHandle(this));
+        GetService(&Engine::m_gameVehicleManager)->UnregisterSpatialRoadProxy(VehicleHandle(this));
         LaneTrackDataService *ltds = GetLaneTrackDataService();
         ltds->FreeSpatialRoadProxy(&m_spatialRoadProxy);
         m_spatialRoadProxy = 0;
@@ -204,26 +204,26 @@ bool GameVehicle::ReleaseRoadTracker() {
 // FUNCTION: DRIVER 0x008D2040
 void GameVehicle::RegisterTrafficAvoidance() {
     EnsureEngine();
-    GetService(&VehicleEngineDirectory::m_trafficAvoidanceMgr)->RegisterVehicle(VehicleHandle(this));
+    GetService(&Engine::m_trafficAvoidanceMgr)->RegisterVehicle(VehicleHandle(this));
 }
 
 // FUNCTION: DRIVER 0x008D2080
 void GameVehicle::UnregisterTrafficAvoidance() {
     EnsureEngine();
-    GetService(&VehicleEngineDirectory::m_trafficAvoidanceMgr)->UnregisterVehicle(VehicleHandle(this));
+    GetService(&Engine::m_trafficAvoidanceMgr)->UnregisterVehicle(VehicleHandle(this));
 }
 
 // FUNCTION: DRIVER 0x008D20C0
 bool GameVehicle::IsRegisteredTrafficAvoidance() const {
     EnsureEngine();
-    return GetService(&VehicleEngineDirectory::m_trafficAvoidanceMgr)->FindVehicleTrackData(VehicleHandle(const_cast<GameVehicle *>(this))).ptr != 0;
+    return GetService(&Engine::m_trafficAvoidanceMgr)->FindVehicleTrackData(VehicleHandle(const_cast<GameVehicle *>(this))).ptr != 0;
 }
 
 // FUNCTION: DRIVER 0x008D2680
 void GameVehicle::SetSoftness(float softness) {
     m_tuning.m_flags.m_bits = static_cast<uint16_t>(m_tuning.m_flags.m_bits | 1u);
     m_tuning.m_softnessOverride = softness;
-    IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+    IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
         obs->OnSoftnessChanged(VehicleHandle(this), true, softness);
     }
@@ -233,7 +233,7 @@ void GameVehicle::SetSoftness(float softness) {
 void GameVehicle::ResetSoftness() {
     m_tuning.m_flags.m_bits = static_cast<uint16_t>(m_tuning.m_flags.m_bits & 0xFFFEu);
     m_tuning.m_softnessOverride = 1.0f;
-    IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+    IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
         obs->OnSoftnessChanged(VehicleHandle(this), false, 1.0f);
     }
@@ -243,7 +243,7 @@ void GameVehicle::ResetSoftness() {
 void GameVehicle::ForceOpenPanels(bool open, uint32_t param) {
     if (m_forceOpenPanels != open) {
         m_forceOpenPanels = open;
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnForceOpenPanelsChanged(VehicleHandle(this), open);
         }
@@ -265,7 +265,7 @@ void GameVehicle::SetBurntOut(bool burntOut) {
             PhysicsVehicleHandle phys = m_dynamicActor->GetPhysicsVehicle();
             phys->m_lifecycleAndCrushFlags.m_isBurntOut = burntOut;
         }
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnBurntOutChanged(VehicleHandle(this), burntOut);
         }
@@ -279,7 +279,7 @@ void GameVehicle::SetDirtValue(float dirt) {
         PhysicsVehicleHandle phys = m_dynamicActor->GetPhysicsVehicle();
         phys->SetDirtValue(m_dirtValue);
     }
-    IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+    IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
         obs->OnDirtValueChanged(VehicleHandle(this), dirt);
     }
@@ -291,7 +291,7 @@ void GameVehicle::UpgradeOccupants() {
     if (m_dynamicActor != 0) {
         m_dynamicActor->UpgradeOccupants();
     }
-    ServiceHandle<IVehicleEventObserver> obs(GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver);
+    ServiceHandle<IVehicleEventObserver> obs(GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver);
     if (obs.ptr != 0) {
         obs->OnOccupantsUpgraded(VehicleHandle(this));
     }
@@ -306,7 +306,7 @@ void GameVehicle::ApplyVisualPanelStateFallback(uint32_t partId, int32_t state) 
         VehicleModelNode *node = &nodes[entry->nodeIndex];
         if (node->subType == partId) {
             if (m_renderDamageComponent == 0) {
-                m_renderDamageComponent = GetService(&VehicleEngineDirectory::m_vehicleComponentMgr)->AllocRenderDamageComponent().ptr;
+                m_renderDamageComponent = GetService(&Engine::m_vehicleComponentMgr)->AllocRenderDamageComponent().ptr;
             }
             if (m_renderDamageComponent != 0) {
                 m_renderDamageComponent->Init(m_vehicleSpec, m_colourIndex);
@@ -324,7 +324,7 @@ void GameVehicle::SetFlashColour(int32_t playerIndex, const Vec4f *color) {
     if (m_simMode == 3) {
         m_dynamicActor->GetPhysicsVehicle()->SetPlayerGlowColor(playerIndex, color);
     }
-    IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+    IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
         obs->OnFlashColourChanged(VehicleHandle(this), true, *color);
     }
@@ -337,7 +337,7 @@ void GameVehicle::ResetFlashColour(int32_t playerIndex) {
         if (m_simMode == 3) {
             m_dynamicActor->GetPhysicsVehicle()->m_playerGlowEnabled[playerIndex] = 0;
         }
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             Vec4f zero = { 0.0f, 0.0f, 0.0f, 0.0f };
             obs->OnFlashColourChanged(VehicleHandle(this), false, zero);
@@ -363,10 +363,10 @@ void GameVehicle::StepKinematicControlAndTransform(TrajectoryHandle trajectory) 
 void GameVehicle::SyncLightsComponent(bool forceCreate) {
     if (m_cachedLightMask == 0 && !m_sirenActive && !forceCreate) {
         if (m_lightsComponent != 0 && !m_lightsComponent->HasActiveLights()) {
-            Engine_GetSlot(0x1E5)->ReleaseLightsComponent(VehicleHandle(this));
+            Engine_GetSlot(0x1E5).As<GameVehicleManager>()->ReleaseLightsComponent(VehicleHandle(this));
         }
     } else if (m_lightsComponent == 0) {
-        GetService(&VehicleEngineDirectory::m_gameVehicleManager)->AcquireLightsComponent(VehicleHandle(this), forceCreate);
+        GetService(&Engine::m_gameVehicleManager)->AcquireLightsComponent(VehicleHandle(this), forceCreate);
     }
 }
 
@@ -382,14 +382,14 @@ void GameVehicle::SetSiren(bool active) {
         }
     }
     if (m_sirenActive != active) {
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnSirenChanged(VehicleHandle(this), active);
         }
         m_sirenActive = active;
     }
     uint32_t variant = g_EmergencyTypeToSirenVariant[sirenType];
-    GetService(&VehicleEngineDirectory::m_vehicleSirenAudioService)->SetSirenActive(VehicleHandle(this), static_cast<uint8_t>(active), variant);
+    GetService(&Engine::m_vehicleSirenAudioService)->SetSirenActive(VehicleHandle(this), static_cast<uint8_t>(active), variant);
     if (m_lightsComponent != 0) {
         m_lightsComponent->m_sirenLightsActive = active;
     }
@@ -398,7 +398,7 @@ void GameVehicle::SetSiren(bool active) {
 // FUNCTION: DRIVER 0x008D3020
 bool GameVehicle::EnsureRenderDamageComponent() {
     if (m_renderDamageComponent == 0) {
-        m_renderDamageComponent = GetService(&VehicleEngineDirectory::m_vehicleComponentMgr)->AllocRenderDamageComponent().ptr;
+        m_renderDamageComponent = GetService(&Engine::m_vehicleComponentMgr)->AllocRenderDamageComponent().ptr;
         if (m_renderDamageComponent != 0) {
             m_renderDamageComponent->Init(m_vehicleSpec, m_colourIndex);
         }
@@ -421,7 +421,7 @@ void GameVehicle::RestoreAllSavedOccupants() {
 void GameVehicle::SetAndShowOccupantModel(int32_t seatIndex, uint16_t modelId) {
     m_occupantSlots[seatIndex] = static_cast<int16_t>(modelId);
     m_occupantSlotFlags.SetBit(static_cast<uint32_t>(modelId) + 8, true);
-    GetService(&VehicleEngineDirectory::m_characterOccupantModelMgr)->m_modelIdSet.Add(static_cast<int16_t>(modelId));
+    GetService(&Engine::m_characterOccupantModelMgr)->m_modelIdSet.Add(static_cast<int16_t>(modelId));
     if (m_dynamicActor != 0) {
         m_dynamicActor->SetOccupantVisible(seatIndex, true);
         m_dynamicActor->SpawnOccupantSeat(seatIndex, VehicleHandle(this), m_vehicleSpec);
@@ -437,13 +437,13 @@ OccupantModelNameHandle GameVehicle::GetOriginalOccupantModelName(int32_t seatIn
     } else {
         modelId = m_occupantSlots[seatIndex];
     }
-    return OccupantModelNameHandle(GetService(&VehicleEngineDirectory::m_characterOccupantModelMgr)->GetOccupantModelEntry(static_cast<uint16_t>(modelId)));
+    return OccupantModelNameHandle(GetService(&Engine::m_characterOccupantModelMgr)->GetOccupantModelEntry(static_cast<uint16_t>(modelId)));
 }
 
 // FUNCTION: DRIVER 0x008D3840
 void GameVehicle::RegisterDeletionListener(PointerArgHandle listener, int32_t priority) {
     (void)priority;
-    if (GetService(&VehicleEngineDirectory::m_gameVehicleManager)->RegisterNativeDeletionListener(VehicleHandle(this), listener.m_ptr)) {
+    if (GetService(&Engine::m_gameVehicleManager)->RegisterNativeDeletionListener(VehicleHandle(this), listener.m_ptr)) {
         m_hasDeletionListeners = 1;
     }
 }
@@ -452,8 +452,8 @@ void GameVehicle::RegisterDeletionListener(PointerArgHandle listener, int32_t pr
 void GameVehicle::UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority) {
     (void)priority;
     if (m_hasDeletionListeners != 0) {
-        GetService(&VehicleEngineDirectory::m_gameVehicleManager)->UnregisterNativeDeletionListener(VehicleHandle(this), listener.ptr);
-        if (!GetService(&VehicleEngineDirectory::m_gameVehicleManager)->HasDeletionListeners(VehicleHandle(this))) {
+        GetService(&Engine::m_gameVehicleManager)->UnregisterNativeDeletionListener(VehicleHandle(this), listener.ptr);
+        if (!GetService(&Engine::m_gameVehicleManager)->HasDeletionListeners(VehicleHandle(this))) {
             m_hasDeletionListeners = 0;
         }
     }
@@ -716,4 +716,41 @@ bool8_t VehicleSirenAudioService::ContainsVehicle(GameVehicle *vehicle) const {
         }
     }
     return 0;
+}
+
+// FUNCTION: DRIVER 0x008CE040
+void GameVehicle::EndClosePanelsForSimDemotion() {
+    PhysicsVehicleHandle phys = m_dynamicActor->GetPhysicsVehicle();
+    phys.ptr->EndClosePanelsForChain();
+}
+
+// FUNCTION: DRIVER 0x008CE560
+uint32_t GameVehicle::GetWheelsOnMovingBodyCount() const {
+    if (m_simMode == 3) {
+        return m_dynamicActor->GetWheelsOnMovingBodyCount();
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x008CE590
+bool GameVehicle::GetWheelSurfaceTypes(int32_t *outTypes, uint32_t maxWheels) const {
+    if (m_simMode == 3) {
+        return m_dynamicActor->GetWheelSurfaceTypes(outTypes, maxWheels);
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x008CE810
+float GameVehicle::GetDamage() const {
+    if (m_simMode == 3) {
+        return m_dynamicActor->GetDamage();
+    }
+    return m_cachedDamage;
+}
+
+// FUNCTION: DRIVER 0x008CEA40
+void GameVehicle::SetupInCarArms() {
+    if (m_dynamicActor != 0) {
+        m_dynamicActor->SetupPlayerInCarArms(VehicleHandle(this));
+    }
 }

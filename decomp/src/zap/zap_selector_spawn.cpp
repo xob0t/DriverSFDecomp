@@ -15,7 +15,7 @@ void ZapSpawnValidator::InvokeLuaStartZap(GameVehicle *gv) {
     lua_getfield(g_lua_State, -10002, "zapSpawnStartZap");
     lua_createtable(g_lua_State, 0, 0);
     lua_pushstring(g_lua_State, "GameVehicle");
-    Lua_PushGameVehicle(g_lua_State, GameVehicleHandle(gv));
+    Lua_PushGameVehicle(g_lua_State, GameVehicleHandleCopy(gv));
     lua_rawset(g_lua_State, -3);
     lua_pushstring(g_lua_State, "localID");
     lua_pushinteger(g_lua_State, m_owner->m_localId);

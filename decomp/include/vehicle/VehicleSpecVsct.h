@@ -39,34 +39,7 @@ public:
     void UnloadVsct();
 };
 
-struct EngineInstance {
-    uint8_t          m_pad_000[0x780];
-    VehicleProvider *m_vehicleProvider; // +0x780
-};
-
-struct ChunkReader {
-    void        **m_vftable;          // +0x0000
-    int32_t       m_sourceMode;       // +0x0004
-    uint8_t       m_entries[17600];   // +0x0008
-    uint32_t      m_entryCount;       // +0x44C8
-    void         *m_payloadPtrs[1100];// +0x44CC
-    uint32_t      m_ptrCount;         // +0x55FC
-    int32_t       m_fileHandle;       // +0x5600
-    ChunkReader  *m_parentReader;     // +0x5604
-    int32_t       m_parentEntryIndex; // +0x5608
-    int32_t       m_childRefcount;    // +0x560C
-    uint32_t      m_asyncState;       // +0x5610
-    uint8_t       m_headerReadFlag;   // +0x5614
-    bool8_t       m_openSucceeded;    // +0x5615
-    uint8_t       m_pad_5616[2];      // +0x5616 (total 0x5618)
-
-    ChunkReader();
-    ~ChunkReader();
-    bool OpenFromMemory(void *data, bool flag);
-    uint32_t GetEntryCount() const;
-    uint32_t GetTag(uint32_t index) const;
-    void *GetPayloadPtr(uint32_t index) const;
-};
+#include "world/ChunkReader.h"
 
 struct GwldEntry {
     uint8_t m_data[0x20];
@@ -399,7 +372,6 @@ DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleSubMeshRegion) == 0x30, Vehicl
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSubMeshRegion, regionMask) == 0x24, VehicleSubMeshRegion_regionMask);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleLodRenderList) == 0x300, VehicleLodRenderList_size);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleLodRenderList, entries) == 0, VehicleLodRenderList_entries);
-DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(EngineInstance, m_vehicleProvider) == 0x780, EngineInstance_m_vehicleProvider);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(ChunkReader) == 0x5618, ChunkReader_size);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_vftable) == 0, ChunkReader_m_vftable);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_sourceMode) == 0x4, ChunkReader_m_sourceMode);

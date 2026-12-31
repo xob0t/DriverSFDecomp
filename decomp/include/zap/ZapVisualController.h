@@ -10,13 +10,7 @@
 class GameVehicle;
 class PlayerZapController;
 
-struct ZapLevel {
-    int32_t value;
-    ZapLevel() {}
-    ZapLevel(int32_t v) : value(v) {}
-    bool operator==(const ZapLevel &other) const { return value == other.value; }
-    bool operator!=(const ZapLevel &other) const { return value != other.value; }
-};
+#include "zap/ZapLevel.h"
 
 #include "zap/ZapLevelConstants.h"
 
@@ -47,6 +41,9 @@ struct CityStateSlot {
 #include "audio/SoundTransitionAmbienceService.h"
 
 class OneShotSoundManager;
+class Engine;
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
 class Engine {
 public:
@@ -59,14 +56,11 @@ public:
     uint8_t                         m_pad_71C[0x0C];
     OneShotSoundManager            *m_oneShotSoundManager;            // +0x728
 
-    static Engine *s_instance;
-    static Engine *__cdecl GetSingletonSlow();
-
     static inline Engine *GetSingleton() {
-        if (s_instance == 0) {
-            s_instance = GetSingletonSlow();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 };
 
@@ -83,20 +77,7 @@ public:
     float GetPanY() const;
 };
 
-class PlayerZapState : public ZapComponentBase {
-public:
-    int32_t m_currentLevel;       // +0x14
-    int32_t m_requestedLevel;     // +0x18
-    int32_t m_activeLevel;        // +0x1C
-    float   m_cameraLevelFloat;   // +0x20
-    int32_t m_committedLevel;     // +0x24
-    float   m_transitionProgress; // +0x28
-    uint32_t m_pad_2C;            // +0x2C
-
-    ZapLevel GetCurrentLevel() const;
-    ZapLevel GetRequestedLevel() const;
-    float GetTransitionProgress() const;
-};
+#include "zap/PlayerZapState.h"
 
 class PlayerZapController {
 public:

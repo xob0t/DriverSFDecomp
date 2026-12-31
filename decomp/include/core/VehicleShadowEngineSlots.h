@@ -40,7 +40,7 @@ extern Engine * __cdecl Engine_GetSingleton();
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern uint32_t __cdecl ObjectPool_GetFreeCount(uint32_t poolId);
-extern void __cdecl ObjectPool_Destroy(uint32_t poolId);
+extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern void __cdecl ClassFactory_MakeObject(VehicleShadowInstance **outObj, uint32_t classId);
 
@@ -169,10 +169,7 @@ struct DynamicRenderSubmission {
     uint32_t               m_pad48[2]; // +0x48..+0x4F (total 0x50 bytes)
 };
 
-class ShiftRequestManager {
-public:
-    void SubmitDynamicObject(DynamicRenderSubmission *submission, VehicleShadowManager *owner);
-};
+#include "render/ShiftRequestManager.h"
 
 class ShiftRenderOwner {
 public:
@@ -197,7 +194,7 @@ struct VehicleShadowTarget {
 #include "world/RenderListSentinel.h"
 
 extern RenderListSentinel g_VehicleShadowManager_ListHead;
-extern void __cdecl VehicleShadowManager_RenderCallback();
+extern void __cdecl VehicleShadowManager_RenderNodeCallbackThunk();
 
 class RenderListLinkBase {
 public:
@@ -238,7 +235,7 @@ public:
     uint32_t                                m_tickPhaseMod24; // +0x320
 
     __forceinline VehicleShadowManager()
-        : RenderListNodeBase(&VehicleShadowManager_RenderCallback)
+        : RenderListNodeBase(&VehicleShadowManager_RenderNodeCallbackThunk)
         , m_atlasTextureHandle(~0ULL)
         , m_tickPhaseMod24(0) {}
 
@@ -362,11 +359,7 @@ DECLARE_DTOR_SERVICE(AISessionService);
 class SNVEventSyncComponent;
 class SNVPhysicsSyncComponent;
 
-class SNVEventSyncComponentMgr {
-public:
-    ~SNVEventSyncComponentMgr();
-    void ReleaseComponent(SNVEventSyncComponent *comp);
-};
+#include "network/SNVEventSyncComponentMgr.h"
 
 class SNVPhysicsSyncComponentMgr {
 public:

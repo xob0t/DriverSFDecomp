@@ -6,10 +6,7 @@
 
 struct SpoolCentrePos;
 
-struct PropHandle {
-    void    *m_prop;       // +0x00
-    int32_t  m_generation; // +0x04
-};
+#include "world/RuntimePropLinks.h"
 
 struct AnimatedPropListNode {
     AnimatedPropListNode *m_next; // +0x00

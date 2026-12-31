@@ -1,6 +1,6 @@
 #include "replay/ReplayVehicle.h"
 
-// VC9 encodes struct Engine in the vehicle singleton symbols. Keep these
+// VC9 encodes class Engine in the vehicle singleton symbols. Keep these
 // declarations local so the shared replay headers can use class Engine.
 class IPlatformHost {
 public:
@@ -11,7 +11,8 @@ public:
     virtual bool IsLoggingEnabled() = 0;
 };
 
-struct Engine {
+class Engine {
+public:
     uint8_t        m_pad_00[0x1C];
     IPlatformHost *m_platformHost; // +0x1C
 };
@@ -20,7 +21,7 @@ struct Engine {
 DSF_REPLAY_VEHICLE_CPP_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, Engine_m_platformHost);
 #undef DSF_REPLAY_VEHICLE_CPP_STATIC_ASSERT
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 extern Engine *__cdecl Engine_GetSingleton();
 
 // FUNCTION: DRIVER 0x007459B0
@@ -245,10 +246,10 @@ void ReplayVehicleManager::RemoveEffectsForVehicle(uint32_t replayVehicleId) {
 void ReplayVehicleManager::ShutdownCheck() {
     if (m_activeVehicles.m_activeCount != 0 || m_destroyedSamples.m_count != 0) {
         ClearAll();
-        if (g_EngineSingleton == 0) {
-            g_EngineSingleton = Engine_GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        if (g_EngineSingleton->m_platformHost->IsLoggingEnabled()) {
+        if (g_Engine->m_platformHost->IsLoggingEnabled()) {
             ReplayLog_WriteError("", "VehicleManager: Not all vehicles were unregistered/destroyed.");
         }
     }

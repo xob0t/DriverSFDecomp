@@ -10,7 +10,8 @@ class CameraSystem;
 class CameraController;
 class CameraSceneManager;
 
-struct CameraEngineDirectory {
+class Engine {
+public:
     uint8_t m_pad_000[0x1C];
     PlatformHost *m_platformHost; // +0x01C
     uint8_t m_pad_020[0x23C];
@@ -23,17 +24,17 @@ struct CameraEngineDirectory {
     CameraSceneManager * volatile m_cameraSceneManager; // +0x350
 };
 
-DSF_LAYOUT_ASSERT(offsetof(CameraEngineDirectory, m_platformHost) == 0x1C, camera_directory_platform);
-DSF_LAYOUT_ASSERT(offsetof(CameraEngineDirectory, m_gameSoundManager) == 0x25C, camera_directory_sound);
-DSF_LAYOUT_ASSERT(offsetof(CameraEngineDirectory, m_cameraSubController) == 0x2C0, camera_directory_sub);
-DSF_LAYOUT_ASSERT(offsetof(CameraEngineDirectory, m_cameraSystem) == 0x348, camera_directory_system);
-DSF_LAYOUT_ASSERT(offsetof(CameraEngineDirectory, m_cameraController) == 0x34C, camera_directory_controller);
-DSF_LAYOUT_ASSERT(offsetof(CameraEngineDirectory, m_cameraSceneManager) == 0x350, camera_directory_scene);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, camera_directory_platform);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_gameSoundManager) == 0x25C, camera_directory_sound);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraSubController) == 0x2C0, camera_directory_sub);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, camera_directory_system);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, camera_directory_controller);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraSceneManager) == 0x350, camera_directory_scene);
 
-extern CameraEngineDirectory *g_Engine;
-extern CameraEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline CameraEngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }

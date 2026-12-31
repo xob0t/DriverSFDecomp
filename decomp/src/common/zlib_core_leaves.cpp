@@ -701,3 +701,30 @@ uint32_t Win32AsyncFile::GetAlignedSize() const {
     if (!m_isOpen) return 0xFFFFFFFFu;
     return m_alignedFileSize;
 }
+
+#include <string.h>
+
+// FUNCTION: DRIVER 0x008FD7E0
+static __declspec(noinline) void ZLib_FlushPending(ZLibDeflateStream *strm) {
+    ZLibDeflateState *s = strm->state;
+    uint32_t len = s->pending;
+    if (len > strm->avail_out) {
+        len = strm->avail_out;
+    }
+    if (len == 0) {
+        return;
+    }
+    memcpy(strm->next_out, s->pending_out, len);
+    strm->next_out += len;
+    strm->state->pending_out += len;
+    strm->total_out += len;
+    strm->avail_out -= len;
+    strm->state->pending -= len;
+    if (strm->state->pending == 0) {
+        strm->state->pending_out = strm->state->pending_buf;
+    }
+}
+
+void __cdecl ZLib_AnchorFlushPending(ZLibDeflateStream *strm) {
+    ZLib_FlushPending(strm);
+}

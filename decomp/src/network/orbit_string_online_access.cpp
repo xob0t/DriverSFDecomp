@@ -225,9 +225,9 @@ void NetworkMemoryAllocator::SetSlot2Param(bool threadSafe) {
 // FUNCTION: DRIVER 0x004A3B60
 NetworkMemoryAllocator::NetworkMemoryAllocator() {
     g_HeapManager->CreateSlot(0xA2800, 1, true);
-    Hermes_SetAllocators(&NetAlloc_HermesAlloc, &NetAlloc_HermesRealloc, &NetAlloc_HermesFree);
+    Hermes_SetAllocators(&MspaceAlloc_HermesCallback, &MspaceRealloc_HermesCallback, &NetAlloc_HermesFree);
     g_HeapManager->CreateSlot(0x7D000, 0, true);
-    Quazal_SetAllocators(&NetAlloc_QuazalAlloc, &NetAlloc_QuazalRealloc, &NetAlloc_QuazalFree);
+    Quazal_SetAllocators(&MspaceAlloc_QuazalCallback, &MspaceRealloc_QuazalCallback, &NetAlloc_QuazalFree);
     g_HeapManager->CreateSlot(0x145000, 2, true);
     g_QuazalAllocator_AllocFn = &QuazalSlot2_Alloc;
     g_QuazalAllocator_FreeFn = &QuazalSlot2_Free;
@@ -601,11 +601,11 @@ void OnlineAccessManager::ShowConnectingOverlay(int32_t reqType) {
         reqType != 12) {
         FrontendOverlayManager *overlay = Engine::GetFrontendOverlayManager().ptr;
         if (overlay != 0 && overlay->GetErrorMessageManager() != 0) {
-            overlay->m_errorMsgMgr.OpenConnectingAscii<OnlineAccessManager>(
+            overlay->m_errorMsgMgr.OpenConnectingAscii(
                 3,
                 &m_dialogCallbackTracker,
                 this,
-                &OnlineAccessManager::OnConnectingOverlayCb,
+                &OnlineAccessManager::OnConnectingOverlayDialogEvent,
                 "ID:231348",
                 "ID:231349",
                 0);
@@ -643,7 +643,7 @@ void OnlineAccessManager::BeginOnlinePassCheck() {
     ShowConnectingOverlay(m_requestQueue.Front().m_type);
     g_OnlinePassCheckResult = OnlinePassCheckResult();
     Engine::GetOnlinePassManager()->InvokeCallbackActivated(
-        reinterpret_cast<void *>(&OnlineAccessManager_OnOnlinePassCheckCb));
+        reinterpret_cast<void *>(&OnlineAccessManager_StoreOnlinePassCheckResult));
     m_fsmState = 5;
 }
 

@@ -52,8 +52,8 @@ namespace SoundEngine {
 
 extern int32_t __cdecl Game_Snprintf(char *dst, size_t dstSize, const char *fmt, ...);
 extern void __cdecl AudioVoiceStream_SetCallbacks(void *executeCb, void *formatCb, void *cookie);
-extern void __cdecl AudioVoiceStream_ExecuteCallback();
-extern void __cdecl AudioVoiceStream_FormatCallback();
+extern void __cdecl VoiceAudioStream_WwiseExecuteCallback();
+extern void __cdecl VoiceAudioStream_WwiseFormatCallback();
 extern void __cdecl SpeechChannel_WwiseCallback(int32_t callbackType, void *callbackInfo);
 extern void __cdecl ParticleSoundEmitter_StopCallback(int32_t callbackType, void *callbackInfo, void *cookie);
 
@@ -78,13 +78,7 @@ public:
 
 class ScheduledTask;
 
-class FrameScheduler {
-public:
-    void RegisterTask(ScheduledTask *task, float rateHz);
-    void UnregisterTask(ScheduledTask *task);
-    void RegisterTask(FrameSchedulerTaskBase *task, float priority);
-    void UnregisterTask(FrameSchedulerTaskBase *task);
-};
+#include "core/FrameScheduler.h"
 
 class SubtitleManager {
 public:
@@ -102,7 +96,8 @@ public:
 
 #include "common/ServiceSlotRef.h"
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                         m_pad00[0x2C];            // +0x000..+0x02B
     FrameScheduler                 *m_frameScheduler;         // +0x02C
     uint8_t                         m_pad30[0x20];            // +0x030..+0x04F
@@ -113,14 +108,14 @@ struct EngineDirectory {
     ParticleSystemManager          *m_particleSystemManager;  // +0x2FC
 };
 
-extern EngineDirectory *g_EngineSingleton;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline EngineDirectory *GetEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+static inline Engine *GetEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 static inline ServiceSlotRef<AudioManager> GetAudioManagerRef() {
@@ -342,10 +337,10 @@ DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, render) == 0
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, solver_type) == 0x470, ParticleSystemDesc_solver_type);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, start_sound_event_id) == 0x47C, ParticleSystemDesc_start_sound_event_id);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(ParticleSystemDesc, stop_sound_event_id) == 0x480, ParticleSystemDesc_stop_sound_event_id);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_frameScheduler) == 0x2C, EngineDirectory_m_frameScheduler);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_subtitleManager) == 0x1E8, EngineDirectory_m_subtitleManager);
-DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(EngineDirectory, m_particleSystemManager) == 0x2FC, EngineDirectory_m_particleSystemManager);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(Engine, m_frameScheduler) == 0x2C, EngineDirectory_m_frameScheduler);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(Engine, m_audioManager) == 0x50, EngineDirectory_m_audioManager);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(Engine, m_subtitleManager) == 0x1E8, EngineDirectory_m_subtitleManager);
+DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(Engine, m_particleSystemManager) == 0x2FC, EngineDirectory_m_particleSystemManager);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(sizeof(OneShotSoundPool13) == 0x118, OneShotSoundPool13_size);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(OneShotSoundPool13, m_nodes) == 0x0C, OneShotSoundPool13_m_nodes);
 DSF_SPEECH_PARTICLE_COMM_STATIC_ASSERT(offsetof(OneShotSoundPool13, m_sentinel) == 0x110, OneShotSoundPool13_m_sentinel);

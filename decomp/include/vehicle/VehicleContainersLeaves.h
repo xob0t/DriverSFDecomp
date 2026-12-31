@@ -146,6 +146,7 @@ struct VehicleFixedPoolList12 {
     }
 
     void PushBack(const T &val);
+    void PopFront();
     void CopyFrom(const VehicleFixedPoolList12 &source);
     void RemoveValue(const T &val);
 

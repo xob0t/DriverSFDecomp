@@ -267,9 +267,10 @@ class SharedLayoutTests(unittest.TestCase):
         self.check_views(["common/chunk_str_math_leaves", "minimap/traffic_road_selector"],
                          "RoadAtlas", 0x20, 4, m_roads=4)
         self.check_views(["common/chunk_str_math_leaves", "minimap/traffic_road_selector"],
-                         "TrafficSettingsTable", 0x128, 4,
-                         m_spatialRoads=0x54, m_lanes=0x8C,
-                         m_spatialJunctions=0xFC, m_trafficModelIds=0x124)
+                         "TrafficSettingsTable", 0x130, 4,
+                         m_spatialRoads=0x54, m_laneSpeedLimits=0x84, m_lanes=0x8C,
+                         m_spatialJunctions=0xFC, m_trafficModelIds=0x124,
+                         m_zoneSettings=0x12C)
         self.check_views(["common/chunk_str_math_leaves"], "RoadJunction", 8, 2)
         self.check_views(["world/world_small_leaves"], "SceneModelType1", 0x544, 4,
                          state=4, buffer=0x540)
@@ -294,6 +295,119 @@ class SharedLayoutTests(unittest.TestCase):
                          m_ramPhase=0x64, m_chargeRatio=0x70, m_impactStrength=0x74)
         self.check_views(["camera/camera"], "CameraEffectPullBack", 0x10, 4,
                          m_pullbackDistance=0x04, m_behaviourScale=0x08)
+
+    def test_pass513_reloc_hardening_and_engine_batch(self):
+        self.check_views(["replay/replay_spooler_snap", "replay/replay_system"],
+                         "ReplayTrafficSpoolerProxy", 0x270, 4,
+                         m_field_04=0x04, m_restoreState=0x08, m_pendingSnapshot=0x0C)
+        self.check_views(["network/snv_mgr_leaves", "network/sno_snv_managers",
+                          "core/vehicle_shadow_engine_slots"],
+                         "SNVEventSyncComponentMgr", 0xC14, 4)
+        self.check_views(["network/snv_mgr_leaves", "network/sno_snv_managers"],
+                         "SNVDamageEventComponent", 0x28, 4,
+                         m_lastSendTimeMs=0x18, m_pendingDamageDelta=0x1C,
+                         m_lastAttackerSnvId=0x20, m_gameVehicle=0x24)
+        self.check_views(["render/render_small_leaves", "render/graphics_manager_core"],
+                         "RenderViewport", 0x128, 4,
+                         m_renderCallback=0x04, context=0x08, external_camera=0x124)
+        self.check_views(["network/party_bus_manager", "ui/singleplayer_hud_online",
+                          "ui/multiplayer_online_hud"],
+                         "ColorRGBA", 4, 1, r=0, g=1, b=2, a=3)
+        self.check_views(["profile/profile_ext"], "ProfileSection6", 0x404, 4, m_count=0x400)
+        self.check_views(["profile/profile_ext"], "ProfileStatistics", 0x2C60, 4,
+                         distance_travelled_sp=0x4D0, num_zaps=0xA70,
+                         willpower_totals=0x1398, challenge_times=0x15B8,
+                         achievements=0x2990)
+        self.check_views(["world/world_small_leaves"], "GuiSpooler", 0x273C, 4,
+                         m_requestQueue=0x2278, m_loadedList=0x240C, m_releaseQueue=0x25A0)
+
+    def test_pass514_zero_failed_relocs_and_engine_batch(self):
+        self.check_views(["render/renderer_math_params", "render/d3d9_recycle_pool_ops",
+                          "render/graphics_resource_mgr"],
+                         "RenderViewTable", 1, 1)
+        self.check_views(["render/graphics_manager_core", "render/d3d9_recycle_pool_ops",
+                          "render/graphics_resource_mgr"],
+                         "RenderQueueManager", 0x130150, 4,
+                         producer_queue=0x04, queue_ptrs=0x130148)
+        self.check_views(["render/d3d9_profiler", "render/d3d9_recycle_pool_ops"],
+                         "RenderQueueProfiler", 0x87A4, 4,
+                         free_head=0x00, active_count=0x08, buckets=0x8710)
+        self.check_views(["render/d3d9_texture_and_vertex_decl"],
+                         "D3D9VertexDeclaration", 0x110, 4,
+                         element_descs=0x04, element_count=0x104,
+                         vertex_stride=0x108, d3d_decl=0x10C)
+        self.check_views(["render/d3d9_texture_and_vertex_decl"],
+                         "Shader", 0x19C, 4, pVertexDecl=0x198)
+        self.check_views(["minimap/traffic_lane_reset", "minimap/traffic_lane_movie"],
+                         "JunctionLaneBezier", 0x10, 4,
+                         delta_xyz=0x08, endpoint_flags=0x0E)
+        self.check_views(["minimap/traffic_lane_reset", "minimap/traffic_lane_movie"],
+                         "TrafficLaneConnector", 0x18, 4,
+                         m_length=0x10, m_srcLaneIndex=0x14, m_dstLaneIndex=0x16)
+        self.check_views(["vehicle/vehicle_sim_arbiter", "vehicle/vehicle_manager_leaves"],
+                         "VehicleSimAnchorHandle", 4, 4, m_ptr=0)
+        self.check_views(["vehicle/game_vehicle_kinematics", "vehicle/vehicle_manager_leaves"],
+                         "VehicleDeletionCallbackMap", 0x2BDC, 4,
+                         freeHead=0x00, entries=0x0C, sentinel=0x2BCC, m_isDispatching=0x2BD8)
+        self.check_views(["vehicle/vehicle_manager_leaves"], "VehicleWheelContact", 0xA0, 4,
+                         m_wheelHubWorldPos=0x0C, m_surfaceBasisMat=0x44, m_hasContact=0x9D)
+        self.check_views(["ui/singleplayer_hud_online", "ui/multiplayer_online_hud"],
+                         "OnlineMenuController", 0xFC, 4,
+                         m_voiceChatSlots=0x30, m_playerIconSprites=0xC0,
+                         m_selectedPlayerIdx=0xF5)
+
+    def test_pass515_zero_abi_lua_core_and_file_layer(self):
+        self.check_views(["lua/lua_markers_props", "lua/lua_race_atlas_modules",
+                          "vehicle/game_vehicle_ext", "cutscene/cutscene_track_types"],
+                         "EngineServiceHandle", 4, 4, m_ptr=0)
+        self.check_views(["common/chunk_str_math_leaves", "world/chunk_providers_prop_bill"],
+                         "ChunkReader", 0x5618, 4)
+        self.check_views(["cockpit/cockpit_occupant", "core/vehicle_shadow_engine_slots",
+                          "world/hinf_prop_system"],
+                         "ShiftRequestManager", 0x40, 1)
+        self.check_views(["audio/dialogs_leaderboard_oneshot", "profile/profile_manager",
+                          "replay/film_director_ui", "ui/ui_font_dialog"],
+                         "StringManager", 1, 1)
+        self.check_views(["minimap/minimap_marker_manager", "render/renderer_math_params"],
+                         "Vec2f", 8, 4, x=0, y=4)
+        self.check_views(["cutscene/cutscene_director_audio", "cutscene/cutscene_track_core",
+                          "replay/replay_spooler_snap"],
+                         "Quatf", 0x10, 4, x=0, y=4, z=8, w=12)
+        self.check_views(["core/file_layer_io"], "Win32AsyncFile", 0x3C, 4,
+                         m_overlapped=0x0C, m_hFile=0x24, m_alignedFileSize=0x28,
+                         m_isOpen=0x38, m_isBusy=0x39)
+        self.check_views(["core/file_layer_io"], "FileLayerSlotTable", 0xA4, 4,
+                         m_slots=0)
+        self.check_views(["core/file_layer_io", "audio/audio_manager"],
+                         "CAkFilePackage", 0x30, 4)
+
+    def test_pass516_wave5_chunk_factory_and_vehicle_batch(self):
+        self.check_views(["core/file_layer_io", "common/vcall_two_hop_leaves",
+                          "world/chunk_spool_pool"],
+                         "CriticalSection", 0x18, 4, m_lockCount=4, m_spinCount=0x14)
+        self.check_views(["world/chunk_spool_pool", "common/input_factory_leaves"],
+                         "ObjectPoolSlot", 0x18, 4,
+                         m_buffer=0, m_freeCount=8, m_elemSize=0x0C,
+                         m_capacity=0x10, m_activeCount=0x14)
+        self.check_views(["world/chunk_spool_pool", "common/chunk_str_math_leaves",
+                          "world/chunk_providers_prop_bill"],
+                         "ChunkReader", 0x5618, 4,
+                         m_fileHandle=0x5600, m_parentReader=0x5604, m_openSucceeded=0x5615)
+        self.check_views(["world/chunk_spool_pool", "common/input_factory_leaves",
+                          "vehicle/player_analysis_felony"],
+                         "VehicleSpecManager", 0x6A0, 4, m_specMap=0x254)
+        self.check_views(["vehicle/vehicle_manager_batch3", "vehicle/game_vehicle_ext"],
+                         "VehicleRenderDamageComponent", 0xA0, 8,
+                         m_attachedPartMask=0, m_zoneDamage=0x18, m_variantIndex=0x99)
+        self.check_views(["vehicle/vehicle_manager_batch3", "vehicle/vehicle_manager_leaves"],
+                         "VehicleDeletionCallbackNode", 0x14, 4,
+                         callback_type=0, lua_ref=4, prev=0x10)
+        self.check_views(["zap/zap_core", "zap/zap_state", "zap/zap_core_extended",
+                          "zap/zap_transition_enter_l0"],
+                         "ZapLevel", 4, 4)
+        self.check_views(["replay/replay_system", "replay/replay_stream",
+                          "replay/replay_core"],
+                         "ReplayStreamHeader", 0x7FF8, 4)
 
 
 if __name__ == "__main__":

@@ -501,7 +501,7 @@ struct WantedRoadArray {
     WantedRoadArray() : m_count(0) {}
 
     __forceinline void PushBack(const RoadDirPair &pair) {
-        RoadDirPair *dst = &m_data[m_count];
+        RoadDirPair *dst = m_data + m_count;
         if (dst != 0) {
             new (dst) RoadDirPair(pair);
         }

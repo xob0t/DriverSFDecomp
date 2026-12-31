@@ -322,8 +322,8 @@ void VoiceAudioStream::Start() {
         m_readIndex = 0;
         m_availableWriteSamples = 0x6000;
         AudioVoiceStream_SetCallbacks(
-            reinterpret_cast<void *>(&AudioVoiceStream_ExecuteCallback),
-            reinterpret_cast<void *>(&AudioVoiceStream_FormatCallback),
+            reinterpret_cast<void *>(&VoiceAudioStream_WwiseExecuteCallback),
+            reinterpret_cast<void *>(&VoiceAudioStream_WwiseFormatCallback),
             0);
         m_playingId = AK::SoundEngine::PostEvent(0xF2FC21CCu, m_gameObjId, 0, 0, 0, 0, 0);
     }

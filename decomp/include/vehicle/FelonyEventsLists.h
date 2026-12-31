@@ -15,7 +15,8 @@ class FelonyChaseManager;
 class FelonyGetawayManager;
 class FelonyVehicleSpawnManager;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                    m_pad_000[0x6DC];
     TrafficEventsManager      *m_trafficEventsManager;    // +0x6DC
     uint8_t                    m_pad_6E0[0x20];
@@ -25,10 +26,10 @@ struct EngineDirectory {
     FelonyVehicleSpawnManager *m_felonyVehicleSpawnManager; // +0x714
 };
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -351,10 +352,10 @@ DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_groupTakedownPar
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_disableBustingFlag) == 0x140, FelonyGetaway_disbust);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(FelonyGetaway, m_groupTakedownBoostTicks) == 0x51C, FelonyGetaway_boost);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(VehicleFrontBumperQuery, m_vehicle) == 0x14, VehicleFrontBumperQuery_veh);
-DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_trafficEventsManager) == 0x6DC, EngineDirectory_m_trafficEventsManager);
-DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_getawayManager) == 0x700, EngineDirectory_m_getawayManager);
-DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_chaseManager) == 0x704, EngineDirectory_m_chaseManager);
-DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(EngineDirectory, m_felonyVehicleSpawnManager) == 0x714, EngineDirectory_m_felonyVehicleSpawnManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(Engine, m_trafficEventsManager) == 0x6DC, EngineDirectory_m_trafficEventsManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(Engine, m_getawayManager) == 0x700, EngineDirectory_m_getawayManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(Engine, m_chaseManager) == 0x704, EngineDirectory_m_chaseManager);
+DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(Engine, m_felonyVehicleSpawnManager) == 0x714, EngineDirectory_m_felonyVehicleSpawnManager);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(TrafficEventVehicleSource, m_vehicleListSentinel) == 0x24, TrafficEventVehicleSource_m_vehicleListSentinel);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(offsetof(TrafficEventsManager, m_defaultCooldown) == 0x5AC, TrafficEventsManager_m_defaultCooldown);
 DSF_FELONY_EVENTS_LISTS_STATIC_ASSERT(sizeof(TrafficEventSpawner) == 0x1DC, TrafficEventSpawner_size);

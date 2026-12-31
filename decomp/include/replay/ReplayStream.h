@@ -36,13 +36,9 @@ extern uint32_t __cdecl Replay_Compress(const void *src, uint32_t srcSize, void 
 #include "replay/ReplayStreamHeader.h"
 
 struct ReplayHeaderPage {
-    uint32_t        m_endianFlag;             // +0x0000
-    uint32_t        m_validStreamEndOffset;   // +0x0004
-    uint32_t        m_formatVersion;          // +0x0008
-    uint32_t        m_seekPointCount;         // +0x000C
-    float           m_metaFloats[4];          // +0x0010..+0x001F
-    ReplaySeekPoint m_seekPoints[64];         // +0x0020..+0x021F
-    uint8_t         m_metadataPayload[0x7DE0];// +0x0220..+0x7FFF
+    uint32_t           m_endianFlag;           // +0x0000
+    uint32_t           m_validStreamEndOffset; // +0x0004
+    ReplayStreamHeader m_header;               // +0x0008..+0x7FFF
 };
 
 struct ReplayBlockHeader {
@@ -161,14 +157,14 @@ typedef void (__cdecl *ReplayKeyParsedCallback)(ReplayEventEnvelope *env, void *
 class ReplayStream {
 public:
     __declspec(noinline) virtual ~ReplayStream();         // +0x00
-    virtual void VFunc04() {}                             // +0x04
-    virtual void VFunc08() {}                             // +0x08
+    virtual void VFunc04() = 0;                           // +0x04
+    virtual void VFunc08() = 0;                           // +0x08
     virtual bool IsBusy() = 0;                            // +0x0C
     virtual void SeekRaw(uint32_t offset) = 0;            // +0x10
     virtual void ReadRaw(void *dst, uint32_t size) = 0;   // +0x14
     virtual void WriteRaw(const void *src, uint32_t size) = 0; // +0x18
-    virtual void VFunc1C() {}                             // +0x1C
-    virtual void VFunc20() {}                             // +0x20
+    virtual void VFunc1C() = 0;                           // +0x1C
+    virtual void VFunc20() = 0;                           // +0x20
     virtual uint32_t GetMaxStreamSize() = 0;              // +0x24
 
     uint32_t GetRingDistance(const uint8_t *from, const uint8_t *to) const {
@@ -192,6 +188,7 @@ public:
     void RegisterSeekPoint(uint32_t streamOffset);
     void IndexParsedKey(ReplayEventEnvelope *env);
     uint32_t ComputeAndRegisterSeekPoint();
+    void WriteEvent(uint16_t clientId, bool isKeyframe, float timestamp, const void *payload, uint32_t payloadSize);
     void ValidateKeyChain(const ReplayEventEnvelope *head, const ReplayEventEnvelope *tail) const;
     void BeginChunkedEvent(uint16_t clientId, bool isEvent, float timestamp);
     void AppendChunkedEventData(const void *data, uint32_t size);
@@ -234,10 +231,14 @@ public:
 class ReplayMemStream : public ReplayStream {
 public:
     virtual ~ReplayMemStream() {}
+    virtual void VFunc04() {}
+    virtual void VFunc08() {}
     virtual bool IsBusy() { return false; }
     virtual void SeekRaw(uint32_t offset) {}
     virtual void ReadRaw(void *dst, uint32_t size) {}
     virtual void WriteRaw(const void *src, uint32_t size);
+    virtual void VFunc1C() {}
+    virtual void VFunc20() {}
     virtual uint32_t GetMaxStreamSize();
 
     void FindCompressedBlock(
@@ -266,8 +267,9 @@ inline const T &MaxRef(const T &a, const T &b) {
 
 #define DSF_REPLAY_STREAM_STATIC_ASSERT(cond, name) typedef char dsf_replay_stream_sa_##name[(cond) ? 1 : -1]
 DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayHeaderPage) == 0x8000, ReplayHeaderPage_size);
-DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_seekPoints) == 0x20, ReplayHeaderPage_m_seekPoints);
-DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_metadataPayload) == 0x220, ReplayHeaderPage_m_metadataPayload);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_header) == 0x08, ReplayHeaderPage_m_header);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_header) + offsetof(ReplayStreamHeader, m_seekPoints) == 0x20, ReplayHeaderPage_m_seekPoints);
+DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayHeaderPage, m_header) + offsetof(ReplayStreamHeader, m_metadataPayload) == 0x220, ReplayHeaderPage_m_metadataPayload);
 DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplaySeekTrackEntry) == 8, ReplaySeekTrackEntry_size);
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplaySeekTrackEntry, m_streamOffset) == 0, ReplaySeekTrackEntry_m_streamOffset);
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplaySeekTrackEntry, m_isCommitted) == 4, ReplaySeekTrackEntry_m_isCommitted);

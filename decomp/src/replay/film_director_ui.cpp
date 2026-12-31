@@ -340,7 +340,7 @@ void FilmDirectorUI::ShowOkDialog(int32_t msgId, void *callback) {
     if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         m_okDialogCallback = callback;
         ovl->m_errorMessageManager.ShowWideDialog3(
-            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnOkDialogClosed,
+            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_HandleOkDialogEvent,
             g_FilmDirectorDialogTitleIds[msgId], g_FilmDirectorDialogBodyIds[msgId], g_DialogStr_Ok
         );
         GetEngineSingleton()->m_minimapLegendUiManager->NotifyModalOpened();
@@ -355,7 +355,7 @@ void FilmDirectorUI::ShowConfirmDialog(void *callback, int32_t msgId, int32_t bt
     if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         m_confirmDialogCallback = callback;
         ovl->m_errorMessageManager.OpenSelectionAscii(
-            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnConfirmDialogClosed,
+            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_HandleConfirmDialogEvent,
             g_FilmDirectorDialogTitleIds[msgId], g_FilmDirectorDialogBodyIds[msgId],
             g_FilmDirectorDialogButtonIds[btn1Idx], g_FilmDirectorDialogButtonIds[btn2Idx],
             g_DialogStr_FooterSelect, 0, g_DialogStr_Cancel
@@ -371,7 +371,7 @@ void FilmDirectorUI::ShowProgressDialog(int32_t msgId) {
     FrontendOverlayManager *ovl = GetEngineSingleton()->m_frontendOverlayManager;
     if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         ovl->m_errorMessageManager.ShowWideDialog2(
-            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnOkDialogClosed,
+            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_HandleOkDialogEvent,
             g_FilmDirectorDialogTitleIds[msgId], g_FilmDirectorDialogBodyIds[msgId], 0
         );
         GetEngineSingleton()->m_minimapLegendUiManager->NotifyModalOpened();
@@ -448,7 +448,7 @@ void FilmDirectorUI::StepNextSeekPoint() {
 // FUNCTION: DRIVER 0x00742E40
 void FilmDirectorUI::RequestSaveClip() {
     if (!m_reloadSaveOk) {
-        ShowConfirmDialog((void *)&FilmDirectorUI_OnSaveOverwriteConfirmed, 3, 2, 1);
+        ShowConfirmDialog((void *)&FilmDirectorUI_HandleSaveOverwriteChoice, 3, 2, 1);
         return;
     }
     m_nextState = 12;
@@ -457,7 +457,7 @@ void FilmDirectorUI::RequestSaveClip() {
 // FUNCTION: DRIVER 0x00742E70
 void FilmDirectorUI::RequestUploadClip() {
     if (!m_saveClipOk) {
-        ShowConfirmDialog((void *)&FilmDirectorUI_OnSaveOverwriteConfirmed, 4, 2, 1);
+        ShowConfirmDialog((void *)&FilmDirectorUI_HandleSaveOverwriteChoice, 4, 2, 1);
         return;
     }
     if (GetEngineSingleton()->m_platformUserService->GetLoginState(g_InvalidPlatformUserId.value) != 2) {
@@ -475,7 +475,7 @@ void FilmDirectorUI::UpdateStateSaveClip() {
         m_saveResultSlot = m_saveClipOk ? rs->m_system.m_savedStreamSizes[4] : 0;
         ReloadPlaybackAfterSave(1);
         if (!rs->m_system.m_skipAutoFilmDirectorUi && !m_saveClipOk) {
-            ShowConfirmDialog((void *)&FilmDirectorUI_OnSaveRetryConfirmed, 4, 0, 2);
+            ShowConfirmDialog((void *)&FilmDirectorUI_HandleSaveRetryChoice, 4, 0, 2);
             return;
         }
         m_nextState = 5;
@@ -533,7 +533,7 @@ void FilmDirectorUI::UpdateStateUploading() {
     if (!m_dialogActive) {
         MenuController *hud = MenuRegistry_GetControllerById(8);
         if (hud->IsButtonJustPressed(2, 0)) {
-            ShowConfirmDialog((void *)&FilmDirectorUI_OnCancelUploadConfirmed, 8, 3, 4);
+            ShowConfirmDialog((void *)&FilmDirectorUI_HandleCancelUploadChoice, 8, 3, 4);
         }
     }
 }
@@ -556,7 +556,7 @@ void FilmDirectorUI::ShowConfirmDialog(void *callback, int32_t msgId) {
     if (ovl != 0 && ovl->GetErrorMessageManager() != 0) {
         m_confirmDialogCallback = callback;
         ovl->m_errorMessageManager.OpenSelectionAscii(
-            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_OnConfirmDialogClosed,
+            7, &m_callbackTrackerList, this, (void *)&FilmDirectorUI_HandleConfirmDialogEvent,
             g_FilmDirectorDialogTitleIds[msgId], g_FilmDirectorDialogBodyIds[msgId],
             g_DialogStr_Yes, g_DialogStr_No, g_DialogStr_FooterYesNo, 0, g_DialogStr_Cancel
         );

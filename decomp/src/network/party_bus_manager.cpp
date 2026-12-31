@@ -226,3 +226,50 @@ int32_t PartyBusManager::GetMissionIdByDisplayOrder(int32_t index) const {
 int32_t PartyBusManager::GetDisplayOrderByMissionId(int32_t id) const {
     return m_missionOrderInverse[id];
 }
+
+// FUNCTION: DRIVER 0x00831610
+void PartyBusManager::SetMenuSelectionState(uint32_t state, uint32_t) {
+    m_menuSelectionState = state;
+}
+
+// FUNCTION: DRIVER 0x00837720
+SaveDevicePromptConfig::SaveDevicePromptConfig(
+    const char *title,
+    const char *bodyPrimary,
+    const char *bodySecondary,
+    const char *altBtn,
+    uint32_t extra)
+    : m_title(title)
+    , m_bodyPrimary(bodyPrimary)
+    , m_bodySecondary(bodySecondary)
+    , m_altBtn(altBtn)
+    , m_extra(extra) {
+}
+
+// FUNCTION: DRIVER 0x0083AAA0
+uint32_t CompetitiveImageSpooler::MapSubCategoryToId_4A(int32_t index) {
+    uint32_t table[4] = { 0x32, 0x20, 0x21, 0x22 };
+    return table[index];
+}
+
+// FUNCTION: DRIVER 0x0083AAD0
+uint32_t CompetitiveImageSpooler::MapSubCategoryToId_6(int32_t index) {
+    uint32_t table[6] = { 0x2F, 0x29, 0x2A, 0x24, 0x27, 0x23 };
+    return table[index];
+}
+
+// FUNCTION: DRIVER 0x0083AB10
+uint32_t CompetitiveImageSpooler::MapSubCategoryToId_4B(int32_t index) {
+    uint32_t table[4] = { 0x30, 0x26, 0x25, 0x28 };
+    return table[index];
+}
+
+// FUNCTION: DRIVER 0x0083B2E0
+void OnlineVehicleSmallImageSpooler::ClearSecondarySlot(int32_t slotIndex) {
+    m_slots[slotIndex].m_secondarySlot = 0;
+}
+
+// FUNCTION: DRIVER 0x00840260
+bool __cdecl ColorRGBA_NotEqual(const ColorRGBA &lhs, const ColorRGBA &rhs) {
+    return !(lhs == rhs);
+}

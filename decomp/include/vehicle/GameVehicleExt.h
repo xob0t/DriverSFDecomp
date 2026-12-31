@@ -30,7 +30,7 @@ class VehicleSirenAudioService;
 class CharacterOccupantModelMgr;
 class OccupantModelIdSet;
 struct SimClock120Hz;
-struct VehicleEngineDirectory;
+class Engine;
 
 #include "common/Vec4fInit.h"
 
@@ -253,7 +253,8 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleSirenAudioService, m_active) + offsetof
 
 #include "vehicle/CharacterOccupantModelMgr.h"
 
-struct VehicleEngineDirectory {
+class Engine {
+public:
     uint8_t                        m_pad_000[0x7C];
     SimClock120Hz * volatile       m_simClock120Hz;            // +0x07C
     uint8_t                        m_pad_080[0x184];
@@ -276,24 +277,24 @@ struct VehicleEngineDirectory {
     uint8_t                        m_pad_7AC[0x08];
     TrafficAvoidanceManager       *m_trafficAvoidanceMgr;      // +0x7B4
 };
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_simClock120Hz) == 0x07C, eng_7c);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_spoolSystem) == 0x204, eng_204);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_vehicleSirenAudioService) == 0x278, eng_278);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_characterOccupantModelMgr) == 0x2B0, eng_2b0);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_scoringSystemStunts) == 0x2DC, eng_2dc);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_cameraController) == 0x34C, eng_34c);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_playerVehicleMgr) == 0x684, eng_684);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_gameVehicleManager) == 0x794, eng_794);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_vehicleComponentMgr) == 0x7A4, eng_7a4);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_laneTrackDataService) == 0x7A8, eng_7a8);
-DSF_DECOMP_STATIC_ASSERT(offsetof(VehicleEngineDirectory, m_trafficAvoidanceMgr) == 0x7B4, eng_7b4);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x07C, eng_7c);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, eng_204);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_vehicleSirenAudioService) == 0x278, eng_278);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_characterOccupantModelMgr) == 0x2B0, eng_2b0);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_scoringSystemStunts) == 0x2DC, eng_2dc);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, eng_34c);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, eng_684);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_794);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_vehicleComponentMgr) == 0x7A4, eng_7a4);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_laneTrackDataService) == 0x7A8, eng_7a8);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_trafficAvoidanceMgr) == 0x7B4, eng_7b4);
 
-extern VehicleEngineDirectory *g_Engine;
-extern VehicleEngineDirectory * __cdecl Engine_GetSingleton();
-extern GameVehicleManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
+#include "common/EngineServiceSlot.h"
 extern const uint32_t g_EmergencyTypeToSirenVariant[5];
 
-static inline VehicleEngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -307,7 +308,7 @@ static inline void EnsureEngine() {
 }
 
 template <typename T>
-static inline ServiceHandle<T> GetService(T * VehicleEngineDirectory::*member) {
+static inline ServiceHandle<T> GetService(T * Engine::*member) {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -461,6 +462,11 @@ public:
     OccupantModelNameHandle GetOriginalOccupantModelName(int32_t seatIndex) const;
     void RegisterDeletionListener(PointerArgHandle listener, int32_t priority);
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
+    void EndClosePanelsForSimDemotion();
+    uint32_t GetWheelsOnMovingBodyCount() const;
+    bool GetWheelSurfaceTypes(int32_t *outTypes, uint32_t maxWheels) const;
+    float GetDamage() const;
+    void SetupInCarArms();
 };
 
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicle, m_tuning) == 0x0B0, gv_tuning);

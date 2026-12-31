@@ -73,15 +73,10 @@ extern MmDkResourceBridge *g_MmDkResourceBridge;
 
 #include "common/ServiceSlotRef.h"
 
-struct ServiceHandle {
-    void *ptr;
-    ServiceHandle() {}
-    ServiceHandle(void *p) : ptr(p) {}
-    ServiceHandle(const ServiceHandle &other) : ptr(other.ptr) {}
-};
+#include "common/ClassFactoryHandle.h"
 
 extern Engine * __cdecl Engine_GetSingleton();
-extern ServiceHandle __cdecl ClassFactory_CreateService(uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_CreateService(uint32_t classId);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 extern ShaderParamBlock * __cdecl ShaderParamBlock_AllocFromFrameArena_00BA96B0(uint32_t capacity);
@@ -464,13 +459,7 @@ public:
     uint8_t  m_pad_28[4];                       // +0x28..+0x2B (PC 1.04 sizeof == 0x2C)
 };
 
-class ChunkReader {
-public:
-    void **m_vftable; // +0x00
-    void GetName(uint32_t idx, char *outName);
-    uint32_t GetSize(uint32_t idx);
-    void *GetPtr(uint32_t idx);
-};
+#include "world/ChunkReader.h"
 
 struct AsyncTaskGroupHolder {
     AsyncTaskGroup *m_handle; // +0x00

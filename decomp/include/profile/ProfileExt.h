@@ -3,7 +3,10 @@
 
 #include "common/EngineServiceSlot.h"
 #include "common/PoolListLink.h"
+#include "common/ServiceSlotRef.h"
+#include "common/SplitScreenManager.h"
 #include "profile/ProfileManagerRecord.h"
+#include "profile/ProfileStatistics.h"
 #include "profile/InputControlSetTypes.h"
 #include <stddef.h>
 #include <fstream>
@@ -37,19 +40,7 @@ struct ProfileSection2MiscDefaults {
 
 // This caller forwards a bool. InputControlSetManager.h declares the same
 // target (0x005024A0) as void, so only the field types are shared here.
-class InputControlSetManager {
-public:
-    void                 *m_serializedBlobBuf;       // +0x000
-    uint32_t              m_serializedBlobSize;      // +0x004
-    TextFileReader        m_textReader;              // +0x008
-    ControlSetGroupTable  m_rawControlSets[3];       // +0x014
-    ControlSetGroupTable  m_compiledPlayerMaps[2];   // +0x0D4
-    int32_t               m_activeDeviceType[2];     // +0x154
-    InputKeyNameEntry    *m_localizedKeyTable;       // +0x15C
-
-    bool LoadControlSetTextFile(int32_t deviceType, const char *filename);
-    ActionBindingSlot *GetActionBindingSlotPtr(int32_t deviceType, int32_t groupIdx, int32_t actionId, bool isPrimary) const;
-};
+#include "profile/InputControlSetManager.h"
 
 #define CONTROL_STATIC_ASSERT(cond, name) typedef char control_check_##name[(cond) ? 1 : -1]
 CONTROL_STATIC_ASSERT(offsetof(InputControlSetManager, m_serializedBlobBuf) == 0x00, blob_buf);
@@ -328,12 +319,20 @@ public:
     uint8_t              m_pad_000[0x68];
     InputManager        *m_inputMgr;            // +0x068
     ISaveSystem         *m_saveSystem;          // +0x06C
-    uint8_t              m_pad_070[0x300];
+    uint8_t              m_pad_070[0x2FC];
+    ProfileManager      *m_profileManager;      // +0x36C
     PlatformUserService *m_platformUserService; // +0x370
-    uint8_t              m_pad_374[0x3A4];
+    uint8_t              m_pad_374[0x3C];
+    SplitScreenManager  *m_splitScreenManager;  // +0x3B0
+    uint8_t              m_pad_3B4[0x364];
     IHudManager         *m_hudManager;          // +0x718
 
     static Engine *GetSingleton();
+    static inline ServiceSlotRef<SplitScreenManager> GetSplitScreenManagerRef() {
+        ServiceSlotRef<SplitScreenManager> ref;
+        ref.ptr = GetSingleton()->m_splitScreenManager;
+        return ref;
+    }
 };
 
 extern Engine *g_Engine;
@@ -383,7 +382,9 @@ DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(InputManager, m_diCount) == 0x654, InputM
 DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(InputManager, m_xiCount) == 0x656, InputManager_m_xiCount);
 DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_inputMgr) == 0x68, Engine_m_inputMgr);
 DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_saveSystem) == 0x6C, Engine_m_saveSystem);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_profileManager) == 0x36C, Engine_m_profileManager);
 DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_platformUserService) == 0x370, Engine_m_platformUserService);
+DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_splitScreenManager) == 0x3B0, Engine_m_splitScreenManager);
 DSF_PROFILE_EXT_STATIC_ASSERT(offsetof(Engine, m_hudManager) == 0x718, Engine_m_hudManager);
 #undef DSF_PROFILE_EXT_STATIC_ASSERT
 

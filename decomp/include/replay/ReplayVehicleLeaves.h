@@ -127,60 +127,7 @@ struct ReplayEffectsPoolList {
     Link *PushBack(const ReplayVehicleEffect &val);
 };
 
-template <typename K, typename V>
-struct FixedHashPair {
-    K first;
-    V second;
-
-    FixedHashPair(const K &k, const V &v) : first(k), second(v) {}
-};
-
-template <typename K, typename V>
-struct FixedHashNode {
-    FixedHashNode<K, V> *m_bucketNext;
-    FixedHashNode<K, V> *m_iterNext;
-    FixedHashPair<K, V>  m_entry;
-};
-
-template <typename K, typename V, int Capacity, int NumBuckets>
-struct FixedHashMap {
-    typedef FixedHashNode<K, V> Node;
-    typedef FixedHashPair<K, V> ValuePair;
-
-    struct Iterator {
-        Node *m_node;
-    };
-
-    struct Index {
-        Node *m_buckets[NumBuckets];
-        Node *m_iterHead;
-    };
-
-    void    *m_poolFreeHead;
-    uint32_t m_poolFreeCount;
-    uint32_t m_activeCount;
-    uint8_t  m_nodesStorage[Capacity * sizeof(Node)];
-    Index    m_index;
-    uint32_t m_reserved;
-
-    static Iterator MakeIter(Node *n) {
-        Iterator it;
-        it.m_node = n;
-        return it;
-    }
-
-    Iterator find_inline(const K &key) const {
-        K k = key;
-        Node *node = m_index.m_buckets[k % static_cast<uint32_t>(NumBuckets)];
-        while (node != 0) {
-            if (node->m_entry.first == k) {
-                break;
-            }
-            node = node->m_bucketNext;
-        }
-        return MakeIter(node);
-    }
-};
+#include "replay/FixedHashMap.h"
 
 template <typename K, typename V, int Capacity, int NumBuckets>
 struct ReplayFixedHashMap : FixedHashMap<K, V, Capacity, NumBuckets> {
@@ -211,7 +158,7 @@ struct ReplayFixedHashMap : FixedHashMap<K, V, Capacity, NumBuckets> {
 
 typedef ReplayFixedHashMap<uint32_t, uint32_t, 768, 769>            ReplayVehicleIdMap;
 typedef ReplayFixedHashMap<uint32_t, ReplayVehicleRecord, 768, 769> ReplayVehicleActiveMap;
-typedef ReplayFixedHashMap<uint32_t, ReplayVehicleSampleLeaf, 768, 769> ReplayVehiclePendingMap;
+typedef ReplayFixedHashMap<uint32_t, ReplayVehicleSampleLeaf, 768, 769> ReplayVehiclePendingLeafMap;
 
 template <typename T, int Capacity>
 struct FixedVector {
@@ -221,23 +168,23 @@ struct FixedVector {
 
 class ReplayVehicleManager {
 public:
-    typedef ReplayVehicleIdMap                    IdMap;
-    typedef ReplayVehicleActiveMap                ActiveMap;
-    typedef ReplayVehiclePendingMap               PendingMap;
-    typedef FixedVector<ReplayVehicleSampleLeaf, 768> DestroyedList;
+    typedef ReplayVehicleIdMap                    LeafIdMap;
+    typedef ReplayVehicleActiveMap                LeafActiveMap;
+    typedef ReplayVehiclePendingLeafMap           LeafPendingMap;
+    typedef FixedVector<ReplayVehicleSampleLeaf, 768> LeafDestroyedList;
 
     uint32_t              m_nextVehicleId;    // +0x0000
-    IdMap                 m_uidToRvid;        // +0x0004
-    IdMap                 m_rvidToUid;        // +0x3C1C
-    ActiveMap             m_activeVehicles;   // +0x7834
+    LeafIdMap             m_uidToRvid;        // +0x0004
+    LeafIdMap             m_rvidToUid;        // +0x3C1C
+    LeafActiveMap         m_activeVehicles;   // +0x7834
     ReplayEffectsPoolList m_effectsList;      // +0x1C84C
-    PendingMap            m_pendingSamples;   // +0x1D360
-    DestroyedList         m_destroyedSamples; // +0x28778
+    LeafPendingMap        m_pendingSamples;   // +0x1D360
+    LeafDestroyedList     m_destroyedSamples; // +0x28778
 
     void RemoveEffectEntry(uint32_t replayVehicleId, uint32_t effectId);
 
     GameVehicleHandle FindVehicleById(uint32_t replayVehicleId) const;
-    ActiveMap::Iterator InsertMappings(uint32_t replayVehicleId, GameVehicle *veh);
+    LeafActiveMap::Iterator InsertMappings(uint32_t replayVehicleId, GameVehicle *veh);
     void AddOrReplaceEffect(
         uint32_t replayVehicleId,
         uint32_t effectId,

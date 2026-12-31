@@ -50,10 +50,7 @@ public:
     uint8_t m_pad_14[0x24];
 };
 
-class ZapCameraTargetControllerFull : public ZapCameraTargetController {
-public:
-    uint8_t m_pad_54[0x34];
-};
+typedef ZapCameraTargetController ZapCameraTargetControllerFull;
 
 #include "zap/ZapVisualComponent.h"
 
@@ -71,31 +68,7 @@ public:
     int32_t IsZapSpawnActive() const;
 };
 
-class ZapCutsceneStateSnapshot {
-public:
-    bool    m_componentEnabled00;  // +0x00
-    bool    m_componentEnabled01;  // +0x01
-    bool    m_componentEnabled02;  // +0x02
-    bool    m_componentEnabled03;  // +0x03
-    bool    m_componentEnabled04;  // +0x04
-    bool    m_componentEnabled05;  // +0x05
-    bool    m_componentEnabled06;  // +0x06
-    bool    m_componentEnabled07;  // +0x07
-    bool    m_componentEnabled08;  // +0x08
-    bool    m_componentEnabled09;  // +0x09
-    bool    m_componentEnabled10;  // +0x0A
-    bool    m_componentEnabled11;  // +0x0B
-    bool    m_componentEnabled12;  // +0x0C
-    bool    m_componentEnabled13;  // +0x0D
-    bool    m_componentEnabled14;  // +0x0E
-    bool    m_timeControlDisabled; // +0x0F
-    bool    m_selectionSuppressed; // +0x10
-    uint8_t m_pad_11[3];           // +0x11..+0x13
-    int32_t m_savedCurrentLevel;   // +0x14
-    int32_t m_savedRequestedLevel; // +0x18
-
-    ZapCutsceneStateSnapshot();
-};
+#include "zap/ZapCutsceneStateSnapshot.h"
 
 class PlayerZapController {
 public:

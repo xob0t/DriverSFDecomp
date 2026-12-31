@@ -320,7 +320,7 @@ PedestrianPropManager *PedestrianPropManager::ScalarDeletingDtor(uint8_t flags) 
 
 // FUNCTION: DRIVER 0x00564280
 PedestrianPropManager::PedestrianPropManager()
-    : ShiftRenderableBase(reinterpret_cast<void *>(&PedestrianPropManager_RenderCallback)) {
+    : ShiftRenderableBase(reinterpret_cast<void *>(&PedestrianPropManager_RenderNodeCallbackThunk)) {
 }
 
 // FUNCTION: DRIVER 0x00564330 SIZE 0xAB

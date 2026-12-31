@@ -252,7 +252,8 @@ public:
     Vec4f GetZapCameraTargetPos() const;
 };
 
-struct OrphanageEngine {
+class Engine {
+public:
     uint8_t                           m_pad_000[0x138];
     AIManager                        *m_aiManager;          // +0x138
     uint8_t                           m_pad_13C[0x51C];
@@ -266,17 +267,17 @@ struct OrphanageEngine {
     uint8_t                           m_pad_75C[0x38];
     GameVehicleManager * volatile     m_gameVehicleManager; // +0x794
 };
-DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_aiManager) == 0x138, eng_ai);
-DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_snvManager) == 0x658, eng_snv);
-DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_zapController) == 0x678, eng_zap);
-DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_playerVehicleMgr) == 0x684, eng_pvm);
-DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_trafficManager) == 0x758, eng_traf);
-DSF_STATIC_ASSERT(offsetof(OrphanageEngine, m_gameVehicleManager) == 0x794, eng_gvm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, eng_ai);
+DSF_STATIC_ASSERT(offsetof(Engine, m_snvManager) == 0x658, eng_snv);
+DSF_STATIC_ASSERT(offsetof(Engine, m_zapController) == 0x678, eng_zap);
+DSF_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, eng_pvm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_trafficManager) == 0x758, eng_traf);
+DSF_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_gvm);
 
-extern OrphanageEngine *g_Engine;
-extern OrphanageEngine * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline OrphanageEngine *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -413,6 +414,7 @@ public:
     virtual GameVehicle *FindBestVehicleCandidate(uint32_t p0, uint32_t p1) { return 0; }
     virtual void PurgeAllEntries(bool param1, bool param2) {}
     virtual void ClearLocalEntries() {}
+    virtual void VSlot10() {}
     virtual OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; }
     virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {}
     virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal);
@@ -568,6 +570,7 @@ public:
     virtual GameVehicle *FindBestVehicleCandidate(uint32_t p0, uint32_t p1) { return 0; }
     virtual void PurgeAllEntries(bool param1, bool param2) {}
     virtual void ClearLocalEntries() {}
+    virtual void VSlot10() {}
     virtual OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; }
     virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {}
     virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal) {}

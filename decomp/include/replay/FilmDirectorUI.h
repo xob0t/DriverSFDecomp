@@ -33,13 +33,7 @@ extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 // =========================================================================
 #include "replay/DirectorShot.h"
 
-struct __declspec(align(8)) FloatRange {
-    float m_min;
-    float m_max;
-
-    FloatRange() {}
-    FloatRange(float minVal, float maxVal) : m_min(minVal), m_max(maxVal) {}
-};
+#include "replay/ReplayDirectorTrack.h"
 
 #include "common/Color4f.h"
 
@@ -186,10 +180,7 @@ public:
     virtual int32_t GetLoginState(int32_t userIndex) = 0; // +0x0C
 };
 
-class StringManager {
-public:
-    const void *LookupById(uint32_t stringId);
-};
+#include "ui/StringManager.h"
 
 class TransitionsManager {
 public:
@@ -365,11 +356,11 @@ extern const char *g_FilmDirectorDialogButtonIds[];
 extern float       g_TimelineLeadOffsetSec;  // 0x00E2A1E8 (10.0f)
 extern float       g_TimelineWindowWidthSec; // 0x00E2A1E4 (40.0f)
 
-extern void __cdecl FilmDirectorUI_OnOkDialogClosed();
-extern void __cdecl FilmDirectorUI_OnConfirmDialogClosed();
-extern void __cdecl FilmDirectorUI_OnSaveOverwriteConfirmed();
-extern void __cdecl FilmDirectorUI_OnSaveRetryConfirmed();
-extern void __cdecl FilmDirectorUI_OnCancelUploadConfirmed();
+extern void __cdecl FilmDirectorUI_HandleOkDialogEvent();
+extern void __cdecl FilmDirectorUI_HandleConfirmDialogEvent();
+extern void __cdecl FilmDirectorUI_HandleSaveOverwriteChoice();
+extern void __cdecl FilmDirectorUI_HandleSaveRetryChoice();
+extern void __cdecl FilmDirectorUI_HandleCancelUploadChoice();
 
 // Static layout assertions
 #define DSF_CHECK_OFF(T, F, OFF) typedef char check_##T##_##F[(offsetof(T, F) == (OFF)) ? 1 : -1]

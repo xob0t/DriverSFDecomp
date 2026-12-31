@@ -362,12 +362,12 @@ public:
     void UnloadFontsChunk();
 };
 
-class ResourceWrapperBase {
+class FontResourceWrapperBase {
 public:
-    virtual ~ResourceWrapperBase() {}
+    virtual ~FontResourceWrapperBase() {}
 };
 
-class FontChunkResource : public ResourceWrapperBase {
+class FontChunkResource : public FontResourceWrapperBase {
 public:
     uint8_t m_pad04[0x2C]; // +0x04..+0x2F
     void   *m_buffer;      // +0x30
@@ -380,10 +380,7 @@ public:
 // Engine Directory & Services
 // =========================================================================
 
-class StringManager {
-public:
-    const wchar_t *LookupByStr(const char *str);
-};
+#include "ui/StringManager.h"
 
 class FrontendOverlayManager;
 
@@ -393,7 +390,8 @@ struct ServiceHandle {
     T *operator->() const { return m_ptr; }
 };
 
-struct UiEngineDirectory {
+class Engine {
+public:
     uint8_t                  m_pad000[0x00C];          // +0x000..+0x00B
     void                    *m_graphicsManager;        // +0x00C
     uint8_t                  m_pad010[0x10C];          // +0x010..+0x11B
@@ -404,14 +402,14 @@ struct UiEngineDirectory {
     FrontendOverlayManager  *m_frontendOverlayManager; // +0x71C
 };
 
-extern UiEngineDirectory *g_EngineSingleton;
-extern UiEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline UiEngineDirectory *GetUiEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+static inline Engine *GetUiEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 static inline AsyncFChunkLoader *LoadVolatilePtr(AsyncFChunkLoader *const volatile &p) {
@@ -471,7 +469,7 @@ public:
     void Dismiss();
 };
 
-extern void __cdecl SystemDialogClient_DefaultCallback(void *, void *, int32_t, SystemMessageDialog *);
+extern void __cdecl SystemDialogClient_OnDialogEvent(void *, void *, int32_t, SystemMessageDialog *);
 extern int32_t __cdecl WStr_CopySafe(uint16_t *dst, size_t dstCount, const uint16_t *src);
 extern const uint16_t k_EmptyWideString;
 
@@ -618,10 +616,10 @@ DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Font, m_pageTextures) == 0x2C, Font_m_
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontManager) == 0x34, FontManager_size);
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(FontManager, m_fontsChunkHandle) == 4, FontManager_m_fontsChunkHandle);
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(FontManager, m_fonts) == 8, FontManager_m_fonts);
-DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_graphicsManager) == 0x0C, UiEngineDirectory_m_graphicsManager);
-DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_stringManager) == 0x11C, UiEngineDirectory_m_stringManager);
-DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_asyncFChunkLoader) == 0x1F4, UiEngineDirectory_m_asyncFChunkLoader);
-DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(UiEngineDirectory, m_frontendOverlayManager) == 0x71C, UiEngineDirectory_m_frontendOverlayManager);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Engine, m_graphicsManager) == 0x0C, UiEngineDirectory_m_graphicsManager);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Engine, m_stringManager) == 0x11C, UiEngineDirectory_m_stringManager);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Engine, m_asyncFChunkLoader) == 0x1F4, UiEngineDirectory_m_asyncFChunkLoader);
+DSF_UI_FONT_DIALOG_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, UiEngineDirectory_m_frontendOverlayManager);
 DSF_UI_FONT_DIALOG_STATIC_ASSERT(sizeof(FontChunkResource) == 0x3C, FontChunkResource_size);
 #undef DSF_UI_FONT_DIALOG_STATIC_ASSERT
 

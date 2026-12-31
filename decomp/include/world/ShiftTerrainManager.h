@@ -6,6 +6,8 @@ struct ShiftTerrainManager {
     SpoolCentrePos *m_spoolCentres[2];
     int32_t m_spoolCentreCount;
     SpoolCentrePos *m_primarySpoolCentre;
+
+    void AddSpoolCentre(SpoolCentrePos *centre, bool isPrimary);
 };
 DSF_LAYOUT_ASSERT(offsetof(ShiftTerrainManager, m_spoolCentres) == 0x165C0, ShiftTerrainManager_centres);
 DSF_LAYOUT_ASSERT(offsetof(ShiftTerrainManager, m_spoolCentreCount) == 0x165C8, ShiftTerrainManager_count);

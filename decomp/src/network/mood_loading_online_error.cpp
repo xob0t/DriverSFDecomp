@@ -609,17 +609,18 @@ OnlineErrorManager::OnlineErrorManager()
 void OnlineErrorManager::ShowErrorDialog(int32_t errorCode, uint32_t flags) {
     if (!m_isDialogOpen) {
         FrontendMenuManager *overlayMgr = Engine::Get()->m_frontendOverlayManager;
-        if (overlayMgr != 0 && &overlayMgr->m_dialogHost != 0) {
+        ErrorMessageManager *dialogHost = (overlayMgr != 0) ? &overlayMgr->m_dialogHost : 0;
+        if (dialogHost != 0) {
             int32_t handle;
             if (errorCode == 2) {
-                handle = static_cast<int32_t>(overlayMgr->m_dialogHost.OpenSimpleWithCallback(
+                handle = static_cast<int32_t>(dialogHost->OpenSimpleWithCallback(
                     flags, &m_dialogCallbackTracker, this,
                     reinterpret_cast<void *>(&OnlineErrorManager_OnErrorDialogEvent),
                     reinterpret_cast<const uint16_t *>(GetTitleStringId(errorCode)),
                     reinterpret_cast<const uint16_t *>(GetBodyStringId(errorCode)),
-                    reinterpret_cast<const uint16_t *>(g_OnlineErrorButtonRetryId)));
+                    reinterpret_cast<const uint16_t *>(g_CancelButtonIdWide)));
             } else {
-                handle = static_cast<int32_t>(overlayMgr->m_dialogHost.OpenSimpleWithCallback(
+                handle = static_cast<int32_t>(dialogHost->OpenSimpleWithCallback(
                     flags, &m_dialogCallbackTracker, this,
                     reinterpret_cast<void *>(&OnlineErrorManager_OnErrorDialogEvent),
                     reinterpret_cast<const uint16_t *>(GetTitleStringId(errorCode)),

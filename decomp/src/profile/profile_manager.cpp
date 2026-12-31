@@ -267,7 +267,7 @@ bool ProfileManager::DeleteProfileByIndex(uint32_t profileIndex) {
         return false;
     }
     m_profileName = m_profileList[m_activeProfileIndex];
-    DirectoryDeleter_ForPath(GetActiveProfileNameWString().c_str())->Execute();
+    mg_OrbitClient_ExecuteAction(mg_OrbitClient_GetSingleton(GetActiveProfileNameWString().c_str()));
     EnumerateProfileDirs();
     m_activeProfileIndex = FindProfileIndexByName(m_profileName.c_str());
     return true;

@@ -39,8 +39,7 @@ public:
     uint8_t      m_nextLaneIndex; // +0x771
     uint8_t      m_pad_772[0x8A];
 
-    TrafficLaneTrack();
-    TrafficLaneTrack(const TrafficLaneTrack &other);
+    void Ctor();
 
     void PopulateSlots(const TrafficLanePopulateDesc *desc, void *slotPool);
     void InitFlowWaveToTime(float simTime, bool8_t stopped, float stopTime);

@@ -61,80 +61,16 @@ DSF_LAYOUT_ASSERT(sizeof(LaneObstacleTable) == 0x7AA0, lane_obstacle_table_size)
 // ChunkReader & ChunkWriter (TU-28)
 // =========================================================================
 
-struct ChunkFileHeader {
-    uint32_t m_magic;       // +0x00 ('CHNK' = 0x4B4E4843)
-    uint32_t m_reserved04;  // +0x04
-    uint32_t m_reserved08;  // +0x08
-    uint32_t m_version;     // +0x0C
-};
-
-DSF_LAYOUT_ASSERT(offsetof(ChunkFileHeader, m_magic) == 0x00, chunk_hdr_magic);
-DSF_LAYOUT_ASSERT(offsetof(ChunkFileHeader, m_version) == 0x0C, chunk_hdr_version);
-DSF_LAYOUT_ASSERT(sizeof(ChunkFileHeader) == 0x10, chunk_hdr_size);
+#include "world/ChunkReader.h"
 
 // 0x008FB0E0
 uint32_t __cdecl ChunkReader_HeaderVersion(const ChunkFileHeader *hdr);
 
-struct ChunkEntry {
-    uint32_t m_tag;        // +0x00
-    uint32_t m_offset;     // +0x04
-    uint8_t  m_version;    // +0x08
-    uint8_t  m_nameLen;    // +0x09
-    uint8_t  m_alignShift; // +0x0A
-    uint8_t  m_isBorrowed; // +0x0B
-    uint32_t m_size;       // +0x0C
-};
-
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_tag) == 0x00, chunk_entry_tag);
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_offset) == 0x04, chunk_entry_offset);
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_version) == 0x08, chunk_entry_version);
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_nameLen) == 0x09, chunk_entry_name_len);
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_alignShift) == 0x0A, chunk_entry_align_shift);
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_isBorrowed) == 0x0B, chunk_entry_is_borrowed);
-DSF_LAYOUT_ASSERT(offsetof(ChunkEntry, m_size) == 0x0C, chunk_entry_size_field);
-DSF_LAYOUT_ASSERT(sizeof(ChunkEntry) == 0x10, chunk_entry_size);
-
-template <typename T, uint32_t Capacity>
-struct ChunkFixedArray {
-    T        m_data[Capacity];
-    uint32_t m_count;
-
-    void Resize(uint32_t newCount, const T &fillValue);
-};
-
-typedef ChunkFixedArray<void *, 1100> ChunkPtrArray;
 typedef ChunkFixedArray<uint8_t, 0x4800> ChunkByteArray;
-
-DSF_LAYOUT_ASSERT(offsetof(ChunkPtrArray, m_count) == 0x1130, chunk_ptr_array_count);
-DSF_LAYOUT_ASSERT(sizeof(ChunkPtrArray) == 0x1134, chunk_ptr_array_size);
 DSF_LAYOUT_ASSERT(offsetof(ChunkByteArray, m_count) == 0x4800, chunk_byte_array_count);
 DSF_LAYOUT_ASSERT(sizeof(ChunkByteArray) == 0x4804, chunk_byte_array_size);
 
-class ChunkReader {
-public:
-    void         **m_vftable;          // +0x0000
-    int32_t        m_sourceMode;       // +0x0004
-    ChunkEntry     m_entries[1100];    // +0x0008..+0x44C7
-    uint32_t       m_entryCount;       // +0x44C8
-    ChunkPtrArray  m_payloadPtrs;      // +0x44CC..+0x55FF (data +0x44CC, count +0x55FC)
-    int32_t        m_fileHandle;       // +0x5600
-    ChunkReader   *m_parentReader;     // +0x5604
-    int32_t        m_parentEntryIndex; // +0x5608
-    int32_t        m_childRefcount;    // +0x560C
-    uint32_t       m_asyncState;       // +0x5610
-    uint8_t        m_headerReadFlag;   // +0x5614
-    bool8_t        m_openSucceeded;    // +0x5615
-    uint8_t        m_pad_5616[2];      // +0x5616..+0x5617
-
-    // 0x008FB1C0
-    void FillPaddingPattern(void *dst, uint32_t byteCount) const;
-    // 0x008FB500
-    uint32_t MaxEntryAlignment() const;
-    // 0x008FB570
-    void SetEntry(uint32_t entryIndex, uint32_t size, uint8_t isBorrowed, int32_t alignment);
-    // 0x008FB6F0
-    uint32_t AlignedSize(uint32_t entryIndex) const;
-};
+// ChunkReader imported from world/ChunkReader.h
 
 DSF_LAYOUT_ASSERT(offsetof(ChunkReader, m_entries) == 0x0008, chunk_reader_entries);
 DSF_LAYOUT_ASSERT(offsetof(ChunkReader, m_entryCount) == 0x44C8, chunk_reader_entry_count);

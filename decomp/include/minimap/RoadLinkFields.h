@@ -48,11 +48,14 @@ struct JunctionLaneBezier {
         uint8_t bytes[8];
         uint32_t words[2];
     };
-    uint8_t tail[6];
+    int16_t delta_xyz[3];
     uint16_t endpoint_flags;
 
     void UnpackControlPoint1(Vec4f *out) const;
     void SetEndpointFlags(uint32_t baseOffset, int32_t sourceEnd, int32_t destinationEnd);
+    Vec4f EvaluateEndpointPosition(int32_t endSelector, const RoadLane *srcLane, int32_t srcEnd, const RoadLane *dstLane, int32_t dstEnd) const;
+    Vec4f EvaluatePosition(float distAlong, float totalLen, const RoadLane *srcLane, int32_t srcEnd, const RoadLane *dstLane, int32_t dstEnd) const;
+    float ProjectPointToDistance(const Vec4f *worldPos, float totalLen, const RoadLane *srcLane, int32_t srcEnd, const RoadLane *dstLane, int32_t dstEnd) const;
 };
 
 DSF_LAYOUT_ASSERT(sizeof(RoadPavementCorner) == 4, pavement_corner_size);

@@ -120,7 +120,7 @@ __declspec(noinline) bool8_t GraphicsManager::PurgeCachedDynamicResources() {
 // FUNCTION: DRIVER 0x00BABC10
 __declspec(noinline) void GraphicsManager::Shutdown() {
     PurgeCachedDynamicResources();
-    backbuffer_target.ReleaseSet();
+    m_backbufferRenderTarget.ReleaseSet();
     while (!g_RenderQueueFacade.Shutdown()) {
     }
     renderer_started = 0;

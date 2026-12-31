@@ -319,9 +319,14 @@ public:
     bool IsSlotActive(int32_t slot) const;
 };
 
-class EngineServiceNoOp {
+class EngineService {
 public:
-    ~EngineServiceNoOp();
+    void NoOpDestructStub();
+};
+
+class EngineServiceNoOp : public EngineService {
+public:
+    __forceinline ~EngineServiceNoOp() { NoOpDestructStub(); }
 };
 
 class AnimResourceBanks {
@@ -391,29 +396,19 @@ typedef char assert_scoring_engine_board[offsetof(Engine, m_eboardManager) == 0x
 
 #include "scoring/FlowStateHelpers.h"
 
-class IActiveLifeBehaviour {
-public:
-    IFlowOwner *m_flowOwner; // +0x04
-
-    virtual ~IActiveLifeBehaviour() {} // +0x00
-    virtual void vslot04() {}
-    virtual void Update() {}
-    virtual void OnEnter() {}
-    virtual void OnExit() {}
-    virtual void RequestShutdown() {}
-    virtual bool CanPause() { return false; }
-};
-
-class PauseMapFlowState : public IActiveLifeBehaviour {
+class PauseMapFlowState : public FlowStateBehaviourBase {
 public:
     void PrepareEnter(int32_t initialMode);
     void RequestExit();
 };
 
-class ICreditsSecondaryBase {
+class ICreditsSecondaryBase : public IActiveLifeBehaviour {
 public:
     virtual ~ICreditsSecondaryBase() {}
-    virtual void SecondaryStub() {}
+    virtual void SecondaryStub04() = 0;
+    virtual void SecondaryStub08() = 0;
+    virtual void SecondaryStub0C() = 0;
+    virtual void SecondaryStub10() = 0;
 };
 
 class CreditsRenderer {
@@ -425,7 +420,7 @@ public:
     void Stop();
 };
 
-class CreditsFlowState : public IActiveLifeBehaviour, public ICreditsSecondaryBase {
+class CreditsFlowState : public FlowStateBehaviourBase, public ICreditsSecondaryBase {
 public:
     uint8_t         m_pad_0C[4];     // +0x0C
     CreditsRenderer m_credits;       // +0x10
@@ -437,13 +432,17 @@ public:
     virtual void Update() {}
     virtual void OnEnter() {}
     virtual void OnExit() {}
+    virtual void SecondaryStub04() {}
+    virtual void SecondaryStub08() {}
+    virtual void SecondaryStub0C() {}
+    virtual void SecondaryStub10() {}
     void Stop();
     CreditsFlowState *ScalarDeletingDtor(uint8_t flags);
 };
 
 // FlowStateMachine provided by scoring/FlowStateHelpers.h
 
-class FlowStateBase : public IActiveLifeBehaviour {
+class FlowStateBase : public FlowStateBehaviourBase {
 public:
     FlowStateMachine m_fsm; // +0x08
 
@@ -481,7 +480,7 @@ public:
     void NoOp();
 };
 
-class LuaSessionFlowState : public IActiveLifeBehaviour {
+class LuaSessionFlowState : public FlowStateBehaviourBase {
 public:
     virtual ~LuaSessionFlowState();
     virtual void Update() {}
@@ -532,7 +531,7 @@ public:
     void Update();
 };
 
-class TitleScreenFlowState : public IActiveLifeBehaviour {
+class TitleScreenFlowState : public FlowStateBehaviourBase {
 public:
     uint8_t                 m_pad_08[0x44];
     FrontEndMenuController *m_menuController; // +0x4C
@@ -594,7 +593,7 @@ public:
     uint8_t EnqueueSignInCallback(CallbackTrackerList *cbList, void *cbObj, void *cbFn, uint32_t signInArg);
 };
 
-class ScriptLoadTask : public IActiveLifeBehaviour {
+class ScriptLoadTask : public FlowStateBehaviourBase {
 public:
     CallbackTrackerList m_trackerA;     // +0x08
     uint32_t            m_field4C;      // +0x4C
@@ -659,7 +658,7 @@ struct NetworkErrorListenerNode {
     static NetworkErrorListenerNode g_NetworkErrorListenerListHead;
 };
 
-extern void __cdecl PauseFlowWatcher_OnNetworkError();
+extern void __cdecl PauseFlowWatcher_OnNetworkErrorThunk();
 
 class PauseFlowWatcherBase {
 public:
@@ -667,7 +666,7 @@ public:
     NetworkErrorListenerNode m_listenerNode; // +0x08
 
     __forceinline PauseFlowWatcherBase()
-        : m_listenerNode(&PauseFlowWatcher_OnNetworkError) {}
+        : m_listenerNode(&PauseFlowWatcher_OnNetworkErrorThunk) {}
     virtual ~PauseFlowWatcherBase() {}
 };
 

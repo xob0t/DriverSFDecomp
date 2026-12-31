@@ -40,7 +40,7 @@ static __declspec(noinline) void __stdcall GearAllocatorTable_Unregister(GearAll
     Gear_OpaqueExternal(s, tbl);
 }
 
-static __declspec(noinline) void GearThread_StopAndJoinInternal(GearThread *self) {
+static __declspec(noinline) void GearThread_StopAndJoin(GearThread *self) {
     void *s = Gear_OpaqueExternal(0, 0);
     Gear_OpaqueExternal(s, s);
     Gear_OpaqueExternal(s, s);
@@ -48,7 +48,7 @@ static __declspec(noinline) void GearThread_StopAndJoinInternal(GearThread *self
     Gear_OpaqueExternal(s, self);
 }
 
-static __declspec(noinline) void __stdcall GearThread_RunLifecycleInternal(
+static __declspec(noinline) void __stdcall GearThread_RunLifecycle(
     GearThread *thread, GearThread *threadStack, uint32_t *field04) {
     void *s = Gear_OpaqueExternal(&threadStack, field04);
     Gear_OpaqueExternal(s, s);
@@ -57,7 +57,7 @@ static __declspec(noinline) void __stdcall GearThread_RunLifecycleInternal(
     Gear_OpaqueExternal(s, thread);
 }
 
-static __declspec(noinline) void GearRefString_ReleaseNode(GearStringHashNode *node) {
+static __declspec(noinline) void Gear_RefString_ReleaseThisEsi(GearStringHashNode *node) {
     Gear_OpaqueExternal(node, 0);
     Gear_OpaqueExternal(node, 0);
 }
@@ -134,7 +134,7 @@ __forceinline GearThreadBase::~GearThreadBase() {
 }
 
 __forceinline GearThread::~GearThread() {
-    GearThread_StopAndJoinInternal(this);
+    GearThread_StopAndJoin(this);
     if (m_threadHandle != 0) {
         CloseHandle(m_threadHandle);
     }
@@ -189,9 +189,17 @@ GearMemDevice *GearMemDevice::ScalarDeletingDtor(uint8_t flags) {
     return this;
 }
 
+extern void __fastcall Gear_GearObject004010D0_Dtor(GearObject004010D0 *self);
+extern void __fastcall Gear_GearObject00401130_Dtor(GearObject00401130 *self);
+extern void __fastcall Gear_GearObject004012E0_Dtor(GearObject004012E0 *self);
+extern void __fastcall Gear_GearObject00401360_Dtor(GearObject00401360 *self);
+extern void __fastcall Gear_GearDefaultAllocator_Dtor(GearDefaultAllocator *self);
+extern void __fastcall Gear_GearFileOwnerA_Dtor(GearFileOwnerA *self);
+extern void __fastcall Gear_GearThreadDerived_Dtor(GearThreadDerived *self);
+
 // FUNCTION: DRIVER 0x004010D0
 GearObject004010D0 *GearObject004010D0::ScalarDeletingDtor(uint8_t flags) {
-    this->GearObject004010D0::~GearObject004010D0();
+    Gear_GearObject004010D0_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -209,7 +217,7 @@ GearHashDevice *GearHashDevice::ScalarDeletingDtor(uint8_t flags) {
 
 // FUNCTION: DRIVER 0x00401130
 GearObject00401130 *GearObject00401130::ScalarDeletingDtor(uint8_t flags) {
-    this->GearObject00401130::~GearObject00401130();
+    Gear_GearObject00401130_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -262,7 +270,7 @@ GearDiskDevice *GearDiskDevice::ScalarDeletingDtor(uint8_t flags) {
 
 // FUNCTION: DRIVER 0x004012E0
 GearObject004012E0 *GearObject004012E0::ScalarDeletingDtor(uint8_t flags) {
-    this->GearObject004012E0::~GearObject004012E0();
+    Gear_GearObject004012E0_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -280,7 +288,7 @@ GearMemoryStream *GearMemoryStream::ScalarDeletingDtor(uint8_t flags) {
 
 // FUNCTION: DRIVER 0x00401360
 GearObject00401360 *GearObject00401360::ScalarDeletingDtor(uint8_t flags) {
-    this->GearObject00401360::~GearObject00401360();
+    Gear_GearObject00401360_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -298,7 +306,7 @@ GearCompositeAllocator *GearCompositeAllocator::ScalarDeletingDtor(uint8_t flags
 
 // FUNCTION: DRIVER 0x004013F0
 GearDefaultAllocator *GearDefaultAllocator::ScalarDeletingDtor(uint8_t flags) {
-    this->GearDefaultAllocator::~GearDefaultAllocator();
+    Gear_GearDefaultAllocator_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -352,7 +360,7 @@ GearSocketDerivedB *GearSocketDerivedB::ScalarDeletingDtor(uint8_t flags) {
 
 // FUNCTION: DRIVER 0x00401570
 GearFileOwnerA *GearFileOwnerA::ScalarDeletingDtor(uint8_t flags) {
-    this->GearFileOwnerA::~GearFileOwnerA();
+    Gear_GearFileOwnerA_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -362,7 +370,7 @@ GearFileOwnerA *GearFileOwnerA::ScalarDeletingDtor(uint8_t flags) {
 // FUNCTION: DRIVER 0x004015A0
 uint32_t __stdcall GearThread_Win32EntryTrampoline(GearThreadEntry *thread) {
     thread->OnThreadInit();
-    GearThread_RunLifecycleInternal(
+    GearThread_RunLifecycle(
         reinterpret_cast<GearThread *>(thread),
         reinterpret_cast<GearThread *>(thread),
         &thread->m_field04);
@@ -380,7 +388,7 @@ GearThread *GearThread::ScalarDeletingDtor(uint8_t flags) {
 
 // FUNCTION: DRIVER 0x00401630
 GearThreadDerived *GearThreadDerived::ScalarDeletingDtor(uint8_t flags) {
-    this->GearThreadDerived::~GearThreadDerived();
+    Gear_GearThreadDerived_Dtor(this);
     if ((flags & 1) != 0) {
         operator delete(this);
     }
@@ -486,7 +494,7 @@ static __declspec(noinline) bool __stdcall GearStringHashMap_Erase(
         if (node != 0) {
             if (key.Equals(node->m_key)) {
                 buckets[bucket] = node->m_next;
-                GearRefString_ReleaseNode(node);
+                Gear_RefString_ReleaseThisEsi(node);
                 Gear_MemFree(4, node, 0, 0);
                 --self->m_count;
                 return true;
@@ -502,7 +510,7 @@ static __declspec(noinline) bool __stdcall GearStringHashMap_Erase(
             }
             if (cur != 0) {
                 prev->m_next = cur->m_next;
-                GearRefString_ReleaseNode(cur);
+                Gear_RefString_ReleaseThisEsi(cur);
                 Gear_MemFree(4, cur, 0, 0);
                 --self->m_count;
                 return true;

@@ -53,11 +53,7 @@ public:
     uint8_t m_pad_14[0x24];
 };
 
-class ZapCameraTargetControllerFull : public ZapCameraTargetController {
-public:
-    Vec4f   m_approachVelocity; // +0x54 (PlayerZapController +0x420)
-    uint8_t m_pad_64[0x24];     // +0x64..+0x87
-};
+typedef ZapCameraTargetController ZapCameraTargetControllerFull;
 
 class ZapTimeControllerFull : public ZapComponentBaseV {
 public:
@@ -157,7 +153,9 @@ DSF_LAYOUT_ASSERT(sizeof(ZapCameraTargetControllerFull) == 0x88, ZapCameraTarget
 DSF_LAYOUT_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
 DSF_LAYOUT_ASSERT(sizeof(ZapController) == 0x1DC8, ZapController_size);
 #if defined(_MSC_VER) && !defined(__clang__)
-DSF_LAYOUT_ASSERT(offsetof(ZapCameraTargetControllerFull, m_approachVelocity) == 0x54, ZapCameraTargetControllerFull_m_approachVelocity);
+#if defined(_MSC_VER) && !defined(__clang__)
+DSF_LAYOUT_ASSERT(offsetof(ZapCameraTargetControllerFull, m_velocity) == 0x54, ZapCameraTargetControllerFull_m_approachVelocity);
+#endif
 DSF_LAYOUT_ASSERT(offsetof(PlayerZapController, m_cameraTargetController) == 0x3CC, PlayerZapController_m_cameraTargetController);
 DSF_LAYOUT_ASSERT(offsetof(PlayerZapController, m_settings) == 0xB58, PlayerZapController_m_settings);
 DSF_LAYOUT_ASSERT(offsetof(ZapController, m_players) == 0x00, ZapController_m_players);

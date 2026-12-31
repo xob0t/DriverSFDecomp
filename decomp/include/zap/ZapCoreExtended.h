@@ -48,41 +48,9 @@ static inline Vec4f Vec4Make(float vx, float vy, float vz, float vw) {
 
 #include "zap/ZapLevelConstants.h"
 
-struct ZapLevel {
-    static const ZapLevel Zero;
+#include "zap/ZapLevel.h"
 
-    int32_t m_value;
-
-    ZapLevel() {}
-    ZapLevel(const ZapLevel &rhs) : m_value(rhs.m_value) {}
-    explicit ZapLevel(int32_t v) : m_value(v) {}
-
-    static bool IsValidValue(int32_t v) {
-        return (v >= 0 && v <= g_ZapLevel_Five) ||
-               v == g_ZapLevel_Six ||
-               v == g_ZapLevel_Seven ||
-               v == g_ZapLevel_Eight;
-    }
-
-    __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
-        if (this != &rhs) {
-            if (IsValidValue(rhs.m_value)) {
-                m_value = rhs.m_value;
-            }
-        }
-        return *this;
-    }
-
-    bool operator==(const ZapLevel &rhs) const { return m_value == rhs.m_value; }
-    bool operator!=(const ZapLevel &rhs) const { return m_value != rhs.m_value; }
-    bool operator<(const ZapLevel &rhs) const { return m_value < rhs.m_value; }
-    bool operator>(const ZapLevel &rhs) const { return m_value > rhs.m_value; }
-
-    __declspec(noinline) ZapLevel operator++();
-    __declspec(noinline) ZapLevel operator--();
-};
-
-typedef WeakHandle<GameVehicle> GameVehicleHandle;
+#include "vehicle/GameVehicleHandle.h"
 typedef WeakHandle<Camera>      CameraHandle;
 typedef WeakHandle<SNV>         SNVHandle;
 
@@ -257,6 +225,10 @@ public:
     void BindToTextureSlot(TextureSlotHandle slot, int32_t iconId);
 };
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
+
 class Engine {
 public:
     uint8_t                         m_pad_000[0x284];
@@ -282,14 +254,11 @@ public:
     uint8_t                         m_pad_740[0x24];
     MinimapMarkerManager           *m_minimapMarkerManager;           // +0x764
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingletonSlow();
-
     static inline Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingletonSlow();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     SoundTransitionAmbienceService *GetSoundTransitionAmbienceService() const {
@@ -545,7 +514,7 @@ public:
     void ShowAttackerHudIndicator(uint8_t playerId);
     void UpdateBeingAttackedSound(Vec4f pos);
     void UpdateIdle();
-    void SetLocalAttackTargetAndBroadcast(GameVehicleHandle target, uint32_t state);
+    void SetLocalAttackTargetAndBroadcast(WeakHandle<GameVehicle> target, uint32_t state);
     void CancelAndReset();
     virtual void Update();
     virtual void OnVehicleDeleted(GameVehicle *veh);
@@ -580,48 +549,15 @@ public:
 DSF_STATIC_ASSERT(sizeof(ZapTargetSelector) == 0x2C, ZapTargetSelector_size);
 
 // ---- PlayerZapTransitionMgr ----
-class PlayerZapTransitionMgr : public ZapComponentBase {
-public:
-    int32_t m_state; // +0x14 (PlayerZapController +0x378)
-    uint8_t m_pad_18[0x20]; // total 0x38
-};
+#include "zap/PlayerZapTransitionMgr.h"
 DSF_STATIC_ASSERT(sizeof(PlayerZapTransitionMgr) == 0x38, PlayerZapTransitionMgr_size);
 
 // ---- PlayerZapState ----
-class PlayerZapState : public ZapComponentBase {
-public:
-    ZapLevel m_currentLevel;       // +0x14
-    ZapLevel m_requestedLevel;     // +0x18
-    ZapLevel m_level1C;            // +0x1C
-    float    m_cameraLevelFloat;   // +0x20
-    ZapLevel m_committedLevel;     // +0x24
-    float    m_transitionProgress; // +0x28
-    bool8_t  m_flag2C;             // +0x2C
-    bool8_t  m_overrideAltitude;   // +0x2D
-    uint8_t  m_pad_2E[2];
-
-    virtual void Init(PlayerZapController *owner);
-    virtual ~PlayerZapState() {}
-    virtual void Update();
-    ZapLevel GetCurrentLevel() const;
-    ZapLevel GetRequestedLevel() const;
-    bool StepRequestedLevelUp();
-    bool StepRequestedLevelDown();
-    void ProcessZoomInput();
-    void ForceLevelAndProgress(ZapLevel current, ZapLevel requested, float progress, bool abortTransition);
-    void SnapToLevel(ZapLevel level, bool emitArriveEvent, bool abortTransition);
-    void SetCurrentLevel(ZapLevel level);
-    PlayerZapState *ScalarDeletingDtor(uint8_t flags);
-};
+#include "zap/PlayerZapState.h"
 DSF_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);
 
 // ---- ZapCameraTargetController ----
-class ZapCameraTargetController : public ZapComponentBase {
-public:
-    uint8_t m_pad_14[0x74]; // total 0x88
-
-    bool8_t IsTargetOverClearRoad() const;
-};
+#include "zap/ZapCameraTargetController.h"
 DSF_STATIC_ASSERT(sizeof(ZapCameraTargetController) == 0x88, ZapCameraTargetController_size);
 
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
@@ -640,15 +576,7 @@ inline void ClassFactoryPtr<T>::Release() {
 }
 
 // ---- ZapCallbackMgr ----
-class ZapCallbackMgr {
-public:
-    void               **m_vftable;            // +0x00, 0x00E2DA10
-    PlayerZapController *m_owner;              // +0x04, set via slot +4 at 0x007CBAAC
-    uint8_t              m_callbackCtx[0x20];  // +0x08, cleared by 0x007AD2E0
-
-    void OnLeaveLevel(const ZapLevel &level);
-    void OnArriveLevel0(const ZapLevel &level, GameVehicleHandle veh, bool a, bool b, bool c);
-};
+#include "zap/ZapCallbackMgr.h"
 DSF_STATIC_ASSERT(sizeof(ZapCallbackMgr) == 0x28, ZapCallbackMgr_size);
 DSF_STATIC_ASSERT(offsetof(ZapCallbackMgr, m_owner) == 0x04, off_cb_owner);
 DSF_STATIC_ASSERT(offsetof(ZapCallbackMgr, m_callbackCtx) == 0x08, off_cb_ctx);
@@ -684,45 +612,11 @@ public:
 DSF_STATIC_ASSERT(sizeof(ZapCameraRollController) == 0x24, ZapCameraRollController_size);
 
 // ---- ZapVehicleListMgr ----
-class ZapVehicleListMgr : public ZapComponentBase, public IVehicleDeletionListener {
-public:
-    __declspec(noinline) void SetAllVehiclesLocked(bool8_t locked);
-
-    FixedPoolList<GameVehicle *, 32> m_challengePoolA;             // +0x18
-    FixedPoolList<GameVehicle *, 32> m_challengePoolB;             // +0x1AC
-    FixedPoolList<GameVehicle *, 15> m_lockedPool;                 // +0x340
-    FixedPoolList<GameVehicle *, 16> m_unlockedPool;               // +0x408
-    float                            m_missionAudioPreviewRangeSq; // +0x4DC
-    bool8_t                          m_allVehiclesLockedByDefault; // +0x4E0
-    uint8_t                          m_pad_4E1[3];
-
-    virtual ~ZapVehicleListMgr();
-    virtual void OnVehicleDeleted(GameVehicle *veh);
-    bool RemoveLockedVehicle(GameVehicle *veh, bool8_t skipUnregister);
-    bool RemoveUnlockedVehicle(GameVehicle *veh, bool8_t skipUnregister);
-    ZapVehicleListMgr *ScalarDeletingDtor(uint8_t flags);
-};
+#include "zap/ZapVehicleListMgr.h"
 DSF_STATIC_ASSERT(sizeof(ZapVehicleListMgr) == 0x4E4, ZapVehicleListMgr_size);
 
 // ---- ZapTimeController ----
-class ZapTimeController : public ZapComponentBase {
-public:
-    float    m_slowMotionMultiplier; // +0x14
-    float    m_desiredSimSpeed;      // +0x18
-    float    m_appliedSimSpeed;      // +0x1C
-    float    m_param20;              // +0x20
-    ZapLevel m_savedLevel24;         // +0x24
-    bool8_t  m_timeControlDisabled;  // +0x28
-    bool8_t  m_forceApplySpeed;      // +0x29
-    bool8_t  m_forceSlowMoAtLevel0;  // +0x2A
-    uint8_t  m_pad_2B;
-
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapTimeController() {}
-    void SetTimeControlDisabled(bool8_t disabled);
-    virtual void Update();
-    ZapTimeController *ScalarDeletingDtor(uint8_t flags);
-};
+#include "zap/ZapTimeController.h"
 DSF_STATIC_ASSERT(sizeof(ZapTimeController) == 0x2C, ZapTimeController_size);
 
 // ---- ZapSpawnController ----
@@ -735,76 +629,18 @@ public:
 DSF_STATIC_ASSERT(sizeof(ZapSpawnController) == 0x2C, ZapSpawnController_size);
 
 // ---- ZapCameraRoadBoundaryController ----
-struct CameraSweepResult {
-    uint8_t m_data[0x64];
-    bool8_t m_hit; // +0x64
-    uint8_t m_pad_65[3];
-};
-
-class ZapCameraRoadBoundaryController : public ZapComponentBase {
-public:
-    int32_t m_collisionState;  // +0x14
-    float   m_cooldownElapsed; // +0x18
-    bool8_t m_flag1C;          // +0x1C
-    uint8_t m_pad_1D[3];
-
-    CameraSweepResult SweepCameraSegment(Vec4f startPos, Vec4f endPos);
-    bool CanCameraMoveToPosition(const Vec4f &startPos, const Vec4f &endPos);
-};
+#include "zap/ZapCameraRoadBoundaryController.h"
 DSF_STATIC_ASSERT(sizeof(ZapCameraRoadBoundaryController) == 0x20, ZapCameraRoadBoundaryController_size);
 
 // ---- ZapSettings ----
 DSF_STATIC_ASSERT(sizeof(ZapLevelSettings) == 0x54, ZapLevelSettings_size);
 
-struct ZapCameraShakeSub {
-    uint8_t m_pad_00[0x38];
-    float   m_cameraShakeX; // +0x38 (ZapSettings +0x358, PlayerZapController +0xEB0)
-    float   m_cameraShakeY; // +0x3C (ZapSettings +0x35C, PlayerZapController +0xEB4)
-
-    void ResetShake() {
-        m_cameraShakeX = 0.0f;
-        m_cameraShakeY = 0.0f;
-    }
-};
-
-class ZapSettings {
-public:
-    ZapLevelSettings     m_levels[9];       // +0x000..+0x2F3
-    float                m_param2F4;        // +0x2F4
-    float                m_param2F8;        // +0x2F8
-    uint8_t              m_pad_2FC[8];      // +0x2FC..+0x303
-    float                m_param304;        // +0x304
-    float                m_param308;        // +0x308
-    float                m_param30C;        // +0x30C
-    float                m_param310;        // +0x310
-    float                m_param314;        // +0x314
-    float                m_param318;        // +0x318
-    bool8_t              m_flag31C;         // +0x31C
-    uint8_t              m_pad_31D[3];      // +0x31D..+0x31F
-    ZapCameraShakeSub    m_shakeSub;        // +0x320..+0x35F
-    float                m_leaveLevel0Param;// +0x360
-    float                m_param364;        // +0x364
-    float                m_angleRateClamp;  // +0x368
-    PlayerZapController *m_ownerPlayerZap;  // +0x36C
-    float                m_boostVelScale;   // +0x370
-    float                m_boostVelFactor;  // +0x374
-    float                m_boostDotMin;     // +0x378
-    float                m_boostDotGain;    // +0x37C
-
-    const ZapLevelSettings *GetLevelPtr(int32_t lvl) const {
-        const ZapLevelSettings *p = &m_levels[lvl];
-        DSF_ASSERT(p != 0);
-        return p;
-    }
-    void GetLevelHeights(int32_t lvl, float &outMin, float &outTarget) const {
-        outMin = m_levels[lvl].m_minHeight;
-        outTarget = m_levels[lvl].m_targetHeight;
-    }
-    float GetLevelMinHeight(int32_t lvl) const { return m_levels[lvl].m_minHeight; }
-    float GetLevelTargetHeight(int32_t lvl) const { return m_levels[lvl].m_targetHeight; }
-    void PopulateDefaultLevelTable();
-    void Initialize(PlayerZapController *owner);
-};
+#include "zap/ZapSettings.h"
+static __forceinline const ZapLevelSettings *ZapSettings_GetLevelPtr(const ZapSettings &s, int32_t lvl) {
+    const ZapLevelSettings *p = &s.m_levels[lvl];
+    DSF_ASSERT(p != 0);
+    return p;
+}
 DSF_STATIC_ASSERT(sizeof(ZapSettings) == 0x380, ZapSettings_size);
 
 // ---- PlayerZapController ----
@@ -895,11 +731,16 @@ extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, 
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
 extern void __stdcall ZapAttack_DispatchLocalEvent(uint8_t localPlayerId, uint32_t attackType, uint32_t targetId, ZapAttackPayload *payload, int32_t flag);
 
-struct RoadProjectionQuery {
+struct AIRouteGoal {
     float    m_radius;
     uint32_t m_pad;
-    RoadProjectionQuery(float r);
-    ~RoadProjectionQuery();
+    void ConstructWithParam(float r);
+    void Destruct();
+};
+
+struct RoadProjectionQuery : public AIRouteGoal {
+    __forceinline RoadProjectionQuery(float r) { ConstructWithParam(r); }
+    __forceinline ~RoadProjectionQuery() { Destruct(); }
 
     RoadSegment *TrackPointOnRoadOrNeighbors(RoadSegment *curSeg, const Vec4f *pt, ZapRoadProjection *outProj);
     RoadSegment *FindHighestOverlappingRoad(const Vec4f *pt, ZapRoadProjection *outProj, int32_t flags);

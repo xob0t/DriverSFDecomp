@@ -11,17 +11,13 @@ class ZapCamera;
 class PlayerVehicleMgr;
 struct lua_State;
 
-struct ZapLevel {
-    int32_t value;
-    ZapLevel() {}
-    ZapLevel(int32_t v) : value(v) {}
-};
+#include "zap/ZapLevel.h"
 
 #include "zap/ZapHelperTypes.h"
 
 // External C / engine functions
 extern void __cdecl ObjectPool_Create(uint32_t poolId, uint32_t capacity);
-extern void __cdecl ObjectPool_Destroy(uint32_t poolId);
+extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
@@ -31,13 +27,14 @@ extern bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableN
 extern "C" void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errFlag);
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t           m_pad_00[0x684];
     PlayerVehicleMgr *m_playerVehicleMgr; // +0x684
 };
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
 extern int32_t     g_ZapTransitionPool0x2ARefCount;
 extern ZapLevel    g_ZapLevel_Zero;
@@ -78,6 +75,7 @@ public:
     ZapTransitionTask_LeaveLevel5();
     virtual ~ZapTransitionTask_LeaveLevel5();
     virtual bool IsComplete() { return false; }
+    virtual void Init(PlayerZapController *owner) { m_owner = owner; }
     virtual void OnComplete() {}
     virtual void Abort() {}
     virtual void Tick() {}
@@ -91,36 +89,14 @@ public:
     ZapTransitionTask_EnterLevel5();
     virtual ~ZapTransitionTask_EnterLevel5();
     virtual bool IsComplete() { return false; }
+    virtual void Init(PlayerZapController *owner) { m_owner = owner; }
     virtual void OnComplete() {}
     virtual void Abort() {}
     virtual void Tick() {}
     ZapTransitionTask_EnterLevel5 *ScalarDeletingDtor(uint32_t flags);
 };
 
-class PlayerZapTransitionMgr : public ZapComponentBase {
-public:
-    int32_t             m_state;               // +0x14
-    IZapTransitionTask *m_activeTask;          // +0x18
-    GameVehicle        *m_attachedVehicle;     // +0x1C
-    ZapCameraMode       m_savedCameraType;     // +0x20
-    ZapCameraMode       m_requestedCameraMode; // +0x24
-    uint8_t             m_pad_28[0x10];        // +0x28..+0x37 (PC 1.04 sizeof == 0x38)
-
-    PlayerZapTransitionMgr();
-    virtual void Init(PlayerZapController *owner);
-    virtual ~PlayerZapTransitionMgr();
-    virtual void Update();
-
-    __declspec(noinline) void DestroyActiveTask();
-    void CameraHandoff();
-    __declspec(noinline) void ResetForNewTask();
-    void CreateStandardTask();
-    void CreateLeaveLevel0Task(float param);
-    void CreateLeaveLevel5Task();
-    void CreateEnterLevel5Task();
-    void AbortActiveTask();
-    PlayerZapTransitionMgr *ScalarDeletingDtor(uint32_t flags);
-};
+#include "zap/PlayerZapTransitionMgr.h"
 
 class ZapTargetSelector : public ZapComponentBase {
 public:
@@ -262,7 +238,7 @@ DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapCameraRollController) == 0x24, ZapC
 DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapEvent_OnExitZap) == 0x14, ZapEvent_OnExitZap_size);
 DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapEvent_OnLevelChanged) == 0x14, ZapEvent_OnLevelChanged_size);
 DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(ZapEvent_OnArriveLevel0) == 0x1C, ZapEvent_OnArriveLevel0_size);
-DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(offsetof(EngineDirectory, m_playerVehicleMgr) == 0x684, EngineDirectory_m_playerVehicleMgr);
+DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, EngineDirectory_m_playerVehicleMgr);
 DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(PlayerZapTransitionMgr) == 0x38, PlayerZapTransitionMgr_size);
 DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT(sizeof(PlayerZapController) == 0xEE4, PlayerZapController_size);
 #undef DSF_ZAP_EVENTS_TASKS_STATIC_ASSERT

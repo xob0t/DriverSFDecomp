@@ -475,9 +475,9 @@ bool CutsceneCharacterPreloadTrack::IsPreloaded() {
         DSF_STATIC_ASSERT(sizeof(charId) == 2, preload_character_id_size);
         memcpy(&charId, ch->m_keyframeStream->m_keyData + offsetof(CharacterPreloadKey, m_characterId), sizeof(charId));
         if (charId == 0xFFFFu ||
-            !Engine_GetSpoolSlot(0x81)->IsEntityPresent(2, charId) ||
+            !Engine_GetSlot(0x81).As<SpoolSystem>()->IsEntityPresent(2, charId) ||
             !m_ownerScene->QueueCharacterUpgrade(charId) ||
-            Engine_GetSpoolSlot(0x81)->IsLoaded(2, charId)) {
+            Engine_GetSlot(0x81).As<SpoolSystem>()->IsLoaded(2, charId)) {
             return true;
         }
     }

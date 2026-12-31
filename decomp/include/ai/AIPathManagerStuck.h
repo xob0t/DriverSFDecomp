@@ -134,59 +134,7 @@ DSF_AI2_STATIC_ASSERT(offsetof(VehicleTrajectoryBuffer, m_invSampleDt) == 0x1C, 
 // ---------------------------------------------------------------------------
 // Fixed pointer arrays
 // ---------------------------------------------------------------------------
-struct RequestPtrArray24 {
-    void    *m_items[24]; // +0x00..+0x5F
-    uint32_t m_count;     // +0x60
-
-    struct Iter {
-        typedef std::bidirectional_iterator_tag iterator_category;
-        typedef void *value_type;
-        typedef ptrdiff_t difference_type;
-        typedef void **pointer;
-        typedef void *&reference;
-
-        void **ptr;
-
-        void *&operator*() const { return *ptr; }
-        Iter &operator++() { ++ptr; return *this; }
-        Iter operator+(ptrdiff_t n) const { Iter r = { ptr + n }; return r; }
-        bool operator!=(const Iter &o) const { return ptr != o.ptr; }
-        bool operator==(const Iter &o) const { return ptr == o.ptr; }
-    };
-
-    Iter Begin() { Iter r = { m_items }; return r; }
-    Iter End() { Iter r = { m_items + m_count }; return r; }
-
-    __declspec(noinline) Iter Erase(Iter it);
-};
-DSF_AI2_STATIC_ASSERT(offsetof(RequestPtrArray24, m_count) == 0x60, arr24_count);
-
-struct RequestPtrArray25 {
-    HighLevelAIRoute *m_items[25]; // +0x00..+0x63
-    uint32_t          m_count;     // +0x64
-
-    struct Iter {
-        typedef std::bidirectional_iterator_tag iterator_category;
-        typedef HighLevelAIRoute *value_type;
-        typedef ptrdiff_t difference_type;
-        typedef HighLevelAIRoute **pointer;
-        typedef HighLevelAIRoute *&reference;
-
-        HighLevelAIRoute **ptr;
-
-        HighLevelAIRoute *&operator*() const { return *ptr; }
-        Iter &operator++() { ++ptr; return *this; }
-        Iter operator+(ptrdiff_t n) const { Iter r = { ptr + n }; return r; }
-        bool operator!=(const Iter &o) const { return ptr != o.ptr; }
-        bool operator==(const Iter &o) const { return ptr == o.ptr; }
-    };
-
-    Iter Begin() { Iter r = { m_items }; return r; }
-    Iter End() { Iter r = { m_items + m_count }; return r; }
-
-    Iter Erase(Iter it); // extern 0x008F8CB0
-};
-DSF_AI2_STATIC_ASSERT(offsetof(RequestPtrArray25, m_count) == 0x64, arr25_count);
+#include "ai/AIRouteManagers.h"
 
 // ---------------------------------------------------------------------------
 // Route & Request classes
@@ -281,52 +229,6 @@ __declspec(noinline) void __cdecl ClassFactory_DestroyLowLevelAIDynamicPtr_Impl(
 // ---------------------------------------------------------------------------
 // Path/Route/Dynamic Managers
 // ---------------------------------------------------------------------------
-class HighLevelAIRouteManager {
-public:
-    void             **m_vftable;       // +0x00
-    RequestPtrArray25  m_activeRequests;// +0x04..+0x6B (m_count at +0x68)
-    uint32_t           m_field_6C;      // +0x6C
-    HighLevelAIRoute  *m_asyncTasks[1]; // +0x70
-    uint8_t            m_pad_74[0x1018C];
-
-    PtrHandleArg<HighLevelAIRoute> PeekNextPending();
-    bool8_t CancelRequest(const int32_t &requestId);
-};
-DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRouteManager, m_activeRequests) == 0x04, hlrm_arr);
-DSF_AI2_STATIC_ASSERT(offsetof(HighLevelAIRouteManager, m_asyncTasks) == 0x70, hlrm_async);
-DSF_AI2_STATIC_ASSERT(sizeof(HighLevelAIRouteManager) == 0x10200, hlrm_size);
-
-class LowLevelAIPathManager {
-public:
-    void                  **m_vftable;       // +0x00
-    RequestPtrArray24       m_pendingTasks;  // +0x04..+0x67 (m_count at +0x64)
-    uint32_t                m_nextRequestId; // +0x68
-    LowLevelAIPathRequest  *m_activeTasks[1];// +0x6C
-    uint8_t                 m_pad_70[0x61870];
-
-    __declspec(noinline) bool8_t IsCurrentRequest(PtrHandleArg<LowLevelAIPathRequest> req) const;
-    __declspec(noinline) PtrHandleArg<LowLevelAIPathRequest> FindRequestById(const int32_t &requestId);
-    __declspec(noinline) bool8_t CancelRequest(const int32_t *requestId);
-    int32_t SubmitRequest(AIVehicleController *ctrl, void *cb, float spliceStart, float planStart, float sampleDt, bool isReverseRecovery);
-};
-DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIPathManager, m_pendingTasks) == 0x04, llpm_arr);
-DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIPathManager, m_activeTasks) == 0x6C, llpm_active);
-DSF_AI2_STATIC_ASSERT(sizeof(LowLevelAIPathManager) == 0x618E0, llpm_size);
-
-class LowLevelAIDynamicManager {
-public:
-    void              **m_vftable;       // +0x00
-    RequestPtrArray24   m_activeRequests;// +0x04..+0x67 (m_count at +0x64)
-    LowLevelAIDynamic  *m_lastUpdated;   // +0x68
-    LowLevelAIDynamic  *m_activeTasks[1];// +0x6C
-    void               *m_asyncHandle;   // +0x70
-
-    __declspec(noinline) bool8_t CancelRequest(const int32_t &requestId);
-};
-DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIDynamicManager, m_activeRequests) == 0x04, lldm_arr);
-DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIDynamicManager, m_activeTasks) == 0x6C, lldm_active);
-DSF_AI2_STATIC_ASSERT(sizeof(LowLevelAIDynamicManager) == 0x74, lldm_size);
-
 class AIManager {
 public:
     uint8_t                  m_pad_000[0x550];
@@ -449,7 +351,8 @@ public:
 // ---------------------------------------------------------------------------
 // Engine directory
 // ---------------------------------------------------------------------------
-struct AIEngineDirectory {
+class Engine {
+public:
     uint8_t                             m_pad_000[0x138];
     AIManager                          *m_aiManager;               // +0x138
     uint8_t                             m_pad_13C[0x108];
@@ -460,7 +363,7 @@ struct AIEngineDirectory {
     uint8_t                             m_pad_798[0x8];
     VehicleTrajectoryPoolMgr * volatile m_vehicleTrajectoryPoolMgr;// +0x7A0
 
-    static AIEngineDirectory *Get();
+    static Engine *Get();
 
     static inline ServiceSlotRef<AIManager> GetAIManager() {
         ServiceSlotRef<AIManager> ref;
@@ -492,20 +395,20 @@ struct AIEngineDirectory {
         return ref;
     }
 };
-DSF_AI2_STATIC_ASSERT(offsetof(AIEngineDirectory, m_aiManager) == 0x138, eng_ai);
-DSF_AI2_STATIC_ASSERT(offsetof(AIEngineDirectory, m_propSystem) == 0x244, eng_prop);
-DSF_AI2_STATIC_ASSERT(offsetof(AIEngineDirectory, m_propFragmentManager) == 0x248, eng_frag);
-DSF_AI2_STATIC_ASSERT(offsetof(AIEngineDirectory, m_gameVehicleManager) == 0x794, eng_gvm);
-DSF_AI2_STATIC_ASSERT(offsetof(AIEngineDirectory, m_vehicleTrajectoryPoolMgr) == 0x7A0, eng_trajpool);
+DSF_AI2_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, eng_ai);
+DSF_AI2_STATIC_ASSERT(offsetof(Engine, m_propSystem) == 0x244, eng_prop);
+DSF_AI2_STATIC_ASSERT(offsetof(Engine, m_propFragmentManager) == 0x248, eng_frag);
+DSF_AI2_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_gvm);
+DSF_AI2_STATIC_ASSERT(offsetof(Engine, m_vehicleTrajectoryPoolMgr) == 0x7A0, eng_trajpool);
 
-extern AIEngineDirectory *g_EngineSingleton;
-extern AIEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-inline AIEngineDirectory *AIEngineDirectory::Get() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+inline Engine *Engine::Get() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 extern bool8_t __cdecl AIStuckDetector_TestStaticBarrierObstacle(const AIVehicleController *ctrl, const AIVec4 *pos, const AIVec4 *pos2, const float *radiusSq);

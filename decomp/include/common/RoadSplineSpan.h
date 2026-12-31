@@ -5,6 +5,12 @@
 #include <stddef.h>
 
 struct RoadCrossSectionStrip;
+struct RoadSplineSpan;
+
+struct RoadSplineSubsegCache {
+    const RoadSplineSpan *m_span;        // +0x00
+    int32_t               m_subsegIndex; // +0x04
+};
 
 // Both section accessors (0x00906DF0 and 0x00906E10) index the table at 0x016DA804.
 struct RoadSplineSpan {
@@ -27,9 +33,21 @@ struct RoadSplineSpan {
     const RoadCrossSectionStrip *GetCrossSectionStrip(uint32_t stripIdx, uint32_t profileIdx) const;
     Vec4f GetSubsegmentStartPosition(int32_t subsegIndex) const;
     Vec4f GetSubsegmentEndPosition(int32_t subsegIndex) const;
+    int32_t FindSubsegmentForDistance(Vec4f distSplat, const RoadSplineSubsegCache *inCache, RoadSplineSubsegCache *outCache) const;
+    Vec4f GetCarriagewayEdgeAtEnd(uint8_t side, int32_t endIndex) const;
+    Vec4f GetOuterEdgeAtEnd(uint8_t side, int32_t endIndex) const;
+    void EvaluateMatrixAtDistanceEx(Mat44f *outMat, Vec4f distSplat, const RoadSplineSubsegCache *inCache, RoadSplineSubsegCache *outCache) const;
+    Mat44f EvaluateEndpointMatrix(int32_t endIndex) const;
+    Vec4f EvaluatePositionAtDistanceEx(Vec4f distSplat, const RoadSplineSubsegCache *inCache, RoadSplineSubsegCache *outCache) const;
+    Vec4f EvaluateEndpointPosition(int32_t endIndex) const;
+    int32_t UpdateSubsegmentCache(Vec4f distSplat, RoadSplineSubsegCache *inoutCache) const;
+    void EvaluateMatrixAtDistance(Mat44f *outMat, Vec4f distSplat, const RoadSplineSubsegCache *inCache) const;
+    Vec4f EvaluatePositionAtDistanceCached(Vec4f distSplat, RoadSplineSubsegCache *inoutCache) const;
+    Vec4f EvaluatePositionAtDistance(Vec4f distSplat, const RoadSplineSubsegCache *inCache) const;
 };
 
 #define ROAD_SPAN_STATIC_ASSERT(cond, name) typedef char name[(cond) ? 1 : -1]
+ROAD_SPAN_STATIC_ASSERT(sizeof(RoadSplineSubsegCache) == 0x08, assert_road_subseg_cache_size);
 ROAD_SPAN_STATIC_ASSERT(sizeof(RoadSplineSpan) == 0x50, assert_road_span_size);
 ROAD_SPAN_STATIC_ASSERT(offsetof(RoadSplineSpan, m_subsegmentCount) == 0x30, assert_road_span_count);
 ROAD_SPAN_STATIC_ASSERT(offsetof(RoadSplineSpan, m_crossSectionProfileIds) == 0x34, assert_road_span_profiles);

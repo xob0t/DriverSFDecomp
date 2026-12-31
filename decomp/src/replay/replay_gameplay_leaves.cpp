@@ -70,7 +70,7 @@ void ReplaySystemFull::SetPlaybackSpeed(float speed) {
 // FUNCTION: DRIVER 0x00737930
 float ReplaySystemFull::GetClipStartTime() const {
     if (m_system.m_activeStream != 0 && m_system.GetActiveSeekPointCount() != 0) {
-        return m_system.m_activeStream->m_header.m_seekPoints[m_system.m_trimStartSeekIdx].m_timeKey;
+        return m_system.m_activeStream->m_headerPage.m_header.m_seekPoints[m_system.m_trimStartSeekIdx].m_timeKey;
     }
     return 0.0f;
 }
@@ -78,14 +78,14 @@ float ReplaySystemFull::GetClipStartTime() const {
 // FUNCTION: DRIVER 0x00737960
 float ReplaySystemFull::GetClipEndTime() const {
     if (m_system.m_activeStream != 0 && m_system.GetActiveSeekPointCount() != 0) {
-        return m_system.m_activeStream->m_header.m_seekPoints[m_system.m_trimEndSeekIdx].m_timeKey;
+        return m_system.m_activeStream->m_headerPage.m_header.m_seekPoints[m_system.m_trimEndSeekIdx].m_timeKey;
     }
     return 0.0f;
 }
 
 // FUNCTION: DRIVER 0x00737E70 SIZE 0x6E
 void ReplaySystem::SetTrimEndSeekIndexForTime(float targetTime) {
-    ReplayStreamHeader *header = (m_activeStream != 0) ? &m_activeStream->m_header : 0;
+    ReplayStreamHeader *header = (m_activeStream != 0) ? &m_activeStream->m_headerPage.m_header : 0;
     if (GetActiveSeekPointCount() > 2) {
         for (uint32_t i = m_trimStartSeekIdx + 2; i <= m_trimEndSeekIdx; ++i) {
             if (header->m_seekPoints[i].m_timeKey > targetTime &&

@@ -28,7 +28,7 @@
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 #include "zap/ZapLevelConstants.h"
-extern const wchar_t *g_OnlineErrorButtonRetryId;
+extern const wchar_t *g_CancelButtonIdWide;
 extern const wchar_t *g_OnlineErrorButtonOkId;
 #include "common/PlatformUserId.h"
 extern char *g_OrbitStringEmptyBuf;
@@ -37,10 +37,7 @@ extern char *g_OrbitStringEmptyBuf;
 // Common Value / Helper Types
 // =========================================================================
 
-struct ZapLevel {
-    int32_t m_level;
-    ZapLevel &AssignValidated(const ZapLevel &rhs);
-};
+#include "zap/ZapLevel.h"
 
 // =========================================================================
 // ReplayVec4 & ReplayMoodState
@@ -468,6 +465,12 @@ public:
 
 #include "network/IOnlineErrorListener.h"
 
+class DefaultOnlineErrorListener : public IOnlineErrorListener {
+public:
+    virtual bool OnError(int32_t errorCode) { return false; }
+    virtual bool OnPreDialog(int32_t errorCode) { return false; }
+};
+
 struct OnlineErrorListenerPtr {
     IOnlineErrorListener *m_ptr;
     OnlineErrorListenerPtr() {}
@@ -526,7 +529,7 @@ public:
     CallbackTrackerList                          m_dialogCallbackTracker; // +0x0C (size 0x44)
     OnlineErrorListenerList                       m_listeners;            // +0x50 (size 0x8C)
     int32_t                                      m_activeDialogHandle;    // +0xDC
-    IOnlineErrorListener                         m_defaultListener;       // +0xE0
+    DefaultOnlineErrorListener                   m_defaultListener;       // +0xE0
 
     OnlineErrorManager();
 

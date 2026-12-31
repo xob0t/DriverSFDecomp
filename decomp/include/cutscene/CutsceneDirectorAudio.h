@@ -35,21 +35,9 @@ struct Vec4fInit : public Vec4f {
     }
 };
 
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-};
+#include "common/Vec3f.h"
 
-struct Quatf {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    Quatf() {}
-    Quatf(float qx, float qy, float qz, float qw) : x(qx), y(qy), z(qz), w(qw) {}
-};
+#include "common/Quatf.h"
 
 // ============================================================================
 // Forward declarations & smart handle wrappers
@@ -185,7 +173,8 @@ public:
     }
 };
 
-struct CutsceneEngineDirectory {
+class Engine {
+public:
     uint8_t                       m_pad_000[0x64];
     WwiseMotionManager           *m_wwiseMotionManager;     // +0x064
     uint8_t                       m_pad_068[0x14];
@@ -210,26 +199,26 @@ struct CutsceneEngineDirectory {
     OneShotSoundManager * volatile m_oneShotSoundManager;   // +0x728
 };
 
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_wwiseMotionManager) == 0x064, eng_wwise);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_simClock120Hz) == 0x07C, eng_simclk);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_flowStateManager) == 0x0E8, eng_flow);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_aiManager) == 0x138, eng_ai);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_spoolSystem) == 0x204, eng_spool);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_gameSoundManager) == 0x25C, eng_gsm);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_vehicleAudioManager) == 0x264, eng_vam);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_soundAudioStateService) == 0x29C, eng_sass);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_cameraSceneManager) == 0x350, eng_csm);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_playerVehicleMgr) == 0x684, eng_pvm);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_oneShotSoundManager) == 0x728, eng_ossm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_wwiseMotionManager) == 0x064, eng_wwise);
+DSF_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x07C, eng_simclk);
+DSF_STATIC_ASSERT(offsetof(Engine, m_flowStateManager) == 0x0E8, eng_flow);
+DSF_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, eng_ai);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, eng_spool);
+DSF_STATIC_ASSERT(offsetof(Engine, m_gameSoundManager) == 0x25C, eng_gsm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_vehicleAudioManager) == 0x264, eng_vam);
+DSF_STATIC_ASSERT(offsetof(Engine, m_soundAudioStateService) == 0x29C, eng_sass);
+DSF_STATIC_ASSERT(offsetof(Engine, m_cameraSceneManager) == 0x350, eng_csm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, eng_pvm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_oneShotSoundManager) == 0x728, eng_ossm);
 
-extern CutsceneEngineDirectory *g_EngineSingleton;
-extern CutsceneEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline CutsceneEngineDirectory *GetEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+static __forceinline Engine *GetEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline ServiceSlotRef<GameSoundManager> GetGameSoundManager() {
@@ -244,34 +233,7 @@ inline ServiceSlotRef<GameSoundManager> GetGameSoundManager() {
 
 #include "zap/ZapLevelConstants.h"
 
-struct ZapLevel {
-    static const ZapLevel Zero;
-    static const ZapLevel One;
-    static const ZapLevel Two;
-    static const ZapLevel Three;
-    static const ZapLevel Four;
-    static const ZapLevel Five;
-
-    int32_t m_value;
-
-    ZapLevel() {}
-    ZapLevel(const ZapLevel &rhs) : m_value(rhs.m_value) {}
-    explicit ZapLevel(int32_t v) : m_value(v) {}
-
-    ZapLevel &AssignValidated(const ZapLevel &rhs);
-
-    __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
-        if (this != &rhs) {
-            if ((rhs.m_value >= 0 && rhs.m_value <= g_ZapLevel_Five) ||
-                rhs.m_value == g_ZapLevel_Six ||
-                rhs.m_value == g_ZapLevel_Seven ||
-                rhs.m_value == g_ZapLevel_Eight) {
-                m_value = rhs.m_value;
-            }
-        }
-        return *this;
-    }
-};
+#include "zap/ZapLevel.h"
 
 extern ZapLevel __cdecl Cutscene_ComputeAutoZapLevel(float *outHeight);
 

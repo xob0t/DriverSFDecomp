@@ -17,6 +17,8 @@ public:
 
     RoadSegment *GetRoadSegment() const;
     float GetRoadLength() const;
+    Mat44f EvaluateEndpointMatrix(uint32_t endIndex, int32_t direction) const;
+    Vec4f EvaluateEndpointPosition(uint32_t endIndex, int32_t direction) const;
 };
 
 struct RoadLaneLink;
@@ -41,6 +43,7 @@ public:
     TrafficLaneConnector * GetConnectors() const;
     TrafficLaneConnector *GetConnector(uint8_t index) const;
     Mat44fWords EvaluateMatrixAtDistance(float dist, uint32_t dir, RoadSplineSpanCache *cache) const;
+    float GetSpeedLimitForZone(uint32_t zoneHash) const;
 };
 
 DSF_LAYOUT_ASSERT(sizeof(RoadOffsetCurve) == 0x0C, curve_size);

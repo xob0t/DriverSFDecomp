@@ -68,7 +68,8 @@ class OnlineRaceManager;
 
 #include "common/ServiceSlotRef.h"
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t               m_pad_000[0x36C];
     ProfileManager       *m_profileManager;         // +0x36C
     uint8_t               m_pad_370[0x064];
@@ -78,15 +79,15 @@ struct EngineDirectory {
     OnlineRaceManager    *m_onlineRaceManager;      // +0x6AC
 };
 
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_profileManager) == 0x36C, eng_profile);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_raceManager) == 0x6A8, eng_racemgr);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineRaceManager) == 0x6AC, eng_onlinerace);
+DSF_STATIC_ASSERT(offsetof(Engine, m_profileManager) == 0x36C, eng_profile);
+DSF_STATIC_ASSERT(offsetof(Engine, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
+DSF_STATIC_ASSERT(offsetof(Engine, m_raceManager) == 0x6A8, eng_racemgr);
+DSF_STATIC_ASSERT(offsetof(Engine, m_onlineRaceManager) == 0x6AC, eng_onlinerace);
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -123,15 +124,7 @@ static inline ServiceProxy<OnlineRaceManager> GetOnlineRaceManagerProxy() {
     return ServiceProxy<OnlineRaceManager>(GetEngine()->m_onlineRaceManager);
 }
 
-struct RaceManagerHandle {
-    RaceManager *m_ptr;
-    RaceManagerHandle() {}
-    RaceManagerHandle(RaceManager *p) : m_ptr(p) {}
-    RaceManagerHandle(const RaceManagerHandle &rhs) : m_ptr(rhs.m_ptr) {}
-    RaceManager *operator->() const { return m_ptr; }
-};
-
-extern RaceManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
+#include "common/EngineServiceSlot.h"
 
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework
@@ -150,6 +143,8 @@ public:
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 
+// The registered adapter owns BindToLua/UnbindFromLua and inherits the
+// pure +0x14 slot. Only the concrete binding supplies InitMetadata.
 #define DECLARE_LUA_MODULE_CLASS(ClassName) \
 class ClassName : public LuaReflectionModuleBase { \
 public: \
@@ -168,8 +163,11 @@ public: \
     virtual ~ClassName(); \
     virtual void BindToLua(lua_State *L) {} \
     virtual void UnbindFromLua(lua_State *L); \
-    virtual void InitMetadata(lua_State *L); \
     ClassName *ScalarDeletingDtor(uint8_t flags); \
+}; \
+class ClassName##Binding : public ClassName { \
+public: \
+    virtual void InitMetadata(lua_State *L); \
 };
 
 DECLARE_LUA_MODULE_CLASS(OnlineRaceManagerLuaModule)
@@ -184,7 +182,6 @@ public:
     virtual ~AtlasLuaModuleBaseForDerived();
     virtual void BindToLua(lua_State *L) {}
     virtual void UnbindFromLua(lua_State *L);
-    virtual void InitMetadata(lua_State *L);
 };
 
 class AtlasLuaModule : public AtlasLuaModuleBaseForDerived {

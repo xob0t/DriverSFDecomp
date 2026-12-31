@@ -79,9 +79,11 @@ struct D3D9Device {
     uint32_t GetDisplayModeResolution(uint32_t index, uint32_t *out_width, uint32_t *out_height);
     void     NoOpStub_00BAFDF0(void *arg);
     void     LockPresent();
+    void     FlushStateCaches();
+    void     EndOcclusionQuery();
     void     NoOpStub_00BAF500();
     void     PresentFrame();
-    void     OnAppOrReplayModeChange();
+    void     NoOpStub_00BAFFB0();
     void     Shutdown();
     uint32_t CheckAndResetDevice(uint8_t flag);
     void     CreateTextureFromMemory(D3DTextureWrapper **tex_slot, const void *dds_data, const TextureDesc48 *desc, int32_t skip_mips);

@@ -113,20 +113,21 @@ static __forceinline void ClassFactory_DestroyObject(T *obj) {
 // ============================================================================
 class TrafficAvoidanceManager;
 
-struct LaneTrackEngineDirectory {
+class Engine {
+public:
     uint8_t                          m_pad_000[0x7A8];
     LaneTrackDataService * volatile  m_laneTrackDataService; // +0x7A8
     uint8_t                          m_pad_7AC[0x08];
     TrafficAvoidanceManager         *m_trafficAvoidanceMgr;  // +0x7B4
 };
 
-DSF_STATIC_ASSERT(offsetof(LaneTrackEngineDirectory, m_laneTrackDataService) == 0x7A8, eng_ltds);
-DSF_STATIC_ASSERT(offsetof(LaneTrackEngineDirectory, m_trafficAvoidanceMgr) == 0x7B4, eng_tam);
+DSF_STATIC_ASSERT(offsetof(Engine, m_laneTrackDataService) == 0x7A8, eng_ltds);
+DSF_STATIC_ASSERT(offsetof(Engine, m_trafficAvoidanceMgr) == 0x7B4, eng_tam);
 
-extern LaneTrackEngineDirectory *g_Engine;
-extern LaneTrackEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline LaneTrackEngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }

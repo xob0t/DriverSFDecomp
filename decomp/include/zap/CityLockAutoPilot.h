@@ -25,7 +25,8 @@ class ZapAIPresenceMgr;
 
 #include "common/SplitScreenManager.h"
 
-struct CityLockEngineDirectory {
+class Engine {
+public:
     uint8_t             m_pad_000[0x3B0];
     SplitScreenManager *m_splitScreenManager; // +0x3B0
     uint8_t             m_pad_3B4[0x2C4];
@@ -52,12 +53,12 @@ struct CityLockEngineDirectory {
     }
 };
 
-typedef char assert_player_count_slot[offsetof(CityLockEngineDirectory, m_localPlayerCount) == 0x744 ? 1 : -1];
+typedef char assert_player_count_slot[offsetof(Engine, m_localPlayerCount) == 0x744 ? 1 : -1];
 
-extern CityLockEngineDirectory *g_Engine;
-extern CityLockEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline CityLockEngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -193,10 +194,10 @@ public:
 extern float __cdecl CityLockManager_ScaleBarrierDistanceByPlayerSpeed(float baseDistance);
 
 #define DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(cond, name) typedef char dsf_citylock_autopilot_sa_##name[(cond) ? 1 : -1]
-DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_splitScreenManager) == 0x3B0, CityLockEngineDirectory_m_splitScreenManager);
-DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_zapController) == 0x678, CityLockEngineDirectory_m_zapController);
-DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_playerVehicleMgr) == 0x684, CityLockEngineDirectory_m_playerVehicleMgr);
-DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(CityLockEngineDirectory, m_localPlayerCount) == 0x744, CityLockEngineDirectory_m_localPlayerCount);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(Engine, m_splitScreenManager) == 0x3B0, CityLockEngineDirectory_m_splitScreenManager);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(Engine, m_zapController) == 0x678, CityLockEngineDirectory_m_zapController);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, CityLockEngineDirectory_m_playerVehicleMgr);
+DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(Engine, m_localPlayerCount) == 0x744, CityLockEngineDirectory_m_localPlayerCount);
 DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(SpatialRoadProxy, m_roadSegment) == 0x78, SpatialRoadProxy_m_roadSegment);
 DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(sizeof(ZapAIPresenceConfig) == 0x38, ZapAIPresenceConfig_size);
 DSF_CITYLOCK_AUTOPILOT_STATIC_ASSERT(offsetof(ZapAIPresenceConfig, m_flashLightParams) == 0, ZapAIPresenceConfig_m_flashLightParams);

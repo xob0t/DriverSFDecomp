@@ -11,6 +11,7 @@ public:
     uint32_t m_state[17];
 
     LaggedFibRng();
+    LaggedFibRng(uint32_t seed);
     void Seed(uint32_t seed);
     bool NextBool();       // 0x008662A0
     float NextFloat01();

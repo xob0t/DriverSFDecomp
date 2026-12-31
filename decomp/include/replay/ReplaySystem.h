@@ -111,93 +111,13 @@ public:
 
 #include "replay/ReplayStreamHeader.h"
 
-class ReplayStream {
-public:
-    void              **m_vftable;            // +0x00
-    int32_t             m_mode;               // +0x04
-    uint32_t            m_endianFlag;         // +0x08
-    uint32_t            m_validEndOffset;     // +0x0C
-    ReplayStreamHeader  m_header;             // +0x10..+0x8008
-    uint8_t             m_pad_8008[0x57C];
-    uint32_t            m_pendingIoBytes;     // +0x8584
-    uint32_t            m_seekSkipBytes;      // +0x8588
-    bool8_t             m_reachedEndOfStream; // +0x858C
-    uint8_t             m_pad_858D[0x0B];
-
-    uint32_t ComputeAndRegisterSeekPoint();
-    void WriteEvent(uint16_t clientId, bool isKeyframe, float timestamp, const void *payload, uint32_t payloadSize);
-};
+#include "replay/ReplayStream.h"
 
 // ReplayCameraKeyframe, ReplayFreeCamController, ReplayCamera provided by replay/ReplayCamera.h
 
-struct ReplayRecordedCamEntry {
-    float    m_time;    // +0x00
-    int32_t  m_camMode; // +0x04
-    uint32_t m_extra;   // +0x08
-};
+#include "replay/ReplayDirectorTrack.h"
 
-struct ReplayRecordedCamNode {
-    ReplayRecordedCamNode *m_prev;  // +0x00
-    ReplayRecordedCamNode *m_next;  // +0x04
-    ReplayRecordedCamEntry m_entry; // +0x08
-};
-
-// Both links point back to the sentinel when the list is empty (0x0073E360).
-struct ReplayRecordedCamSentinel {
-    ReplayRecordedCamNode *m_recListTail; // +0x00
-    ReplayRecordedCamNode *m_recListHead; // +0x04
-};
-
-struct DirectorShot;
-struct DirectorShotRef;
-struct FloatRange;
-
-class ReplayDirectorTrack {
-public:
-    uint8_t                m_pad_0000[0xA00C];
-    ReplayRecordedCamSentinel m_recListSentinel;   // +0xA00C
-    uint8_t                m_pad_A014[0x62C];
-    bool8_t                m_scriptedCamActive;     // +0xA640
-    bool8_t                m_preserveTrackOnReload; // +0xA641
-    uint8_t                m_pad_A642[2];
-
-    DirectorShotRef GetShotAtTime(float time);
-    bool SplitShotAtTime(float time);
-    void ResetPlaybackShotState();
-    uint32_t SerializeCustomShots(void *outBuf, float clipStartTime);
-    FloatRange GetShotResizeBounds(DirectorShotRef shot, float clipStart, float clipEnd);
-    void RemoveShot(DirectorShot **shotPtr);
-    void DeserializeRecordedEntries(const void *headerMeta, float baseTime);
-    void TrimStart(float startTime);
-    void TrimEnd(float endTime);
-    void RecordCameraModeChange(int32_t camMode);
-    void StartScriptedCamera();
-};
-
-#define REPLAY_TRACK_STATIC_ASSERT(cond, name) typedef char name[(cond) ? 1 : -1]
-REPLAY_TRACK_STATIC_ASSERT(sizeof(ReplayRecordedCamSentinel) == 8, assert_rec_sentinel_size);
-REPLAY_TRACK_STATIC_ASSERT(offsetof(ReplayRecordedCamSentinel, m_recListTail) == 0, assert_rec_tail_offset);
-REPLAY_TRACK_STATIC_ASSERT(offsetof(ReplayRecordedCamSentinel, m_recListHead) == 4, assert_rec_head_offset);
-REPLAY_TRACK_STATIC_ASSERT(offsetof(ReplayDirectorTrack, m_recListSentinel) == 0xA00C, assert_rec_sentinel_offset);
-REPLAY_TRACK_STATIC_ASSERT(offsetof(ReplayDirectorTrack, m_pad_A014) == 0xA014, assert_rec_sentinel_end);
-REPLAY_TRACK_STATIC_ASSERT(offsetof(ReplayDirectorTrack, m_scriptedCamActive) == 0xA640, assert_scripted_cam_offset);
-REPLAY_TRACK_STATIC_ASSERT(sizeof(ReplayDirectorTrack) == 0xA644, assert_director_track_size);
-#undef REPLAY_TRACK_STATIC_ASSERT
-
-class IReplayClient {
-public:
-    virtual void vslot0() = 0;
-    virtual void vslot1() = 0;
-    virtual void vslot2() = 0;
-    virtual void OnPauseRecording() = 0; // +0x0C
-};
-
-struct ReplayClientMapNode {
-    ReplayClientMapNode *m_bucketNext; // +0x00
-    ReplayClientMapNode *m_iterNext;   // +0x04
-    uint32_t             m_clientId;   // +0x08
-    IReplayClient       *m_client;     // +0x0C
-};
+#include "replay/IReplayClient.h"
 
 class RepeatTimer {
 public:
@@ -239,9 +159,8 @@ public:
     void StepRecord();
 };
 
-struct ReplayTrafficSpoolerTracker {
-    uint32_t m_unk00;
-};
+#include "replay/ReplayTrafficSpoolerProxy.h"
+typedef ReplayTrafficSpoolerProxy ReplayTrafficSpoolerTracker;
 
 // Keep the system's 4-byte alignment while embedding the 8-byte-aligned timer.
 #pragma pack(push, 4)
@@ -250,8 +169,7 @@ public:
     uint8_t                     m_pad_00000[0x12B68];
     uint8_t                     m_multiplayerStateSlots[0x200]; // +0x12B68
     uint8_t                     m_pad_12D68[0x30B7C];
-    ReplayTrafficSpoolerTracker m_trafficSpoolerTracker;        // +0x438E4
-    uint8_t                     m_pad_438E8[0x26C];
+    ReplayTrafficSpoolerTracker m_trafficSpoolerTracker;        // +0x438E4 (0x270 bytes)
 
     ReplayCamera          m_camera;              // +0x43B54
     ReplayDirectorTrack   m_directorTrack;       // +0x43D18
@@ -290,6 +208,7 @@ public:
     void SetTrimEndSeekIndexForTime(float targetTime);
     ReplayStreamHeader *GetActiveStreamHeader() const;
     bool IsAnyClientSpooling();
+    bool IsAnyClientPending();
     void ApplyDirectorCamera(bool8_t forceCut);
     void ResumeRecordingInternal();
     void SetMode(int32_t mode);
@@ -300,14 +219,14 @@ public:
 
     float GetActiveStartTime() const {
         if (m_activeStream != 0 && GetActiveSeekPointCount() != 0) {
-            return m_activeStream->m_header.m_seekPoints[m_trimStartSeekIdx].m_timeKey;
+            return m_activeStream->m_headerPage.m_header.m_seekPoints[m_trimStartSeekIdx].m_timeKey;
         }
         return 0.0f;
     }
 
     float GetActiveEndTime() const {
         if (m_activeStream != 0 && GetActiveSeekPointCount() != 0) {
-            return m_activeStream->m_header.m_seekPoints[m_trimEndSeekIdx].m_timeKey;
+            return m_activeStream->m_headerPage.m_header.m_seekPoints[m_trimEndSeekIdx].m_timeKey;
         }
         return 0.0f;
     }
@@ -342,7 +261,9 @@ DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayStreamHeader) == 0x7FF8, ReplayStre
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStreamHeader, m_seekPoints) == 0x18, ReplayStreamHeader_m_seekPoints);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStreamHeader, m_metadataPayload) == 0x218, ReplayStreamHeader_m_metadataPayload);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayStream) == 0x8598, ReplayStream_size);
-DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStream, m_header) == 0x10, ReplayStream_m_header);
+#if defined(_MSC_VER) && !defined(__clang__)
+DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStream, m_headerPage) == 0x08, ReplayStream_m_header);
+#endif
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayStream, m_reachedEndOfStream) == 0x858C, ReplayStream_m_reachedEndOfStream);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(sizeof(ReplayCameraKeyframe) == 0x28, ReplayCameraKeyframe_size);
 DSF_REPLAY_SYSTEM_STATIC_ASSERT(offsetof(ReplayCameraKeyframe, m_pos) == 0, ReplayCameraKeyframe_m_pos);

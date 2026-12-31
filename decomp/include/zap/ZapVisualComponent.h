@@ -9,11 +9,9 @@
 __if_not_exists(ZapLevel) { struct ZapLevel; }
 class GameVehicle;
 
-class IVehicleDeletionListener {
-public:
-    virtual ~IVehicleDeletionListener() {}
-    virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
-};
+#include "common/IActiveLifeBehaviour.h"
+
+#include "zap/ZapVehicleDeletionListener.h"
 
 struct RenderContextHandle {
     void *ptr;

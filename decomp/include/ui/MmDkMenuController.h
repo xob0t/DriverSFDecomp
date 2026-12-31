@@ -72,7 +72,8 @@ public:
 
     MmDkCResFont(void *owner);
     virtual ~MmDkCResFont();
-    virtual float ReturnZeroFloat(uint32_t arg);
+    virtual void SetResourceField14(uint32_t value) {} // +0x70 (slot 28 -> 0x00C7ED90)
+    float ReturnZeroFloat(uint32_t arg);
 
     MmDkCResFont *ScalarDeletingDtor(uint8_t flags);
 };
@@ -478,10 +479,10 @@ extern volatile uint32_t      g_MenuDeferredEventKind[32];
 extern volatile uint32_t      g_MenuDeferredEventParamB[32];
 extern volatile int32_t       g_MenuDeferredEventCount;
 
-extern const void     *g_MenuCallbackTable0;
-extern const void     *g_MenuCallbackTable1;
-extern const void     *g_MenuCallbackTable2;
-extern const void     *g_MenuCallbackTable3;
+extern const void     *g_MenuController_PageEventCallbacks;
+extern const void     *g_MenuController_WidgetDefaultCallbacks;
+extern const void     *g_MenuController_MenuHandleCallbacks;
+extern const void     *g_MenuController_ObjectHandleCallbacks;
 
 MenuDescriptor * __cdecl MenuRegistry_GetDescriptorById(uint32_t menuId);
 MenuDescriptor * __cdecl MenuRegistry_FindDescriptorByName(const char *menuName);

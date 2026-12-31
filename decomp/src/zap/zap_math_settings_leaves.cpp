@@ -62,15 +62,20 @@ float __stdcall ZapSpawn_ComputeClosestApproachDistSq(
     return out;
 }
 
+static inline Vec4f &CopyLineVec4(Vec4f &dst, const LineQueryVec4 &o) {
+    memcpy(&dst, &o, sizeof(Vec4f));
+    return dst;
+}
+
 // FUNCTION: DRIVER 0x007C1580
 void LineSegmentQuery::Init() {
-    m_segStart = LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f);
-    m_segEnd = LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f);
-    m_queryPoint = LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f);
-    m_closestPoint = LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f);
-    m_segDelta = LineQueryVec4(0.0f, 0.0f, 0.0f, 0.0f);
-    m_clampedT = LineQueryVec4(FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX);
-    m_offsetToPoint = LineQueryVec4(0.0f, 0.0f, 0.0f, 0.0f);
+    CopyLineVec4(m_segStart, LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f));
+    CopyLineVec4(m_segEnd, LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f));
+    CopyLineVec4(m_queryPoint, LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f));
+    CopyLineVec4(m_closestPoint, LineQueryVec4(0.0f, 0.0f, 0.0f, 1.0f));
+    CopyLineVec4(m_segDelta, LineQueryVec4(0.0f, 0.0f, 0.0f, 0.0f));
+    CopyLineVec4(m_clampedT, LineQueryVec4(FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX));
+    CopyLineVec4(m_offsetToPoint, LineQueryVec4(0.0f, 0.0f, 0.0f, 0.0f));
     m_distSq = 0.0f;
 }
 

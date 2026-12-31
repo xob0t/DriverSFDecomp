@@ -179,3 +179,63 @@ int32_t __cdecl Str_AsciiToUtf16Copy(uint16_t *dst, int32_t capacity, const char
     *dst = 0;
     return 0;
 }
+
+#include "common/SafeString.h"
+
+extern "C" int __cdecl _vsnprintf(char *buffer, size_t count, const char *format, va_list argptr);
+extern "C" int __cdecl _vsnwprintf(uint16_t *buffer, size_t count, const uint16_t *format, va_list argptr);
+
+// FUNCTION: DRIVER 0x00903E90
+int32_t __cdecl Game_Snprintf(char *buf, size_t bufSize, const char *fmt, ...) {
+    if (buf == 0 || bufSize == 0) {
+        return -1;
+    }
+    if (fmt == 0) {
+        *buf = '\0';
+        return -1;
+    }
+    va_list args;
+    va_start(args, fmt);
+    int32_t ret = _vsnprintf(buf, bufSize, fmt, args);
+    buf[bufSize - 1] = '\0';
+    return ret;
+}
+
+// FUNCTION: DRIVER 0x00903F20
+int32_t __cdecl Game_Vsnprintf(char *buf, size_t bufSize, const char *fmt, va_list args) {
+    if (buf == 0 || bufSize == 0) {
+        return -1;
+    }
+    if (fmt == 0) {
+        *buf = '\0';
+        return -1;
+    }
+    int32_t ret = _vsnprintf(buf, bufSize, fmt, args);
+    buf[bufSize - 1] = '\0';
+    return ret;
+}
+
+static __forceinline int32_t Game_Vsnwprintf_Inline(
+    uint16_t *buf,
+    size_t bufCount,
+    const uint16_t *fmt,
+    va_list args)
+{
+    if (buf == 0 || bufCount == 0) {
+        return -1;
+    }
+    if (fmt == 0) {
+        *buf = 0;
+        return -1;
+    }
+    int32_t ret = _vsnwprintf(buf, bufCount, fmt, args);
+    buf[bufCount - 1] = 0;
+    return ret;
+}
+
+// FUNCTION: DRIVER 0x00903F60
+int32_t __cdecl Game_Snwprintf(uint16_t *buf, size_t bufCount, const uint16_t *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    return Game_Vsnwprintf_Inline(buf, bufCount, fmt, args);
+}

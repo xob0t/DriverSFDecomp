@@ -2,7 +2,12 @@
 #define DSF_RENDERSMALLLEAVES_H
 
 #include "render/D3D9BufferViews.h"
-#include "common/dsf_integer_types.h"
+#include "common/dsf_base.h"
+#include "render/RenderViewport.h"
+#include "render/RenderD3dLeaves.h"
+#include "render/ShiftRenderState.h"
+#include "render/ViewportAndShiftQueries.h"
+#include <new>
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -66,5 +71,75 @@ struct ShadowCascadePass {
 DSF_LAYOUT_ASSERT(sizeof(ShadowSplitParams) == 0x108, ShadowSplitParams_size);
 DSF_LAYOUT_ASSERT(offsetof(ShadowCascadePass, m_splitParams) == 0xB8, ShadowCascadePass_splitParams);
 DSF_LAYOUT_ASSERT(sizeof(ShadowCascadePass) == 0x3C0, ShadowCascadePass_size);
+
+struct RenderQueueTextureParamRegistry {
+    ResourceHashMap m_resourceMap;
+    const uint64_t *m_pendingSlotPtrs[0x4000];
+    uint64_t        m_pendingTextureUids[0x4000];
+    uint32_t        m_pendingCount;
+
+    void RegisterTextureParamSlot(const uint64_t *tex_uid_slot);
+};
+DSF_LAYOUT_ASSERT(offsetof(RenderQueueTextureParamRegistry, m_pendingSlotPtrs) == 0x127AC8, RQTexReg_slots);
+DSF_LAYOUT_ASSERT(offsetof(RenderQueueTextureParamRegistry, m_pendingCount) == 0x157AC8, RQTexReg_cnt);
+
+class DecalCompositePackageWrapper;
+class DecalCompositeProvider {
+public:
+    void                         *m_vftable;
+    DecalCompositePackageWrapper *m_wrappers[45];
+    uint32_t                      m_wrapperCount;
+    uint8_t                       m_pad_BC[0xC3C4];
+    uint8_t                       m_slotFreeFlags[8];
+
+    void ClearWrappers();
+};
+DSF_LAYOUT_ASSERT(offsetof(DecalCompositeProvider, m_wrapperCount) == 0xB8, DecalCompositeProvider_cnt);
+DSF_LAYOUT_ASSERT(offsetof(DecalCompositeProvider, m_slotFreeFlags) == 0xC480, DecalCompositeProvider_free);
+
+struct ShiftAvailabilityMask {
+    uint32_t m_includeMask;
+    uint32_t m_excludeMask;
+
+    uint32_t TestSingle(const uint32_t *mask) const;
+};
+
+struct ShiftSectorRenderState {
+    uint8_t m_pad_0000[0xA2AC];
+    uint8_t m_isActive;
+    uint8_t m_pad_A2AD[0x1A1F3];
+};
+DSF_LAYOUT_ASSERT(sizeof(ShiftSectorRenderState) == 0x244A0, ShiftSectorRenderState_size);
+
+class ShiftRequestManager {
+public:
+    uint8_t                m_pad_00000[0x25D80];
+    ShiftSectorRenderState m_sectorRenderStates[19];
+    uint32_t               m_sectorStateCount;
+
+    ShiftSectorRenderState *AcquireSectorState();
+};
+DSF_LAYOUT_ASSERT(offsetof(ShiftRequestManager, m_sectorStateCount) == 0x2D7560, ShiftReqMgr_cnt);
+
+struct ShiftCallbackFlagSlotA {
+    void   *m_vftable;
+    uint8_t m_flags[4];
+    void SetFlag(uint8_t enabled, int32_t generation_index);
+};
+
+struct ShiftCallbackFlagSlotB {
+    void   *m_vftable;
+    uint8_t m_flags[4];
+    void SetFlag(uint8_t enabled, int32_t generation_index);
+};
+
+struct LightmapIntensityPair {
+    float ambient;
+    float sun;
+};
+LightmapIntensityPair __cdecl WorldLightmap_GetDefaultIntensityPair();
+
+void __cdecl ArrayFill_Mat44f(const Mat44f *value, Mat44f *begin, Mat44f *end);
+void __cdecl ArrayFill_Uint64(const uint64_t *value, uint64_t *begin, uint64_t *end);
 
 #endif // DSF_RENDERSMALLLEAVES_H

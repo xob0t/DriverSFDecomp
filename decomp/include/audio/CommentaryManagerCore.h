@@ -32,7 +32,8 @@ extern "C" {
 // Engine Singletons & Services (for Commentary_Available)
 // =========================================================================
 
-struct CommentaryEngineDirectory {
+class Engine {
+public:
     uint8_t        m_pad00[0x72C];  // +0x000..+0x72B
     SpeechManager *m_speechManager; // +0x72C
     uint8_t        m_pad730[0x18];  // +0x730..+0x747
@@ -40,14 +41,14 @@ struct CommentaryEngineDirectory {
     PIPManager    *m_pipManager;    // +0x74C
 };
 
-extern CommentaryEngineDirectory *g_EngineSingleton;
-extern CommentaryEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline CommentaryEngineDirectory *GetCommentaryEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+static inline Engine *GetCommentaryEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 // =========================================================================
@@ -83,7 +84,9 @@ public:
     virtual ~CommentaryTaskBase() {}
 };
 
-class IVehicleDeletionListener {
+#include "common/IActiveLifeBehaviour.h"
+
+class IVehicleDeletionListener : public IActiveLifeBehaviour {
 public:
     virtual ~IVehicleDeletionListener() {}
     virtual void OnVehicleDeleted() = 0;
@@ -334,9 +337,9 @@ public:
 #define DSF_CHECK_SIZE(T, sz) typedef char dsf_chk_sz_##T[(sizeof(T) == (sz)) ? 1 : -1]
 #define DSF_CHECK_OFF(T, f, off) typedef char dsf_chk_off_##T##_##f[(offsetof(T, f) == (off)) ? 1 : -1]
 
-DSF_CHECK_OFF(CommentaryEngineDirectory, m_speechManager, 0x72C);
-DSF_CHECK_OFF(CommentaryEngineDirectory, m_moviePlayer, 0x748);
-DSF_CHECK_OFF(CommentaryEngineDirectory, m_pipManager, 0x74C);
+DSF_CHECK_OFF(Engine, m_speechManager, 0x72C);
+DSF_CHECK_OFF(Engine, m_moviePlayer, 0x748);
+DSF_CHECK_OFF(Engine, m_pipManager, 0x74C);
 DSF_CHECK_SIZE(CommentaryEventData, 0x90);
 DSF_CHECK_OFF(CommentaryEventData, m_flags, 0x80);
 DSF_CHECK_SIZE(CommentaryQueueEntry, 0x54);
@@ -387,9 +390,9 @@ DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryLIABAutoCycleState) == 0x
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_bankIdx) == 0, CommentaryLIABAutoCycleState_m_bankIdx);
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_seenCount) == 0x5C, CommentaryLIABAutoCycleState_m_seenCount);
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryLIABAutoCycleState, m_waitTimer) == 0x60, CommentaryLIABAutoCycleState_m_waitTimer);
-DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_speechManager) == 0x72C, CommentaryEngineDirectory_m_speechManager);
-DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_moviePlayer) == 0x748, CommentaryEngineDirectory_m_moviePlayer);
-DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(CommentaryEngineDirectory, m_pipManager) == 0x74C, CommentaryEngineDirectory_m_pipManager);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(Engine, m_speechManager) == 0x72C, CommentaryEngineDirectory_m_speechManager);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(Engine, m_moviePlayer) == 0x748, CommentaryEngineDirectory_m_moviePlayer);
+DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(offsetof(Engine, m_pipManager) == 0x74C, CommentaryEngineDirectory_m_pipManager);
 DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT(sizeof(CommentaryManager) == 0x1C588, CommentaryManager_size);
 #undef DSF_COMMENTARY_MGR_CORE_STATIC_ASSERT
 

@@ -5,10 +5,7 @@
 #include "render/ResourceManagerService.h"
 #include "render/ShaderParamBlock.h"
 
-struct Vec2f {
-    float x;
-    float y;
-};
+#include "common/Vec2f.h"
 
 #include "common/Vec3f.h"
 
@@ -106,6 +103,7 @@ struct GraphicsRangePool {
     int32_t            tail_sentinel_idx; // +0x24
     GraphicsRangeNode *links;             // +0x28
 
+    ~GraphicsRangePool();
     int32_t FindFirstFit(uint32_t size, uint32_t alignment);
     int32_t AcquireNode(int32_t prev_node_idx, uint32_t split_addr);
 };
@@ -119,9 +117,7 @@ struct GraphicsPoolSlot {
 
 #include "render/ResourceObjectPoolOwner.h"
 
-struct RenderViewTable {
-    uint32_t FindMatrixHandle(ShaderViewId view_id, int index);
-};
+#include "render/RenderViewTable.h"
 
 // External engine helpers
 extern "C" {
@@ -155,7 +151,6 @@ extern uint32_t g_GraphicsPoolStack_SlotIndices[10];
 extern int32_t  g_GraphicsPoolStack_Depth;
 extern FrameArena *g_FrameArenaCurrent;
 extern ShaderParamAllocator g_FrameArenaAllocatorSingleton;
-extern RenderViewTable g_RenderViewTable;
 
 #define DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(cond, name) typedef char dsf_renderer_math_params_sa_##name[(cond) ? 1 : -1]
 DSF_RENDERER_MATH_PARAMS_STATIC_ASSERT(sizeof(Mat44Ex) == 0x40, Mat44Ex_size);

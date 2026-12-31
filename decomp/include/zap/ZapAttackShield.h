@@ -104,11 +104,9 @@ inline ZapShieldZoneMgr::ZapShieldZoneMgr() {
     m_worldMarkerHandle = 0xFFFFFFFFu;
 }
 
-class IVehicleDeletionListener {
-public:
-    virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
-    ~IVehicleDeletionListener() {}
-};
+#include "common/IActiveLifeBehaviour.h"
+
+#include "zap/ZapVehicleDeletionListener.h"
 
 #include "zap/IntrusiveCallbackNode.h"
 

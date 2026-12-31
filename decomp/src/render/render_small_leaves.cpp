@@ -1,3 +1,5 @@
+#include <string.h>
+#pragma intrinsic(memset)
 #include "render/MeshSubmission.h"
 #include "render/ShiftBuildScheduler.h"
 #include "render/LodThresholdTable.h"
@@ -727,4 +729,95 @@ uint32_t ImposterRing::GetTextureHeight() const {
 // FUNCTION: DRIVER 0x006B2960 SIZE 0x8
 void ImposterViewport::Disable() {
     is_enabled = 0;
+}
+
+// FUNCTION: DRIVER 0x006999A0
+dsf::ObjectHandle<ViewportPassCallback> RenderViewport::GetRenderCallback() const {
+    return dsf::ObjectHandle<ViewportPassCallback>(m_renderCallback);
+}
+
+// FUNCTION: DRIVER 0x006A51B0
+void RenderQueueTextureParamRegistry::RegisterTextureParamSlot(const uint64_t *tex_uid_slot) {
+    *(m_pendingTextureUids + m_pendingCount) = *tex_uid_slot;
+    *(m_pendingSlotPtrs + m_pendingCount) = tex_uid_slot;
+    ++m_pendingCount;
+}
+
+// FUNCTION: DRIVER 0x006AE140
+void DecalCompositeProvider::ClearWrappers() {
+    m_wrapperCount = 0;
+    memset(m_slotFreeFlags, 1, sizeof(m_slotFreeFlags));
+}
+
+// FUNCTION: DRIVER 0x006B62B0
+uint32_t ShiftAvailabilityMask::TestSingle(const uint32_t *mask) const {
+    uint32_t m = *mask;
+    uint32_t excl = ~((m_excludeMask & m) - 1u);
+    uint32_t incl = (m_includeMask & m) - 1u;
+    return ~(excl | incl) >> 31;
+}
+
+// FUNCTION: DRIVER 0x006B6C70
+ShiftSectorRenderState *ShiftRequestManager::AcquireSectorState() {
+    uint32_t count = m_sectorStateCount;
+    uint32_t i = 0;
+    if (count > 0) {
+        ShiftSectorRenderState *slot = m_sectorRenderStates;
+        do {
+            if (!slot->m_isActive) {
+                return slot;
+            }
+            ++i;
+            ++slot;
+        } while (i < count);
+    }
+    return 0;
+}
+
+template <class FwdIt, class T>
+static __forceinline void RenderFillUninitializedRange(FwdIt first, FwdIt last, const T &val) {
+    for (; first != last; ++first) {
+        new (static_cast<void *>(first)) T(val);
+    }
+}
+
+// FUNCTION: DRIVER 0x006B9800
+void __cdecl ArrayFill_Mat44f(const Mat44f *value, Mat44f *begin, Mat44f *end) {
+    RenderFillUninitializedRange(begin, end, *value);
+}
+
+// FUNCTION: DRIVER 0x006B9D70
+void ShiftCallbackFlagSlotA::SetFlag(uint8_t enabled, int32_t generation_index) {
+    m_flags[generation_index] = enabled;
+}
+
+// FUNCTION: DRIVER 0x006B9DD0
+void ShiftCallbackFlagSlotB::SetFlag(uint8_t enabled, int32_t generation_index) {
+    m_flags[generation_index] = enabled;
+}
+
+// FUNCTION: DRIVER 0x006BCA70
+LightmapIntensityPair __cdecl WorldLightmap_GetDefaultIntensityPair() {
+    LightmapIntensityPair pair;
+    pair.ambient = 0.9f;
+    pair.sun = 0.4f;
+    return pair;
+}
+
+// FUNCTION: DRIVER 0x006BDED0
+void LightmapVolumeManager::SetDebugFlag(uint8_t enabled) {
+    debug_flag = enabled;
+}
+
+// FUNCTION: DRIVER 0x006BEA60
+void __cdecl ArrayFill_Uint64(const uint64_t *value, uint64_t *begin, uint64_t *end) {
+    RenderFillUninitializedRange(begin, end, *value);
+}
+
+// FUNCTION: DRIVER 0x00BB8A50
+uint32_t SubmodelGeometryFull::IsComplete() const {
+    if (HasAllVertexStreams() && index_buffer != 0) {
+        return 1;
+    }
+    return 0;
 }

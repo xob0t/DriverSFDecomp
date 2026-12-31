@@ -10,6 +10,8 @@
     typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
 #endif
 
+struct FloatInVec;
+
 // Shared global-namespace 12-byte 3D vector preserving VC9 COMDAT mangling.
 struct Vec3f {
     float x;
@@ -23,13 +25,21 @@ struct Vec3f {
         x = vx;
     }
 
-    Vec3f operator*(float s) const {
+    __forceinline Vec3f operator*(float s) const {
         Vec3f r;
         r.x = x * s;
         r.y = y * s;
         r.z = z * s;
         return r;
     }
+
+    __forceinline void Set(float vx, float vy, float vz) {
+        z = vz;
+        y = vy;
+        x = vx;
+    }
+
+    void Set(FloatInVec vx, FloatInVec vy, FloatInVec vz);
 
     inline void SetScalars(ScalarFloatInVec vx, ScalarFloatInVec vy, ScalarFloatInVec vz) {
         x = vx;

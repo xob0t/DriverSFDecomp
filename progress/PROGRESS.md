@@ -3,13 +3,13 @@
 Regenerate with `python tools/generate_dashboard.py`. Run `python tools/generate_dashboard.py --validate` to check without writing.
 Open [the interactive dashboard](dashboard.html) offline or read [the JSON report](dashboard.json).
 
-- **Indexed code coverage** · 481,253 / 4,117,174 B (11.6889%) across 5,896 indexed functions
-- **Matched-span coverage** · 500,041 / 4,117,174 B (12.1452%) with relocations masked
-- **Fuzzy coverage** · 12.1452% by weighted span
+- **Indexed code coverage** · 491,843 / 4,117,174 B (11.9461%) across 6,107 indexed functions
+- **Matched-span coverage** · 510,631 / 4,117,174 B (12.4025%) with relocations masked
+- **Fuzzy coverage** · 12.4025% by weighted span
 
-**6,426 / 18,242 functions** (35.2264%) · 6,426 tracked · 176 landed source files · 20 subsystems · 28 / 28 active bands
+**6,637 / 18,242 functions** (36.3831%) · 6,637 tracked · 180 landed source files · 20 subsystems · 28 / 28 active bands
 
-0 fuzzy-only functions (0 B). Weighted fuzzy coverage totals 500,041.0 B.
+0 fuzzy-only functions (0 B). Weighted fuzzy coverage totals 510,631.0 B.
 
 ## Span reconciliation
 
@@ -19,7 +19,7 @@ The AOT index agrees with the atlas in every native band. 1012 `SIZE` annotation
 
 | Component | Bytes |
 |---|---:|
-| Indexed code | 481,253 |
+| Indexed code | 491,843 |
 | Switch-table data (67 tables) | +3,567 |
 | Switch-table alignment | +106 |
 | Internal alignment gaps | +2,285 |
@@ -27,76 +27,131 @@ The AOT index agrees with the atlas in every native band. 1012 `SIZE` annotation
 | Tail exclusions | −402 |
 | Unindexed functions (530) | +12,400 |
 | Gaps and switch data already counted above | −100 |
-| **Matched spans** | **500,041** |
+| **Matched spans** | **510,631** |
 
 Unindexed entries · `0x00404E40` `0x00404E50` `0x00404F80` `0x00407B80` `0x00407B90` `0x004123C0` `0x00462A10` `0x00462A40` `0x00462A50` `0x00462A60` `0x00462A70` `0x00462A80` `0x00462AA0` `0x00462AB0` `0x00462AD0` `0x00462AE0` `0x00462AF0` `0x00462B00` `0x00462C90` `0x00463130` `0x00484020` `0x004876E0` `0x00487710` `0x00487720` `0x00487770` `0x00489D10` `0x00508180` `0x0050A170` `0x0050D080` `0x005196E0` `0x00519700` `0x00519740` `0x00519750` `0x00519760` `0x00519790` `0x005197A0` `0x005197B0` `0x005197C0` `0x005197F0` `0x00519810` `0x00519840` `0x0051A840` `0x0051A850` `0x0051A860` `0x0051A870` `0x0051A8A0` `0x0051A900` `0x0051A920` `0x0051A960` `0x0051A970` `0x0051A980` `0x0051A9B0` `0x0051A9C0` `0x0051A9D0` `0x0051A9E0` `0x0051AA10` `0x0051AA30` `0x0051AA60` `0x0051AD00` `0x0051AD10` `0x0051AD20` `0x0051AD30` `0x0051AD60` `0x0051ADF0` `0x0051AE10` `0x0051AE50` `0x0051AE60` `0x0051AE70` `0x0051AEA0` `0x0051AEB0` `0x0051AEC0` `0x0051AED0` `0x0051AF00` `0x0051AF20` `0x0051AF50` `0x0051B220` `0x0051B230` `0x0051B240` `0x0051B250` `0x0051B280` `0x0051B2E0` `0x0051B300` `0x0051B340` `0x0051B350` `0x0051B360` `0x0051B390` `0x0051B3A0` `0x0051B3B0` `0x0051B3C0` `0x0051B3F0` `0x0051B410` `0x0051B440` `0x0051B660` `0x0051B670` `0x0051B680` `0x0051B690` `0x0051B6C0` `0x0051B720` `0x0051B740` `0x0051B780` `0x0051B790` `0x0051B7A0` `0x0051B7D0` `0x0051B7E0` `0x0051B7F0` `0x0051B800` `0x0051B830` `0x0051B850` `0x0051B880` `0x0051BB40` `0x0051BB50` `0x0051BB60` `0x0051BB70` `0x0051BBA0` `0x0051BC00` `0x0051BC20` `0x0051BC60` `0x0051BC70` `0x0051BC80` `0x0051BCB0` `0x0051BCC0` `0x0051BCD0` `0x0051BCE0` `0x0051BD10` `0x0051BD30` `0x0051BD60` `0x0051C020` `0x0051C030` `0x0051C040` `0x0051C050` `0x0051C080` `0x0051C0E0` `0x0051C100` `0x0051C140` `0x0051C150` `0x0051C160` `0x0051C190` `0x0051C1A0` `0x0051C1B0` `0x0051C1C0` `0x0051C1F0` `0x0051C210` `0x0051C240` `0x0051C510` `0x0051C520` `0x0051C530` `0x0051C540` `0x0051C570` `0x0051C600` `0x0051C6B0` `0x0051C6C0` `0x0051C770` `0x0051CAC0` `0x0051CAD0` `0x0051CAE0` `0x0051CAF0` `0x0051CB20` `0x0051E790` `0x00543CC0` `0x0054B1E0` `0x00559410` `0x005594A0` `0x0055A120` `0x00566990` `0x00566A70` `0x00566CA0` `0x00566D70` `0x00566E50` `0x00567290` `0x00567B30` `0x00583000` `0x00586FE0` `0x00597B30` `0x0059AB70` `0x0059AC30` `0x0059ACA0` `0x0059ACE0` `0x0059ACF0` `0x0059AD20` `0x0059AD70` `0x0059AD80` `0x0059AD90` `0x0059ADA0` `0x0059AE10` `0x0059AE20` `0x0059AE30` `0x0059AFD0` `0x0059AFF0` `0x0059B000` `0x0059C250` `0x0059C270` `0x0059C290` `0x0059C2C0` `0x0059C2E0` `0x0059C2F0` `0x0059C300` `0x0059C310` `0x0059C320` `0x0059C330` `0x0059C340` `0x0059C350` `0x0059C360` `0x0059C370` `0x0059C380` `0x0059C390` `0x0059C3C0` `0x0059C3D0` `0x0059C3E0` `0x0059C3F0` `0x0059C410` `0x0059C450` `0x0059C460` `0x005A8540` `0x005A8570` `0x005AB5D0` `0x005AB5E0` `0x005AB5F0` `0x005ACB70` `0x005ACBE0` `0x005ACC00` `0x005B5A70` `0x005B5A80` `0x005BB160` `0x005BB260` `0x005BEF70` `0x005BEF80` `0x005C6860` `0x005CB790` `0x005D47C0` `0x00699960` `0x00699970` `0x00699D30` `0x006B3DB0` `0x006B3DC0` `0x006B3DD0` `0x006C4330` `0x006C4350` `0x006C4520` `0x006C45F0` `0x006C4F50` `0x006C4F70` `0x006C5150` `0x006C5160` `0x006C52D0` `0x006C55A0` `0x006C55C0` `0x006C55E0` `0x006C5620` `0x006C5670` `0x006C7D00` `0x006C7D10` `0x006C7D40` `0x006C83E0` `0x006C8400` `0x006C8420` `0x006C8440` `0x006C90A0` `0x006C90B0` `0x006C90C0` `0x006C90D0` `0x006C90E0` `0x006C90F0` `0x006C9100` `0x006C95D0` `0x006C95E0` `0x006C9610` `0x006C9620` `0x006C9630` `0x006C9640` `0x006C9650` `0x006C9660` `0x006C9670` `0x006C9680` `0x006C9690` `0x006C96A0` `0x006C96C0` `0x006CA0E0` `0x006CA100` `0x0071A850` `0x0071AD20` `0x0071AD50` `0x0071AD80` `0x0071ADB0` `0x0071ADE0` `0x0071AE10` `0x0071AE40` `0x0071AE70` `0x0071AEA0` `0x0071B020` `0x0072F820` `0x00730F60` `0x00730FD0` `0x00731030` `0x00731050` `0x00731080` `0x00731090` `0x007310C0` `0x007310D0` `0x00731190` `0x00731250` `0x00731370` `0x00731470` `0x00731490` `0x007314D0` `0x007315D0` `0x007315F0` `0x00731630` `0x007316F0` `0x00745530` `0x0075A340` `0x0075A360` `0x0075A380` `0x0075A3C0` `0x0075A3E0` `0x0075A400` `0x0075A420` `0x0075A440` `0x0075A460` `0x0075A480` `0x0075A530` `0x0075A570` `0x0075A590` `0x0075A5B0` `0x0075A5D0` `0x0075A5F0` `0x0075A610` `0x0075A630` `0x0075A650` `0x0075A690` `0x0075A6B0` `0x0075A6D0` `0x0075A6F0` `0x0075A710` `0x0075A730` `0x0075A750` `0x0075A770` `0x0075A830` `0x0075A850` `0x0075A870` `0x0075A890` `0x0075A9A0` `0x0075A9C0` `0x0075AB00` `0x0075B0B0` `0x0079DB70` `0x0079FC20` `0x007B1860` `0x007B6650` `0x007B6BB0` `0x007B7BA0` `0x007B8E60` `0x007BAAC0` `0x007BB900` `0x007BB9C0` `0x007BBB40` `0x007C2C80` `0x007C3A70` `0x007CBFC0` `0x007CBFD0` `0x007CBFF0` `0x007CC000` `0x007CC020` `0x007CC030` `0x007CC050` `0x007CC060` `0x007CC080` `0x007CC090` `0x007CC0B0` `0x007CC0C0` `0x007CC0E0` `0x007CC0F0` `0x007CC110` `0x007CC210` `0x007CC310` `0x007CC330` `0x007CC350` `0x007CC370` `0x007CC3A0` `0x007CC3B0` `0x007CD770` `0x007CE950` `0x007CE9B0` `0x007CE9D0` `0x007CE9E0` `0x007CE9F0` `0x007CEA00` `0x007CEA20` `0x007CEA40` `0x007CEA60` `0x007CEA70` `0x007CEAC0` `0x007CEAE0` `0x007CEAF0` `0x007D5990` `0x007D5BA0` `0x007D8020` `0x007E4690` `0x007E46A0` `0x007E46B0` `0x007E46D0` `0x007E46F0` `0x007E4710` `0x007E48D0` `0x007E48F0` `0x007E6BC0` `0x007EB3A0` `0x007EB3C0` `0x007EB3E0` `0x007EB400` `0x007EDFF0` `0x007EE000` `0x007EFEC0` `0x007F2E60` `0x007F2E80` `0x007F4FC0` `0x007F4FE0` `0x007F5000` `0x007F54C0` `0x007FD840` `0x007FD860` `0x00801870` `0x008019A0` `0x00802940` `0x00802950` `0x00802960` `0x008029B0` `0x008065E0` `0x008065F0` `0x00806600` `0x00806DA0` `0x00806DB0` `0x00807AB0` `0x00807AC0` `0x00807AD0` `0x00807AE0` `0x00807AF0` `0x00807B00` `0x0080CB80` `0x0080CB90` `0x0080CBA0` `0x0080CBB0` `0x0080CBC0` `0x0080CBD0` `0x0080CBE0` `0x0080CBF0` `0x0080CC00` `0x0080CC10` `0x0080CC50` `0x0080CC60` `0x0080CC90` `0x0080CCA0` `0x0080CCB0` `0x0080CCC0` `0x0080CD10` `0x00814510` `0x00814680` `0x00815200` `0x00815890` `0x00815A50` `0x00815B50` `0x00815C00` `0x00815CB0` `0x008161F0` `0x00816350` `0x0081A050` `0x0081D710` `0x00829170` `0x00829180` `0x00829190` `0x008291A0` `0x008291B0` `0x008291C0` `0x0082CBF0` `0x0082CC00` `0x00831990` `0x008319B0` `0x00831A30` `0x00844DF0` `0x0084BE70` `0x0084BE80` `0x00857850` `0x00857A20` `0x00859330` `0x00859340` `0x0085DD60` `0x0085DF80` `0x00867A80` `0x00867BA0` `0x00867BB0` `0x00867BC0` `0x00867C00` `0x00867C10` `0x00867C20` `0x00867C30` `0x00867C50` `0x00868640` `0x00868650` `0x0086C500` `0x0086C540` `0x0086C600` `0x0086C670` `0x0088CFB0` `0x008A1B80` `0x008A1C40` `0x008CD520` `0x008EC2E0` `0x008EC300` `0x008EC320` `0x008EC340` `0x008EC350` `0x008EC380` `0x008EC390` `0x008EC3B0` `0x008EC3C0` `0x008EC3D0` `0x008EC3E0` `0x008ECAE0` `0x008ECD40` `0x008ECD60` `0x008ECD70` `0x008ECDA0` `0x008ECDB0` `0x008ECDC0` `0x008ECDD0` `0x008ED0D0` `0x008F7040` `0x008F7060` `0x009072F0` `0x00BA9720` `0x00BAFF90`
 `decomp/src/ai/ai_small_leaves.cpp` · `decomp/src/ai/ai_vehicle_pathfinder.cpp` · `decomp/src/audio/audio_small_leaves.cpp` · `decomp/src/audio/audio_subsystems.cpp` · `decomp/src/audio/commentary_event_accessors.cpp` · `decomp/src/audio/commentary_manager_core.cpp` · `decomp/src/audio/speech_particle_commentary.cpp` · `decomp/src/camera/camera.cpp` · `decomp/src/camera/camera_controller_scene.cpp` · `decomp/src/citylock/citylock_barriers.cpp` · `decomp/src/citylock/route_arrows_tracking.cpp` · `decomp/src/cockpit/cockpit_occupant.cpp` · `decomp/src/cockpit/pedestrian_accessories.cpp` · `decomp/src/common/lua_cb_race_infra_leaves.cpp` · `decomp/src/common/misc_high_fanin_leaves.cpp` · `decomp/src/core/core_input_scheduler_leaves.cpp` · `decomp/src/core/gear_core.cpp` · `decomp/src/core/vehicle_shadow_engine_slots.cpp` · `decomp/src/cutscene/cutscene_track_types.cpp` · `decomp/src/fx/dynamic_light_pool.cpp` · `decomp/src/fx/particle_explosions.cpp` · `decomp/src/fx/shift_input_particle_leaves.cpp` · `decomp/src/minimap/minimap_marker_manager.cpp` · `decomp/src/minimap/minimap_mspace.cpp` · `decomp/src/minimap/traffic_lane_reset.cpp` · `decomp/src/network/party_bus_manager.cpp` · `decomp/src/profile/profile_ext.cpp` · `decomp/src/profile/profile_manager.cpp` · `decomp/src/render/graphics_manager_core.cpp` · `decomp/src/render/render_d3d_leaves.cpp` · `decomp/src/render/render_small_leaves.cpp` · `decomp/src/replay/replay_gameplay_leaves.cpp` · `decomp/src/replay/replay_stream.cpp` · `decomp/src/scoring/flow_states_scoring.cpp` · `decomp/src/scoring/flow_states_tail.cpp` · `decomp/src/ui/frontend_singleplayer_hud.cpp` · `decomp/src/ui/garage_frontend.cpp` · `decomp/src/ui/mmdk_menu_controller.cpp` · `decomp/src/ui/mmdk_ui_helpers.cpp` · `decomp/src/vehicle/felony_events_lists.cpp` · `decomp/src/vehicle/game_vehicle_kinematics.cpp` · `decomp/src/vehicle/player_analysis_felony.cpp` · `decomp/src/vehicle/traffic_spooler_leaves.cpp` · `decomp/src/vehicle/vehicle_1hop.cpp` · `decomp/src/vehicle/vehicle_sim_arbiter.cpp` · `decomp/src/vehicle/vehicle_small_leaves.cpp` · `decomp/src/vehicle/vehicle_spec_vsct.cpp` · `decomp/src/vehicle/vehicle_swap_leaves.cpp` · `decomp/src/world/hinf_prop_system.cpp` · `decomp/src/world/orphanage_assist.cpp` · `decomp/src/world/world_small_leaves.cpp` · `decomp/src/world/world_streaming.cpp` · `decomp/src/zap/citylock_autopilot.cpp` · `decomp/src/zap/player_zap_controller.cpp` · `decomp/src/zap/zap_camera_ctrls.cpp` · `decomp/src/zap/zap_core_extended.cpp` · `decomp/src/zap/zap_lists_settings.cpp` · `decomp/src/zap/zap_selector_spawn.cpp` · `decomp/src/zap/zap_state.cpp` · `decomp/src/zap/zap_visual_controller.cpp`
 
 ## Relocation verification
 
-measured · `7ca2b59f` · verifier v4
+measured · `90fc0678` · verifier v4
 
 A failed field takes precedence over an unproven one. Verified functions have neither. The verifier follows each named vtable at its PE address. The dashboard also counts failures from other table names at that address. Shared vtable slots count once. The code-only columns exclude table slots. Review flags can overlap any outcome.
 
 | Outcome | Dashboard functions | Dashboard bytes | Verifier functions | Verifier bytes | Code-only functions | Code-only bytes |
 |---|---:|---:|---:|---:|---:|---:|
-| verified | 5,922 | 452,000 | 5,922 | 452,000 | 6,030 | 460,695 |
-| unproven | 275 | 29,953 | 295 | 31,973 | 366 | 36,052 |
-| failed | 229 | 18,088 | 209 | 16,068 | 30 | 3,294 |
+| verified | 6,251 | 477,994 | 6,251 | 477,994 | 6,358 | 486,930 |
+| unproven | 386 | 32,637 | 386 | 32,637 | 279 | 23,701 |
+| failed | 0 | 0 | 0 | 0 | 0 | 0 |
 | unknown | 0 | 0 | 0 | 0 | 0 | 0 |
 
-**Relocation-verified coverage** · 32.4635% of native functions and 10.9784% by matched span. 2,962 verified functions have no relocation fields. 59 symbols have contradictory bindings (7 in code). 0 failed literal or constant checks.
+**Relocation-verified coverage** · 34.2671% of native functions and 11.6098% by matched span. 3,013 verified functions have no relocation fields. 0 symbols have contradictory bindings (0 in code). 0 failed literal or constant checks.
 
-16,329 observations cover 16,114 COFF fields at 15,922 distinct PE addresses. Several providers can share an address, and one COFF field can appear at several addresses.
+16,777 observations cover 16,592 COFF fields at 16,380 distinct PE addresses. Several providers can share an address, and one COFF field can appear at several addresses.
 
 | Observations | Verified | Unproven | Failed |
 |---|---:|---:|---:|
-| Annotated code | 13,628 | 561 | 33 |
-| Additional slots | 1,438 | 402 | 267 |
-| Total | 15,066 | 963 | 300 |
+| Annotated code | 14,244 | 413 | 0 |
+| Additional slots | 1,554 | 566 | 0 |
+| Total | 15,798 | 979 | 0 |
 
 ## CI and link readiness
 
-measured · `7ca2b59f`
+measured · `90fc0678`
 
-**176 / 176 TUs compiled (100.00%)** · 546 / 546 standalone headers · 9 `/W3` warnings (0 in headers).
+**180 / 180 TUs compiled (100.00%)** · 589 / 589 standalone headers · 11 `/W3` warnings (1 in headers).
 
-**Link probe failed** · 0 LNK2005 symbols (0 strong duplicates, 0 COMDAT mismatches). The probe omits libraries and an entry point. The linker reported 1,689 unresolved externals. COFF identified 1,689 distinct names across 2,422 file/name pairs.
+**Link probe failed** · 0 LNK2005 symbols (0 strong duplicates, 0 COMDAT mismatches). The probe omits libraries and an entry point. The linker reported 1,721 unresolved externals. COFF identified 1,721 distinct names across 2,461 file/name pairs.
 
 | Unresolved COFF names | Count |
 |---|---:|
 | Landed VA mismatch | 0 |
-| Unmatched native | 1,365 |
-| Expected CRT / Win32 / middleware | 269 |
+| Unmatched native | 1,393 |
+| Expected CRT / Win32 / middleware | 273 |
 | Synthetic | 55 |
 
 
 ## Regressions
 
-23 regressions in comparable metrics.
-- `reloc_unproven_bytes` · 29941 → 29953
-- `unproven_fields` · 960 → 963
-- `failed_fields` · 299 → 300
-- `unresolved_total in decomp/src/network/network_event_sno.cpp` · 19 → 21
-- `unresolved_total in decomp/src/zap/zap_input_controller.cpp` · 12 → 14
-- `Unmatched native · ?BuildLinearTrajectory@LowLevelAIPathManager@@QAEXPAVAIVehicleController@@PAVVehicleTrajectoryBuffer@@MI@Z` · absent → present
-- `Unmatched native · ?BuildNetworkOrExtrapolatedTrajectory@LowLevelAIPathManager@@QAEXPAVAIVehicleController@@PAVVehicleTrajectoryBuffer@@I@Z` · absent → present
-- `Unmatched native · ?Cutscene_ComputeAutoZapLevel@@YA?AUZapLevel@@PAM@Z` · absent → present
-- `Unmatched native · ?DestroyVehicle@TrafficVehiclePool@@QAE_NPAVTrafficVehicle@@@Z` · absent → present
-- `Unmatched native · ?Eight@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?Five@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?OnArriveLevel0@ZapEventDispatcher@@QAEXABUZapLevel@@UGameVehicleHandle@@EEE@Z` · absent → present
-- `Unmatched native · ?OnLevelChanged@ZapCallbackMgr@@QAEXABUZapLevel@@0@Z` · absent → present
-- `Unmatched native · ?OnLevelChanged@ZapEventDispatcher@@QAEXABUZapLevel@@0@Z` · absent → present
-- `Unmatched native · ?One@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?OpenSelectionAscii@ErrorMessageManager@@QAEIHPAX0P6AX00HPAVSystemMessageDialog@@@ZPBD3333H3@Z` · absent → present
-- `Unmatched native · ?ReleaseVehicleKeepGameVehicle@TrafficVehiclePool@@QAEXPAVTrafficVehicle@@@Z` · absent → present
-- `Unmatched native · ?Seven@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?Six@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?Three@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?Two@ZapLevel@@2U1@B` · absent → present
-- `Unmatched native · ?g_ZapLevel_Zero@@3UZapLevel@@A` · absent → present
-- `Expected CRT / Win32 / middleware · _lua_equal` · absent → present
+78 regressions in comparable metrics.
+- `reloc_unproven_funcs` · 378 → 386
+- `reloc_unproven_bytes` · 31696 → 32637
+- `unproven_fields` · 958 → 979
+- `unresolved_total` · 1678 → 1721
+- `unmatched_native` · 1351 → 1393
+- `import` · 272 → 273
+- `unresolved_total in decomp/src/cutscene/cutscene_director_audio.cpp` · 30 → 31
+- `unresolved_total in decomp/src/minimap/traffic_road_selector.cpp` · 22 → 26
+- `unresolved_total in decomp/src/scoring/player_gameplay.cpp` · 30 → 34
+- `unresolved_total in decomp/src/zap/zap_core_extended.cpp` · 43 → 45
+- `unresolved_total in decomp/src/zap/zap_transition_enter_l0.cpp` · 36 → 38
+- `unresolved_references` · 2426 → 2461
+- `Unmatched native · ??0AmbientAlertEffectAdapter@@QAE@PBU?$VehicleKeyedMap16@$0BA@@@@Z` · absent → present
+- `Unmatched native · ??0AmbientPoolEffectAdapter@@QAE@PBU?$VehicleFixedPoolList12@PAVGameVehicle@@$0BA@@@@Z` · absent → present
+- `Unmatched native · ??0VehicleDynamicsSnapshot@@QAE@XZ` · absent → present
+- `Unmatched native · ??0VehicleSpecAllocator@@QAE@XZ` · absent → present
+- `Unmatched native · ?ApplyTransformState@PhysicsVehicle@@QAEXPAVVehicleDynamicsSnapshot@@@Z` · absent → present
+- `Unmatched native · ?CommitAsyncCarrierStep@GameVehicle@@QAEXXZ` · absent → present
+- `Unmatched native · ?CreateAndInsertSpec@VehicleSpecManager@@QAEXHPBUVehicleSpecResourceInfo@@H@Z` · absent → present
+- `Unmatched native · ?DefaultErrorSink_GetSingleton@@YAPAVIErrorSink@@XZ` · absent → present
+- `Unmatched native · ?Destruct@ShiftRenderOwner@@QAEXXZ` · absent → present
+- `Unmatched native · ?DetachWheelByIndex@PhysicsVehicle@@QAEXHH@Z` · absent → present
+- `Unmatched native · ?Engine_DestroyServiceSlotVirtual4@@YAXH@Z` · absent → present
+- `Unmatched native · ?Engine_ShutdownSubsystems@@YIXPAVSimWorldSession@@@Z` · absent → present
+- `Unmatched native · ?ErrorService_AssertHandler@@YAXXZ` · absent → present
+- `Unmatched native · ?FileLayer_SectorSize@@YAIXZ` · absent → present
+- `Unmatched native · ?FileLayer_Seek@@YAHHI@Z` · absent → present
+- `Unmatched native · ?FileLayer_WaitWhileBusy@@YAXH@Z` · absent → present
+- `Unmatched native · ?FillAudioRecord@PhysicsVehicle@@QBEXPAX@Z` · absent → present
+- `Unmatched native · ?FindOrInsertSlot@InputActionDigitalPoolOps@@QAEPAUInputActionDigitalSlotVal@@PBH@Z` · absent → present
+- `Unmatched native · ?GetActionBindingIcon@InputControlSetManager@@QBEIHHH_N@Z` · absent → present
+- `Unmatched native · ?GetAxisValue@InputMgr@@QAEMHI@Z` · absent → present
+- `Unmatched native · ?GetButtonValue@InputMgr@@QAEMHI@Z` · absent → present
+- `Unmatched native · ?InputControlDesc_Evaluate@@YAMPAPBEIHH@Z` · absent → present
+- `Unmatched native · ?NetworkController_GetAssertHandlerSlot@@YAPAP6AXXZXZ` · absent → present
+- `Unmatched native · ?ObjectPoolTable_Teardown@@YAXXZ` · absent → present
+- `Unmatched native · ?OpenSyncHeader@ChunkReader@@QAE_NXZ` · absent → present
+- `Unmatched native · ?OperatorIndex@SpidPayloadMap@@QAEPAPAXPBH@Z` · absent → present
+- `Unmatched native · ?RefreshAmbientTrafficEffectSet@GameVehicleManager@@QAEXPAVAmbientTrafficSetAdapterBase@@@Z` · absent → present
+- `Unmatched native · ?ServiceCreatorTable_Create@@YAPAUClassCreatorTable@@XZ` · absent → present
+- `Unmatched native · ?SetMotionMode@PhysicsVehicle@@QAEEH@Z` · absent → present
+- `Unmatched native · ?SetRigidBodyMotionType@PhysicsVehicle@@QAEHI@Z` · absent → present
+- `Unmatched native · ?SetRigidBodyUserData@PhysicsVehicle@@QAEHPAX@Z` · absent → present
+- `Unmatched native · ?Setup@VehicleSpecPool@@QAEII@Z` · absent → present
+- `Unmatched native · ?StepDynamicControl@GameVehicle@@QAEXXZ` · absent → present
+- `Unmatched native · ?Tick@CarrierBlendController@@QAEXPAVVehicleCarrierControlProxy@@@Z` · absent → present
+- `Unmatched native · ?UpdateDeadCarAutoBrakeFlag@PhysicsVehicle@@QAEXXZ` · absent → present
+- `Unmatched native · ?VehicleProviderEDEF_Vtable@@3PAPAXA` · absent → present
+- `Unmatched native · ?g_ActiveErrorSink@@3PAVIErrorSink@@A` · absent → present
+- `Unmatched native · ?g_ActiveSpoolSlotOwner@@3PAXA` · absent → present
+- `Unmatched native · ?g_AssertHandlerCallbackSlotPtr@@3PAP6AXXZA` · absent → present
+- `Unmatched native · ?g_ControlRemapPageRowTables@@3PAPAUControlRemapRowEntry@@A` · absent → present
+- `Unmatched native · ?g_DefaultErrorSink@@3PAVIErrorSink@@A` · absent → present
+- `Unmatched native · ?g_ErrorService_Vtable@@3PAPAXA` · absent → present
+- `Unmatched native · ?g_ObjectPoolTable@@3PAUObjectPoolSlot@@A` · absent → present
+- `Unmatched native · ?g_ObjectPoolTableTeardownNode@@3USingletonDestructorNode@@A` · absent → present
+- `Unmatched native · ?g_ObjectPoolTable_Storage@@3PAUObjectPoolSlot@@A` · absent → present
+- `Unmatched native · ?g_PhysicsVehicleByteSize@@3IA` · absent → present
+- `Unmatched native · ?g_ServiceCreatorTable@@3PAUClassCreatorTable@@A` · absent → present
+- `Unmatched native · ?g_SpoolBufferCritSec@@3UCriticalSection@@A` · absent → present
+- `Unmatched native · ?g_SpoolOverflowBuffer@@3PAXA` · absent → present
+- `Unmatched native · ?g_SpoolOverflowCapacity@@3IA` · absent → present
+- `Unmatched native · ?g_SpoolStaticBuffer@@3PAEA` · absent → present
+- `Unmatched native · ?g_VehicleDynamicsByteSize@@3IA` · absent → present
+- `Unmatched native · ?g_VehicleSpecAllocator@@3PAUVehicleSpecAllocator@@A` · absent → present
+- `Unmatched native · ?g_VehicleSpecByteSize@@3IA` · absent → present
+- `Expected CRT / Win32 / middleware · ?Dispatch@AsyncTaskGroup@@QAEXXZ` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearDefaultAllocator_Dtor@@YIXPAVGearDefaultAllocator@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearFileOwnerA_Dtor@@YIXPAVGearFileOwnerA@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearObject004010D0_Dtor@@YIXPAVGearObject004010D0@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearObject00401130_Dtor@@YIXPAVGearObject00401130@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearObject004012E0_Dtor@@YIXPAVGearObject004012E0@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearObject00401360_Dtor@@YIXPAVGearObject00401360@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?Gear_GearThreadDerived_Dtor@@YIXPAVGearThreadDerived@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?mg_OrbitClient_ExecuteAction@@YIXPAVDirectoryDeleter@@@Z` · absent → present
+- `Expected CRT / Win32 / middleware · ?mg_OrbitClient_GetSingleton@@YAPAVOnlineSessionService@@XZ` · absent → present
+- `Expected CRT / Win32 / middleware · ?mg_OrbitClient_GetSingleton@@YGPAVDirectoryDeleter@@PB_W@Z` · absent → present
+- `Synthetic · ?VaListHelper_ConsumeThis@@YIXPAD@Z` · absent → present
 
 ## Native bands
 
@@ -106,17 +161,17 @@ measured · `7ca2b59f`
 | TU-02 | Native AI, Pathfinder & Behaviour Trees | 237 / 1,154 | 917 | 20.54% | 18,666 / 405,797 | 387,131 | 4.60% | 78.8 |
 | TU-03 | Resource & Spool Chunk Providers | 222 / 576 | 354 | 38.54% | 17,395 / 97,951 | 80,556 | 17.76% | 78.4 |
 | TU-04 | GameNetwork Bridge (Kiev Game Layer) | 251 / 1,997 | 1,746 | 12.57% | 17,376 / 313,797 | 296,421 | 5.54% | 69.2 |
-| TU-05 | ProfileManager & Save Serialization | 186 / 304 | 118 | 61.18% | 19,086 / 64,342 | 45,256 | 29.66% | 102.6 |
+| TU-05 | ProfileManager & Save Serialization | 205 / 304 | 99 | 67.43% | 19,839 / 64,342 | 44,503 | 30.83% | 96.8 |
 | TU-06 | ParticleSystem, Explosions & Terrain Markers | 190 / 246 | 56 | 77.24% | 8,693 / 103,140 | 94,447 | 8.43% | 45.8 |
 | TU-07 | Simulation 120 Hz Core, Audio Bridge & Characters | 201 / 758 | 557 | 26.52% | 20,796 / 137,147 | 116,351 | 15.16% | 103.5 |
 | TU-08 | Cockpit, Occupant Pose & In-Car Animation | 89 / 334 | 245 | 26.65% | 7,918 / 112,078 | 104,160 | 7.06% | 89.0 |
-| TU-09 | World Streaming, PropSystem, FrameUpdate & Spooler | 300 / 732 | 432 | 40.98% | 20,070 / 143,417 | 123,347 | 13.99% | 66.9 |
+| TU-09 | World Streaming, PropSystem, FrameUpdate & Spooler | 321 / 732 | 411 | 43.85% | 21,024 / 143,417 | 122,393 | 14.66% | 65.5 |
 | TU-10 | Camera System, Transitions & Shift Render Config | 182 / 702 | 520 | 25.93% | 12,728 / 183,184 | 170,456 | 6.95% | 69.9 |
 | TU-11 | Lua Script Host & Engine Bridge | 47 / 50 | 3 | 94.00% | 4,398 / 17,283 | 12,885 | 25.45% | 93.6 |
 | TU-13 | Lua Reflection Registrar & API Wrappers | 223 / 1,263 | 1,040 | 17.66% | 28,119 / 207,242 | 179,123 | 13.57% | 126.1 |
-| TU-14 | ActiveVehicles, World LOD & Shift Renderer | 101 / 612 | 511 | 16.50% | 8,681 / 196,158 | 187,477 | 4.43% | 86.0 |
+| TU-14 | ActiveVehicles, World LOD & Shift Renderer | 120 / 612 | 492 | 19.61% | 9,298 / 196,158 | 186,860 | 4.74% | 77.5 |
 | TU-15 | Frontend UI, HUD, Garage/Shop & MmDk Bridge | 539 / 1,342 | 803 | 40.16% | 35,302 / 276,682 | 241,380 | 12.76% | 65.5 |
-| TU-16 | OneShotSound, Speech & CommentaryManager | 235 / 315 | 80 | 74.60% | 20,632 / 50,185 | 29,553 | 41.11% | 87.8 |
+| TU-16 | OneShotSound, Speech & CommentaryManager | 237 / 315 | 78 | 75.24% | 20,756 / 50,185 | 29,429 | 41.36% | 87.6 |
 | TU-17 | Native Replay Engine (Stream v0x25) | 247 / 533 | 286 | 46.34% | 21,408 / 108,045 | 86,637 | 19.81% | 86.7 |
 | TU-18 | MinimapManager, PIP & Civilian Traffic | 242 / 350 | 108 | 69.14% | 19,519 / 131,455 | 111,936 | 14.85% | 80.7 |
 | TU-19 | ScoringSystem, PlayerGamePlay & Pause/SimTime | 232 / 419 | 187 | 55.37% | 20,827 / 81,422 | 60,595 | 25.58% | 89.8 |
@@ -124,12 +179,12 @@ measured · `7ca2b59f`
 | TU-21 | Shift / Zap Core Subsystem | 322 / 383 | 61 | 84.07% | 24,754 / 99,640 | 74,886 | 24.84% | 76.9 |
 | TU-22 | CityLock, RouteArrows, OnlineRace & RadiusCallbacks | 201 / 505 | 304 | 39.80% | 13,965 / 106,266 | 92,301 | 13.14% | 69.5 |
 | TU-23 | Felony / Chase / Getaway & World Markers | 315 / 684 | 369 | 46.05% | 23,146 / 162,441 | 139,295 | 14.25% | 73.5 |
-| TU-24 | CutsceneDirector, PartyBus UI & EvidenceBoard | 231 / 704 | 473 | 32.81% | 17,430 / 124,444 | 107,014 | 14.01% | 75.5 |
-| TU-25 | Audio/Bink/Input Managers & MainLoop FrameScheduler | 214 / 544 | 330 | 39.34% | 12,984 / 76,215 | 63,231 | 17.04% | 60.7 |
-| TU-26 | ClassFactory, InputActionMap & Vehicle Physics Core | 291 / 950 | 659 | 30.63% | 24,450 / 338,298 | 313,848 | 7.23% | 84.0 |
-| TU-27 | VehicleManager, GameVehicle Core & VehicleSwapMgr | 357 / 770 | 413 | 46.36% | 21,906 / 169,355 | 147,449 | 12.94% | 61.4 |
-| TU-28 | Archive/Chunk Streamer, Demo, Atlas & Utilities | 213 / 531 | 318 | 40.11% | 15,478 / 174,574 | 159,096 | 8.87% | 72.7 |
-| TU-35 | Low-Level D3D9 Renderer & Graphics Resource Pools | 248 / 755 | 507 | 32.85% | 22,699 / 144,044 | 121,345 | 15.76% | 91.5 |
+| TU-24 | CutsceneDirector, PartyBus UI & EvidenceBoard | 238 / 704 | 466 | 33.81% | 17,722 / 124,444 | 106,722 | 14.24% | 74.5 |
+| TU-25 | Audio/Bink/Input Managers & MainLoop FrameScheduler | 227 / 544 | 317 | 41.73% | 13,724 / 76,215 | 62,491 | 18.01% | 60.5 |
+| TU-26 | ClassFactory, InputActionMap & Vehicle Physics Core | 320 / 950 | 630 | 33.68% | 26,520 / 338,298 | 311,778 | 7.84% | 82.9 |
+| TU-27 | VehicleManager, GameVehicle Core & VehicleSwapMgr | 400 / 770 | 370 | 51.95% | 23,438 / 169,355 | 145,917 | 13.84% | 58.6 |
+| TU-28 | Archive/Chunk Streamer, Demo, Atlas & Utilities | 250 / 531 | 281 | 47.08% | 18,429 / 174,574 | 156,145 | 10.56% | 73.7 |
+| TU-35 | Low-Level D3D9 Renderer & Graphics Resource Pools | 269 / 755 | 486 | 35.63% | 23,256 / 144,044 | 120,788 | 16.15% | 86.5 |
 
 ## Estimated remaining difficulty by native subsystem
 
@@ -141,17 +196,17 @@ Heuristic points = (remaining functions + remaining bytes / 256) × (1 + mean re
 | TU-02 | Native AI, Pathfinder & Behaviour Trees | 917 | 387,131 | 422.17 | 187 | 4,806.26 |
 | TU-03 | Resource & Spool Chunk Providers | 354 | 80,556 | 227.56 | 31 | 1,027.86 |
 | TU-04 | GameNetwork Bridge (Kiev Game Layer) | 1,746 | 296,421 | 169.77 | 82 | 4,030.78 |
-| TU-05 | ProfileManager & Save Serialization | 118 | 45,256 | 383.53 | 21 | 557.59 |
+| TU-05 | ProfileManager & Save Serialization | 99 | 44,503 | 449.53 | 21 | 554.39 |
 | TU-06 | ParticleSystem, Explosions & Terrain Markers | 56 | 94,447 | 1686.55 | 52 | 1,928.69 |
 | TU-07 | Simulation 120 Hz Core, Audio Bridge & Characters | 557 | 116,351 | 208.89 | 38 | 1,500.17 |
 | TU-08 | Cockpit, Occupant Pose & In-Car Animation | 245 | 104,160 | 425.14 | 54 | 1,301.16 |
-| TU-09 | World Streaming, PropSystem, FrameUpdate & Spooler | 432 | 123,347 | 285.53 | 59 | 1,541.43 |
+| TU-09 | World Streaming, PropSystem, FrameUpdate & Spooler | 411 | 122,393 | 297.79 | 59 | 1,524.22 |
 | TU-10 | Camera System, Transitions & Shift Render Config | 520 | 170,456 | 327.80 | 95 | 2,135.06 |
 | TU-11 | Lua Script Host & Engine Bridge | 3 | 12,885 | 4295.00 | 3 | 506.72 |
 | TU-13 | Lua Reflection Registrar & API Wrappers | 1,040 | 179,123 | 172.23 | 43 | 2,410.92 |
-| TU-14 | ActiveVehicles, World LOD & Shift Renderer | 511 | 187,477 | 366.88 | 78 | 2,290.26 |
+| TU-14 | ActiveVehicles, World LOD & Shift Renderer | 492 | 186,860 | 379.80 | 78 | 2,284.33 |
 | TU-15 | Frontend UI, HUD, Garage/Shop & MmDk Bridge | 803 | 241,380 | 300.60 | 120 | 3,010.91 |
-| TU-16 | OneShotSound, Speech & CommentaryManager | 80 | 29,553 | 369.41 | 17 | 370.45 |
+| TU-16 | OneShotSound, Speech & CommentaryManager | 78 | 29,429 | 377.29 | 17 | 369.15 |
 | TU-17 | Native Replay Engine (Stream v0x25) | 286 | 86,637 | 302.93 | 43 | 1,079.87 |
 | TU-18 | MinimapManager, PIP & Civilian Traffic | 108 | 111,936 | 1036.44 | 66 | 1,781.00 |
 | TU-19 | ScoringSystem, PlayerGamePlay & Pause/SimTime | 187 | 60,595 | 324.04 | 29 | 749.85 |
@@ -159,12 +214,12 @@ Heuristic points = (remaining functions + remaining bytes / 256) × (1 + mean re
 | TU-21 | Shift / Zap Core Subsystem | 61 | 74,886 | 1227.64 | 54 | 1,309.18 |
 | TU-22 | CityLock, RouteArrows, OnlineRace & RadiusCallbacks | 304 | 92,301 | 303.62 | 52 | 1,162.64 |
 | TU-23 | Felony / Chase / Getaway & World Markers | 369 | 139,295 | 377.49 | 66 | 1,718.36 |
-| TU-24 | CutsceneDirector, PartyBus UI & EvidenceBoard | 473 | 107,014 | 226.25 | 50 | 1,384.75 |
-| TU-25 | Audio/Bink/Input Managers & MainLoop FrameScheduler | 330 | 63,231 | 191.61 | 31 | 854.93 |
-| TU-26 | ClassFactory, InputActionMap & Vehicle Physics Core | 659 | 313,848 | 476.25 | 148 | 3,934.32 |
-| TU-27 | VehicleManager, GameVehicle Core & VehicleSwapMgr | 413 | 147,449 | 357.02 | 65 | 1,808.59 |
-| TU-28 | Archive/Chunk Streamer, Demo, Atlas & Utilities | 318 | 159,096 | 500.30 | 85 | 2,027.47 |
-| TU-35 | Low-Level D3D9 Renderer & Graphics Resource Pools | 507 | 121,345 | 239.34 | 60 | 1,559.58 |
+| TU-24 | CutsceneDirector, PartyBus UI & EvidenceBoard | 466 | 106,722 | 229.02 | 50 | 1,377.80 |
+| TU-25 | Audio/Bink/Input Managers & MainLoop FrameScheduler | 317 | 62,491 | 197.13 | 31 | 839.14 |
+| TU-26 | ClassFactory, InputActionMap & Vehicle Physics Core | 630 | 311,778 | 494.89 | 148 | 3,930.00 |
+| TU-27 | VehicleManager, GameVehicle Core & VehicleSwapMgr | 370 | 145,917 | 394.37 | 65 | 1,794.02 |
+| TU-28 | Archive/Chunk Streamer, Demo, Atlas & Utilities | 281 | 156,145 | 555.68 | 85 | 2,027.88 |
+| TU-35 | Low-Level D3D9 Renderer & Graphics Resource Pools | 486 | 120,788 | 248.53 | 60 | 1,542.78 |
 
 ## Largest matches and next clusters
 
@@ -176,17 +231,17 @@ Candidate windows span 4 KiB and exclude tracked VAs. Indexed windows rank by th
 | TU-02 | `Mat4_FromQuatAndTranslation` (1345 B)<br>`AIVehicleObstacleBuffer_SetCorridorClipPlanes` (323 B)<br>`Mat4_TransposeUpper3x3` (280 B) | `0x00468080–0x00468FE0` · 39 funcs · `AIBTSequence_GetName`<br>`0x00469000–0x00469F80` · 28 funcs · `ActiveLifeBehaviour_OnComplete` |
 | TU-03 | `ImaAdpcm_DecodeBlock` (420 B)<br>`ImaAdpcm_DecodeBlock_00489D10` (357 B)<br>`PropLuaWatchManager_RemoveWatchByCallbackAndHandle` (244 B) | `0x00493120–0x00493FF0` · 40 funcs · `NetVehicleHistoryMap_EqualRange`<br>`0x004951E0–0x00495FE0` · 24 funcs · `SpolProvider_Create` |
 | TU-04 | `ImaAdpcm_DecodeStreamChunk` (420 B)<br>`ImaAdpcm_DecodeBuffer` (357 B)<br>`OnlineError_GetBodyStringId` (300 B) | `0x004AE000–0x004AEDF0` · 50 funcs · `HermesVectorU32_PushBackThunk`<br>`0x004EC080–0x004ECE90` · 45 funcs · `OnlinePlayerManagerBase_Construct` |
-| TU-05 | `InputControlSet_RemapKeyGlyph_French` (322 B)<br>`InputControlSet_LocalizeKeyEntry` (308 B)<br>`ProfileStats_SubBlock1298_Init` (290 B) | `0x0050A020–0x0050AF30` · 16 funcs · `ProfileStatistics_GetGameCompletionPercent`<br>`0x00509160–0x00509E20` · 12 funcs · `ProfileStats_SubBlock0A9C_Init` |
+| TU-05 | `InputControlSet_RemapKeyGlyph_French` (322 B)<br>`InputControlSet_LocalizeKeyEntry` (308 B)<br>`ProfileStats_SubBlock1298_Init` (290 B) | `0x005001B0–0x00500C10` · 11 funcs · `thunk_PlayerGamePlayMgr_ReservePartyTeamSlots`<br>`0x00509160–0x00509C60` · 9 funcs · `ProfileStats_SubBlock0A9C_Init` |
 | TU-06 | `Mat4_SetTransposedScalars` (304 B)<br>`ParticleRibbonPool_FreeSlot` (238 B)<br>`VehicleExplosionManager_UpdateLights` (220 B) | `0x00530000–0x00530F50` · 17 funcs · `SkidmarkPriorityPair_QuickSelect`<br>`0x0051E230–0x0051EF90` · 13 funcs · `thunk_BlastCloudManager_Tick120Hz` |
 | TU-07 | `ImaAdpcm_DecodeStream_TU1` (420 B)<br>`ImaAdpcm_DecodeStream_TU2` (420 B)<br>`ImaAdpcm_DecodeStream_TU3` (420 B) | `0x0053D190–0x0053DFF0` · 30 funcs · `Sound_EnterAudioState`<br>`0x0053E020–0x0053EFC0` · 27 funcs · `SoundPreviewService_QueueMissionBank` |
 | TU-08 | `DroppedAccessory_BuildRenderBounds` (335 B)<br>`Pedestrian_UpdateBounds` (305 B)<br>`VehicleOccupant_AddImpactForce` (211 B) | `0x00571010–0x00571FB0` · 36 funcs · `VehicleOccupantUpdateChannel_PrepareActiveSlice`<br>`0x00570380–0x00570F60` · 19 funcs · `CharSchedPool5C_Alloc` |
-| TU-09 | `BallisticPropFragment_Init` (326 B)<br>`ShiftSectorVisibility_DecodeRleNibbleCount` (255 B)<br>`PropSystem_FindRuntimePropsFiltered` (240 B) | `0x00599070–0x00599FC0` · 25 funcs · `AsyncSpoolJobManager_CancelAndRecycleJob`<br>`0x0059E030–0x0059EE00` · 25 funcs · `SpoolRefCountMap_Erase` |
+| TU-09 | `BallisticPropFragment_Init` (326 B)<br>`ShiftSectorVisibility_DecodeRleNibbleCount` (255 B)<br>`PropSystem_FindRuntimePropsFiltered` (240 B) | `0x0059E030–0x0059EE00` · 25 funcs · `SpoolRefCountMap_Erase`<br>`0x00599070–0x00599FC0` · 23 funcs · `AsyncSpoolJobManager_CancelAndRecycleJob` |
 | TU-10 | `Vec4HistoryBuffer5_ComputeMeanDelta` (423 B)<br>`ImaAdpcm_DecodeStreamAndSmooth` (420 B)<br>`ImaAdpcm_DecodeChunkAndSmooth_Alt` (420 B) | `0x005DF030–0x005DFFF0` · 28 funcs · `PostProcessOverrideMap_AllocNode`<br>`0x005C6030–0x005C6F50` · 25 funcs · `ICamFlyToState_Reset` |
 | TU-11 | `Lua_GetMatrixFieldFromStackKey` (217 B)<br>`Lua_GetMatrixFieldTransposedFromStackKey` (217 B)<br>`Lua_SetMatrixAtIndex` (204 B) | `0x005E47A0–0x005E4C70` · 2 funcs · `CallLuaFunction`<br>`0x005E69C0–0x005E69C0` · 1 funcs · `Lua_UnregisterAllLibraries` |
 | TU-13 | `ImaAdpcm_Commentary_DecodeChunk` (420 B)<br>`ImaAdpcm_Music_DecodeChunk` (420 B)<br>`ImaAdpcm_OneShotSound_DecodeChunk` (420 B) | `0x00620040–0x00620FB0` · 34 funcs · `LuaWrap_particleSystem_Get_particleSizeVariance`<br>`0x00621030–0x00621FA0` · 34 funcs · `LuaWrap_particleSystem_Get_restLength` |
-| TU-14 | `Box3_GetFaceCornerIndices` (280 B)<br>`ShiftHierarchy_SkipSubtreeVisibilityBits` (227 B)<br>`ShadowPolyhedron_Copy6Planes` (221 B) | `0x0068D0B0–0x0068DFC0` · 26 funcs · `ActiveVehicles_OnRemoteVehiclesReceived`<br>`0x006B6000–0x006B6F80` · 22 funcs · `SectorCallbackPalette_Reset` |
+| TU-14 | `Box3_GetFaceCornerIndices` (280 B)<br>`ShiftHierarchy_SkipSubtreeVisibilityBits` (227 B)<br>`ShadowPolyhedron_Copy6Planes` (221 B) | `0x006B6000–0x006B6F80` · 20 funcs · `SectorCallbackPalette_Reset`<br>`0x0068D0B0–0x0068DFC0` · 19 funcs · `ActiveVehicles_OnRemoteVehiclesReceived` |
 | TU-15 | `ImaAdpcm_DecodeStreamChunk_00708AF0` (420 B)<br>`MultiplayerHUD_ResetState` (413 B)<br>`ImaAdpcm_DecodeBuffer_00708980` (357 B) | `0x0071A150–0x0071AAE0` · 22 funcs · `InputActionMap_IsActionJustPressed`<br>`0x006FA070–0x006FAFC0` · 23 funcs · `OnlineTutorialsScreen_SetHeaderIcon` |
-| TU-16 | `CommentaryManager_Ctor` (889 B)<br>`UiQuad_Transform2DVertices` (557 B)<br>`ReplayAudio_DecodeImaAdpcmStream_TuA` (420 B) | `0x007361A0–0x00736F40` · 27 funcs · `CommentaryManager_ScalarDeletingDtor`<br>`0x00737080–0x00737FA0` · 8 funcs · `Comdat_GetFloatAtOffset04` |
+| TU-16 | `CommentaryManager_Ctor` (889 B)<br>`UiQuad_Transform2DVertices` (557 B)<br>`ReplayAudio_DecodeImaAdpcmStream_TuA` (420 B) | `0x007361A0–0x00736F40` · 27 funcs · `CommentaryManager_ScalarDeletingDtor`<br>`0x00737080–0x00737FA0` · 6 funcs · `Comdat_GetFloatAtOffset04` |
 | TU-17 | `ReplayAudio_DecodeImaAdpcmStream` (420 B)<br>`ReplayDirectorTrack_SerializeCustomShots` (374 B)<br>`ReplayAudio_DecodeImaAdpcmBlock` (357 B) | `0x00753130–0x00753FC0` · 19 funcs · `ReplayPropEventClient_RecordAttachRuntimeProp`<br>`0x00751020–0x00751FF0` · 19 funcs · `ReplayMultiplayerClient_RecordPlayerVehicleChange` |
 | TU-18 | `TrafficVehiclePool_InitDirtDamageTable` (816 B)<br>`Audio_DecodeImaAdpcmStream` (420 B)<br>`Audio_DecodeImaAdpcmBlock` (357 B) | `0x0077A530–0x0077ADA0` · 11 funcs · `TrafficVehiclePool_Reset`<br>`0x0077B2E0–0x0077BF40` · 14 funcs · `TrafficVehiclePool_ClearAll` |
 | TU-19 | `ImaAdpcm_DecodeBlock_TU1` (420 B)<br>`ImaAdpcm_DecodeBlock_TU2_0078EC80` (420 B)<br>`ImaAdpcm_DecodeBlock_TU3_0078F9D0` (420 B) | `0x0078B1C0–0x0078BFC0` · 21 funcs · `OvertakingVehicleList_PushBack`<br>`0x007870E0–0x00787DC0` · 16 funcs · `OnlinePlayerManagerBase_ScalarDeletingDestructor_007870E0` |
@@ -194,12 +249,12 @@ Candidate windows span 4 KiB and exclude tracked VAs. Indexed windows rank by th
 | TU-21 | `ZapSpawn_ComputeClosestApproachDistSq` (525 B)<br>`ImaAdpcm_DecodeStream_TU21` (420 B)<br>`LineSegmentQuery_Init` (380 B) | `0x007C12E0–0x007C1F40` · 5 funcs · `PlayerZapTransition_CreateSimpleEnterLevel0Task`<br>`0x007B0090–0x007B09C0` · 4 funcs · `ZapAutoPilot_ResolveDirectionToTargetVehicle` |
 | TU-22 | `GameplayTracking_InitEventNameMap` (839 B)<br>`Audio_DecodeImaAdpcmStream_tu22` (420 B)<br>`Audio_DecodeImaAdpcmBlock_tu22` (357 B) | `0x007E43D0–0x007E4FD0` · 16 funcs · `VehicleTransformTrail_CopyFrom`<br>`0x007DE220–0x007DEE40` · 17 funcs · `OnlineRaceManager_GetCheckpointList` |
 | TU-23 | `MinimapMarker_CopyConstruct` (593 B)<br>`WorldMarker_ConstructAtPos` (578 B)<br>`TargetMarker_ConstructAtPos` (558 B) | `0x007F6070–0x007F6C40` · 20 funcs · `DrivingInAnAlleyTracker_GetScore`<br>`0x00806090–0x00806F10` · 19 funcs · `FelonyGetawayManager_UpdateAreaAndHud` |
-| TU-24 | `ImaAdpcm_DecodeStreamChunk_00826EA0` (420 B)<br>`ImaAdpcm_DecodeBlock_00826D30` (357 B)<br>`IconEntry_MedianOfThree` (276 B) | `0x00831170–0x00831F30` · 32 funcs · `CutsceneCoronaTrack_ScalarDeletingDtor`<br>`0x00835080–0x00835FA0` · 27 funcs · `OnlineSimpleConfirmDialogClient_Ctor` |
-| TU-25 | `LzDict12_DecompressChunk` (481 B)<br>`ImaAdpcm_DecodeStream_TU25` (420 B)<br>`ByteSwap_StructByFormat` (373 B) | `0x0084E010–0x0084EFF0` · 33 funcs · `WwiseFileLayer_InitHook_Noop`<br>`0x0085A190–0x0085AF90` · 32 funcs · `FilePaths_SetRootDir` |
-| TU-26 | `VehicleCollisionConfigMgr_SetPrimaryRoleMultipliers` (566 B)<br>`VehicleDeformablePart_GetHingeAngleLimits` (525 B)<br>`VehicleDeformablePart_GetHingePhysicsParams` (498 B) | `0x008620A0–0x00862F90` · 26 funcs · `InputAxisBinding_InitSteering`<br>`0x0086A070–0x0086AD70` · 25 funcs · `ObjectPool_Create` |
-| TU-27 | `DynamicVehicleTrajectoryInput_Reset` (442 B)<br>`GameVehicle_BuildRenderBoundingBoxMatrix` (424 B)<br>`ImaAdpcm_DecodeStreamChunk_TU27` (420 B) | `0x008CE040–0x008CEF70` · 27 funcs · `GameVehicle_EndClosePanelsForSimDemotion`<br>`0x008E5560–0x008E5FC0` · 24 funcs · `VehicleSystem_lights_LightPattern` |
-| TU-28 | `VehicleTrajectoryBuffer_ComputeLinearAccelAtIndex` (656 B)<br>`ZLib_TreesGenBitlen` (531 B)<br>`ZLib_LongestMatch` (344 B) | `0x008FB080–0x008FBF30` · 19 funcs · `FileLayer_WaitWhileBusy`<br>`0x00909030–0x00909F40` · 18 funcs · `RoadSegment_GetLateralOffsetAtDistance_00909160` |
-| TU-35 | `Quat_PackSmallestThree32` (460 B)<br>`DDS_CalcTotalFileSize` (440 B)<br>`FastMath_Exp` (352 B) | `0x00BB8070–0x00BB8F90` · 27 funcs · `GpuQueryTracker_Construct`<br>`0x00BAF020–0x00BAFEB0` · 27 funcs · `FrameArena_SetOverride` |
+| TU-24 | `ImaAdpcm_DecodeStreamChunk_00826EA0` (420 B)<br>`ImaAdpcm_DecodeBlock_00826D30` (357 B)<br>`IconEntry_MedianOfThree` (276 B) | `0x00831170–0x00831F30` · 31 funcs · `CutsceneCoronaTrack_ScalarDeletingDtor`<br>`0x00835080–0x00835FA0` · 27 funcs · `OnlineSimpleConfirmDialogClient_Ctor` |
+| TU-25 | `LzDict12_DecompressChunk` (481 B)<br>`ImaAdpcm_DecodeStream_TU25` (420 B)<br>`ByteSwap_StructByFormat` (373 B) | `0x0084E010–0x0084EFF0` · 33 funcs · `WwiseFileLayer_InitHook_Noop`<br>`0x0085A190–0x0085AF90` · 31 funcs · `FilePaths_SetRootDir` |
+| TU-26 | `VehicleCollisionConfigMgr_SetPrimaryRoleMultipliers` (566 B)<br>`VehicleDeformablePart_GetHingeAngleLimits` (525 B)<br>`VehicleDeformablePart_GetHingePhysicsParams` (498 B) | `0x008671B0–0x00867EF0` · 24 funcs · `QuadBatchRenderer128_Construct`<br>`0x008610F0–0x00861FB0` · 19 funcs · `AnimGraph_Update` |
+| TU-27 | `DynamicVehicleTrajectoryInput_Reset` (442 B)<br>`GameVehicle_BuildRenderBoundingBoxMatrix` (424 B)<br>`ImaAdpcm_DecodeStreamChunk_TU27` (420 B) | `0x008E5560–0x008E5FC0` · 24 funcs · `VehicleSystem_lights_LightPattern`<br>`0x008CE060–0x008CEF70` · 18 funcs · `GameVehicle_AdjustSimBudgetDistanceSq` |
+| TU-28 | `VehicleTrajectoryBuffer_ComputeLinearAccelAtIndex` (656 B)<br>`ZLib_TreesGenBitlen` (531 B)<br>`ZLib_LongestMatch` (344 B) | `0x00909030–0x00909F40` · 18 funcs · `RoadSegment_GetLateralOffsetAtDistance_00909160`<br>`0x008F9090–0x008F9F50` · 15 funcs · `Pair8_MakeHeapPred` |
+| TU-35 | `Quat_PackSmallestThree32` (460 B)<br>`DDS_CalcTotalFileSize` (440 B)<br>`FastMath_Exp` (352 B) | `0x00BAF020–0x00BAFEB0` · 27 funcs · `FrameArena_SetOverride`<br>`0x00BB5080–0x00BB5FD0` · 26 funcs · `ResourceObjectPoolOwner_Shutdown` |
 
 ## Subsystems and translation units
 
@@ -237,24 +292,26 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | **cockpit** | 78 | 6,932 | 18 | 0 | 0 | 0 |  |
 | `cockpit_occupant.cpp` | 63 | 6,552 | 17 | 0 | 0 | 0 | [49](../docs/REMATCH.md#L49), [168](../docs/REMATCH.md#L168), [170](../docs/REMATCH.md#L170), [422](../docs/REMATCH.md#L422), [433](../docs/REMATCH.md#L433), [587](../docs/REMATCH.md#L587), [717](../docs/REMATCH.md#L717), [748](../docs/REMATCH.md#L748), [761](../docs/REMATCH.md#L761), [833](../docs/REMATCH.md#L833), [841](../docs/REMATCH.md#L841) |
 | `pedestrian_accessories.cpp` | 15 | 380 | 1 | 0 | 0 | 0 | [183](../docs/REMATCH.md#L183), [494](../docs/REMATCH.md#L494), [612](../docs/REMATCH.md#L612), [841](../docs/REMATCH.md#L841) |
-| **common** | 309 | 24,095 | 29 | 4 | 2 | 11 |  |
-| `chunk_rng_str_leaves.cpp` | 15 | 882 | 1 | 1 | 0 | 0 | [348](../docs/REMATCH.md#L348), [531](../docs/REMATCH.md#L531) |
+| **common** | 335 | 25,803 | 29 | 4 | 2 | 12 |  |
+| `chunk_rng_str_leaves.cpp` | 18 | 1,059 | 1 | 1 | 0 | 0 | [348](../docs/REMATCH.md#L348), [531](../docs/REMATCH.md#L531) |
 | `chunk_str_math_leaves.cpp` | 34 | 2,686 | 4 | 2 | 2 | 0 | [338](../docs/REMATCH.md#L338), [481](../docs/REMATCH.md#L481), [554](../docs/REMATCH.md#L554), [676](../docs/REMATCH.md#L676), [693](../docs/REMATCH.md#L693), [784](../docs/REMATCH.md#L784), [842](../docs/REMATCH.md#L842) |
 | `core_flow_cutscene_leaves.cpp` | 43 | 3,382 | 8 | 0 | 0 | 0 | [349](../docs/REMATCH.md#L349), [522](../docs/REMATCH.md#L522), [555](../docs/REMATCH.md#L555), [588](../docs/REMATCH.md#L588), [613](../docs/REMATCH.md#L613), [642](../docs/REMATCH.md#L642), [647](../docs/REMATCH.md#L647), [659](../docs/REMATCH.md#L659) |
 | `core_math_1hop.cpp` | 4 | 439 | 1 | 0 | 0 | 0 | [364](../docs/REMATCH.md#L364), [462](../docs/REMATCH.md#L462) |
 | `core_math_band_leaves.cpp` | 36 | 3,218 | 0 | 0 | 0 | 0 | [365](../docs/REMATCH.md#L365) |
 | `core_math_leaves.cpp` | 20 | 3,972 | 0 | 0 | 0 | 0 | [327](../docs/REMATCH.md#L327), [392](../docs/REMATCH.md#L392), [420](../docs/REMATCH.md#L420), [532](../docs/REMATCH.md#L532), [677](../docs/REMATCH.md#L677), [708](../docs/REMATCH.md#L708), [733](../docs/REMATCH.md#L733) |
 | `core_utils_leaves.cpp` | 48 | 2,172 | 6 | 1 | 0 | 0 | [339](../docs/REMATCH.md#L339), [471](../docs/REMATCH.md#L471), [533](../docs/REMATCH.md#L533), [606](../docs/REMATCH.md#L606), [614](../docs/REMATCH.md#L614), [757](../docs/REMATCH.md#L757), [791](../docs/REMATCH.md#L791) |
+| `input_factory_leaves.cpp` | 22 | 1,453 | 0 | 0 | 0 | 0 | [855](../docs/REMATCH.md#L855) |
 | `lua_cb_race_infra_leaves.cpp` | 34 | 1,757 | 3 | 0 | 0 | 0 | [350](../docs/REMATCH.md#L350), [437](../docs/REMATCH.md#L437), [439](../docs/REMATCH.md#L439), [472](../docs/REMATCH.md#L472), [523](../docs/REMATCH.md#L523), [820](../docs/REMATCH.md#L820) |
 | `mat4_identity_leaf.cpp` | 1 | 115 | 0 | 0 | 0 | 0 | [366](../docs/REMATCH.md#L366) |
 | `misc_high_fanin_leaves.cpp` | 27 | 2,061 | 3 | 0 | 0 | 0 | [351](../docs/REMATCH.md#L351), [406](../docs/REMATCH.md#L406), [445](../docs/REMATCH.md#L445), [464](../docs/REMATCH.md#L464), [485](../docs/REMATCH.md#L485), [821](../docs/REMATCH.md#L821) |
 | `non_icf_stubs_leaves.cpp` | 15 | 40 | 1 | 0 | 0 | 0 | [470](../docs/REMATCH.md#L470), [473](../docs/REMATCH.md#L473), [785](../docs/REMATCH.md#L785) |
 | `vcall_two_hop_leaves.cpp` | 14 | 517 | 1 | 0 | 0 | 0 | [367](../docs/REMATCH.md#L367), [443](../docs/REMATCH.md#L443), [596](../docs/REMATCH.md#L596) |
-| `zlib_core_leaves.cpp` | 18 | 2,854 | 1 | 0 | 0 | 11 | [340](../docs/REMATCH.md#L340), [524](../docs/REMATCH.md#L524) |
-| **core** | 230 | 12,532 | 34 | 0 | 1 | 13 |  |
+| `zlib_core_leaves.cpp` | 19 | 2,932 | 1 | 0 | 0 | 12 | [340](../docs/REMATCH.md#L340), [524](../docs/REMATCH.md#L524), [853](../docs/REMATCH.md#L853) |
+| **core** | 243 | 13,272 | 34 | 0 | 1 | 13 |  |
 | `calibration_core.cpp` | 11 | 761 | 0 | 0 | 0 | 0 | [285](../docs/REMATCH.md#L285), [678](../docs/REMATCH.md#L678), [749](../docs/REMATCH.md#L749) |
 | `core_input_scheduler_leaves.cpp` | 61 | 2,418 | 14 | 0 | 0 | 0 | [352](../docs/REMATCH.md#L352), [426](../docs/REMATCH.md#L426), [525](../docs/REMATCH.md#L525), [679](../docs/REMATCH.md#L679), [727](../docs/REMATCH.md#L727), [775](../docs/REMATCH.md#L775) |
 | `engine_service_trivial_dtors.cpp` | 13 | 17 | 0 | 0 | 0 | 0 | [421](../docs/REMATCH.md#L421) |
+| `file_layer_io.cpp` | 13 | 740 | 0 | 0 | 0 | 0 | [854](../docs/REMATCH.md#L854) |
 | `gear_core.cpp` | 71 | 2,924 | 6 | 0 | 0 | 11 | [59](../docs/REMATCH.md#L59), [109](../docs/REMATCH.md#L109), [410](../docs/REMATCH.md#L410), [462](../docs/REMATCH.md#L462), [567](../docs/REMATCH.md#L567), [607](../docs/REMATCH.md#L607), [627](../docs/REMATCH.md#L627), [636](../docs/REMATCH.md#L636), [680](../docs/REMATCH.md#L680), [762](../docs/REMATCH.md#L762), [804](../docs/REMATCH.md#L804) |
 | `vehicle_shadow_engine_slots.cpp` | 74 | 6,412 | 14 | 0 | 1 | 2 | [56](../docs/REMATCH.md#L56), [174](../docs/REMATCH.md#L174), [181](../docs/REMATCH.md#L181), [304](../docs/REMATCH.md#L304), [384](../docs/REMATCH.md#L384), [556](../docs/REMATCH.md#L556), [615](../docs/REMATCH.md#L615), [628](../docs/REMATCH.md#L628), [637](../docs/REMATCH.md#L637), [776](../docs/REMATCH.md#L776), [792](../docs/REMATCH.md#L792), [822](../docs/REMATCH.md#L822) |
 | **cutscene** | 165 | 13,037 | 18 | 1 | 5 | 14 |  |
@@ -272,53 +329,53 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `lua_race_atlas_modules.cpp` | 59 | 6,909 | 0 | 0 | 0 | 0 | [100](../docs/REMATCH.md#L100), [474](../docs/REMATCH.md#L474) |
 | `lua_spawn_routes_modules.cpp` | 48 | 5,208 | 0 | 0 | 3 | 0 | [89](../docs/REMATCH.md#L89) |
 | `lua_spool_props_modules.cpp` | 47 | 5,572 | 0 | 0 | 0 | 0 | [81](../docs/REMATCH.md#L81) |
-| **minimap** | 412 | 30,943 | 98 | 4 | 1 | 15 |  |
+| **minimap** | 430 | 32,125 | 98 | 4 | 1 | 15 |  |
 | `minimap_citylock_zap_small_leaves.cpp` | 19 | 1,090 | 0 | 0 | 0 | 0 | [354](../docs/REMATCH.md#L354), [475](../docs/REMATCH.md#L475) |
 | `minimap_marker_manager.cpp` | 100 | 10,142 | 12 | 2 | 0 | 0 | [326](../docs/REMATCH.md#L326), [735](../docs/REMATCH.md#L735) |
 | `minimap_mspace.cpp` | 81 | 4,104 | 36 | 1 | 0 | 2 | [61](../docs/REMATCH.md#L61), [148](../docs/REMATCH.md#L148), [244](../docs/REMATCH.md#L244), [482](../docs/REMATCH.md#L482), [780](../docs/REMATCH.md#L780), [806](../docs/REMATCH.md#L806), [844](../docs/REMATCH.md#L844) |
 | `pip_civilian_traffic.cpp` | 51 | 5,234 | 5 | 0 | 0 | 0 | [87](../docs/REMATCH.md#L87), [192](../docs/REMATCH.md#L192), [214](../docs/REMATCH.md#L214), [234](../docs/REMATCH.md#L234), [266](../docs/REMATCH.md#L266), [282](../docs/REMATCH.md#L282), [295](../docs/REMATCH.md#L295), [433](../docs/REMATCH.md#L433), [509](../docs/REMATCH.md#L509) |
 | `traffic_lane_movie.cpp` | 67 | 3,836 | 9 | 1 | 1 | 1 | [75](../docs/REMATCH.md#L75), [235](../docs/REMATCH.md#L235), [238](../docs/REMATCH.md#L238), [266](../docs/REMATCH.md#L266), [287](../docs/REMATCH.md#L287), [300](../docs/REMATCH.md#L300), [408](../docs/REMATCH.md#L408), [510](../docs/REMATCH.md#L510), [681](../docs/REMATCH.md#L681), [787](../docs/REMATCH.md#L787) |
-| `traffic_lane_reset.cpp` | 41 | 1,034 | 28 | 0 | 0 | 0 | [543](../docs/REMATCH.md#L543), [598](../docs/REMATCH.md#L598), [788](../docs/REMATCH.md#L788), [793](../docs/REMATCH.md#L793) |
-| `traffic_road_selector.cpp` | 53 | 5,503 | 8 | 0 | 0 | 12 | [95](../docs/REMATCH.md#L95), [206](../docs/REMATCH.md#L206), [231](../docs/REMATCH.md#L231), [236](../docs/REMATCH.md#L236), [250](../docs/REMATCH.md#L250), [253](../docs/REMATCH.md#L253), [259](../docs/REMATCH.md#L259), [261](../docs/REMATCH.md#L261), [282](../docs/REMATCH.md#L282), [599](../docs/REMATCH.md#L599), [794](../docs/REMATCH.md#L794), [835](../docs/REMATCH.md#L835) |
-| **network** | 379 | 26,062 | 34 | 8 | 3 | 11 |  |
+| `traffic_lane_reset.cpp` | 59 | 2,216 | 28 | 0 | 0 | 0 | [543](../docs/REMATCH.md#L543), [598](../docs/REMATCH.md#L598), [788](../docs/REMATCH.md#L788), [793](../docs/REMATCH.md#L793), [853](../docs/REMATCH.md#L853) |
+| `traffic_road_selector.cpp` | 53 | 5,503 | 8 | 0 | 0 | 12 | [95](../docs/REMATCH.md#L95), [206](../docs/REMATCH.md#L206), [231](../docs/REMATCH.md#L231), [236](../docs/REMATCH.md#L236), [250](../docs/REMATCH.md#L250), [253](../docs/REMATCH.md#L253), [259](../docs/REMATCH.md#L259), [261](../docs/REMATCH.md#L261), [282](../docs/REMATCH.md#L282), [599](../docs/REMATCH.md#L599), [794](../docs/REMATCH.md#L794), [835](../docs/REMATCH.md#L835), [853](../docs/REMATCH.md#L853) |
+| **network** | 394 | 26,638 | 34 | 8 | 3 | 11 |  |
 | `async_net_ui_replay_1hop.cpp` | 6 | 392 | 0 | 0 | 0 | 0 | [368](../docs/REMATCH.md#L368) |
 | `mood_loading_online_error.cpp` | 49 | 5,004 | 6 | 0 | 0 | 11 | [73](../docs/REMATCH.md#L73), [108](../docs/REMATCH.md#L108), [197](../docs/REMATCH.md#L197), [219](../docs/REMATCH.md#L219), [237](../docs/REMATCH.md#L237), [247](../docs/REMATCH.md#L247), [322](../docs/REMATCH.md#L322), [682](../docs/REMATCH.md#L682) |
 | `network_event_sno.cpp` | 59 | 5,001 | 3 | 3 | 0 | 0 | [57](../docs/REMATCH.md#L57), [160](../docs/REMATCH.md#L160), [608](../docs/REMATCH.md#L608), [616](../docs/REMATCH.md#L616), [629](../docs/REMATCH.md#L629) |
 | `network_small_leaves.cpp` | 66 | 2,052 | 2 | 0 | 0 | 0 | [355](../docs/REMATCH.md#L355), [500](../docs/REMATCH.md#L500), [541](../docs/REMATCH.md#L541), [544](../docs/REMATCH.md#L544), [617](../docs/REMATCH.md#L617) |
 | `online_session_base.cpp` | 63 | 3,750 | 1 | 2 | 2 | 0 | [99](../docs/REMATCH.md#L99), [260](../docs/REMATCH.md#L260), [269](../docs/REMATCH.md#L269), [281](../docs/REMATCH.md#L281), [320](../docs/REMATCH.md#L320), [465](../docs/REMATCH.md#L465), [542](../docs/REMATCH.md#L542), [618](../docs/REMATCH.md#L618), [731](../docs/REMATCH.md#L731) |
 | `orbit_string_online_access.cpp` | 49 | 4,712 | 13 | 1 | 1 | 0 | [86](../docs/REMATCH.md#L86), [130](../docs/REMATCH.md#L130), [152](../docs/REMATCH.md#L152), [163](../docs/REMATCH.md#L163), [186](../docs/REMATCH.md#L186), [313](../docs/REMATCH.md#L313), [320](../docs/REMATCH.md#L320) |
-| `party_bus_manager.cpp` | 28 | 892 | 5 | 0 | 0 | 0 | [393](../docs/REMATCH.md#L393), [486](../docs/REMATCH.md#L486), [534](../docs/REMATCH.md#L534) |
+| `party_bus_manager.cpp` | 35 | 1,184 | 5 | 0 | 0 | 0 | [393](../docs/REMATCH.md#L393), [486](../docs/REMATCH.md#L486), [534](../docs/REMATCH.md#L534) |
 | `sno_snv_managers.cpp` | 50 | 3,531 | 2 | 2 | 0 | 0 | [66](../docs/REMATCH.md#L66), [288](../docs/REMATCH.md#L288), [294](../docs/REMATCH.md#L294) |
-| `snv_mgr_leaves.cpp` | 5 | 651 | 2 | 0 | 0 | 0 | [369](../docs/REMATCH.md#L369) |
+| `snv_mgr_leaves.cpp` | 13 | 935 | 2 | 0 | 0 | 0 | [369](../docs/REMATCH.md#L369), [851](../docs/REMATCH.md#L851) |
 | `snv_vehicle.cpp` | 1 | 12 | 0 | 0 | 0 | 0 | [144](../docs/REMATCH.md#L144) |
 | `traffic_event_ids.cpp` | 3 | 65 | 0 | 0 | 0 | 0 | [143](../docs/REMATCH.md#L143) |
-| **profile** | 143 | 14,239 | 16 | 0 | 0 | 2 |  |
+| **profile** | 162 | 14,992 | 16 | 0 | 0 | 2 |  |
 | `input_control_sets.cpp` | 39 | 4,895 | 14 | 0 | 0 | 2 | [103](../docs/REMATCH.md#L103), [106](../docs/REMATCH.md#L106), [246](../docs/REMATCH.md#L246), [256](../docs/REMATCH.md#L256), [296](../docs/REMATCH.md#L296), [456](../docs/REMATCH.md#L456), [644](../docs/REMATCH.md#L644), [662](../docs/REMATCH.md#L662), [807](../docs/REMATCH.md#L807) |
 | `profile_device_task.cpp` | 1 | 43 | 0 | 0 | 0 | 0 | [394](../docs/REMATCH.md#L394) |
-| `profile_ext.cpp` | 49 | 5,000 | 1 | 0 | 0 | 0 | [35](../docs/REMATCH.md#L35), [38](../docs/REMATCH.md#L38), [151](../docs/REMATCH.md#L151), [187](../docs/REMATCH.md#L187), [200](../docs/REMATCH.md#L200), [203](../docs/REMATCH.md#L203), [208](../docs/REMATCH.md#L208), [209](../docs/REMATCH.md#L209), [228](../docs/REMATCH.md#L228), [299](../docs/REMATCH.md#L299), [452](../docs/REMATCH.md#L452), [501](../docs/REMATCH.md#L501), [694](../docs/REMATCH.md#L694), [845](../docs/REMATCH.md#L845) |
+| `profile_ext.cpp` | 68 | 5,753 | 1 | 0 | 0 | 0 | [35](../docs/REMATCH.md#L35), [38](../docs/REMATCH.md#L38), [151](../docs/REMATCH.md#L151), [187](../docs/REMATCH.md#L187), [200](../docs/REMATCH.md#L200), [203](../docs/REMATCH.md#L203), [208](../docs/REMATCH.md#L208), [209](../docs/REMATCH.md#L209), [228](../docs/REMATCH.md#L228), [299](../docs/REMATCH.md#L299), [452](../docs/REMATCH.md#L452), [501](../docs/REMATCH.md#L501), [694](../docs/REMATCH.md#L694), [845](../docs/REMATCH.md#L845), [851](../docs/REMATCH.md#L851) |
 | `profile_manager.cpp` | 48 | 3,891 | 1 | 0 | 0 | 0 | [239](../docs/REMATCH.md#L239), [285](../docs/REMATCH.md#L285), [476](../docs/REMATCH.md#L476), [630](../docs/REMATCH.md#L630), [663](../docs/REMATCH.md#L663), [736](../docs/REMATCH.md#L736) |
 | `profile_task_leaves.cpp` | 6 | 410 | 0 | 0 | 0 | 0 | [395](../docs/REMATCH.md#L395), [535](../docs/REMATCH.md#L535) |
-| **render** | 339 | 29,275 | 32 | 17 | 6 | 21 |  |
+| **render** | 371 | 30,165 | 32 | 17 | 6 | 24 |  |
 | `d3d9_primitive_type.cpp` | 1 | 76 | 1 | 0 | 0 | 0 | [409](../docs/REMATCH.md#L409) |
 | `d3d9_profiler.cpp` | 4 | 460 | 1 | 0 | 0 | 0 | [388](../docs/REMATCH.md#L388) |
-| `d3d9_recycle_pool_ops.cpp` | 4 | 878 | 2 | 0 | 0 | 0 | [397](../docs/REMATCH.md#L397) |
+| `d3d9_recycle_pool_ops.cpp` | 20 | 1,294 | 2 | 0 | 0 | 3 | [397](../docs/REMATCH.md#L397), [853](../docs/REMATCH.md#L853) |
 | `d3d9_state_and_display_modes.cpp` | 17 | 923 | 0 | 0 | 0 | 0 | [396](../docs/REMATCH.md#L396) |
-| `d3d9_texture_and_vertex_decl.cpp` | 5 | 1,022 | 0 | 0 | 0 | 0 | [398](../docs/REMATCH.md#L398) |
+| `d3d9_texture_and_vertex_decl.cpp` | 7 | 1,080 | 0 | 0 | 0 | 0 | [398](../docs/REMATCH.md#L398), [853](../docs/REMATCH.md#L853) |
 | `graphics_manager_core.cpp` | 75 | 5,230 | 9 | 6 | 3 | 0 | [77](../docs/REMATCH.md#L77), [131](../docs/REMATCH.md#L131), [263](../docs/REMATCH.md#L263), [446](../docs/REMATCH.md#L446), [457](../docs/REMATCH.md#L457), [477](../docs/REMATCH.md#L477), [718](../docs/REMATCH.md#L718), [849](../docs/REMATCH.md#L849) |
 | `graphics_resource_mgr.cpp` | 49 | 5,546 | 5 | 2 | 2 | 20 | [92](../docs/REMATCH.md#L92), [134](../docs/REMATCH.md#L134), [204](../docs/REMATCH.md#L204), [224](../docs/REMATCH.md#L224), [243](../docs/REMATCH.md#L243), [413](../docs/REMATCH.md#L413), [487](../docs/REMATCH.md#L487) |
 | `render_d3d_leaves.cpp` | 20 | 927 | 2 | 0 | 0 | 0 | [356](../docs/REMATCH.md#L356), [419](../docs/REMATCH.md#L419), [536](../docs/REMATCH.md#L536), [719](../docs/REMATCH.md#L719) |
-| `render_small_leaves.cpp` | 58 | 3,631 | 10 | 3 | 0 | 0 | [380](../docs/REMATCH.md#L380), [450](../docs/REMATCH.md#L450), [488](../docs/REMATCH.md#L488), [537](../docs/REMATCH.md#L537), [568](../docs/REMATCH.md#L568), [619](../docs/REMATCH.md#L619), [649](../docs/REMATCH.md#L649), [664](../docs/REMATCH.md#L664), [683](../docs/REMATCH.md#L683), [695](../docs/REMATCH.md#L695), [720](../docs/REMATCH.md#L720), [795](../docs/REMATCH.md#L795) |
-| `renderer_math_params.cpp` | 62 | 7,340 | 2 | 6 | 0 | 1 | [68](../docs/REMATCH.md#L68), [131](../docs/REMATCH.md#L131), [316](../docs/REMATCH.md#L316), [526](../docs/REMATCH.md#L526), [545](../docs/REMATCH.md#L545), [600](../docs/REMATCH.md#L600) |
+| `render_small_leaves.cpp` | 70 | 3,993 | 10 | 3 | 0 | 0 | [380](../docs/REMATCH.md#L380), [450](../docs/REMATCH.md#L450), [488](../docs/REMATCH.md#L488), [537](../docs/REMATCH.md#L537), [568](../docs/REMATCH.md#L568), [619](../docs/REMATCH.md#L619), [649](../docs/REMATCH.md#L649), [664](../docs/REMATCH.md#L664), [683](../docs/REMATCH.md#L683), [695](../docs/REMATCH.md#L695), [720](../docs/REMATCH.md#L720), [795](../docs/REMATCH.md#L795) |
+| `renderer_math_params.cpp` | 64 | 7,394 | 2 | 6 | 0 | 1 | [68](../docs/REMATCH.md#L68), [131](../docs/REMATCH.md#L131), [316](../docs/REMATCH.md#L316), [526](../docs/REMATCH.md#L526), [545](../docs/REMATCH.md#L545), [600](../docs/REMATCH.md#L600), [853](../docs/REMATCH.md#L853) |
 | `scene_render_view.cpp` | 44 | 3,242 | 0 | 0 | 1 | 0 | [76](../docs/REMATCH.md#L76), [126](../docs/REMATCH.md#L126), [251](../docs/REMATCH.md#L251), [271](../docs/REMATCH.md#L271), [665](../docs/REMATCH.md#L665) |
-| **replay** | 295 | 22,713 | 17 | 1 | 4 | 1 |  |
+| **replay** | 297 | 22,837 | 17 | 1 | 4 | 1 |  |
 | `film_director_ui.cpp` | 42 | 5,067 | 1 | 0 | 0 | 0 | [41](../docs/REMATCH.md#L41), [185](../docs/REMATCH.md#L185), [269](../docs/REMATCH.md#L269), [731](../docs/REMATCH.md#L731) |
-| `replay_core.cpp` | 5 | 98 | 0 | 0 | 0 | 0 |  |
+| `replay_core.cpp` | 5 | 98 | 0 | 0 | 0 | 0 | [855](../docs/REMATCH.md#L855) |
 | `replay_director_leaves.cpp` | 19 | 1,637 | 2 | 0 | 3 | 0 | [341](../docs/REMATCH.md#L341), [414](../docs/REMATCH.md#L414), [631](../docs/REMATCH.md#L631) |
 | `replay_game_state.cpp` | 64 | 3,232 | 3 | 0 | 0 | 0 | [40](../docs/REMATCH.md#L40), [176](../docs/REMATCH.md#L176), [223](../docs/REMATCH.md#L223), [225](../docs/REMATCH.md#L225), [248](../docs/REMATCH.md#L248), [418](../docs/REMATCH.md#L418), [496](../docs/REMATCH.md#L496), [527](../docs/REMATCH.md#L527), [579](../docs/REMATCH.md#L579), [589](../docs/REMATCH.md#L589), [601](../docs/REMATCH.md#L601), [796](../docs/REMATCH.md#L796), [823](../docs/REMATCH.md#L823) |
 | `replay_gameplay_leaves.cpp` | 40 | 2,360 | 5 | 0 | 0 | 0 | [357](../docs/REMATCH.md#L357), [430](../docs/REMATCH.md#L430), [447](../docs/REMATCH.md#L447), [609](../docs/REMATCH.md#L609), [666](../docs/REMATCH.md#L666), [696](../docs/REMATCH.md#L696), [836](../docs/REMATCH.md#L836) |
-| `replay_spooler_snap.cpp` | 35 | 1,103 | 0 | 0 | 0 | 0 | [28](../docs/REMATCH.md#L28), [182](../docs/REMATCH.md#L182) |
+| `replay_spooler_snap.cpp` | 35 | 1,103 | 0 | 0 | 0 | 0 | [28](../docs/REMATCH.md#L28), [182](../docs/REMATCH.md#L182), [851](../docs/REMATCH.md#L851) |
 | `replay_stream.cpp` | 28 | 2,524 | 1 | 0 | 0 | 0 | [29](../docs/REMATCH.md#L29), [257](../docs/REMATCH.md#L257), [416](../docs/REMATCH.md#L416), [643](../docs/REMATCH.md#L643), [848](../docs/REMATCH.md#L848) |
-| `replay_system.cpp` | 19 | 2,171 | 0 | 1 | 0 | 0 | [138](../docs/REMATCH.md#L138), [262](../docs/REMATCH.md#L262) |
+| `replay_system.cpp` | 21 | 2,295 | 0 | 1 | 0 | 0 | [138](../docs/REMATCH.md#L138), [262](../docs/REMATCH.md#L262), [851](../docs/REMATCH.md#L851) |
 | `replay_system_leaves.cpp` | 6 | 291 | 1 | 0 | 1 | 0 | [342](../docs/REMATCH.md#L342) |
 | `replay_ui_player_leaves.cpp` | 7 | 808 | 3 | 0 | 0 | 0 | [343](../docs/REMATCH.md#L343) |
 | `replay_vehicle.cpp` | 24 | 2,326 | 1 | 0 | 0 | 1 | [104](../docs/REMATCH.md#L104), [105](../docs/REMATCH.md#L105), [164](../docs/REMATCH.md#L164), [248](../docs/REMATCH.md#L248), [259](../docs/REMATCH.md#L259), [415](../docs/REMATCH.md#L415) |
@@ -342,23 +399,24 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `ui_hud_leaves_w8b.cpp` | 7 | 239 | 0 | 0 | 0 | 0 | [573](../docs/REMATCH.md#L573), [602](../docs/REMATCH.md#L602) |
 | `ui_screens_leaves.cpp` | 20 | 1,658 | 3 | 0 | 0 | 0 | [346](../docs/REMATCH.md#L346), [574](../docs/REMATCH.md#L574) |
 | `ui_text_and_atlas.cpp` | 19 | 2,332 | 0 | 0 | 0 | 0 | [361](../docs/REMATCH.md#L361), [478](../docs/REMATCH.md#L478) |
-| **vehicle** | 837 | 58,377 | 133 | 10 | 5 | 28 |  |
+| **vehicle** | 885 | 60,189 | 133 | 10 | 5 | 28 |  |
 | `dynamic_vehicle_actor_leaves_p2.cpp` | 25 | 2,259 | 1 | 0 | 2 | 0 | [335](../docs/REMATCH.md#L335), [428](../docs/REMATCH.md#L428), [429](../docs/REMATCH.md#L429), [502](../docs/REMATCH.md#L502), [590](../docs/REMATCH.md#L590), [685](../docs/REMATCH.md#L685), [698](../docs/REMATCH.md#L698) |
 | `felony_events_lists.cpp` | 60 | 2,208 | 28 | 0 | 0 | 0 | [107](../docs/REMATCH.md#L107), [119](../docs/REMATCH.md#L119), [272](../docs/REMATCH.md#L272), [491](../docs/REMATCH.md#L491), [557](../docs/REMATCH.md#L557), [669](../docs/REMATCH.md#L669), [728](../docs/REMATCH.md#L728), [778](../docs/REMATCH.md#L778), [810](../docs/REMATCH.md#L810) |
 | `felony_vehicle_core.cpp` | 7 | 155 | 0 | 0 | 0 | 0 | [272](../docs/REMATCH.md#L272), [432](../docs/REMATCH.md#L432), [840](../docs/REMATCH.md#L840) |
-| `game_vehicle_core.cpp` | 58 | 1,591 | 0 | 0 | 0 | 1 | [117](../docs/REMATCH.md#L117), [161](../docs/REMATCH.md#L161), [438](../docs/REMATCH.md#L438), [440](../docs/REMATCH.md#L440), [459](../docs/REMATCH.md#L459), [515](../docs/REMATCH.md#L515), [699](../docs/REMATCH.md#L699), [825](../docs/REMATCH.md#L825) |
-| `game_vehicle_ext.cpp` | 68 | 5,370 | 6 | 0 | 0 | 1 | [43](../docs/REMATCH.md#L43), [142](../docs/REMATCH.md#L142), [148](../docs/REMATCH.md#L148), [177](../docs/REMATCH.md#L177), [264](../docs/REMATCH.md#L264), [387](../docs/REMATCH.md#L387), [442](../docs/REMATCH.md#L442), [516](../docs/REMATCH.md#L516), [558](../docs/REMATCH.md#L558), [580](../docs/REMATCH.md#L580), [651](../docs/REMATCH.md#L651), [670](../docs/REMATCH.md#L670), [686](../docs/REMATCH.md#L686), [790](../docs/REMATCH.md#L790), [837](../docs/REMATCH.md#L837) |
+| `game_vehicle_core.cpp` | 63 | 1,706 | 0 | 0 | 0 | 1 | [117](../docs/REMATCH.md#L117), [161](../docs/REMATCH.md#L161), [438](../docs/REMATCH.md#L438), [440](../docs/REMATCH.md#L440), [459](../docs/REMATCH.md#L459), [515](../docs/REMATCH.md#L515), [699](../docs/REMATCH.md#L699), [825](../docs/REMATCH.md#L825) |
+| `game_vehicle_ext.cpp` | 73 | 5,497 | 6 | 0 | 0 | 1 | [43](../docs/REMATCH.md#L43), [142](../docs/REMATCH.md#L142), [148](../docs/REMATCH.md#L148), [177](../docs/REMATCH.md#L177), [264](../docs/REMATCH.md#L264), [387](../docs/REMATCH.md#L387), [442](../docs/REMATCH.md#L442), [516](../docs/REMATCH.md#L516), [558](../docs/REMATCH.md#L558), [580](../docs/REMATCH.md#L580), [651](../docs/REMATCH.md#L651), [670](../docs/REMATCH.md#L670), [686](../docs/REMATCH.md#L686), [790](../docs/REMATCH.md#L790), [837](../docs/REMATCH.md#L837) |
 | `game_vehicle_kinematics.cpp` | 81 | 5,978 | 18 | 0 | 1 | 1 | [55](../docs/REMATCH.md#L55), [189](../docs/REMATCH.md#L189), [301](../docs/REMATCH.md#L301), [436](../docs/REMATCH.md#L436), [443](../docs/REMATCH.md#L443), [559](../docs/REMATCH.md#L559), [575](../docs/REMATCH.md#L575), [781](../docs/REMATCH.md#L781), [798](../docs/REMATCH.md#L798), [811](../docs/REMATCH.md#L811) |
 | `game_vehicle_leaves.cpp` | 11 | 232 | 0 | 0 | 0 | 0 | [439](../docs/REMATCH.md#L439) |
 | `game_vehicle_leaves_p2.cpp` | 41 | 2,067 | 0 | 0 | 0 | 0 | [333](../docs/REMATCH.md#L333), [428](../docs/REMATCH.md#L428), [429](../docs/REMATCH.md#L429), [492](../docs/REMATCH.md#L492), [563](../docs/REMATCH.md#L563), [581](../docs/REMATCH.md#L581), [591](../docs/REMATCH.md#L591) |
 | `lane_track_trajectory.cpp` | 44 | 4,463 | 2 | 0 | 1 | 0 | [72](../docs/REMATCH.md#L72), [118](../docs/REMATCH.md#L118), [190](../docs/REMATCH.md#L190), [201](../docs/REMATCH.md#L201), [305](../docs/REMATCH.md#L305) |
 | `lane_track_trajectory_entries.cpp` | 2 | 4 | 0 | 0 | 0 | 0 | [179](../docs/REMATCH.md#L179) |
 | `player_analysis_felony.cpp` | 55 | 4,718 | 8 | 0 | 0 | 0 | [47](../docs/REMATCH.md#L47), [139](../docs/REMATCH.md#L139), [142](../docs/REMATCH.md#L142), [216](../docs/REMATCH.md#L216), [255](../docs/REMATCH.md#L255), [385](../docs/REMATCH.md#L385), [560](../docs/REMATCH.md#L560), [729](../docs/REMATCH.md#L729), [771](../docs/REMATCH.md#L771) |
-| `traffic_spooler_leaves.cpp` | 20 | 1,110 | 4 | 0 | 0 | 0 | [328](../docs/REMATCH.md#L328), [513](../docs/REMATCH.md#L513), [539](../docs/REMATCH.md#L539), [700](../docs/REMATCH.md#L700), [752](../docs/REMATCH.md#L752) |
+| `traffic_spooler_leaves.cpp` | 25 | 1,390 | 4 | 0 | 0 | 0 | [328](../docs/REMATCH.md#L328), [513](../docs/REMATCH.md#L513), [539](../docs/REMATCH.md#L539), [700](../docs/REMATCH.md#L700), [752](../docs/REMATCH.md#L752) |
 | `vehicle_1hop.cpp` | 18 | 1,389 | 3 | 5 | 0 | 0 | [370](../docs/REMATCH.md#L370), [386](../docs/REMATCH.md#L386), [621](../docs/REMATCH.md#L621), [632](../docs/REMATCH.md#L632), [812](../docs/REMATCH.md#L812) |
 | `vehicle_actors_leaves.cpp` | 27 | 1,355 | 1 | 0 | 0 | 0 | [329](../docs/REMATCH.md#L329), [400](../docs/REMATCH.md#L400), [517](../docs/REMATCH.md#L517) |
 | `vehicle_containers_leaves.cpp` | 26 | 3,313 | 7 | 0 | 0 | 0 | [331](../docs/REMATCH.md#L331), [391](../docs/REMATCH.md#L391), [610](../docs/REMATCH.md#L610), [622](../docs/REMATCH.md#L622), [701](../docs/REMATCH.md#L701) |
-| `vehicle_manager_leaves.cpp` | 11 | 791 | 1 | 0 | 1 | 0 | [330](../docs/REMATCH.md#L330), [401](../docs/REMATCH.md#L401), [702](../docs/REMATCH.md#L702) |
+| `vehicle_manager_batch3.cpp` | 21 | 1,023 | 0 | 0 | 0 | 0 | [855](../docs/REMATCH.md#L855) |
+| `vehicle_manager_leaves.cpp` | 23 | 1,058 | 1 | 0 | 1 | 0 | [330](../docs/REMATCH.md#L330), [401](../docs/REMATCH.md#L401), [702](../docs/REMATCH.md#L702), [853](../docs/REMATCH.md#L853) |
 | `vehicle_pool_route_leaves.cpp` | 11 | 897 | 1 | 0 | 0 | 0 | [362](../docs/REMATCH.md#L362), [623](../docs/REMATCH.md#L623), [633](../docs/REMATCH.md#L633) |
 | `vehicle_sim_anchor_getters.cpp` | 3 | 34 | 0 | 0 | 0 | 3 | [147](../docs/REMATCH.md#L147) |
 | `vehicle_sim_arbiter.cpp` | 43 | 4,337 | 8 | 5 | 0 | 19 | [94](../docs/REMATCH.md#L94), [220](../docs/REMATCH.md#L220), [467](../docs/REMATCH.md#L467) |
@@ -366,12 +424,13 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `vehicle_spatial_grid_leaves.cpp` | 35 | 3,836 | 6 | 0 | 0 | 0 | [332](../docs/REMATCH.md#L332), [389](../docs/REMATCH.md#L389), [518](../docs/REMATCH.md#L518), [562](../docs/REMATCH.md#L562), [687](../docs/REMATCH.md#L687), [800](../docs/REMATCH.md#L800) |
 | `vehicle_spec_vsct.cpp` | 53 | 4,818 | 9 | 0 | 0 | 1 | [58](../docs/REMATCH.md#L58), [116](../docs/REMATCH.md#L116), [213](../docs/REMATCH.md#L213), [307](../docs/REMATCH.md#L307), [383](../docs/REMATCH.md#L383), [402](../docs/REMATCH.md#L402), [514](../docs/REMATCH.md#L514) |
 | `vehicle_swap_leaves.cpp` | 20 | 1,357 | 3 | 0 | 0 | 0 | [334](../docs/REMATCH.md#L334), [390](../docs/REMATCH.md#L390), [432](../docs/REMATCH.md#L432), [435](../docs/REMATCH.md#L435), [550](../docs/REMATCH.md#L550), [763](../docs/REMATCH.md#L763) |
-| **world** | 488 | 34,968 | 77 | 12 | 10 | 27 |  |
+| **world** | 526 | 37,773 | 77 | 12 | 10 | 27 |  |
 | `assist_manager_ctor.cpp` | 1 | 75 | 0 | 0 | 0 | 0 | [149](../docs/REMATCH.md#L149) |
 | `atrd_record.cpp` | 1 | 53 | 0 | 0 | 0 | 0 | [150](../docs/REMATCH.md#L150) |
 | `chunk_providers_async.cpp` | 49 | 3,841 | 4 | 0 | 0 | 8 | [69](../docs/REMATCH.md#L69), [173](../docs/REMATCH.md#L173), [270](../docs/REMATCH.md#L270) |
 | `chunk_providers_audio.cpp` | 43 | 3,460 | 1 | 0 | 0 | 5 | [97](../docs/REMATCH.md#L97), [135](../docs/REMATCH.md#L135), [277](../docs/REMATCH.md#L277), [311](../docs/REMATCH.md#L311), [603](../docs/REMATCH.md#L603) |
 | `chunk_providers_prop_bill.cpp` | 45 | 3,942 | 2 | 0 | 0 | 11 | [83](../docs/REMATCH.md#L83), [252](../docs/REMATCH.md#L252), [297](../docs/REMATCH.md#L297), [311](../docs/REMATCH.md#L311), [564](../docs/REMATCH.md#L564) |
+| `chunk_spool_pool.cpp` | 22 | 2,131 | 0 | 0 | 0 | 0 | [855](../docs/REMATCH.md#L855) |
 | `hinf_prop_system.cpp` | 48 | 4,445 | 3 | 6 | 1 | 0 | [79](../docs/REMATCH.md#L79), [112](../docs/REMATCH.md#L112), [263](../docs/REMATCH.md#L263), [283](../docs/REMATCH.md#L283), [319](../docs/REMATCH.md#L319), [450](../docs/REMATCH.md#L450), [461](../docs/REMATCH.md#L461), [480](../docs/REMATCH.md#L480), [741](../docs/REMATCH.md#L741), [753](../docs/REMATCH.md#L753), [846](../docs/REMATCH.md#L846) |
 | `orphanage_assist.cpp` | 47 | 3,626 | 7 | 1 | 0 | 0 | [63](../docs/REMATCH.md#L63), [167](../docs/REMATCH.md#L167), [503](../docs/REMATCH.md#L503), [764](../docs/REMATCH.md#L764), [801](../docs/REMATCH.md#L801) |
 | `runtime_prop_fragments.cpp` | 50 | 4,785 | 2 | 0 | 4 | 0 | [90](../docs/REMATCH.md#L90), [136](../docs/REMATCH.md#L136), [249](../docs/REMATCH.md#L249), [262](../docs/REMATCH.md#L262), [283](../docs/REMATCH.md#L283), [297](../docs/REMATCH.md#L297), [317](../docs/REMATCH.md#L317), [319](../docs/REMATCH.md#L319), [645](../docs/REMATCH.md#L645), [703](../docs/REMATCH.md#L703), [826](../docs/REMATCH.md#L826) |
@@ -379,7 +438,7 @@ Counts show `SIZE` annotations and C++ token occurrences in source files. Log re
 | `speech_chunk_data.cpp` | 2 | 26 | 0 | 0 | 0 | 2 | [145](../docs/REMATCH.md#L145) |
 | `spool_package_capacity.cpp` | 15 | 702 | 0 | 0 | 0 | 0 | [424](../docs/REMATCH.md#L424), [427](../docs/REMATCH.md#L427), [540](../docs/REMATCH.md#L540), [592](../docs/REMATCH.md#L592), [704](../docs/REMATCH.md#L704), [722](../docs/REMATCH.md#L722) |
 | `world_cutscene_fx_1hop.cpp` | 5 | 674 | 0 | 1 | 0 | 0 | [371](../docs/REMATCH.md#L371), [504](../docs/REMATCH.md#L504), [593](../docs/REMATCH.md#L593), [688](../docs/REMATCH.md#L688) |
-| `world_small_leaves.cpp` | 41 | 1,447 | 11 | 0 | 0 | 0 | [363](../docs/REMATCH.md#L363), [423](../docs/REMATCH.md#L423), [427](../docs/REMATCH.md#L427), [468](../docs/REMATCH.md#L468), [505](../docs/REMATCH.md#L505), [528](../docs/REMATCH.md#L528), [653](../docs/REMATCH.md#L653), [671](../docs/REMATCH.md#L671), [689](../docs/REMATCH.md#L689), [754](../docs/REMATCH.md#L754), [765](../docs/REMATCH.md#L765), [772](../docs/REMATCH.md#L772), [813](../docs/REMATCH.md#L813), [827](../docs/REMATCH.md#L827), [838](../docs/REMATCH.md#L838), [847](../docs/REMATCH.md#L847) |
+| `world_small_leaves.cpp` | 57 | 2,121 | 11 | 0 | 0 | 0 | [363](../docs/REMATCH.md#L363), [423](../docs/REMATCH.md#L423), [427](../docs/REMATCH.md#L427), [468](../docs/REMATCH.md#L468), [505](../docs/REMATCH.md#L505), [528](../docs/REMATCH.md#L528), [653](../docs/REMATCH.md#L653), [671](../docs/REMATCH.md#L671), [689](../docs/REMATCH.md#L689), [754](../docs/REMATCH.md#L754), [765](../docs/REMATCH.md#L765), [772](../docs/REMATCH.md#L772), [813](../docs/REMATCH.md#L813), [827](../docs/REMATCH.md#L827), [838](../docs/REMATCH.md#L838), [847](../docs/REMATCH.md#L847), [851](../docs/REMATCH.md#L851) |
 | `world_streaming.cpp` | 95 | 4,848 | 44 | 4 | 3 | 0 | [64](../docs/REMATCH.md#L64), [137](../docs/REMATCH.md#L137), [169](../docs/REMATCH.md#L169), [256](../docs/REMATCH.md#L256), [259](../docs/REMATCH.md#L259), [306](../docs/REMATCH.md#L306), [318](../docs/REMATCH.md#L318), [412](../docs/REMATCH.md#L412), [529](../docs/REMATCH.md#L529), [705](../docs/REMATCH.md#L705), [723](../docs/REMATCH.md#L723), [740](../docs/REMATCH.md#L740), [744](../docs/REMATCH.md#L744), [755](../docs/REMATCH.md#L755), [766](../docs/REMATCH.md#L766), [814](../docs/REMATCH.md#L814), [828](../docs/REMATCH.md#L828) |
 | **zap** | 400 | 28,955 | 53 | 9 | 0 | 1 |  |
 | `ability_leaves.cpp` | 10 | 567 | 0 | 1 | 0 | 0 | [372](../docs/REMATCH.md#L372), [498](../docs/REMATCH.md#L498) |
@@ -410,182 +469,186 @@ Outcome counts cover masked-exact functions. External names and collisions may a
 
 | Source | Verified | Unproven | Failed | Unknown | CI | /W3 | LNK2005 | Unresolved |
 |---|---:|---:|---:|---:|---|---:|---:|---:|
-| `ai/ai_path_manager_stuck.cpp` | 44 | 3 | 1 | 0 | unresolved | 0 | 0 | 16 |
+| `ai/ai_path_manager_stuck.cpp` | 44 | 4 | 0 | 0 | unresolved | 0 | 0 | 13 |
 | `ai/ai_small_leaves.cpp` | 96 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `ai/ai_vehicle_pathfinder.cpp` | 86 | 0 | 2 | 0 | unresolved | 0 | 0 | 35 |
+| `ai/ai_vehicle_pathfinder.cpp` | 86 | 2 | 0 | 0 | unresolved | 0 | 0 | 32 |
 | `ai/ai_vehicle_traffic_leaves.cpp` | 11 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `audio/audio_manager.cpp` | 47 | 1 | 1 | 0 | unresolved | 0 | 0 | 23 |
+| `audio/audio_manager.cpp` | 47 | 2 | 0 | 0 | unresolved | 0 | 0 | 19 |
 | `audio/audio_small_leaves.cpp` | 170 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `audio/audio_subsystems.cpp` | 52 | 0 | 1 | 0 | unresolved | 0 | 0 | 32 |
+| `audio/audio_subsystems.cpp` | 52 | 1 | 0 | 0 | unresolved | 0 | 0 | 30 |
 | `audio/commentary_event_accessors.cpp` | 15 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `audio/commentary_liab_leaves.cpp` | 7 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `audio/commentary_manager_core.cpp` | 46 | 1 | 3 | 0 | unresolved | 0 | 0 | 12 |
-| `audio/dialogs_leaderboard_oneshot.cpp` | 39 | 4 | 2 | 0 | unresolved | 0 | 0 | 18 |
+| `audio/commentary_manager_core.cpp` | 46 | 4 | 0 | 0 | unresolved | 0 | 0 | 11 |
+| `audio/dialogs_leaderboard_oneshot.cpp` | 40 | 5 | 0 | 0 | unresolved | 0 | 0 | 16 |
 | `audio/particle_sound_median.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `audio/sim120hz_audio_bridge.cpp` | 45 | 1 | 1 | 0 | unresolved | 0 | 0 | 19 |
-| `audio/speech_particle_commentary.cpp` | 44 | 4 | 0 | 0 | unresolved | 1 | 0 | 25 |
+| `audio/sim120hz_audio_bridge.cpp` | 46 | 1 | 0 | 0 | unresolved | 0 | 0 | 18 |
+| `audio/speech_particle_commentary.cpp` | 45 | 3 | 0 | 0 | unresolved | 1 | 0 | 23 |
 | `camera/camera.cpp` | 87 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `camera/camera_controller_scene.cpp` | 41 | 1 | 3 | 0 | unresolved | 0 | 0 | 16 |
-| `camera/camera_scene_cross_tu.cpp` | 2 | 0 | 0 | 0 | unresolved | 0 | 0 | 3 |
-| `camera/camera_system.cpp` | 23 | 0 | 0 | 0 | unresolved | 0 | 0 | 17 |
+| `camera/camera_controller_scene.cpp` | 41 | 4 | 0 | 0 | unresolved | 0 | 0 | 12 |
+| `camera/camera_scene_cross_tu.cpp` | 2 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
+| `camera/camera_system.cpp` | 23 | 0 | 0 | 0 | unresolved | 0 | 0 | 16 |
 | `citylock/citylock_active_barrier.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `citylock/citylock_barrier_builder.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `citylock/citylock_barriers.cpp` | 71 | 0 | 0 | 0 | unresolved | 0 | 0 | 28 |
+| `citylock/citylock_barriers.cpp` | 71 | 0 | 0 | 0 | unresolved | 0 | 0 | 27 |
 | `citylock/route_arrow_array.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `citylock/route_arrows_tracking.cpp` | 55 | 0 | 1 | 0 | unresolved | 0 | 0 | 24 |
-| `cockpit/cockpit_occupant.cpp` | 60 | 1 | 2 | 0 | unresolved | 0 | 0 | 19 |
+| `citylock/route_arrows_tracking.cpp` | 55 | 1 | 0 | 0 | unresolved | 0 | 0 | 21 |
+| `cockpit/cockpit_occupant.cpp` | 61 | 2 | 0 | 0 | unresolved | 0 | 0 | 18 |
 | `cockpit/pedestrian_accessories.cpp` | 15 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `common/chunk_rng_str_leaves.cpp` | 15 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
+| `common/chunk_rng_str_leaves.cpp` | 15 | 3 | 0 | 0 | unresolved | 0 | 0 | 3 |
 | `common/chunk_str_math_leaves.cpp` | 34 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `common/core_flow_cutscene_leaves.cpp` | 43 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `common/core_math_1hop.cpp` | 4 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
 | `common/core_math_band_leaves.cpp` | 36 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `common/core_math_leaves.cpp` | 20 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `common/core_utils_leaves.cpp` | 48 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
+| `common/input_factory_leaves.cpp` | 17 | 5 | 0 | 0 | unresolved | 0 | 0 | 25 |
 | `common/lua_cb_race_infra_leaves.cpp` | 34 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `common/mat4_identity_leaf.cpp` | 1 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `common/misc_high_fanin_leaves.cpp` | 27 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `common/non_icf_stubs_leaves.cpp` | 15 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `common/vcall_two_hop_leaves.cpp` | 14 | 0 | 0 | 0 | unresolved | 0 | 0 | 4 |
-| `common/zlib_core_leaves.cpp` | 18 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
+| `common/zlib_core_leaves.cpp` | 19 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `core/calibration_core.cpp` | 11 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `core/core_input_scheduler_leaves.cpp` | 61 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `core/engine_service_trivial_dtors.cpp` | 13 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `core/gear_core.cpp` | 46 | 22 | 3 | 0 | unresolved | 0 | 0 | 34 |
-| `core/vehicle_shadow_engine_slots.cpp` | 72 | 2 | 0 | 0 | unresolved | 0 | 0 | 26 |
-| `cutscene/cutscene_director_audio.cpp` | 44 | 2 | 0 | 0 | unresolved | 0 | 0 | 36 |
-| `cutscene/cutscene_track_core.cpp` | 47 | 2 | 9 | 0 | unresolved | 0 | 0 | 11 |
-| `cutscene/cutscene_track_types.cpp` | 48 | 1 | 12 | 0 | unresolved | 0 | 0 | 44 |
-| `fx/dynamic_light_pool.cpp` | 41 | 1 | 0 | 0 | unresolved | 0 | 0 | 21 |
-| `fx/particle_explosions.cpp` | 175 | 2 | 3 | 0 | unresolved | 0 | 0 | 27 |
+| `core/file_layer_io.cpp` | 2 | 11 | 0 | 0 | unresolved | 0 | 0 | 18 |
+| `core/gear_core.cpp` | 55 | 16 | 0 | 0 | unresolved | 0 | 0 | 35 |
+| `core/vehicle_shadow_engine_slots.cpp` | 73 | 1 | 0 | 0 | unresolved | 0 | 0 | 22 |
+| `cutscene/cutscene_director_audio.cpp` | 44 | 2 | 0 | 0 | unresolved | 0 | 0 | 31 |
+| `cutscene/cutscene_track_core.cpp` | 47 | 11 | 0 | 0 | unresolved | 0 | 0 | 8 |
+| `cutscene/cutscene_track_types.cpp` | 49 | 12 | 0 | 0 | unresolved | 0 | 0 | 42 |
+| `fx/dynamic_light_pool.cpp` | 41 | 1 | 0 | 0 | unresolved | 0 | 0 | 18 |
+| `fx/particle_explosions.cpp` | 176 | 4 | 0 | 0 | unresolved | 0 | 0 | 26 |
 | `fx/shift_input_particle_leaves.cpp` | 10 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `lua/lua_host.cpp` | 45 | 2 | 0 | 0 | unresolved | 3 | 0 | 58 |
-| `lua/lua_markers_props.cpp` | 35 | 3 | 10 | 0 | unresolved | 0 | 0 | 66 |
-| `lua/lua_modules_felony_shop.cpp` | 29 | 3 | 16 | 0 | unresolved | 0 | 0 | 63 |
-| `lua/lua_race_atlas_modules.cpp` | 48 | 0 | 11 | 0 | unresolved | 0 | 0 | 64 |
-| `lua/lua_spawn_routes_modules.cpp` | 32 | 1 | 15 | 0 | unresolved | 0 | 0 | 61 |
-| `lua/lua_spool_props_modules.cpp` | 31 | 1 | 15 | 0 | unresolved | 1 | 0 | 69 |
+| `lua/lua_host.cpp` | 45 | 2 | 0 | 0 | unresolved | 3 | 0 | 53 |
+| `lua/lua_markers_props.cpp` | 35 | 13 | 0 | 0 | unresolved | 0 | 0 | 65 |
+| `lua/lua_modules_felony_shop.cpp` | 29 | 19 | 0 | 0 | unresolved | 0 | 0 | 62 |
+| `lua/lua_race_atlas_modules.cpp` | 48 | 11 | 0 | 0 | unresolved | 0 | 0 | 61 |
+| `lua/lua_spawn_routes_modules.cpp` | 32 | 16 | 0 | 0 | unresolved | 0 | 0 | 57 |
+| `lua/lua_spool_props_modules.cpp` | 31 | 16 | 0 | 0 | unresolved | 1 | 0 | 68 |
 | `minimap/minimap_citylock_zap_small_leaves.cpp` | 19 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `minimap/minimap_marker_manager.cpp` | 100 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `minimap/minimap_mspace.cpp` | 67 | 11 | 3 | 0 | unresolved | 0 | 0 | 26 |
-| `minimap/pip_civilian_traffic.cpp` | 40 | 9 | 2 | 0 | unresolved | 0 | 0 | 19 |
-| `minimap/traffic_lane_movie.cpp` | 58 | 7 | 2 | 0 | unresolved | 0 | 0 | 22 |
-| `minimap/traffic_lane_reset.cpp` | 41 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `minimap/traffic_road_selector.cpp` | 48 | 3 | 2 | 0 | unresolved | 0 | 0 | 21 |
+| `minimap/minimap_mspace.cpp` | 75 | 6 | 0 | 0 | unresolved | 0 | 0 | 26 |
+| `minimap/pip_civilian_traffic.cpp` | 48 | 3 | 0 | 0 | unresolved | 0 | 0 | 19 |
+| `minimap/traffic_lane_movie.cpp` | 65 | 2 | 0 | 0 | unresolved | 0 | 0 | 20 |
+| `minimap/traffic_lane_reset.cpp` | 56 | 3 | 0 | 0 | unresolved | 0 | 0 | 16 |
+| `minimap/traffic_road_selector.cpp` | 49 | 4 | 0 | 0 | unresolved | 0 | 0 | 26 |
 | `network/async_net_ui_replay_1hop.cpp` | 6 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `network/mood_loading_online_error.cpp` | 32 | 16 | 1 | 0 | unresolved | 0 | 0 | 26 |
-| `network/network_event_sno.cpp` | 44 | 9 | 6 | 0 | unresolved | 0 | 0 | 21 |
+| `network/mood_loading_online_error.cpp` | 45 | 4 | 0 | 0 | unresolved | 0 | 0 | 27 |
+| `network/network_event_sno.cpp` | 50 | 9 | 0 | 0 | unresolved | 0 | 0 | 23 |
 | `network/network_small_leaves.cpp` | 66 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `network/online_session_base.cpp` | 34 | 29 | 0 | 0 | unresolved | 0 | 0 | 43 |
-| `network/orbit_string_online_access.cpp` | 37 | 10 | 2 | 0 | unresolved | 0 | 0 | 37 |
-| `network/party_bus_manager.cpp` | 28 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `network/sno_snv_managers.cpp` | 38 | 9 | 3 | 0 | unresolved | 0 | 0 | 28 |
-| `network/snv_mgr_leaves.cpp` | 5 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
+| `network/online_session_base.cpp` | 60 | 3 | 0 | 0 | unresolved | 0 | 0 | 43 |
+| `network/orbit_string_online_access.cpp` | 46 | 3 | 0 | 0 | unresolved | 0 | 0 | 38 |
+| `network/party_bus_manager.cpp` | 35 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
+| `network/sno_snv_managers.cpp` | 47 | 3 | 0 | 0 | unresolved | 0 | 0 | 28 |
+| `network/snv_mgr_leaves.cpp` | 11 | 2 | 0 | 0 | unresolved | 0 | 0 | 2 |
 | `network/snv_vehicle.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `network/traffic_event_ids.cpp` | 3 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `profile/input_control_sets.cpp` | 38 | 1 | 0 | 0 | unresolved | 2 | 0 | 17 |
+| `profile/input_control_sets.cpp` | 39 | 0 | 0 | 0 | unresolved | 2 | 0 | 16 |
 | `profile/profile_device_task.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `profile/profile_ext.cpp` | 46 | 2 | 1 | 0 | unresolved | 2 | 0 | 29 |
-| `profile/profile_manager.cpp` | 47 | 1 | 0 | 0 | unresolved | 0 | 0 | 21 |
+| `profile/profile_ext.cpp` | 65 | 3 | 0 | 0 | unresolved | 2 | 0 | 29 |
+| `profile/profile_manager.cpp` | 48 | 0 | 0 | 0 | unresolved | 0 | 0 | 21 |
 | `profile/profile_task_leaves.cpp` | 6 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `render/d3d9_primitive_type.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `render/d3d9_profiler.cpp` | 4 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `render/d3d9_recycle_pool_ops.cpp` | 4 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
+| `render/d3d9_recycle_pool_ops.cpp` | 16 | 4 | 0 | 0 | unresolved | 0 | 0 | 30 |
 | `render/d3d9_state_and_display_modes.cpp` | 17 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `render/d3d9_texture_and_vertex_decl.cpp` | 5 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `render/graphics_manager_core.cpp` | 74 | 1 | 0 | 0 | unresolved | 0 | 0 | 37 |
-| `render/graphics_resource_mgr.cpp` | 45 | 3 | 1 | 0 | unresolved | 0 | 0 | 54 |
+| `render/d3d9_texture_and_vertex_decl.cpp` | 5 | 2 | 0 | 0 | unresolved | 0 | 0 | 4 |
+| `render/graphics_manager_core.cpp` | 75 | 0 | 0 | 0 | unresolved | 0 | 0 | 33 |
+| `render/graphics_resource_mgr.cpp` | 45 | 4 | 0 | 0 | unresolved | 0 | 0 | 51 |
 | `render/render_d3d_leaves.cpp` | 20 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `render/render_small_leaves.cpp` | 58 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `render/renderer_math_params.cpp` | 61 | 1 | 0 | 0 | unresolved | 0 | 0 | 12 |
-| `render/scene_render_view.cpp` | 41 | 0 | 3 | 0 | unresolved | 0 | 0 | 26 |
-| `replay/film_director_ui.cpp` | 34 | 8 | 0 | 0 | unresolved | 0 | 0 | 38 |
+| `render/render_small_leaves.cpp` | 70 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
+| `render/renderer_math_params.cpp` | 63 | 1 | 0 | 0 | unresolved | 0 | 0 | 14 |
+| `render/scene_render_view.cpp` | 41 | 3 | 0 | 0 | unresolved | 0 | 0 | 23 |
+| `replay/film_director_ui.cpp` | 42 | 0 | 0 | 0 | unresolved | 0 | 0 | 36 |
 | `replay/replay_core.cpp` | 5 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `replay/replay_director_leaves.cpp` | 19 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `replay/replay_game_state.cpp` | 63 | 1 | 0 | 0 | unresolved | 0 | 0 | 11 |
 | `replay/replay_gameplay_leaves.cpp` | 40 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `replay/replay_spooler_snap.cpp` | 33 | 0 | 2 | 0 | unresolved | 0 | 0 | 9 |
-| `replay/replay_stream.cpp` | 26 | 0 | 2 | 0 | unresolved | 0 | 0 | 10 |
-| `replay/replay_system.cpp` | 19 | 0 | 0 | 0 | unresolved | 0 | 0 | 20 |
+| `replay/replay_spooler_snap.cpp` | 33 | 2 | 0 | 0 | unresolved | 0 | 0 | 8 |
+| `replay/replay_stream.cpp` | 26 | 2 | 0 | 0 | unresolved | 0 | 0 | 10 |
+| `replay/replay_system.cpp` | 19 | 2 | 0 | 0 | unresolved | 0 | 0 | 15 |
 | `replay/replay_system_leaves.cpp` | 6 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
 | `replay/replay_ui_player_leaves.cpp` | 7 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `replay/replay_vehicle.cpp` | 24 | 0 | 0 | 0 | unresolved | 0 | 0 | 9 |
+| `replay/replay_vehicle.cpp` | 24 | 0 | 0 | 0 | unresolved | 0 | 0 | 8 |
 | `replay/replay_vehicle_leaves.cpp` | 6 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `scoring/flow_states_scoring.cpp` | 99 | 2 | 12 | 0 | unresolved | 0 | 0 | 37 |
-| `scoring/flow_states_tail.cpp` | 42 | 3 | 10 | 0 | unresolved | 0 | 0 | 35 |
-| `scoring/player_gameplay.cpp` | 47 | 2 | 0 | 0 | unresolved | 0 | 0 | 31 |
+| `scoring/flow_states_scoring.cpp` | 100 | 13 | 0 | 0 | unresolved | 0 | 0 | 36 |
+| `scoring/flow_states_tail.cpp` | 44 | 11 | 0 | 0 | unresolved | 0 | 0 | 34 |
+| `scoring/player_gameplay.cpp` | 47 | 2 | 0 | 0 | unresolved | 0 | 0 | 34 |
 | `scoring/scoring_profile_replay_small_leaves.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `ui/frontend_singleplayer_hud.cpp` | 53 | 1 | 2 | 0 | unresolved | 0 | 0 | 42 |
-| `ui/garage_frontend.cpp` | 95 | 0 | 3 | 0 | unresolved | 0 | 0 | 33 |
-| `ui/menu_controller_ops.cpp` | 48 | 1 | 3 | 0 | unresolved | 0 | 0 | 35 |
+| `ui/frontend_singleplayer_hud.cpp` | 53 | 3 | 0 | 0 | unresolved | 0 | 0 | 41 |
+| `ui/garage_frontend.cpp` | 95 | 3 | 0 | 0 | unresolved | 0 | 0 | 31 |
+| `ui/menu_controller_ops.cpp` | 48 | 4 | 0 | 0 | unresolved | 0 | 0 | 35 |
 | `ui/mmdk_math.cpp` | 42 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `ui/mmdk_menu_controller.cpp` | 57 | 2 | 5 | 0 | unresolved | 0 | 0 | 61 |
+| `ui/mmdk_menu_controller.cpp` | 58 | 6 | 0 | 0 | unresolved | 0 | 0 | 61 |
 | `ui/mmdk_ui_helpers.cpp` | 50 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `ui/multiplayer_online_hud.cpp` | 53 | 0 | 1 | 0 | unresolved | 0 | 0 | 20 |
-| `ui/singleplayer_hud_online.cpp` | 43 | 2 | 3 | 0 | unresolved | 0 | 0 | 35 |
-| `ui/ui_font_dialog.cpp` | 50 | 5 | 1 | 0 | unresolved | 0 | 0 | 22 |
+| `ui/multiplayer_online_hud.cpp` | 53 | 1 | 0 | 0 | unresolved | 0 | 0 | 18 |
+| `ui/singleplayer_hud_online.cpp` | 45 | 3 | 0 | 0 | unresolved | 0 | 0 | 32 |
+| `ui/ui_font_dialog.cpp` | 55 | 1 | 0 | 0 | unresolved | 0 | 0 | 21 |
 | `ui/ui_hud_leaves.cpp` | 20 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `ui/ui_hud_leaves_w8b.cpp` | 7 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `ui/ui_screens_leaves.cpp` | 20 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `ui/ui_text_and_atlas.cpp` | 19 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `vehicle/dynamic_vehicle_actor_leaves_p2.cpp` | 25 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `vehicle/felony_events_lists.cpp` | 53 | 0 | 7 | 0 | unresolved | 0 | 0 | 16 |
-| `vehicle/felony_vehicle_core.cpp` | 5 | 0 | 2 | 0 | unresolved | 0 | 0 | 6 |
-| `vehicle/game_vehicle_core.cpp` | 58 | 0 | 0 | 0 | unresolved | 0 | 0 | 8 |
-| `vehicle/game_vehicle_ext.cpp` | 68 | 0 | 0 | 0 | unresolved | 0 | 0 | 31 |
-| `vehicle/game_vehicle_kinematics.cpp` | 80 | 1 | 0 | 0 | unresolved | 0 | 0 | 48 |
+| `vehicle/felony_events_lists.cpp` | 55 | 5 | 0 | 0 | unresolved | 0 | 0 | 12 |
+| `vehicle/felony_vehicle_core.cpp` | 5 | 2 | 0 | 0 | unresolved | 0 | 0 | 5 |
+| `vehicle/game_vehicle_core.cpp` | 63 | 0 | 0 | 0 | unresolved | 0 | 0 | 10 |
+| `vehicle/game_vehicle_ext.cpp` | 73 | 0 | 0 | 0 | unresolved | 0 | 0 | 30 |
+| `vehicle/game_vehicle_kinematics.cpp` | 80 | 1 | 0 | 0 | unresolved | 0 | 0 | 44 |
 | `vehicle/game_vehicle_leaves.cpp` | 11 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `vehicle/game_vehicle_leaves_p2.cpp` | 41 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `vehicle/lane_track_trajectory.cpp` | 44 | 0 | 0 | 0 | unresolved | 0 | 0 | 34 |
+| `vehicle/lane_track_trajectory.cpp` | 44 | 0 | 0 | 0 | unresolved | 0 | 0 | 29 |
 | `vehicle/lane_track_trajectory_entries.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `vehicle/player_analysis_felony.cpp` | 49 | 3 | 3 | 0 | unresolved | 0 | 0 | 16 |
-| `vehicle/traffic_spooler_leaves.cpp` | 20 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
+| `vehicle/player_analysis_felony.cpp` | 49 | 6 | 0 | 0 | unresolved | 1 | 0 | 15 |
+| `vehicle/traffic_spooler_leaves.cpp` | 25 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `vehicle/vehicle_1hop.cpp` | 18 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `vehicle/vehicle_actors_leaves.cpp` | 27 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `vehicle/vehicle_containers_leaves.cpp` | 26 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `vehicle/vehicle_manager_leaves.cpp` | 11 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
+| `vehicle/vehicle_manager_batch3.cpp` | 17 | 4 | 0 | 0 | unresolved | 0 | 0 | 22 |
+| `vehicle/vehicle_manager_leaves.cpp` | 21 | 2 | 0 | 0 | unresolved | 0 | 0 | 6 |
 | `vehicle/vehicle_pool_route_leaves.cpp` | 11 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `vehicle/vehicle_sim_anchor_getters.cpp` | 3 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `vehicle/vehicle_sim_arbiter.cpp` | 38 | 5 | 0 | 0 | unresolved | 0 | 0 | 26 |
+| `vehicle/vehicle_sim_arbiter.cpp` | 41 | 2 | 0 | 0 | unresolved | 0 | 0 | 21 |
 | `vehicle/vehicle_small_leaves.cpp` | 118 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `vehicle/vehicle_spatial_grid_leaves.cpp` | 35 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `vehicle/vehicle_spec_vsct.cpp` | 51 | 1 | 1 | 0 | unresolved | 0 | 0 | 14 |
+| `vehicle/vehicle_spec_vsct.cpp` | 52 | 1 | 0 | 0 | unresolved | 0 | 0 | 12 |
 | `vehicle/vehicle_swap_leaves.cpp` | 20 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `world/assist_manager_ctor.cpp` | 0 | 1 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `world/atrd_record.cpp` | 1 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `world/chunk_providers_async.cpp` | 41 | 5 | 3 | 0 | unresolved | 0 | 0 | 21 |
-| `world/chunk_providers_audio.cpp` | 36 | 3 | 4 | 0 | unresolved | 0 | 0 | 25 |
-| `world/chunk_providers_prop_bill.cpp` | 37 | 8 | 0 | 0 | unresolved | 0 | 0 | 16 |
-| `world/hinf_prop_system.cpp` | 42 | 4 | 2 | 0 | unresolved | 0 | 0 | 18 |
-| `world/orphanage_assist.cpp` | 44 | 0 | 3 | 0 | unresolved | 0 | 0 | 25 |
-| `world/runtime_prop_fragments.cpp` | 39 | 10 | 1 | 0 | unresolved | 0 | 0 | 21 |
-| `world/skydome_animated_prop.cpp` | 32 | 13 | 1 | 0 | unresolved | 0 | 0 | 30 |
+| `world/chunk_providers_async.cpp` | 41 | 8 | 0 | 0 | unresolved | 0 | 0 | 19 |
+| `world/chunk_providers_audio.cpp` | 36 | 7 | 0 | 0 | unresolved | 0 | 0 | 23 |
+| `world/chunk_providers_prop_bill.cpp` | 37 | 8 | 0 | 0 | unresolved | 0 | 0 | 15 |
+| `world/chunk_spool_pool.cpp` | 13 | 9 | 0 | 0 | unresolved | 0 | 0 | 34 |
+| `world/hinf_prop_system.cpp` | 46 | 2 | 0 | 0 | unresolved | 0 | 0 | 15 |
+| `world/orphanage_assist.cpp` | 44 | 3 | 0 | 0 | unresolved | 0 | 0 | 24 |
+| `world/runtime_prop_fragments.cpp` | 45 | 5 | 0 | 0 | unresolved | 0 | 0 | 21 |
+| `world/skydome_animated_prop.cpp` | 42 | 4 | 0 | 0 | unresolved | 0 | 0 | 30 |
 | `world/speech_chunk_data.cpp` | 2 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `world/spool_package_capacity.cpp` | 15 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
 | `world/world_cutscene_fx_1hop.cpp` | 5 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `world/world_small_leaves.cpp` | 41 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
-| `world/world_streaming.cpp` | 88 | 7 | 0 | 0 | unresolved | 0 | 0 | 28 |
+| `world/world_small_leaves.cpp` | 57 | 0 | 0 | 0 | no local blockers | 0 | 0 | 0 |
+| `world/world_streaming.cpp` | 90 | 5 | 0 | 0 | unresolved | 0 | 0 | 28 |
 | `zap/ability_leaves.cpp` | 10 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `zap/citylock_autopilot.cpp` | 39 | 0 | 0 | 0 | unresolved | 0 | 0 | 25 |
+| `zap/citylock_autopilot.cpp` | 39 | 0 | 0 | 0 | unresolved | 0 | 0 | 24 |
 | `zap/ghost_car_leaves.cpp` | 5 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `zap/player_vehicle_mgr_leaves.cpp` | 8 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `zap/player_zap_controller.cpp` | 41 | 0 | 0 | 0 | unresolved | 0 | 0 | 5 |
-| `zap/zap_attack_shield.cpp` | 12 | 10 | 1 | 0 | unresolved | 0 | 0 | 13 |
-| `zap/zap_camera_ctrls.cpp` | 19 | 3 | 4 | 0 | unresolved | 0 | 0 | 16 |
+| `zap/zap_attack_shield.cpp` | 22 | 1 | 0 | 0 | unresolved | 0 | 0 | 12 |
+| `zap/zap_camera_ctrls.cpp` | 20 | 6 | 0 | 0 | unresolved | 0 | 0 | 16 |
 | `zap/zap_controller_band_leaves.cpp` | 25 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `zap/zap_core.cpp` | 12 | 0 | 0 | 0 | unresolved | 0 | 0 | 2 |
-| `zap/zap_core_extended.cpp` | 34 | 2 | 1 | 0 | unresolved | 0 | 0 | 44 |
-| `zap/zap_events_tasks.cpp` | 22 | 0 | 3 | 0 | unresolved | 0 | 0 | 20 |
+| `zap/zap_core_extended.cpp` | 35 | 2 | 0 | 0 | unresolved | 0 | 0 | 45 |
+| `zap/zap_events_tasks.cpp` | 22 | 3 | 0 | 0 | unresolved | 0 | 0 | 17 |
 | `zap/zap_facade_leaves.cpp` | 10 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
 | `zap/zap_gameplay_1hop.cpp` | 10 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `zap/zap_input_controller.cpp` | 27 | 0 | 0 | 0 | unresolved | 0 | 0 | 14 |
-| `zap/zap_lists_settings.cpp` | 17 | 0 | 2 | 0 | unresolved | 0 | 0 | 6 |
+| `zap/zap_input_controller.cpp` | 27 | 0 | 0 | 0 | unresolved | 0 | 0 | 11 |
+| `zap/zap_lists_settings.cpp` | 17 | 2 | 0 | 0 | unresolved | 0 | 0 | 6 |
 | `zap/zap_math_settings_leaves.cpp` | 4 | 0 | 0 | 0 | unresolved | 0 | 0 | 1 |
-| `zap/zap_selector_spawn.cpp` | 20 | 2 | 2 | 0 | unresolved | 0 | 0 | 14 |
+| `zap/zap_selector_spawn.cpp` | 20 | 4 | 0 | 0 | unresolved | 0 | 0 | 13 |
 | `zap/zap_state.cpp` | 11 | 0 | 0 | 0 | unresolved | 0 | 0 | 16 |
-| `zap/zap_transition_enter_l0.cpp` | 21 | 0 | 4 | 0 | unresolved | 0 | 0 | 37 |
-| `zap/zap_transition_tasks_l5.cpp` | 0 | 0 | 4 | 0 | unresolved | 0 | 0 | 4 |
-| `zap/zap_visual_controller.cpp` | 15 | 0 | 0 | 0 | unresolved | 0 | 0 | 10 |
+| `zap/zap_transition_enter_l0.cpp` | 21 | 4 | 0 | 0 | unresolved | 0 | 0 | 38 |
+| `zap/zap_transition_tasks_l5.cpp` | 0 | 4 | 0 | 0 | unresolved | 0 | 0 | 3 |
+| `zap/zap_visual_controller.cpp` | 15 | 0 | 0 | 0 | unresolved | 0 | 0 | 9 |
 
 ## Progress by commit
 
@@ -694,6 +757,10 @@ Outcome counts cover masked-exact functions. External names and collisions may a
 | 4ce71258 | 2026-12-31 | `4ce71258` | 6,329 | +32 | 496,302 | +622 |
 | e0fe22da | 2026-12-31 | `e0fe22da` | 6,367 | +38 | 497,765 | +1,463 |
 | 7ca2b59f | 2026-12-31 | `7ca2b59f` | 6,426 | +59 | 500,041 | +2,276 |
+| 2f5d97cf | 2026-12-31 | `2f5d97cf` | 6,494 | +68 | 502,781 | +2,740 |
+| 643784dd | 2026-12-31 | `643784dd` | 6,559 | +65 | 505,284 | +2,503 |
+| ead4c80a | 2026-12-31 | `ead4c80a` | 6,572 | +13 | 506,024 | +740 |
+| 90fc0678 | 2026-12-31 | `90fc0678` | 6,637 | +65 | 510,631 | +4,607 |
 
 ## Knowledge base
 

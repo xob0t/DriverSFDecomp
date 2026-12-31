@@ -90,7 +90,8 @@ class TrafficSpooler;
 class RoadSpawnSearchManager;
 class GameVehicleManager;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                          m_pad_000[0x204];
     SpoolSystem                     *m_spoolSystem;            // +0x204
     uint8_t                          m_pad_208[0x08];
@@ -108,19 +109,19 @@ struct EngineDirectory {
     GameVehicleManager              *m_gameVehicleManager;     // +0x794
 };
 
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_spoolSystem) == 0x204, eng_spoolsys);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_spoolCentreManager) == 0x210, eng_spoolctr);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_trafficSpooler) == 0x214, eng_trafficspool);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_routeArrowsManager) == 0x6A4, eng_routearrows);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_roadSpawnSearchManager) == 0x6F8, eng_roadspawn);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_cutsceneDirector) == 0x754, eng_cutscene);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_gameVehicleManager) == 0x794, eng_gvm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, eng_spoolsys);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolCentreManager) == 0x210, eng_spoolctr);
+DSF_STATIC_ASSERT(offsetof(Engine, m_trafficSpooler) == 0x214, eng_trafficspool);
+DSF_STATIC_ASSERT(offsetof(Engine, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
+DSF_STATIC_ASSERT(offsetof(Engine, m_routeArrowsManager) == 0x6A4, eng_routearrows);
+DSF_STATIC_ASSERT(offsetof(Engine, m_roadSpawnSearchManager) == 0x6F8, eng_roadspawn);
+DSF_STATIC_ASSERT(offsetof(Engine, m_cutsceneDirector) == 0x754, eng_cutscene);
+DSF_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_gvm);
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -194,10 +195,9 @@ public:
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_size);
 
-#define LUA_MODULE_BIND_INHERITED
-#define LUA_MODULE_BIND_OVERRIDE virtual void BindToLua(lua_State *L) {}
-
-#define DECLARE_LUA_MODULE_CLASS(ClassName, BindDecl) \
+// The registered adapter owns BindToLua/UnbindFromLua and inherits the
+// pure +0x14 slot. Only the concrete binding supplies InitMetadata.
+#define DECLARE_LUA_MODULE_CLASS(ClassName) \
 class ClassName : public LuaReflectionModuleBase { \
 public: \
     static const char             *s_aliasName; \
@@ -213,26 +213,49 @@ public: \
     static const luaL_Reg          s_instanceMetatableReg[]; \
     ClassName(); \
     virtual ~ClassName(); \
-    BindDecl \
+    virtual void BindToLua(lua_State *L) {} \
     virtual void UnbindFromLua(lua_State *L); \
-    virtual void InitMetadata(lua_State *L); \
     ClassName *ScalarDeletingDtor(uint8_t flags); \
+}; \
+class ClassName##Binding : public ClassName { \
+public: \
+    virtual void InitMetadata(lua_State *L); \
 };
 
-DECLARE_LUA_MODULE_CLASS(SpoolSystemLuaModule, LUA_MODULE_BIND_INHERITED)
-DECLARE_LUA_MODULE_CLASS(TrafficSpoolerLuaModule, LUA_MODULE_BIND_INHERITED)
-DECLARE_LUA_MODULE_CLASS(VehicleLodSpoolerLuaModule, LUA_MODULE_BIND_OVERRIDE)
-DECLARE_LUA_MODULE_CLASS(SpawnLuaModuleBase, LUA_MODULE_BIND_INHERITED)
-DECLARE_LUA_MODULE_CLASS(RouteArrowsManagerLuaModule, LUA_MODULE_BIND_OVERRIDE)
-DECLARE_LUA_MODULE_CLASS(IntelligentCameraLuaModule, LUA_MODULE_BIND_OVERRIDE)
-DECLARE_LUA_MODULE_CLASS(ChaseManagerLuaModule, LUA_MODULE_BIND_OVERRIDE)
-DECLARE_LUA_MODULE_CLASS(OnlineRaceManagerLuaModule, LUA_MODULE_BIND_OVERRIDE)
+class SpoolSystemLuaModule : public LuaReflectionModuleBase {
+public:
+    static const char             *s_aliasName;
+    static const ReflectedLuaEntry *s_instanceMethodEntries;
+    static const ReflectedLuaEntry *s_instancePropertyEntries;
+    static LuaFunctionTable        s_instanceMethods;
+    static LuaFunctionTable        s_properties;
+    static LuaFunctionTable        s_instanceProperties;
+    static const ReflectedLuaEntry s_methodsReg[];
+    static const ReflectedLuaEntry s_propertiesReg[];
+    static const ReflectedLuaEntry s_instancePropertiesReg[];
+    static const luaL_Reg          s_metatableReg[];
+    static const luaL_Reg          s_instanceMetatableReg[];
+    SpoolSystemLuaModule();
+    virtual ~SpoolSystemLuaModule();
+    virtual void BindToLua(lua_State *L) {}
+    virtual void UnbindFromLua(lua_State *L);
+    virtual void InitMetadata(lua_State *L);
+    SpoolSystemLuaModule *ScalarDeletingDtor(uint8_t flags);
+};
+
+DECLARE_LUA_MODULE_CLASS(TrafficSpoolerLuaModule)
+DECLARE_LUA_MODULE_CLASS(VehicleLodSpoolerLuaModule)
+DECLARE_LUA_MODULE_CLASS(SpawnLuaModuleBase)
+DECLARE_LUA_MODULE_CLASS(RouteArrowsManagerLuaModule)
+DECLARE_LUA_MODULE_CLASS(IntelligentCameraLuaModule)
+DECLARE_LUA_MODULE_CLASS(ChaseManagerLuaModule)
+DECLARE_LUA_MODULE_CLASS(OnlineRaceManagerLuaModule)
 
 class SpawnLuaModuleBaseForDerived : public LuaReflectionModuleBase {
 public:
     virtual ~SpawnLuaModuleBaseForDerived();
+    virtual void BindToLua(lua_State *L) {}
     virtual void UnbindFromLua(lua_State *L);
-    virtual void InitMetadata(lua_State *L);
 };
 
 class SpawnLuaModule : public SpawnLuaModuleBaseForDerived {

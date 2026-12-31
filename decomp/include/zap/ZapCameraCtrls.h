@@ -21,9 +21,10 @@ static inline Vec4f Vec4MakeOrigin() {
 #include "zap/ZapVec4Helpers.h"
 #include "zap/AsymmetricFloatFilter.h"
 
-class IVehicleListener {
+#include "common/IActiveLifeBehaviour.h"
+
+class IVehicleListener : public IActiveLifeBehaviour {
 public:
-    virtual ~IVehicleListener() {}
     virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
 };
 
@@ -103,49 +104,9 @@ public:
     AsymmetricFloatFilter m_rollSmoother; // +0x14..+0x23
 };
 
-class ZapCameraRoadBoundaryController : public ZapComponentBase {
-public:
-    ZapCameraRoadBoundaryController();
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapCameraRoadBoundaryController();
-    virtual void Update();
+#include "zap/ZapCameraRoadBoundaryController.h"
 
-    ZapCameraRoadBoundaryController *ScalarDeletingDtor(uint32_t flags);
-
-    int32_t m_collisionState;  // +0x14
-    float   m_cooldownElapsed; // +0x18
-    bool8_t m_flag1C;          // +0x1C
-    uint8_t m_pad_1D[3];
-};
-
-class ZapCameraTargetController : public ZapComponentBase, public IVehicleListener {
-public:
-    ZapCameraTargetController();
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapCameraTargetController();
-    virtual void Update();
-    virtual void OnVehicleDeleted(GameVehicle *veh);
-
-    ZapCameraTargetController *ScalarDeletingDtor(uint32_t flags);
-    void SyncGroundHeight();
-
-    Vec4f                 m_lerpTargetPos;           // +0x18..+0x27
-    Vec4f                 m_lerpStartPos;            // +0x28..+0x37
-    float                 m_lerpDuration;            // +0x38
-    float                 m_lerpElapsed;             // +0x3C
-    Vec4Point             m_targetPos;               // +0x40..+0x4F
-    float                 m_groundHeightOffset;      // +0x50
-    Vec4Vector            m_velocity;                // +0x54..+0x63
-    AsymmetricFloatFilter m_groundHeightSmoother;    // +0x64..+0x73
-    int32_t               m_mode;                    // +0x74
-    int32_t               m_field78;                 // +0x78
-    GameVehicle          *m_trackedVehicle;          // +0x7C
-    GameVehicle          *m_secondaryTrackedVehicle; // +0x80
-    bool8_t               m_flag84;                  // +0x84
-    bool8_t               m_selectionEnabled;        // +0x85
-    bool8_t               m_allowWallSlide;          // +0x86
-    bool8_t               m_breakTrackOnInput;       // +0x87
-};
+#include "zap/ZapCameraTargetController.h"
 
 inline void * __cdecl operator new(unsigned int, void *p) {
     return p;

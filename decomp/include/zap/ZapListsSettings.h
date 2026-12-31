@@ -15,11 +15,9 @@ inline void *__cdecl operator new(unsigned int, void *where) {
 class GameVehicle;
 class PlayerZapController;
 
-class IVehicleDeletionListener {
-public:
-    virtual ~IVehicleDeletionListener() {}
-    virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
-};
+#include "common/IActiveLifeBehaviour.h"
+
+#include "zap/ZapVehicleDeletionListener.h"
 
 struct DeletionListenerPtr;
 
@@ -30,27 +28,9 @@ public:
     void UnregisterDeletionListener(DeletionListenerPtr listener, int32_t priority);
 };
 
-struct ZapLevel {
-    int32_t value;
-    ZapLevel() {}
-    ZapLevel(int32_t v) : value(v) {}
-};
+#include "zap/ZapLevel.h"
 
-class PlayerZapState : public ZapComponentBase {
-public:
-    int32_t m_currentLevel;       // +0x14
-    int32_t m_requestedLevel;     // +0x18
-    int32_t m_level1C;            // +0x1C
-    float   m_cameraLevelFloat;   // +0x20
-    int32_t m_committedLevel;     // +0x24
-    float   m_transitionProgress; // +0x28
-    bool8_t m_flag2C;             // +0x2C
-    bool8_t m_overrideAltitude;   // +0x2D
-
-    ZapLevel GetCurrentLevel() const;
-    ZapLevel GetRequestedLevel() const;
-    float    GetTransitionProgress() const;
-};
+#include "zap/PlayerZapState.h"
 
 class PlayerZapController {
 public:
@@ -59,38 +39,7 @@ public:
     uint8_t        m_pad_3CC[0xB18]; // +0x3CC..+0xEE3 (PC 1.04 sizeof == 0xEE4)
 };
 
-class ZapVehicleListMgr : public ZapComponentBase, public IVehicleDeletionListener {
-public:
-    FixedPoolList<GameVehicle *, 32> m_challengePoolA;             // +0x18 (sentinel @ +0x1A4)
-    FixedPoolList<GameVehicle *, 32> m_challengePoolB;             // +0x1AC
-    FixedPoolList<GameVehicle *, 15> m_lockedPool;                 // +0x340 (sentinel @ +0x400)
-    FixedPoolList<GameVehicle *, 16> m_unlockedPool;               // +0x408 (sentinel @ +0x4D4)
-    float                            m_missionAudioPreviewRangeSq; // +0x4DC
-    bool8_t                          m_allVehiclesLockedByDefault; // +0x4E0
-
-    ZapVehicleListMgr();
-    virtual void Init(PlayerZapController *owner);
-    virtual ~ZapVehicleListMgr();
-    virtual void Update();
-    virtual void OnVehicleDeleted(GameVehicle *veh);
-
-    void ClearAll();
-    bool8_t GetAllVehiclesLocked() const;
-    bool RemoveChallengeVehicle(GameVehicle *veh);
-    bool RemoveLockedVehicle(GameVehicle *veh, bool8_t skipUnregisterListener);
-    bool RemoveUnlockedVehicle(GameVehicle *veh, bool8_t skipUnregisterListener);
-    bool AddChallengeVehicle(GameVehicle *veh);
-    bool AddLockedVehicle(GameVehicle *veh);
-    bool IsUnlockedVehicle(GameVehicle *veh) const {
-        return m_unlockedPool.Contains(veh);
-    }
-    bool AddUnlockedVehicle(GameVehicle *veh);
-
-private:
-    PointerArgHandle GetDeletionListenerHandle() {
-        return static_cast<IVehicleDeletionListener *>(this);
-    }
-};
+#include "zap/ZapVehicleListMgr.h"
 
 #define DSF_ZAP_LISTS_SETTINGS_STATIC_ASSERT(cond, name) typedef char dsf_zap_lists_settings_sa_##name[(cond) ? 1 : -1]
 DSF_ZAP_LISTS_SETTINGS_STATIC_ASSERT(sizeof(PlayerZapState) == 0x30, PlayerZapState_size);

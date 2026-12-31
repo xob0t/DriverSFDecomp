@@ -60,7 +60,8 @@ struct DynamicMeshOwnerRef {
 
 #include "common/SplitScreenManager.h"
 
-struct SceneEngineDirectory {
+class Engine {
+public:
     uint8_t                     m_pad_000[0x0C];        // +0x000..+0x00B
     GraphicsManager * volatile  m_graphicsManager;      // +0x00C
     uint8_t                     m_pad_010[0x0C];        // +0x010..+0x01B
@@ -69,12 +70,12 @@ struct SceneEngineDirectory {
     SplitScreenManager         *m_splitScreenManager;   // +0x3B0
 };
 
-extern SceneEngineDirectory *g_Engine;
-extern SceneEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
 #include "common/ServiceProxy.h"
 
-static __forceinline SceneEngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -522,9 +523,9 @@ DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(CityRenderView) == 0x2EB0, CityRender
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_viewportIndex) == 0, CityRenderView_m_viewportIndex);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_playerRenderParams) == 0x2E60, CityRenderView_m_playerRenderParams);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CityRenderView, m_flag2EA8) == 0x2EA8, CityRenderView_m_flag2EA8);
-DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneEngineDirectory, m_graphicsManager) == 0xC, SceneEngineDirectory_m_graphicsManager);
-DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneEngineDirectory, m_platformHost) == 0x1C, SceneEngineDirectory_m_platformHost);
-DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(SceneEngineDirectory, m_splitScreenManager) == 0x3B0, SceneEngineDirectory_m_splitScreenManager);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(Engine, m_graphicsManager) == 0xC, SceneEngineDirectory_m_graphicsManager);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, SceneEngineDirectory_m_platformHost);
+DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(Engine, m_splitScreenManager) == 0x3B0, SceneEngineDirectory_m_splitScreenManager);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(sizeof(CameraRegistry) == 0x204, CameraRegistry_size);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CameraRegistry, m_entries) == 0, CameraRegistry_m_entries);
 DSF_SCENE_RENDER_VIEW_STATIC_ASSERT(offsetof(CameraRegistry, m_count) == 0x200, CameraRegistry_m_count);

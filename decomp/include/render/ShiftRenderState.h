@@ -20,6 +20,7 @@ struct LightmapVolumeManager {
     uint8_t debug_flag;
 
     void Reset();
+    void SetDebugFlag(uint8_t enabled);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(LightmapVolumeManager, state) == 0xC814, LightmapVolumeManager_state);

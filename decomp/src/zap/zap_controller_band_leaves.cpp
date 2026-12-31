@@ -120,7 +120,7 @@ void ZapController::SetZapTransitionMaxSpeed(int32_t localId, float maxSpeed) {
 
 // FUNCTION: DRIVER 0x007AE440
 Vec4f ZapController::GetApproachVelocity(int32_t localId) const {
-    return m_players[localId].m_cameraTargetController.m_approachVelocity;
+    return m_players[localId].m_cameraTargetController.m_velocity.value;
 }
 
 // FUNCTION: DRIVER 0x007AE480

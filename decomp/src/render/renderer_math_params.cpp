@@ -837,3 +837,23 @@ uint32_t g_GraphicsPoolStack_SlotIndices[10]; // 0x016EC808
 int32_t g_GraphicsPoolStack_PoolIds[10];      // 0x016EC830
 uint8_t g_RenderStateStack_LayerB[12];        // 0x016EC86C
 uint8_t g_RenderStateStack_LayerA[12];        // 0x016EC878
+
+extern "C" {
+    void __cdecl free(void *ptr);
+    void __cdecl FrameArena_Shutdown();
+}
+
+extern FrameArena g_FrameArenaBuffers[2];
+
+// FUNCTION: DRIVER 0x00BAEF60
+extern "C" void __cdecl FrameArena_Shutdown() {
+    for (uint32_t i = 0; i < 2u; ++i) {
+        free(g_FrameArenaBuffers[i].base);
+    }
+}
+
+// FUNCTION: DRIVER 0x00BB4730
+GraphicsRangePool::~GraphicsRangePool() {
+    free(slot_freelist.slots_base);
+    free(links);
+}

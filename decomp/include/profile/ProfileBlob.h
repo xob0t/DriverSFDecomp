@@ -40,6 +40,12 @@ public:
     int32_t CountDaresWithFlagMask(uint32_t mask) const;
     int32_t CountChallengesWithFlagMask(uint32_t mask) const;
     int32_t CountCollectablesWithFlagMask(uint32_t mask) const;
+    int32_t CountVehiclesWithFlagBit(uint32_t bit) const;
+    uint32_t CountGaragesWithFlagBit(uint32_t bit) const;
+    int32_t CountAbilitiesWithFlagBit(uint32_t bit) const;
+    int32_t CountDaresWithFlagBit(uint32_t bit) const;
+    int32_t CountChallengesWithFlagBits(const int32_t *bitIndices, int32_t bitCount) const;
+    int32_t CountCollectablesWithFlagBit(uint32_t bit) const;
     void ClearGaragesAndLastGarageId();
     ProfileProgression();
     ProfileProgressionEntry * GetVehicleFlagSlot(int id);
@@ -58,6 +64,13 @@ public:
     int GetDareIdBySlot(int index) const;
     int GetChallengeIdBySlot(int index) const;
     int GetMissionIdBySlot(int index) const;
+};
+
+struct ProfileSection6 {
+    uint8_t  m_data[0x400];
+    uint32_t m_count;
+
+    ProfileSection6();
 };
 
 class ProfileBlob {
@@ -79,7 +92,10 @@ public:
     uint32_t m_sentinel7;       // +0x4B6C
     uint8_t  m_pad_4B70[0x130];
     uint32_t m_sentinel8;       // +0x4CA0
-    uint8_t  m_pad_4CA4[0x48];
+    int32_t  m_spSeriousCollisionCount; // +0x4CA4
+    uint8_t  m_pad_4CA8[0x14];          // +0x4CA8..+0x4CBB
+    int32_t  m_telemetryWillpowerSpent; // +0x4CBC
+    uint8_t  m_pad_4CC0[0x2C];          // +0x4CC0..+0x4CEB
     uint32_t m_sentinel9;       // +0x4CEC
     int32_t  m_profileVersion;  // +0x4CF0 (LoadProfile prints with %d)
     float    m_trailerFloat;    // +0x4CF4
@@ -110,6 +126,10 @@ PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, m_activeMissionIndex) == 0x24
 PROFILE_STATIC_ASSERT(offsetof(ProfileProgression, m_eboardFlags) == 0x28, eboard);
 PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_progression) == 0xA8, progression_start);
 PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_sentinel5) == 0x1B00, sentinel5);
+PROFILE_STATIC_ASSERT(sizeof(ProfileSection6) == 0x404, section6_size);
+PROFILE_STATIC_ASSERT(offsetof(ProfileSection6, m_count) == 0x400, section6_count);
+PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_spSeriousCollisionCount) == 0x4CA4, blob_sp_serious_coll);
+PROFILE_STATIC_ASSERT(offsetof(ProfileBlob, m_telemetryWillpowerSpent) == 0x4CBC, blob_wp_spent);
 PROFILE_STATIC_ASSERT(sizeof(ProfileBlob) == 0x4CF8, blob_size);
 PROFILE_STATIC_ASSERT(__alignof(ProfileBlob) == 4, blob_align);
 #undef PROFILE_STATIC_ASSERT

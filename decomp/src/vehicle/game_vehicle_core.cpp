@@ -392,3 +392,29 @@ uint32_t DynamicVehicleActor::GetWheelsOnMovingBodyCount() const {
 float VehicleDynamics::GetSteerAngleRadThunk() const {
     return GetSteerAngleRad();
 }
+
+// FUNCTION: DRIVER 0x008DB310
+void DynamicVehicleActor::SetDamage(float damage) {
+    m_physicsVehicle->SetDamage(damage);
+}
+
+// FUNCTION: DRIVER 0x008DB330
+Vec4f DynamicVehicleActor::GetAngularVelocity() const {
+    return m_physicsVehicle->GetDynamicsVec4_ABC50();
+}
+
+// FUNCTION: DRIVER 0x008DB350
+Vec4f DynamicVehicleActor::GetRawLinearAcceleration() const {
+    return m_physicsVehicle->m_vehicleDynamics->GetWorldAcceleration();
+}
+
+// FUNCTION: DRIVER 0x008DB370
+Vec4f DynamicVehicleActor::GetLinearAcceleration() const {
+    return m_physicsVehicle->m_vehicleDynamics->GetFilteredWorldAccel();
+}
+
+// FUNCTION: DRIVER 0x008E9780
+VehicleAlertFxComponent::~VehicleAlertFxComponent() {
+    m_ownerVehicle->SetLights(3, 1, false);
+    m_ownerVehicle = 0;
+}

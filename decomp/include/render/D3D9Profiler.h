@@ -138,6 +138,8 @@ struct RenderQueueProfiler {
     void AccumulatePacketStats(const RenderPacket *packet, RenderProfileEntry *stats);
     RenderProfileIter FindNode(const uint32_t *hash_key);
     RenderProfileNode *AllocNode(const RenderProfileKeyVal *entry_data);
+    static RenderQueueProfiler *GetInstance();
+    void ResetFrame();
 };
 
 // Layout assertions

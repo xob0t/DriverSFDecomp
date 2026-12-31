@@ -28,7 +28,8 @@ class PlayerAnalysis;
 // ---------------------------------------------------------------------------
 #include "common/ServiceSlotRef.h"
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                            m_pad_000[0x138];
     ServiceSlotRef<AIManager>          m_aiManager;            // +0x138
     uint8_t                            m_pad_13C[0x448];
@@ -41,16 +42,16 @@ struct EngineDirectory {
     ServiceSlotRef<GameVehicleManager> m_gameVehicleManager;   // +0x794
 };
 
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_aiManager) == 0x138, eng_ai);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_networkClock) == 0x584, eng_netclk);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_trafficEventsManager) == 0x6DC, eng_tem);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_vehicleSpecManager) == 0x778, eng_vsm);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_gameVehicleManager) == 0x794, eng_gvm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, eng_ai);
+DSF_STATIC_ASSERT(offsetof(Engine, m_networkClock) == 0x584, eng_netclk);
+DSF_STATIC_ASSERT(offsetof(Engine, m_trafficEventsManager) == 0x6DC, eng_tem);
+DSF_STATIC_ASSERT(offsetof(Engine, m_vehicleSpecManager) == 0x778, eng_vsm);
+DSF_STATIC_ASSERT(offsetof(Engine, m_gameVehicleManager) == 0x794, eng_gvm);
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -85,16 +86,7 @@ public:
 
 DSF_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0x0C, netclk_sim);
 
-class VehicleSpecManager {
-public:
-    virtual void vslot0() = 0;
-    virtual void vslot1() = 0;
-    virtual void vslot2() = 0;
-    virtual void vslot3() = 0;
-    virtual void vslot4() = 0;
-    virtual void vslot5() = 0;
-    virtual uint32_t GetModelsForCategory(uint32_t *outModels, int32_t maxCount, uint32_t categoryId) = 0;// +0x18
-};
+#include "vehicle/VehicleSpecManager.h"
 
 class GameVehicleManager {
 public:
@@ -108,18 +100,7 @@ public:
 // ---------------------------------------------------------------------------
 #include "common/PoolListBase.h"
 
-template <typename T, int Capacity>
-struct PoolNodeStorage {
-    void     *m_freeHead;
-    uint32_t  m_freeCount;
-    uint32_t  m_count;
-    uint32_t  m_nodesStorage[(Capacity * sizeof(PoolListNode<T>)) / sizeof(uint32_t)];
-
-    PoolNodeStorage()
-        : m_freeHead(m_nodesStorage), m_freeCount(0), m_count(0) {}
-
-    PoolListNode<T> *AllocNodeOutOfLine(const T &val);
-};
+#include "common/FixedPoolContainer.h"
 
 template <typename T>
 struct PoolListInsertGuard {
@@ -128,101 +109,6 @@ struct PoolListInsertGuard {
     int32_t           m_insertedCount;
 
     __declspec(noinline) void TruncateTailNodes();
-};
-
-template <typename T, int Capacity>
-class FixedPoolContainer : public PoolNodeStorage<T, Capacity>,
-                           public PoolListSentinelBase<T> {
-public:
-    typedef PoolListNode<T> Node;
-
-    Node *End() {
-        return reinterpret_cast<Node *>(&this->prev);
-    }
-    const Node *End() const {
-        return reinterpret_cast<const Node *>(&this->prev);
-    }
-
-    FixedPoolContainer() {
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        this->next = end;
-        this->prev = end;
-    }
-
-    FixedPoolContainer(const FixedPoolContainer<T, Capacity> &rhs);
-
-    void ClearPtrList() {
-        this->m_freeHead = this->m_nodesStorage;
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        this->next = end;
-        this->prev = end;
-        this->m_freeCount = 0;
-        this->m_count = 0;
-    }
-
-    void ClearValueList() {
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        for (Node *it = this->next; it != end; it = it->next) {
-        }
-        this->m_freeHead = this->m_nodesStorage;
-        this->next = end;
-        this->prev = end;
-        this->m_freeCount = 0;
-        this->m_count = 0;
-    }
-
-    void ClearValueListResetLinksFirst() {
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        for (Node *it = this->next; it != end; it = it->next) {
-        }
-        this->next = end;
-        this->prev = end;
-        this->m_freeHead = this->m_nodesStorage;
-        this->m_freeCount = 0;
-        this->m_count = 0;
-    }
-
-    Node *Erase(Node *node) {
-        Node *prevNode = node->prev;
-        Node *nextNode = node->next;
-        prevNode->next = nextNode;
-        nextNode->prev = prevNode;
-        node->prev = static_cast<Node *>(this->m_freeHead);
-        this->m_freeHead = node;
-        ++this->m_freeCount;
-        --this->m_count;
-        return nextNode;
-    }
-
-    void PushBackInline(const T &val) {
-        Node *node = static_cast<Node *>(this->m_freeHead);
-        if (this->m_freeCount != 0) {
-            void *nextFree = node->prev;
-            new (&node->value) T(val);
-            --this->m_freeCount;
-            this->m_freeHead = nextFree;
-        } else {
-            new (&node->value) T(val);
-            this->m_freeHead = static_cast<uint8_t *>(this->m_freeHead) + sizeof(Node);
-        }
-        ++this->m_count;
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        node->prev = this->prev;
-        node->next = end;
-        this->prev->next = node;
-        this->prev = node;
-    }
-
-    void PushBackOutOfLine(const T &val) {
-        Node *node = this->AllocNodeOutOfLine(val);
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        node->prev = this->prev;
-        node->next = end;
-        this->prev->next = node;
-        this->prev = node;
-    }
-
-    void PushBack(const T &val);
 };
 
 #include "common/KeyedMapPair.h"

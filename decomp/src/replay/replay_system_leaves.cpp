@@ -2,8 +2,8 @@
 
 // FUNCTION: DRIVER 0x00737990
 float ReplaySystem::GetStreamStartTime() const {
-    if (m_activeStream != 0 && m_activeStream->m_header.m_seekPointCount != 0) {
-        return m_activeStream->m_header.m_seekPoints[0].m_timeKey;
+    if (m_activeStream != 0 && m_activeStream->m_headerPage.m_header.m_seekPointCount != 0) {
+        return m_activeStream->m_headerPage.m_header.m_seekPoints[0].m_timeKey;
     }
     return 0.0f;
 }
@@ -11,9 +11,9 @@ float ReplaySystem::GetStreamStartTime() const {
 // FUNCTION: DRIVER 0x007379B0
 float ReplaySystem::GetStreamEndTime() const {
     ReplayStream *stream = m_activeStream;
-    if (stream != 0 && stream->m_header.m_seekPointCount != 0) {
+    if (stream != 0 && stream->m_headerPage.m_header.m_seekPointCount != 0) {
         _ReadWriteBarrier();
-        return stream->m_header.m_seekPoints[stream->m_header.m_seekPointCount - 1].m_timeKey;
+        return stream->m_headerPage.m_header.m_seekPoints[stream->m_headerPage.m_header.m_seekPointCount - 1].m_timeKey;
     }
     return 0.0f;
 }

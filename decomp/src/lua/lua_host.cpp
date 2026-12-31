@@ -65,8 +65,8 @@ void __cdecl Lua_ReportFormattedError(lua_State *L, const char *fmt, ...) {
 void __cdecl LuaHeap_InitArena() {
     if (g_lua_State == 0) {
         g_HeapManager->CreateSlot(0xA00000, 3, 0);
-        ServiceHandle h = ClassFactory_CreateService(0x48);
-        ScriptLoaderService *loader = static_cast<ScriptLoaderService *>(h.ptr);
+        ClassFactoryHandle h = ClassFactory_CreateService(0x48);
+        ScriptLoaderService *loader = static_cast<ScriptLoaderService *>(h.m_ptr);
         GetLuaEngineSingleton()->m_scriptLoaderService = loader;
         loader->OnInitStub();
         GetScriptLoaderService().ptr->OpenScriptPackage("Media\\ScriptsLuaScripts.fchunk", false);
@@ -380,7 +380,7 @@ bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, co
         lua_pop(L, 2);
         return false;
     }
-    lua_remove(L, -2);
+    lua_replace(L, -2);
     return true;
 }
 

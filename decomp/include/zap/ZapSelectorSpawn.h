@@ -2,7 +2,7 @@
 #define DSF_DECOMP_ZAP_SELECTOR_SPAWN_H
 
 #include "dsf_decomp.h"
-#include "common/VehicleDeletionListener.h"
+#include "zap/ZapVehicleDeletionListener.h"
 #include "zap/ZapCamera.h"
 #include "zap/ZapComponentBase.h"
 #include "zap/FixedList.h"
@@ -16,24 +16,20 @@ class PlayerZapController;
 class MinimapMarkerManager;
 struct lua_State;
 
-struct GameVehicleHandle {
-    GameVehicle *ptr;
-    GameVehicleHandle() {}
-    GameVehicleHandle(GameVehicle *p) : ptr(p) {}
-    GameVehicleHandle(const GameVehicleHandle &other) : ptr(other.ptr) {}
-};
+#include "vehicle/GameVehicleHandle.h"
 
 #include "zap/ZapHelperTypes.h"
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t               m_pad_00[0x764];
     MinimapMarkerManager *m_minimapMarkerManager; // +0x764
 };
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline EngineDirectory *GetEngineSingleton() {
+static inline Engine *GetEngineSingleton() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -71,36 +67,13 @@ public:
     bool IsZapSpawnInProcess() const;
 };
 
-class PlayerZapState : public ZapComponentBase {
-public:
-    int32_t m_currentLevel;       // +0x14
-    int32_t m_requestedLevel;     // +0x18
-    int32_t m_level1C;            // +0x1C
-    float   m_cameraLevelFloat;   // +0x20
-    int32_t m_committedLevel;     // +0x24
-    float   m_transitionProgress; // +0x28
-    bool8_t m_flag2C;             // +0x2C
-    bool8_t m_overrideAltitude;   // +0x2D
-    uint8_t m_pad_2E[2];
-};
+#include "zap/PlayerZapState.h"
 
-class ZapCameraTargetController {
-public:
-    uint8_t m_pad_00[0x40];
-    Vec4f   m_targetPos;          // +0x40
-    float   m_groundHeightOffset; // +0x50
-    uint8_t m_pad_54[0x34];       // total 0x88
-
-    Vec4f GetTargetPos() const;
-};
+#include "zap/ZapCameraTargetController.h"
 
 // ZapSelectorRangeTable provided by zap/ZapHelperTypes.h
 
-struct ZapSettings {
-    ZapLevelSettings      m_levels[9];          // +0x000..+0x2F3
-    ZapSelectorRangeTable m_selectorRangeTable; // +0x2F4 (owner +0xE4C)
-    uint8_t               m_pad_310[0x70];      // total 0x380
-};
+#include "zap/ZapSettings.h"
 
 class PlayerZapController {
 public:
@@ -188,8 +161,8 @@ void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
 void __cdecl lua_pushstring(lua_State *L, const char *s);
 void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 }
-extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandle gv);
-extern void __cdecl lua_rawset(lua_State *L, int32_t idx);
+extern void __cdecl Lua_PushGameVehicle(lua_State *L, GameVehicleHandleCopy gv);
+extern "C" void __cdecl lua_rawset(lua_State *L, int32_t idx);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 
 struct VehicleListIter {
@@ -223,7 +196,7 @@ DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapRayHitResult) == 0xC, ZapRayHitRe
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapRayHitResult, m_param0) == 0, ZapRayHitResult_m_param0);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapRayHitResult, m_score) == 4, ZapRayHitResult_m_score);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapRayHitResult, m_hit) == 8, ZapRayHitResult_m_hit);
-DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(EngineDirectory, m_minimapMarkerManager) == 0x764, EngineDirectory_m_minimapMarkerManager);
+DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, EngineDirectory_m_minimapMarkerManager);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(sizeof(ZapSettings) == 0x380, ZapSettings_size);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapSettings, m_levels) == 0, ZapSettings_m_levels);
 DSF_ZAP_SELECTOR_SPAWN_STATIC_ASSERT(offsetof(ZapSettings, m_selectorRangeTable) == 0x2F4, ZapSettings_m_selectorRangeTable);

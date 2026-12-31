@@ -2,6 +2,7 @@
 #define DSF_SCORING_FLOW_STATE_HELPERS_H
 
 #include "dsf_decomp.h"
+#include "common/IActiveLifeBehaviour.h"
 #include "common/CoreFlowCutsceneLeaves.h"
 #include <stddef.h>
 
@@ -25,6 +26,21 @@ public:
     virtual void OnChildTransition24() = 0;      // +0x24
     virtual void OnChildFinishExit28() = 0;      // +0x28
     virtual void ChangeSubState(int32_t id) = 0; // +0x2C
+};
+
+// Flow-state behaviour interface layered on the 1-slot IActiveLifeBehaviour
+// root (0x00EA5C30). __declspec(novtable) suppresses intermediate vtable stores
+// so ctors write only the concrete vtable and dtors unwind to 0x00EA5C30.
+class __declspec(novtable) FlowStateBehaviourBase : public IActiveLifeBehaviour {
+public:
+    IFlowOwner *m_flowOwner; // +0x04
+
+    virtual void vslot04() {}
+    virtual void Update() {}
+    virtual void OnEnter() {}
+    virtual void OnExit() {}
+    virtual void RequestShutdown() {}
+    virtual bool CanPause() { return false; }
 };
 
 class WorldPauseGuard {

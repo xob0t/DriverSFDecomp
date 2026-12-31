@@ -7,42 +7,7 @@
 #include <string.h>
 
 struct StaticPropInstance;
-struct GebiHeader;
-struct ScndSpatialHeader;
-class ShiftSectorVisibility;
-
-union SectorIdKey {
-    struct {
-        uint16_t x;
-        uint16_t z;
-    } parts;
-    int32_t packed;
-
-    bool operator==(const SectorIdKey &rhs) const {
-        return packed == rhs.packed;
-    }
-};
-
-struct StagingSectorDesc {
-    SectorIdKey            m_sectorId;           // +0x00
-    GebiHeader            *m_gebiHeader;         // +0x04
-    void                  *m_jnrPhysicsResource; // +0x08
-    ScndSpatialHeader     *m_scndSpatialHeader;  // +0x0C
-    ShiftSectorVisibility *m_pvsrVisOwner;       // +0x10
-    void                  *m_extraResource;      // +0x14
-
-    __forceinline StagingSectorDesc() {
-        m_sectorId.packed = -1;
-        m_scndSpatialHeader = 0;
-        m_gebiHeader = 0;
-        m_jnrPhysicsResource = 0;
-        m_pvsrVisOwner = 0;
-        *reinterpret_cast<void * volatile *>(&m_extraResource) = 0;
-    }
-
-    void StageJnrResource(void *jnrRes);
-    void StageScndResource(ScndSpatialHeader *scndRes);
-};
+#include "world/SceneResourceBase.h"
 
 struct SectorCallbackPair {
     void    *first;  // +0x00
@@ -111,30 +76,7 @@ struct SectorCallbackPalette {
 WORLD_SECTOR_STATIC_ASSERT(offsetof(SectorCallbackPalette, m_lastCallbackPtr) == 0x400, assert_last_callback);
 WORLD_SECTOR_STATIC_ASSERT(offsetof(SectorCallbackPalette, m_paletteCount) == 0x181C, assert_palette_count);
 
-struct SceneResourceHeaderBase {
-    ShiftSectorVisibility *m_pvsrVisOwner;       // +0x0000
-    StagingSectorDesc      m_desc;               // +0x0004..+0x001B
-    uint32_t               m_isBaseLodSector;    // +0x001C
-
-    __forceinline SceneResourceHeaderBase() {
-        m_isBaseLodSector = 3;
-    }
-};
-
-struct SceneResourcePhysicsBase {
-    virtual void OnPhysicsCallback() {}
-};
-
-struct SceneResourcePhysicsBlock : public SceneResourcePhysicsBase {
-    uint32_t    m_propBitsetWords[129];   // +0x04 (0x204 bytes)
-    GebiHeader *m_physicsGebiHeader;      // +0x208
-
-    uint32_t IsPropEnabled(uint32_t index) const;
-
-    __forceinline SceneResourcePhysicsBlock() {
-        memset(m_propBitsetWords, 0, sizeof(m_propBitsetWords));
-    }
-};
+// SceneResourceHeaderBase & SceneResourcePhysicsBlock imported from world/SceneResourceBase.h
 
 class SceneResource : public SceneResourceHeaderBase {
 public:

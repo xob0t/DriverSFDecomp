@@ -297,16 +297,16 @@ int32_t __cdecl LuaWrap_Marker_AttachVehicle(lua_State *L) {
         Lua_UnwrapGameVehicleOut(&veh, L, 3);
         switch (ud->m_type) {
         case 0:
-            Engine_GetSlot(0x1D9)->AttachMinimapMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->AttachMinimapMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 1:
-            Engine_GetSlot(0x1D9)->AttachWorldMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->AttachWorldMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 2:
-            Engine_GetSlot(0x1D9)->AttachTargetMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->AttachTargetMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 3:
-            Engine_GetSlot(0x1D9)->SetShiftMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->SetShiftMarkerVehicle(ud->m_id, veh.ptr);
             break;
         }
     }
@@ -335,16 +335,16 @@ int32_t __cdecl LuaProp_Marker_SetGameVehicle(lua_State *L) {
         Lua_UnwrapGameVehicleOut(&veh, L, 2);
         switch (ud->m_type) {
         case 0:
-            Engine_GetSlot(0x1D9)->AttachMinimapMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->AttachMinimapMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 1:
-            Engine_GetSlot(0x1D9)->AttachWorldMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->AttachWorldMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 2:
-            Engine_GetSlot(0x1D9)->AttachTargetMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->AttachTargetMarkerVehicle(ud->m_id, veh.ptr);
             break;
         case 3:
-            Engine_GetSlot(0x1D9)->SetShiftMarkerVehicle(ud->m_id, veh.ptr);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->SetShiftMarkerVehicle(ud->m_id, veh.ptr);
             break;
         }
     }
@@ -552,16 +552,16 @@ int32_t __cdecl LuaProp_Marker_SetAnimationType(lua_State *L) {
         int32_t animType = g_MarkerAnimTypeEnums.StringToInt(L, str);
         switch (ud->m_type) {
         case 0:
-            Engine_GetSlot(0x1D9)->SetMinimapMarkerAnimationType(ud->m_id, animType);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->SetMinimapMarkerAnimationType(ud->m_id, animType);
             break;
         case 1:
-            Engine_GetSlot(0x1D9)->SetWorldMarkerAnimationType(ud->m_id, animType);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->SetWorldMarkerAnimationType(ud->m_id, animType);
             break;
         case 2:
-            Engine_GetSlot(0x1D9)->SetTargetMarkerAnimationType(ud->m_id, animType, -1.0f);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->SetTargetMarkerAnimationType(ud->m_id, animType, -1.0f);
             break;
         case 3:
-            Engine_GetSlot(0x1D9)->SetShiftMarkerAnimationType(ud->m_id, animType, -1.0f);
+            Engine_GetSlot(0x1D9).As<MinimapMarkerManager>()->SetShiftMarkerAnimationType(ud->m_id, animType, -1.0f);
             break;
         }
     }
@@ -844,7 +844,7 @@ int32_t __cdecl LuaWrap_PropSystem_SmashStaticProp(lua_State *L) {
         uint32_t propIndex = static_cast<uint32_t>(lua_tonumber(L, 1));
         uint32_t sectorId = static_cast<uint32_t>(lua_tonumber(L, 2));
         StaticPropSmashContext ctx(0);
-        EngineDirectory *eng = *reinterpret_cast<EngineDirectory * volatile *>(&g_Engine);
+        Engine *eng = *reinterpret_cast<Engine * volatile *>(&g_Engine);
         if (eng == 0) {
             eng = Engine_GetSingleton();
             g_Engine = eng;

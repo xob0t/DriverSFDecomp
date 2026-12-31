@@ -25,7 +25,7 @@ bool AIVehicleController::DetachTrailerIfRoadLocked() {
         SpatialRoadProxy *proxy = veh->GetSpatialRoadProxy().ptr;
         RoadSegment *seg = proxy->m_roadSegment;
         _ReadWriteBarrier();
-        CityLockManager *clm = AIEngineDirectory::GetCityLockManager();
+        CityLockManager *clm = Engine::GetCityLockManagerRef();
         uint32_t idx = seg->GetIndex();
         if (!clm->IsRoadAllowed(idx)) {
             m_gameVehicle->DetachTrailer(1);
@@ -59,7 +59,7 @@ int32_t AIVehicleController::FindPredefinedRouteJoinNode(const AIRoute *route) c
     if (route != 0) {
         float dist = 0.0f;
         float lat = 0.0f;
-        AIRoadHandle road = AIEngineDirectory::Get()->ReadAIRoadNetwork()->GetVehicleRoadLocationSimple(m_gameVehicle, &dist, &lat);
+        AIRoadHandle road = Engine::Get()->ReadAIRoadNetwork()->GetVehicleRoadLocationSimple(m_gameVehicle, &dist, &lat);
         if (dist > 0.0f && dist < road.GetSegmentPtr()->m_totalLength) {
             result = AIRoute_FindNodeIndex(route, road);
         }
@@ -387,7 +387,7 @@ void AIVehicleAgent::InvalidatePath() {
     m_hasValidPath = 0;
     m_field_B8C = 0;
     if (m_trajectoryBuffer != 0) {
-        AIEngineDirectory::GetAIManager()->m_lowLevelPathManager.BuildNetworkOrExtrapolatedTrajectory(
+        Engine::GetAIManager()->m_lowLevelPathManager.BuildNetworkOrExtrapolatedTrajectory(
             m_controller, m_trajectoryBuffer, 0);
     }
 }
@@ -418,7 +418,7 @@ void AIVehicleAgent::ClearBehaviour() {
 // FUNCTION: DRIVER 0x004135F0
 int32_t AIVehicleAgent::RequestRoute(void *callback, uint32_t routeFlags) {
     if (m_pendingRouteRequestId == -1) {
-        m_pendingRouteRequestId = AIEngineDirectory::GetAIManager()->m_highLevelRouteManager.RequestRoute(
+        m_pendingRouteRequestId = Engine::GetAIManager()->m_highLevelRouteManager.RequestRoute(
             m_controller, callback, routeFlags);
         return m_pendingRouteRequestId;
     }
@@ -427,14 +427,14 @@ int32_t AIVehicleAgent::RequestRoute(void *callback, uint32_t routeFlags) {
 
 // FUNCTION: DRIVER 0x004136B0
 void AIVehicleAgent::NotifyPassedFrontNode(uint32_t passedCount) {
-    AIEngineDirectory::GetAIManager()->m_highLevelRouteManager.OnPassedFrontNode(
+    Engine::GetAIManager()->m_highLevelRouteManager.OnPassedFrontNode(
         m_controller.ptr, m_activeBehaviour, passedCount);
 }
 
 // FUNCTION: DRIVER 0x00413C30
 void AIVehicleAgent::RequestDynamicPath(void *callback) {
     m_pendingDynamicRequestCount++;
-    AIEngineDirectory::GetAIManager()->m_lowLevelDynamicManager.QueueRequest(m_controller, callback);
+    Engine::GetAIManager()->m_lowLevelDynamicManager.QueueRequest(m_controller, callback);
 }
 
 // FUNCTION: DRIVER 0x00413C70
@@ -465,7 +465,7 @@ void AIVehicleAgent::SeedVelocityTrajectory(float initialSpeed) {
     buf->m_sampleDt = 0.0f;
     buf->m_invSampleDt = 0.0f;
     buf->m_flags = 0;
-    AIEngineDirectory::GetAIManager()->m_lowLevelPathManager.BuildLinearTrajectory(
+    Engine::GetAIManager()->m_lowLevelPathManager.BuildLinearTrajectory(
         m_controller, m_trajectoryBuffer, initialSpeed, 0);
 }
 
@@ -486,7 +486,7 @@ void AIVehicleAgent::Shutdown(bool8_t resetPendingHandles) {
         buf->m_sampleDt = 0.0f;
         buf->m_invSampleDt = 0.0f;
         buf->m_flags = 0;
-        AIEngineDirectory::GetTrajectoryPoolMgr()->FreeBuffer(&m_trajectoryBuffer);
+        Engine::GetTrajectoryPoolMgr()->FreeBuffer(&m_trajectoryBuffer);
         m_trajectoryBuffer = 0;
         ClearBehaviour();
         m_controller = 0;
@@ -496,7 +496,7 @@ void AIVehicleAgent::Shutdown(bool8_t resetPendingHandles) {
 
 // FUNCTION: DRIVER 0x00415160
 void AIVehicleAgent::CancelPathRequest(const int32_t &requestId) {
-    if (AIEngineDirectory::GetAIManager()->m_lowLevelPathManager.CancelRequest(&requestId) != 0 &&
+    if (Engine::GetAIManager()->m_lowLevelPathManager.CancelRequest(&requestId) != 0 &&
         requestId == m_pendingPathRequestId) {
         m_pendingPathRequestId = -1;
     }
@@ -504,7 +504,7 @@ void AIVehicleAgent::CancelPathRequest(const int32_t &requestId) {
 
 // FUNCTION: DRIVER 0x004151B0
 void AIVehicleAgent::CancelRouteRequest(const int32_t &requestId) {
-    if (AIEngineDirectory::GetAIManager()->m_highLevelRouteManager.CancelRequest(&requestId) != 0 &&
+    if (Engine::GetAIManager()->m_highLevelRouteManager.CancelRequest(&requestId) != 0 &&
         requestId == m_pendingRouteRequestId) {
         m_pendingRouteRequestId = -1;
     }

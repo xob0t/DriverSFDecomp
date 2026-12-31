@@ -79,6 +79,9 @@ public:
     void SetDirtValue(float v) { m_dirtValue = v; }
     void SetAnimatedPanelState(bool open, uint32_t param);
     void SetPlayerGlowColor(int32_t playerIndex, const Vec4f *color);
+    void EndClosePanelsForChain();
+    void SetDamage(float normalizedDamage);
+    Vec4f GetDynamicsVec4_ABC50() const;
 };
 
 #include <stddef.h>

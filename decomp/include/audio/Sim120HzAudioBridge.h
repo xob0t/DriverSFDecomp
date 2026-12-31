@@ -127,13 +127,7 @@ public:
 
 class FrameSchedulerTaskBase;
 
-class FrameScheduler {
-public:
-    void RegisterTask(ScheduledTask *task, float rateHz);
-    void UnregisterTask(ScheduledTask *task);
-    void RegisterTask(FrameSchedulerTaskBase *task, float priority);
-    void UnregisterTask(FrameSchedulerTaskBase *task);
-};
+#include "core/FrameScheduler.h"
 
 struct QpcTimestamp {
     int64_t m_ticks;

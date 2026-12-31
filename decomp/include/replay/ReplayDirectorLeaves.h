@@ -26,11 +26,7 @@ void __cdecl ReplayMath_UnpackVec3ToVec4(Vec4f *outVec4, const SerializedVec3 *i
 
 #include "replay/DirectorShot.h"
 
-struct ReplayRecordedCamEntry {
-    float    m_time;    // +0x00
-    int32_t  m_camMode; // +0x04
-    uint32_t m_extra;   // +0x08
-};
+#include "replay/ReplayDirectorTrack.h"
 
 struct ReplayDirectorTrackMetadata {
     uint32_t m_recordedEntryCount;      // +0x0000
@@ -39,111 +35,6 @@ struct ReplayDirectorTrackMetadata {
     uint16_t m_recordedTimes50Hz[2048]; // +0x1408..+0x2407
     uint8_t  m_recordedCamModes[2048];  // +0x2408..+0x2C07
     uint8_t  m_recordedExtras[2048];    // +0x2C08..+0x3407
-};
-
-template <typename T, int Capacity>
-struct ReplayFixedPoolList {
-    typedef PoolListNode<T> Node;
-
-    struct Iterator {
-        Node *m_node;
-        Iterator() : m_node(0) {}
-        Iterator(Node *n) : m_node(n) {}
-        T &operator*() const { return m_node->value; }
-        T *operator->() const { return &m_node->value; }
-        Iterator &operator++() { m_node = m_node->next; return *this; }
-        Iterator &operator--() { m_node = m_node->prev; return *this; }
-        bool operator==(const Iterator &o) const { return m_node == o.m_node; }
-        bool operator!=(const Iterator &o) const { return m_node != o.m_node; }
-    };
-
-    struct ConstIterator {
-        const Node *m_node;
-        ConstIterator() : m_node(0) {}
-        ConstIterator(const Node *n) : m_node(n) {}
-        const T &operator*() const { return m_node->value; }
-        const T *operator->() const { return &m_node->value; }
-        ConstIterator &operator++() { m_node = m_node->next; return *this; }
-        ConstIterator &operator--() { m_node = m_node->prev; return *this; }
-        bool operator==(const ConstIterator &o) const { return m_node == o.m_node; }
-        bool operator!=(const ConstIterator &o) const { return m_node != o.m_node; }
-    };
-
-    void                   *m_freeHead;
-    uint32_t                m_freeCount;
-    uint32_t                m_count;
-    Node                    m_nodes[Capacity];
-    PoolListSentinelBase<T> m_sentinel;
-
-    Iterator begin() { return Iterator(m_sentinel.next); }
-    Iterator end() { return Iterator(reinterpret_cast<Node *>(&m_sentinel)); }
-    ConstIterator begin() const { return ConstIterator(m_sentinel.next); }
-    ConstIterator end() const { return ConstIterator(reinterpret_cast<const Node *>(&m_sentinel)); }
-
-    void Clear() {
-        m_freeHead = m_nodes;
-        m_freeCount = 0;
-        m_count = 0;
-        Node *endNode = reinterpret_cast<Node *>(&m_sentinel);
-        m_sentinel.next = endNode;
-        m_sentinel.prev = endNode;
-    }
-
-    __forceinline void EraseRangeInline(Iterator first, Iterator last) {
-        Node *lastNode = last.m_node;
-        Node *prev = first.m_node->prev;
-        prev->next = lastNode;
-        lastNode->prev = prev;
-        Node *cur = first.m_node;
-        while (cur != lastNode) {
-            Node *node = cur;
-            cur = cur->next;
-            node->prev = static_cast<Node *>(m_freeHead);
-            ++m_freeCount;
-            --m_count;
-            m_freeHead = node;
-        }
-    }
-
-    Node *AllocNode(const T &val);
-    Iterator EraseRange(Iterator first, Iterator last);
-    void PushBack(const T &val);
-};
-
-typedef ReplayFixedPoolList<ReplayRecordedCamEntry, 2048> ReplayRecordedEntryList;
-typedef ReplayFixedPoolList<DirectorShotRef, 128>         ReplayDirectorShotList;
-
-class ReplayDirectorTrack {
-public:
-    ReplayRecordedEntryList m_recordedEntries;          // +0x0000..+0xA013
-    ReplayDirectorShotList  m_customShots;              // +0xA014..+0xA627
-    int32_t                 m_recordedBaseCamMode;      // +0xA628
-    uint32_t                m_playbackShotPtr;          // +0xA62C
-    uint32_t                m_playbackShotTime;         // +0xA630
-    uint32_t                m_fieldA634;                // +0xA634
-    bool8_t                 m_playbackShotActive;       // +0xA638
-    uint8_t                 m_pad_A639[3];              // +0xA639..+0xA63B
-    int32_t                 m_shiftOrCutsceneCamOverride;// +0xA63C
-    bool8_t                 m_scriptedCamActive;        // +0xA640
-    bool8_t                 m_preserveTrackOnReload;    // +0xA641
-    uint8_t                 m_pad_A642[2];              // +0xA642..+0xA643
-
-    ReplayDirectorTrack();
-    DirectorShotRef GetShotAtTime(float time);
-
-    void SerializeRecordedEntries(void *headerMeta, float baseTime) const;
-    int32_t GetRecordedCameraModeAtTime(float time) const;
-    void SetRecordedCameraModeAtTime(float time, int32_t mode);
-    ReplayRecordedEntryList::Iterator FindRecordedEntryAtTime(float time);
-    ReplayRecordedEntryList::ConstIterator FindRecordedEntryAtTime(float time) const;
-    ReplayDirectorShotList::ConstIterator FindShotAtTime(float time) const;
-    ReplayDirectorShotList::ConstIterator FindFirstShotAfterTime(float time) const;
-    void ClearRecordedEntries(bool resetCamState);
-    void SetLastRecordedSpeedPreset(int32_t speedPreset);
-    ReplayDirectorShotList::ConstIterator FindPrevShotNode(float time) const;
-    void TrimRecordedStart(float trimStartTime);
-    void TrimRecordedEnd(float trimEndTime);
-    void PushBackRecordedEntry(const ReplayRecordedCamEntry &entry);
 };
 
 struct KeyedIntrusiveLink {

@@ -19,16 +19,7 @@ typedef void *HANDLE;
 typedef long LONG;
 typedef LONG *LPLONG;
 
-struct CriticalSection {
-    void     *m_debugInfo;
-    int32_t   m_lockCount;
-    int32_t   m_recursionCount;
-    void     *m_owningThread;
-    void     *m_lockSemaphore;
-    uint32_t  m_spinCount;
-};
-
-DSF_LAYOUT_ASSERT(sizeof(CriticalSection) == 0x18, crit_sec_size);
+#include "common/CriticalSection.h"
 
 extern "C" {
     __declspec(dllimport) int __stdcall WideCharToMultiByte(
@@ -44,7 +35,6 @@ extern "C" {
         HANDLE hSemaphore,
         LONG lReleaseCount,
         LPLONG lpPreviousCount);
-    __declspec(dllimport) void __stdcall EnterCriticalSection(CriticalSection *lpCriticalSection);
 
     void __stdcall Array_CopyConstructRange(
         void *dst,
@@ -58,25 +48,7 @@ extern "C" {
 // 1. ReplaySystem & ReplaySystemTail (0x007379D0, 0x00737C20)
 // =========================================================================
 
-class IReplayClient {
-public:
-    virtual void vslot00() = 0;
-    virtual void vslot04() = 0;
-    virtual void vslot08() = 0;
-    virtual void WriteKeyframe() = 0; // +0x0C
-    virtual void vslot10() = 0;
-    virtual void vslot14() = 0;
-    virtual void vslot18() = 0;
-    virtual void vslot1C() = 0;
-    virtual bool IsSpooling() = 0;    // +0x20
-};
-
-struct ReplayClientMapNode {
-    ReplayClientMapNode *m_bucketNext; // +0x00
-    ReplayClientMapNode *m_iterNext;   // +0x04
-    uint32_t             m_clientId;   // +0x08
-    IReplayClient       *m_client;     // +0x0C
-};
+#include "replay/IReplayClient.h"
 
 DSF_LAYOUT_ASSERT(sizeof(ReplayClientMapNode) == 0x10, rcmn_size);
 DSF_LAYOUT_ASSERT(offsetof(ReplayClientMapNode, m_iterNext) == 0x04, rcmn_iter);
@@ -223,9 +195,6 @@ DSF_LAYOUT_ASSERT(sizeof(ReplayDirectorHUD) == 0x418, rdhud_size);
 
 #include "common/LocalePackageManager.h"
 
-class OnlinePassManager {
-public:
-    void InvokeCallbackActivated(void *callbackFn);
-};
+#include "network/OnlinePassManager.h"
 
 #endif // DSF_SPIKE_000F07D4_H

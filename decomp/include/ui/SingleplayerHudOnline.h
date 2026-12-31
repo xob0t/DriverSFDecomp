@@ -65,29 +65,17 @@ extern Engine * __cdecl Engine_GetSingleton();
 extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern void __cdecl GameAllocator_Free(void *ptr);
 extern int __cdecl Game_Snprintf(char *buf, size_t count, const char *fmt, ...);
-extern const char * __cdecl TempFormatString(const char *fmt, ...);
+extern const char * __cdecl ActiveLifeBT_FormatNodeName(const char *fmt, ...);
 extern void __cdecl LuaCallback_ReleaseRef(void *L, int32_t ref);
 extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
-extern OnlineSessionService * __cdecl OnlineSessionService_Get();
+extern OnlineSessionService * __cdecl mg_OrbitClient_GetSingleton();
 
 // =========================================================================
 // Basic Value Types
 // =========================================================================
 
-struct ColorRGBA {
-    uint8_t r;
-    uint8_t g;
-    uint8_t b;
-    uint8_t a;
-
-    __forceinline ColorRGBA(uint8_t r_, uint8_t g_, uint8_t b_, uint8_t a_) {
-        a = a_;
-        b = b_;
-        g = g_;
-        r = r_;
-    }
-};
+#include "common/ColorRGBA.h"
 
 static __forceinline uint32_t ReadVolatileU32(const volatile uint32_t &v) {
     return v;
@@ -782,6 +770,7 @@ public:
 
     __declspec(noinline) LoadingHintScreenBase(MenuController *ctrl, const char *pageName);
     virtual void OnEvent2(uint32_t argA, uint32_t argB) {}
+    virtual void VSlot06() {}
     virtual void Update() {}
 }; // sizeof = 0x20
 
@@ -822,6 +811,7 @@ public:
 
     __declspec(noinline) LoadingHintScreenRotating(MenuController *ctrl, const char *pageName);
     virtual void OnEvent2(uint32_t argA, uint32_t argB) {}
+    virtual void VSlot06() {}
     void RequestHint();
     virtual void Update();
 }; // sizeof = 0x20
@@ -876,6 +866,7 @@ public:
     OnlineMenuController(MenuScreenListProvider *provider);
     virtual void ResetState();
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlay) {}
+    virtual void VSlot02() {}
     virtual void OnLoaded() {}
 
     __forceinline void CallVirtualResetState() {

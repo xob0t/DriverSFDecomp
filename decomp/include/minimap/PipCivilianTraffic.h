@@ -254,11 +254,7 @@ struct RoadSplineSpanCache {
 
 #include "common/RoadLane.h"
 
-struct RoadAtlasTrafficSetEntry {
-    uint32_t m_hash;       // +0x00
-    uint16_t m_starts[5];  // +0x04
-    uint16_t m_counts[5];  // +0x0E
-};
+// RoadAtlasTrafficSetEntry is defined in common/RoadAtlas.h
 
 extern void __cdecl TrafficLaneTrack_RefreshAllSpeedLimits();
 

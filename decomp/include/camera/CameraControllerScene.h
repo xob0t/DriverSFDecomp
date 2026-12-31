@@ -72,9 +72,10 @@ static inline ServiceProxy<GameSoundManager> GetGameSoundManagerProxy() {
 // Camera (primary vtable @ +0x000, ICameraRenderListener @ +0x004)
 // ============================================================================
 
-class CameraBase {
+#include "common/IActiveLifeBehaviour.h"
+
+class __declspec(novtable) CameraBase : public IActiveLifeBehaviour {
 public:
-    virtual ~CameraBase() {}
     virtual void VSlot1() {}
     virtual void SyncToRenderCamera() {}
     virtual void VSlot3() {}
@@ -151,11 +152,11 @@ float __cdecl Camera_GetDisplayAspectRatio();
 DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(sizeof(CameraRegistry) == 0x204, CameraRegistry_size);
 DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraRegistry, m_entries) == 0, CameraRegistry_m_entries);
 DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraRegistry, m_count) == 0x200, CameraRegistry_m_count);
-DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_platformHost) == 0x1C, CameraEngineDirectory_m_platformHost);
-DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_gameSoundManager) == 0x25C, CameraEngineDirectory_m_gameSoundManager);
-DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSystem) == 0x348, CameraEngineDirectory_m_cameraSystem);
-DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraController) == 0x34C, CameraEngineDirectory_m_cameraController);
-DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(CameraEngineDirectory, m_cameraSceneManager) == 0x350, CameraEngineDirectory_m_cameraSceneManager);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, CameraEngineDirectory_m_platformHost);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(Engine, m_gameSoundManager) == 0x25C, CameraEngineDirectory_m_gameSoundManager);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, CameraEngineDirectory_m_cameraSystem);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, CameraEngineDirectory_m_cameraController);
+DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(offsetof(Engine, m_cameraSceneManager) == 0x350, CameraEngineDirectory_m_cameraSceneManager);
 DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT(sizeof(Camera) == 0x208, Camera_size);
 #undef DSF_CAMERA_CTRL_SCENE_STATIC_ASSERT
 

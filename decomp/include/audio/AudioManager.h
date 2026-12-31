@@ -94,16 +94,21 @@ public:
     void EnqueueTask(ObjectHandle<IAsyncSpoolTask> task);
 };
 
-struct AudioEngineDirectory {
+class ProfileManager;
+
+class Engine {
+public:
     void                *m_services[7];          // +0x000..+0x01B
     PlatformHost        *m_platformHost;         // +0x01C
     AsyncSpoolTaskQueue *m_asyncSpoolTaskQueue;  // +0x020
+    uint8_t              m_pad_024[0x348];       // +0x024..+0x36B
+    ProfileManager      *m_profileManager;       // +0x36C
 };
 
-extern AudioEngineDirectory *g_Engine;
-extern AudioEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline AudioEngineDirectory *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -171,18 +176,36 @@ struct AudioPoolList<T *, Capacity> {
     void PushBack(T * const &val);
 };
 
+class CAkFilePackageLUT {
+public:
+    struct StringMap {
+        static void __cdecl ToLower(wchar_t *str);
+    };
+
+    void       *m_vftable;     // +0x00
+    uint16_t    m_curLangID;   // +0x04
+    uint16_t    m_pad06;       // +0x06
+    const void *m_pLangMap;    // +0x08
+    const void *m_pSoundBanks; // +0x0C
+    const void *m_pStmFiles;   // +0x10
+
+    ~CAkFilePackageLUT();
+    AKRESULT Setup(const void *headerData, uint32_t headerSize);
+};
+
 class CAkFilePackage {
 public:
-    uint8_t         m_pad00[4];      // +0x00
-    CAkFilePackage *pNextItem;       // +0x04
-    uint8_t         m_pad08[0x14];   // +0x08..+0x1B
-    int32_t         m_fileHandle;    // +0x1C
-    uint32_t        m_packageId;     // +0x20
-    int32_t         m_poolId;        // +0x24
-    void           *m_pToRelease;    // +0x28
-    bool8_t         m_bIsSharedPool; // +0x2C
-    uint8_t         m_pad2D[3];
+    CAkFilePackage    *pNextItem;       // +0x04
+    CAkFilePackageLUT  m_lut;           // +0x08..+0x1B
+    int32_t            m_fileHandle;    // +0x1C
+    uint32_t           m_packageId;     // +0x20
+    int32_t            m_poolId;        // +0x24
+    void              *m_pToRelease;    // +0x28
+    bool8_t            m_bIsSharedPool; // +0x2C
+    uint8_t            m_pad2D[3];
 
+    virtual ~CAkFilePackage() {}
+    CAkFilePackage *ScalarDeletingDtor(uint32_t flags);
     void Destroy();
 };
 
@@ -215,6 +238,7 @@ public:
     uint8_t  m_pad835[3];
 
     virtual ~CAkDefaultIOHookBlocking();
+    CAkDefaultIOHookBlocking *ScalarDeletingDtor(uint32_t flags);
 };
 
 struct AkListBarePackages {
@@ -274,21 +298,7 @@ struct AkFilePackageHeader {
     uint32_t m_stmFilesLutSize;  // +0x14
 };
 
-class CAkFilePackageLUT {
-public:
-    struct StringMap {
-        static void __cdecl ToLower(wchar_t *str);
-    };
-
-    void       *m_vftable;     // +0x00
-    uint16_t    m_curLangID;   // +0x04
-    uint16_t    m_pad06;       // +0x06
-    const void *m_pLangMap;    // +0x08
-    const void *m_pSoundBanks; // +0x0C
-    const void *m_pStmFiles;   // +0x10
-
-    AKRESULT Setup(const void *headerData, uint32_t headerSize);
-};
+// CAkFilePackageLUT defined above CAkFilePackage
 
 class CAkFilePackageLowLevelIO : public CAkDefaultIOHookBlocking {
 public:
@@ -414,8 +424,9 @@ DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEmitter, m_activeEvents) == 0x2C, 
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFileLocationBase) == 0x824, CAkFileLocationBase_size);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkDefaultIOHookBlocking) == 0x838, CAkDefaultIOHookBlocking_size);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFilePackageLowLevelIO) == 0x83C, CAkFilePackageLowLevelIO_size);
-DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEngineDirectory, m_platformHost) == 0x1C, AudioEngineDirectory_m_platformHost);
-DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(AudioEngineDirectory, m_asyncSpoolTaskQueue) == 0x20, AudioEngineDirectory_m_asyncSpoolTaskQueue);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, AudioEngineDirectory_m_platformHost);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(Engine, m_asyncSpoolTaskQueue) == 0x20, AudioEngineDirectory_m_asyncSpoolTaskQueue);
+DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(Engine, m_profileManager) == 0x36C, AudioEngineDirectory_m_profileManager);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(sizeof(CAkFilePackage) == 0x30, CAkFilePackage_size);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, pNextItem) == 4, CAkFilePackage_pNextItem);
 DSF_AUDIO_MANAGER_STATIC_ASSERT(offsetof(CAkFilePackage, m_fileHandle) == 0x1C, CAkFilePackage_m_fileHandle);

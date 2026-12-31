@@ -48,7 +48,7 @@ void EvidenceBoardFlowState::SetLuaCallbackRef(int32_t ref) {
 // FUNCTION: DRIVER 0x00792ED0
 void EvidenceBoardFlowState::UnloadCurrentBoard() {
     if (m_loadedBoardIdx != g_InvalidBoardIndex) {
-        EvidenceBoardDef_UnrequestSpool(&g_EvidenceBoardDb->m_boards[m_loadedBoardIdx]);
+        EvidenceBoardData_SpoolUnloadBoard(&g_EvidenceBoardDb->m_boards[m_loadedBoardIdx]);
     }
     m_loadedBoardIdx = g_InvalidBoardIndex;
     EvidenceBoardDb_Reset();
@@ -80,12 +80,12 @@ EvidenceBoardFlowState::EvidenceBoardFlowState()
 void EvidenceBoardFlowState::BeginLoadBoard(int32_t boardIdx) {
     m_scene.StartFade(1.0f, 0.0f);
     if (m_loadedBoardIdx != g_InvalidBoardIndex) {
-        EvidenceBoardDef_UnrequestSpool(&g_EvidenceBoardDb->m_boards[m_loadedBoardIdx]);
+        EvidenceBoardData_SpoolUnloadBoard(&g_EvidenceBoardDb->m_boards[m_loadedBoardIdx]);
     }
     m_loadedBoardIdx = boardIdx;
     if (boardIdx != g_InvalidBoardIndex) {
-        EvidenceBoardDef_RequestSpool(&g_EvidenceBoardDb->m_boards[boardIdx]);
-        Engine::GetSpoolSystem().ptr->Update(0);
+        EvidenceBoardData_SpoolLoadBoard(&g_EvidenceBoardDb->m_boards[boardIdx]);
+        Engine::GetSpoolSystemStatic().ptr->Update(0);
     }
     m_prompt.Reset();
     Engine::GetSingleton()->m_gamerTagManager->SetHudVariable("Loading", "iLoading", 2);
@@ -476,8 +476,8 @@ bool SplitScreenLobbyFlowState::CheckPauseInput() {
 
 // FUNCTION: DRIVER 0x00798570
 SplitScreenLobbyFlowState::SplitScreenLobbyFlowState()
-    : m_callbackA(&SplitScreenLobbyFlow_CallbackA)
-    , m_callbackB(&SplitScreenLobbyFlow_CallbackB) {
+    : m_callbackA(&SplitScreenLobbyFlow_CheckPlayerDisconnect)
+    , m_callbackB(&SplitScreenLobbyFlow_CheckSignOutCondition) {
     InitButtonWatcher(Engine::GetSingleton()->m_inputActionManager, &m_pauseBtnP1, 5, 0);
     InitButtonWatcher(Engine::GetSingleton()->m_inputActionManager, &m_pauseBtnP2, 5, 1);
     m_flag20 = 1;
@@ -541,7 +541,7 @@ int32_t EvidenceBoardDatabase::FindBoardByHash(uint32_t hash) {
 
 // FUNCTION: DRIVER 0x0085C7D0
 void FlowStateMachine::ExitCurrentState() {
-    m_currentState->OnExit();
+    static_cast<FlowStateBehaviourBase *>(m_currentState)->OnExit();
     m_currentState = 0;
 }
 

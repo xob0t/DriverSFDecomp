@@ -29,7 +29,8 @@ class RaceManager;
 class MinimapMarkerManager;
 class OnlineLocale;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                         m_pad_000[0x5D4];
     OnlineLocale                   *m_onlineLocale;          // +0x5D4
     uint8_t                         m_pad_5D8[0xD0];
@@ -41,13 +42,13 @@ struct EngineDirectory {
     uint8_t                         m_pad_768[0x98];
 };
 
-typedef char assert_engine_dir_size[sizeof(EngineDirectory) == 0x800 ? 1 : -1];
-typedef char assert_player_count_slot[offsetof(EngineDirectory, m_localPlayerCount) == 0x744 ? 1 : -1];
+typedef char assert_engine_dir_size[sizeof(Engine) == 0x800 ? 1 : -1];
+typedef char assert_player_count_slot[offsetof(Engine, m_localPlayerCount) == 0x744 ? 1 : -1];
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -205,10 +206,10 @@ struct GameplayTrackingEventData {
 };
 
 #define DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(cond, name) typedef char dsf_route_arrows_tracking_sa_##name[(cond) ? 1 : -1]
-DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_onlineLocale) == 0x5D4, EngineDirectory_m_onlineLocale);
-DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_raceManager) == 0x6A8, EngineDirectory_m_raceManager);
-DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_localPlayerCount) == 0x744, EngineDirectory_m_localPlayerCount);
-DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(EngineDirectory, m_minimapMarkerManager) == 0x764, EngineDirectory_m_minimapMarkerManager);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(Engine, m_onlineLocale) == 0x5D4, EngineDirectory_m_onlineLocale);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(Engine, m_raceManager) == 0x6A8, EngineDirectory_m_raceManager);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(Engine, m_localPlayerCount) == 0x744, EngineDirectory_m_localPlayerCount);
+DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, EngineDirectory_m_minimapMarkerManager);
 DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(sizeof(GameplayTrackingEventData) == 0x90, GameplayTrackingEventData_size);
 DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_pos) == 0, GameplayTrackingEventData_m_pos);
 DSF_ROUTE_ARROWS_TRACKING_STATIC_ASSERT(offsetof(GameplayTrackingEventData, m_terrainTimeSpent) == 0x10, GameplayTrackingEventData_m_terrainTimeSpent);

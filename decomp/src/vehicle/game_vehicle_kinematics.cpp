@@ -4,8 +4,8 @@
 // FUNCTION: DRIVER 0x008D3930
 void GameVehicle::UnregisterDeletionListenerAlt(uint32_t luaRef) {
     if (m_hasDeletionListeners != 0) {
-        GetService(&VehicleEngineDirectory::m_gameVehicleManager)->UnregisterLuaDeletionListener(VehicleHandle(this), luaRef);
-        if (!GetService(&VehicleEngineDirectory::m_gameVehicleManager)->HasDeletionListeners(VehicleHandle(this))) {
+        GetService(&Engine::m_gameVehicleManager)->UnregisterLuaDeletionListener(VehicleHandle(this), luaRef);
+        if (!GetService(&Engine::m_gameVehicleManager)->HasDeletionListeners(VehicleHandle(this))) {
             m_hasDeletionListeners = 0;
         }
     }
@@ -14,7 +14,7 @@ void GameVehicle::UnregisterDeletionListenerAlt(uint32_t luaRef) {
 // FUNCTION: DRIVER 0x008D39A0
 void GameVehicle::ClearAllDeletionListeners() {
     if (m_hasDeletionListeners != 0) {
-        GetService(&VehicleEngineDirectory::m_gameVehicleManager)->DispatchDeletionListeners(VehicleHandle(this));
+        GetService(&Engine::m_gameVehicleManager)->DispatchDeletionListeners(VehicleHandle(this));
         m_hasDeletionListeners = 0;
     }
 }
@@ -30,7 +30,7 @@ void GameVehicle::ClearTrail(uint32_t trailType) {
             if (m_simMode == 3) {
                 m_dynamicActor->GetPhysicsVehicle()->SetTrailComponent(TrailComponentHandle(0));
             }
-            GetService(&VehicleEngineDirectory::m_gameVehicleManager)->UnregisterTrailVehicle(VehicleHandle(this));
+            GetService(&Engine::m_gameVehicleManager)->UnregisterTrailVehicle(VehicleHandle(this));
             VehicleComponentMgr *mgr = GetVehicleComponentMgr();
             mgr->FreeTrailComponent(&m_trailComponent);
             m_trailComponent = 0;
@@ -48,7 +48,7 @@ void GameVehicle::ClearAllTrails() {
         if (m_simMode == 3) {
             m_dynamicActor->GetPhysicsVehicle()->SetTrailComponent(TrailComponentHandle(0));
         }
-        GetService(&VehicleEngineDirectory::m_gameVehicleManager)->UnregisterTrailVehicle(VehicleHandle(this));
+        GetService(&Engine::m_gameVehicleManager)->UnregisterTrailVehicle(VehicleHandle(this));
         VehicleComponentMgr *mgr = GetVehicleComponentMgr();
         mgr->FreeTrailComponent(&m_trailComponent);
         m_trailComponent = 0;
@@ -58,13 +58,13 @@ void GameVehicle::ClearAllTrails() {
 // FUNCTION: DRIVER 0x008D3BA0
 void GameVehicle::EnsureTrailComponent() {
     if (m_trailComponent == 0) {
-        m_trailComponent = GetService(&VehicleEngineDirectory::m_vehicleComponentMgr)->AllocTrailComponent().ptr;
+        m_trailComponent = GetService(&Engine::m_vehicleComponentMgr)->AllocTrailComponent().ptr;
         if (m_trailComponent != 0) {
             m_trailComponent->OnAttach(VehicleHandle(this));
             if (m_simMode == 3) {
                 m_dynamicActor->GetPhysicsVehicle()->SetTrailComponent(m_trailComponent);
             }
-            GetService(&VehicleEngineDirectory::m_gameVehicleManager)->RegisterTrailVehicle(VehicleHandle(this), m_trailComponent);
+            GetService(&Engine::m_gameVehicleManager)->RegisterTrailVehicle(VehicleHandle(this), m_trailComponent);
         }
     }
 }
@@ -73,7 +73,7 @@ void GameVehicle::EnsureTrailComponent() {
 void GameVehicle::SetRenderVisibilityFlags(uint8_t mask) {
     if (m_hideReasonMask != mask) {
         m_hideReasonMask = mask;
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnHideReasonMaskChanged(VehicleHandle(this), mask);
         }
@@ -92,7 +92,7 @@ void GameVehicle::SetVehicleIsGhost(bool isGhost) {
                 phys->SetCollisionFilterTier(m_physicsPriority);
             }
         }
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnIsGhostChanged(VehicleHandle(this), isGhost);
         }
@@ -111,7 +111,7 @@ void GameVehicle::SetGunTarget(GunTargetHandle targetId, const Vec4f *targetPos)
                 }
             }
             phys->SetGunTarget(targetId, targetPos);
-            IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+            IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
             if (obs != 0) {
                 obs->OnGunTargetChanged(VehicleHandle(this), targetId, targetPos);
             }
@@ -166,7 +166,7 @@ GameVehicle::GameVehicle() {
 void GameVehicle::SetVehicleRole(uint32_t role) {
     if (m_role != role) {
         if (m_role != 0) {
-            RoleOwnerHandle owner = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->FindRoleOwner(m_role);
+            RoleOwnerHandle owner = GetService(&Engine::m_gameVehicleManager)->FindRoleOwner(m_role);
             if (owner.ptr != 0) {
                 owner->OnVehicleRoleChanged(VehicleHandle(this));
             }
@@ -290,7 +290,7 @@ bool GameVehicle::DowngradeOccupants(bool force) {
             }
             m_dynamicActor->DowngradeOccupants();
         }
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnOccupantsDowngraded(VehicleHandle(this), force);
         }
@@ -306,7 +306,7 @@ void GameVehicle::ForceOpenPanels(int32_t state, uint32_t partId, float p4, uint
     } else {
         ApplyVisualPanelStateFallback(partId, state);
     }
-    IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+    IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
     if (obs != 0) {
         obs->OnForceDetachablePanels(VehicleHandle(this), state, partId, p4, p5);
     }
@@ -344,7 +344,7 @@ void GameVehicle::SetHideFlagBit0(bool hide) {
     }
     if (oldMask != static_cast<uint8_t>(newMask)) {
         m_hideReasonMask = static_cast<uint8_t>(newMask);
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnHideReasonMaskChanged(VehicleHandle(this), static_cast<uint8_t>(newMask));
         }
@@ -362,7 +362,7 @@ void GameVehicle::SetHideFlagBit3(bool hide) {
     }
     if (oldMask != static_cast<uint8_t>(newMask)) {
         m_hideReasonMask = static_cast<uint8_t>(newMask);
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnHideReasonMaskChanged(VehicleHandle(this), static_cast<uint8_t>(newMask));
         }
@@ -380,7 +380,7 @@ void GameVehicle::SetHideFlagBit1(bool8_t hide) {
     }
     if (oldMask != static_cast<uint8_t>(newMask)) {
         m_hideReasonMask = static_cast<uint8_t>(newMask);
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnHideReasonMaskChanged(VehicleHandle(this), static_cast<uint8_t>(newMask));
         }
@@ -398,7 +398,7 @@ void GameVehicle::SetHideFlagBit2(bool hide) {
     }
     if (oldMask != static_cast<uint8_t>(newMask)) {
         m_hideReasonMask = static_cast<uint8_t>(newMask);
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnHideReasonMaskChanged(VehicleHandle(this), static_cast<uint8_t>(newMask));
         }
@@ -416,7 +416,7 @@ void GameVehicle::SetHideFlagBit4(bool hide) {
     }
     if (oldMask != static_cast<uint8_t>(newMask)) {
         m_hideReasonMask = static_cast<uint8_t>(newMask);
-        IVehicleEventObserver *obs = GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver;
+        IVehicleEventObserver *obs = GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver;
         if (obs != 0) {
             obs->OnHideReasonMaskChanged(VehicleHandle(this), static_cast<uint8_t>(newMask));
         }
@@ -451,7 +451,7 @@ bool GameVehicle::EnsureSpatialProxy() {
         m_spatialRoadProxy = GetLaneTrackDataService()->AllocSpatialRoadProxy().m_ptr;
         if (m_spatialRoadProxy != 0) {
             float now = GetNetworkClock()->m_simTimeSec;
-            GetService(&VehicleEngineDirectory::m_gameVehicleManager)->RegisterSpatialRoadProxy(VehicleHandle(this), m_spatialRoadProxy);
+            GetService(&Engine::m_gameVehicleManager)->RegisterSpatialRoadProxy(VehicleHandle(this), m_spatialRoadProxy);
             UpdateSpatialProxy(now);
             return true;
         }
@@ -487,7 +487,7 @@ void GameVehicle::ResetDamage() {
             other.ptr->ResetDamageLocal();
         }
     }
-    ServiceHandle<IVehicleEventObserver> obs(GetService(&VehicleEngineDirectory::m_gameVehicleManager)->m_vehicleEventObserver);
+    ServiceHandle<IVehicleEventObserver> obs(GetService(&Engine::m_gameVehicleManager)->m_vehicleEventObserver);
     if (obs.ptr != 0) {
         obs->OnDamageReset(VehicleHandle(this));
     }
@@ -547,7 +547,7 @@ void GameVehicle::SetWorldMatrix(const Mat44f *mat) {
     } else {
         ApplyWorldMatrix(mat);
     }
-    GetService(&VehicleEngineDirectory::m_gameVehicleManager)->UpdateSpatialGridCell(VehicleHandle(this));
+    GetService(&Engine::m_gameVehicleManager)->UpdateSpatialGridCell(VehicleHandle(this));
 }
 
 // FUNCTION: DRIVER 0x008D7EC0

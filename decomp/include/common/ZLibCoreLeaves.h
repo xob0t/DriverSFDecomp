@@ -212,6 +212,27 @@ DSF_LAYOUT_ASSERT(offsetof(ZLibDeflateState, bi_buf) == 0x16B8, zlib_def_bi_buf)
 DSF_LAYOUT_ASSERT(offsetof(ZLibDeflateState, bi_valid) == 0x16BC, zlib_def_bi_valid);
 DSF_LAYOUT_ASSERT(sizeof(ZLibDeflateState) == 0x16C0, zlib_def_size);
 
+struct ZLibDeflateStream {
+    uint8_t          *next_in;   // +0x00
+    uint32_t          avail_in;  // +0x04
+    uint32_t          total_in;  // +0x08
+    uint8_t          *next_out;  // +0x0C
+    uint32_t          avail_out; // +0x10
+    uint32_t          total_out; // +0x14
+    const char       *msg;       // +0x18
+    ZLibDeflateState *state;     // +0x1C
+    void             *zalloc;    // +0x20
+    void             *zfree;     // +0x24
+    void             *opaque;    // +0x28
+    int32_t           data_type; // +0x2C
+    uint32_t          adler;     // +0x30
+    uint32_t          reserved;  // +0x34
+};
+DSF_LAYOUT_ASSERT(sizeof(ZLibDeflateStream) == sizeof(ZLibStream), zlib_deflate_stream_size);
+DSF_LAYOUT_ASSERT(offsetof(ZLibDeflateStream, state) == 0x1C, zlib_deflate_stream_state);
+
+void __cdecl ZLib_AnchorFlushPending(ZLibDeflateStream *strm);
+
 // 0x008FE0E0: exported zlib inflateReset (__cdecl)
 int32_t __cdecl ZLib_InflateReset(ZLibStream *strm);
 

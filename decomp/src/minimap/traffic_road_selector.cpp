@@ -553,6 +553,11 @@ void __cdecl RoadDirPair_IntroSort(RoadDirPairIter first, RoadDirPairIter last, 
 
 // FUNCTION: DRIVER 0x00773DC0
 TrafficRoad::TrafficRoad() {
+    TrafficLaneTrack *lane = m_lanes;
+    for (int32_t i = 4; i >= 0; --i) {
+        lane->Ctor();
+        ++lane;
+    }
 }
 
 // FUNCTION: DRIVER 0x00773DF0

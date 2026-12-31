@@ -19,6 +19,7 @@ struct ResourceObjectPoolOwner {
     PointerFreeList *aux_handle_pool; // +0x2848
 
     void Free(void *holder);
+    void FrameHighHandleBank_Reset();
     void Shutdown();
     void SelectActivePool(int32_t set_index, uint8_t flag, uint32_t slot_index, uint32_t arg4);
     void LocateHandle(void * const *handle_addr, uint32_t *out_set, uint32_t *out_slot, uint32_t *out_lane);

@@ -236,4 +236,21 @@ DSF_LAYOUT_ASSERT(sizeof(NetObjectMgrBase) == 0x24, snv_leaves_mgr_base_size);
 DSF_LAYOUT_ASSERT(sizeof(SNVMgr) == 0x503C, snv_leaves_snvmgr_size);
 DSF_LAYOUT_ASSERT(offsetof(SNVMgr, m_distanceMigrationEnabled) == 0x5038, snv_leaves_dist_mig);
 
+#include "network/SNVEventSyncComponentMgr.h"
+
+class SNVTransformSyncComponent {
+public:
+    uint8_t  m_pad_00[0x88];
+    uint32_t m_lastRxTimestampMs;
+    uint8_t  m_pad_8C[0x308];
+    void    *m_kinematicState;
+
+    dsf::ObjectHandle<void> GetKinematicState() const;
+    uint32_t ClampPacketTimestamp(uint32_t incoming_time_ms) const;
+};
+DSF_LAYOUT_ASSERT(offsetof(SNVTransformSyncComponent, m_lastRxTimestampMs) == 0x88, SNVTransformSync_ts);
+DSF_LAYOUT_ASSERT(offsetof(SNVTransformSyncComponent, m_kinematicState) == 0x394, SNVTransformSync_kin);
+
+bool __cdecl SNVQuantizedDelta_ExceedsDeadzone(uint16_t qx, uint16_t qz);
+
 #endif // DSF_SPIKE_000F07DF_SNV_MGR_LEAVES_H

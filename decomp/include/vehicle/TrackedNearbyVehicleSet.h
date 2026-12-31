@@ -23,6 +23,7 @@ public:
     uint8_t                m_pad_025[0x03];// +0x025..+0x027
     TrackedVehiclePool64   m_vehicles;     // +0x028..+0x33B
 
+    virtual ~TrackedNearbyVehicleSet();
     TrackedVehiclePool64 *MarkDirtyAndGetList();
     void RegisterDeletionListeners();
     void UnregisterDeletionListeners();

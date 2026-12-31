@@ -40,10 +40,10 @@ void ZapTimeController::ApplySpeed(float speed) {
 
 // FUNCTION: DRIVER 0x007C1780
 int32_t PlayerZapTransitionMgr::GetResolvedCameraMode() const {
-    if (m_overrideCameraType != 10) {
-        return m_overrideCameraType;
+    if (m_requestedCameraMode.value != 10) {
+        return m_requestedCameraMode.value;
     }
-    return m_savedCameraType;
+    return m_savedCameraType.value;
 }
 
 // FUNCTION: DRIVER 0x007C18A0
@@ -56,12 +56,12 @@ void PlayerZapTransitionMgr::SetTransitionTargetPoint(const Vec4f *pt, float par
 
 // FUNCTION: DRIVER 0x007BF8B0
 Vec4f ZapCameraTargetController::GetTargetPos() const {
-    return m_targetPos;
+    return m_targetPos.value;
 }
 
 // FUNCTION: DRIVER 0x007BF8D0
 void ZapCameraTargetController::SetTargetPos(const Vec4f &pos) {
-    m_targetPos = pos;
+    m_targetPos.value = pos;
     m_groundHeightOffset = 0.0f;
 }
 

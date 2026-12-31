@@ -12,64 +12,7 @@ class TrafficEventSpawnerBase;
 // ---------------------------------------------------------------------------
 #include "common/PoolListBase.h"
 
-template <typename T, int Capacity>
-struct PoolNodeStorage {
-    void            *m_freeHead;
-    uint32_t         m_freeCount;
-    uint32_t         m_count;
-    PoolListNode<T>  m_nodes[Capacity];
-
-    PoolNodeStorage()
-        : m_freeHead(m_nodes), m_freeCount(0), m_count(0) {}
-};
-
-template <typename T, int Capacity>
-class FixedPoolContainer : public PoolNodeStorage<T, Capacity>,
-                           public PoolListSentinelBase<T> {
-public:
-    typedef PoolListNode<T> Node;
-
-    Node *End() {
-        return reinterpret_cast<Node *>(static_cast<PoolListSentinelBase<T> *>(this));
-    }
-    const Node *End() const {
-        return reinterpret_cast<const Node *>(static_cast<const PoolListSentinelBase<T> *>(this));
-    }
-
-    FixedPoolContainer() {
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        this->next = end;
-        this->prev = end;
-    }
-
-    FixedPoolContainer(const FixedPoolContainer<T, Capacity> &rhs);
-
-    void ClearPtrList();
-    void ClearValueList();
-    void ClearValueListResetLinksFirst();
-    Node *Erase(Node *node);
-    void PushBackInline(const T &val);
-    void PushBackOutOfLine(const T &val);
-
-    void PushBack(const T &val) {
-        Node *node = static_cast<Node *>(this->m_freeHead);
-        if (this->m_freeCount != 0) {
-            void *nextFree = node->prev;
-            new (&node->value) T(val);
-            --this->m_freeCount;
-            this->m_freeHead = nextFree;
-        } else {
-            new (&node->value) T(val);
-            this->m_freeHead = static_cast<uint8_t *>(this->m_freeHead) + sizeof(Node);
-        }
-        ++this->m_count;
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        node->prev = this->prev;
-        node->next = end;
-        this->prev->next = node;
-        this->prev = node;
-    }
-};
+#include "common/FixedPoolContainer.h"
 
 #include "common/IActiveLifeBehaviour.h"
 
@@ -106,6 +49,7 @@ public:
     TrafficEventPlayerTargeted();
     virtual ~TrafficEventPlayerTargeted();
     virtual void RemoveVehicle(GameVehicle *veh) {}
+    virtual bool StartEvent(uint32_t param) { return false; }
 };
 
 class TrafficFelony : public TrafficEvent {
@@ -115,6 +59,7 @@ public:
     TrafficFelony();
     virtual ~TrafficFelony();
     virtual void RemoveVehicle(GameVehicle *veh) {}
+    virtual bool StartEvent(uint32_t param) { return false; }
 
     void UpdateCentroidFromEvader();
     static uint32_t __cdecl PickRandomChaserModelUID();

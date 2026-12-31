@@ -46,32 +46,7 @@ public:
 // =========================================================================
 // ReplayStream / ReplaySeekPoint (matching decomp/include/replay/ReplaySystem.h)
 // =========================================================================
-struct ReplaySeekPoint {
-    float    m_timeKey;      // +0x00
-    uint32_t m_streamOffset; // +0x04
-};
-
-struct ReplayStreamHeader {
-    uint32_t        m_version;                  // +0x00 (ReplayStream+0x10)
-    uint32_t        m_seekPointCount;           // +0x04 (ReplayStream+0x14)
-    float           m_metaFloats[4];            // +0x08 (ReplayStream+0x18)
-    ReplaySeekPoint m_seekPoints[64];           // +0x18 (ReplayStream+0x28)
-    uint8_t         m_metadataPayload[0x7DE0];  // +0x218 (ReplayStream+0x228)
-};
-
-class ReplayStream {
-public:
-    void              **m_vftable;            // +0x00
-    int32_t             m_mode;               // +0x04
-    uint32_t            m_endianFlag;         // +0x08
-    uint32_t            m_validEndOffset;     // +0x0C
-    ReplayStreamHeader  m_header;             // +0x10..+0x8007
-    uint8_t             m_pad_8008[0x57C];
-    uint32_t            m_pendingIoBytes;     // +0x8584
-    uint32_t            m_seekSkipBytes;      // +0x8588
-    bool8_t             m_reachedEndOfStream; // +0x858C
-    uint8_t             m_pad_858D[0x0B];
-};
+#include "replay/ReplayStream.h"
 
 #include "replay/ReplayCamera.h"
 
@@ -80,86 +55,7 @@ public:
 // =========================================================================
 #include "replay/DirectorShot.h"
 
-struct __declspec(align(8)) FloatRange {
-    float m_min;
-    float m_max;
-
-    FloatRange() {}
-    FloatRange(float minVal, float maxVal) : m_min(minVal), m_max(maxVal) {}
-};
-
-// =========================================================================
-// Fixed-capacity intrusive pool list used by ReplayDirectorTrack
-// =========================================================================
-template <typename T, int Capacity>
-struct ReplayFixedPoolList {
-    typedef PoolListNode<T> Node;
-    struct Iterator {
-        typedef std::bidirectional_iterator_tag iterator_category;
-        typedef T value_type;
-        typedef ptrdiff_t difference_type;
-        typedef T *pointer;
-        typedef T &reference;
-
-        Node *m_node;
-
-        Iterator() : m_node(0) {}
-        Iterator(Node *n) : m_node(n) {}
-        T &operator*() const { return m_node->value; }
-        T *operator->() const { return &m_node->value; }
-        Iterator &operator++() { m_node = m_node->next; return *this; }
-        Iterator &operator--() { m_node = m_node->prev; return *this; }
-        bool operator==(const Iterator &o) const { return m_node == o.m_node; }
-        bool operator!=(const Iterator &o) const { return m_node != o.m_node; }
-    };
-
-    void                   *m_freeHead;
-    uint32_t                m_freeCount;
-    uint32_t                m_count;
-    Node                    m_nodes[Capacity];
-    PoolListSentinelBase<T> m_sentinel;
-
-    Iterator begin() { return Iterator(m_sentinel.next); }
-    Iterator end() { return Iterator(reinterpret_cast<Node *>(&m_sentinel)); }
-
-    void Clear() {
-        m_freeHead = m_nodes;
-        m_freeCount = 0;
-        m_count = 0;
-        Node *endNode = reinterpret_cast<Node *>(&m_sentinel);
-        m_sentinel.next = endNode;
-        m_sentinel.prev = endNode;
-    }
-
-    __forceinline void PushBack(const T &val) {
-        if (m_count == static_cast<uint32_t>(Capacity)) {
-            return;
-        }
-        Node *node = static_cast<Node *>(m_freeHead);
-        if (m_freeCount != 0) {
-            void *nextFree = node->prev;
-            new (&node->value) T(val);
-            --m_freeCount;
-            m_freeHead = nextFree;
-        } else {
-            new (&node->value) T(val);
-            m_freeHead = static_cast<uint8_t *>(m_freeHead) + sizeof(Node);
-        }
-        Node *endNode = reinterpret_cast<Node *>(&m_sentinel);
-        Node *tail = endNode->prev;
-        ++m_count;
-        node->prev = tail;
-        node->next = endNode;
-        endNode->prev->next = node;
-        endNode->prev = node;
-    }
-};
-
-struct ReplayRecordedCamEntry {
-    float    m_time;    // +0x00
-    int32_t  m_camMode; // +0x04
-    uint32_t m_extra;   // +0x08
-};
+#include "replay/ReplayDirectorTrack.h"
 
 struct SerializedVec3 {
     float x;
@@ -201,39 +97,10 @@ struct ReplayDirectorTrackMetadata {
     uint8_t                m_recordedExtras[2048];   // +0x2C08..+0x3407
 };
 
-class ReplayDirectorTrack {
-public:
-    ReplayFixedPoolList<ReplayRecordedCamEntry, 2048> m_recordedEntries;       // +0x0000..+0xA013
-    ReplayFixedPoolList<DirectorShotRef, 128>         m_customShots;           // +0xA014..+0xA627
-    uint32_t                                          m_pad_A628;              // +0xA628
-    uint32_t                                          m_playbackShotPtr;       // +0xA62C
-    uint32_t                                          m_playbackShotTime;      // +0xA630
-    uint32_t                                          m_pad_A634;              // +0xA634
-    bool8_t                                           m_playbackShotActive;    // +0xA638
-    uint8_t                                           m_pad_A639[7];           // +0xA639..+0xA63F
-    bool8_t                                           m_scriptedCamActive;     // +0xA640
-    bool8_t                                           m_preserveTrackOnReload; // +0xA641
-    uint8_t                                           m_pad_A642[2];           // +0xA642..+0xA643
-
-    static bool IsRestrictedCamMode(int32_t camMode) {
-        return camMode == 8 || camMode == 9 || camMode == 11;
-    }
-
-    void ResetPlaybackShotState();
-    uint32_t SerializeCustomShots(void *outBuf, float clipStartTime);
-    FloatRange GetShotResizeBounds(DirectorShotRef shot, float clipStart, float clipEnd);
-    void DeserializeRecordedEntries(const void *headerMeta, float baseTime);
-};
-
 // =========================================================================
 // ReplaySystem & ReplaySystemFull (matching ReplaySystem.h / FilmDirectorUI.h)
 // =========================================================================
-struct ReplayClientMapNode {
-    ReplayClientMapNode *m_bucketNext; // +0x00
-    ReplayClientMapNode *m_iterNext;   // +0x04
-    uint32_t             m_clientId;   // +0x08
-    IReplayClient       *m_client;     // +0x0C
-};
+#include "replay/IReplayClient.h"
 
 struct ReplayClientHashMap {
     struct Iterator {

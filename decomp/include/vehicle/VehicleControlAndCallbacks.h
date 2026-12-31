@@ -35,6 +35,7 @@ struct VehicleDeletionCallbackNode {
     VehicleDeletionCallbackNode();
     void InitLuaRef(int32_t ref);
     void InitNativeListener(void *listener);
+    void ReleaseLuaRef();
 };
 
 struct VehicleLightSlot {
@@ -42,6 +43,9 @@ struct VehicleLightSlot {
     float current_intensity, pattern_timer;
     uint8_t light_type, pattern_index, color_index, pad;
     VehicleLightSlot();
+    void InitCapabilityFlags();
+    void Configure(uint8_t lightType, uint8_t patternIndex, uint8_t colorIndex);
+    void Reset();
 };
 DSF_LAYOUT_ASSERT(sizeof(VehicleControlInput) == 0x18, vehicle_control_input_size);
 DSF_LAYOUT_ASSERT(offsetof(VehicleControlInput, handbrake_or_action_51) == 0x10, vehicle_control_input_flag10);

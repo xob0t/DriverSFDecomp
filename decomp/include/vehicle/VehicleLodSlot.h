@@ -22,6 +22,8 @@ struct VehicleLodSlot {
     VehicleLodSlot();
     void Shutdown();
     void RequestModel(int32_t model);
+    void Reset();
+    void CancelModel(int32_t modelId);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(VehicleLodSlot, m_state) == 0x00, vls_slot_state);

@@ -447,36 +447,7 @@ DSF_AI_STATIC_ASSERT(sizeof(AIVehicleAgent) == 0xBBC, agent_size);
 // ---------------------------------------------------------------------------
 // Engine services & external helpers
 // ---------------------------------------------------------------------------
-class HighLevelAIRouteManager {
-public:
-    void   **m_vftable; // +0x00
-    uint8_t  m_data[0x101FC]; // +0x04
-
-    int32_t RequestRoute(AIVehicleController *ctrl, void *callback, uint32_t flags);
-    void    OnPassedFrontNode(ControllerHandle ctrl, AIRoute *route, uint32_t passedCount);
-    bool8_t CancelRequest(const int32_t *reqId);
-};
-DSF_AI_STATIC_ASSERT(sizeof(HighLevelAIRouteManager) == 0x10200, hlrm_size);
-
-class LowLevelAIPathManager {
-public:
-    void   **m_vftable; // +0x00
-    uint8_t  m_data[0x618DC]; // +0x04
-
-    void    BuildNetworkOrExtrapolatedTrajectory(AIVehicleController *ctrl, VehicleTrajectoryBuffer *buf, uint32_t flags);
-    void    BuildLinearTrajectory(AIVehicleController *ctrl, VehicleTrajectoryBuffer *buf, float speed, uint32_t flags);
-    bool8_t CancelRequest(const int32_t *reqId);
-};
-DSF_AI_STATIC_ASSERT(sizeof(LowLevelAIPathManager) == 0x618E0, llpm_size);
-
-class LowLevelAIDynamicManager {
-public:
-    void   **m_vftable; // +0x00
-    uint8_t  m_data[0x70]; // +0x04
-
-    void QueueRequest(AIVehicleController *ctrl, void *callback);
-};
-DSF_AI_STATIC_ASSERT(sizeof(LowLevelAIDynamicManager) == 0x74, lldm_size);
+#include "ai/AIRouteManagers.h"
 
 class AIManager {
 public:
@@ -519,7 +490,8 @@ public:
     VehicleTrajectoryBufferHandle AllocFullBuffer();
 };
 
-struct AIEngineDirectory {
+class Engine {
+public:
     uint8_t                            m_pad_000[0x138];
     AIManager                         *m_aiManager;                // +0x138
     uint8_t                            m_pad_13C[0x8];
@@ -529,7 +501,7 @@ struct AIEngineDirectory {
     uint8_t                            m_pad_690[0x110];
     VehicleTrajectoryPoolMgr * volatile m_vehicleTrajectoryPoolMgr;// +0x7A0
 
-    static AIEngineDirectory *Get();
+    static Engine *Get();
 
     static inline ServiceSlotRef<AIManager> GetAIManager() {
         ServiceSlotRef<AIManager> ref;
@@ -549,7 +521,7 @@ struct AIEngineDirectory {
         return ref;
     }
 
-    static inline ServiceSlotRef<CityLockManager> GetCityLockManager() {
+    static inline ServiceSlotRef<CityLockManager> GetCityLockManagerRef() {
         ServiceSlotRef<CityLockManager> ref;
         ref.ptr = Get()->m_cityLockManager;
         return ref;
@@ -561,19 +533,19 @@ struct AIEngineDirectory {
         return ref;
     }
 };
-DSF_AI_STATIC_ASSERT(offsetof(AIEngineDirectory, m_aiManager) == 0x138, eng_ai);
-DSF_AI_STATIC_ASSERT(offsetof(AIEngineDirectory, m_aiRoadNetwork) == 0x144, eng_roadnet);
-DSF_AI_STATIC_ASSERT(offsetof(AIEngineDirectory, m_cityLockManager) == 0x68C, eng_citylock);
-DSF_AI_STATIC_ASSERT(offsetof(AIEngineDirectory, m_vehicleTrajectoryPoolMgr) == 0x7A0, eng_trajpool);
+DSF_AI_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, eng_ai);
+DSF_AI_STATIC_ASSERT(offsetof(Engine, m_aiRoadNetwork) == 0x144, eng_roadnet);
+DSF_AI_STATIC_ASSERT(offsetof(Engine, m_cityLockManager) == 0x68C, eng_citylock);
+DSF_AI_STATIC_ASSERT(offsetof(Engine, m_vehicleTrajectoryPoolMgr) == 0x7A0, eng_trajpool);
 
-extern AIEngineDirectory *g_EngineSingleton;
-extern AIEngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-inline AIEngineDirectory *AIEngineDirectory::Get() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+inline Engine *Engine::Get() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 extern float    __cdecl AIRng_RandFloat();

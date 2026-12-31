@@ -51,7 +51,7 @@ void __cdecl lua_createtable(lua_State *L, int32_t narr, int32_t nrec);
 void __cdecl lua_pushstring(lua_State *L, const char *s);
 void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 }
-extern void __cdecl lua_rawset(lua_State *L, int32_t idx);
+extern "C" void __cdecl lua_rawset(lua_State *L, int32_t idx);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
 extern void __cdecl LuaCallback_InvokeVoid(lua_State *L, int32_t luaRef);
 extern void __cdecl LuaCallback_ReleaseRef(lua_State *L, int32_t luaRef);
@@ -113,7 +113,8 @@ public:
 
 class CityLockManager;
 
-struct CityLockEngine {
+class Engine {
+public:
     uint8_t                           m_pad_000[0x1D0];
     CityLockBoundaryGeometryProvider *m_cityLockBoundaryGeometryProvider; // +0x1D0
     CityLockRoadMaskProvider         *m_cityLockRoadMaskProvider;         // +0x1D4
@@ -145,10 +146,10 @@ struct CityLockEngine {
     }
 };
 
-extern CityLockEngine *g_Engine;
-extern CityLockEngine * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 
-static inline CityLockEngine *GetEngine() {
+static inline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -185,18 +186,7 @@ extern uint32_t g_ShaderParam_CityLockMaskTexture;
 
 #include "citylock/CityLockManager.h"
 
-struct LineSegmentQuery {
-    Vec4f m_segStart;      // +0x00
-    Vec4f m_segEnd;        // +0x10
-    Vec4f m_queryPoint;    // +0x20
-    Vec4f m_segDelta;      // +0x30
-    Vec4f m_clampedT;      // +0x40
-    Vec4f m_offsetToPoint; // +0x50
-    Vec4f m_closestPoint;  // +0x60
-    float m_distSq;        // +0x70
-
-    LineSegmentQuery &Copy(const LineSegmentQuery &src);
-};
+#include "common/LineSegmentQuery.h"
 
 typedef char assert_query_clamped_t[offsetof(LineSegmentQuery, m_clampedT) == 0x40 ? 1 : -1];
 typedef char assert_query_closest_point[offsetof(LineSegmentQuery, m_closestPoint) == 0x60 ? 1 : -1];
@@ -259,12 +249,12 @@ DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockBoundaryGeometryProvider, 
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockRoadMaskProvider, m_roadMask) == 0x0C, CityLockRoadMaskProvider_m_roadMask);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockRoadMaskProvider, m_roadMaskSize) == 0x10, CityLockRoadMaskProvider_m_roadMaskSize);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockRoadMaskProvider, m_active) == 0x14, CityLockRoadMaskProvider_m_active);
-DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_cityLockBoundaryGeometryProvider) == 0x1D0, CityLockEngine_m_cityLockBoundaryGeometryProvider);
-DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_cityLockRoadMaskProvider) == 0x1D4, CityLockEngine_m_cityLockRoadMaskProvider);
-DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_spoolSystem) == 0x204, CityLockEngine_m_spoolSystem);
-DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_soundProgressionService) == 0x284, CityLockEngine_m_soundProgressionService);
-DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_cityLockManager) == 0x68C, CityLockEngine_m_cityLockManager);
-DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(CityLockEngine, m_minimapMarkerManager) == 0x764, CityLockEngine_m_minimapMarkerManager);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Engine, m_cityLockBoundaryGeometryProvider) == 0x1D0, CityLockEngine_m_cityLockBoundaryGeometryProvider);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Engine, m_cityLockRoadMaskProvider) == 0x1D4, CityLockEngine_m_cityLockRoadMaskProvider);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, CityLockEngine_m_spoolSystem);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Engine, m_soundProgressionService) == 0x284, CityLockEngine_m_soundProgressionService);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Engine, m_cityLockManager) == 0x68C, CityLockEngine_m_cityLockManager);
+DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, CityLockEngine_m_minimapMarkerManager);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(sizeof(LineSegmentQueryResult) == 0x98, LineSegmentQueryResult_size);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQueryResult, m_base) == 0, LineSegmentQueryResult_m_base);
 DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(LineSegmentQueryResult, m_extCount) == 0x74, LineSegmentQueryResult_m_extCount);

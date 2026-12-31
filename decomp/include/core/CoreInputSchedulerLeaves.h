@@ -48,10 +48,7 @@ public:
     uint32_t m_pad0C; // +0x0C
 };
 
-class FrameScheduler {
-public:
-    void UnregisterTask(FrameSchedulerTaskBase *task);
-};
+#include "core/FrameScheduler.h"
 
 DSF_LAYOUT_ASSERT(sizeof(FrameSchedulerTaskLink) == 0x08, fs_link_size);
 DSF_LAYOUT_ASSERT(sizeof(FrameSchedulerTaskBase) == 0x10, fs_task_size);
@@ -84,60 +81,13 @@ float __cdecl CameraClipPreset_GetNearPlane(int32_t level);
 // typing +0x2C14 and +0x2C18 as floats per binary fld/fstp copy semantics.
 // =========================================================================
 
-struct GebiHeader;
-struct ScndSpatialHeader;
-class ShiftSectorVisibility;
-
-union SectorIdKey {
-    struct {
-        uint16_t x;
-        uint16_t z;
-    } parts;
-    int32_t packed;
-};
-
-struct StagingSectorDesc {
-    SectorIdKey            m_sectorId;           // +0x00
-    GebiHeader            *m_gebiHeader;         // +0x04
-    void                  *m_jnrPhysicsResource; // +0x08
-    ScndSpatialHeader     *m_scndSpatialHeader;  // +0x0C
-    ShiftSectorVisibility *m_pvsrVisOwner;       // +0x10
-    void                  *m_extraResource;      // +0x14
-
-    __forceinline StagingSectorDesc(const StagingSectorDesc &src)
-        : m_sectorId(src.m_sectorId),
-          m_gebiHeader(src.m_gebiHeader),
-          m_jnrPhysicsResource(src.m_jnrPhysicsResource),
-          m_scndSpatialHeader(src.m_scndSpatialHeader),
-          m_pvsrVisOwner(src.m_pvsrVisOwner),
-          m_extraResource(src.m_extraResource) {}
-};
+#include "world/SceneResourceBase.h"
 
 struct SectorCallbackPalette {
     uint8_t m_storage[0x2824];
 
     SectorCallbackPalette();
     SectorCallbackPalette(const SectorCallbackPalette &src);
-};
-
-struct SceneResourceHeaderBase {
-    ShiftSectorVisibility *m_pvsrVisOwner;    // +0x0000
-    StagingSectorDesc      m_desc;            // +0x0004..+0x001B
-    uint32_t               m_isBaseLodSector; // +0x001C
-
-    __forceinline SceneResourceHeaderBase(const SceneResourceHeaderBase &src)
-        : m_pvsrVisOwner(src.m_pvsrVisOwner),
-          m_desc(src.m_desc),
-          m_isBaseLodSector(src.m_isBaseLodSector) {}
-};
-
-struct SceneResourcePhysicsBase {
-    virtual void OnPhysicsCallback() {}
-};
-
-struct SceneResourcePhysicsBlock : public SceneResourcePhysicsBase {
-    uint32_t    m_propBitsetWords[129]; // +0x04 (0x204 bytes)
-    GebiHeader *m_physicsGebiHeader;    // +0x208
 };
 
 struct SectorWorldAabb {

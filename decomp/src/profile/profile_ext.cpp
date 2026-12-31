@@ -590,3 +590,173 @@ void ProfileStatistics::SetVehicleTakeARide(uint32_t id) {
     uint32_t index = id >> 5;
     vehicleBitsets[3][index] |= mask;
 }
+
+template <typename Entry, unsigned N>
+static __forceinline const Entry *FindProfileEntryById(const Entry (&entries)[N], int32_t id) {
+    const Entry *entry = entries;
+    for (unsigned i = 0; i < N; ++i, ++entry) {
+        if (entry->id == id) {
+            return entry;
+        }
+    }
+    return 0;
+}
+
+template <typename Entry, unsigned N>
+static __forceinline const Entry *FindProfileEntryByIdBreak(const Entry (&entries)[N], int32_t id) {
+    const Entry *result = 0;
+    const Entry *entry = entries;
+    for (unsigned i = 0; i < N; ++i, ++entry) {
+        if (entry->id == id) {
+            result = entry;
+            break;
+        }
+    }
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00508640
+int32_t ProfileProgression::CountVehiclesWithFlagBit(uint32_t bit) const {
+    return CountVehiclesWithFlagMask(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x00508660
+uint32_t ProfileProgression::CountGaragesWithFlagBit(uint32_t bit) const {
+    return CountGaragesWithFlagMask(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x00508680
+int32_t ProfileProgression::CountAbilitiesWithFlagBit(uint32_t bit) const {
+    return CountAbilitiesWithFlagMask(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x005086C0
+int32_t ProfileProgression::CountDaresWithFlagBit(uint32_t bit) const {
+    return CountDaresWithFlagMask(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x00508700
+int32_t ProfileProgression::CountChallengesWithFlagBits(const int32_t *bitIndices, int32_t bitCount) const {
+    uint32_t mask = 0;
+    for (int32_t i = 0; i < bitCount; ++i) {
+        mask |= 1u << bitIndices[i];
+    }
+    return CountChallengesWithFlagMask(mask);
+}
+
+// FUNCTION: DRIVER 0x00508740
+int32_t ProfileProgression::CountCollectablesWithFlagBit(uint32_t bit) const {
+    return CountCollectablesWithFlagMask(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x005096C0
+float ProfileStatistics::GetChallengeTimeStat(int32_t statId) const {
+    const ProfileChallengeTimeEntry *entry = FindChallengeTimeEntry(statId);
+    if (entry != 0) {
+        return entry->time;
+    }
+    return 0.0f;
+}
+
+// FUNCTION: DRIVER 0x00509D60
+int32_t ProfileStatistics::GetTotalMissionsCompleted() const {
+    int32_t count = 0;
+    int32_t i = 0;
+    const int32_t *entry = completed_mission_ids;
+    for (; i < 84; ++i, ++entry) {
+        if (*entry == -1) {
+            return count;
+        }
+        ++count;
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x00509E20
+int32_t ProfileStatistics::CountRecordedVehicles() const {
+    int32_t count = 0;
+    const int32_t *entry = recorded_vehicle_ids;
+    for (int32_t i = 0; i < 304; ++i, ++entry) {
+        if (*entry != -1) {
+            ++count;
+        }
+    }
+    return count;
+}
+
+// FUNCTION: DRIVER 0x0050A2B0
+void ProfileStatistics::ClearChallengeSyncBit(uint32_t slotIndex) {
+    uint32_t mask = 1u << (slotIndex & 31);
+    uint32_t index = slotIndex >> 5;
+    challenge_sync_bitset[index] &= ~mask;
+}
+
+// FUNCTION: DRIVER 0x0050A400
+ProfileAchievementEntry *ProfileAchievementTable::FindOrInsert(int32_t achievementId) {
+    ProfileAchievementEntry *entry = entries;
+    ProfileAchievementEntry *freeEntry = 0;
+    for (unsigned i = 0; i < 50; ++i, ++entry) {
+        if (entry->id == achievementId) {
+            return entry;
+        }
+        if (freeEntry == 0 && entry->id == -1) {
+            freeEntry = entry;
+        }
+    }
+    freeEntry->id = achievementId;
+    return freeEntry;
+}
+
+// FUNCTION: DRIVER 0x0050A440
+bool ProfileStatistics::IsAchievementUnlocked(int32_t achievementId) const {
+    return FindProfileEntryById(achievements.entries, achievementId) != 0;
+}
+
+// FUNCTION: DRIVER 0x0050A470
+void ProfileStatistics::RecordAchievementUnlocked(int32_t achievementId, int32_t value) {
+    achievements.FindOrInsert(achievementId)->value = value;
+}
+
+// FUNCTION: DRIVER 0x0050A720
+bool ProfileStatistics::HasEntry2558FlagA(int32_t entryId) const {
+    const ProfileActivityEntry12 *entry = FindProfileEntryByIdBreak(activity_entries_40, entryId);
+    if (entry != 0 && entry->flagA != 0) {
+        return true;
+    }
+    return false;
+}
+
+// FUNCTION: DRIVER 0x0050AC60
+void ProfileStatistics::SetDistanceTravelled(float distance) {
+    if (!Engine::GetSingleton()->m_splitScreenManager->m_splitscreenEnabled) {
+        distance_travelled_sp = distance;
+    }
+}
+
+// FUNCTION: DRIVER 0x0050ACA0
+void ProfileStatistics::SetDistanceTravelledAlt(float distance) {
+    if (!Engine::GetSingleton()->m_splitScreenManager->m_splitscreenEnabled) {
+        distance_travelled_alt = distance;
+    }
+}
+
+// FUNCTION: DRIVER 0x0050AEF0
+void ProfileStatistics::SetWillpowerSpent(int32_t newSpent) {
+    int32_t delta = newSpent - willpower_totals[0];
+    willpower_totals[0] = newSpent;
+    Engine::GetSingleton()->m_profileManager->m_activeBlob.m_telemetryWillpowerSpent += delta;
+}
+
+// FUNCTION: DRIVER 0x0050AF30
+void ProfileStatistics::SetNumZaps(uint32_t count) {
+    if (!Engine::GetSplitScreenManagerRef()->m_splitscreenEnabled) {
+        num_zaps = count;
+    }
+}
+
+// FUNCTION: DRIVER 0x0050B040
+ProfileSection6::ProfileSection6()
+    : m_count(0)
+{
+    memset(m_data, 0, sizeof(m_data));
+}

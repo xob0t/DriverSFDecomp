@@ -84,7 +84,7 @@ int32_t __cdecl LuaWrap_OnlineRaceManager_PlayerCrossedFinishLine(lua_State *L) 
 }
 
 // FUNCTION: DRIVER 0x006762B0
-void OnlineRaceManagerLuaModule::InitMetadata(lua_State *L) {
+void OnlineRaceManagerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("OnlineRaceManager");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
@@ -225,7 +225,7 @@ int32_t __cdecl LuaWrap_RaceManager_SwapRacer(lua_State *L) {
             VehicleHandle newVeh = Lua_UnwrapGameVehicle(L, 3);
             if (newVeh.ptr != 0) {
                 uint32_t raceId = static_cast<uint32_t>(lua_tonumber(L, 1));
-                RaceHandle race = Engine_GetSlot(0x1AA)->FindRaceById(raceId);
+                RaceHandle race = Engine_GetSlot(0x1AA).As<RaceManager>()->FindRaceById(raceId);
                 race.m_ptr->SwapRacer(oldVeh.ptr, newVeh.ptr);
             }
         }
@@ -330,7 +330,7 @@ int32_t __cdecl LuaWrap_RaceManager_RacerCrossedFinishLine(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x00677790
-void RaceManagerLuaModule::InitMetadata(lua_State *L) {
+void RaceManagerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("RaceManager");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
@@ -466,7 +466,7 @@ int32_t __cdecl LuaWrap_Atlas_RoadPositionAtDistanceAlong(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x006784C0
-void AtlasLuaModuleBase::InitMetadata(lua_State *L) {
+void AtlasLuaModuleBaseBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("Atlas");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
@@ -574,7 +574,7 @@ int32_t __cdecl LuaWrap_ProfileSettings_ClearStatistics(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x0067C630
-void ProfileSettingsLuaModule::InitMetadata(lua_State *L) {
+void ProfileSettingsLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("ProfileSettings");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = 0;
@@ -649,7 +649,7 @@ DemoLuaModule::~DemoLuaModule() {
 }
 
 // FUNCTION: DRIVER 0x0067CC60
-void DemoLuaModule::InitMetadata(lua_State *L) {
+void DemoLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("E3Demo");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
@@ -675,7 +675,7 @@ void DemoLuaModule::InitMetadata(lua_State *L) {
 // ===========================================================================
 
 // FUNCTION: DRIVER 0x0067D330
-void InterestingVehicleManagerLuaModule::InitMetadata(lua_State *L) {
+void InterestingVehicleManagerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("InterestingVehicleManager");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;

@@ -1,8 +1,8 @@
 ## Audit results
 
-176 TUs, 722 files, 147,825 lines, 6,426 annotations, 6,426 progress records.
-1012/1012 SIZE boundaries verified (snapshot + AOT). 173/173 marked TUs documented, 3,378 physical markers (5,224 counted across TUs).
-27 pointer candidates, 19 review rows, 23 layout, 4 debt, 0 unreviewed, 0 hardcoded addresses, 0 hygiene warnings, 0 errors.
+180 TUs, 769 files, 151,554 lines, 6,637 annotations, 6,637 progress records.
+1012/1012 SIZE boundaries verified (snapshot + AOT). 179/179 marked TUs documented, 3,455 physical markers (5,836 counted across TUs).
+31 pointer candidates, 22 review rows, 26 layout, 5 debt, 0 unreviewed, 0 hardcoded addresses, 0 hygiene warnings, 0 errors.
 
 ### Physical occurrences
 
@@ -10,20 +10,20 @@
 |---|---:|
 | assume | 4 |
 | dead | 0 |
-| dtor | 323 |
+| dtor | 338 |
 | float_control | 2 |
-| forceinline | 748 |
+| forceinline | 781 |
 | helper | 72 |
-| intrinsic | 29 |
-| ipa | 180 |
-| noinline | 536 |
+| intrinsic | 32 |
+| ipa | 189 |
+| noinline | 546 |
 | optimize | 16 |
 | read | 3 |
 | rw | 68 |
 | size | 1012 |
-| stl | 41 |
+| stl | 44 |
 | trap | 9 |
-| union | 52 |
+| union | 56 |
 | variadic_ctor | 3 |
 | volatile | 275 |
 | write | 5 |
@@ -35,12 +35,12 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 | TU under `decomp/src` | Functions | Pointers | SIZE | Markers | Per 100 | REMATCH |
 |---|---:|---:|---:|---:|---:|---|
 | `ai/ai_path_manager_stuck.cpp` | 48 | 0 | 2 | 53 | 110.4 | yes |
-| `ai/ai_small_leaves.cpp` | 96 | 3 | 15 | 52 | 54.2 | yes |
-| `ai/ai_vehicle_pathfinder.cpp` | 88 | 0 | 2 | 42 | 47.7 | yes |
-| `ai/ai_vehicle_traffic_leaves.cpp` | 11 | 0 | 6 | 34 | 309.1 | yes |
-| `audio/audio_manager.cpp` | 49 | 2 | 1 | 9 | 18.4 | yes |
+| `ai/ai_small_leaves.cpp` | 96 | 3 | 15 | 64 | 66.7 | yes |
+| `ai/ai_vehicle_pathfinder.cpp` | 88 | 0 | 2 | 47 | 53.4 | yes |
+| `ai/ai_vehicle_traffic_leaves.cpp` | 11 | 0 | 6 | 37 | 336.4 | yes |
+| `audio/audio_manager.cpp` | 49 | 2 | 1 | 11 | 22.4 | yes |
 | `audio/audio_small_leaves.cpp` | 170 | 0 | 115 | 122 | 71.8 | yes |
-| `audio/audio_subsystems.cpp` | 53 | 0 | 4 | 21 | 39.6 | yes |
+| `audio/audio_subsystems.cpp` | 53 | 0 | 4 | 23 | 43.4 | yes |
 | `audio/commentary_event_accessors.cpp` | 15 | 0 | 10 | 44 | 293.3 | yes |
 | `audio/commentary_liab_leaves.cpp` | 7 | 0 | 0 | 32 | 457.1 | yes |
 | `audio/commentary_manager_core.cpp` | 50 | 0 | 11 | 53 | 106.0 | yes |
@@ -48,175 +48,181 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 | `audio/particle_sound_median.cpp` | 1 | 3 | 0 | 18 | 1800.0 | yes |
 | `audio/sim120hz_audio_bridge.cpp` | 47 | 0 | 2 | 38 | 80.9 | yes |
 | `audio/speech_particle_commentary.cpp` | 48 | 3 | 3 | 25 | 52.1 | yes |
-| `camera/camera.cpp` | 87 | 0 | 17 | 58 | 66.7 | yes |
+| `camera/camera.cpp` | 87 | 0 | 17 | 61 | 70.1 | yes |
 | `camera/camera_controller_scene.cpp` | 45 | 0 | 4 | 26 | 57.8 | yes |
 | `camera/camera_scene_cross_tu.cpp` | 2 | 0 | 0 | 19 | 950.0 | yes |
-| `camera/camera_system.cpp` | 23 | 0 | 0 | 26 | 113.0 | yes |
+| `camera/camera_system.cpp` | 23 | 0 | 0 | 29 | 126.1 | yes |
 | `citylock/citylock_active_barrier.cpp` | 2 | 1 | 0 | 22 | 1100.0 | yes |
 | `citylock/citylock_barrier_builder.cpp` | 1 | 1 | 0 | 22 | 2200.0 | yes |
 | `citylock/citylock_barriers.cpp` | 71 | 1 | 4 | 31 | 43.7 | yes |
-| `citylock/route_arrow_array.cpp` | 2 | 0 | 0 | 14 | 700.0 | yes |
-| `citylock/route_arrows_tracking.cpp` | 56 | 0 | 6 | 26 | 46.4 | yes |
+| `citylock/route_arrow_array.cpp` | 2 | 0 | 0 | 15 | 750.0 | yes |
+| `citylock/route_arrows_tracking.cpp` | 56 | 0 | 6 | 27 | 48.2 | yes |
 | `cockpit/cockpit_occupant.cpp` | 63 | 1 | 17 | 50 | 79.4 | yes |
 | `cockpit/pedestrian_accessories.cpp` | 15 | 0 | 1 | 25 | 166.7 | yes |
-| `common/chunk_rng_str_leaves.cpp` | 15 | 0 | 1 | 8 | 53.3 | yes |
-| `common/chunk_str_math_leaves.cpp` | 34 | 0 | 4 | 20 | 58.8 | yes |
+| `common/chunk_rng_str_leaves.cpp` | 18 | 0 | 1 | 11 | 61.1 | yes |
+| `common/chunk_str_math_leaves.cpp` | 34 | 0 | 4 | 22 | 64.7 | yes |
 | `common/core_flow_cutscene_leaves.cpp` | 43 | 0 | 8 | 22 | 51.2 | yes |
 | `common/core_math_1hop.cpp` | 4 | 0 | 1 | 16 | 400.0 | yes |
 | `common/core_math_band_leaves.cpp` | 36 | 0 | 0 | 8 | 22.2 | yes |
-| `common/core_math_leaves.cpp` | 20 | 0 | 0 | 49 | 245.0 | yes |
-| `common/core_utils_leaves.cpp` | 48 | 0 | 6 | 28 | 58.3 | yes |
+| `common/core_math_leaves.cpp` | 20 | 0 | 0 | 61 | 305.0 | yes |
+| `common/core_utils_leaves.cpp` | 48 | 0 | 6 | 30 | 62.5 | yes |
+| `common/input_factory_leaves.cpp` | 22 | 1 | 0 | 41 | 186.4 | yes |
 | `common/lua_cb_race_infra_leaves.cpp` | 34 | 0 | 3 | 24 | 70.6 | yes |
 | `common/mat4_identity_leaf.cpp` | 1 | 0 | 0 | 2 | 200.0 | yes |
-| `common/misc_high_fanin_leaves.cpp` | 27 | 0 | 3 | 15 | 55.6 | yes |
+| `common/misc_high_fanin_leaves.cpp` | 27 | 0 | 3 | 17 | 63.0 | yes |
 | `common/non_icf_stubs_leaves.cpp` | 15 | 0 | 1 | 41 | 273.3 | yes |
-| `common/vcall_two_hop_leaves.cpp` | 14 | 0 | 1 | 4 | 28.6 | yes |
-| `common/zlib_core_leaves.cpp` | 18 | 0 | 1 | 20 | 111.1 | yes |
+| `common/vcall_two_hop_leaves.cpp` | 14 | 0 | 1 | 5 | 35.7 | yes |
+| `common/zlib_core_leaves.cpp` | 19 | 0 | 1 | 21 | 110.5 | yes |
 | `core/calibration_core.cpp` | 11 | 0 | 0 | 14 | 127.3 | yes |
-| `core/core_input_scheduler_leaves.cpp` | 61 | 0 | 14 | 32 | 52.5 | yes |
-| `core/engine_service_trivial_dtors.cpp` | 13 | 0 | 0 | 49 | 376.9 | yes |
+| `core/core_input_scheduler_leaves.cpp` | 61 | 0 | 14 | 36 | 59.0 | yes |
+| `core/engine_service_trivial_dtors.cpp` | 13 | 0 | 0 | 52 | 400.0 | yes |
+| `core/file_layer_io.cpp` | 13 | 0 | 0 | 28 | 215.4 | yes |
 | `core/gear_core.cpp` | 71 | 2 | 6 | 87 | 122.5 | yes |
-| `core/vehicle_shadow_engine_slots.cpp` | 74 | 0 | 14 | 64 | 86.5 | yes |
-| `cutscene/cutscene_director_audio.cpp` | 46 | 3 | 5 | 61 | 132.6 | yes |
-| `cutscene/cutscene_track_core.cpp` | 58 | 0 | 2 | 30 | 51.7 | yes |
-| `cutscene/cutscene_track_types.cpp` | 61 | 0 | 11 | 53 | 86.9 | yes |
-| `fx/dynamic_light_pool.cpp` | 42 | 0 | 2 | 24 | 57.1 | yes |
-| `fx/particle_explosions.cpp` | 180 | 3 | 128 | 160 | 88.9 | yes |
+| `core/vehicle_shadow_engine_slots.cpp` | 74 | 0 | 14 | 67 | 90.5 | yes |
+| `cutscene/cutscene_director_audio.cpp` | 46 | 3 | 5 | 66 | 143.5 | yes |
+| `cutscene/cutscene_track_core.cpp` | 58 | 1 | 2 | 35 | 60.3 | yes |
+| `cutscene/cutscene_track_types.cpp` | 61 | 1 | 11 | 58 | 95.1 | yes |
+| `fx/dynamic_light_pool.cpp` | 42 | 0 | 2 | 25 | 59.5 | yes |
+| `fx/particle_explosions.cpp` | 180 | 3 | 128 | 172 | 95.6 | yes |
 | `fx/shift_input_particle_leaves.cpp` | 10 | 3 | 2 | 13 | 130.0 | yes |
-| `lua/lua_host.cpp` | 47 | 0 | 0 | 14 | 29.8 | yes |
-| `lua/lua_markers_props.cpp` | 48 | 0 | 4 | 44 | 91.7 | yes |
+| `lua/lua_host.cpp` | 47 | 0 | 0 | 27 | 57.4 | yes |
+| `lua/lua_markers_props.cpp` | 48 | 0 | 4 | 47 | 97.9 | yes |
 | `lua/lua_modules_felony_shop.cpp` | 48 | 0 | 0 | 24 | 50.0 | yes |
-| `lua/lua_race_atlas_modules.cpp` | 59 | 0 | 0 | 17 | 28.8 | yes |
-| `lua/lua_spawn_routes_modules.cpp` | 48 | 0 | 0 | 38 | 79.2 | yes |
-| `lua/lua_spool_props_modules.cpp` | 47 | 0 | 0 | 44 | 93.6 | yes |
+| `lua/lua_race_atlas_modules.cpp` | 59 | 0 | 0 | 18 | 30.5 | yes |
+| `lua/lua_spawn_routes_modules.cpp` | 48 | 0 | 0 | 39 | 81.2 | yes |
+| `lua/lua_spool_props_modules.cpp` | 47 | 0 | 0 | 46 | 97.9 | yes |
 | `minimap/minimap_citylock_zap_small_leaves.cpp` | 19 | 0 | 0 | 5 | 26.3 | yes |
 | `minimap/minimap_marker_manager.cpp` | 100 | 0 | 12 | 29 | 29.0 | yes |
 | `minimap/minimap_mspace.cpp` | 81 | 0 | 36 | 62 | 76.5 | yes |
-| `minimap/pip_civilian_traffic.cpp` | 51 | 0 | 5 | 46 | 90.2 | yes |
+| `minimap/pip_civilian_traffic.cpp` | 51 | 0 | 5 | 50 | 98.0 | yes |
 | `minimap/traffic_lane_movie.cpp` | 67 | 0 | 9 | 46 | 68.7 | yes |
-| `minimap/traffic_lane_reset.cpp` | 41 | 0 | 28 | 54 | 131.7 | yes |
-| `minimap/traffic_road_selector.cpp` | 53 | 0 | 8 | 51 | 96.2 | yes |
+| `minimap/traffic_lane_reset.cpp` | 59 | 0 | 28 | 56 | 94.9 | yes |
+| `minimap/traffic_road_selector.cpp` | 53 | 0 | 8 | 55 | 103.8 | yes |
 | `network/async_net_ui_replay_1hop.cpp` | 6 | 0 | 0 | 3 | 50.0 | yes |
-| `network/mood_loading_online_error.cpp` | 49 | 1 | 6 | 61 | 124.5 | yes |
+| `network/mood_loading_online_error.cpp` | 49 | 1 | 6 | 65 | 132.7 | yes |
 | `network/network_event_sno.cpp` | 59 | 0 | 3 | 45 | 76.3 | yes |
 | `network/network_small_leaves.cpp` | 66 | 0 | 2 | 6 | 9.1 | yes |
-| `network/online_session_base.cpp` | 63 | 0 | 1 | 34 | 54.0 | yes |
+| `network/online_session_base.cpp` | 63 | 0 | 1 | 36 | 57.1 | yes |
 | `network/orbit_string_online_access.cpp` | 49 | 2 | 13 | 78 | 159.2 | yes |
-| `network/party_bus_manager.cpp` | 28 | 0 | 5 | 7 | 25.0 | yes |
-| `network/sno_snv_managers.cpp` | 50 | 0 | 2 | 33 | 66.0 | yes |
-| `network/snv_mgr_leaves.cpp` | 5 | 0 | 2 | 14 | 280.0 | yes |
-| `network/snv_vehicle.cpp` | 1 | 0 | 0 | 26 | 2600.0 | yes |
+| `network/party_bus_manager.cpp` | 35 | 0 | 5 | 8 | 22.9 | yes |
+| `network/sno_snv_managers.cpp` | 50 | 0 | 2 | 35 | 70.0 | yes |
+| `network/snv_mgr_leaves.cpp` | 13 | 0 | 2 | 17 | 130.8 | yes |
+| `network/snv_vehicle.cpp` | 1 | 0 | 0 | 28 | 2800.0 | yes |
 | `network/traffic_event_ids.cpp` | 3 | 0 | 0 | 33 | 1100.0 | yes |
 | `profile/input_control_sets.cpp` | 39 | 0 | 14 | 19 | 48.7 | yes |
 | `profile/profile_device_task.cpp` | 1 | 0 | 0 | 2 | 200.0 | yes |
-| `profile/profile_ext.cpp` | 49 | 0 | 1 | 23 | 46.9 | yes |
+| `profile/profile_ext.cpp` | 68 | 0 | 1 | 27 | 39.7 | yes |
 | `profile/profile_manager.cpp` | 48 | 0 | 1 | 5 | 10.4 | yes |
 | `profile/profile_task_leaves.cpp` | 6 | 0 | 0 | 16 | 266.7 | yes |
 | `render/d3d9_primitive_type.cpp` | 1 | 0 | 1 | 16 | 1600.0 | yes |
 | `render/d3d9_profiler.cpp` | 4 | 0 | 1 | 4 | 100.0 | yes |
-| `render/d3d9_recycle_pool_ops.cpp` | 4 | 0 | 2 | 6 | 150.0 | yes |
-| `render/d3d9_state_and_display_modes.cpp` | 17 | 0 | 0 | 35 | 205.9 | yes |
-| `render/d3d9_texture_and_vertex_decl.cpp` | 5 | 0 | 0 | 4 | 80.0 | yes |
+| `render/d3d9_recycle_pool_ops.cpp` | 20 | 0 | 2 | 50 | 250.0 | yes |
+| `render/d3d9_state_and_display_modes.cpp` | 17 | 0 | 0 | 41 | 241.2 | yes |
+| `render/d3d9_texture_and_vertex_decl.cpp` | 7 | 0 | 0 | 6 | 85.7 | yes |
 | `render/graphics_manager_core.cpp` | 75 | 0 | 9 | 44 | 58.7 | yes |
-| `render/graphics_resource_mgr.cpp` | 49 | 1 | 5 | 81 | 165.3 | yes |
+| `render/graphics_resource_mgr.cpp` | 49 | 1 | 5 | 87 | 177.6 | yes |
 | `render/render_d3d_leaves.cpp` | 20 | 0 | 2 | 6 | 30.0 | yes |
-| `render/render_small_leaves.cpp` | 58 | 0 | 10 | 19 | 32.8 | yes |
-| `render/renderer_math_params.cpp` | 62 | 1 | 2 | 30 | 48.4 | yes |
+| `render/render_small_leaves.cpp` | 70 | 0 | 10 | 22 | 31.4 | yes |
+| `render/renderer_math_params.cpp` | 64 | 1 | 2 | 32 | 50.0 | yes |
 | `render/scene_render_view.cpp` | 44 | 1 | 0 | 21 | 47.7 | yes |
-| `replay/film_director_ui.cpp` | 42 | 0 | 1 | 12 | 28.6 | yes |
-| `replay/replay_core.cpp` | 5 | 0 | 0 | 0 | 0.0 | - |
+| `replay/film_director_ui.cpp` | 42 | 0 | 1 | 18 | 42.9 | yes |
+| `replay/replay_core.cpp` | 5 | 0 | 0 | 3 | 60.0 | yes |
 | `replay/replay_director_leaves.cpp` | 19 | 0 | 2 | 7 | 36.8 | yes |
-| `replay/replay_game_state.cpp` | 64 | 0 | 3 | 19 | 29.7 | yes |
-| `replay/replay_gameplay_leaves.cpp` | 40 | 0 | 5 | 17 | 42.5 | yes |
-| `replay/replay_spooler_snap.cpp` | 35 | 0 | 0 | 7 | 20.0 | yes |
+| `replay/replay_game_state.cpp` | 64 | 0 | 3 | 27 | 42.2 | yes |
+| `replay/replay_gameplay_leaves.cpp` | 40 | 0 | 5 | 22 | 55.0 | yes |
+| `replay/replay_spooler_snap.cpp` | 35 | 0 | 0 | 9 | 25.7 | yes |
 | `replay/replay_stream.cpp` | 28 | 2 | 1 | 5 | 17.9 | yes |
-| `replay/replay_system.cpp` | 19 | 0 | 0 | 1 | 5.3 | yes |
-| `replay/replay_system_leaves.cpp` | 6 | 0 | 1 | 4 | 66.7 | yes |
+| `replay/replay_system.cpp` | 21 | 0 | 0 | 7 | 33.3 | yes |
+| `replay/replay_system_leaves.cpp` | 6 | 0 | 1 | 8 | 133.3 | yes |
 | `replay/replay_ui_player_leaves.cpp` | 7 | 0 | 3 | 7 | 100.0 | yes |
-| `replay/replay_vehicle.cpp` | 24 | 0 | 1 | 6 | 25.0 | yes |
-| `replay/replay_vehicle_leaves.cpp` | 6 | 0 | 0 | 5 | 83.3 | yes |
-| `scoring/flow_states_scoring.cpp` | 113 | 0 | 12 | 61 | 54.0 | yes |
+| `replay/replay_vehicle.cpp` | 24 | 0 | 1 | 8 | 33.3 | yes |
+| `replay/replay_vehicle_leaves.cpp` | 6 | 0 | 0 | 7 | 116.7 | yes |
+| `scoring/flow_states_scoring.cpp` | 113 | 0 | 12 | 62 | 54.9 | yes |
 | `scoring/flow_states_tail.cpp` | 55 | 0 | 4 | 73 | 132.7 | yes |
-| `scoring/player_gameplay.cpp` | 49 | 1 | 3 | 15 | 30.6 | yes |
-| `scoring/scoring_profile_replay_small_leaves.cpp` | 2 | 0 | 0 | 7 | 350.0 | yes |
-| `ui/frontend_singleplayer_hud.cpp` | 56 | 0 | 6 | 27 | 48.2 | yes |
-| `ui/garage_frontend.cpp` | 98 | 0 | 43 | 80 | 81.6 | yes |
-| `ui/menu_controller_ops.cpp` | 52 | 0 | 5 | 35 | 67.3 | yes |
-| `ui/mmdk_math.cpp` | 42 | 0 | 0 | 13 | 31.0 | yes |
+| `scoring/player_gameplay.cpp` | 49 | 1 | 3 | 18 | 36.7 | yes |
+| `scoring/scoring_profile_replay_small_leaves.cpp` | 2 | 0 | 0 | 13 | 650.0 | yes |
+| `ui/frontend_singleplayer_hud.cpp` | 56 | 0 | 6 | 28 | 50.0 | yes |
+| `ui/garage_frontend.cpp` | 98 | 0 | 43 | 83 | 84.7 | yes |
+| `ui/menu_controller_ops.cpp` | 52 | 0 | 5 | 37 | 71.2 | yes |
+| `ui/mmdk_math.cpp` | 42 | 0 | 0 | 26 | 61.9 | yes |
 | `ui/mmdk_menu_controller.cpp` | 64 | 0 | 17 | 40 | 62.5 | yes |
 | `ui/mmdk_ui_helpers.cpp` | 50 | 0 | 12 | 15 | 30.0 | yes |
-| `ui/multiplayer_online_hud.cpp` | 54 | 0 | 1 | 38 | 70.4 | yes |
+| `ui/multiplayer_online_hud.cpp` | 54 | 0 | 1 | 40 | 74.1 | yes |
 | `ui/singleplayer_hud_online.cpp` | 48 | 0 | 2 | 71 | 147.9 | yes |
 | `ui/ui_font_dialog.cpp` | 56 | 0 | 1 | 36 | 64.3 | yes |
 | `ui/ui_hud_leaves.cpp` | 20 | 0 | 1 | 7 | 35.0 | yes |
-| `ui/ui_hud_leaves_w8b.cpp` | 7 | 0 | 0 | 0 | 0.0 | - |
+| `ui/ui_hud_leaves_w8b.cpp` | 7 | 0 | 0 | 1 | 14.3 | yes |
 | `ui/ui_screens_leaves.cpp` | 20 | 0 | 3 | 14 | 70.0 | yes |
 | `ui/ui_text_and_atlas.cpp` | 19 | 0 | 0 | 18 | 94.7 | yes |
 | `vehicle/dynamic_vehicle_actor_leaves_p2.cpp` | 25 | 0 | 1 | 14 | 56.0 | yes |
 | `vehicle/felony_events_lists.cpp` | 60 | 0 | 28 | 44 | 73.3 | yes |
 | `vehicle/felony_vehicle_core.cpp` | 7 | 0 | 0 | 17 | 242.9 | yes |
-| `vehicle/game_vehicle_core.cpp` | 58 | 0 | 0 | 16 | 27.6 | yes |
-| `vehicle/game_vehicle_ext.cpp` | 68 | 0 | 6 | 32 | 47.1 | yes |
-| `vehicle/game_vehicle_kinematics.cpp` | 81 | 0 | 18 | 46 | 56.8 | yes |
+| `vehicle/game_vehicle_core.cpp` | 63 | 0 | 0 | 18 | 28.6 | yes |
+| `vehicle/game_vehicle_ext.cpp` | 73 | 0 | 6 | 35 | 47.9 | yes |
+| `vehicle/game_vehicle_kinematics.cpp` | 81 | 0 | 18 | 49 | 60.5 | yes |
 | `vehicle/game_vehicle_leaves.cpp` | 11 | 0 | 0 | 0 | 0.0 | - |
 | `vehicle/game_vehicle_leaves_p2.cpp` | 41 | 0 | 0 | 7 | 17.1 | yes |
 | `vehicle/lane_track_trajectory.cpp` | 44 | 0 | 2 | 32 | 72.7 | yes |
 | `vehicle/lane_track_trajectory_entries.cpp` | 2 | 0 | 0 | 29 | 1450.0 | yes |
-| `vehicle/player_analysis_felony.cpp` | 55 | 0 | 8 | 30 | 54.5 | yes |
-| `vehicle/traffic_spooler_leaves.cpp` | 20 | 0 | 4 | 8 | 40.0 | yes |
+| `vehicle/player_analysis_felony.cpp` | 55 | 0 | 8 | 40 | 72.7 | yes |
+| `vehicle/traffic_spooler_leaves.cpp` | 25 | 0 | 4 | 8 | 32.0 | yes |
 | `vehicle/vehicle_1hop.cpp` | 18 | 0 | 3 | 20 | 111.1 | yes |
-| `vehicle/vehicle_actors_leaves.cpp` | 27 | 0 | 1 | 21 | 77.8 | yes |
+| `vehicle/vehicle_actors_leaves.cpp` | 27 | 0 | 1 | 23 | 85.2 | yes |
 | `vehicle/vehicle_containers_leaves.cpp` | 26 | 0 | 7 | 18 | 69.2 | yes |
-| `vehicle/vehicle_manager_leaves.cpp` | 11 | 0 | 1 | 16 | 145.5 | yes |
+| `vehicle/vehicle_manager_batch3.cpp` | 21 | 0 | 0 | 12 | 57.1 | yes |
+| `vehicle/vehicle_manager_leaves.cpp` | 23 | 0 | 1 | 28 | 121.7 | yes |
 | `vehicle/vehicle_pool_route_leaves.cpp` | 11 | 0 | 1 | 11 | 100.0 | yes |
-| `vehicle/vehicle_sim_anchor_getters.cpp` | 3 | 0 | 0 | 103 | 3433.3 | yes |
-| `vehicle/vehicle_sim_arbiter.cpp` | 43 | 0 | 8 | 195 | 453.5 | yes |
+| `vehicle/vehicle_sim_anchor_getters.cpp` | 3 | 0 | 0 | 106 | 3533.3 | yes |
+| `vehicle/vehicle_sim_arbiter.cpp` | 43 | 0 | 8 | 198 | 460.5 | yes |
 | `vehicle/vehicle_small_leaves.cpp` | 118 | 0 | 27 | 67 | 56.8 | yes |
 | `vehicle/vehicle_spatial_grid_leaves.cpp` | 35 | 0 | 6 | 17 | 48.6 | yes |
-| `vehicle/vehicle_spec_vsct.cpp` | 53 | 0 | 9 | 29 | 54.7 | yes |
-| `vehicle/vehicle_swap_leaves.cpp` | 20 | 0 | 3 | 14 | 70.0 | yes |
-| `world/assist_manager_ctor.cpp` | 1 | 0 | 0 | 33 | 3300.0 | yes |
-| `world/atrd_record.cpp` | 1 | 0 | 0 | 31 | 3100.0 | yes |
-| `world/chunk_providers_async.cpp` | 49 | 0 | 4 | 46 | 93.9 | yes |
-| `world/chunk_providers_audio.cpp` | 43 | 4 | 1 | 40 | 93.0 | yes |
-| `world/chunk_providers_prop_bill.cpp` | 45 | 0 | 2 | 77 | 171.1 | yes |
-| `world/hinf_prop_system.cpp` | 48 | 1 | 3 | 38 | 79.2 | yes |
-| `world/orphanage_assist.cpp` | 47 | 0 | 7 | 43 | 91.5 | yes |
-| `world/runtime_prop_fragments.cpp` | 50 | 1 | 2 | 71 | 142.0 | yes |
+| `vehicle/vehicle_spec_vsct.cpp` | 53 | 0 | 9 | 31 | 58.5 | yes |
+| `vehicle/vehicle_swap_leaves.cpp` | 20 | 0 | 3 | 16 | 80.0 | yes |
+| `world/assist_manager_ctor.cpp` | 1 | 0 | 0 | 35 | 3500.0 | yes |
+| `world/atrd_record.cpp` | 1 | 0 | 0 | 43 | 4300.0 | yes |
+| `world/chunk_providers_async.cpp` | 49 | 0 | 4 | 58 | 118.4 | yes |
+| `world/chunk_providers_audio.cpp` | 43 | 4 | 1 | 42 | 97.7 | yes |
+| `world/chunk_providers_prop_bill.cpp` | 45 | 0 | 2 | 81 | 180.0 | yes |
+| `world/chunk_spool_pool.cpp` | 22 | 3 | 0 | 18 | 81.8 | yes |
+| `world/hinf_prop_system.cpp` | 48 | 1 | 3 | 41 | 85.4 | yes |
+| `world/orphanage_assist.cpp` | 47 | 0 | 7 | 45 | 95.7 | yes |
+| `world/runtime_prop_fragments.cpp` | 50 | 1 | 2 | 73 | 146.0 | yes |
 | `world/skydome_animated_prop.cpp` | 46 | 0 | 3 | 57 | 123.9 | yes |
-| `world/speech_chunk_data.cpp` | 2 | 2 | 0 | 34 | 1700.0 | yes |
-| `world/spool_package_capacity.cpp` | 15 | 0 | 0 | 12 | 80.0 | yes |
+| `world/speech_chunk_data.cpp` | 2 | 2 | 0 | 36 | 1800.0 | yes |
+| `world/spool_package_capacity.cpp` | 15 | 0 | 0 | 25 | 166.7 | yes |
 | `world/world_cutscene_fx_1hop.cpp` | 5 | 0 | 0 | 6 | 120.0 | yes |
-| `world/world_small_leaves.cpp` | 41 | 0 | 11 | 35 | 85.4 | yes |
-| `world/world_streaming.cpp` | 95 | 0 | 44 | 94 | 98.9 | yes |
+| `world/world_small_leaves.cpp` | 57 | 0 | 11 | 49 | 86.0 | yes |
+| `world/world_streaming.cpp` | 95 | 0 | 44 | 110 | 115.8 | yes |
 | `zap/ability_leaves.cpp` | 10 | 0 | 0 | 4 | 40.0 | yes |
 | `zap/citylock_autopilot.cpp` | 39 | 0 | 14 | 25 | 64.1 | yes |
 | `zap/ghost_car_leaves.cpp` | 5 | 0 | 0 | 10 | 200.0 | yes |
 | `zap/player_vehicle_mgr_leaves.cpp` | 8 | 0 | 0 | 2 | 25.0 | yes |
-| `zap/player_zap_controller.cpp` | 41 | 0 | 11 | 21 | 51.2 | yes |
+| `zap/player_zap_controller.cpp` | 41 | 0 | 11 | 35 | 85.4 | yes |
 | `zap/zap_attack_shield.cpp` | 23 | 0 | 0 | 18 | 78.3 | yes |
 | `zap/zap_camera_ctrls.cpp` | 26 | 0 | 3 | 19 | 73.1 | yes |
-| `zap/zap_controller_band_leaves.cpp` | 25 | 0 | 0 | 8 | 32.0 | yes |
-| `zap/zap_core.cpp` | 12 | 0 | 0 | 6 | 50.0 | yes |
-| `zap/zap_core_extended.cpp` | 37 | 0 | 4 | 43 | 116.2 | yes |
-| `zap/zap_events_tasks.cpp` | 25 | 0 | 0 | 23 | 92.0 | yes |
-| `zap/zap_facade_leaves.cpp` | 10 | 0 | 0 | 2 | 20.0 | yes |
+| `zap/zap_controller_band_leaves.cpp` | 25 | 0 | 0 | 22 | 88.0 | yes |
+| `zap/zap_core.cpp` | 12 | 0 | 0 | 20 | 166.7 | yes |
+| `zap/zap_core_extended.cpp` | 37 | 0 | 4 | 52 | 140.5 | yes |
+| `zap/zap_events_tasks.cpp` | 25 | 0 | 0 | 29 | 116.0 | yes |
+| `zap/zap_facade_leaves.cpp` | 10 | 0 | 0 | 7 | 70.0 | yes |
 | `zap/zap_gameplay_1hop.cpp` | 10 | 0 | 2 | 15 | 150.0 | yes |
 | `zap/zap_input_controller.cpp` | 27 | 0 | 2 | 9 | 33.3 | yes |
-| `zap/zap_lists_settings.cpp` | 19 | 0 | 2 | 11 | 57.9 | yes |
+| `zap/zap_lists_settings.cpp` | 19 | 0 | 2 | 18 | 94.7 | yes |
 | `zap/zap_math_settings_leaves.cpp` | 4 | 0 | 0 | 2 | 50.0 | yes |
-| `zap/zap_selector_spawn.cpp` | 24 | 0 | 10 | 21 | 87.5 | yes |
-| `zap/zap_state.cpp` | 11 | 0 | 2 | 9 | 81.8 | yes |
-| `zap/zap_transition_enter_l0.cpp` | 25 | 0 | 0 | 30 | 120.0 | yes |
-| `zap/zap_transition_tasks_l5.cpp` | 4 | 0 | 0 | 20 | 500.0 | yes |
-| `zap/zap_visual_controller.cpp` | 15 | 0 | 3 | 12 | 80.0 | yes |
+| `zap/zap_selector_spawn.cpp` | 24 | 0 | 10 | 27 | 112.5 | yes |
+| `zap/zap_state.cpp` | 11 | 0 | 2 | 19 | 172.7 | yes |
+| `zap/zap_transition_enter_l0.cpp` | 25 | 0 | 0 | 47 | 188.0 | yes |
+| `zap/zap_transition_tasks_l5.cpp` | 4 | 0 | 0 | 26 | 650.0 | yes |
+| `zap/zap_visual_controller.cpp` | 15 | 0 | 3 | 17 | 113.3 | yes |
 
 ### Pointer review
 
 | File and line | Classification | Reason |
 |---|---|---|
 | `decomp/include/citylock/CityLockBarriers.h:75` | layout | CityLockRoadMask::GetBits adds the checked header m_bitsOffset byte offset (+0x04) to the mask base pointer to reach the trailing road-permission bitset words. |
-| `decomp/include/cutscene/CutsceneDirectorAudio.h:416` | debt | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
+| `decomp/include/common/ObjectPool.h:25` | layout | ObjectPoolSlot::Contains adds m_capacity * m_elemSize bytes to the checked pool base m_buffer to form the exclusive end boundary of the contiguous pool allocation. |
+| `decomp/include/cutscene/CutsceneDirectorAudio.h:378` | debt | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
+| `decomp/include/cutscene/CutsceneKeyframeStream.h:26` | debt | GetKeyPayload uses the runtime byte stride and duplicates the +8 offset of CutsceneKeyframeEntry::m_values. The nominal 12-byte entry only fits one component. |
 | `decomp/include/fx/ParticleSystemDesc.h:175` | layout | Each destination starts from the complete 0x490-byte descriptor. The checked offsetof values 0x190, 0x1D0 and 0x190 plus the respective 0x40, 0x20 and 0x110 byte copies end exactly at the density, gravity and render boundaries (0x1D0, 0x1F0 and 0x2A0). |
 | `decomp/include/fx/ParticleSystemDesc.h:180` | layout | Each destination starts from the complete 0x490-byte descriptor. The checked offsetof values 0x190, 0x1D0 and 0x190 plus the respective 0x40, 0x20 and 0x110 byte copies end exactly at the density, gravity and render boundaries (0x1D0, 0x1F0 and 0x2A0). |
 | `decomp/include/fx/ParticleSystemDesc.h:185` | layout | Each destination starts from the complete 0x490-byte descriptor. The checked offsetof values 0x190, 0x1D0 and 0x190 plus the respective 0x40, 0x20 and 0x110 byte copies end exactly at the density, gravity and render boundaries (0x1D0, 0x1F0 and 0x2A0). |
@@ -224,7 +230,7 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 | `decomp/include/network/OrbitStringOnlineAccess.h:54` | layout | Allocate advances one checked four-byte OrbitStringHeader. Header subtracts one from the character pointer after callers exclude the empty sentinel. |
 | `decomp/include/world/ChunkProvidersAudio.h:240` | layout | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
 | `decomp/include/world/ChunkProvidersAudio.h:251` | layout | GetTypeBegin and GetTypeEnd add offsets t and t+1 to the same ATRD chunk base. Both index reads need t <= 18. |
-| `decomp/include/world/HinfPropSystem.h:523` | layout | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
+| `decomp/include/world/HinfPropSystem.h:516` | layout | RuntimePropPoolList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
 | `decomp/src/audio/audio_manager.cpp:554` | layout | CAkFilePackageLUT::Setup advances headerData past AkFilePackageHeader, m_languageMapSize, and m_soundBanksLutSize after validating headerSize against the sum of all header and LUT section sizes. |
 | `decomp/src/audio/audio_manager.cpp:556` | layout | CAkFilePackageLUT::Setup advances headerData past AkFilePackageHeader, m_languageMapSize, and m_soundBanksLutSize after validating headerSize against the sum of all header and LUT section sizes. |
 | `decomp/src/cockpit/cockpit_occupant.cpp:339` | layout | GetEntryPtr adds a signed byte offset to the animation table base and returns null for zero. |
@@ -232,7 +238,7 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 | `decomp/src/core/gear_core.cpp:24` | debt | Unannotated GearHashDevice_DtorInternal passes two raw words to Gear_OpaqueExternal. The x86 model implies a vptr at +0 and declares no storage at +4. |
 | `decomp/src/cutscene/cutscene_director_audio.cpp:197` | layout | Skip the preloaded file's 32-bit count word to reach the first offset. |
 | `decomp/src/cutscene/cutscene_director_audio.cpp:334` | layout | Add the selected byte offset to the preloaded file base. The following offset supplies the exclusive end. |
-| `decomp/src/network/mood_loading_online_error.cpp:736` | debt | GetCapacity at 0x004A3420 returns zero for the sentinel and otherwise duplicates the four-byte prefix read outside the typed header. |
+| `decomp/src/network/mood_loading_online_error.cpp:737` | debt | GetCapacity at 0x004A3420 returns zero for the sentinel and otherwise duplicates the four-byte prefix read outside the typed header. |
 | `decomp/src/render/graphics_resource_mgr.cpp:747` | layout | ResolveInPlaceAny receives an eight-byte texture UID. The second copy writes the four-byte sentinel at offsetof(ResolvedHandle, sentinel), immediately after the x86 pointer. |
 | `decomp/src/render/renderer_math_params.cpp:356` | layout | Advance one checked 0x24-byte ShaderParamBlock and align the value array to 16 bytes in the frame arena. |
 | `decomp/src/render/scene_render_view.cpp:205` | layout | PatchOffsets adds the head offset to the list base and saves the next link before overwriting the current record. |
@@ -241,6 +247,8 @@ Counts include reachable project headers once per TU. Shared headers appear in m
 | `decomp/src/scoring/player_gameplay.cpp:206` | layout | Pack copies bytes 1 through 3 of the local high word into payload bytes 4 through 6 on little-endian x86. |
 | `decomp/src/world/chunk_providers_audio.cpp:159` | layout | FindRangeByUid adds each ASRD offset to its own entry. The exclusive end requires a readable successor. |
 | `decomp/src/world/chunk_providers_audio.cpp:161` | layout | FindRangeByUid adds each ASRD offset to its own entry. The exclusive end requires a readable successor. |
+| `decomp/src/world/chunk_spool_pool.cpp:72` | layout | ChunkReader::GetName advances m_payloadPtrs[entryIndex] by the checked entry m_size to reach the trailing name bytes, and ChunkReader::LoadMem advances buf by sizeof(ChunkFileHeader) and each entry m_offset within the validated chunk archive. |
+| `decomp/src/world/chunk_spool_pool.cpp:164` | layout | ChunkReader::GetName advances m_payloadPtrs[entryIndex] by the checked entry m_size to reach the trailing name bytes, and ChunkReader::LoadMem advances buf by sizeof(ChunkFileHeader) and each entry m_offset within the validated chunk archive. |
 | `decomp/src/world/runtime_prop_fragments.cpp:168` | layout | AttachedPropList::PushBack advances the current head one intrusive node after placement construction when free_count is zero. |
 
 ### Boundary evidence

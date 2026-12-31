@@ -19,28 +19,7 @@
 // Basic math types
 // ============================================================================
 
-struct FloatInVec;
-
-struct Vec3f {
-    float x;
-    float y;
-    float z;
-
-    Vec3f() {}
-    Vec3f(float vx, float vy, float vz) {
-        z = vz;
-        y = vy;
-        x = vx;
-    }
-
-    __forceinline void Set(float vx, float vy, float vz) {
-        z = vz;
-        y = vy;
-        x = vx;
-    }
-
-    void Set(FloatInVec vx, FloatInVec vy, FloatInVec vz);
-};
+#include "common/Vec3f.h"
 
 struct Vec4fOps {
     float x;
@@ -171,9 +150,14 @@ public:
 
 #include "cockpit/CharacterManager.h"
 
-class IOverlayRenderable {
+#include "common/IActiveLifeBehaviour.h"
+
+class IOverlayRenderable : public IActiveLifeBehaviour {
 public:
-    virtual ~IOverlayRenderable() {}
+    virtual void OverlayVSlot04() = 0;
+    virtual void OverlayVSlot08() = 0;
+    virtual void OverlayVSlot0C() = 0;
+    virtual void OverlayVSlot10() = 0;
 };
 
 struct OverlayPtrArg;
@@ -208,7 +192,8 @@ public:
     bool IsLoaded(int32_t packageId, uint16_t entityId);
 };
 
-struct CutsceneEngineDirectory {
+class Engine {
+public:
     uint8_t                       m_pad_000[0x48];
     AnimResourceBankB * volatile  m_animResourceBankB; // +0x048
     AnimEntryLookup * volatile    m_animEntryLookup;   // +0x04C
@@ -225,24 +210,24 @@ struct CutsceneEngineDirectory {
     MoviePlayer                  *m_moviePlayer;       // +0x748
 };
 
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_animResourceBankB) == 0x048, eng_animB);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_animEntryLookup) == 0x04C, eng_animLookup);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_spoolSystem) == 0x204, eng_spool);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_characterManager) == 0x2A8, eng_char);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_overlayRenderLayer) == 0x330, eng_ovl);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_moodManager) == 0x3C8, eng_mood);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_localPlayerCount) == 0x744, eng_lpc);
-DSF_STATIC_ASSERT(offsetof(CutsceneEngineDirectory, m_moviePlayer) == 0x748, eng_movie);
+DSF_STATIC_ASSERT(offsetof(Engine, m_animResourceBankB) == 0x048, eng_animB);
+DSF_STATIC_ASSERT(offsetof(Engine, m_animEntryLookup) == 0x04C, eng_animLookup);
+DSF_STATIC_ASSERT(offsetof(Engine, m_spoolSystem) == 0x204, eng_spool);
+DSF_STATIC_ASSERT(offsetof(Engine, m_characterManager) == 0x2A8, eng_char);
+DSF_STATIC_ASSERT(offsetof(Engine, m_overlayRenderLayer) == 0x330, eng_ovl);
+DSF_STATIC_ASSERT(offsetof(Engine, m_moodManager) == 0x3C8, eng_mood);
+DSF_STATIC_ASSERT(offsetof(Engine, m_localPlayerCount) == 0x744, eng_lpc);
+DSF_STATIC_ASSERT(offsetof(Engine, m_moviePlayer) == 0x748, eng_movie);
 
-extern CutsceneEngineDirectory *g_EngineSingleton;
-extern CutsceneEngineDirectory * __cdecl Engine_GetSingleton();
-extern PtrHandle<SpoolSystem> __cdecl Engine_GetSpoolSlot(int32_t slotIndex);
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
+#include "common/EngineServiceSlot.h"
 
-static __forceinline CutsceneEngineDirectory *GetEngine() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+static __forceinline Engine *GetEngine() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline ServiceSlotRef<LocalPlayerCountService> GetLocalPlayerCountService() {
@@ -300,14 +285,7 @@ DSF_STATIC_ASSERT(sizeof(CutsceneChannelDesc) == 0x14, chdesc_sz);
 
 #include "cutscene/TrackPropertyTable.h"
 
-class CutsceneKeyframeStream {
-public:
-    uint32_t m_entryStride; // +0x04
-    uint32_t m_keyCount;    // +0x08
-    uint8_t *m_keyData;     // +0x0C
-
-    virtual ~CutsceneKeyframeStream() {}
-};
+#include "cutscene/CutsceneKeyframeStream.h"
 
 class CutsceneChannelBase {
 public:
@@ -446,6 +424,7 @@ public:
     virtual ~CutsceneTransformTrackBase() {}
     virtual bool IsTransformTrack() { return true; }
     virtual bool IsParentReady();
+    virtual void VSlot30() {}
     virtual Vec4fOps GetPosition() const { return m_worldMatrix.row[3]; }
     virtual Mat44fOps GetWorldMatrix() const { return m_worldMatrix; }
 };
@@ -517,6 +496,7 @@ public:
     virtual void Activate();
     virtual void PreStepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual bool IsParentReady();
+    virtual void VSlot30() {}
     void StepShakeLayer(CameraShakeLayer *layer, CutsceneChannelPtr channel, int32_t valueOffset);
 };
 
@@ -570,6 +550,7 @@ public:
     virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual void Update(const CutsceneStepTime &stepTime) {}
     virtual void SetProperty(uint32_t index, int32_t type, const uint32_t *value) {}
+    virtual void VSlot30() {}
 
     CutsceneCharacterTrack *ScalarDeletingDtor(uint32_t flags);
 };
@@ -630,6 +611,11 @@ public:
     virtual void Activate() {}
     virtual void Deactivate();
     virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
+    virtual void VSlot30() {}
+    virtual void OverlayVSlot04() {}
+    virtual void OverlayVSlot08() {}
+    virtual void OverlayVSlot0C() {}
+    virtual void OverlayVSlot10() {}
     void OpenMovie(const char *filename, float timeSec, bool8_t videoEnabled);
 
     CutsceneMovieTrack *ScalarDeletingDtor(uint32_t flags);
@@ -767,6 +753,7 @@ public:
     virtual void Deactivate() {}
     virtual void StepEvaluate(const CutsceneStepTime &stepTime, int32_t subTick) {}
     virtual void Update(const CutsceneStepTime &stepTime) {}
+    virtual void VSlot30() {}
 
     CutsceneTrackBase *BuildEventMatrix(Mat44fOps *outMat, const CutsceneEffectEvent *evt);
     CutsceneEffectTrack *ScalarDeletingDtor(uint32_t flags);

@@ -23,7 +23,7 @@ OnlineDialogCallbackHandle::OnlineDialogCallbackHandle(
     }
     m_target = target;
     memcpy(m_context, &memberFn, sizeof(memberFn));
-    m_thunk = &OnlineDialogCallbackHandle_InvokeThunk;
+    m_thunk = &OnlineDialogCallback_DispatchMemberEvent;
 }
 
 static __forceinline void AsciiToWideCopy(uint16_t *dst, const char *src, int32_t maxChars) {
@@ -100,7 +100,7 @@ void StdExtException::_Raise() const {
         (*g_StdRaiseHandler)(*this);
     }
     _Doraise();
-    Std_Throw(*this);
+    NullSub_Ret_0x00598590(*this);
 }
 
 // FUNCTION: DRIVER 0x004A60E0
@@ -461,7 +461,7 @@ void OnlineSessionBaseManager::DisablePartyBusOverlay() {
 // FUNCTION: DRIVER 0x004A6C10 SIZE 0x25
 void OnlineSessionBaseManager::RequestCancelMatchmaking() {
     m_cancelMatchmakingRequested = 1;
-    Engine::Get()->m_matchmakingTelemetry->MarkCancelled();
+    Engine::Get()->m_matchmakingTelemetry->NoOpStub_004F7B20();
 }
 
 // FUNCTION: DRIVER 0x004A6C40

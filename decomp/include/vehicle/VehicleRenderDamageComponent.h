@@ -42,6 +42,7 @@ public:
     void SetZoneDamage(const float *zones);
     void SetOverallDamage(float damage);
     void SetPartState(int32_t partIndex, int32_t state);
+    void SetPartPresent(uint32_t partIndex, bool isPresent);
     void Reset();
     __declspec(noinline) bool HasAnyVisualDamage() const;
     void SerializeState(VehicleDamageStatePayload *out) const;

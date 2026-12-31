@@ -41,8 +41,8 @@ extern bool8_t g_SplitScreenSessionActive;
 extern Engine * __cdecl Engine_GetSingleton();
 extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t ref);
 extern void __cdecl LuaCallback_InvokeVoid(void *luaState, int32_t ref);
-extern void __cdecl EvidenceBoardDef_UnrequestSpool(EvidenceBoardDef *boardDef);
-extern void __cdecl EvidenceBoardDef_RequestSpool(EvidenceBoardDef *boardDef);
+extern void __cdecl EvidenceBoardData_SpoolUnloadBoard(EvidenceBoardDef *boardDef);
+extern void __cdecl EvidenceBoardData_SpoolLoadBoard(EvidenceBoardDef *boardDef);
 extern void __cdecl EvidenceBoardDb_Reset();
 extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
@@ -50,9 +50,9 @@ extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern bool __cdecl SplitScreen_getIsDisconnectPopupShowing();
 extern void __cdecl SplitScreenPause_SetState(int32_t state);
 
-extern void __cdecl SplitScreenLobbyFlow_CallbackA();
-extern void __cdecl SplitScreenLobbyFlow_CallbackB();
-extern void __cdecl OnlineConnectionFlowState_OnNetworkEvent();
+extern void __cdecl SplitScreenLobbyFlow_CheckPlayerDisconnect();
+extern void __cdecl SplitScreenLobbyFlow_CheckSignOutCondition();
+extern void __cdecl OnlineConnectionFlowState_NetworkEventThunk();
 
 // =========================================================================
 // Base Interfaces & Helpers
@@ -64,28 +64,14 @@ extern void __cdecl OnlineConnectionFlowState_OnNetworkEvent();
 
 #include "scoring/FlowStateHelpers.h"
 
-class IActiveLifeBehaviour {
+class ICameraEffectListener : public IActiveLifeBehaviour {
 public:
-    IFlowOwner *m_flowOwner; // +0x04
-
-    virtual ~IActiveLifeBehaviour() {} // +0x00
-    virtual void vslot04() {}
-    virtual void Update() {}
-    virtual void OnEnter() {}
-    virtual void OnExit() {}
-    virtual void RequestShutdown() {}
-    virtual bool CanPause() { return false; }
-};
-
-class ICameraEffectListener {
-public:
-    virtual ~ICameraEffectListener() {}
-    virtual void OnCameraEvent(int32_t eventId, void *arg) {}
+    virtual void OnCameraEvent(int32_t eventId, void *arg) = 0;
 };
 
 // FlowStateMachine provided by scoring/FlowStateHelpers.h
 
-class FlowStateBase : public IActiveLifeBehaviour {
+class FlowStateBase : public FlowStateBehaviourBase {
 public:
     FlowStateMachine m_fsm; // +0x08
 
@@ -360,7 +346,7 @@ public:
         return g_Engine;
     }
 
-    static inline ServiceSlotRef<SpoolSystem> GetSpoolSystem() {
+    static inline ServiceSlotRef<SpoolSystem> GetSpoolSystemStatic() {
         ServiceSlotRef<SpoolSystem> ref;
         ref.ptr = GetSingleton()->m_spoolSystem;
         return ref;
@@ -518,7 +504,7 @@ struct EvidenceBoardScene {
     bool IsTransitionOrDialogActive();
 };
 
-class EvidenceBoardFlowState : public IActiveLifeBehaviour {
+class EvidenceBoardFlowState : public FlowStateBehaviourBase {
 public:
     int32_t                m_state;            // +0x0008
     InputButtonWatcher     m_inputWatcher;     // +0x000C
@@ -542,6 +528,7 @@ public:
     virtual void Update() {}
     virtual void OnEnter() {}
     virtual void OnExit() {}
+    virtual bool CanPause() { return true; }
     void SetSelectedIndex(uint32_t itemIndex);
     void SelectBoardByName(const char *boardName);
     void SetLuaCallbackRef(int32_t ref);
@@ -563,7 +550,7 @@ public:
     void Render(void * volatile renderCtx);
 };
 
-class PauseMapFlowState : public IActiveLifeBehaviour {
+class PauseMapFlowState : public FlowStateBehaviourBase {
 public:
     int32_t            m_state;       // +0x08
     int32_t            m_initialMode; // +0x0C
@@ -579,7 +566,7 @@ public:
 // SplitScreenFlowState & FlowEventListenerList
 // =========================================================================
 
-class SplitScreenFlowState : public IActiveLifeBehaviour, public ICameraEffectListener {
+class SplitScreenFlowState : public FlowStateBehaviourBase, public ICameraEffectListener {
 public:
     uint32_t m_unk0C;   // +0x0C
     int32_t  m_field10; // +0x10
@@ -703,7 +690,7 @@ public:
     void Render(void *renderCtx);
 };
 
-class FmvFlowState : public IActiveLifeBehaviour, public FmvOverlayBase {
+class FmvFlowState : public FlowStateBehaviourBase, public FmvOverlayBase {
 public:
     int32_t  m_luaOnStartRef;      // +0x40
     int32_t  m_luaOnFinishRef;     // +0x44
@@ -727,7 +714,7 @@ public:
 // SplitScreenLobbyFlowState, OnlinePauseFlowState, OnlineConnectionFlowState
 // =========================================================================
 
-class SplitScreenLobbyFlowState : public IActiveLifeBehaviour {
+class SplitScreenLobbyFlowState : public FlowStateBehaviourBase {
 public:
     void              (*m_callbackA)(); // +0x08
     void              (*m_callbackB)(); // +0x0C
@@ -740,13 +727,14 @@ public:
     SplitScreenLobbyFlowState();
     virtual void Update() {}
     virtual void OnEnter() {}
+    virtual void OnExit() {}
     virtual bool CanPause() { return false; }
     __declspec(noinline) bool IsControllerConnected(int32_t padIndex);
     bool CheckDisconnect();
     bool CheckPauseInput();
 };
 
-class OnlinePauseFlowState : public IActiveLifeBehaviour, public ICameraEffectListener {
+class OnlinePauseFlowState : public FlowStateBehaviourBase, public ICameraEffectListener {
 public:
     InputButtonWatcher m_pauseBtn; // +0x0C
 
@@ -754,6 +742,7 @@ public:
     virtual void Update();
     virtual void OnEnter() {}
     virtual void OnExit() {}
+    virtual bool CanPause() { return true; }
     virtual void OnCameraEvent(int32_t eventId, void *arg) {}
 };
 
@@ -779,7 +768,7 @@ public:
     NetworkEventListenerNode m_node;      // +0x08
 
     __forceinline OnlineConnectionFlowBase()
-        : m_node(&OnlineConnectionFlowState_OnNetworkEvent) {}
+        : m_node(&OnlineConnectionFlowState_NetworkEventThunk) {}
     virtual ~OnlineConnectionFlowBase() {}
 };
 

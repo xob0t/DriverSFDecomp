@@ -35,7 +35,7 @@ extern Engine * __cdecl Engine_GetSingleton();
 extern void * __cdecl ClassFactory_MakeObject(void *outObj, uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern void __cdecl ObjectPool_Create(uint32_t poolId, uint32_t capacity);
-extern void __cdecl ObjectPool_Destroy(uint32_t poolId);
+extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern uint32_t __cdecl AtrdRecord_GetByteSizeForType(uint32_t attrType);
 extern int32_t __cdecl Game_Snprintf(char *buf, uint32_t size, const char *fmt, ...);
 extern uint32_t __cdecl AK_SoundEngine_GetIDFromString(const char *str);
@@ -448,10 +448,7 @@ public:
     void LoadBank(void *chunkData);
 };
 
-class IActiveLifeBehaviour {
-public:
-    virtual ~IActiveLifeBehaviour() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
 class SpeechChunkProvider : public IActiveLifeBehaviour {
 public:

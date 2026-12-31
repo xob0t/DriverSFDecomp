@@ -16,7 +16,7 @@
 #include <stddef.h>
 
 // Forward declarations
-struct Engine;
+class Engine;
 struct GraphicsManager;
 struct GameVehicle;
 struct DynamicLightPoolManager;
@@ -61,19 +61,20 @@ struct __declspec(align(8)) GraphicsManager {
     void ReleaseDynamicMesh(uint64_t handle);
 };
 
-struct Engine {
+class Engine {
+public:
     uint8_t                    pad_00[0x0C];
     GraphicsManager * volatile graphics_manager; // +0x0C
 };
 
-extern Engine *g_EngineSingleton;
+extern Engine *g_Engine;
 extern Engine *__cdecl Engine_GetSingleton();
 
 inline Engine *GetEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline GraphicsManager *GetGraphicsManager() {
@@ -212,10 +213,9 @@ struct IRenderServiceBase {
     virtual ~IRenderServiceBase() {}
 };
 
-class IActiveLifeBehaviour {
+class IDynamicLightVehicleListener : public IActiveLifeBehaviour {
 public:
     virtual void OnVehicleDeleted(GameVehicle *veh) = 0;
-    virtual ~IActiveLifeBehaviour() {}
 };
 
 // GameVehicle stub
@@ -263,7 +263,7 @@ struct DynamicLightBucket {
 };
 
 // DynamicLightPoolManager (0x10E8 bytes)
-struct DynamicLightPoolManager : public IntrusiveRenderNode, public IRenderServiceBase, public IActiveLifeBehaviour {
+struct DynamicLightPoolManager : public IntrusiveRenderNode, public IRenderServiceBase, public IDynamicLightVehicleListener {
     uint32_t           pad_14;                   // +0x0014
     DynamicLightBucket buckets[3];               // +0x0018 (3 * 0x598 = 0x10C8)
     uint64_t           gpu_geometry_handle;      // +0x10E0

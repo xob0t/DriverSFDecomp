@@ -6,8 +6,15 @@
 
 inline void *operator new(size_t, void *p) { return p; }
 
-extern EngineInstance *g_Engine;
-extern EngineInstance *Engine_GetInstanceSlow();
+class Engine {
+public:
+    uint8_t          m_pad_000[0x780];
+    VehicleProvider *m_vehicleProvider; // +0x780
+};
+typedef char dsf_assert_Engine_m_vehicleProvider[(offsetof(Engine, m_vehicleProvider) == 0x780) ? 1 : -1];
+
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 extern uint32_t g_AiEvadeTypeTable[25];
 // The 607 VEdit defaults at 0x0144FF0C are the parameter array at +0x2960.
 VehicleSpecConfig g_DefaultVehicleSpecConfig; // 0x0144D5AC
@@ -30,9 +37,9 @@ struct UidTable {
 };
 extern UidTable g_UidTable;
 
-static __forceinline EngineInstance *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
-        g_Engine = Engine_GetInstanceSlow();
+        g_Engine = Engine_GetSingleton();
     }
     return g_Engine;
 }
@@ -107,7 +114,7 @@ void VehicleSpoolVsct::UnloadVsct() {
 
 // FUNCTION: DRIVER 0x0086CC00
 void GwldChunk::LoadTable(ChunkReader *parentReader, uint32_t entryIndex) {
-    void *data = parentReader->GetPayloadPtr(entryIndex);
+    void *data = parentReader->GetPtr(entryIndex);
     if (data != 0) {
         ChunkReader subReader;
         if (!subReader.OpenFromMemory(data, true)) {
@@ -115,7 +122,7 @@ void GwldChunk::LoadTable(ChunkReader *parentReader, uint32_t entryIndex) {
         }
         for (uint32_t i = 0; i < subReader.GetEntryCount(); ++i) {
             if (subReader.GetTag(i) == 0x444C5747) {
-                GwldTableHeader *hdr = (GwldTableHeader *)subReader.GetPayloadPtr(i);
+                GwldTableHeader *hdr = (GwldTableHeader *)subReader.GetPtr(i);
                 if (hdr != 0) {
                     GwldEntry *entries = hdr->entries;
                     m_header = hdr;

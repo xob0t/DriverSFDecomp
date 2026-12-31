@@ -12,7 +12,7 @@ typedef char assert_sbm_sentinel[offsetof(SoundBankManager, m_banks) + offsetof(
 typedef char assert_csb_size[sizeof(ChunkSoundBank) == 0x18 ? 1 : -1];
 typedef char assert_scr_size[sizeof(SoundChunkResource) == 0x0C ? 1 : -1];
 typedef char assert_emitter_size[sizeof(AudioEmitter) == 0x170 ? 1 : -1];
-typedef char assert_engine_pm[offsetof(EngineDirectory, m_profileManager) == 0x36C ? 1 : -1];
+typedef char assert_engine_pm[offsetof(Engine, m_profileManager) == 0x36C ? 1 : -1];
 
 // =========================================================================
 // WwiseMotionManager (7 functions)
@@ -297,7 +297,7 @@ void SoundBankManager::LoadBankByName(const char *name, int32_t category) {
 
 // FUNCTION: DRIVER 0x0084BE10
 bool ChunkReader::RequiresAsyncCopy() {
-    return (m_sourceType == 1 || m_sourceType == 2 || (m_sourceType == 3 && m_parent->RequiresAsyncCopy()));
+    return (m_sourceMode == 1 || m_sourceMode == 2 || (m_sourceMode == 3 && m_parentReader->RequiresAsyncCopy()));
 }
 
 // FUNCTION: DRIVER 0x0084BE40

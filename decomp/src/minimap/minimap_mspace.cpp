@@ -306,7 +306,7 @@ void MinimapManager::UpdateAllViewports() {
 
 // FUNCTION: DRIVER 0x00760EE0
 void MinimapViewport::AppendVehicleMatrix(const Mat44f &mat) {
-    Mat44f *dst = &m_regularVehicleMatrices[m_regularVehicleCount];
+    Mat44f *dst = m_regularVehicleMatrices + m_regularVehicleCount;
     if (dst != 0) {
         *dst = mat;
     }

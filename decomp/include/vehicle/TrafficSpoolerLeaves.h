@@ -3,71 +3,7 @@
 #include "common/PoolListBase.h"
 #include <iterator>
 #include <new>
-template <typename T, int Capacity>
-struct PoolNodeStorage {
-    void     *m_freeHead;
-    uint32_t  m_freeCount;
-    uint32_t  m_count;
-    uint32_t  m_nodesStorage[(Capacity * sizeof(PoolListNode<T>)) / sizeof(uint32_t)];
-};
-
-template <typename T>
-struct PoolListIter {
-    typedef std::bidirectional_iterator_tag iterator_category;
-    typedef T value_type;
-    typedef ptrdiff_t difference_type;
-    typedef T *pointer;
-    typedef T &reference;
-
-    PoolListNode<T> *m_node;
-
-    PoolListIter() : m_node(0) {}
-    explicit PoolListIter(PoolListNode<T> *n) : m_node(n) {}
-
-    T &operator*() const { return m_node->value; }
-    T *operator->() const { return &m_node->value; }
-    PoolListIter &operator++() {
-        m_node = m_node->next;
-        return *this;
-    }
-    bool operator==(const PoolListIter &rhs) const { return m_node == rhs.m_node; }
-    bool operator!=(const PoolListIter &rhs) const { return m_node != rhs.m_node; }
-};
-
-template <typename T, int Capacity>
-class FixedPoolContainer : public PoolNodeStorage<T, Capacity>,
-                           public PoolListSentinelBase<T> {
-public:
-    typedef PoolListNode<T> Node;
-    typedef PoolListIter<T> Iterator;
-
-    Node *End() {
-        return reinterpret_cast<Node *>(&this->prev);
-    }
-
-    Iterator begin() { return Iterator(this->next); }
-    Iterator end() { return Iterator(End()); }
-
-    void ClearPtrList() {
-        this->m_freeHead = this->m_nodesStorage;
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        this->next = end;
-        this->prev = end;
-        this->m_freeCount = 0;
-        this->m_count = 0;
-    }
-
-    void ClearValueList() {
-        Node *end = reinterpret_cast<Node *>(&this->prev);
-        for (Node *it = this->next; it != end; it = it->next) {
-        }
-        this->m_freeHead = this->m_nodesStorage;
-        this->m_freeCount = 0;
-        this->m_count = 0;
-        this->next = end;
-        this->prev = end;
-    }
-};
+#include "common/FixedPoolContainer.h"
 
 template <typename T, int Capacity>
 struct FixedVector {
@@ -118,6 +54,8 @@ public:
     void RequestMissionVehicle(int32_t modelId);
     void ReleaseMissionVehicle(int32_t modelId);
     void ClearPending(); // 0x005A7490
+    bool IncrementPendingRequest(int32_t modelId);
+    bool IncrementRetainedRef(int32_t modelId);
     void SetAsPlayerVehicle(int32_t modelId);
     bool AllTrafficVehiclesLoaded();
     bool IsRequestedOrLoaded(int32_t modelId);

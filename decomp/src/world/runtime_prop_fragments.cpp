@@ -484,7 +484,7 @@ void PropFragmentManager::RemoveFragmentsByOwnerTag(OwnerTag ownerTag) {
 
 // FUNCTION: DRIVER 0x00591990
 PropFragmentManager::PropFragmentManager()
-    : ShiftRenderableNodeBase(&PropFragmentManager_RenderCallback),
+    : ShiftRenderableNodeBase(&PropFragmentManager_RenderNodeCallbackThunk),
       m_frameCounter(0),
       m_activeImpactCarrierBody(0),
       m_suppressVehicleUnregister(0) {

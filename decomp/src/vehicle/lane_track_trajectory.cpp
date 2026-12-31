@@ -152,7 +152,7 @@ bool LaneTrackDataService::FreeLaneTrackData(LaneTrackData **dataPtr) {
             return true;
         }
         _ReadWriteBarrier();
-        LaneTrackData **slot = &m_deferredFrees.m_data[m_deferredFrees.m_count];
+        LaneTrackData **slot = m_deferredFrees.m_data + m_deferredFrees.m_count;
         if (slot != 0) {
             *slot = ptr;
         }

@@ -36,6 +36,7 @@ extern "C" {
     __declspec(dllimport) LONG __stdcall InterlockedDecrement(LONG volatile *Addend);
     __declspec(dllimport) LONG __stdcall InterlockedExchange(LONG volatile *Target, LONG Value);
 
+    __declspec(dllimport) int __stdcall ReleaseSemaphore(HANDLE hSemaphore, LONG lReleaseCount, LPLONG lpPreviousCount);
     void __cdecl FrameArena_Shutdown();
     void __cdecl DefaultRenderStates_Shutdown();
     void __cdecl RenderQueueFilter_Shutdown();
@@ -56,7 +57,7 @@ struct Uid64Parts {
 #include "render/ResourceManagerService.h"
 
 inline void ResourceReleaseList::PushBack(Holder const &holder) {
-    Holder *dst = &items[count];
+    Holder *dst = items + count;
     if (dst != 0) {
         *dst = holder;
     }
@@ -101,7 +102,9 @@ struct MaterialResource : GraphicsResource {
     uint32_t cached_pass_id;                // +0x28
     uint32_t cached_pass_index;             // +0x2C
 
+    virtual ~MaterialResource();
     uint32_t FindPassIndex(uint32_t pass_id);
+    MaterialResource *ScalarDeletingDtor(uint8_t flags);
 };
 
 struct TextureResource : GraphicsResource {
@@ -251,6 +254,7 @@ struct GraphicsProfiler {
 struct RenderViewport;
 
 struct RenderQueueFacade {
+    void            PushFlushMarker();
     void            ResetFrameBanks();
     void            SortQueue(int32_t arg);
     void            ResetDeviceState();
@@ -265,6 +269,7 @@ struct GpuQueryTracker {
     GpuQueryState *m_state;
 
     void Destruct();
+    void EndQuery(const uint32_t *query_desc);
 };
 
 DSF_LAYOUT_ASSERT(sizeof(GpuQueryTracker) == 4, gpu_query_tracker_size);
@@ -355,6 +360,7 @@ struct MdxnWrapperBase : MdxnWrapper {
 
     MdxnWrapperBase();
     void RequestLoad(int32_t param);
+    MdxnWrapperBase *ScalarDeletingDtor(uint8_t flags);
 };
 
 struct MdxnInnerObj {
@@ -422,7 +428,7 @@ struct GraphicsManager : ICommonPureBase {
     BufferRecyclePool buffer_recycle_pool;  // +0x27EA8..+0x8C78F (size 0x648E8)
     UidHashMap1031 mesh_uid_map;            // +0x8C790..+0x937BF (size 0x7030)
     uint8_t pad_937c0[8];                   // +0x937C0..+0x937C7
-    RenderTarget backbuffer_target;         // +0x937C8
+    RenderTarget m_backbufferRenderTarget;         // +0x937C8
 
     virtual ~GraphicsManager();
     GraphicsManager *ScalarDeletingDtor(uint8_t flags);
@@ -555,5 +561,50 @@ DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, drained_index)
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, last_ref_count) == 0x1C, ResourceReleaseDebug_last_ref_count);
 DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, drain_batch_count) == 0x20, ResourceReleaseDebug_drain_batch_count);
 #undef DSF_GRAPHICS_RES_MGR_STATIC_ASSERT
+
+#include "render/RenderViewTable.h"
+#include "render/RenderQueueManager.h"
+
+extern void DrawListThread_WaitIdle();
+
+struct RenderQueueHolder {
+    RenderQueueManager *manager; // +0x00
+
+    __declspec(noinline) void PushFlushMarker(uint8_t flag);
+    __declspec(noinline) void BeginFrame();
+    void EnsureCommandStats();
+    void EmitFlushMarker();
+};
+DSF_LAYOUT_ASSERT(sizeof(RenderQueueHolder) == 0x04, RenderQueueHolder_size);
+DSF_LAYOUT_ASSERT(offsetof(RenderQueueHolder, manager) == 0x00, RenderQueueHolder_manager);
+
+struct DrspJob {
+    uint8_t pad_00[0x0C];
+    uint8_t completed; // +0x0C
+    uint8_t sync_mode; // +0x0D
+    uint8_t pad_0e[2];
+
+    void    Process();
+    uint8_t PollStatus();
+};
+DSF_LAYOUT_ASSERT(offsetof(DrspJob, completed) == 0x0C, DrspJob_completed);
+DSF_LAYOUT_ASSERT(offsetof(DrspJob, sync_mode) == 0x0D, DrspJob_sync_mode);
+
+struct DefaultRenderStates {
+    static DefaultRenderStates *GetInstance();
+    void ApplyRenderStates();
+    void ApplySamplerStates();
+    __declspec(noinline) void ResetAll(bool unused_flag);
+};
+
+extern RenderQueueHolder g_DrawQueueHolder;
+extern HANDLE  *g_RenderQueueFilter_ConsumerSemaphorePtr;
+extern uint32_t g_RenderQueueFilter_WaitThreshold;
+extern uint32_t g_FilterOutputBuffer_End;
+extern void *g_DefaultRenderStates_RenderBagHandle;
+extern void *g_DefaultRenderStates_SamplerBagHandle;
+
+void __cdecl RenderQueueFilter_SignalConsumer();
+void __cdecl RenderQueueFilter_WaitForOutput(uint32_t target_ptr);
 
 #endif // GRAPHICS_RESOURCE_MGR_H

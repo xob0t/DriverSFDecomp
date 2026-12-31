@@ -3,6 +3,7 @@
 
 #include "dsf_decomp.h"
 #include "vehicle/GameVehicleHandle.h"
+#include "zap/ZapCameraHandle.h"
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -23,6 +24,7 @@ public:
     void OnExitZapCB(GameVehicleHandle vehicle, bool skipFlag);
     void OnLevelChanged(const ZapLevel &oldLevel, const ZapLevel &newLevel);
     void OnLeaveLevel(const ZapLevel &level);
+    void OnArriveLevel0(const ZapLevel &level, WeakHandle<GameVehicle> veh, bool a, bool b, bool c);
 };
 
 DSF_LAYOUT_ASSERT(sizeof(ZapCallbackMgr) == 0x28, ZapCallbackMgr_size);

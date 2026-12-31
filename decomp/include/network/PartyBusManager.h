@@ -60,7 +60,9 @@ public:
     bool8_t                    m_optAllowImpulse;           // +0x079D
     uint8_t                    m_pad_79E[2];                // +0x079E..+0x079F
     LaggedFibRng               m_rng;                       // +0x07A0..+0x07E7
-    uint8_t                    m_pad_7E8[0x288];
+    uint8_t                    m_pad_7E8[4];                // +0x07E8..+0x07EB
+    uint32_t                   m_menuSelectionState;        // +0x07EC
+    uint8_t                    m_pad_7F0[0x280];            // +0x07F0..+0x0A6F
     int32_t                    m_missionsOrder[20];         // +0x0A70
     int32_t                    m_missionOrderInverse[20];   // +0x0AC0
     uint8_t                    m_pad_B10[0xA0];
@@ -128,6 +130,7 @@ public:
     LanSessionEntryPtr GetLANSessionByIndex(int32_t index) const;
     int32_t GetMissionIdByDisplayOrder(int32_t index) const;
     int32_t GetDisplayOrderByMissionId(int32_t id) const;
+    void SetMenuSelectionState(uint32_t state, uint32_t unusedArg);
 };
 
 void __cdecl PartyBusManager_BroadcastEvent0C();
@@ -170,5 +173,45 @@ PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_playerListRefreshFlag) == 0x
 PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_flag15BB) == 0x15BB, party_m_flag15BB);
 PARTY_BUS_STATIC_ASSERT(offsetof(PartyBusManager, m_isConnectingParam) == 0x15BC, party_m_isConnectingParam);
 #undef PARTY_BUS_STATIC_ASSERT
+
+struct SaveDevicePromptConfig {
+    const char *m_title;
+    const char *m_bodyPrimary;
+    const char *m_bodySecondary;
+    const char *m_altBtn;
+    uint32_t    m_extra;
+
+    SaveDevicePromptConfig(
+        const char *title,
+        const char *bodyPrimary,
+        const char *bodySecondary,
+        const char *altBtn,
+        uint32_t extra);
+};
+
+class CompetitiveImageSpooler {
+public:
+    uint32_t MapSubCategoryToId_4A(int32_t index);
+    uint32_t MapSubCategoryToId_6(int32_t index);
+    uint32_t MapSubCategoryToId_4B(int32_t index);
+};
+
+struct OnlineVehicleSmallSlot {
+    void   *m_primarySlot;
+    void   *m_secondarySlot;
+    uint8_t m_pad08[0x0C];
+};
+typedef char assert_ovss_size[sizeof(OnlineVehicleSmallSlot) == 0x14 ? 1 : -1];
+
+class OnlineVehicleSmallImageSpooler {
+public:
+    OnlineVehicleSmallSlot m_slots[8];
+
+    void ClearSecondarySlot(int32_t slotIndex);
+};
+typedef char assert_ovsis_slots[offsetof(OnlineVehicleSmallImageSpooler, m_slots) == 0x00 ? 1 : -1];
+
+#include "common/ColorRGBA.h"
+bool __cdecl ColorRGBA_NotEqual(const ColorRGBA &lhs, const ColorRGBA &rhs);
 
 #endif

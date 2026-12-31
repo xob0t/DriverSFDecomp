@@ -3,6 +3,7 @@
 
 #include "common/dsf_integer_types.h"
 #include "citylock/GameplayZapTracker.h"
+#include "common/DeletionListenerPtr.h"
 #include <stddef.h>
 
 class GameVehicle;
@@ -62,13 +63,14 @@ public:
     }
 };
 
-class IActiveLifeBehaviour {
+#include "common/IActiveLifeBehaviour.h"
+
+class IGameplayObjectDeletionListener : public IActiveLifeBehaviour {
 public:
     virtual void OnObjectDeleted(void *obj) = 0;
-    ~IActiveLifeBehaviour() {}
 };
 
-class GameplayDrivingTracker : public IActiveLifeBehaviour {
+class GameplayDrivingTracker : public IGameplayObjectDeletionListener {
 public:
     uint8_t m_pad_0004[0x22C];
     uint32_t m_modeNameWords[16];
@@ -91,21 +93,61 @@ public:
     void OnAbilityStarted(int32_t abilityIndex);
 };
 
+struct MissionVehicleHandle {
+    GameVehicle *ptr;
+
+    MissionVehicleHandle() {}
+    MissionVehicleHandle(GameVehicle *p) : ptr(p) {}
+    GameVehicle *operator->() const { return ptr; }
+};
+
+template <typename T, int Capacity>
+struct TrackingFixedPoolList {
+    typedef PoolListNode<T> Node;
+    void                   *m_freeHead;
+    uint32_t                m_freeCount;
+    uint32_t                m_count;
+    Node                    m_nodes[Capacity];
+    PoolListSentinelBase<T> m_sentinel;
+
+    void Clear() {
+        m_freeHead = m_nodes;
+        m_freeCount = 0;
+        m_count = 0;
+        Node *end = reinterpret_cast<Node *>(&m_sentinel);
+        m_sentinel.next = end;
+        m_sentinel.prev = end;
+    }
+};
+
+struct GameplayPositionSample {
+    uint8_t m_raw[0x14]; // 0x14 bytes per value -> 0x1C per PoolListNode (20 * 0x1C = 0x230)
+};
+
 class GameplayPositionTracker {
 public:
-    uint8_t m_data[0x24C]; // placeholder until verified
-
+    GameplayPositionTracker();
     ~GameplayPositionTracker();
+    TrackingFixedPoolList<GameplayPositionSample, 20> m_samples;     // +0x000..+0x243
+    float                                             m_elapsed;     // +0x244
+    bool8_t                                           m_hasPosition; // +0x248
+    uint8_t                                           m_pad_249[3];  // +0x249..+0x24B (total 0x24C)
+
     void Reset();
 };
 
-class GameplayMissionTracker : public IActiveLifeBehaviour {
+class GameplayMissionTracker : public IGameplayObjectDeletionListener {
 public:
-    uint8_t m_data[0x174]; // +0x0004..+0x0177 (total 0x178)
+    uint8_t                                         m_pad_04[0x08];
+    uint32_t                                        m_failCount;        // +0x0C
+    bool8_t                                         m_hasActiveMission; // +0x10
+    char                                            m_missionName[99];  // +0x11..+0x73
+    TrackingFixedPoolList<MissionVehicleHandle, 20> m_missionVehicles;  // +0x74..+0x177 (total 0x178)
 
     virtual void OnObjectDeleted(void *obj);
     void Reset();
     const char *GetCurrentMissionName() const;
+    __forceinline void ClearMissionVehiclesBody();
     void ClearMissionVehicles();
     void StartMission(const char *missionName, const void *vehicleListSrc);
     void OnMissionComplete();

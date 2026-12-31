@@ -1,7 +1,9 @@
 #ifndef DSF_VEHICLE_DELETION_LISTENER_H
 #define DSF_VEHICLE_DELETION_LISTENER_H
 
-class IVehicleDeletionListener {
+#include "common/IActiveLifeBehaviour.h"
+
+class IVehicleDeletionListener : public IActiveLifeBehaviour {
 public:
     virtual ~IVehicleDeletionListener() {}
 };

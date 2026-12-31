@@ -215,22 +215,7 @@ struct PropDamageRingBuffer {
     float Accumulate(uint32_t key, float damage);
 };
 
-class IReplayPropEventRecorder {
-public:
-    virtual void VSlot00() = 0;
-    virtual void VSlot04() = 0;
-    virtual void VSlot08() = 0;
-    virtual void VSlot0C() = 0;
-    virtual void VSlot10() = 0;
-    virtual void VSlot14() = 0;
-    virtual void VSlot18() = 0;
-    virtual void VSlot1C() = 0;
-    virtual void VSlot20() = 0;
-    virtual void VSlot24() = 0;
-    virtual void VSlot28() = 0;
-    virtual void OnDisablePropType(uint64_t propTypeHash) = 0; // +0x2C
-    virtual void OnClearDisabledPropTypes() = 0;               // +0x30
-};
+#include "world/IReplayPropEventRecorder.h"
 
 struct AttachedPropList {
     // The sentinel has only links. A free node uses the previous link for the pool cursor.

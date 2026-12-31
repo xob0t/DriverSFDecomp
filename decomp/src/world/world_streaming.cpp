@@ -15,7 +15,7 @@ void InputControlMap::InitDualPlayer(uint32_t controlSetId) {
             g_InputControlSetManagerA.GetCompiledActionTable(i, controlSetId, &tableHeader));
         InputControlMap *map = this + i;
         if (map != 0) {
-            map->Init(tableHeader, table, &table->m_entries[table->m_count], i);
+            map->Init(tableHeader, table, table->m_entries + table->m_count, i);
         }
     }
 }
@@ -172,8 +172,8 @@ void __cdecl ShiftSectorVisibility_InitializeGlobals() {
 // FUNCTION: DRIVER 0x00581490
 void VisMaskBuffer::Resize(uint32_t newSize, const uint8_t &fillValue) {
     if (newSize >= m_size && newSize > m_size) {
-        uint8_t *it = &m_data[m_size];
-        uint8_t *end = &m_data[newSize];
+        uint8_t *it = m_data + m_size;
+        uint8_t *end = m_data + newSize;
         while (it != end) {
             if (it != 0) {
                 *it = fillValue;
@@ -215,7 +215,8 @@ SceneResource::~SceneResource() {
         PhysicsWorld_DetachSectorJnr(g_PhysicsWorldHandle, m_desc.m_jnrPhysicsResource);
     }
     ReleaseAnimatedProps();
-    *reinterpret_cast<void **>(&m_physics) = &g_SceneResourcePhysicsBaseVftable;
+    void *baseVftable = &g_SceneResourcePhysicsBaseVftable;
+    memcpy(&m_physics, &baseVftable, sizeof(baseVftable));
 }
 
 // FUNCTION: DRIVER 0x00582B70

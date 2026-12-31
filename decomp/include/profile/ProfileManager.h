@@ -71,11 +71,7 @@ public:
     bool HasXInput() const { return m_xiCount > 0; }
 };
 
-class StringManager {
-public:
-    const wchar_t *LookupByStr(const char *str);
-    bool8_t ParseIdStr(const char *str, int32_t *outId) const;
-};
+#include "ui/StringManager.h"
 
 class UplayManager {
 public:
@@ -123,7 +119,8 @@ public:
     void Execute();
 };
 
-extern DirectoryDeleter * __stdcall DirectoryDeleter_ForPath(const wchar_t *path);
+extern DirectoryDeleter * __stdcall mg_OrbitClient_GetSingleton(const wchar_t *path);
+extern void __fastcall mg_OrbitClient_ExecuteAction(DirectoryDeleter *self);
 
 class ProfileManager {
 public:

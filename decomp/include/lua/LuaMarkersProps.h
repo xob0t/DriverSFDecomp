@@ -75,7 +75,8 @@ class GamerTagManager;
 class MinimapMarkerManager;
 class WorldMarkerRenderer;
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t                m_pad_000[0x240];
     WorldSectorPool       *m_worldSectorPool;        // +0x240
     PropSystem            *m_propSystem;             // +0x244
@@ -88,17 +89,17 @@ struct EngineDirectory {
     WorldMarkerRenderer   *m_worldMarkerRenderer;    // +0x768
 };
 
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_worldSectorPool) == 0x240, eng_wsp);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_propSystem) == 0x244, eng_prop);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_gamerTagManager) == 0x718, eng_gamertag);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_minimapMarkerManager) == 0x764, eng_minimap_marker);
-DSF_STATIC_ASSERT(offsetof(EngineDirectory, m_worldMarkerRenderer) == 0x768, eng_world_marker);
+DSF_STATIC_ASSERT(offsetof(Engine, m_worldSectorPool) == 0x240, eng_wsp);
+DSF_STATIC_ASSERT(offsetof(Engine, m_propSystem) == 0x244, eng_prop);
+DSF_STATIC_ASSERT(offsetof(Engine, m_luaScriptBindingManager) == 0x3D4, eng_luabind);
+DSF_STATIC_ASSERT(offsetof(Engine, m_gamerTagManager) == 0x718, eng_gamertag);
+DSF_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, eng_minimap_marker);
+DSF_STATIC_ASSERT(offsetof(Engine, m_worldMarkerRenderer) == 0x768, eng_world_marker);
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
-static __forceinline EngineDirectory *GetEngine() {
+static __forceinline Engine *GetEngine() {
     if (g_Engine == 0) {
         g_Engine = Engine_GetSingleton();
     }
@@ -123,15 +124,7 @@ static inline ServiceProxy<MinimapMarkerManager> GetMinimapMarkerManagerVolatile
     return ServiceProxy<MinimapMarkerManager>(*reinterpret_cast<MinimapMarkerManager * volatile *>(&GetEngine()->m_minimapMarkerManager));
 }
 
-struct MarkerManagerHandle {
-    MinimapMarkerManager *m_ptr;
-    MarkerManagerHandle() {}
-    MarkerManagerHandle(MinimapMarkerManager *p) : m_ptr(p) {}
-    MarkerManagerHandle(const MarkerManagerHandle &rhs) : m_ptr(rhs.m_ptr) {}
-    MinimapMarkerManager *operator->() const { return m_ptr; }
-};
-
-extern MarkerManagerHandle __cdecl Engine_GetSlot(int32_t slotIndex);
+#include "common/EngineServiceSlot.h"
 
 // ---------------------------------------------------------------------------
 // Lua Reflection Framework

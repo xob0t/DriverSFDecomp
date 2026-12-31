@@ -3,7 +3,7 @@
 
 // FUNCTION: DRIVER 0x00415200
 void AIVehicleAgent::CancelDynamicRequest(const int32_t &requestId) {
-    AIEngineDirectory::GetAIManager()->m_lowLevelDynamicManager.CancelRequest(requestId);
+    Engine::GetAIManager()->m_lowLevelDynamicManager.CancelRequest(requestId);
     m_pendingDynamicRequestCount--;
 }
 
@@ -230,7 +230,7 @@ bool8_t __cdecl AIStuckDetector_TestPropObstacle_Impl(const AIVec4 *pos, float r
     visitor.m_pos = *pos;
     visitor.m_radius = radius;
     visitor.m_hit = 0;
-    AIEngineDirectory::GetPropSystem()->EnumerateActiveRuntimeProps(&visitor);
+    Engine::GetPropSystem()->EnumerateActiveRuntimeProps(&visitor);
     return visitor.m_hit;
 }
 
@@ -241,7 +241,7 @@ bool8_t __cdecl AIStuckDetector_TestPropFragmentObstacle_Impl(const AIVec4 *pos,
     visitor.m_pos = *pos;
     visitor.m_radius = radius;
     visitor.m_hit = 0;
-    AIEngineDirectory::GetPropFragmentManager()->ForEachPhysicsFragment(&visitor);
+    Engine::GetPropFragmentManager()->ForEachPhysicsFragment(&visitor);
     return visitor.m_hit;
 }
 
@@ -249,7 +249,7 @@ bool8_t __cdecl AIStuckDetector_TestPropFragmentObstacle_Impl(const AIVec4 *pos,
 bool __cdecl AIStuckDetector_TestVehicleObstacle_Impl(const AIVehicleController *ctrl, const AIVec4 *pos, const float *radiusSq) {
     VehicleQueryList700 list;
     float radius = *radiusSq;
-    AIEngineDirectory::GetGameVehicleManager()->QueryVehiclesInRadius(
+    Engine::GetGameVehicleManager()->QueryVehiclesInRadius(
         pos, radius, &list, 0, 1, 0, 1);
     if (list.m_activeCount > 0) {
         if (list.m_activeCount <= 1) {
@@ -330,7 +330,7 @@ void LowLevelAIPathRequest::Deactivate() {
         m_completionCallback = 0;
     }
     if (m_outputTrajectory != 0) {
-        AIEngineDirectory::GetTrajectoryPoolMgr()->FreeBuffer(&m_outputTrajectory);
+        Engine::GetTrajectoryPoolMgr()->FreeBuffer(&m_outputTrajectory);
         m_outputTrajectory = 0;
     }
 }
@@ -353,7 +353,7 @@ void LowLevelAIPathRequest::Init(
     m_isActive = 1;
     m_isReverseRecovery = isReverseRecovery;
     m_field_0B = 0;
-    m_outputTrajectory = AIEngineDirectory::GetTrajectoryPoolMgr()->AllocFullBuffer().m_ptr;
+    m_outputTrajectory = Engine::GetTrajectoryPoolMgr()->AllocFullBuffer().m_ptr;
 }
 
 // FUNCTION: DRIVER 0x00417220
@@ -364,7 +364,7 @@ LowLevelAIPathRequest::~LowLevelAIPathRequest() {
         m_completionCallback = 0;
     }
     if (m_outputTrajectory != 0) {
-        AIEngineDirectory::GetTrajectoryPoolMgr()->FreeBuffer(&m_outputTrajectory);
+        Engine::GetTrajectoryPoolMgr()->FreeBuffer(&m_outputTrajectory);
         m_outputTrajectory = 0;
     }
 }

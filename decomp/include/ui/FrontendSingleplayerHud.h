@@ -425,6 +425,7 @@ public:
 
     virtual void ResetState();
     virtual void UpdateImpl(uint32_t timeMs, bool8_t useOverlayMgr) {}
+    virtual void VSlot02() {}
 
     void DisableNewsTicker();
     void ClearAndEnableNewsTicker();

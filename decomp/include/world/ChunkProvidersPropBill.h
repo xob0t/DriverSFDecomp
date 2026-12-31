@@ -83,23 +83,7 @@ struct Vec4fVal {
 };
 
 // Iterator wrapper for Reflections' FixedArray (preserves un-threaded loop exit check)
-template <typename T>
-struct FixedArrayIter {
-    T *m_ptr;
-
-    __forceinline FixedArrayIter() {}
-    __forceinline FixedArrayIter(T *p) : m_ptr(p) {}
-    __forceinline FixedArrayIter(const FixedArrayIter &other) : m_ptr(other.m_ptr) {}
-
-    __forceinline T &operator*() const { return *m_ptr; }
-    __forceinline T *operator->() const { return m_ptr; }
-    __forceinline FixedArrayIter &operator++() {
-        ++m_ptr;
-        return *this;
-    }
-    __forceinline bool operator==(const FixedArrayIter &rhs) const { return m_ptr == rhs.m_ptr; }
-    __forceinline bool operator!=(const FixedArrayIter &rhs) const { return m_ptr != rhs.m_ptr; }
-};
+#include "common/FixedArrayIter.h"
 
 // =========================================================================
 // ChunkReader / Resource Base Interfaces
@@ -226,14 +210,14 @@ struct PropUid64 {
     uint32_t m_hi; // +0x04
 };
 
-struct PropHandle {
+struct PropKeyframeHandle {
     uint32_t m_field00;    // +0x00
     uint32_t m_field04;    // +0x04
     uint32_t m_field08;    // +0x08
     bool8_t  m_activeFlag; // +0x0C
     uint8_t  m_pad_0D[3];
 
-    PropHandle();
+    PropKeyframeHandle();
 };
 
 struct PropLuaWatchEntry {
@@ -472,7 +456,7 @@ DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, spoolId) == 0, VsctR
 DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, vehicleType) == 2, VsctRecord_vehicleType);
 DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, occupantRig) == 3, VsctRecord_occupantRig);
 DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(VsctRecord, name) == 6, VsctRecord_name);
-DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(PropHandle, m_activeFlag) == 0x0C, PropHandle_m_activeFlag);
+DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT(offsetof(PropKeyframeHandle, m_activeFlag) == 0x0C, PropKeyframeHandle_m_activeFlag);
 #undef DSF_CHUNK_PROV_PROP_BILL_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CHUNK_PROVIDERS_PROP_BILL_H

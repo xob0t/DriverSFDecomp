@@ -70,7 +70,7 @@ public:
     ~LuaBindingManager();
 };
 
-class LuaEngine {
+class Engine {
 public:
     union {
         void *m_serviceSlots[0x1A0];
@@ -88,11 +88,11 @@ public:
     };
 };
 
-DSF_DECOMP_STATIC_ASSERT(offsetof(LuaEngine, m_filesystemIOService) == 0x000, eng_fsio);
-DSF_DECOMP_STATIC_ASSERT(offsetof(LuaEngine, m_shiftRenderOwner) == 0x014, eng_shift);
-DSF_DECOMP_STATIC_ASSERT(offsetof(LuaEngine, m_logOutputService) == 0x038, eng_log);
-DSF_DECOMP_STATIC_ASSERT(offsetof(LuaEngine, m_scriptLoaderService) == 0x120, eng_scriptloader);
-DSF_DECOMP_STATIC_ASSERT(offsetof(LuaEngine, m_zapControllers) == 0x678, eng_zap);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_filesystemIOService) == 0x000, eng_fsio);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_shiftRenderOwner) == 0x014, eng_shift);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_logOutputService) == 0x038, eng_log);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_scriptLoaderService) == 0x120, eng_scriptloader);
+DSF_DECOMP_STATIC_ASSERT(offsetof(Engine, m_zapControllers) == 0x678, eng_zap);
 
 class CityState {
 public:
@@ -116,16 +116,17 @@ extern LuaMat44f *__cdecl Mat4_ConstructFrom16Floats(
     float m30, float m31, float m32, float m33);
 
 // Engine globals
-extern LuaEngine   *g_EngineSingleton;
+extern Engine   *g_Engine;
 extern lua_State   *g_lua_State;
 extern char         g_LuaErrorFormatBuffer[256];
 extern uint32_t     g_CityStateZapLevelPresets[9];
 extern uint32_t     g_CityStateModePresets[7];
 
 // Engine extern functions
-extern LuaEngine *__cdecl Engine_GetSingleton();
+extern Engine *__cdecl Engine_GetSingleton();
 extern int32_t __cdecl Game_Vsnprintf(char *buf, size_t bufSize, const char *fmt, va_list args);
-extern ServiceHandle __cdecl ClassFactory_CreateService(uint32_t classId);
+#include "common/ClassFactoryHandle.h"
+extern ClassFactoryHandle __cdecl ClassFactory_CreateService(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl CallLuaFunction(const char *fn, const char *sig, ...);
@@ -146,6 +147,7 @@ extern "C" {
     void __cdecl lua_settop(lua_State *L, int idx);
     void __cdecl lua_pushvalue(lua_State *L, int idx);
     void __cdecl lua_remove(lua_State *L, int idx);
+    void __cdecl lua_replace(lua_State *L, int idx);
     int __cdecl lua_type(lua_State *L, int idx);
     int __cdecl lua_isnumber(lua_State *L, int idx);
     int __cdecl lua_isstring(lua_State *L, int idx);
@@ -174,11 +176,11 @@ extern "C" {
     void __cdecl lua_setvector(lua_State *L, int idx, const float *v);
 }
 
-inline LuaEngine *GetLuaEngineSingleton() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+inline Engine *GetLuaEngineSingleton() {
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
-    return g_EngineSingleton;
+    return g_Engine;
 }
 
 inline ServiceSlotRef<LogOutputService> GetLogOutputService() {

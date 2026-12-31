@@ -28,26 +28,13 @@ public:
     void SetFov(float fovRad);
 };
 
-class ReplayStream {
-public:
-    void              **m_vftable;            // +0x00
-    int32_t             m_mode;               // +0x04
-    uint32_t            m_endianFlag;         // +0x08
-    uint32_t            m_validEndOffset;     // +0x0C
-    ReplayStreamHeader  m_header;             // +0x10..+0x8007
-    uint8_t             m_pad_8008[0x590];
-};
+#include "replay/ReplayStream.h"
 
-class ReplayDirectorTrack {
-public:
-    uint8_t m_data[0xA644];
-
-    void DeserializeRecordedEntries(const void *headerMeta, float baseTime);
-};
+#include "replay/ReplayDirectorTrack.h"
 
 class IReplayClient;
 
-struct ReplayClientKeyValue {
+struct ReplaySystemClientKV {
     uint32_t       first;  // +0x00
     IReplayClient *second; // +0x04
 };
@@ -55,7 +42,7 @@ struct ReplayClientKeyValue {
 struct ReplayClientMapNode {
     ReplayClientMapNode *m_bucketNext; // +0x00
     ReplayClientMapNode *m_iterNext;   // +0x04
-    ReplayClientKeyValue m_entry;      // +0x08..+0x0F
+    ReplaySystemClientKV m_entry;      // +0x08..+0x0F
 };
 
 struct ReplayClientHashMap {
@@ -79,8 +66,8 @@ struct ReplayClientHashMap {
     ReplayClientMapNode *m_buckets[13];  // +0xCC..+0xFF
     ReplayClientMapNode *m_iterHead;     // +0x100..+0x103
 
-    ReplayClientMapNode *AllocNode(const ReplayClientKeyValue &val);
-    InsertResult Insert(const ReplayClientKeyValue &val);
+    ReplayClientMapNode *AllocNode(const ReplaySystemClientKV &val);
+    InsertResult Insert(const ReplaySystemClientKV &val);
 };
 
 #pragma pack(push, 4)
@@ -100,7 +87,7 @@ public:
 
     __forceinline ReplayStreamHeader *GetActiveStreamHeaderInline() const {
         if (m_activeStream != 0) {
-            return &m_activeStream->m_header;
+            return &m_activeStream->m_headerPage.m_header;
         }
         return 0;
     }
@@ -120,7 +107,9 @@ public:
 
 DSF_LAYOUT_ASSERT(sizeof(Camera) == 0x208, Camera_size);
 DSF_LAYOUT_ASSERT(sizeof(ReplayStream) == 0x8598, ReplayStream_size);
-DSF_LAYOUT_ASSERT(offsetof(ReplayStream, m_header) == 0x10, ReplayStream_header);
+#if defined(_MSC_VER) && !defined(__clang__)
+DSF_LAYOUT_ASSERT(offsetof(ReplayStream, m_headerPage) == 0x08, ReplayStream_header);
+#endif
 DSF_LAYOUT_ASSERT(sizeof(ReplayClientMapNode) == 0x10, ReplayClientMapNode_size);
 DSF_LAYOUT_ASSERT(offsetof(ReplayClientHashMap, m_buckets) == 0xCC, ReplayClientHashMap_buckets);
 DSF_LAYOUT_ASSERT(offsetof(ReplayClientHashMap, m_iterHead) == 0x100, ReplayClientHashMap_iterHead);

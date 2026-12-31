@@ -174,38 +174,9 @@ struct DrawQueueRange {
     DrawQueueEntry *end;
 };
 
-struct RenderQueueManager {
-    uint32_t   active_buffer_index; // +0x00
-    DrawQueue *producer_queue;      // +0x04
-    DrawQueue *consumer_queue;      // +0x08
-    DrawQueue *public_queue;        // +0x0C
-    DrawQueue *override_queue;      // +0x10
-    uint8_t    pad_14[0x130134];    // +0x14..+0x130147
-    DrawQueue *queue_ptrs[2];       // +0x130148..+0x13014F
+#include "render/RenderQueueManager.h"
 
-    void SelectPublicQueues();
-    void SwapBuffers();
-};
-
-class Camera;
-
-struct RenderViewportContext {
-    uint8_t pad00[0x44];
-    int32_t registrySlot;
-};
-
-struct RenderViewport {
-    uint8_t pad00[8];
-    RenderViewportContext *context;
-    uint8_t pad0C[0x118];
-    Camera *external_camera;
-
-    void SetExternalCamera(Camera *camera);
-    Camera **GetExternalCamera(Camera **out) const;
-    int32_t GetRegistrySlot() const;
-
-    void SetRenderTarget(uint32_t rt_key_lo, uint32_t rt_key_hi, int32_t w, int32_t h, uint32_t mip_level, uint32_t cube_face);
-};
+#include "render/RenderViewport.h"
 
 struct RenderViewportRect {
     float    rect_x;        // +0x00
@@ -328,7 +299,7 @@ struct GraphicsManager {
     void        *profiler_arg1;           // +0xDEA0
     void        *profiler_arg2;           // +0xDEA4
     uint8_t      pad_dea8[0x85920];       // +0xDEA8
-    RenderTarget backbuffer_target;       // +0x937C8
+    RenderTarget m_backbufferRenderTarget;       // +0x937C8
 
     bool     SetAntiAliasing(const uint8_t *enabled);
     bool     SetNumVSyncs(const uint8_t *vsync_enabled, uint32_t vsync_interval);

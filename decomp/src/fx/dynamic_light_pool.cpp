@@ -524,8 +524,8 @@ void VehicleEffectsRenderManager::Shutdown() {
 // FUNCTION: DRIVER 0x00510400
 __declspec(noinline)
 void ProjectedQuadPool::ResetIfNewFrame() {
-    if (g_EngineSingleton == 0) {
-        g_EngineSingleton = Engine_GetSingleton();
+    if (g_Engine == 0) {
+        g_Engine = Engine_GetSingleton();
     }
     uint64_t frame = g_RenderFrameCounter64;
     if (last_reset_frame != frame) {

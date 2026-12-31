@@ -56,18 +56,7 @@ struct Mat44fOps {
     void SetIdentity();
 };
 
-struct Quatf {
-    float x;
-    float y;
-    float z;
-    float w;
-
-    Quatf() {}
-    Quatf(float qx, float qy, float qz, float qw)
-        : x(qx), y(qy), z(qz), w(qw) {}
-    Quatf(const Vec3f &v, float qw)
-        : x(v.x), y(v.y), z(v.z), w(qw) {}
-};
+#include "common/Quatf.h"
 
 class CutsceneQuatOps {
 public:
@@ -304,23 +293,7 @@ struct CutsceneChannelDesc {
     uint32_t    m_unk10;          // +0x10
 };
 
-class CutsceneKeyframeStream {
-public:
-    uint32_t m_entryStride; // +0x04
-    uint32_t m_keyCount;    // +0x08
-    uint8_t *m_keyData;     // +0x0C
-
-    virtual ~CutsceneKeyframeStream() {}
-
-    void SetComponentCount(uint32_t componentCount);
-    void SetData(uint32_t keyCount, void *keyData);
-
-    float GetKeyTime(uint32_t index) const {
-        float time;
-        memcpy(&time, m_keyData + index * m_entryStride, sizeof(time));
-        return time;
-    }
-};
+#include "cutscene/CutsceneKeyframeStream.h"
 
 class CutsceneChannelBase {
 public:
@@ -334,8 +307,8 @@ public:
     virtual ~CutsceneChannelBase();
     virtual void Init(const CutsceneChannelDesc *desc, CutsceneKeyframeStream *stream);
     virtual void VSlot08() {}
-    virtual void Activate() {}  // +0x0C
-    virtual void Reset() {}     // +0x10
+    virtual void Activate() = 0; // +0x0C (__purecall in base; overridden in CutsceneChannelInterpolated)
+    virtual void Reset() {}      // +0x10
     uint32_t BinarySearchKeyframe(float time);
 
     CutsceneChannelBase *ScalarDeletingDtor(uint32_t flags);
@@ -380,6 +353,7 @@ public:
         m_lastKeyIndex = 0;
     }
 
+    virtual void Activate() { m_lastKeyIndex = 0; }
     void FindKeyframeLinearCached(float time);
 };
 
@@ -504,6 +478,7 @@ public:
     CutsceneTransformTrackBase();
     virtual bool IsTransformTrack() { return true; }
     virtual bool IsParentReady();
+    virtual void VSlot30() {}
     virtual uint32_t GetParentTrackUid() { return 0; }            // +0x34
     virtual void VSlot38() {}                                     // +0x38
     virtual Vec4fOps GetPosition() const { return m_worldMatrix.row[3]; }

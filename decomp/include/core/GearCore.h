@@ -210,6 +210,23 @@ public:
         Close();
         m_field04 = 0;
     }
+    virtual void Slot01() = 0;
+    virtual void Slot02() {}
+    virtual void Slot03() {}
+    virtual void Slot04() {}
+    virtual void Slot05() {}
+    virtual void Slot06() {}
+    virtual void Slot07() {}
+    virtual void Slot08() {}
+    virtual void Slot09() {}
+    virtual void Slot10() {}
+    virtual void Slot11() {}
+    virtual void Slot12() {}
+    virtual void Slot13() {}
+    virtual void Slot14() {}
+    virtual void Slot15() {}
+    virtual void Slot16() {}
+    virtual void Slot17() {}
     virtual bool IsOpen();
     void Close() {
         if (IsOpen()) {
@@ -230,6 +247,23 @@ public:
         Close();
         m_field04 = 0;
     }
+    virtual void Slot01() {}
+    virtual void Slot02() {}
+    virtual void Slot03() {}
+    virtual void Slot04() {}
+    virtual void Slot05() {}
+    virtual void Slot06() {}
+    virtual void Slot07() {}
+    virtual void Slot08() {}
+    virtual void Slot09() {}
+    virtual void Slot10() {}
+    virtual void Slot11() {}
+    virtual void Slot12() {}
+    virtual void Slot13() {}
+    virtual void Slot14() {}
+    virtual void Slot15() {}
+    virtual void Slot16() {}
+    virtual void Slot17() {}
     virtual bool IsOpen();
     void Close() {
         if (IsOpen()) {

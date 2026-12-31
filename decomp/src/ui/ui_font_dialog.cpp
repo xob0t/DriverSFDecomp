@@ -402,7 +402,7 @@ void FontManager::UnloadFontsChunk() {
 // FUNCTION: DRIVER 0x00729B10
 void *FontChunkResource::ScalarDeletingDtor(uint8_t flags) {
     free(m_buffer);
-    this->ResourceWrapperBase::~ResourceWrapperBase();
+    this->FontResourceWrapperBase::~FontResourceWrapperBase();
     if ((flags & 1) != 0) {
         GameAllocator_Free(this);
     }
@@ -426,20 +426,17 @@ void __cdecl UiText_CopyAsciiToWide(uint16_t *dstWide, int32_t maxChars, const c
     *out = 0;
 }
 
-struct VaListHelper {
-    void ConsumeThis();
-};
-
+extern void __fastcall VaListHelper_ConsumeThis(va_list args);
 extern void __cdecl VaListHelper_ConsumeArgs(uint16_t *dstWide, int32_t maxChars, const void *fmt);
 
 // Temporary static stubs to model MSVC LTCG custom-register-arg calling convention (va_list in ECX, 3 stack args)
-static __declspec(noinline) void __cdecl UiText_VFormatWide_Impl(va_list args, uint16_t *dstWide, int32_t maxChars, const void *fmtWide) {
-    reinterpret_cast<VaListHelper *>(args)->ConsumeThis();
+static __declspec(noinline) void __cdecl UiText_VFormatWide(va_list args, uint16_t *dstWide, int32_t maxChars, const void *fmtWide) {
+    VaListHelper_ConsumeThis(args);
     VaListHelper_ConsumeArgs(dstWide, maxChars, fmtWide);
 }
 
-static __declspec(noinline) void __cdecl UiText_VFormatAsciiToWide_Impl(va_list args, uint16_t *dstWide, int32_t maxChars, const char *fmtAscii) {
-    reinterpret_cast<VaListHelper *>(args)->ConsumeThis();
+static __declspec(noinline) void __cdecl UiText_VFormatAsciiToWide(va_list args, uint16_t *dstWide, int32_t maxChars, const char *fmtAscii) {
+    VaListHelper_ConsumeThis(args);
     VaListHelper_ConsumeArgs(dstWide, maxChars, fmtAscii);
 }
 
@@ -447,15 +444,15 @@ static __declspec(noinline) void __cdecl UiText_VFormatAsciiToWide_Impl(va_list 
 void __cdecl UiText_FormatLocalized(uint16_t *dstWide, int32_t maxChars, const char *keyOrFmt, va_list args) {
     const wchar_t *localized = GetUiEngine()->m_stringManager->LookupByStr(keyOrFmt);
     if (localized != 0) {
-        UiText_VFormatWide_Impl(args, dstWide, maxChars, localized);
+        UiText_VFormatWide(args, dstWide, maxChars, localized);
     } else {
-        UiText_VFormatAsciiToWide_Impl(args, dstWide, maxChars, keyOrFmt);
+        UiText_VFormatAsciiToWide(args, dstWide, maxChars, keyOrFmt);
     }
 }
 
 // FUNCTION: DRIVER 0x0072A3F0
 void __cdecl UiText_FormatWide(uint16_t *dstWide, int32_t maxChars, const uint16_t *fmtWide, va_list args) {
-    UiText_VFormatWide_Impl(args, dstWide, maxChars, fmtWide);
+    UiText_VFormatWide(args, dstWide, maxChars, fmtWide);
 }
 
 // =========================================================================
@@ -478,7 +475,7 @@ bool8_t SystemDialogClient::ShowSimpleDialog(int32_t priority, const char *title
         if (overlay != 0) {
             ErrorMessageManager *errMgr = overlay->GetErrorMessageManager();
             if (errMgr != 0) {
-                uint32_t id = errMgr->OpenSimpleAscii(priority, &m_callbackTracker, this, &SystemDialogClient_DefaultCallback, title, body, confirmBtn);
+                uint32_t id = errMgr->OpenSimpleAscii(priority, &m_callbackTracker, this, &SystemDialogClient_OnDialogEvent, title, body, confirmBtn);
                 m_priority = priority;
                 m_dialogId = id;
                 m_response = -1;
@@ -496,7 +493,7 @@ bool8_t SystemDialogClient::ShowSelectionDialog(int32_t priority, const char *ti
         if (overlay != 0) {
             ErrorMessageManager *errMgr = overlay->GetErrorMessageManager();
             if (errMgr != 0) {
-                uint32_t id = errMgr->OpenSelectionAscii(priority, &m_callbackTracker, this, &SystemDialogClient_DefaultCallback, title, body, opt1, opt2, confirmBtn, defaultHighlight, cancelBtn);
+                uint32_t id = errMgr->OpenSelectionAscii(priority, &m_callbackTracker, this, &SystemDialogClient_OnDialogEvent, title, body, opt1, opt2, confirmBtn, defaultHighlight, cancelBtn);
                 m_priority = priority;
                 m_dialogId = id;
                 m_response = -1;
@@ -514,7 +511,7 @@ bool8_t SystemDialogClient::ShowConnectingDialog(int32_t priority, const char *t
         if (overlay != 0) {
             ErrorMessageManager *errMgr = overlay->GetErrorMessageManager();
             if (errMgr != 0) {
-                uint32_t id = errMgr->OpenConnectingAscii(priority, &m_callbackTracker, this, &SystemDialogClient_DefaultCallback, title, body, allowCancel);
+                uint32_t id = errMgr->OpenConnectingAscii(priority, &m_callbackTracker, this, &SystemDialogClient_OnDialogEvent, title, body, allowCancel);
                 m_priority = priority;
                 m_dialogId = id;
                 m_response = -1;

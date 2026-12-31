@@ -31,19 +31,7 @@ struct LineQueryVec4 {
 };
 
 // Matches decomp/include/citylock/CityLockBarriers.h layout identically (sizeof == 0x74).
-struct LineSegmentQuery {
-    LineQueryVec4 m_segStart;      // +0x00
-    LineQueryVec4 m_segEnd;        // +0x10
-    LineQueryVec4 m_queryPoint;    // +0x20
-    LineQueryVec4 m_segDelta;      // +0x30
-    LineQueryVec4 m_clampedT;      // +0x40
-    LineQueryVec4 m_offsetToPoint; // +0x50
-    LineQueryVec4 m_closestPoint;  // +0x60
-    float         m_distSq;        // +0x70
-
-    void Init();
-    LineSegmentQuery &Copy(const LineSegmentQuery &src);
-};
+#include "common/LineSegmentQuery.h"
 
 // Matches decomp/include/zap/ZapSettings.h layout identically (sizeof == 0x380).
 class ZapSettings {

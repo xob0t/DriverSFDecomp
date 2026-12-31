@@ -43,7 +43,7 @@ void ReplaySystem::TrimClipEnd(float endTime) {
         endTime = m_playbackTime;
     }
     SetTrimEndSeekIndexForTime(endTime);
-    ReplayStreamHeader *header = (m_activeStream != 0) ? &m_activeStream->m_header : 0;
+    ReplayStreamHeader *header = (m_activeStream != 0) ? &m_activeStream->m_headerPage.m_header : 0;
     if (header != 0) {
         m_directorTrack.DeserializeRecordedEntries(
             header->m_metadataPayload,
@@ -121,7 +121,7 @@ float ReplaySystem::GetPrevSeekTime(float time, bool inclusive) const {
         }
         return 0.0f;
     }
-    const ReplaySeekPoint *best = &m_activeStream->m_header.m_seekPoints[m_trimStartSeekIdx];
+    const ReplaySeekPoint *best = &m_activeStream->m_headerPage.m_header.m_seekPoints[m_trimStartSeekIdx];
     uint32_t endIdx = m_trimEndSeekIdx;
     for (uint32_t i = m_trimStartSeekIdx + 1; i <= endIdx; ++i) {
         const ReplaySeekPoint *pt = &GetActiveStreamHeader()->m_seekPoints[i];
@@ -145,7 +145,7 @@ float ReplaySystem::GetNextSeekTime(float time, bool inclusive) const {
     }
     uint32_t endIdx = m_trimEndSeekIdx;
     uint32_t startIdx = m_trimStartSeekIdx;
-    const ReplaySeekPoint *best = &m_activeStream->m_header.m_seekPoints[endIdx];
+    const ReplaySeekPoint *best = &m_activeStream->m_headerPage.m_header.m_seekPoints[endIdx];
     for (uint32_t i = startIdx; i < endIdx; ++i) {
         const ReplaySeekPoint *pt = &GetActiveStreamHeader()->m_seekPoints[i];
         if ((inclusive ? (pt->m_timeKey >= time) : (pt->m_timeKey > time)) && pt->m_timeKey < best->m_timeKey) {
@@ -168,7 +168,7 @@ bool ReplaySystem::IsReadyForPlaybackTick() {
     if (m_mode != 0) {
         return !(m_activeStream != 0 &&
                  (!IsAnyClientSpooling() ||
-                  (m_activeStream->m_reachedEndOfStream && m_activeStream->m_pendingIoBytes == 0)) &&
+                  (m_activeStream->m_reachedEndOfStream && m_activeStream->m_pendingIOBytes == 0)) &&
                  GetEngineSingleton()->m_spoolSystem->IsStalled() != 0 &&
                  (m_seekState == 0 || (m_seekState == 3 && m_gameStateClient.m_seekSpoolPending == 0)));
     }
@@ -206,7 +206,7 @@ void ReplaySystem::SetRecordingPaused(bool8_t paused) {
 
 // FUNCTION: DRIVER 0x0073B230
 void ReplaySystem::RestartLiveRecording() {
-    ReplayRecordedCamEntry lastEntry = m_directorTrack.m_recListSentinel.m_recListTail->m_entry;
+    ReplayRecordedCamEntry lastEntry = m_directorTrack.m_recordedEntries.m_sentinel.prev->value;
     bool8_t wasScripted = m_directorTrack.m_scriptedCamActive;
     uint32_t savedPauseCount = m_pauseRefCount;
     SetMode(0);
@@ -291,3 +291,27 @@ int32_t __cdecl ReplayDirector_QuantizeSpeedPreset(float speed) {
 }
 
 const char *g_ReplayLiveFileFormat = "HDD:%s\\replays\\dng.replay"; // 0x00F28AA4
+
+// FUNCTION: DRIVER 0x007379D0
+bool ReplaySystem::IsAnyClientSpooling() {
+    if (m_mode == 2) {
+        for (ReplayClientMapNode *node = m_clientListHead; node != 0; node = node->m_iterNext) {
+            if (node->m_client->IsSpooling()) {
+                return true;
+            }
+        }
+    }
+    return m_trafficSpoolerTracker.IsBusyBool();
+}
+
+// FUNCTION: DRIVER 0x00737A10
+bool ReplaySystem::IsAnyClientPending() {
+    if (m_mode == 2) {
+        for (ReplayClientMapNode *node = m_clientListHead; node != 0; node = node->m_iterNext) {
+            if (node->m_client->IsPending()) {
+                return true;
+            }
+        }
+    }
+    return m_trafficSpoolerTracker.IsBusyBool();
+}

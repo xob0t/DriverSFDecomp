@@ -222,12 +222,12 @@ typedef void  (__cdecl *FreeFn)(void *);
 extern void __cdecl Hermes_SetAllocators(AllocFn allocFn, ReallocFn reallocFn, FreeFn freeFn);
 extern void __cdecl Quazal_SetAllocators(AllocFn allocFn, ReallocFn reallocFn, FreeFn freeFn);
 
-extern void * __cdecl NetAlloc_HermesAlloc(size_t size);
-extern void * __cdecl NetAlloc_HermesRealloc(void *ptr, size_t size);
+extern void * __cdecl MspaceAlloc_HermesCallback(size_t size);
+extern void * __cdecl MspaceRealloc_HermesCallback(void *ptr, size_t size);
 extern void   __cdecl NetAlloc_HermesFree(void *ptr);
 
-extern void * __cdecl NetAlloc_QuazalAlloc(size_t size);
-extern void * __cdecl NetAlloc_QuazalRealloc(void *ptr, size_t size);
+extern void * __cdecl MspaceAlloc_QuazalCallback(size_t size);
+extern void * __cdecl MspaceRealloc_QuazalCallback(void *ptr, size_t size);
 extern void   __cdecl NetAlloc_QuazalFree(void *ptr);
 
 extern void * __cdecl QuazalSlot2_Alloc(size_t size);
@@ -308,19 +308,15 @@ public:
 // OnlineAccessManager & Supporting Interfaces/Services
 // =========================================================================
 
-class IPlatformUserListener {
-public:
-    virtual ~IPlatformUserListener() {}
-};
+#include "common/IActiveLifeBehaviour.h"
 
-class IOnlineErrorListener {
-public:
-    virtual ~IOnlineErrorListener() {}
-};
+#include "common/IPlatformUserListener.h"
 
-class IOnlinePassScreenListener {
+#include "network/IOnlineErrorListener.h"
+
+class IOnlinePassScreenListener : public IActiveLifeBehaviour {
 public:
-    virtual ~IOnlinePassScreenListener() {}
+    virtual void OnOnlinePassScreenEvent() = 0;
 };
 
 struct PlatformUserListenerPtr {
@@ -353,11 +349,7 @@ public:
     void StartLogin(int32_t arg);
 };
 
-class OnlinePassManager {
-public:
-    void CancelActiveCheck();
-    void InvokeCallbackActivated(void *callbackFn);
-};
+#include "network/OnlinePassManager.h"
 
 class OnlineErrorManager {
 public:
@@ -421,7 +413,7 @@ public:
 typedef void (__cdecl *OnlineAccessCallbackFn)(int32_t result, int32_t errorCode);
 
 extern void __cdecl OnlineAccessManager_OnConnectingOverlayCb();
-extern void __cdecl OnlineAccessManager_OnOnlinePassCheckCb();
+extern void __cdecl OnlineAccessManager_StoreOnlinePassCheckResult();
 extern void __cdecl OnlineAccessManager_BackgroundConnectCb1(int32_t result, int32_t errorCode); // 0x004A3E00
 extern void __cdecl OnlineAccessManager_BackgroundConnectCb2(int32_t result, int32_t errorCode); // 0x004A3E10
 
@@ -513,6 +505,10 @@ public:
 
     OnlineAccessManager();
     virtual ~OnlineAccessManager();
+    virtual bool OnError(int32_t errorCode) { return false; }
+    virtual bool OnPreDialog(int32_t errorCode) { return false; }
+    virtual void OnOnlinePassScreenEvent() {}
+    virtual void OnPlatformUserEvent(uint32_t p1, uint32_t p2, int32_t userId, uint32_t p4, uint32_t p5, bool isActiveUser) {}
 
     __declspec(noinline) bool RequiresPlatformSignIn(int32_t reqType);
     __declspec(noinline) bool RequiresFullOnlinePass(int32_t reqType);
@@ -527,7 +523,7 @@ public:
     __declspec(noinline) int32_t GetPrivilegeType(int32_t reqType);
     __declspec(noinline) int32_t GetConnectTimeoutSec(int32_t reqType);
 
-    void OnConnectingOverlayCb(int32_t eventCode);
+    void OnConnectingOverlayDialogEvent(int32_t eventCode);
 
     void SetUserConnectionState(int32_t userId, int32_t state);
     bool HasPendingRequestType(int32_t reqType);

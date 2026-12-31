@@ -15,8 +15,13 @@ struct VertexElementDesc {
     uint32_t stream_or_offset; // +0x0C
 };
 
+struct VertexElementDescSpan {
+    const VertexElementDesc *elements; // +0x00
+    uint32_t                 count;    // +0x04
+};
+
 struct D3D9VertexDeclaration {
-    void             *vftable;           // +0x000
+    virtual ~D3D9VertexDeclaration();    // +0x000 (vftable 0x00E9850C)
     VertexElementDesc element_descs[16]; // +0x004..+0x103
     uint32_t          element_count;     // +0x104
     uint32_t          vertex_stride;     // +0x108
@@ -24,6 +29,20 @@ struct D3D9VertexDeclaration {
 
     void GetElement(int32_t index, VertexElementDesc *out_desc) const;
     bool Equals(const D3D9VertexDeclaration *other) const;
+    D3D9VertexDeclaration *ScalarDeletingDtor(uint8_t flags);
+};
+
+struct VertexDeclarationCache {
+    D3D9VertexDeclaration *GetOrCreate(const VertexElementDescSpan *desc_list);
+};
+
+extern VertexDeclarationCache g_VertexDeclarationCache;
+
+struct Shader {
+    uint8_t                pad_000[0x198]; // +0x000..+0x197
+    D3D9VertexDeclaration *pVertexDecl;    // +0x198
+
+    void SetVertexDeclaration(const VertexElementDescSpan *desc_list);
 };
 
 struct EngineVertexElement {
@@ -98,7 +117,10 @@ void __cdecl DDS_GetD3DFormatInfo(D3DFormatInfo *out_info, const DdsSurfaceDesc 
 
 // Layout assertions
 DSF_LAYOUT_ASSERT(sizeof(VertexElementDesc) == 0x10, VertexElementDesc_size);
+DSF_LAYOUT_ASSERT(sizeof(VertexElementDescSpan) == 0x08, VertexElementDescSpan_size);
+DSF_LAYOUT_ASSERT(offsetof(VertexElementDescSpan, count) == 0x04, VertexElementDescSpan_count);
 DSF_LAYOUT_ASSERT(sizeof(D3D9VertexDeclaration) == 0x110, D3D9VertexDeclaration_size);
+DSF_LAYOUT_ASSERT(offsetof(Shader, pVertexDecl) == 0x198, Shader_pVertexDecl);
 DSF_LAYOUT_ASSERT(offsetof(D3D9VertexDeclaration, element_descs) == 0x04, D3D9VertexDeclaration_elements);
 DSF_LAYOUT_ASSERT(offsetof(D3D9VertexDeclaration, element_count) == 0x104, D3D9VertexDeclaration_count);
 DSF_LAYOUT_ASSERT(offsetof(D3D9VertexDeclaration, vertex_stride) == 0x108, D3D9VertexDeclaration_stride);

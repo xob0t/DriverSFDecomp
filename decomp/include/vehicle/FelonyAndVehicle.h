@@ -8,13 +8,14 @@
 
 #include "vehicle/VehicleTrailLeaves.h"
 
-struct EngineDirectory {
+class Engine {
+public:
     uint8_t              m_pad_00[0x308];
     VehicleTrailManager *m_vehicleTrailManager; // +0x308
 };
 
-extern EngineDirectory *g_Engine;
-extern EngineDirectory * __cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+extern Engine * __cdecl Engine_GetSingleton();
 extern float __cdecl GameVehicleResource_ComputeDisplayedSpeed(float speed);
 
 // VehicleTrailManager is defined canonically in vehicle/VehicleTrailLeaves.h
@@ -43,7 +44,7 @@ public:
 };
 
 #define DSF_FELONY_AND_VEHICLE_STATIC_ASSERT(cond, name) typedef char dsf_felony_and_vehicle_sa_##name[(cond) ? 1 : -1]
-DSF_FELONY_AND_VEHICLE_STATIC_ASSERT(offsetof(EngineDirectory, m_vehicleTrailManager) == 0x308, EngineDirectory_m_vehicleTrailManager);
+DSF_FELONY_AND_VEHICLE_STATIC_ASSERT(offsetof(Engine, m_vehicleTrailManager) == 0x308, EngineDirectory_m_vehicleTrailManager);
 #undef DSF_FELONY_AND_VEHICLE_STATIC_ASSERT
 
 #endif // DSF_DECOMP_FELONY_AND_VEHICLE_H

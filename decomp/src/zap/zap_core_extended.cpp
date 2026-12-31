@@ -118,7 +118,7 @@ void ZapAttackController::UpdateIdle() {
 }
 
 // FUNCTION: DRIVER 0x007B3F90
-void ZapAttackController::SetLocalAttackTargetAndBroadcast(GameVehicleHandle target, uint32_t state) {
+void ZapAttackController::SetLocalAttackTargetAndBroadcast(WeakHandle<GameVehicle> target, uint32_t state) {
     uint8_t localId = Engine::Get()->GetPlayerGamePlayManager()->m_localPlayerIds[0];
     if (localId != 0xFF) {
         if (m_attackerSlots[localId].m_target != target.ptr || m_attackerSlots[localId].m_state != state) {
@@ -139,7 +139,7 @@ void ZapAttackController::SetLocalAttackTargetAndBroadcast(GameVehicleHandle tar
 
 // FUNCTION: DRIVER 0x007B4650
 void ZapAttackController::CancelAndReset() {
-    SetLocalAttackTargetAndBroadcast(GameVehicleHandle(0), 0);
+    SetLocalAttackTargetAndBroadcast(WeakHandle<GameVehicle>(0), 0);
     SetMoodFocusOverride(0, true);
     lua_pushinteger(g_luaState, m_luaCallbackRefs[3]);
     lua_gettable(g_luaState, -10000);
@@ -412,8 +412,8 @@ bool PlayerZapState::StepRequestedLevelDown() {
     --m_requestedLevel;
     if (m_owner->m_settings.m_levels[m_requestedLevel.m_value].m_isLockedOrSkipped == 1) {
         ZapLevel cur = m_requestedLevel;
-        while (m_owner->m_settings.GetLevelPtr(cur.m_value)->m_isLockedOrSkipped == 1 &&
-               m_owner->m_settings.GetLevelPtr(cur.m_value)->m_canZoomIn == 1 &&
+        while (ZapSettings_GetLevelPtr(m_owner->m_settings, cur.m_value)->m_isLockedOrSkipped == 1 &&
+               ZapSettings_GetLevelPtr(m_owner->m_settings, cur.m_value)->m_canZoomIn == 1 &&
                ZapLevel::IsValidValue(cur.m_value)) {
             --cur;
         }
@@ -430,9 +430,11 @@ void PlayerZapState::SetCurrentLevel(ZapLevel level) {
     m_owner->GetCallbackMgr()->OnLeaveLevel(m_currentLevel);
     m_currentLevel = level;
     m_transitionProgress = 1.0f;
-    m_owner->GetCallbackMgr()->OnArriveLevel0(level, GameVehicleHandle(), false, false, false);
+    m_owner->GetCallbackMgr()->OnArriveLevel0(level, WeakHandle<GameVehicle>(), false, false, false);
     m_owner->m_visualController.OnLevelChanged_UpdateClipPlanes(m_currentLevel, m_requestedLevel);
 }
+
+inline PlayerZapState::~PlayerZapState() {}
 
 // FUNCTION: DRIVER 0x007BB850
 PlayerZapState *PlayerZapState::ScalarDeletingDtor(uint8_t flags) {
@@ -536,6 +538,8 @@ void ZapTimeController::Update() {
         SetTimeControlDisabled(1);
     }
 }
+
+inline ZapTimeController::~ZapTimeController() {}
 
 // FUNCTION: DRIVER 0x007BDB70
 ZapTimeController *ZapTimeController::ScalarDeletingDtor(uint8_t flags) {

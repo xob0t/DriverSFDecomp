@@ -33,7 +33,7 @@ class StdExtException;
 
 typedef void (__cdecl *StdRaiseHandlerFn)(const StdExtException &);
 extern StdRaiseHandlerFn g_StdRaiseHandler;
-extern void __cdecl Std_Throw(const StdExtException &ex);
+extern void __cdecl NullSub_Ret_0x00598590(const StdExtException &ex);
 
 class StdExtException {
 public:
@@ -51,16 +51,13 @@ public:
 // OnlineAccessManager
 // =========================================================================
 
-class IPlatformUserListener {
-public:
-    virtual ~IPlatformUserListener() {}
-};
+#include "common/IPlatformUserListener.h"
 
 #include "network/IOnlineErrorListener.h"
 
-class IOnlinePassScreenListener {
+class IOnlinePassScreenListener : public IActiveLifeBehaviour {
 public:
-    virtual ~IOnlinePassScreenListener() {}
+    virtual void OnOnlinePassScreenEvent() = 0;
 };
 
 class OnlineAccessManager
@@ -69,6 +66,10 @@ class OnlineAccessManager
     , public IOnlinePassScreenListener {
 public:
     virtual ~OnlineAccessManager();
+    virtual bool OnError(int32_t errorCode) { return false; }
+    virtual bool OnPreDialog(int32_t errorCode) { return false; }
+    virtual void OnOnlinePassScreenEvent() {}
+    virtual void OnPlatformUserEvent(uint32_t p1, uint32_t p2, int32_t userId, uint32_t p4, uint32_t p5, bool isActiveUser) {}
 
     bool HasPendingRequestType(int32_t reqType);
     OnlineAccessManager *ScalarDeletingDtor(uint8_t flags);
@@ -80,7 +81,7 @@ public:
 
 typedef void (__cdecl *CallbackInvokeThunkFn)(void *handle, int32_t arg);
 
-extern void __cdecl OnlineDialogCallbackHandle_InvokeThunk(void *handle, int32_t arg);
+extern void __cdecl OnlineDialogCallback_DispatchMemberEvent(void *handle, int32_t arg);
 
 #pragma pack(push, 4)
 struct CallbackHandle {

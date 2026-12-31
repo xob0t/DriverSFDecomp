@@ -163,7 +163,7 @@ int32_t __cdecl LuaWrap_TrafficSpooler_RequestTrafficVehicles(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x0066E8A0
-void TrafficSpoolerLuaModule::InitMetadata(lua_State *L) {
+void TrafficSpoolerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("TrafficSpooler");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = 0;
@@ -237,7 +237,7 @@ void VehicleLodSpoolerLuaModule::UnbindFromLua(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x0066EEF0
-void VehicleLodSpoolerLuaModule::InitMetadata(lua_State *L) {
+void VehicleLodSpoolerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("VehicleLodSpooler");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
@@ -551,7 +551,7 @@ RouteArrowsManagerLuaModule::~RouteArrowsManagerLuaModule() {
 }
 
 // FUNCTION: DRIVER 0x00673F20
-void RouteArrowsManagerLuaModule::InitMetadata(lua_State *L) {
+void RouteArrowsManagerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("RouteArrowsManager");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
@@ -613,7 +613,7 @@ void IntelligentCameraLuaModule::UnbindFromLua(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x00675100
-void IntelligentCameraLuaModule::InitMetadata(lua_State *L) {
+void IntelligentCameraLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("IntelligentCamera");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = 0;
@@ -687,7 +687,7 @@ void ChaseManagerLuaModule::UnbindFromLua(lua_State *L) {
 }
 
 // FUNCTION: DRIVER 0x00675590
-void ChaseManagerLuaModule::InitMetadata(lua_State *L) {
+void ChaseManagerLuaModuleBinding::InitMetadata(lua_State *L) {
     m_moduleName = ModuleNameBuf("ChaseManager");
     m_methodsTable = s_methodsReg;
     m_propertiesTable = g_LuaReflection_EmptyPropertyTable;
