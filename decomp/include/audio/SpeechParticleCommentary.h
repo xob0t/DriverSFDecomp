@@ -80,17 +80,7 @@ class ScheduledTask;
 
 #include "core/FrameScheduler.h"
 
-class SubtitleManager {
-public:
-    void Initialize();
-    void Shutdown();
-    void ClearCompletionCallback(SpeechChannel *channel);
-    void Update();
-    bool IsMovieTrackPlaying(uint32_t trackCrc32);
-    void StopTrack(uint32_t trackCrc32);
-    void SetPaused(bool paused);
-    void Render(void *renderCtx);
-};
+#include "audio/SubtitleManager.h"
 
 #include "fx/ParticleSystemManager.h"
 

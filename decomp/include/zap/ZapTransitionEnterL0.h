@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_ZAP_REM_B_H
 #define DSF_DECOMP_ZAP_REM_B_H
 
+#include "common/ClassFactoryHandle.h"
 #include "dsf_decomp.h"
 #include "ai/AIRoute.h"
 #include "common/DeletionListenerPtr.h"
@@ -124,7 +125,7 @@ extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, 
 extern bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, const char *funcName);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
 
-extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
@@ -141,8 +142,8 @@ struct Vec4Self : public Vec4f {
 
 template <typename T>
 inline T *ClassFactory_CreateTask(uint32_t classId) {
-    void *raw;
-    ClassFactory_MakeObject(&raw, classId);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(classId);
+    void *raw = factoryHandle.m_ptr;
     T *obj = static_cast<T *>(raw);
     ClassFactory_GetClassInfo(classId);
     return obj;
@@ -272,14 +273,14 @@ public:
     uint8_t                                   m_pad_000[0x138];
     AIManager                                *m_aiManager;                    // +0x138
     uint8_t                                   m_pad_13C[0x148];
-    SoundTransitionAmbienceService * volatile m_soundTransitionAmbience;      // +0x284
+    SoundTransitionAmbienceService * volatile m_soundTransitionAmbienceService;      // +0x284
     uint8_t                                   m_pad_288[0x0C0];
     CameraSystem * volatile                   m_cameraSystem;                 // +0x348
     CameraController                         *m_cameraController;             // +0x34C
     uint8_t                                   m_pad_350[0x2E0];
     OnlineSessionBaseManager                 *m_onlineSessionBaseManager;     // +0x630
     uint8_t                                   m_pad_634[0x024];
-    SNVMgr                                   *m_snvMgr;                       // +0x658
+    SNVMgr                                   *m_snvManager;                       // +0x658
     uint8_t                                   m_pad_65C[0x028];
     PlayerVehicleMgr * volatile               m_playerVehicleMgr;             // +0x684
 };
@@ -776,11 +777,11 @@ DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(ZapRayHitResult, m_hit) == 0x8, Za
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(OnlineSessionBaseManager, m_onlineSessionActive) == 0x3C, OnlineSessionBaseManager_m_onlineSessionActive);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(SNVEntry, m_modelId) == 0x10, SNVEntry_m_modelId);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_aiManager) == 0x138, EngineDirectory_m_aiManager);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_soundTransitionAmbience) == 0x284, EngineDirectory_m_soundTransitionAmbience);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_soundTransitionAmbienceService) == 0x284, EngineDirectory_m_soundTransitionAmbience);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, EngineDirectory_m_cameraSystem);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, EngineDirectory_m_cameraController);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseManager) == 0x630, EngineDirectory_m_onlineSessionBaseManager);
-DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_snvMgr) == 0x658, EngineDirectory_m_snvMgr);
+DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_snvManager) == 0x658, EngineDirectory_m_snvMgr);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, EngineDirectory_m_playerVehicleMgr);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(offsetof(ZapCallbackHelper, m_owner) == 0x4, ZapCallbackHelper_m_owner);
 DSF_ZAP_TRANS_ENTER_L0_STATIC_ASSERT(sizeof(ZapCamera) == 0x4FC, ZapCamera_size);

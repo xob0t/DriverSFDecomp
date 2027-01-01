@@ -468,6 +468,51 @@ void ProfileProgression::SetChallengeFlag(int id, unsigned bit, bool value) {
         entry->flags &= ~(1u << bit);
 }
 
+// FUNCTION: DRIVER 0x005080C0 SIZE 54
+ProfileProgressionEntry *ProfileProgression::GetMissionFlagSlot(int id) {
+    return FindOrClaimEntry(missions, id);
+}
+
+// FUNCTION: DRIVER 0x005084D0 SIZE 54
+ProfileProgressionEntry *ProfileProgression::GetCollectableFlagSlot(int id) {
+    return FindOrClaimEntry(collectables, id);
+}
+
+// FUNCTION: DRIVER 0x00508510 SIZE 67
+bool ProfileProgression::TestCollectableFlag(int id, unsigned bit) const {
+    const ProfileProgressionEntry *entry = FindProgressionEntry(collectables, id);
+    if (entry)
+        return (entry->flags & (1u << bit)) != 0;
+    return false;
+}
+
+// FUNCTION: DRIVER 0x00508150 SIZE 42
+void ProfileProgression::SetMissionFlag(int id, unsigned bit, bool value) {
+    ProfileProgressionEntry *entry = GetMissionFlagSlot(id);
+    if (value)
+        entry->flags |= 1u << bit;
+    else
+        entry->flags &= ~(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x00508560 SIZE 42
+void ProfileProgression::SetCollectableFlag(int id, unsigned bit, bool value) {
+    ProfileProgressionEntry *entry = GetCollectableFlagSlot(id);
+    if (value)
+        entry->flags |= 1u << bit;
+    else
+        entry->flags &= ~(1u << bit);
+}
+
+// FUNCTION: DRIVER 0x005082A0 SIZE 80
+void ProfileProgression::SetDareFlag(int id, unsigned bit, bool value) {
+    ProfileProgressionEntry *entry = FindOrClaimEntry(dares, id);
+    if (value)
+        entry->flags |= 1u << bit;
+    else
+        entry->flags &= ~(1u << bit);
+}
+
 // FUNCTION: DRIVER 0x00508180 SIZE 89
 int32_t ProfileProgression::CountMissionsWithFlagMask(uint32_t mask) const {
     int32_t total = 0;
@@ -479,3 +524,21 @@ int32_t ProfileProgression::CountMissionsWithFlagMask(uint32_t mask) const {
 }
 
 const char *g_ActionsCtrlFilename = "actions.ctrl"; // 0x00F04CF0
+
+// FUNCTION: DRIVER 0x008353A0
+const wchar_t *StringManager::LookupByStr(const char *str) {
+    int32_t id = 0;
+    if (ParseIdStr(str, &id) == 1) {
+        const uint8_t *result = NULL;
+        SlrrTable *table = &m_primary;
+        if (table->m_headerPtr && table->m_entriesPtr && table->m_stringDataPtr)
+            result = table->FindById(id);
+        if (result)
+            return reinterpret_cast<const wchar_t *>(result);
+        table = &m_secondary;
+        if (table->m_headerPtr && table->m_entriesPtr && table->m_stringDataPtr)
+            result = table->FindById(id);
+        return reinterpret_cast<const wchar_t *>(result);
+    }
+    return NULL;
+}

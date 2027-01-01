@@ -48,8 +48,8 @@ ObjectHandle<AtrdProvider> __cdecl AtrdProvider_Create() {
 // FUNCTION: DRIVER 0x00488EA0
 ObjectHandle<AsrdResourceWrapper> AsrdProvider::AcquireWrapper() {
     ShiftAsrdAtrdOwner *owner = Engine::GetSingleton()->m_shiftAsrdAtrdOwner;
-    AsrdResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x74);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x74);
+    AsrdResourceWrapper *wrapper = static_cast<AsrdResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<AsrdResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x74);
     owner->m_asrdWrappers.PushBack(handle.ptr);
@@ -64,8 +64,8 @@ void AsrdProvider::RemoveWrapper(ObjectHandle<AsrdResourceWrapper> *wrapper) {
 // FUNCTION: DRIVER 0x00488F20
 ObjectHandle<AtrdResourceWrapper> AtrdProvider::AcquireWrapper() {
     ShiftAsrdAtrdOwner *owner = Engine::GetSingleton()->m_shiftAsrdAtrdOwner;
-    AtrdResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x75);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x75);
+    AtrdResourceWrapper *wrapper = static_cast<AtrdResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<AtrdResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x75);
     owner->m_atrdWrappers.PushBack(handle.ptr);
@@ -294,8 +294,8 @@ AsyncFChunkLoader::AsyncFChunkLoader()
 
 // FUNCTION: DRIVER 0x0048B250
 ObjectHandle<ChunkBatchLoader> AsyncFChunkLoader::CreateRequest(FChunkRequestFlags flags) {
-    ChunkBatchLoader *req;
-    ClassFactory_MakeObject(&req, 0x80);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x80);
+    ChunkBatchLoader *req = static_cast<ChunkBatchLoader *>(factoryHandle.m_ptr);
     ObjectHandle<ChunkBatchLoader> handle(req);
     ClassFactory_GetClassInfo(0x80);
     handle.ptr->SetCompletionCallback(&m_chunkReader, flags.m_flags);
@@ -421,8 +421,8 @@ __declspec(noinline) void ResourceRegistry::DispatchAdd(ObjectHandle<IResourceWr
 
 // FUNCTION: DRIVER 0x0048B940
 ObjectHandle<JnrResourceWrapper> JnrProvider::AcquireWrapper() {
-    JnrResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x6F);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x6F);
+    JnrResourceWrapper *wrapper = static_cast<JnrResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<JnrResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x6F);
     m_wrappers.PushBack(handle.ptr);
@@ -468,8 +468,8 @@ void GepmProvider::DispatchRemove(ObjectHandle<GepmResourceWrapper> wrapper) {
 
 // FUNCTION: DRIVER 0x0048BB50
 ObjectHandle<GepmResourceWrapper> GepmProvider::AcquireWrapper() {
-    GepmResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x6E);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x6E);
+    GepmResourceWrapper *wrapper = static_cast<GepmResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<GepmResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x6E);
     m_wrappers.PushBack(handle.ptr);

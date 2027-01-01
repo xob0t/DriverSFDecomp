@@ -320,3 +320,40 @@ void ReplayDirectorTrack::SetRecordedCameraModeAtTime(float time, int32_t mode) 
     ReplayRecordedEntryList::Iterator it = FindRecordedEntryAtTime(time);
     if (it != m_recordedEntries.end()) it->m_camMode = mode;
 }
+
+#include "common/IoCodecLeaves.h"
+extern void __cdecl ByteSwap_StructByFormat(void *data, uint32_t count, const char *fmt, uint32_t repeat);
+
+// FUNCTION: DRIVER 0x0073D880
+void ReplayDirectorTrackMetadata::ByteSwap() {
+    m_recordedEntryCount = ByteSwap_U32(m_recordedEntryCount);
+    m_customShotCount = ByteSwap_U32(m_customShotCount);
+    ByteSwap_StructByFormat(m_customShots, 0, "tttvt ssbbbb", m_customShotCount);
+    ByteSwap_StructByFormat(m_recordedTimes50Hz, 0, "s", m_recordedEntryCount);
+}
+
+// FUNCTION: DRIVER 0x0073D8D0
+void ReplayDirectorTrack::SerializeToHeader(void *headerMeta, float baseTime) {
+    ReplayDirectorTrackMetadata *meta = static_cast<ReplayDirectorTrackMetadata *>(headerMeta);
+    SerializeRecordedEntries(meta, baseTime);
+    meta->m_customShotCount = SerializeCustomShots(meta->m_customShots, baseTime);
+}
+
+// FUNCTION: DRIVER 0x0073D9D0
+bool ReplayDirectorTrack::IsTimeEditable(float time) const {
+    ReplayRecordedEntryList::ConstIterator it = FindRecordedEntryAtTime(time);
+    if (it == m_recordedEntries.end()) return false;
+    return !IsRestrictedCamMode(it->m_camMode);
+}
+
+// FUNCTION: DRIVER 0x0073DA30
+bool ReplayDirectorTrack::HasShotAtTime(float time) const {
+    return FindShotAtTime(time) != m_customShots.end();
+}
+
+// FUNCTION: DRIVER 0x0073DE30
+bool ReplayDirectorTrack::CanInsertShotAtTime(float time) const {
+    if (m_customShots.m_count == 128u) return false;
+    if (HasShotAtTime(time)) return false;
+    return IsTimeEditable(time);
+}

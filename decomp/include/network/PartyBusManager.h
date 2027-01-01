@@ -96,6 +96,15 @@ public:
     bool8_t                    m_field15C6;                 // +0x15C6
     uint8_t                    m_pad_15C7;                  // +0x15C7
 
+    const char *GetPartyBusString(const char *key);
+    int GetSelectedCoopDifficulty();
+    void SetSelectedCoopDifficulty(int difficulty);
+    void SetSelectedLocation(int location);
+    int GetSelectedDuration();
+    void SetSelectedDuration(int duration);
+    void GetSplitScreenMissionResults(int mission, int *a, int *b, int *c);
+    bool8_t GetOptFaceOffEnabled() const;
+    void LaunchSplitScreenMenu();
     uint32_t GetUnlockedPlaylistCount();
     void SelectRandomUnlockedPlaylist();
     void OnDisconnectQuit();

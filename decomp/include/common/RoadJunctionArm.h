@@ -14,7 +14,7 @@ struct RoadJunctionArm {
     float signal_amber_duration;                // +0x24
     float signal_red_duration;                  // +0x28
     float signal_clearance_duration;            // +0x2C
-    uint8_t opaque_30[0x4];                     // +0x30
+    float signal_time_offset;                     // +0x30
     uint16_t packed_road_end_ref;               // +0x34
     uint8_t opaque_36[0xA];                     // +0x36
 
@@ -26,8 +26,10 @@ struct RoadJunctionArm {
     float Amber() const;
     float Red() const;
     float Clearance() const;
+    float GetSignalCycleTiming(float time, float *phase, float *cycle) const;
 };
 
+DSF_LAYOUT_ASSERT(offsetof(RoadJunctionArm, signal_time_offset) == 0x30, signal_time_offset);
 DSF_LAYOUT_ASSERT(offsetof(RoadJunctionArm, position) == 0x00, RoadJunctionArm_position);
 DSF_LAYOUT_ASSERT(offsetof(RoadJunctionArm, signal_green_duration) == 0x20, RoadJunctionArm_signal_green_duration);
 DSF_LAYOUT_ASSERT(offsetof(RoadJunctionArm, signal_amber_duration) == 0x24, RoadJunctionArm_signal_amber_duration);

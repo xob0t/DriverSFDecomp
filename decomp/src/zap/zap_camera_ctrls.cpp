@@ -189,3 +189,9 @@ void ZapCameraRollController::Init(PlayerZapController *owner) {
 void ZapRoadTracker::Init(PlayerZapController *owner) {
     m_owner = owner;
 }
+
+// FUNCTION: DRIVER 0x007B5340 SIZE 16
+void ZapComponentBase::SetEnabled(bool enabled) {
+    m_enabled = enabled;
+    m_tickCountdown = m_tickInterval;
+}

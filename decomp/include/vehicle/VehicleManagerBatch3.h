@@ -102,11 +102,7 @@ DSF_LAYOUT_ASSERT(offsetof(CarrierBlendController, m_blendTimer) == 0xA0, spike_
 // ============================================================================
 // VehicleDynamics & MutableVehicleDynamicsHandle
 // ============================================================================
-struct MutableVehicleDynamicsHandle {
-    VehicleDynamics *ptr;
-    MutableVehicleDynamicsHandle() : ptr(0) {}
-    MutableVehicleDynamicsHandle(VehicleDynamics *p) : ptr(p) {}
-};
+#include "vehicle/VehicleDynamicsHandle.h"
 
 DSF_LAYOUT_ASSERT(sizeof(MutableVehicleDynamicsHandle) == 4, spike_mvdh_size);
 
@@ -118,32 +114,7 @@ public:
 // ============================================================================
 // VehicleDynamicsSnapshot (matches CoreUtilsLeaves.h, sizeof == 0x84)
 // ============================================================================
-class VehicleDynamicsSnapshot {
-public:
-    Vec4f    m_position;         // +0x00
-    Mat34f   m_rotation3x4;      // +0x10
-    Vec4f    m_linearVelocity;   // +0x40
-    Vec4f    m_angularVelocity;  // +0x50
-    float    m_steerInput;       // +0x60
-    float    m_initialSpeed;     // +0x64
-    float    m_engineRpm;        // +0x68
-    float    m_smoothedLoad;     // +0x6C
-    int32_t  m_gearIndex;        // +0x70
-    float    m_throttleInput;    // +0x74
-    float    m_brakeInput;       // +0x78
-    bool8_t  m_handbrakeActive;  // +0x7C
-    bool8_t  m_boostStateActive; // +0x7D
-    bool8_t  m_hornSirenButton;  // +0x7E
-    uint8_t  m_pad_7F;           // +0x7F
-    uint32_t m_validMask;        // +0x80
-
-    VehicleDynamicsSnapshot();
-    void SetAngularVelocity(const Vec4f *angVel);
-};
-
-DSF_LAYOUT_ASSERT(sizeof(VehicleDynamicsSnapshot) == 0x84, spike_vds_size);
-DSF_LAYOUT_ASSERT(offsetof(VehicleDynamicsSnapshot, m_angularVelocity) == 0x50, spike_vds_angvel);
-DSF_LAYOUT_ASSERT(offsetof(VehicleDynamicsSnapshot, m_validMask) == 0x80, spike_vds_mask);
+#include "vehicle/VehicleDynamicsSnapshot.h"
 
 // ============================================================================
 // PhysicsVehicle (matches PhysicsVehicleCalls.h, sizeof == 0x1328)
@@ -268,6 +239,15 @@ public:
     void RefreshAmbientTrafficEffectSet(AmbientTrafficSetAdapterBase *adapter);
     void DestroyVehicleInternal(GameVehicle **vehiclePtr);
 
+    void AddCustomVehicleSimAnchor(
+        PodVehicleHandle vehicle,
+        int32_t priorityTier,
+        float innerRadius,
+        float outerRadius,
+        float priorityWeight,
+        float secondaryPriority,
+        int32_t roleMode,
+        bool8_t isEnabled);
     void AddDefaultVehicleSimAnchor(PodVehicleHandle vehicle, int32_t priorityTier);
     void DispatchDynamicVehicleAsyncUpdate();
     void FinishDynamicVehicleAsyncUpdate();

@@ -64,6 +64,7 @@ public:
     int32_t GetInterceptingTrailCount(GameVehicle *veh) const;
     void SetInterceptedTrailsColor(GameVehicle *veh, const Vec4f *rgba);
     bool8_t IsSlotActive(int8_t slotIdx) const;
+    void SnapSlotTransform(int8_t slotIdx, const Mat44f *worldMatrix);
     bool IsInterceptingSlot(int8_t slotIdx) const;
     uint32_t GetSlotOwner(int8_t slotIdx) const;
     Vec4f *GetSlotColorPtr(int8_t slotIdx);

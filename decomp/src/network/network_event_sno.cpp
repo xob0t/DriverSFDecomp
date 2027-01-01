@@ -660,3 +660,27 @@ void NetZMessageChannelDO::SetPeerMetrics(int32_t first, int32_t second) {
     clockSyncField0 = first;
     clockSyncField1 = second;
 }
+
+// FUNCTION: DRIVER 0x004EE420
+void NetworkClock::ApplyFrameOverrunSlew(const float *overrun) {
+    if (m_syncMode == 1) {
+        m_pendingSlew += *overrun;
+        if (!g_Engine) g_Engine = Engine_GetSingleton();
+        if (g_Engine->performance_manager->GetFrameRate() > 30.0f)
+            m_maxSlew = m_pendingSlew * 0.5f;
+        else
+            m_maxSlew = m_pendingSlew * 0.25f;
+    }
+}
+
+// FUNCTION: DRIVER 0x004EE5E0
+void NetworkClock::OnFrameOverrunCallback(const float *overrun) {
+    if (m_syncMode == 1) {
+        m_pendingSlew += *overrun;
+        if (!g_Engine) g_Engine = Engine_GetSingleton();
+        if (g_Engine->performance_manager->GetFrameRate() > 30.0f)
+            m_maxSlew = m_pendingSlew * 0.5f;
+        else
+            m_maxSlew = m_pendingSlew * 0.25f;
+    }
+}

@@ -4,6 +4,7 @@
 #include "common/dsf_base.h"
 
 class Camera;
+class SceneRenderCamera;
 struct ViewportPassCallback;
 
 struct RenderViewportContext {
@@ -15,9 +16,12 @@ struct RenderViewport {
     void **m_vtable;
     ViewportPassCallback *m_renderCallback;
     RenderViewportContext *context;
-    uint8_t pad0C[0x118];
+    uint8_t pad0C[0x114];
+    SceneRenderCamera *active;
     Camera *external_camera;
 
+    void SetScaleNearByFov(bool value);
+    void ProjectWorldToScreenUV(Vec4f *out, Vec4f position);
     void SetExternalCamera(Camera *camera);
     Camera **GetExternalCamera(Camera **out) const;
     int32_t GetRegistrySlot() const;
@@ -31,6 +35,7 @@ struct RenderViewport {
 #endif
 #include <stddef.h>
 DSF_LAYOUT_ASSERT(offsetof(RenderViewportContext, registrySlot) == 0x44, RenderViewportContext_slot);
+DSF_LAYOUT_ASSERT(offsetof(RenderViewport, active) == 0x120, RenderViewport_active);
 DSF_LAYOUT_ASSERT(offsetof(RenderViewport, external_camera) == 0x124, RenderViewport_ext_cam);
 DSF_LAYOUT_ASSERT(sizeof(RenderViewport) == 0x128, RenderViewport_size);
 

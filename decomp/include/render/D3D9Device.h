@@ -3,6 +3,7 @@
 
 #include "common/dsf_base.h"
 #include "render/D3D9StateCaches.h"
+#include "render/D3D9Interfaces.h"
 #include <stddef.h>
 
 #ifndef DSF_LAYOUT_ASSERT
@@ -29,7 +30,11 @@ struct DisplaySettings {
 };
 
 struct IDirect3DDevice9Vtbl {
-    void *slots_00_86[87]; // +0x000..+0x15B
+    void *slots_00_02[3];
+    int32_t (__stdcall *TestCooperativeLevel)(void *device);
+    void *slots_04_64[61];
+    int32_t (__stdcall *SetTexture)(void *device, uint32_t stage, void *texture);
+    void *slots_66_86[21];
     int32_t (__stdcall *SetVertexDeclaration)(void *device, void *decl); // +0x15C
 };
 
@@ -49,9 +54,11 @@ struct VertexElementDesc {
 };
 
 struct D3D9Device {
-    void                 *d3d9;                         // +0x000
+    IDirect3D9Stub       *d3d9;                         // +0x000
     IDirect3DDevice9Stub *device;                       // +0x004
-    uint8_t               pad_008[0x18];                // +0x008..+0x01F
+    uint32_t              pad_008;
+    uint32_t              device_type;
+    uint8_t               pad_010[0x10];                // +0x010..+0x01F
     uint32_t              present_multisample_type;     // +0x020
     uint32_t              present_multisample_quality;  // +0x024
     uint8_t               pad_028[0x160];               // +0x028..+0x187
@@ -68,10 +75,20 @@ struct D3D9Device {
     uint8_t               needs_device_reset;           // +0x969
     uint8_t               pad_96a[4];
     uint8_t               screenshot_pending;           // +0x96E
-    uint8_t               pad_96f[0x217D];
+    uint8_t               pad_96f[0x105];
+    IDirect3DQuery9Stub  *occlusion_queries[2047];
+    uint32_t              occlusion_query_count;
+    int32_t               active_occlusion_query_index;
+    uint8_t               pad_2a78[0x74];
     uint8_t              *parent_arena_cursor;          // +0x2AEC
     uint32_t              parent_arena_remaining;       // +0x2AF0
 
+    void ReleaseDirect3D();
+    int32_t GetDirect3D(void **out_d3d9);
+    bool IsDeviceLost();
+    int32_t GetDeviceType(uint32_t *out_device_type);
+    void BeginOcclusionQuery(int32_t query_index, int32_t query_type);
+    void BindVertexTexture(uint32_t stage, D3DTextureWrapper **tex_handle);
     bool CanTakeScreenshot() const;
     void     GetDisplaySettings(DisplaySettings *out_settings);
     uint32_t ApplyDisplaySettings(const DisplaySettings *new_settings);
@@ -99,6 +116,9 @@ struct D3D9Device {
     uint8_t  GetVertexDeclType(const VertexElementDesc *element_desc) const;
 };
 
+DSF_LAYOUT_ASSERT(offsetof(D3D9Device, device_type) == 0x00C, D3D9Device_device_type);
+DSF_LAYOUT_ASSERT(offsetof(D3D9Device, occlusion_queries) == 0xA74, D3D9Device_queries);
+DSF_LAYOUT_ASSERT(offsetof(D3D9Device, active_occlusion_query_index) == 0x2A74, D3D9Device_active_query);
 DSF_LAYOUT_ASSERT(sizeof(DisplaySettings) == 0x30, D3D9DeviceH_DisplaySettings_size);
 DSF_LAYOUT_ASSERT(offsetof(DisplaySettings, width) == 0x00, D3D9DeviceH_DisplaySettings_width);
 DSF_LAYOUT_ASSERT(offsetof(DisplaySettings, height) == 0x04, D3D9DeviceH_DisplaySettings_height);

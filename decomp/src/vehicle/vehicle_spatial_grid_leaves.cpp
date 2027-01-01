@@ -581,3 +581,8 @@ TrackedVehiclePool64 *TrackedNearbyVehicleSet::MarkDirtyAndGetList() {
     m_needsRefresh = 1;
     return &m_vehicles;
 }
+
+// FUNCTION: DRIVER 0x0089AE60
+void VehicleDeformablePart::RaiseDamageStage(int32_t stage) {
+    if (stage >= m_damageStage) m_damageStage = static_cast<uint8_t>(stage);
+}

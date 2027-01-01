@@ -22,6 +22,13 @@ struct ListenerRange {
     ListenerMapLink *last;
 };
 
+struct ListenerMapConstIter {
+    const ListenerMapLink *node;
+    ListenerMapConstIter(const ListenerMapLink *n) : node(n) {}
+    bool operator!=(const ListenerMapConstIter &rhs) const { return node != rhs.node; }
+    const ListenerMapNode *operator->() const { return static_cast<const ListenerMapNode *>(node); }
+};
+
 class VehicleDeletionCallbackMap {
 public:
     ListenerMapNode *freeHead;       // +0x0000
@@ -35,6 +42,21 @@ public:
 
     __declspec(noinline) ListenerRange *EqualRange(ListenerRange *range, GameVehicle *const *key) const;
     __declspec(noinline) bool HasListeners(GameVehicle *vehicle) const;
+    void RemoveMatching(GameVehicle *vehicle, const VehicleDeletionCallbackNode *keyNode);
+    __forceinline ListenerMapConstIter End() const {
+        return ListenerMapConstIter(&sentinel);
+    }
+
+    __forceinline ListenerMapConstIter Find(GameVehicle *const &vehicle) const {
+        ListenerRange range;
+        EqualRange(&range, &vehicle);
+        if (range.first != range.last) {
+            return ListenerMapConstIter(range.first);
+        }
+        return End();
+    }
+
+    int32_t CountForVehicle(GameVehicle *vehicle) const;
     void InitPool();
     void DispatchAndClear(GameVehicle *vehicle);
 };

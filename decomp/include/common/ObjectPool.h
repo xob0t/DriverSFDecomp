@@ -42,34 +42,19 @@ DSF_LAYOUT_ASSERT(sizeof(ObjectPoolSlot) == 0x18, pool_slot_size);
 #undef DSF_LOCAL_OBJPOOL_ASSERT
 #endif
 
-struct SingletonDestructorNode {
-    void (*m_fn)();
-    SingletonDestructorNode *m_next;
-};
-
-#ifndef DSF_LAYOUT_ASSERT
-#define DSF_LAYOUT_ASSERT(condition, name) typedef char dsf_layout_assert_##name[(condition) ? 1 : -1]
-#define DSF_LOCAL_SDN_ASSERT
-#endif
-DSF_LAYOUT_ASSERT(offsetof(SingletonDestructorNode, m_fn) == 0x00, dtor_node_fn);
-DSF_LAYOUT_ASSERT(offsetof(SingletonDestructorNode, m_next) == 0x04, dtor_node_next);
-DSF_LAYOUT_ASSERT(sizeof(SingletonDestructorNode) == 0x08, dtor_node_size);
-#ifdef DSF_LOCAL_SDN_ASSERT
-#undef DSF_LAYOUT_ASSERT
-#undef DSF_LOCAL_SDN_ASSERT
-#endif
+#include "common/SingletonRegistry.h"
 
 extern SingletonDestructorNode g_ObjectPoolTableTeardownNode;
 extern ObjectPoolSlot          g_ObjectPoolTable_Storage[91];
 extern ObjectPoolSlot         *g_ObjectPoolTable;
 
-extern void __cdecl SingletonRegistry_RunDestructors();
 extern void __cdecl ObjectPoolTable_Teardown();
 
 ObjectPoolSlot * __cdecl ObjectPoolTable_Create();
 void * __cdecl ObjectPool_Alloc(int32_t poolId);
 void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 void __cdecl ObjectPool_Destroy(int32_t poolId);
+uint32_t __cdecl ObjectPool_GetFreeCount(int32_t poolId);
 uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 ClassFactoryHandle __cdecl ClassFactory_CreateService(uint32_t classId);
 

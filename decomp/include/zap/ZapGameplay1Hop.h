@@ -150,6 +150,7 @@ public:
     void Clear();
     void Init();
     bool HasPlayer(uint32_t id);
+    RaceCheckpointList *GetCheckpointList();
     ~OnlineRaceManager();
     void RemovePlayer(uint32_t id);
 };

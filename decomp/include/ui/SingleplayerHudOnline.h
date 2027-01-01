@@ -57,7 +57,7 @@ class OverlayMenuController;
 class OnlineMenuController;
 
 extern Engine *g_Engine;
-struct lua_State;
+#include "lua/LuaCallbacks.h"
 extern lua_State *g_lua_State;
 extern const char *g_VoiceChatVarPrefix;
 
@@ -66,7 +66,6 @@ extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern void __cdecl GameAllocator_Free(void *ptr);
 extern int __cdecl Game_Snprintf(char *buf, size_t count, const char *fmt, ...);
 extern const char * __cdecl ActiveLifeBT_FormatNodeName(const char *fmt, ...);
-extern void __cdecl LuaCallback_ReleaseRef(void *L, int32_t ref);
 extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);
 extern OnlineSessionService * __cdecl mg_OrbitClient_GetSingleton();
@@ -335,14 +334,7 @@ public:
 
 class MenuScreenDescriptor;
 
-class MenuScreenListProvider {
-public:
-    virtual void VSlot00();                   // +0x00
-    virtual void VSlot01();                   // +0x04
-    virtual void Release();                   // +0x08 (slot 2)
-    virtual void VSlot03();                   // +0x0C (slot 3)
-    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
-};
+#include "ui/MenuScreenListProvider.h"
 
 class MenuDescriptor : public MenuScreenListProvider {
 public:
@@ -769,7 +761,8 @@ public:
     uint8_t _pad_1A[6];    // +0x1A
 
     __declspec(noinline) LoadingHintScreenBase(MenuController *ctrl, const char *pageName);
-    virtual void OnEvent2(uint32_t argA, uint32_t argB) {}
+    virtual void OnEvent2(uint32_t argA, uint32_t argB);
+    void RequestHint();
     virtual void VSlot06() {}
     virtual void Update() {}
 }; // sizeof = 0x20

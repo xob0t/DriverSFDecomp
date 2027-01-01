@@ -23,6 +23,8 @@ enum {
 
     LUA_TNIL          = 0,
     LUA_TBOOLEAN      = 1,
+    LUA_TNUMBER       = 3,
+    LUA_TSTRING       = 4,
     LUA_TTABLE        = 5,
     LUA_TFUNCTION     = 6
 };
@@ -50,10 +52,7 @@ public:
     int32_t GetActiveViewportIndexClamped();
 };
 
-class FilesystemIOService {
-public:
-    bool ResolvePath(const char *virtualPath, uint32_t modeFlags, char *outPath);
-};
+#include "core/FileLayerIO.h"
 
 class ScriptLoaderService {
 public:
@@ -148,6 +147,8 @@ extern "C" {
     void __cdecl lua_pushvalue(lua_State *L, int idx);
     void __cdecl lua_remove(lua_State *L, int idx);
     void __cdecl lua_replace(lua_State *L, int idx);
+    int __cdecl lua_gettop(lua_State *L);
+    int __cdecl lua_tointeger(lua_State *L, int idx);
     int __cdecl lua_type(lua_State *L, int idx);
     int __cdecl lua_isnumber(lua_State *L, int idx);
     int __cdecl lua_isstring(lua_State *L, int idx);

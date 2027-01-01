@@ -74,8 +74,10 @@ struct CommentaryIntrusiveLink {
 
 class CommentaryInterfaceBase {
 public:
-    virtual ~CommentaryInterfaceBase() {}
+    virtual ~CommentaryInterfaceBase() = 0;
 };
+
+inline CommentaryInterfaceBase::~CommentaryInterfaceBase() {}
 
 class __declspec(novtable) CommentaryTaskBase : public CommentaryInterfaceBase {
 public:
@@ -314,7 +316,11 @@ public:
     CommentaryManager();
     virtual ~CommentaryManager();
 
+    void ForceEventChange();
+    void SetLIABDebugCharacter(const char *charName, bool8_t enable);
+    void Init();
     void PruneEventQueue();
+    void ZapBackBegin();
     __declspec(noinline) void FlushEvents();
     void ExpireNonCriticalQueueEntries();
     void StartMission();

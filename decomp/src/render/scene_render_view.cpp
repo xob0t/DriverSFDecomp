@@ -1,7 +1,7 @@
 #include "render/SceneRenderView.h"
 
 // ============================================================================
-// SceneRenderCameraView & SceneRenderCamera (10/11 EXACT MATCH; 0x006C0C80 in wip.cpp)
+// SceneRenderCameraView and SceneRenderCamera
 // ============================================================================
 
 // FUNCTION: DRIVER 0x006C0490
@@ -25,6 +25,11 @@ SceneRenderCameraView *SceneRenderCameraView::ScalarDeletingDtor(uint32_t flags)
         operator delete(this);
     }
     return this;
+}
+
+// FUNCTION: DRIVER 0x006C08D0 SIZE 7
+const Mat44f &SceneRenderCamera::GetRenderWorldMatrix() const {
+    return m_worldMatrix;
 }
 
 // FUNCTION: DRIVER 0x006C0950
@@ -327,7 +332,7 @@ void CityRenderView::DestroyEnvironmentLighting() {
 // FUNCTION: DRIVER 0x006C2C90
 EnvironmentLightingPtr CityRenderView::CreateEnvironmentLighting() {
     m_environmentLighting = new EnvironmentLightingState();
-    m_environmentLighting->ResetDefaults();
+    m_environmentLighting->ResetThunk();
     return EnvironmentLightingPtr(m_environmentLighting);
 }
 
@@ -343,16 +348,20 @@ void CityRenderView::Initialize(int32_t viewportIndex) {
     if (m_lodThresholdTable == 0) {
         m_lodThresholdTable = new LodThresholdTable();
     }
-    void *obj;
-    ClassFactory_MakeObject(&obj, 0x95);
-    SceneViewportLayer *layer = static_cast<SceneViewportLayer *>(obj);
-    ClassFactory_GetClassInfo(0x95);
-    m_viewportLayer = layer;
-    layer->Initialize(this);
-    ClassFactory_MakeObject(&obj, 0x96);
-    AuxLayer0x96 *aux = static_cast<AuxLayer0x96 *>(obj);
-    ClassFactory_GetClassInfo(0x96);
-    m_auxLayer0x96 = aux;
+    {
+        ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x95);
+        void *obj = static_cast<void *>(factoryHandle.m_ptr);
+        SceneViewportLayer *layer = static_cast<SceneViewportLayer *>(obj);
+        ClassFactory_GetClassInfo(0x95);
+        m_viewportLayer = layer;
+        layer->Initialize(this);
+    }
+    {
+        ClassFactoryHandle factoryHandle2 = ClassFactory_MakeObject(0x96);
+        AuxLayer0x96 *aux = static_cast<AuxLayer0x96 *>(factoryHandle2.m_ptr);
+        ClassFactory_GetClassInfo(0x96);
+        m_auxLayer0x96 = aux;
+    }
 }
 
 // FUNCTION: DRIVER 0x006C2D90

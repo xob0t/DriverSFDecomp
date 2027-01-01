@@ -55,6 +55,12 @@ public:
     bool TestMissionFlag(int id, unsigned bit) const;
     bool TestDareFlag(int id, unsigned bit) const;
     bool TestChallengeFlag(int id, unsigned bit) const;
+    bool TestCollectableFlag(int id, unsigned bit) const;
+    __declspec(noinline) ProfileProgressionEntry *GetMissionFlagSlot(int id);
+    __declspec(noinline) ProfileProgressionEntry *GetCollectableFlagSlot(int id);
+    void SetMissionFlag(int id, unsigned bit, bool value);
+    void SetDareFlag(int id, unsigned bit, bool value);
+    void SetCollectableFlag(int id, unsigned bit, bool value);
     void SetGarageFlag(int id, unsigned bit, bool value);
     void SetChallengeFlag(int id, unsigned bit, bool value);
     void ResetStoryMode();

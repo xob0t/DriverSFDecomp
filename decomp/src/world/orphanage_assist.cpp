@@ -595,3 +595,65 @@ const AssistSettings *AssistManager::GetSettings() const {
 AssistSettings *AssistManager::ChangeSettings() {
     return &m_settings;
 }
+
+// FUNCTION: DRIVER 0x0047FF10 SIZE 0x23
+bool OnlineOrphanage::IsVehicleWrecked(GameVehicle *veh) {
+    OnlineOrphanEntry *entry = FindEntryByVehicle(veh);
+    return entry != 0 && entry->m_state == 6;
+}
+
+// FUNCTION: DRIVER 0x0047FFC0 SIZE 0x2B
+OnlineOrphanEntry *OnlineOrphanage::FindEntryByVehicle(GameVehicle *veh) {
+    IntrusiveNode<OnlineOrphanEntry> *it = m_orphanPool.m_sentinel.next;
+    IntrusiveNode<OnlineOrphanEntry> *end = m_orphanPool.End();
+    while (it != end) {
+        if (it->value.m_vehicle == veh) return &it->value;
+        it = it->next;
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00482280 SIZE 0xAC
+void OnlineOrphanage::OnVehicleSlotIdChanged(int32_t idA, int32_t idB) {
+    if (idA == -1 || idB == -1) return;
+    IntrusiveNode<OnlineOrphanEntry> *end = m_orphanPool.End();
+    for (IntrusiveNode<OnlineOrphanEntry> *it = m_orphanPool.m_sentinel.next; it != end; it = it->next) {
+        OnlineOrphanEntry *entry = &it->value;
+        if (entry->m_snv != 0) {
+            TrafficVehicleId slot = entry->m_snv->m_trafficIds;
+            if (slot.lane_track_id == idA && slot.vehicle_index == idB) {
+                entry->m_vehicle->SetLights(3, 0x10, false);
+                entry->m_vehicle->SetLights(3, 8, false);
+                DetachAIAndReleaseSlot(entry);
+                m_orphanPool.UnlinkAndFree(it);
+                return;
+            }
+        }
+    }
+}
+
+// FUNCTION: DRIVER 0x00482000 SIZE 0x81
+void OnlineOrphanage::ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {
+    IntrusiveNode<OnlineOrphanEntry> *end = m_orphanPool.End();
+    IntrusiveNode<OnlineOrphanEntry> *it = m_orphanPool.m_sentinel.next;
+    while (it != end) {
+        OnlineOrphanEntry *entry = &it->value;
+        if ((entry->m_splineInfo.m_slotReservation != 0 && entry->m_splineInfo.m_slotReservation == slotId) ||
+            (entry->m_splineInfo.m_slotReservation == 0 &&
+             entry->m_splineInfo.m_laneTrackId != -1 &&
+             entry->m_splineInfo.m_trafficVehicleIdx != -1 &&
+             entry->m_splineInfo.m_laneTrackId == keyA &&
+             entry->m_splineInfo.m_trafficVehicleIdx == keyB)) {
+            entry->m_splineInfo.m_slotReservation = 0;
+            entry->m_splineInfo.m_laneTrackId = -1;
+            entry->m_splineInfo.m_trafficVehicleIdx = -1;
+            if (entry->m_splineInfo.m_splineTarget != 0) {
+                entry->m_state = 1;
+                memset(&entry->m_splineInfo.m_splineTarget, 0, sizeof(entry->m_splineInfo.m_splineTarget));
+                DetachAIAndReleaseSlot(entry);
+            }
+            break;
+        }
+        it = it->next;
+    }
+}

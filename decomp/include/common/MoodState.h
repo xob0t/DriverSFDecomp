@@ -25,7 +25,8 @@ struct MoodState {
     float         group_weights[14];   // +0x210
     float         discrete_threshold;  // +0x248
 
-    MoodState();
+    __declspec(noinline) MoodState();
+    void ResetDefaults();
     MoodState(const MoodState &rhs);
 
     void ZeroAll();

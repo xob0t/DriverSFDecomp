@@ -84,6 +84,7 @@ struct ProfileTaskSlot {
 
 class ProfileTaskManager {
 public:
+    void ShutdownAndCancelAll();
     uint8_t         m_pad_000[0x50C]; // +0x000..+0x50B
     ProfileTaskSlot m_taskSlots[5];   // +0x50C..+0x803
 

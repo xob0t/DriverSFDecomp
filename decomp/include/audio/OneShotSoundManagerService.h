@@ -10,6 +10,7 @@ struct Vec4f;
 class OneShotSoundManager {
 public:
     void **m_vftable; // +0x00
+    uint32_t PlayByEventId(uint32_t eventId, int32_t playerIndex, bool8_t preventDuplicate);
     void Stop(uint32_t playingId);
     void PostStopEvent(uint32_t handle, uint32_t eventHash);
     bool IsPlaying(uint32_t handle);

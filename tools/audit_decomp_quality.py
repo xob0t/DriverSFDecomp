@@ -19,11 +19,11 @@ INDEX = Path(__file__).resolve().parents[1] / "work" / "aot" / "index.json"
 PROOF = Path("builds/size-boundaries.json")
 REMOTE = Path("tools/audit_size_boundaries.py")
 PROBE_WINDOW = 4096  # audit_size_boundaries.WINDOW, separately for each destination
-# The walker verified all 1,012 pc-1.04 rows on dsf-build against the AOT index
-# (pass 512). Bind that verification to BOTH files for offline validation.
+# The walker verified all 1,408 pc-1.04 rows on dsf-build against the AOT index
+# (pass 534). Bind that verification to BOTH files for offline validation.
 REVALIDATED_SNAPSHOT = (
     "cc926f831395b5069d63631a60f1334f4c44c14582c7e1c78cdc5e173e3167d1",
-    "47acef605cf63b03f2712d4307cd4dd621e330985c5a319e7469193c0bf8da3d",
+    "bbfa967dc5ac141e47bdf9bfa70b38178a4d636607ca2d8ce7f624ba170b1d00",
 )
 LOG = "docs/REMATCH.md"
 ANNOTATION = re.compile(r"//\s*FUNCTION:\s*DRIVER\s+(0x[\da-f]{8})(?:\s+SIZE\s+(0x[\da-f]+|\d+))?\s*$",

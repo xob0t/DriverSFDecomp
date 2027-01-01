@@ -28,6 +28,10 @@ struct JumpOverScoring {
     uint8_t opaque_169[0x3];                    // +0x169
     int32_t jumped_car_cooldown_ticks;          // +0x16C
 
+    __declspec(noinline) void OnProbeHitVehicle(GameVehicle *vehicle);
+    ~JumpOverScoring();
+    __declspec(noinline) void Reset();
+    void AttachVehicle(GameVehicle *vehicle);
     __declspec(noinline) float GetWidth() const;
     __declspec(noinline) void SetWidth(float value);
     __declspec(noinline) float GetTwoWheelWidth() const;
@@ -62,14 +66,21 @@ struct JumpScoring {
     float current_distance;                     // +0x0C
     float dare_accumulated_distance;            // +0x10
     dsf_vec4f jump_start_pos;                   // +0x14
-    float distance_callbacks[15];               // +0x24
-    int32_t distance_callback_count;            // +0x60
+    ScoringDistanceCallbacks distance_callbacks; // +0x24
     int32_t primary_tag_handle;                 // +0x64
     int32_t bonus_tag_handle;                   // +0x68
     int32_t willpower_bonus;                    // +0x6C
     void *mmdk_mission_panel_2_bar;             // +0x70
     void *mmdk_score_feedback_stunt_global;     // +0x74
 
+    void NotifyAirTimeStart(int32_t localPlayerId);
+    void NotifyAirTimeEnd(int32_t localPlayerId);
+    void NotifyAirTimeDistanceCallback(int32_t localPlayerId);
+    void FinalizeAndAward(int32_t localPlayerId);
+    void OnZapOut(int32_t localPlayerId);
+    void CancelIfNotified(int32_t localPlayerId);
+    void CancelActive(int32_t localPlayerId);
+    void AddJumpScoringCallback(float thresholdDistance);
     void ResetActive();
     void Shutdown();
     void SetDare(bool8_t enabled, float distance, bool8_t reset);
@@ -87,7 +98,7 @@ DSF_LAYOUT_ASSERT(offsetof(JumpScoring, current_distance) == 0x0C, JumpScoring_c
 DSF_LAYOUT_ASSERT(offsetof(JumpScoring, dare_accumulated_distance) == 0x10, JumpScoring_dare_accumulated_distance);
 DSF_LAYOUT_ASSERT(offsetof(JumpScoring, jump_start_pos) == 0x14, JumpScoring_jump_start_pos);
 DSF_LAYOUT_ASSERT(offsetof(JumpScoring, distance_callbacks) == 0x24, JumpScoring_distance_callbacks);
-DSF_LAYOUT_ASSERT(offsetof(JumpScoring, distance_callback_count) == 0x60, JumpScoring_distance_callback_count);
+DSF_LAYOUT_ASSERT(offsetof(JumpScoring, distance_callbacks) + offsetof(ScoringDistanceCallbacks, count) == 0x60, JumpScoring_distance_callback_count);
 DSF_LAYOUT_ASSERT(offsetof(JumpScoring, primary_tag_handle) == 0x64, JumpScoring_primary_tag_handle);
 DSF_LAYOUT_ASSERT(offsetof(JumpScoring, bonus_tag_handle) == 0x68, JumpScoring_bonus_tag_handle);
 DSF_LAYOUT_ASSERT(offsetof(JumpScoring, willpower_bonus) == 0x6C, JumpScoring_willpower_bonus);
@@ -109,6 +120,10 @@ public:
     bool8_t enabled;                            // +0x63B
     GameVehicle *player_vehicles[2];            // +0x63C
 
+    void OnUnderCarProbeHit(GameVehicle *vehicle, int32_t player);
+    void SetBurnOutCheckEnabled(int32_t player, bool8_t enabled);
+    __declspec(noinline) void DetachPlayerVehicle(int32_t localPlayerId);
+    void AttachPlayerVehicle(GameVehicle *vehicle, int32_t localPlayerId);
     void OnUnderTrailerState(bool isUnder, uint32_t param2, VehicleHandle tractor, int32_t param4);
     float GetWidth(int player);
     void SetWidth(float value, int player);
@@ -151,8 +166,18 @@ extern float g_JumpOffMinRelativeSpeed;
 
 struct TrafficOvertakingScoring {
     void *vftable;
-    uint8_t m_pad004[0x660];
+    int32_t update_tick_countdown[2];
+    float max_distance_to_trigger;
+    float min_distance_to_reset;
+    float min_speed_for_oncoming_trigger;
+    float trigger_offset_multiplier;
+    bool8_t flash_graphics_on;
+    bool8_t enabled;
+    uint8_t m_pad01E[0x646];
     GameVehicle *player_vehicles[2];
+
+    void ClearPlayer(int32_t localPlayerId);
+    void SetEnabled(bool8_t value);
 
     void SetPlayerVehicle(int32_t index, GameVehicle *vehicle);
 };
@@ -177,6 +202,12 @@ struct ScorePromptManager {
 DSF_LAYOUT_ASSERT(sizeof(ScorePromptManager::ListNode) == 8, score_prompt_links);
 DSF_LAYOUT_ASSERT(sizeof(ScorePromptManager::Slot) == 12, score_prompt_stride);
 DSF_LAYOUT_ASSERT(sizeof(ScorePromptManager::FixedPoolHeader) == 12, score_prompt_header);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, max_distance_to_trigger) == 0x0C, overtaking_max_distance_to_trigger);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, min_distance_to_reset) == 0x10, overtaking_min_distance_to_reset);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, min_speed_for_oncoming_trigger) == 0x14, overtaking_min_speed_for_oncoming_trigger);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, trigger_offset_multiplier) == 0x18, overtaking_trigger_offset_multiplier);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, flash_graphics_on) == 0x1C, overtaking_flash_graphics_on);
+DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, enabled) == 0x1D, TrafficOvertakingScoring_enabled);
 DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, vftable) == 0x0, TrafficOvertakingScoring_vftable);
 DSF_LAYOUT_ASSERT(offsetof(TrafficOvertakingScoring, player_vehicles) == 0x664, TrafficOvertakingScoring_player_vehicles);
 DSF_LAYOUT_ASSERT(offsetof(ScorePromptManager, prompt_pool_header) == 0x4, ScorePromptManager_prompt_pool_header);

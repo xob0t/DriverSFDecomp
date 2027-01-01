@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_ZAP_VISUAL_CONTROLLER_H
 #define DSF_DECOMP_ZAP_VISUAL_CONTROLLER_H
 
+#include "common/ClassFactoryHandle.h"
 #include "world/WorldLightmap.h"
 #include "dsf_decomp.h"
 #include "zap/ZapCameraHandle.h"
@@ -16,7 +17,7 @@ class PlayerZapController;
 
 extern float __cdecl CameraClipPreset_GetNearPlane(int32_t level);
 
-extern void *__cdecl ClassFactory_MakeObject(void **outObj, int32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern void *__cdecl ClassFactory_GetClassInfo(int32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);

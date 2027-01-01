@@ -276,14 +276,7 @@ public:
     __declspec(noinline) MenuScreenDescriptor *GetNext();
 };
 
-class MenuScreenListProvider {
-public:
-    virtual void VSlot00();                   // +0x00
-    virtual void VSlot01();                   // +0x04
-    virtual void Release();                   // +0x08 (slot 2)
-    virtual void VSlot03();                   // +0x0C (slot 3)
-    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
-};
+#include "ui/MenuScreenListProvider.h"
 
 // =========================================================================
 // MenuController

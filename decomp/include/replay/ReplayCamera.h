@@ -53,6 +53,7 @@ public:
     uint8_t                 m_pad_F6[2];
     ReplayFreeCamController m_freeCamController; // +0xF8..+0x1C4
 
+    ~ReplayCamera();
     void SetCameraFlag1FD(bool8_t enabled);
     void SetPrimaryKeyframes(const ReplayCameraKeyframe *kf0, const ReplayCameraKeyframe *kf1);
     void SetSecondaryKeyframes(const ReplayCameraKeyframe *kf0, const ReplayCameraKeyframe *kf1);

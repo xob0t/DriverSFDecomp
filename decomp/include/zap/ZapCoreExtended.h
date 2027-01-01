@@ -666,7 +666,7 @@ public:
     ZapCameraRoadBoundaryController m_roadBoundaryCtrl;      // +0xB38 (0x20)
     ZapSettings                     m_settings;              // +0xB58 (0x380)
     int32_t                         m_localId;               // +0xED8
-    Camera                         *m_zapCamera;             // +0xEDC
+    ZapCamera                      *m_zapCamera;             // +0xEDC
     bool8_t                         m_enterLevel0Active;     // +0xEE0
     uint8_t                         m_pad_EE1[3];
 
@@ -678,11 +678,11 @@ public:
     ZapCallbackMgr *GetCallbackMgr() { return &m_callbackMgr; }
     ZapCameraHeightController *GetCameraHeightCtrl() { return &m_cameraHeightCtrl; }
     CameraHandle GetZapCameraHandle() const { return CameraHandle(m_zapCamera); }
-    Camera *ReadZapCamera() const { return *const_cast<Camera * const volatile *>(&m_zapCamera); }
+    Camera *ReadZapCamera() const { return *const_cast<ZapCamera * const volatile *>(&m_zapCamera); }
 };
 
 static inline Camera *PlayerZap_ReadCamera(const PlayerZapController *p) {
-    return *const_cast<Camera * const volatile *>(&p->m_zapCamera);
+    return *const_cast<ZapCamera * const volatile *>(&p->m_zapCamera);
 }
 DSF_STATIC_ASSERT(offsetof(PlayerZapController, m_roadTracker) == 0x004, off_pzc_road);
 DSF_STATIC_ASSERT(offsetof(PlayerZapController, m_inputController) == 0x0C4, off_pzc_input);
@@ -719,7 +719,7 @@ extern float g_ZapSettings_BoostVelScale;
 extern float g_ZapSettings_BoostVelFactor;
 extern float g_ZapSettings_BoostDotMin;
 extern float g_ZapSettings_BoostDotGain;
-extern lua_State *g_luaState;
+extern lua_State *g_lua_State;
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 

@@ -22,23 +22,7 @@ inline void __cdecl operator delete(void *, void *) {
 // Helper Value Types
 // =========================================================================
 
-struct TrafficVehicleId {
-    int32_t lane_track_id;
-    int32_t vehicle_index;
-
-    TrafficVehicleId() {}
-    TrafficVehicleId(int32_t lane, int32_t veh) : lane_track_id(lane), vehicle_index(veh) {}
-
-    inline TrafficVehicleId &operator=(const TrafficVehicleId &rhs) {
-        lane_track_id = rhs.lane_track_id;
-        vehicle_index = rhs.vehicle_index;
-        return *this;
-    }
-
-    __forceinline bool operator==(const TrafficVehicleId &other) const {
-        return lane_track_id == other.lane_track_id && vehicle_index == other.vehicle_index;
-    }
-};
+#include "network/TrafficVehicleId.h"
 
 struct TrafficClaimEntry {
     TrafficVehicleId m_ids;        // +0x00
@@ -185,8 +169,13 @@ class NetworkClock {
 public:
     uint8_t  m_pad_00[0x0C];
     float    m_simTimeSec; // +0x0C
-    uint8_t  m_pad_10[0x08];
+    float m_pendingSlew;
+    float m_maxSlew;
     uint32_t m_simTimeMs;  // +0x18
+    int32_t m_syncMode;
+
+    void ApplyFrameOverrunSlew(const float *overrun);
+    void OnFrameOverrunCallback(const float *overrun);
 };
 
 #include "network/NetZSessionManager.h"
@@ -207,9 +196,26 @@ class NetMsgBase;
 
 #include "common/ServiceSlotRef.h"
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+
+class FramePerformance {
+public:
+    virtual void Reserved00() = 0;
+    virtual void Reserved04() = 0;
+    virtual void Reserved08() = 0;
+    virtual void Reserved0C() = 0;
+    virtual void Reserved10() = 0;
+    virtual void Reserved14() = 0;
+    virtual float GetFrameRate() = 0;
+};
+
 class Engine {
 public:
-    uint8_t                       m_pad_000[0x57C];
+    uint8_t                       m_pad_000[8];
+    FramePerformance             *performance_manager;
+    uint8_t                       m_pad_00C[0x570];
     NetZSessionManager           *m_netzSessionManager;      // +0x57C
     uint8_t                       m_pad_580[0x04];
     NetworkClock                 *m_networkClock;            // +0x584
@@ -219,14 +225,12 @@ public:
     uint8_t                       m_pad_634[0x24];
     SNVMgr                       *m_snvManager;              // +0x658
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
 
     static __forceinline Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     static inline ServiceSlotRef<NetworkClock> GetNetworkClock() {
@@ -518,6 +522,11 @@ DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetReplicatedObject) == 0x44, NetReplicat
 DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(TrafficEventNetObj) == 0x68, TrafficEventNetObj_size);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(SNO) == 0x64, SNO_size);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(NetObjectMgrBase) == 0x24, NetObjectMgrBase_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(Engine, performance_manager) == 8, engine_perf);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(sizeof(FramePerformance) == 4, perf_size);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_pendingSlew) == 0x10, clock_pending);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_maxSlew) == 0x14, clock_max);
+DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_syncMode) == 0x1C, clock_mode);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeSec) == 0xC, NetworkClock_m_simTimeSec);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetworkClock, m_simTimeMs) == 0x18, NetworkClock_m_simTimeMs);
 DSF_NET_EVENT_SNO_STATIC_ASSERT(offsetof(NetZSessionManager, m_bShuttingDown) == 0x179, NetZSessionManager_m_bShuttingDown);

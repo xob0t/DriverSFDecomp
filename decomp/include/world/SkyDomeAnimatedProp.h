@@ -75,14 +75,7 @@ extern Vec4f * __cdecl WorldLight_ComputeHeightAttenuatedAmbient(
     const Vec4f *worldPos,
     const Mat44fEx *mat);
 
-struct RenderBoundsBox {
-    Vec4f m_origin; // +0x00
-    Vec4f m_axisX;  // +0x10
-    Vec4f m_axisY;  // +0x20
-    Vec4f m_axisZ;  // +0x30
-
-    void TransformByMatrix(const Mat44Ex *mat);
-};
+#include "world/RenderBoundsBox.h"
 
 extern const RenderBoundsBox *g_ModelBoundsTable[];
 
@@ -172,6 +165,7 @@ class PropFragmentManager;
 class Engine;
 
 extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
 class Engine {
 public:
@@ -195,12 +189,11 @@ public:
     uint8_t                 m_pad338[0x084];
     GlutProvider           *m_cityGlutProvider;    // +0x3BC
 
-    static Engine * __cdecl GetSingleton();
 
     template <typename T>
     static inline ServiceSlotRef<T> GetServiceRef(T * Engine::*member) {
         if (g_Engine == 0) {
-            g_Engine = Engine::GetSingleton();
+            g_Engine = Engine_GetSingleton();
         }
         ServiceSlotRef<T> ref;
         ref.ptr = g_Engine->*member;
@@ -210,7 +203,7 @@ public:
 
 __forceinline Engine *GetEngineSingleton() {
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     return g_Engine;
 }
@@ -401,8 +394,8 @@ DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutProvider, m_isLoaded) == 0x0C, 
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(GlutProvider, m_table) == 0x10, GlutProvider_m_table);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_origin) == 0, RenderBoundsBox_m_origin);
-DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisX) == 0x10, RenderBoundsBox_m_axisX);
-DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisZ) == 0x30, RenderBoundsBox_m_axisZ);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisExtents) == 0x10, RenderBoundsBox_m_axisX);
+DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisExtents) + 2 * sizeof(Vec4f) == 0x30, RenderBoundsBox_m_axisZ);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(CityViewportSlot) == 0x2EB0, CityViewportSlot_size);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(offsetof(CityViewportSlot, m_envLighting) == 4, CityViewportSlot_m_envLighting);
 DSF_SKYDOME_ANIM_PROP_STATIC_ASSERT(sizeof(ListenerPairArray) == 0x14, ListenerPairArray_size);

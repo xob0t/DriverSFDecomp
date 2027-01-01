@@ -42,8 +42,8 @@ struct Mat44fInit {
     Vec4fInit row3;
 };
 
-struct lua_State;
-extern lua_State *g_luaState;
+#include "lua/LuaCallbacks.h"
+extern lua_State *g_lua_State;
 
 extern "C" {
 void __cdecl lua_getfield(lua_State *L, int32_t idx, const char *k);
@@ -53,10 +53,8 @@ void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 }
 extern "C" void __cdecl lua_rawset(lua_State *L, int32_t idx);
 extern int32_t __cdecl Lua_PCall(lua_State *L, int32_t nargs, int32_t nresults, int32_t errfunc);
-extern void __cdecl LuaCallback_InvokeVoid(lua_State *L, int32_t luaRef);
-extern void __cdecl LuaCallback_ReleaseRef(lua_State *L, int32_t luaRef);
 
-extern void __cdecl PhysicsWall_DestroyBody(void *body);
+#include "world/PhysicsWorld.h"
 
 struct CityLockBarrierSegment {
     Vec4f m_pos;   // +0x00
@@ -297,6 +295,7 @@ struct LaneIntervalEventHeapIter {
     LaneIntervalEventHeap *m_ptr;
 
     LaneIntervalEventHeap &operator*() const { return *m_ptr; }
+    ptrdiff_t operator-(LaneIntervalEventHeapIter rhs) const { return m_ptr - rhs.m_ptr; }
     LaneIntervalEventHeapIter operator+(ptrdiff_t n) const {
         LaneIntervalEventHeapIter r;
         r.m_ptr = m_ptr + n;
@@ -346,6 +345,7 @@ void __cdecl LaneIntervalSort_Median3(
     LaneIntervalEventIter first,
     LaneIntervalEventIter mid,
     LaneIntervalEventIter last);
+void __cdecl LaneIntervalSort_MakeHeap(LaneIntervalEventHeapIter first, LaneIntervalEventHeapIter last);
 void __cdecl LaneIntervalSort_AdjustHeap(
     LaneIntervalEventHeapIter first,
     ptrdiff_t holeIdx,
@@ -494,6 +494,8 @@ public:
     int32_t          m_catchupWindowTicks;              // +0x4D0
     int32_t          m_getawayHelperTicks;              // +0x4D4
 
+    void ActivateChaserAI(FelonyChaseChaser *chaser);
+    void CreateChaserAI(FelonyChaseChaser *chaser);
     GameVehicle **GetTargetVehiclePtr();
     FelonyChaseChaser *GetChasers();
     int32_t GetChaserCount() const;
@@ -576,4 +578,29 @@ DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT(offsetof(FelonyActiveMap, m_sentinel) == 0x
 
 #undef DSF_CITY_LOCK_BARRIERS_STATIC_ASSERT
 
+#include "common/LaggedFibRng.h"
+struct RoadSpawnLane {
+    void *lane_ptr;
+    void *road_or_dest_ptr;
+    void *src_road_ptr;
+    void *junction_lane_ptr;
+    int32_t direction;
+    int32_t src_direction;
+    int32_t segment_kind;
+    uint8_t m_pad_1C[0x150];
+};
+DSF_LAYOUT_ASSERT(sizeof(RoadSpawnLane) == 0x16C, road_spawn_lane_stride);
+
+class RoadSpawnFinder {
+public:
+    RoadSpawnLane lanes[5];
+    int32_t m_laneCount;
+    LaggedFibRng m_rng;
+    RoadSpawnFinder();
+    bool ClaimForwardSlot(float vehicleLen, float vehicleSpeed, Mat44f *outMatrix);
+    bool ClaimBackwardSlot(float vehicleLen, float vehicleSpeed, Mat44f *outMatrix);
+    bool FindSpawnTransform(float vehicleLen, float vehicleSpeed, int32_t searchDir, Mat44f *outMatrix);
+};
+DSF_LAYOUT_ASSERT(offsetof(RoadSpawnFinder, m_laneCount) == 0x71C, rsf_lanes);
+DSF_LAYOUT_ASSERT(offsetof(RoadSpawnFinder, m_rng) == 0x720, rsf_rng);
 #endif // DSF_DECOMP_CITYLOCK_BARRIERS_H

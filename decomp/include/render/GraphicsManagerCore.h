@@ -135,10 +135,7 @@ struct VertexBufferResource : GraphicsResource {
 
 #include "render/D3D9Device.h"
 
-struct DrspStreamer {
-    void SetSyncMode(bool enable_sync);
-    void TickActiveJobs();
-};
+#include "render/DrspStreamer.h"
 
 struct DrawQueueEntry {
     uint64_t sort_key;            // +0x00
@@ -239,8 +236,10 @@ struct RenderTarget {
 };
 
 struct ICommonPureBase {
-    virtual ~ICommonPureBase() {}
+    virtual ~ICommonPureBase() = 0;
 };
+
+inline ICommonPureBase::~ICommonPureBase() {}
 
 struct IRenderTargetBase : ICommonPureBase {
 };
@@ -330,9 +329,7 @@ extern D3D9Device             g_D3D9Device;
 extern volatile long          g_RenderDrawJobAtomicSeq;
 extern uint8_t                g_Graphics_ResolutionChangedFlag;
 extern uint8_t                g_Graphics_ImmediateReleaseMode;
-extern DrspStreamer          *g_DrspStreamer;
 extern volatile bool          g_DrawListThread_IsIdle;
-extern RenderQueueManager    *g_ShiftRenderQueueHolder;
 extern RenderQueueFacade      g_RenderQueueFacade;
 extern volatile uint32_t      g_RenderQueue_DeferredResetPending;
 extern uint8_t                g_RenderQueue_SkipFilterConsume;

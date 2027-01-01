@@ -250,13 +250,13 @@ ObjectPoolSpecPtr __cdecl ObjectPoolSpecTable_UpperBoundByTuple(
 }
 
 // FUNCTION: DRIVER 0x0086A280
-void __cdecl CreatorTable_SetSlot(ClassCreatorTable *table, ClassCreator creatorFn, uint32_t index) {
-    table->entries[index] = creatorFn;
+void __cdecl CreatorTable_SetSlot(ClassCreator *table, ClassCreator creatorFn, uint32_t index) {
+    table[index] = creatorFn;
 }
 
 // FUNCTION: DRIVER 0x0086A2A0
-ClassFactoryHandle __cdecl CreatorTable_InvokeSlot(ClassCreatorTable *table, uint32_t index) {
-    return table->entries[index]();
+ClassFactoryHandle __cdecl CreatorTable_InvokeSlot(ClassCreator *table, uint32_t index) {
+    return table[index]();
 }
 
 // =========================================================================

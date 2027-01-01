@@ -5,10 +5,7 @@
 #include "dsf_decomp.h"
 #include <new>
 
-struct Mat44fOps : public Mat44f {
-    Vec4f TransformVec4(const Vec4f &v) const;
-    void SetIdentity();
-};
+#include "camera/CameraSceneOutput.h"
 
 // ============================================================================
 // CameraSceneManager support types
@@ -23,17 +20,6 @@ struct CameraActionPoolList : public FixedPoolList<void *, 25> {
         sentinel.next = end;
         sentinel.prev = end;
     }
-};
-
-struct CameraSceneOutput {
-    float     m_fovRadians;      // +0x00
-    Mat44fOps m_worldMatrix;     // +0x04
-    Mat44fOps m_prevWorldMatrix; // +0x44
-    Vec4f     m_upVector;        // +0x84
-    int32_t   m_behaviourType;   // +0x94
-    uint32_t  m_extraParam438;   // +0x98
-
-    __declspec(noinline) CameraSceneOutput();
 };
 
 struct CameraSceneTrackingTarget {

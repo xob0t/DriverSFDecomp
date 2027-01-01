@@ -18,6 +18,8 @@
 class GameVehicle;
 class VehicleDynamics;
 class Engine;
+class ScoringSystemStunts;
+struct TrafficOvertakingScoring;
 class MenuController;
 class FrontEndMenuController;
 class AsyncTaskBase;
@@ -41,7 +43,6 @@ extern MenuController * __cdecl MenuRegistry_GetControllerById(uint32_t menuId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
 extern void __cdecl InputControllers_FlushState();
-extern void __cdecl SingletonRegistry_RunDestructors();
 
 // =========================================================================
 // Helper Value Wrappers & RAII Guards
@@ -168,6 +169,7 @@ struct BarrelRollScoring {
     uint8_t     m_pad_21[3];
 
     BarrelRollScoring();
+    void CheckCollisionAbort(GameVehicle *vehicle);
     void Reset();
 
     void Update(GameVehicle *vehicle, uint32_t wheelsInContact);
@@ -208,6 +210,8 @@ public:
     GameVehicle         *m_trailerVehicle;       // +0x7C
 
     StuntManeuverScoring();
+    void OnCollisionReset(GameVehicle *vehicle);
+    void OnUnderTrailerState(bool isUnder, uint32_t clearedTrailer, struct VehicleHandle tractor);
     void SetBurnoutCheckEnabled(bool8_t enabled);
     void Reset();
     void Update(GameVehicleHandle vehicle, uint32_t wheelsInContact);
@@ -361,7 +365,10 @@ public:
             SpoolSystem              *m_spoolSystem;              // +0x204
             uint8_t                   m_pad_208[0x54];
             GameSoundManager         *m_gameSoundManager;         // +0x25C
-            uint8_t                   m_pad_260[0x10C];
+            uint8_t                   m_pad_260[0x78];
+            TrafficOvertakingScoring *m_scoringSystemOvertaking; // +0x2D8
+            ScoringSystemStunts      *m_scoringSystemStunts;     // +0x2DC
+            uint8_t                   m_pad_2E0[0x8C];
             ProfileManager           *m_profileManager;           // +0x36C
             PlatformUserService      *m_platformUserService;      // +0x370
             uint8_t                   m_pad_374[0x08];
@@ -387,6 +394,8 @@ public:
     }
 };
 
+typedef char assert_scoring_engine_traffic[offsetof(Engine, m_scoringSystemOvertaking) == 0x2D8 ? 1 : -1];
+typedef char assert_scoring_engine_stunts[offsetof(Engine, m_scoringSystemStunts) == 0x2DC ? 1 : -1];
 typedef char assert_scoring_engine_pm[offsetof(Engine, m_profileManager) == 0x36C ? 1 : -1];
 typedef char assert_scoring_engine_board[offsetof(Engine, m_eboardManager) == 0xF8 ? 1 : -1];
 
@@ -611,10 +620,7 @@ public:
     ScriptLoadTask *ScalarDeletingDtor(uint8_t flags);
 };
 
-struct SingletonDestructorNode {
-    void (*m_fn)();
-    SingletonDestructorNode *m_next;
-};
+#include "common/SingletonRegistry.h"
 
 extern void __cdecl BootSyncFlag_Teardown();
 extern SingletonDestructorNode g_BootSyncFlagTeardownNode;

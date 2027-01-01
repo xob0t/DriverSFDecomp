@@ -373,7 +373,7 @@ DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleSubMeshRegion, regionMask) =
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(VehicleLodRenderList) == 0x300, VehicleLodRenderList_size);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(VehicleLodRenderList, entries) == 0, VehicleLodRenderList_entries);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(sizeof(ChunkReader) == 0x5618, ChunkReader_size);
-DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_vftable) == 0, ChunkReader_m_vftable);
+DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(__has_virtual_destructor(ChunkReader) && offsetof(ChunkReader, m_sourceMode) == 4, ChunkReader_m_vftable);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_sourceMode) == 0x4, ChunkReader_m_sourceMode);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_entries) == 0x8, ChunkReader_m_entries);
 DSF_VEHICLE_SPEC_VSCT_STATIC_ASSERT(offsetof(ChunkReader, m_entryCount) == 0x44C8, ChunkReader_m_entryCount);

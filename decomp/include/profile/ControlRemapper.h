@@ -5,6 +5,7 @@
 
 // Field groups mirror the offsets in the PC control-remapper record.
 struct ControlRemapper {
+    void NoOpDtor();
     int32_t active_device_type;
     int32_t pad_index;
     uint32_t pending_action_category_prevkey[3];

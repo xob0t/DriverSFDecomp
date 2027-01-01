@@ -231,26 +231,7 @@ struct PlatformUserListenerPtr {
     PlatformUserListenerPtr(IPlatformUserListener *p) : m_ptr(p) {}
 };
 
-struct PadBindingInfo {
-    uint32_t m_field00;
-    int32_t  m_userId;
-};
-
-class InputManager {
-public:
-    void   **m_vftable; // +0x000
-    uint8_t  m_pad_004[0x650];
-    uint16_t m_diCount; // +0x654
-    uint16_t m_xiCount; // +0x656
-
-    bool HasDirectInput() const { return m_diCount > 0; }
-    bool HasXInput() const { return m_xiCount > 0; }
-
-    bool GetPadBindingForUser(int32_t padIndex, PadBindingInfo *outInfo);
-    uint16_t GetDeviceVendorId(int32_t deviceIndex);
-    uint16_t GetDeviceProductId(int32_t deviceIndex);
-    void ApplyDeadzonesFromProfile();
-};
+#include "core/InputManager.h"
 
 struct PlatformUserEvent {
     uint32_t m_field00;

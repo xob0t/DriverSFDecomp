@@ -128,3 +128,21 @@ Win32Application *Win32Application::ScalarDeletingDtor(uint32_t flags) {
     }
     return this;
 }
+
+FileLayerSlotTable *g_FileLayerSlotTable;           // 0x0143D1C4
+AsyncSpoolJobManager *g_AsyncSpoolJobManager;       // 0x01447498
+bool8_t g_AsyncSpoolInUpdateGuard;                  // 0x014474A0
+CriticalSection g_AsyncSpoolCriticalSection;        // 0x014474A4
+
+// FUNCTION: DRIVER 0x00857590
+bool __cdecl FileLayer_WaitOrCancelIo(unsigned int handle) {
+    FileLayerSlotTable *table = GetFileLayerSlotTable();
+    if (handle <= 31) return table->m_slots[handle]->CancelPendingIO();
+    return true;
+}
+
+// FUNCTION: DRIVER 0x00857400
+void __cdecl FileLayer_Write(unsigned int handle, void *buffer, int size) {
+    FileLayerSlotTable *table = GetFileLayerSlotTable();
+    if (handle <= 31) table->m_slots[handle]->BeginWrite(buffer, size);
+}

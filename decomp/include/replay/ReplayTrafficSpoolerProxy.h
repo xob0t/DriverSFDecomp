@@ -14,8 +14,10 @@ struct TrafficSpoolerSnapshot {
 
 class IReplaySpoolerObserver {
 public:
-    virtual ~IReplaySpoolerObserver() {}
+    virtual ~IReplaySpoolerObserver() = 0;
 };
+
+inline IReplaySpoolerObserver::~IReplaySpoolerObserver() {}
 
 class ReplayTrafficSpoolerProxy : public IReplaySpoolerObserver {
 public:

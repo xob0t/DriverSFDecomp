@@ -7,12 +7,12 @@ void CityLockManager::TriggerProgressionBoundaryPushback(Vec4f pos, int32_t loca
     if (m_cityLockEnabled) {
         m_lastPushbackPos = pos;
         m_lastPushbackLocalId = localId;
-        lua_getfield(g_luaState, -10002, "ForceInsideProgressionBoundaries");
-        lua_createtable(g_luaState, 0, 0);
-        lua_pushstring(g_luaState, "localID");
-        lua_pushinteger(g_luaState, localId);
-        lua_rawset(g_luaState, -3);
-        Lua_PCall(g_luaState, 1, 0, 1);
+        lua_getfield(g_lua_State, -10002, "ForceInsideProgressionBoundaries");
+        lua_createtable(g_lua_State, 0, 0);
+        lua_pushstring(g_lua_State, "localID");
+        lua_pushinteger(g_lua_State, localId);
+        lua_rawset(g_lua_State, -3);
+        Lua_PCall(g_lua_State, 1, 0, 1);
         GetEngine()->m_soundProgressionService->PlayBoundaryPushbackEvent();
     }
 }
@@ -164,8 +164,8 @@ void CityLockManager::OnLockPackageSpoolEvent(int32_t resourceKind) {
     m_cityLockEnabled = 1;
     if (ref != -1) {
         m_luaLoadCallbackRef = -1;
-        LuaCallback_InvokeVoid(g_luaState, ref);
-        LuaCallback_ReleaseRef(g_luaState, ref);
+        LuaCallback_InvokeVoid(g_lua_State, ref);
+        LuaCallback_ReleaseRef(g_lua_State, ref);
     }
 }
 
@@ -332,7 +332,7 @@ CityLockBarrierDesc::~CityLockBarrierDesc() {
 // FUNCTION: DRIVER 0x007D37F0
 void CityLockPhysicsWall::Destroy() {
     if (m_physicsBody != 0) {
-        PhysicsWall_DestroyBody(m_physicsBody);
+        PhysicsBody_Destroy(m_physicsBody);
         m_physicsBody = 0;
     }
 }
@@ -713,3 +713,7 @@ int32_t FelonyChase::GetChaserCount() const {
 FelonyChaseChaser *FelonyChase::GetChasers() {
     return m_chasers;
 }
+
+Vec4f g_CityLockWorldOverlayParams;                 // 0x01438844
+Vec4f g_CityLockMinimapOverlayParams;               // 0x01438854
+uint64_t g_CityLockDefaultMaskTextureId;            // 0x01244D78

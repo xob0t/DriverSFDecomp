@@ -29,6 +29,7 @@ struct RoadSplineSpan {
     uint8_t  m_pad_44[8];                 // +0x44
     void    *m_packedSplineData;          // +0x4C
 
+    Vec4f EvaluateSubsegmentPosition(Vec4f t, int32_t subsegIndex) const;
     bool IsSpecialCrossSectionProfile() const;
     const RoadCrossSectionStrip *GetCrossSectionStrip(uint32_t stripIdx, uint32_t profileIdx) const;
     Vec4f GetSubsegmentStartPosition(int32_t subsegIndex) const;

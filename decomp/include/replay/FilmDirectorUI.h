@@ -182,21 +182,7 @@ public:
 
 #include "ui/StringManager.h"
 
-class TransitionsManager {
-public:
-    void StartTransition(int32_t slotType, const Color4f *color, int32_t audioMode,
-                         float fadeTime, float holdTime, int32_t param7,
-                         uint32_t flags, int32_t param9, int32_t viewportIdx,
-                         int32_t param11);
-
-    void StartTransitionColor(int32_t slotType, Color4f color, int32_t audioMode,
-                              float fadeTime, float holdTime, int32_t param7,
-                              uint32_t flags, int32_t param9, int32_t viewportIdx,
-                              int32_t param11) {
-        StartTransition(slotType, &color, audioMode, fadeTime, holdTime, param7, flags, param9, viewportIdx, param11);
-    }
-    void RenderLayer(void *renderCtx, int32_t layer);
-};
+#include "replay/TransitionsManager.h"
 
 class OneShotSoundManager {
 public:
@@ -211,7 +197,7 @@ public:
     uint8_t                       m_pad_034[0xE8];
     StringManager * volatile      m_stringManager;          // +0x11C
     uint8_t                       m_pad_120[0x10C];
-    ReplaySystemFull             *m_replaySystem;           // +0x22C
+    ReplaySystemFull             *m_replayMgr;           // +0x22C
     uint8_t                       m_pad_230[0x94];
     MinimapLegendUiManager       *m_minimapLegendUiManager; // +0x2C4
     uint8_t                       m_pad_2C8[0x8C];
@@ -231,7 +217,7 @@ public:
     OneShotSoundManager * volatile m_oneShotSoundManager;   // +0x728
 
     ReplaySystemFull *GetReplaySystemVol() const {
-        return *const_cast<ReplaySystemFull * const volatile *>(&m_replaySystem);
+        return *const_cast<ReplaySystemFull * const volatile *>(&m_replayMgr);
     }
 };
 
@@ -367,7 +353,7 @@ extern void __cdecl FilmDirectorUI_HandleCancelUploadChoice();
 
 DSF_CHECK_OFF(Engine, m_pauseMenuFlowManager, 0x030);
 DSF_CHECK_OFF(Engine, m_stringManager, 0x11C);
-DSF_CHECK_OFF(Engine, m_replaySystem, 0x22C);
+DSF_CHECK_OFF(Engine, m_replayMgr, 0x22C);
 DSF_CHECK_OFF(Engine, m_minimapLegendUiManager, 0x2C4);
 DSF_CHECK_OFF(Engine, m_transitionsManager, 0x354);
 DSF_CHECK_OFF(Engine, m_virtualKeyboardBuffer, 0x360);
@@ -432,7 +418,7 @@ DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardBuffer, m_ansiText) =
 DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(VirtualKeyboardBuffer, m_wideText) == 0xF2, VirtualKeyboardBuffer_m_wideText);
 DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_pauseMenuFlowManager) == 0x30, Engine_m_pauseMenuFlowManager);
 DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_stringManager) == 0x11C, Engine_m_stringManager);
-DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_replaySystem) == 0x22C, Engine_m_replaySystem);
+DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_replayMgr) == 0x22C, Engine_m_replaySystem);
 DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_transitionsManager) == 0x354, Engine_m_transitionsManager);
 DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_virtualKeyboardBuffer) == 0x360, Engine_m_virtualKeyboardBuffer);
 DSF_FILM_DIRECTOR_UI_STATIC_ASSERT(offsetof(Engine, m_loadingScreenManager) == 0x368, Engine_m_loadingScreenManager);

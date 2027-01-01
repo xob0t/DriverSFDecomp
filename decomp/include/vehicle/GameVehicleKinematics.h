@@ -80,11 +80,7 @@ struct TrailComponentHandle {
     TrailComponentHandle(const TrailComponentHandle &o) : ptr(o.ptr) {}
 };
 
-struct TrailComponentAllocHandle {
-    VehicleTrailComponent *ptr;
-    TrailComponentAllocHandle() : ptr(0) {}
-    TrailComponentAllocHandle(VehicleTrailComponent *p) : ptr(p) {}
-};
+#include "vehicle/VehicleComponentMgr.h"
 
 struct GunTargetHandle {
     int32_t id;
@@ -127,14 +123,20 @@ class VehicleSpec;
 
 #include "vehicle/VehicleTrailComponent.h"
 
+struct TrailerPathBufferBase;
+
 class TowingLink {
 public:
     PtrHandle<GameVehicle> m_tractor;   // +0x00
     PtrHandle<GameVehicle> m_trailer;   // +0x04
-    uint8_t                m_pad_08[0x6D];
+    uint8_t                m_pad_08[0x50];
+    TrailerPathBufferBase *m_kinematicsIface; // +0x58
+    uint8_t                m_pad_5C[0x19];
     bool8_t                m_isCoupled; // +0x75
     uint8_t                m_pad_76[0x02];
 
+    TrailerPathBufferBase **GetKinematicsIface(TrailerPathBufferBase **out) const;
+    TrailerPathBufferBase **GetKinematicsIfaceAlt(TrailerPathBufferBase **out) const;
     void ClearTrailerPath();
     Mat44f ComputeAlignedTrailerMatrix(Mat44f tractorMat);
     void SyncCachedTrailerPose(Mat44f tractorMat);
@@ -146,6 +148,8 @@ public:
         return VehicleHandle(m_tractor.ptr);
     }
 };
+
+DSF_DECOMP_STATIC_ASSERT(offsetof(TowingLink, m_kinematicsIface) == 0x58, towing_kinematics_iface);
 DSF_DECOMP_STATIC_ASSERT(offsetof(TowingLink, m_isCoupled) == 0x75, tow_coupled);
 
 class IVehicleEventObserver {
@@ -206,6 +210,7 @@ public:
     uint8_t m_pad_89B4[0x95E8 - 0x89B4];
     VehicleDeletionCallbackMap m_deletionCallbacks; // +0x95E8, known prefix through the dispatch guard
 
+    void UnregisterNativeDeletionListener(VehicleHandle veh, void *listener);
     void UnregisterLuaDeletionListener(VehicleHandle veh, uint32_t luaRef);
     __declspec(noinline) bool HasDeletionListeners(VehicleHandle veh) const;
     void DispatchDeletionListeners(VehicleHandle veh);
@@ -221,17 +226,6 @@ DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_deletionCallbacks) == 0x
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_spatialGrid) == 0x0018, gvm_grid);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_pad_6DC0) == 0x6DC0, gvm_dynamic_map_start);
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_vehicleEventObserver) == 0x89B0, gvm_obs);
-
-struct PulseOverlayHandle;
-struct RenderDamageHandle;
-
-class VehicleComponentMgr {
-public:
-    PulseOverlayHandle AllocPulseOverlayComponent();
-    RenderDamageHandle AllocRenderDamageComponent();
-    TrailComponentAllocHandle AllocTrailComponent();
-    void FreeTrailComponent(VehicleTrailComponent **trail);
-};
 
 class Engine {
 public:

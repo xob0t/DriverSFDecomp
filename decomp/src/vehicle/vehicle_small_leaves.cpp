@@ -455,10 +455,10 @@ WheelInitDesc::WheelInitDesc() {
 // FUNCTION: DRIVER 0x008B6ED0
 Vec4f VehicleWheel::GetNegatedLateralAxis() const {
     return Vec4fInit(
-        -m_wheelLateralAxis.x,
-        -m_wheelLateralAxis.y,
-        -m_wheelLateralAxis.z,
-        -m_wheelLateralAxis.w);
+        -m_contactFrame.row1.x,
+        -m_contactFrame.row1.y,
+        -m_contactFrame.row1.z,
+        -m_contactFrame.row1.w);
 }
 
 static __forceinline Vec4f Vec4_AddInline(const Vec4f &a, const Vec4f &b) {
@@ -668,12 +668,12 @@ void VehicleWheel::SolveRollingResistance(
     float scaledDrag = surfDrag * baseDrag;
     float clamped = (powerScale < 0.0f) ? 0.0f : powerScale;
     float coeff = clamped * scaledDrag;
-    float fwdSpeed1 = Vec4_Dot4ZWYX1(m_wheelForwardAxis, m_contactVelocity);
+    float fwdSpeed1 = Vec4_Dot4ZWYX1(m_contactFrame.row0, m_contactVelocity);
     float absSpeed = Vec4_Abs(Vec4_Splat(fwdSpeed1)).x;
     float speedFactor = (absSpeed > 1.0f) ? 1.0f : absSpeed;
     float k = speedFactor * coeff;
-    float fwdSpeed2 = Vec4_Dot4ZWYX2(m_wheelForwardAxis, m_contactVelocity);
-    Vec4f scaledAxis = Vec4_Mul4S(m_wheelForwardAxis, k);
+    float fwdSpeed2 = Vec4_Dot4ZWYX2(m_contactFrame.row0, m_contactVelocity);
+    Vec4f scaledAxis = Vec4_Mul4S(m_contactFrame.row0, k);
     m_rollingResistanceForce = Vec4_MulInline(scaledAxis, Vec4_Splat(fwdSpeed2));
 }
 
@@ -1085,4 +1085,35 @@ float VehiclePowertrain::GetSmoothedLoad() const {
 float VehiclePowertrain::GetMinFirstGearSpeed() const {
     float speed = idleRpm * (gearRatios[1] * wheelRadiusScaled * finalDriveRatio * 0.10471976f);
     return fabsf(speed) * g_VehiclePowertrainLaunchSpeedFactor;
+}
+
+// FUNCTION: DRIVER 0x008B7940
+void VehicleWheel::Init(const WheelInitDesc *desc) {
+    m_localMountPos = desc->m_mountPos;
+    ResetContactFrame();
+    m_suspensionCompression = desc->m_restCompression;
+    m_prevSuspensionCompression = desc->m_restCompression;
+    m_microSlipDisplacement = Vec4fInit(0, 0, 0, 0);
+    m_isSteered = desc->m_isSteered;
+    m_isDriven = desc->m_isDriven;
+    m_hasHandbrake = desc->m_hasHandbrake;
+    m_field_158 = 0.0f;
+}
+
+// FUNCTION: DRIVER 0x008B7A00
+void VehicleWheel::ResetContactFrame() {
+    m_rayStartWorld = Vec4fInit(0, 0, 0, 0);
+    m_contactPointWorld = Vec4fInit(0, 0, 0, 0);
+    m_rayHitFraction = 0;
+    m_field_004 = 0;
+    m_field_008 = 0;
+    m_contactNormalWorld = Vec4fInit(0, 0, 0, 0);
+    m_surfaceMaterialId = -2;
+    m_contactRigidBody = 0;
+    m_field_098 = -1;
+    m_contactFrame.SetIdentity();
+    m_contactOffset84 = Vec4fInit(0, 0, 0, 0);
+    m_field_094 = 0;
+    m_isOnMovingBody = false;
+    m_field_09D = false;
 }

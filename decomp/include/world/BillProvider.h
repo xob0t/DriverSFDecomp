@@ -78,9 +78,8 @@ public:
     BillPositionMap m_positionMap; // +0x0004 (size 0x20E8, total 0x20EC)
 
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex) {}
-    virtual void vslot04() {}
-    virtual void UnloadAndDispatchRemove() {}
-    virtual bool IsReady() { return false; }
+    virtual void UnloadAndDispatchRemove();
+    virtual bool IsReady() { return true; }
     virtual uint32_t GetType() { return 0; }
 
     bool GetBillboardPosition(int16_t id, Vec4f *outPos);

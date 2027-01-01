@@ -65,6 +65,7 @@ struct ICamFlyToState {
     uint8_t m_pad00[0x0c];
     int32_t m_transitionActiveFlag;
     uint8_t m_pad10[0x88];
+    void Reset();
 };
 struct ICamShot {
     void **m_vftable;
@@ -76,6 +77,7 @@ struct ICamShot {
     Mat44f m_vehicleAttachOffsetMatrix;
     uint8_t m_pad1f0[0x50];
     ICamFlyToState m_flytoState;
+    __declspec(noinline) void Deactivate();
     bool IsTransitionActive();
     void AdvanceElapsedTime(float seconds);
     void SetQualityScoreClamped(float score);
@@ -102,7 +104,11 @@ DSF_LAYOUT_ASSERT(offsetof(ICamFlyToState, m_transitionActiveFlag) == 0x0c, cam_
 struct IntelligentCamera {
     uint8_t m_pad_00[0x1840];
     int32_t m_targetCount;
-    uint8_t m_pad_1844[0x403C - 0x1844];
+    uint8_t m_pad_1844[0x1920 - 0x1844];
+    int32_t m_activeTargetIndex;
+    uint8_t m_pad_1924[4];
+    ICamShot m_activeShot;
+    uint8_t m_pad_1c00[0x403C - 0x1C00];
     bool8_t m_queueFlag403c;
     uint8_t m_pad_403d[0x4078 - 0x403D];
     int32_t m_activeEventMode;
@@ -111,6 +117,7 @@ struct IntelligentCamera {
     uint8_t m_pad_40a4;
     bool8_t m_eventFlag40a5;
 
+    void ResetActiveShot();
     int32_t GetTargetCount() const;
     float GetMinimumFov() const;
     float GetMaximumFov() const;
@@ -312,5 +319,9 @@ DSF_LAYOUT_ASSERT(offsetof(ICamTarget, m_position) == 0x10, ICamTarget_m_positio
 DSF_LAYOUT_ASSERT(offsetof(ICamTarget, m_customForward) == 0x20, ICamTarget_m_customForward);
 DSF_LAYOUT_ASSERT(offsetof(ICamTarget, m_predictedPosition) == 0x30, ICamTarget_m_predictedPosition);
 DSF_LAYOUT_ASSERT(offsetof(ICamTarget, m_listenerRegistered) == 0x40, ICamTarget_m_listenerRegistered);
+
+DSF_LAYOUT_ASSERT(offsetof(IntelligentCamera, m_activeTargetIndex) == 0x1920, icam_target_index);
+DSF_LAYOUT_ASSERT(offsetof(IntelligentCamera, m_activeShot) == 0x1928, icam_active_shot);
+DSF_LAYOUT_ASSERT(sizeof(ICamShot) == 0x2D8, icam_shot_size);
 
 #endif

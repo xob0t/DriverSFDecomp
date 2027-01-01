@@ -97,11 +97,6 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleSpecNode, m_lockCount) == 0x10, VSN_lockCount)
 DSF_LAYOUT_ASSERT(sizeof(VehicleSpecNode) == 0x14, VSN_size);
 
 struct VehicleSpecIndexOps : public VehicleSpecIndex {
-    // Same-TU non-inlined body matching 0x0086BDC0 so VC9 mod-ref IPA proves *key is read-only.
-    inline __declspec(noinline) Range *EqualRange(Range *out, const int32_t *key) {
-        return FindRange(out, key);
-    }
-
     int32_t Erase(const int32_t *key);
 
     __forceinline Link *Find(const int32_t *key) {
@@ -141,6 +136,7 @@ public:
     VehicleSpecIndexOps m_specMap;        // +0x254..+0x69F
 
     void CreateAndInsertSpec(int32_t modelId, const VehicleSpecResourceInfo *info, int32_t variant);
+    void LoadResourceWithArg(const VehicleSpecResourceInfo *info, int32_t variant);
     void LoadResource(const VehicleSpecResourceInfo *info);
     int32_t IsModelAvailable(int32_t modelId);
 };

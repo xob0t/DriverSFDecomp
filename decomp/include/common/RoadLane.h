@@ -15,6 +15,7 @@ public:
     uint8_t m_offsetSampleCount;
     uint8_t m_pad09[3];
 
+    float ProjectPointToDistance(const Vec4f *position, RoadQueryCache *cache) const;
     RoadSegment *GetRoadSegment() const;
     float GetRoadLength() const;
     Mat44f EvaluateEndpointMatrix(uint32_t endIndex, int32_t direction) const;

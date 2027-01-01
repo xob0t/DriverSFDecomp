@@ -9,8 +9,10 @@ public:
     PlayerZapController *m_owner; // +0x04
 
     IZapTransitionTaskBase() : m_owner(0) {}
-    virtual ~IZapTransitionTaskBase() {}
+    virtual ~IZapTransitionTaskBase() = 0;
 };
+
+inline IZapTransitionTaskBase::~IZapTransitionTaskBase() {}
 
 #ifndef DSF_LAYOUT_ASSERT
 #define DSF_LAYOUT_ASSERT(condition, name) \

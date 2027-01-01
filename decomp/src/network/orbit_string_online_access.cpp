@@ -2,6 +2,9 @@
 #include "network/SlrrTable.h"
 #include "ui/MmDkMenuController.h"
 
+AllocFn g_QuazalAllocator_AllocFn;
+FreeFn g_QuazalAllocator_FreeFn;
+
 // =========================================================================
 // OrbitString (10 functions)
 // =========================================================================

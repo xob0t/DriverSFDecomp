@@ -9,6 +9,8 @@ class CameraSubController;
 class CameraSystem;
 class CameraController;
 class CameraSceneManager;
+class PlayerVehicleMgr;
+class HeliCam;
 
 class Engine {
 public:
@@ -22,6 +24,10 @@ public:
     CameraSystem * volatile m_cameraSystem; // +0x348
     CameraController * volatile m_cameraController; // +0x34C
     CameraSceneManager * volatile m_cameraSceneManager; // +0x350
+    uint8_t m_pad_354[0x330];
+    PlayerVehicleMgr *m_playerVehicleMgr; // +0x684
+    uint8_t m_pad_688[0x40];
+    HeliCam *m_heliCamManager; // +0x6C8
 };
 
 DSF_LAYOUT_ASSERT(offsetof(Engine, m_platformHost) == 0x1C, camera_directory_platform);
@@ -30,6 +36,9 @@ DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraSubController) == 0x2C0, camera_direc
 DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, camera_directory_system);
 DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraController) == 0x34C, camera_directory_controller);
 DSF_LAYOUT_ASSERT(offsetof(Engine, m_cameraSceneManager) == 0x350, camera_directory_scene);
+
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_playerVehicleMgr) == 0x684, camera_directory_player_vehicle);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_heliCamManager) == 0x6C8, camera_directory_heli);
 
 extern Engine *g_Engine;
 extern Engine * __cdecl Engine_GetSingleton();

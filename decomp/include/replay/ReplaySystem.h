@@ -142,6 +142,15 @@ public:
     uint32_t m_clientState; // +0x04
 };
 
+class ReplayPedestrianClient : public ReplayEventClient {
+public:
+    void RecordSetDensityMultiplier(float value);
+    void RecordSetBoolFlag1(bool8_t enabled);
+    void RecordSetBoolFlag2(bool8_t enabled);
+    void RecordSetBoolFlag3(bool8_t enabled);
+    void RecordSetBoolFlag4(bool8_t enabled);
+};
+
 class ReplayGameStateClient : public ReplayEventClient {
 public:
     RepeatTimer m_keyframeTimer;    // +0x08..+0x1F
@@ -207,6 +216,7 @@ public:
 
     void SetTrimEndSeekIndexForTime(float targetTime);
     ReplayStreamHeader *GetActiveStreamHeader() const;
+    ReplayStreamHeader *GetSaveStreamHeader() const;
     bool IsAnyClientSpooling();
     bool IsAnyClientPending();
     void ApplyDirectorCamera(bool8_t forceCut);

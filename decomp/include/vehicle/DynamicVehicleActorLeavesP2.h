@@ -19,11 +19,6 @@ class VehicleDynamics;
 
 #include "vehicle/VehicleDynamicsHandle.h"
 
-struct MutableVehicleDynamicsHandle {
-    VehicleDynamics *ptr;
-    MutableVehicleDynamicsHandle() : ptr(0) {}
-    MutableVehicleDynamicsHandle(VehicleDynamics *p) : ptr(p) {}
-};
 
 class PhysicsVehicle {
 public:

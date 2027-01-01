@@ -99,7 +99,23 @@ public:
     uint8_t                m_pad_08[0x10];            // +0x08
     float                  m_effectParamA;            // +0x18
     float                  m_effectParamB;            // +0x1C
-    uint8_t                m_pad_20[0x6C];            // +0x20
+    uint8_t m_pad_020[0x2C];
+    float m_minimumCharge;
+    float m_maxRamChargeTime;
+    float m_targetDamageScale;
+    float m_extraSpeed;
+    float m_ramTime;
+    float m_damageScale;
+    float m_speedCoefficient;
+    float m_cameraMaxZoomOutDistance;
+    float m_cameraShakeScale;
+    float m_stabilityDamping;
+    float m_minSpeedToTrigger;
+    float m_parachuteTime;
+    float m_allowedHopDistance;
+    uint8_t m_pad_080[0x4];
+    float m_chargeAcceleration;
+    uint8_t m_pad_088[0x4];
     AbilityPhysicsSnapshot m_embeddedSnapshot;        // +0x8C..+0x12B (m_vehicle @ +0x124)
     float                  m_savedSoftness;           // +0x12C
     float                  m_savedTargetDamageScale;  // +0x130
@@ -115,6 +131,21 @@ public:
     int32_t GetState();
     void RestoreVehicleOverrides();
 };
+
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_minimumCharge) == 0x4C, ram_m_minimumCharge);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_maxRamChargeTime) == 0x50, ram_m_maxRamChargeTime);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_targetDamageScale) == 0x54, ram_m_targetDamageScale);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_extraSpeed) == 0x58, ram_m_extraSpeed);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_ramTime) == 0x5C, ram_m_ramTime);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_damageScale) == 0x60, ram_m_damageScale);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_speedCoefficient) == 0x64, ram_m_speedCoefficient);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_cameraMaxZoomOutDistance) == 0x68, ram_m_cameraMaxZoomOutDistance);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_cameraShakeScale) == 0x6C, ram_m_cameraShakeScale);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_stabilityDamping) == 0x70, ram_m_stabilityDamping);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_minSpeedToTrigger) == 0x74, ram_m_minSpeedToTrigger);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_parachuteTime) == 0x78, ram_m_parachuteTime);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_allowedHopDistance) == 0x7C, ram_m_allowedHopDistance);
+DSF_LAYOUT_ASSERT(offsetof(RamAbility, m_chargeAcceleration) == 0x84, ram_m_chargeAcceleration);
 
 class PlayerAbilityController {
 public:

@@ -1,6 +1,7 @@
 #include "render/PlaneSet6.h"
 #include "render/RendererMathParams.h"
 #include "world/WorldLightmap.h"
+#include <new>
 #include <math.h>
 #include <string.h>
 
@@ -352,6 +353,7 @@ ShaderParamBlock *ShaderParamBlock_AllocFromFrameArena_00BA96B0(uint32_t capacit
     uint32_t totalSize = AlignShaderSize(alignedValues + capacity * sizeof(ShaderParamKey));
     uint32_t newCursor = (g_FrameArenaCurrent->high_cursor - totalSize) & ~0xFu;
     ShaderParamBlock *block = reinterpret_cast<ShaderParamBlock *>(g_FrameArenaCurrent->base + newCursor);
+    block = new (block) ShaderParamBlock;
     (*reinterpret_cast<FrameArena * const volatile *>(&g_FrameArenaCurrent))->high_cursor = newCursor;
     ShaderParamValue *values = AlignShaderArray<ShaderParamValue>(block + 1);
     block->values_array = values;
@@ -843,7 +845,7 @@ extern "C" {
     void __cdecl FrameArena_Shutdown();
 }
 
-extern FrameArena g_FrameArenaBuffers[2];
+FrameArena g_FrameArenaBuffers[2];                  // 0x019B0C9C
 
 // FUNCTION: DRIVER 0x00BAEF60
 extern "C" void __cdecl FrameArena_Shutdown() {

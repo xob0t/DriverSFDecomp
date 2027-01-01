@@ -85,7 +85,8 @@ public:
 class LowLevelAIPathManager {
 public:
     void                  **m_vftable;       // +0x00
-    RequestPtrArray24       m_pendingTasks;  // +0x04..+0x67 (m_count at +0x64)
+    LowLevelAIPathRequest  *m_pendingTasks[24]; // +0x04..+0x63
+    uint32_t                m_pendingTaskCount; // +0x64
     uint32_t                m_nextRequestId; // +0x68
     LowLevelAIPathRequest  *m_activeTasks[1];// +0x6C
     uint8_t                 m_pad_70[0x61870];
@@ -101,7 +102,8 @@ public:
 class LowLevelAIDynamicManager {
 public:
     void              **m_vftable;       // +0x00
-    RequestPtrArray24   m_activeRequests;// +0x04..+0x67 (m_count at +0x64)
+    LowLevelAIDynamic  *m_activeRequests[24]; // +0x04..+0x63
+    uint32_t            m_activeCount; // +0x64
     LowLevelAIDynamic  *m_lastUpdated;   // +0x68
     LowLevelAIDynamic  *m_activeTasks[1];// +0x6C
     void               *m_asyncHandle;   // +0x70
@@ -121,9 +123,11 @@ DSF_LAYOUT_ASSERT(offsetof(HighLevelAIRouteManager, m_activeRequests) == 0x04, a
 DSF_LAYOUT_ASSERT(offsetof(HighLevelAIRouteManager, m_asyncTasks) == 0x70, airm_hl_async);
 DSF_LAYOUT_ASSERT(sizeof(HighLevelAIRouteManager) == 0x10200, airm_hl_size);
 DSF_LAYOUT_ASSERT(offsetof(LowLevelAIPathManager, m_pendingTasks) == 0x04, airm_llp_arr);
+DSF_LAYOUT_ASSERT(offsetof(LowLevelAIPathManager, m_pendingTaskCount) == 0x64, airm_llp_count);
 DSF_LAYOUT_ASSERT(offsetof(LowLevelAIPathManager, m_activeTasks) == 0x6C, airm_llp_active);
 DSF_LAYOUT_ASSERT(sizeof(LowLevelAIPathManager) == 0x618E0, airm_llp_size);
 DSF_LAYOUT_ASSERT(offsetof(LowLevelAIDynamicManager, m_activeRequests) == 0x04, airm_lld_arr);
+DSF_LAYOUT_ASSERT(offsetof(LowLevelAIDynamicManager, m_activeCount) == 0x64, airm_lld_count);
 DSF_LAYOUT_ASSERT(offsetof(LowLevelAIDynamicManager, m_activeTasks) == 0x6C, airm_lld_active);
 DSF_LAYOUT_ASSERT(sizeof(LowLevelAIDynamicManager) == 0x74, airm_lld_size);
 #ifdef DSF_LOCAL_AIRM_ASSERT

@@ -43,6 +43,7 @@ struct VehicleLightSlot {
     float current_intensity, pattern_timer;
     uint8_t light_type, pattern_index, color_index, pad;
     VehicleLightSlot();
+    bool Break();
     void InitCapabilityFlags();
     void Configure(uint8_t lightType, uint8_t patternIndex, uint8_t colorIndex);
     void Reset();

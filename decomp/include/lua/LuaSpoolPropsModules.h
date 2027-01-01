@@ -59,8 +59,8 @@ extern "C" {
     void *__cdecl luaL_checkudata(lua_State *L, int ud, const char *tname);
     int __cdecl luaL_ref(lua_State *L, int t);
     void __cdecl luaL_unref(lua_State *L, int t, int ref);
-    void __cdecl lua_pushvector_raw(lua_State *L, const LuaVec4f *vec);
-    void __cdecl lua_tovector_raw(lua_State *L, int idx, LuaVec4f *out);
+    void __cdecl lua_pushvector(lua_State *L, const LuaVec4f *vec);
+    void __cdecl lua_tovector(lua_State *L, int idx, LuaVec4f *out);
 }
 
 extern lua_State *g_lua_State;

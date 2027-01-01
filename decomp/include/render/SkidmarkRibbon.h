@@ -8,7 +8,8 @@ typedef Vec4f dsf_vec4f;
 struct SkidmarkRibbon {
     uint8_t m_pad_000[0x4FC];
     int32_t state;
-    uint8_t m_pad_500[8];
+    uint8_t m_pad_500[4];
+    int32_t wheel_emitter_id;
     dsf_vec4f aabb_min; // +0x508
     dsf_vec4f aabb_max; // +0x518
     uint64_t render_mesh_handle; // +0x528
@@ -29,6 +30,11 @@ struct SkidmarkRibbon {
     bool8_t pending_mesh_release; // +0x56E
     uint8_t m_pad_56F;
 
+    void RebuildGpuMesh();
+    void Reset();
+    void AppendFadeOutEndcap();
+    bool ReleaseGpuMesh();
+    bool ReleaseGpuMeshIfPending();
     void GetAABB(dsf_vec4f *out_min, dsf_vec4f *out_max) const;
 };
 
@@ -43,13 +49,20 @@ DSF_LAYOUT_ASSERT(__alignof(SkidmarkRibbon) == 8, skidmark_ribbon_align);
 #endif
 
 struct SkidmarkManager {
-    uint8_t pad00[0x15C24];
+    uint8_t pad00[0x10];
+    SkidmarkRibbon ribbons[64];
+    uint8_t pad15C10[0x14];
     SkidmarkRibbon *free_list_head;
     SkidmarkRibbon *active_list_head;
     SkidmarkRibbon *fading_list_head;
 
     SkidmarkRibbon *FindLowestPriorityVictim(SkidmarkRibbon **exclude);
 
+    void RebuildAllGpuMeshes();
+    void ResetAllRibbons();
+    void RecycleRibbonToFree(SkidmarkRibbon **);
+    void MoveRibbonActiveToFading(SkidmarkRibbon **);
+    void FlushWheelRange(int32_t, int32_t);
     void MoveRibbonFreeToActive(SkidmarkRibbon **ribbon);
 };
 

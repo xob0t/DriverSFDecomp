@@ -1,5 +1,12 @@
 #include "replay/ReplayStream.h"
+#include "common/EnginePlatformHost.h"
 #include <new>
+
+static inline Engine *GetReplayEngine() {
+    if (!g_Engine)
+        g_Engine = Engine_GetSingleton();
+    return g_Engine;
+}
 
 typedef char assert_ReplayHeaderPage_size[sizeof(ReplayHeaderPage) == 0x8000 ? 1 : -1];
 typedef char assert_ReplaySeekTrackList_size[sizeof(ReplaySeekTrackList) == 0x414 ? 1 : -1];
@@ -262,7 +269,7 @@ void ReplayStream::ValidateKeyChain(const ReplayEventEnvelope *head, const Repla
             }
             cur = cur->m_next;
         } while (cur != 0);
-        if (ReplayStreamEngine::Get()->m_platformHost->IsLoggingEnabled()) {
+        if (GetReplayEngine()->m_platformHost->IsLoggingEnabled()) {
             ReplayLog_WriteError("", "ReplaySystem: Key validation failed - never reached the end key.");
         }
     }
@@ -324,7 +331,7 @@ void ReplayStream::Update() {
         } else if (m_mode == 1) {
             ServiceWrite();
         } else {
-            if (ReplayStreamEngine::Get()->m_platformHost->IsLoggingEnabled()) {
+            if (GetReplayEngine()->m_platformHost->IsLoggingEnabled()) {
                 ReplayLog_WriteError("", "ReplayStream: Unrecognised mode.");
             }
         }
@@ -341,7 +348,7 @@ ReplayEventEnvelope *ReplayStream::PopEventKey() {
         AdvanceRingTail();
         return m_eventKeyHead;
     }
-    if (ReplayStreamEngine::Get()->m_platformHost->IsLoggingEnabled()) {
+    if (GetReplayEngine()->m_platformHost->IsLoggingEnabled()) {
         ReplayLog_WriteError("", "ReplayStream: There are no event keys to discard.");
     }
     return 0;
@@ -401,4 +408,16 @@ void ReplaySeekTrackList::PushBack(const ReplaySeekTrackEntry &entry) {
 // FUNCTION: DRIVER 0x00745530 SIZE 7
 uint32_t ReplayMemStream::GetMaxStreamSize() {
     return m_logicalUncompressedSize;
+}
+
+// FUNCTION: DRIVER 0x007467D0
+void ReplayStream::WriteEvent(uint16_t clientId, bool isKeyframe, float timestamp, const void *payload, uint32_t payloadSize) {
+    ReplayEventEnvelope env;
+    env.m_next = 0;
+    env.m_clientId = clientId;
+    env.m_payloadSize = payloadSize;
+    env.m_flags = isKeyframe ? 1 : 0;
+    env.m_timestamp = timestamp;
+    WriteBytesToRing(&env, sizeof(env));
+    WriteBytesToRing(payload, payloadSize);
 }

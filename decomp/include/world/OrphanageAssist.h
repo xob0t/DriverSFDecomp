@@ -211,6 +211,7 @@ DSF_STATIC_ASSERT(offsetof(GameVehicle, m_controlMode) == 0x554, gv_ctrl);
 DSF_STATIC_ASSERT(offsetof(GameVehicle, m_modelId) == 0x5AC, gv_model);
 DSF_STATIC_ASSERT(offsetof(GameVehicle, m_vehicleSpec) == 0x5B4, gv_spec);
 
+#include "network/TrafficVehicleId.h"
 class SNV {
 public:
     uint8_t  m_pad_00[0x04];
@@ -218,10 +219,13 @@ public:
     uint8_t  m_pad_05[0x07];
     int32_t  m_migrationType; // +0x0C
     uint32_t m_snvId;         // +0x10
+    uint8_t m_pad_14[0xA8];
+    TrafficVehicleId m_trafficIds;
 };
 DSF_STATIC_ASSERT(offsetof(SNV, m_isLocal) == 0x04, snv_local);
 DSF_STATIC_ASSERT(offsetof(SNV, m_migrationType) == 0x0C, snv_mig);
 DSF_STATIC_ASSERT(offsetof(SNV, m_snvId) == 0x10, snv_id);
+DSF_STATIC_ASSERT(offsetof(SNV, m_trafficIds) == 0xBC, snv_traffic_slot);
 
 #include "ai/AIVehicleController.h"
 
@@ -351,6 +355,30 @@ public:
 // ============================================================================
 // OnlineOrphanage
 // ============================================================================
+struct OrphanSplineSlotFields {
+    void    *m_splineTarget;       // +0x00 (+0x04 in OrphanEntry)
+    int32_t  m_laneTrackId;        // +0x04 (+0x08)
+    uint32_t m_field0C;            // +0x08 (+0x0C)
+    int32_t  m_trafficVehicleIdx;  // +0x0C (+0x10)
+    uint32_t m_slotReservation;    // +0x10 (+0x14)
+    float    m_field18;            // +0x14 (+0x18)
+
+};
+
+struct OrphanSplineSlotInfo : OrphanSplineSlotFields {
+    OrphanSplineSlotInfo() {
+        m_laneTrackId = 0;
+        m_trafficVehicleIdx = 0;
+        m_field0C = 0;
+        m_splineTarget = 0;
+        m_slotReservation = 0;
+        m_field18 = 0.0f;
+    }
+};
+DSF_STATIC_ASSERT(offsetof(OrphanSplineSlotFields, m_slotReservation) == 0x10, oss_reservation);
+DSF_STATIC_ASSERT(sizeof(OrphanSplineSlotFields) == 0x18, oss_fields_size);
+DSF_STATIC_ASSERT(sizeof(OrphanSplineSlotInfo) == 0x18, ossi_size);
+
 struct OnlineOrphanEntry {
     GameVehicle *m_vehicle;                // +0x00
     uint8_t      m_pad_04[0x18];
@@ -365,17 +393,14 @@ struct OnlineOrphanEntry {
     uint8_t      m_pad_49[0x03];
     Vec4f        m_pulloverGoalPos;        // +0x4C
     int32_t      m_aiMode;                 // +0x5C
-    uint32_t     m_field60;                // +0x60
-    uint8_t      m_pad_64[0x0C];
-    uint32_t     m_trafficSlotReservation; // +0x70
-    uint8_t      m_pad_74[0x04];
+    OrphanSplineSlotFields m_splineInfo;    // +0x60
 };
 DSF_STATIC_ASSERT(sizeof(OnlineOrphanEntry) == 0x78, ooe_size);
 DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_state) == 0x1C, ooe_state);
 DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_snv) == 0x20, ooe_snv);
 DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_hasAI) == 0x48, ooe_ai);
-DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_field60) == 0x60, ooe_60);
-DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_trafficSlotReservation) == 0x70, ooe_slot);
+DSF_STATIC_ASSERT(offsetof(OnlineOrphanEntry, m_splineInfo) == 0x60, ooe_60);
+
 
 class OnlineOrphanage
     : public IVehicleManagerListener
@@ -407,16 +432,16 @@ public:
         GameVehicle *veh, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
         uint32_t s4, uint32_t s5, float param, int32_t role) { return false; }
     virtual bool RemoveVehicle(VehicleHandle veh);
-    virtual bool IsVehicleWrecked(GameVehicle *veh) { return false; }
+    virtual bool IsVehicleWrecked(GameVehicle *veh);
     virtual void Update() {}
     virtual void TryDespawnIfOffscreen(GameVehicle *veh) {}
-    virtual void OnVehicleSlotIdChanged(int32_t idA, int32_t idB) {}
+    virtual void OnVehicleSlotIdChanged(int32_t idA, int32_t idB);
     virtual GameVehicle *FindBestVehicleCandidate(uint32_t p0, uint32_t p1) { return 0; }
     virtual void PurgeAllEntries(bool param1, bool param2) {}
     virtual void ClearLocalEntries() {}
     virtual void VSlot10() {}
-    virtual OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh) { return 0; }
-    virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB) {}
+    virtual OnlineOrphanEntry *FindEntryByVehicle(GameVehicle *veh);
+    virtual void ReleaseTrafficSlot(uint32_t slotId, int32_t keyA, int32_t keyB);
     virtual void OnVehicleLocalityOrControlChanged(VehicleHandle veh, bool isLocal);
 };
 DSF_STATIC_ASSERT(offsetof(OnlineOrphanage, m_orphanPool) == 0xB0, oo_pool);
@@ -456,25 +481,6 @@ DSF_STATIC_ASSERT(sizeof(AIRouteGoal) == 0x98, arg_size);
 // ============================================================================
 // Single-Player Orphanage
 // ============================================================================
-struct OrphanSplineSlotInfo {
-    void    *m_splineTarget;       // +0x00 (+0x04 in OrphanEntry)
-    int32_t  m_laneTrackId;        // +0x04 (+0x08)
-    uint32_t m_field0C;            // +0x08 (+0x0C)
-    int32_t  m_trafficVehicleIdx;  // +0x0C (+0x10)
-    uint32_t m_slotReservation;    // +0x10 (+0x14)
-    float    m_field18;            // +0x14 (+0x18)
-
-    OrphanSplineSlotInfo() {
-        m_laneTrackId = 0;
-        m_trafficVehicleIdx = 0;
-        m_field0C = 0;
-        m_splineTarget = 0;
-        m_slotReservation = 0;
-        m_field18 = 0.0f;
-    }
-};
-DSF_STATIC_ASSERT(sizeof(OrphanSplineSlotInfo) == 0x18, ossi_size);
-
 struct OrphanEntry {
     GameVehicle         *m_vehicle;            // +0x00
     OrphanSplineSlotInfo m_splineInfo;         // +0x04..+0x1B

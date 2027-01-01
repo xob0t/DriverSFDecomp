@@ -106,6 +106,9 @@ public:
     void ZapAttackShoot();
     void ZapAttackLowAbilityWarning();
     void SetZapSelectionHeightOffset(float offset);
+    void SetLevelOneReticleScale(float scale);
+    void SetLevelTwoReticleScale(float scale);
+    void SetLevelThreeReticleScale(float scale);
     void SetVisualFlagD1();
     GameVehicleHandle GetZapAttackVehicle() const;
     bool                 IsVehicleZappable(GameVehicleHandle vehicle);

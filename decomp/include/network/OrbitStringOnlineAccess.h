@@ -360,6 +360,10 @@ public:
 
 #include "common/ServiceSlotRef.h"
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+
 class Engine {
 public:
     uint8_t                   m_pad_000[0x370];
@@ -369,20 +373,18 @@ public:
     uint8_t                   m_pad_5B8[0x68];
     OnlinePassManager        *m_onlinePassManager;      // +0x620
     uint8_t                   m_pad_624[0x0C];
-    OnlineSessionBaseManager *m_onlineSessionBaseMgr;   // +0x630
+    OnlineSessionBaseManager *m_onlineSessionBaseManager;   // +0x630
     uint8_t                   m_pad_634[0x18];
     OnlineErrorManager       *m_onlineErrorManager;     // +0x64C
     uint8_t                   m_pad_650[0xCC];
     FrontendOverlayManager   *m_frontendOverlayManager; // +0x71C
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
 
     static __forceinline Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     static inline ServiceSlotRef<PlatformUserService> GetPlatformUserService() {
@@ -399,7 +401,7 @@ public:
 
     static inline ServiceSlotRef<OnlineSessionBaseManager> GetOnlineSessionBaseMgr() {
         ServiceSlotRef<OnlineSessionBaseManager> r;
-        r.ptr = Get()->m_onlineSessionBaseMgr;
+        r.ptr = Get()->m_onlineSessionBaseManager;
         return r;
     }
 

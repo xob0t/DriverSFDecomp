@@ -4,8 +4,8 @@ int32_t g_ZapTransitionPool0x2ARefCount; // 0x01437DBC
 
 template <typename T>
 inline T *ClassFactory_CreateTask(uint32_t classId) {
-    void *raw;
-    ClassFactory_MakeObject(&raw, classId);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(classId);
+    void *raw = static_cast<void *>(factoryHandle.m_ptr);
     T *obj = static_cast<T *>(raw);
     ClassFactory_GetClassInfo(classId);
     return obj;

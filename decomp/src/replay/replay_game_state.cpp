@@ -601,3 +601,5 @@ SkinningJobInput *CharacterManager::GetNextSkinningJobInput() {
     if (m_activeSkinningJobCount < 128) return &m_skinningJobInputs[m_activeSkinningJobCount];
     return 0;
 }
+
+EngineSlotRegistry g_EngineSlotRegistry; // 0x0144984C

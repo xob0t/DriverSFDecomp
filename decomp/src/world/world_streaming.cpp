@@ -200,7 +200,7 @@ SceneResource::SceneResource() {
 // FUNCTION: DRIVER 0x00582890
 void SceneResource::ReleaseAnimatedProps() {
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     AnimatedPropManager *mgr = g_Engine->m_animatedPropManager;
     for (int32_t i = 0; i < m_animatedPropCount; ++i) {
@@ -260,7 +260,7 @@ void SceneResource::ResetState() {
     Refresh();
     PhysicsWorld_ResetSector(g_PhysicsWorldHandle);
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     PropSystem *ps = g_Engine->m_propSystem;
     if (ps != 0) {
@@ -286,7 +286,7 @@ void SceneResource::Copy(const StagingSectorDesc *desc) {
     ComputeWorldBounds();
     RegisterModelFlags();
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     PropSystem *ps = g_Engine->m_propSystem;
     if (ps != 0) {
@@ -603,7 +603,7 @@ void ShiftSceneTracking::Destruct() {
     ServiceProxy<GrtdProvider>(GetEngineSingleton()->m_grtdProvider)->m_listeners.RemoveByPointer(this);
     for (int32_t i = 0; i < 2; ++i) {
         if (g_TerrainPatchWallBodies[i] != 0) {
-            PhysicsWorld_ReleaseWallBody(g_TerrainPatchWallBodies[i]);
+            PhysicsBody_Destroy(g_TerrainPatchWallBodies[i]);
             g_TerrainPatchWallBodies[i] = 0;
         }
     }
@@ -980,7 +980,7 @@ const char *SpoolAsyncIoJob::GetDefaultStatusName() const {
 
 // FUNCTION: DRIVER 0x00863000 SIZE 0x17
 InputControlSlot **InputControlMap::GetSlotByActionId(InputControlSlot **out, int32_t action) {
-    *out = &m_slots[action - m_header[1]];
+    *out = &m_slots.m_items[action - m_field04];
     return out;
 }
 
@@ -988,3 +988,5 @@ InputControlSlot **InputControlMap::GetSlotByActionId(InputControlSlot **out, in
 ShiftGridTask::ShiftGridTask(int32_t type, void *modelArg, void *ownerArg, uint32_t tagArg, uint8_t flag)
     : model(modelArg), state(0), task_type(type), unknown_0c(0), owner(ownerArg),
       tag(tagArg), is_destroyed(flag), pending_release(0), supports_soft_release(type == 0) {}
+
+void *g_TerrainPatchWallBodies[2];                  // 0x01223F28

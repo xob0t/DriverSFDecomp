@@ -3,6 +3,28 @@
 
 #include "common/dsf_base.h"
 
+struct KeyedMap16Cap4 {
+    uint32_t m_storage[0x58 / 4];
+    float *GetOrInsert(const int32_t *key);
+};
+DSF_LAYOUT_ASSERT(sizeof(KeyedMap16Cap4) == 0x58, driving_map_size);
+
+class SafeDrivingTracker {
+public:
+    KeyedMap16Cap4 m_scores;
+    KeyedMap16Cap4 m_timers;
+
+    float GetChannelScore(int32_t channel);
+    void ResetChannelByStackArg(int32_t channel);
+    void ResetChannel(int32_t channel);
+    SafeDrivingTracker();
+    int32_t GetMetricId() const;
+    void ResetAll();
+};
+
+DSF_LAYOUT_ASSERT(offsetof(SafeDrivingTracker, m_timers) == 0x58, driving_timer_offset);
+DSF_LAYOUT_ASSERT(sizeof(SafeDrivingTracker) == 0xB0, safe_driving_size);
+
 class HighSpeedDrivingTracker {
 public:
     float m_value;

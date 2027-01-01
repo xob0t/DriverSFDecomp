@@ -370,7 +370,7 @@ static inline OnlineServiceRef<PresenceService> GetPresenceSlotRef(Engine *eng) 
 
 // FUNCTION: DRIVER 0x0072CCC0
 void __cdecl ChallengeLeaderboardController::StaticRowsCallback(void *rowsData, uint32_t arg2, bool8_t failed) {
-    ChallengeLeaderboardController *ctrl = GetEngine()->m_challengeLeaderboardCtrl;
+    ChallengeLeaderboardController *ctrl = GetEngine()->m_challengeLeaderboardController;
     _ReadWriteBarrier();
     ctrl->OnLeaderboardRowsReceived(rowsData, arg2, failed);
 }

@@ -110,8 +110,8 @@ ObjectHandle<GebiResourceWrapper> __cdecl GebiResourceWrapper_Create() {
 
 // FUNCTION: DRIVER 0x0048C260
 ObjectHandle<GebiResourceWrapper> GebiProvider::AcquireWrapper() {
-    GebiResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x70);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x70);
+    GebiResourceWrapper *wrapper = static_cast<GebiResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<GebiResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x70);
     m_wrappers.PushBack(handle.ptr);
@@ -165,8 +165,8 @@ ObjectHandle<GrtdResourceWrapper> __cdecl GrtdResourceWrapper_Create() {
 
 // FUNCTION: DRIVER 0x0048C3E0
 ObjectHandle<GrtdResourceWrapper> GrtdProvider::AcquireWrapper() {
-    GrtdResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x71);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x71);
+    GrtdResourceWrapper *wrapper = static_cast<GrtdResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<GrtdResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x71);
     m_wrappers.PushBack(handle.ptr);
@@ -492,8 +492,8 @@ __declspec(noinline) PropTypeRecord * __cdecl PropTypeTable_LowerBoundByUid64(
 
 // FUNCTION: DRIVER 0x0048D730
 ObjectHandle<PropResourceWrapper> PropProvider::AcquireWrapper() {
-    PropResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x73);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x73);
+    PropResourceWrapper *wrapper = static_cast<PropResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<PropResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x73);
     m_wrappers.PushBack(handle.ptr);

@@ -8,6 +8,7 @@ struct TrailComponentHandle;
 class VehicleTrailComponent;
 class CVehicleSpecification;
 class GameVehicle;
+class VehicleLightsComponent;
 class VehicleDynamics;
 
 // Initialize (0x00878B90) writes these bytes separately. ResetDamage
@@ -43,7 +44,11 @@ public:
     bool8_t                              m_fakeVisualDamageOnly;    // +0x0C21
     uint8_t                              m_pad_0C22[0x52E];
     VehicleDynamics                    *m_vehicleDynamics;        // +0x1150
-    uint8_t                              m_pad_1154[0x58];
+    uint8_t                              m_pad_1154[0x44];
+    int32_t                              m_activeCollisionTier;
+    int32_t                              m_requestedCollisionTier;
+    int32_t                              m_forcedTier7Refcount;
+    uint8_t                              m_pad_11A4[8];
     float                                m_simPrioritySqrt;        // +0x11AC
     uint8_t                              m_pad_11B0[0x0A];
     PhysicsVehicleLifecycleAndCrushFlags m_lifecycleAndCrushFlags; // +0x11BA
@@ -55,13 +60,27 @@ public:
     uint32_t                             m_specialPartIndices[5];
     float                                m_frontEngineDamage;
     Vec4f                                m_cachedVelocities[3];     // +0x11F0..+0x121F ([0]=linear, [1]=prevAngular)
-    uint8_t                              m_pad_1220[0x104];         // +0x1220..+0x1323
+    uint8_t                              m_pad_1220[8];
+    PhysicsVehicle                      *m_coupledPartnerPhysics;
+    bool8_t                              m_hasCoupledTrailer;
+    bool8_t                              m_isCoupledTrailer;
+    uint8_t                              m_pad_122E[0xF6];
     bool8_t                              m_playerGlowEnabled[2];   // +0x1324
     uint8_t                              m_pad_1326[2];            // +0x1326..+0x1327
 
     void SetTrailComponent(TrailComponentHandle trail);
     void SetTrailComponent(VehicleTrailComponent *trail);
     void SetCollisionFilterTier(uint32_t tier);
+    void SetLightsComponent(VehicleLightsComponent *lights);
+    void UncoupleTowedTrailer();
+    void UncoupleIfLinked();
+    void ApplyCollisionLayerToBodies(uint32_t layer);
+    void ApplyCollisionMaskToBodies(uint32_t mask);
+    void ReapplyCollisionFilterTier();
+    void ForceCollisionFilterTier7(int32_t count);
+    void ReleaseForcedCollisionFilterTier7();
+    bool ApplyLinearAndAngularImpulse(const Vec4f *linear, const Vec4f *angular);
+    bool ApplyLinearImpulseAtPoint(const Vec4f *impulse, const Vec4f *point);
     GunTargetHandle GetGunTargetId() const;
     const Vec4f *GetGunTargetPosition() const;
     void SetGunTarget(GunTargetHandle targetId, const Vec4f *pos);
@@ -109,6 +128,12 @@ DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_isExploded) == 0x0C20, phys_veh_exp
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_fakeVisualDamageOnly) == 0x0C21, phys_veh_fake_dmg);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_normalizedDamage) == 0x11C8, phys_veh_norm_dmg);
 DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_cachedVelocities) == 0x11F0, phys_veh_cached_vel);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_activeCollisionTier) == 0x1198, physics_activeCollisionTier);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_requestedCollisionTier) == 0x119C, physics_requestedCollisionTier);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_forcedTier7Refcount) == 0x11A0, physics_forcedTier7Refcount);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_coupledPartnerPhysics) == 0x1228, physics_coupledPartnerPhysics);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_hasCoupledTrailer) == 0x122C, physics_hasCoupledTrailer);
+DSF_LAYOUT_ASSERT(offsetof(PhysicsVehicle, m_isCoupledTrailer) == 0x122D, physics_isCoupledTrailer);
 #ifdef DSF_LOCAL_LAYOUT_ASSERT_DEFINED
 #undef DSF_LAYOUT_ASSERT
 #undef DSF_LOCAL_LAYOUT_ASSERT_DEFINED

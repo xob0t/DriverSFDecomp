@@ -7,6 +7,7 @@
 #include "vehicle/VehicleDynamicsHandle.h"
 
 class GameVehicle;
+class VehicleLightsComponent;
 class PhysicsVehicle;
 class OccupantAnimController;
 class VehicleSpec;
@@ -34,6 +35,11 @@ public:
         m_stuckTimer = 0.0f;
     }
 
+    void SetCollisionFilterTier(uint32_t tier);
+    void SetLightsComponent(VehicleLightsComponent *lights);
+    void ClearPlayerInCarArms();
+    void RefreshPlayerInCarArmsModel();
+    bool WillStepPhysicsSubstep() const;
     void SetOccupantVisible(int32_t seatIndex, bool visible);
     void SetOccupantFrozen(int32_t seatIndex, bool frozen);
     float GetEffectiveWeightTransfer() const;

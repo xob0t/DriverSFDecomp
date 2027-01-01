@@ -24,11 +24,10 @@ int32_t __cdecl WStr_CopySafe(uint16_t *dst, uint32_t dstCount, const uint16_t *
 // =========================================================================
 
 // 0x00E3AF64: primary vtable (slot 0 = 0x008FC730 scalar deleting dtor for virtual ~ChunkReader at 0x008FBE80)
-extern void *ChunkReader_vftable[];
 
 #include "world/ChunkReader.h"
 
-DSF_LAYOUT_ASSERT(offsetof(ChunkReader, m_vftable) == 0x0000, chunk_reader_vftable);
+DSF_LAYOUT_ASSERT(__has_virtual_destructor(ChunkReader) && offsetof(ChunkReader, m_sourceMode) == 4, chunk_reader_vftable);
 DSF_LAYOUT_ASSERT(offsetof(ChunkReader, m_sourceMode) == 0x0004, chunk_reader_source_mode);
 DSF_LAYOUT_ASSERT(offsetof(ChunkReader, m_entries) == 0x0008, chunk_reader_entries);
 DSF_LAYOUT_ASSERT(offsetof(ChunkReader, m_entryCount) == 0x44C8, chunk_reader_entry_count);

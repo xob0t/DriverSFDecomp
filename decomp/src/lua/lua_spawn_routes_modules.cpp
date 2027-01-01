@@ -42,7 +42,7 @@ int32_t __cdecl LuaWrap_spoolsystem_IsEntityLoaded(lua_State *L) {
 int32_t __cdecl LuaWrap_spoolsystem_IsLocationResident(lua_State *L) {
     if (lua_isvector(L, -1) != 0) {
         LuaVec4f pos;
-        lua_tovector_raw(L, -1, &pos);
+        lua_tovector(L, -1, &pos);
         LuaVec2f xz(pos.x, pos.z);
         bool resident = GetSpoolCentreManager().ptr->IsLocationResident(&xz);
         lua_pushboolean(L, resident);
@@ -55,7 +55,7 @@ int32_t __cdecl LuaWrap_spoolsystem_IsLocationResident(lua_State *L) {
 int32_t __cdecl LuaWrap_spoolsystem_AddSpoolCentre(lua_State *L) {
     if (lua_isvector(L, 1) != 0) {
         LuaVec4f pos;
-        lua_tovector_raw(L, 1, &pos);
+        lua_tovector(L, 1, &pos);
         LuaVec4f centrePos(pos.x, 0.0f, pos.z, 1.0f);
         SpoolCentreManager *mgr = GetEngine()->m_spoolCentreManager;
         _ReadWriteBarrier();
@@ -72,7 +72,7 @@ int32_t __cdecl LuaWrap_spoolsystem_AddSpoolCentre(lua_State *L) {
 int32_t __cdecl LuaWrap_spoolsystem_UpdateSpoolCentre(lua_State *L) {
     if (lua_isvector(L, 1) != 0) {
         LuaVec4f pos;
-        lua_tovector_raw(L, 1, &pos);
+        lua_tovector(L, 1, &pos);
         GetSpoolCentreManager().ptr->UpdateSpoolCentre(pos.x, pos.y, pos.z, 1);
     }
     return 0;
@@ -343,7 +343,7 @@ SpawnLuaModuleBase *SpawnLuaModuleBase::ScalarDeletingDtor(uint8_t flags) {
 }
 
 SpawnLuaModuleBase::~SpawnLuaModuleBase() {
-    GetEngine()->m_luaScriptBindingManager->RemoveModule(this);
+    GetLuaScriptBindingManager().ptr->RemoveModule(this);
 }
 
 // FUNCTION: DRIVER 0x0066F900
@@ -415,10 +415,6 @@ SpawnLuaModule *SpawnLuaModule::ScalarDeletingDtor(uint8_t flags) {
         GameAllocator_Free(this);
     }
     return this;
-}
-
-SpawnLuaModuleBaseForDerived::~SpawnLuaModuleBaseForDerived() {
-    GetLuaScriptBindingManager().ptr->RemoveModule(this);
 }
 
 SpawnLuaModule::~SpawnLuaModule() {
@@ -776,3 +772,13 @@ OnlineRaceManagerLuaModule::~OnlineRaceManagerLuaModule() {
 // PC 1.04 zero-filled storage.
 LuaEnumTable g_SpoolEntityTypeEnums = {}; // 0x0123C2B8
 LuaEnumTable g_RoadDirectionEnums = {}; // 0x0123C8B8
+
+const char *TrafficSpoolerLuaModule::s_aliasName;            // 0x0123C358
+const char *VehicleLodSpoolerLuaModule::s_aliasName;         // 0x0123C494
+const char *SpawnLuaModuleBase::s_aliasName;                 // 0x0123C6E8
+const char *RouteArrowsManagerLuaModule::s_aliasName;        // 0x0123C780
+const char *IntelligentCameraLuaModule::s_aliasName;         // 0x0123C8C4
+const char *ChaseManagerLuaModule::s_aliasName;              // 0x0123CA04
+const char *OnlineRaceManagerLuaModule::s_aliasName;         // 0x0123CB44
+
+SpawnLuaModule *g_LuaModule_Spawn_CachedPtr; // 0x0123C5D8

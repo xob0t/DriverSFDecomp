@@ -1,31 +1,7 @@
 #ifndef DSF_DECOMP_REPLAY_CORE_TYPES_H
 #define DSF_DECOMP_REPLAY_CORE_TYPES_H
 
-#include "dsf_decomp.h"
-
-class Camera {
-public:
-    void  **m_vftable;       // +0x00
-    uint8_t m_pad_04[0x1F8];
-    bool8_t m_flag1FC;       // +0x1FC
-    bool8_t m_flag1FD;       // +0x1FD
-};
-
-#include "replay/ReplayStream.h"
-
-#include "replay/ReplayCamera.h"
-
-class ReplaySystem {
-public:
-    uint8_t       m_pad_00[0x4E588];
-    int32_t       m_mode;         // +0x4E588
-    ReplayStream *m_activeStream; // +0x4E58C
-    uint8_t       m_pad_4E590[0x414];
-    ReplayStream *m_saveStream;   // +0x4E9A4
-
-    ReplayStreamHeader *GetActiveStreamHeader() const;
-    ReplayStreamHeader *GetSaveStreamHeader() const;
-};
+#include "replay/ReplaySystem.h"
 
 #include <stddef.h>
 #define DSF_REPLAY_CORE_STATIC_ASSERT(cond, name) typedef char dsf_replay_core_sa_##name[(cond) ? 1 : -1]

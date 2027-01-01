@@ -423,3 +423,5 @@ void CameraSceneManager::SetSceneDebugGraphics(bool8_t value) {
 void CameraSceneManager::SetSyncToReplay(bool8_t value) {
     m_syncToReplay = value;
 }
+
+CameraRegistry g_CameraRegistry;                    // 0x016ED53C

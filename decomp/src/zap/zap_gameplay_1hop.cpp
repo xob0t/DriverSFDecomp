@@ -156,3 +156,8 @@ void OnlineRaceManager::Init() {
     m_checkpoints.Clear();
     m_players.Clear();
 }
+
+// FUNCTION: DRIVER 0x007DE220
+RaceCheckpointList *OnlineRaceManager::GetCheckpointList() {
+    return &m_checkpoints;
+}

@@ -38,23 +38,7 @@ public:
     bool8_t IsChapterLoadIdle() const;
 };
 
-class SubtitleManager {
-public:
-    uint8_t        m_pad_000[0x02C];      // +0x000..+0x02B
-    uint32_t       m_activeTrackCrc32;    // +0x02C
-    int32_t        m_queuedTrackId;       // +0x030
-    int32_t        m_playbackState;       // +0x034
-    uint8_t        m_pad_038[0x424];      // +0x038..+0x45B
-    void          *m_completionCallback;  // +0x45C
-    SpeechChannel *m_completionChannel;   // +0x460
-
-    uint8_t        m_pad_464[0x1147 - 0x464];
-    uint8_t        m_isDisplayActive;
-
-    void StopTrack(uint32_t trackCrc32);
-    void ClearCompletionCallback(SpeechChannel *channel);
-    bool IsMovieTrackPlaying(uint32_t trackCrc32);
-};
+#include "audio/SubtitleManager.h"
 
 struct RenderTargetHandle {
     IRenderTarget *ptr;

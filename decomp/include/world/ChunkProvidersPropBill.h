@@ -2,6 +2,7 @@
 #define DSF_SPIKE_CHUNK_PROVIDERS_PROP_BILL_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/ClassFactoryHandle.h"
 #include "common/dsf_base.h"
 #include "vehicle/VehicleProvider.h"
 #include "world/PropResource.h"
@@ -42,7 +43,7 @@ extern lua_State *g_lua_State;
 
 // External engine / runtime / Lua functions
 extern Engine * __cdecl Engine_GetSingleton();
-extern void * __cdecl ClassFactory_MakeObject(void *outObj, uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
@@ -141,9 +142,8 @@ public:
     __forceinline GebiResourceWrapper() : m_data(NULL) {}
 
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void UnloadAndDispatchRemove();
-    virtual bool IsReady() { return false; }
+    virtual bool IsReady() { return true; }
     virtual uint32_t GetType();
 };
 
@@ -164,9 +164,8 @@ public:
     __forceinline GrtdResourceWrapper() : m_data(NULL) {}
 
     virtual void LoadAndDispatchAdd(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void UnloadAndDispatchRemove();
-    virtual bool IsReady() { return false; }
+    virtual bool IsReady() { return true; }
     virtual uint32_t GetType();
 };
 

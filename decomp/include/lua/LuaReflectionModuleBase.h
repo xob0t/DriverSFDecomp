@@ -16,8 +16,10 @@ struct ReflectedLuaEntry;
 // Only its first slot belongs to the lifetime base.
 class LuaModuleLifetime {
 public:
-    virtual ~LuaModuleLifetime() {}
+    virtual ~LuaModuleLifetime() = 0;
 };
+
+inline LuaModuleLifetime::~LuaModuleLifetime() {}
 
 class ILuaReflectionModule : public LuaModuleLifetime {
 public:
@@ -44,7 +46,7 @@ public:
     void BindToLua(lua_State *L);
     void RegisterLuaDocumentation() {}
     const char *GetName();
-    void OnUnbindCleanup(lua_State *L);
+    void OnUnbindCleanup(lua_State *) {} // Shared empty slot at +0x18.
 };
 
 DSF_STATIC_ASSERT(sizeof(LuaReflectionModuleBase) == 0x44, lrm_shared_size);

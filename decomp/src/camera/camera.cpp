@@ -712,3 +712,15 @@ void __cdecl ShiftRenderFlags_ApplyOverride(bool8_t *flag, int32_t overrideMode)
         break;
     }
 }
+
+// FUNCTION: DRIVER 0x005C5010
+void ICamShot::Deactivate() {
+    quality_score = -1.0f;
+    m_flytoState.Reset();
+}
+
+// FUNCTION: DRIVER 0x005BB140
+void IntelligentCamera::ResetActiveShot() {
+    m_activeShot.Deactivate();
+    m_activeTargetIndex = -1;
+}

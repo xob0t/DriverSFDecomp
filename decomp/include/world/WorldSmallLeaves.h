@@ -195,8 +195,19 @@ struct ShiftGridKey {
     uint32_t words[2];
 };
 
+struct ShiftGridCell;
+struct ShiftGridCellVTable {
+    void *reserved00[7];
+    uint32_t (__thiscall *GetResourceId)(const ShiftGridCell *);
+    void *reserved20[3];
+    void (__thiscall *SetState)(ShiftGridCell *, int32_t);
+};
+
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCellVTable, SetState) == 0x2C, shift_cell_set_state);
+DSF_LAYOUT_ASSERT(offsetof(ShiftGridCellVTable, GetResourceId) == 0x1C, shift_cell_resource_id);
+
 struct ShiftGridCell {
-    void **vftable;
+    ShiftGridCellVTable *vftable;
     uint32_t pad04;
     ShiftGridKey m_key;
     dsf_SpoolPackage *owner_package;
@@ -336,6 +347,7 @@ struct ShiftGridResourceMap {
     void              *m_activePollQueue[19];
     uint32_t           m_activePollQueueCount;
 
+    ShiftGridResourceMap();
     ShiftGridGrilPair *Find(int32_t cellResourceId);
     void AppendActivePollTask(ShiftGridTask *task);
 };

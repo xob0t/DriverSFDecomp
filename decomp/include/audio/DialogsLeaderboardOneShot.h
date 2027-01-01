@@ -118,7 +118,7 @@ public:
     OnlineErrorManager                        *m_onlineErrorManager;       // +0x64C
     uint8_t                                    m_pad650[0x0CC];            // +0x650..+0x71B
     FrontendMenuManager                       *m_frontendOverlayManager;   // +0x71C
-    ChallengeLeaderboardController * volatile  m_challengeLeaderboardCtrl; // +0x720
+    ChallengeLeaderboardController * volatile  m_challengeLeaderboardController; // +0x720
 };
 
 extern Engine *g_Engine;
@@ -311,7 +311,7 @@ DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_presenceService) == 0x5C
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_onlineAccessManager) == 0x648, EngineDirectory_m_onlineAccessManager);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_onlineErrorManager) == 0x64C, EngineDirectory_m_onlineErrorManager);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_frontendOverlayManager) == 0x71C, EngineDirectory_m_frontendOverlayManager);
-DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_challengeLeaderboardCtrl) == 0x720, EngineDirectory_m_challengeLeaderboardCtrl);
+DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(Engine, m_challengeLeaderboardController) == 0x720, EngineDirectory_m_challengeLeaderboardCtrl);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(sizeof(LeaderboardRow) == 0x38, LeaderboardRow_size);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_playerName) == 0, LeaderboardRow_m_playerName);
 DSF_DIALOGS_LB_ONESHOT_STATIC_ASSERT(offsetof(LeaderboardRow, m_formattedValue) == 0x20, LeaderboardRow_m_formattedValue);

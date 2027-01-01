@@ -737,7 +737,7 @@ int32_t __cdecl Lua_FelonyVehicleSpawnManager_AddModelType(lua_State *L) {
         float    weight;
         AttrPair pair;
     } scratch;
-    uint32_t modelId = lua_tointeger_u(L, -3);
+    uint32_t modelId = lua_tointeger(L, -3);
     scratch.weight = lua_tonumber(L, -2);
     FelonySpawnModelEntry *entry = GetFelonyVehicleSpawnManagerVolatile()->AddModelType(modelId, scratch.weight);
     if (lua_type(L, -1) == LUA_TTABLE) {
@@ -854,3 +854,13 @@ void __cdecl FelonyGetawaySettings_ParseLuaTable(FelonyGetawaySettings *settings
 
 // PC 1.04 zero-filled storage.
 LuaEnumTable g_ChaseEnumTable = {}; // 0x0123DF68
+
+const char *LuaModule_AbandonedVehicles::s_aliasName;        // 0x0123D7A4
+const char *LuaModule_PlayerAnalysis::s_aliasName;           // 0x0123D9F4
+const char *LuaModule_Garages::s_aliasName;                  // 0x0123DB34
+const char *LuaModule_Shop::s_aliasName;                     // 0x0123DCF4
+const char *LuaModule_SplitScreen::s_aliasName;              // 0x0123DD90
+const char *LuaModule_Chase::s_aliasName;                    // 0x0123DE2C
+const char *LuaModule_FelonyVehicleSpawnManager::s_aliasName; // 0x0123DF74
+const char *LuaModule_Getaway::s_aliasName;                  // 0x0123E0B4
+const char *LuaModule_damageFakerVehicleList::s_aliasName;   // 0x0123D664

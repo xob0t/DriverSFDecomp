@@ -99,3 +99,9 @@ void CommentaryLIABDebugger::Stop() {
     m_ownerMgr = 0;
     m_flags.m_isActive = 0;
 }
+
+// FUNCTION: DRIVER 0x00736530 SIZE 13
+CommentaryLIABDebugger::CommentaryLIABDebugger() {
+    m_flags.m_isActive = 0;
+    m_ownerMgr = 0;
+}

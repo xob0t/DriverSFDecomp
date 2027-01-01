@@ -12,9 +12,6 @@ struct ZapLevel {
     static const ZapLevel Three;
     static const ZapLevel Four;
     static const ZapLevel Five;
-    static const ZapLevel Six;
-    static const ZapLevel Seven;
-    static const ZapLevel Eight;
 
     union {
         int32_t value;
@@ -27,21 +24,20 @@ struct ZapLevel {
     ZapLevel(const ZapLevel &rhs) : value(rhs.value) {}
 
     static bool IsValidValue(int32_t v) {
-        return (v >= 0 && v <= Five.value) ||
-               v == Six.value ||
-               v == Seven.value ||
-               v == Eight.value;
+        return (v >= 0 && v <= g_ZapLevel_Five) ||
+               v == g_ZapLevel_Six ||
+               v == g_ZapLevel_Seven ||
+               v == g_ZapLevel_Eight;
+    }
+
+    __forceinline void AssignValue(const int32_t &level) {
+        if (&value != &level && IsValidValue(level)) {
+            value = level;
+        }
     }
 
     __forceinline ZapLevel &operator=(const ZapLevel &rhs) {
-        if (this != &rhs) {
-            if ((rhs.value >= 0 && rhs.value <= Five.value) ||
-                rhs.value == Six.value ||
-                rhs.value == Seven.value ||
-                rhs.value == Eight.value) {
-                value = rhs.value;
-            }
-        }
+        AssignValue(rhs.value);
         return *this;
     }
 

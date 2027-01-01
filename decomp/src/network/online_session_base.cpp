@@ -2,6 +2,10 @@
 #include "network/MatchmakingScoreTracker.h"
 #include "network/OnlineSessionBase.h"
 
+StdRaiseHandlerFn g_StdRaiseHandler; // 0x01224910
+void *g_QuazalMemoryManager;
+bool8_t g_QuazalMutexBypassFlag;
+
 // =========================================================================
 // OnlineDialogCallbackHandle & ErrorMessageManager::OpenConnectingAscii (2)
 // =========================================================================

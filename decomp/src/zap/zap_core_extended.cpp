@@ -141,9 +141,9 @@ void ZapAttackController::SetLocalAttackTargetAndBroadcast(WeakHandle<GameVehicl
 void ZapAttackController::CancelAndReset() {
     SetLocalAttackTargetAndBroadcast(WeakHandle<GameVehicle>(0), 0);
     SetMoodFocusOverride(0, true);
-    lua_pushinteger(g_luaState, m_luaCallbackRefs[3]);
-    lua_gettable(g_luaState, -10000);
-    Lua_PCall(g_luaState, 0, 0, 1);
+    lua_pushinteger(g_lua_State, m_luaCallbackRefs[3]);
+    lua_gettable(g_lua_State, -10000);
+    Lua_PCall(g_lua_State, 0, 0, 1);
     PlayerZapController *owner = m_owner;
     m_state = 0;
     owner->m_settings.m_shakeSub.ResetShake();

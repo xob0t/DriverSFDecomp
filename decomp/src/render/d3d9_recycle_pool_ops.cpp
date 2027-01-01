@@ -130,7 +130,7 @@ void GpuQueryTracker::EndQuery(const uint32_t *query_desc) {
 // FUNCTION: DRIVER 0x00BB8260
 void RenderQueueFacade::PushFlushMarker() {
     g_DrawQueueHolder.PushFlushMarker(0);
-    g_DrawQueueHolder.EmitFlushMarker();
+    g_DrawQueueHolder.AfterFlushMarker();
 }
 
 // FUNCTION: DRIVER 0x00BB82B0
@@ -204,3 +204,6 @@ MaterialResource *MaterialResource::ScalarDeletingDtor(uint8_t flags) {
     }
     return this;
 }
+
+void *g_DefaultRenderStates_RenderBagHandle;  // 0x01D46B38
+void *g_DefaultRenderStates_SamplerBagHandle; // 0x01D46B3C

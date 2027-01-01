@@ -191,7 +191,7 @@ ClassFactoryHandle __cdecl ClassFactory_CreateService(uint32_t classId) {
     if (g_ServiceCreatorTable == 0) {
         g_ServiceCreatorTable = ServiceCreatorTable_Create();
     }
-    return CreatorTable_InvokeSlot(g_ServiceCreatorTable, classId);
+    return CreatorTable_InvokeSlot(g_ServiceCreatorTable->entries, classId);
 }
 
 // =========================================================================
@@ -270,3 +270,11 @@ int32_t VehicleSpecManager::IsModelAvailable(int32_t modelId) {
     }
     return 0;
 }
+
+// PC 1.04 zero-initialized control and error-service state.
+ControlRemapRowEntry *g_ControlRemapPageRowTables[2]; // 0x014474CC
+IErrorSink *g_ActiveErrorSink;                       // 0x0144B860
+
+AssertHandlerFn *g_AssertHandlerCallbackSlotPtr;    // 0x0118F93C
+ServiceCreatorTable *g_ServiceCreatorTable;           // 0x01449848
+IErrorSink *g_DefaultErrorSink;                     // 0x0144B878

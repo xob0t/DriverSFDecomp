@@ -31,7 +31,7 @@ class TimeMgr;
 // =========================================================================
 
 extern Engine *g_Engine;
-struct lua_State;
+#include "lua/LuaCallbacks.h"
 extern lua_State *g_lua_State;
 extern EvidenceBoardDatabase *g_EvidenceBoardDb;
 extern const char *g_ReplayLoadedFileFormat;
@@ -39,8 +39,6 @@ extern bool8_t g_SplitScreenMainMenuActive;
 extern bool8_t g_SplitScreenSessionActive;
 
 extern Engine * __cdecl Engine_GetSingleton();
-extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t ref);
-extern void __cdecl LuaCallback_InvokeVoid(void *luaState, int32_t ref);
 extern void __cdecl EvidenceBoardData_SpoolUnloadBoard(EvidenceBoardDef *boardDef);
 extern void __cdecl EvidenceBoardData_SpoolLoadBoard(EvidenceBoardDef *boardDef);
 extern void __cdecl EvidenceBoardDb_Reset();
@@ -166,17 +164,7 @@ public:
 
 struct SpeechChannel;
 
-class SubtitleManager {
-public:
-    void Initialize();
-    void Shutdown();
-    void ClearCompletionCallback(SpeechChannel *channel);
-    void Update();
-    bool IsMovieTrackPlaying(uint32_t trackCrc32);
-    void StopTrack(uint32_t trackCrc32);
-    void SetPaused(bool paused);
-    void Render(void *renderCtx);
-};
+#include "audio/SubtitleManager.h"
 
 class SpoolSystem {
 public:
@@ -683,12 +671,14 @@ public:
     FmvIntrusiveNode m_listenerC;       // +0x1C (+0x24 in FmvFlowState)
     float            m_viewportRect[4]; // +0x28 (+0x30 in FmvFlowState)
 
-    virtual ~FmvOverlayBase() {}
+    virtual ~FmvOverlayBase() = 0;
     __forceinline float ReadViewportVolatile(int32_t idx) const {
         return *static_cast<const volatile float *>(&m_viewportRect[idx]);
     }
     void Render(void *renderCtx);
 };
+
+inline FmvOverlayBase::~FmvOverlayBase() {}
 
 class FmvFlowState : public FlowStateBehaviourBase, public FmvOverlayBase {
 public:

@@ -1,4 +1,8 @@
+#include "lua/LuaControllerManager.h"
 #include "lua/LuaHost.h"
+
+// 0x012536AC: zero-initialized heap manager pointer.
+MspaceTable *g_HeapManager;
 
 // FUNCTION: DRIVER 0x005E4630
 void CityState::SetModePreset(int32_t mode) {
@@ -532,3 +536,54 @@ char g_LuaErrorFormatBuffer[256] = {}; // 0x0122B540
 lua_State *g_lua_State = 0;
 
 uint32_t g_CityStateModePresets[7] = {}; // 0x0122B47C
+
+// FUNCTION: DRIVER 0x0065BED0 SIZE 103
+int __cdecl LuaWrap_zapcontroller_SetZapSelectionHeightOffset(lua_State *L) {
+    int player = 0;
+    if (lua_gettop(L) >= 2)
+        player = lua_tointeger(L, 2);
+    float value = lua_tonumber(L, 1);
+    GetLuaEngineSingleton()->m_zapControllers[player].SetZapSelectionHeightOffset(value);
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0065BF40 SIZE 103
+int __cdecl LuaWrap_zapcontroller_SetZapSelectionMissileZapScale(lua_State *L) {
+    int player = 0;
+    if (lua_gettop(L) >= 2)
+        player = lua_tointeger(L, 2);
+    float value = lua_tonumber(L, 1);
+    GetLuaEngineSingleton()->m_zapControllers[player].SetLevelOneReticleScale(value);
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0065BFB0 SIZE 103
+int __cdecl LuaWrap_zapcontroller_SetZapSelectionAerialLowScale(lua_State *L) {
+    int player = 0;
+    if (lua_gettop(L) >= 2)
+        player = lua_tointeger(L, 2);
+    float value = lua_tonumber(L, 1);
+    GetLuaEngineSingleton()->m_zapControllers[player].SetLevelTwoReticleScale(value);
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0065C020 SIZE 103
+int __cdecl LuaWrap_zapcontroller_SetZapSelectionAerialMidScale(lua_State *L) {
+    int player = 0;
+    if (lua_gettop(L) >= 2)
+        player = lua_tointeger(L, 2);
+    float value = lua_tonumber(L, 1);
+    GetLuaEngineSingleton()->m_zapControllers[player].SetLevelThreeReticleScale(value);
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x0060D9D0
+int __cdecl lua_pad_inputClear(lua_State *L) {
+    if (lua_gettop(L) == 1) {
+        g_LuaControllerManager->ClearAllPadStateStacks();
+        return 0;
+    }
+    int32_t padIdx = lua_tointeger(L, 2);
+    g_LuaControllerManager->ClearPadStateStack(padIdx);
+    return 0;
+}

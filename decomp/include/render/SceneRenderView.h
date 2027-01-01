@@ -16,24 +16,7 @@
 
 #include "common/Vec4fInit.h"
 
-struct Vec4fUnion {
-    union {
-        struct {
-            float x;
-            float y;
-            float z;
-            float w;
-        };
-        float f[4];
-    };
-};
-
-struct Mat44fOps : public Mat44f {
-    Mat44fOps Multiply(const Mat44f &rhs) const;
-    void InvertRigidAffine(const Mat44f &src);
-    Vec4fUnion TransformVec4Union(const Vec4f &v) const;
-    Vec4f TransformVec4(const Vec4f &v) const;
-};
+#include "common/CameraMatrixOps.h"
 
 // ============================================================================
 // External engine / runtime helpers
@@ -100,32 +83,7 @@ extern CameraRegistry g_CameraRegistry;
 // SceneRenderCamera (size 0x114) & SceneRenderCameraView
 // ============================================================================
 
-class SceneRenderCamera {
-public:
-    Mat44fOps m_viewMatrix;      // +0x000
-    Mat44fOps m_projMatrix;      // +0x040
-    Mat44fOps m_viewProjMatrix;  // +0x080
-    Mat44fOps m_worldMatrix;     // +0x0C0
-    float     m_nearClip;        // +0x100
-    float     m_farClip;         // +0x104
-    float     m_fovXRad;         // +0x108
-    float     m_aspectRatio;     // +0x10C
-    bool8_t   m_dirtyFlag;       // +0x110
-    bool8_t   m_scaleNearByFov;  // +0x111
-    uint8_t   m_pad_112[2];      // +0x112
-
-    SceneRenderCamera();
-
-    void UpdateMatrices();
-    Vec4f GetForwardVector() const;
-    void SetProjectionMatrix(const Mat44f &proj);
-    void SetWorldAndProjectionMatrices(const Mat44f &view, const Mat44f &proj);
-    void SetWorldMatrix(const Mat44f &world);
-    const Mat44f &GetProjectionMatrix();
-    const Mat44f &GetViewProjMatrix();
-    const Mat44f &FlushDirtyMatrices();
-    void ProjectWorldToScreenUV(Vec4f *out, Vec4f worldPos);
-};
+#include "render/SceneRenderCamera.h"
 
 class PrimaryRenderViewBase : public IActiveLifeBehaviour {
 public:
@@ -165,13 +123,13 @@ struct ScreenQuadBlendState {
     uint8_t  m_pad13;       // +0x13
 
     ScreenQuadBlendState() {
-        m_field10 = 0;
-        m_field0A = 0;
-        m_field0C = 0;
         m_field0E = 0;
         m_field12 = 0;
         m_field00 = 0;
         m_field04 = 0;
+        m_field10 = 0;
+        m_field0A = 0;
+        m_field0C = 0;
         m_enableFlag = 1;
     }
 };
@@ -397,7 +355,7 @@ RenderPassHash __cdecl RenderPass_ResolveJobPassHash(const RenderPassContext *ct
 
 #include "common/ClassFactoryHandle.h"
 
-extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t poolId, void *obj);

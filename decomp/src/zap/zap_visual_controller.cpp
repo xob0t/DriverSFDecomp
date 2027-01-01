@@ -60,8 +60,8 @@ void ZapVisualController::RenderShiftEffect(RenderContextHandle renderCtx) {
 
 // FUNCTION: DRIVER 0x007B8EC0
 void ZapVisualController::CreateShiftRenderEffect() {
-    void *obj;
-    ClassFactory_MakeObject(&obj, 0xB4);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0xB4);
+    void *obj = static_cast<void *>(factoryHandle.m_ptr);
     ZapShiftTargetVisual *eff = static_cast<ZapShiftTargetVisual *>(obj);
     ClassFactory_GetClassInfo(0xB4);
     m_shiftRenderEffect.m_ptr = eff;

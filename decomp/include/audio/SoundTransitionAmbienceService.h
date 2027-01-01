@@ -17,6 +17,11 @@ public:
     uint8_t m_pad18[0x18];
     bool8_t m_scoringEnabled[5];
 
+    void DoTutorialPrompt(bool8_t active);
+    void DoChapterTransition(bool8_t active);
+    void RestoreAfterCutscene();
+    void PlayZapTransitionEvent(uint32_t eventId, int32_t localPlayerId);
+    void PlayScoringEvent(uint32_t eventId, int32_t channel, uint32_t preventDuplicate, bool8_t forcePlay);
     void EnableScoring(int32_t channelIndex, bool8_t enabled);
     void PlayZapZoomDeniedSound(bool isZoomOut);
     void OnZapTargetLevelChanged(int32_t level, int32_t localId);

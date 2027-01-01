@@ -64,8 +64,24 @@ struct VehicleDeletionCallbackNodeDeleter {
     void DestroyAndFree(VehicleDeletionCallbackNode *node);
 };
 
+struct TrailerPathBufferBase;
+
+struct TrailerPathBufferHandle {
+    TrailerPathBufferBase *ptr;
+    TrailerPathBufferHandle() : ptr(0) {}
+    TrailerPathBufferHandle(TrailerPathBufferBase *p) : ptr(p) {}
+};
+DSF_LAYOUT_ASSERT(sizeof(TrailerPathBufferHandle) == 4, tpbh_size);
+
+struct TrailerPathBufferBase {
+    virtual ~TrailerPathBufferBase();
+    virtual void Init() = 0; // vt+0x04
+};
+
 class TrailerPathPoolMgr {
 public:
+    TrailerPathBufferHandle AllocLongBuffer();
+    TrailerPathBufferHandle AllocShortBuffer();
     void CreatePools();
     void DestroyPools();
 };

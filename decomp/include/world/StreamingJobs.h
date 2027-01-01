@@ -3,6 +3,22 @@
 
 #include "common/dsf_base.h"
 
+class IShiftGridModel {
+public:
+    virtual void VSlot00() = 0;
+    virtual void VSlot04() = 0;
+    virtual void VSlot08() = 0;
+    virtual void VSlot0C() = 0;
+    virtual void Release() = 0;
+    virtual void VSlot14() = 0;
+    virtual void VSlot18() = 0;
+    virtual void VSlot1C() = 0;
+    virtual void VSlot20() = 0;
+    virtual bool IsReady() = 0;
+};
+
+struct ShiftGridCell;
+
 class ShiftGridTask {
 public:
     void *model;                                // +0x00
@@ -18,6 +34,10 @@ public:
 
     ShiftGridTask(int32_t type, void *modelArg, void *ownerArg, uint32_t tagArg, uint8_t flag);
     uint32_t MarkDestroyed();
+    bool PollReleaseNoRemove();
+    bool PollRelease();
+    bool Start(uint32_t cellResourceId);
+    void RequestRelease(uint8_t forceHardRelease);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(ShiftGridTask, unknown_0c) == 0xC, ShiftGridTask_unknown_0c);
@@ -42,6 +62,10 @@ public:
     uint8_t opaque_0F[0x1];                     // +0x0F
 
     ShiftGridJob();
+    bool IsAvailable();
+    void UpdateCallbackState();
+    void AssignCell(ShiftGridCell *cell);
+    void Release(uint8_t force);
 };
 
 DSF_LAYOUT_ASSERT(offsetof(ShiftGridJob, task) == 0x00, ShiftGridJob_task);

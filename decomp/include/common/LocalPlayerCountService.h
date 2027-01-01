@@ -11,6 +11,7 @@ public:
     int32_t m_count; // +0x00
 
     ~LocalPlayerCountService();
+    int32_t GetActiveViewportIndexClamped(void *renderCtx);
 
     static LocalPlayerCountService *FromSlot(uint32_t address) {
         return reinterpret_cast<LocalPlayerCountService *>(address);

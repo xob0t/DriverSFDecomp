@@ -1,3 +1,4 @@
+#include "audio/SoundTransitionAmbienceService.h"
 #include "audio/Sim120HzAudioBridge.h"
 #include "common/QpcFrequency.h"
 #include <stddef.h>
@@ -610,3 +611,25 @@ bool SoundAudioStateService::EnterState(
 
 // PC 1.04 zero-filled storage.
 RoadSegment *g_RoadNetworkSegmentTable = 0; // 0x016DA834
+
+// FUNCTION: DRIVER 0x0054BEC0
+void SoundTransitionAmbienceService::DoTutorialPrompt(bool8_t active) {
+    SoundAudioStateService *states = Engine::GetSingleton()->m_soundAudioStateService;
+    bool isActive = states->IsStateActive(6);
+    if (active) {
+        if (!isActive) states->EnterAudioState(6, 0xA755FCC7u, 0xA62C2496u, 1, 0);
+    } else if (isActive) {
+        states->ExitState(6);
+    }
+}
+
+// FUNCTION: DRIVER 0x0054BF20
+void SoundTransitionAmbienceService::DoChapterTransition(bool8_t active) {
+    SoundAudioStateService *states = Engine::GetSingleton()->m_soundAudioStateService;
+    bool isActive = states->IsStateActive(7);
+    if (active) {
+        if (!isActive) states->EnterAudioState(7, 0x9A4AB5D5u, 0xE7B0C8E2u, 0, 0);
+    } else if (isActive) {
+        states->ExitState(7);
+    }
+}

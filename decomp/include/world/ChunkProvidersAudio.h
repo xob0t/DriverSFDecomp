@@ -2,6 +2,7 @@
 #define DSF_SPIKE_CHUNK_PROVIDERS_AUDIO_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/ClassFactoryHandle.h"
 #include "common/dsf_base.h"
 #include "world/ChunkReader.h"
 #include <new>
@@ -32,7 +33,7 @@ extern Engine *g_Engine;
 
 // External engine / runtime / Wwise functions
 extern Engine * __cdecl Engine_GetSingleton();
-extern void * __cdecl ClassFactory_MakeObject(void *outObj, uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern void __cdecl ObjectPool_Create(uint32_t poolId, uint32_t capacity);
 extern void __cdecl ObjectPool_Destroy(int32_t poolId);
@@ -149,9 +150,8 @@ public:
     __forceinline AnodResourceWrapper() : m_header(NULL) {}
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload();
-    virtual bool IsReady() { return false; }
+    virtual bool IsReady() { return true; }
     virtual uint32_t GetType() { return 0x444F4E41u; }
 };
 
@@ -260,7 +260,6 @@ public:
     AtrdChunkHeader *m_header; // +0x04
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload();
     virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
@@ -308,7 +307,6 @@ public:
     AsrdChunkHeader *m_header; // +0x04
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload() {}
     virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
@@ -336,7 +334,6 @@ public:
     ScndChunkHeader *m_data; // +0x04
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload() {}
     virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0x444E4353u; }
@@ -344,7 +341,7 @@ public:
 
 class ScndProviderOwner {
 public:
-    uint8_t                               m_pad_00[0x0C]; // +0x00
+    FixedArray<ProviderListenerPair, 1>   m_listeners; // +0x00
     FixedArray<ScndResourceWrapper *, 19> m_wrappers;     // +0x0C (count at +0x58)
 
     void RemoveWrapper(ObjectHandle<ScndResourceWrapper> *wrapper);
@@ -435,7 +432,6 @@ public:
     uint32_t m_bankState;   // +0x10 (0 = unloaded, 1 = loading, 2 = unloading, 3 = loaded)
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload();
     virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
@@ -510,5 +506,22 @@ public:
         return g_Engine;
     }
 };
+
+// ABI layout checks for the serialized and provider records.
+DSF_LAYOUT_ASSERT(sizeof(AtrdLoadEvent) == 0x08, atrd_load_event_size);
+DSF_LAYOUT_ASSERT(sizeof(AtrdCircleQueryInput) == 0x18, atrd_circle_query_input_size);
+DSF_LAYOUT_ASSERT(offsetof(AtrdChunkHeader, m_typeOffsets) == 0x1c, atrd_chunk_header_offsets);
+DSF_LAYOUT_ASSERT(sizeof(AtrdChunkHeader) == 0x6c, atrd_chunk_header_size);
+DSF_LAYOUT_ASSERT(sizeof(AsrdEntry) == 0x10, asrd_entry_size);
+DSF_LAYOUT_ASSERT(offsetof(AsrdChunkHeader, m_entries) == 0x10, asrd_chunk_entries_offset);
+DSF_LAYOUT_ASSERT(sizeof(AsrdChunkHeader) == 0x20, asrd_chunk_header_size);
+DSF_LAYOUT_ASSERT(sizeof(ScndChunkHeader) == 0x14, scnd_chunk_header_size);
+DSF_LAYOUT_ASSERT(sizeof(CprtEntry) == 0x20, cprt_entry_size);
+DSF_LAYOUT_ASSERT(sizeof(SpeechGroupEntry) == 0x34, speech_group_entry_size);
+DSF_LAYOUT_ASSERT(sizeof(SpeechMissionEntry) == 0x90, speech_mission_entry_size);
+DSF_LAYOUT_ASSERT(sizeof(SpeechFreeDriveEntry) == 0x1a0, speech_free_drive_entry_size);
+DSF_LAYOUT_ASSERT(sizeof(SpeechChunkWrapper) == 0x14, speech_chunk_wrapper_size);
+DSF_LAYOUT_ASSERT(offsetof(SfarAudioProvider, m_entries) == 0x0c, sfar_entries_offset);
+DSF_LAYOUT_ASSERT(sizeof(SfarAudioProvider) == 0x1a0, sfar_audio_provider_size);
 
 #endif // DSF_SPIKE_CHUNK_PROVIDERS_AUDIO_H

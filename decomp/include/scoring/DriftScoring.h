@@ -1,7 +1,7 @@
 #ifndef DSF_DRIFT_SCORING_H
 #define DSF_DRIFT_SCORING_H
 
-#include "common/dsf_base.h"
+#include "scoring/ScoringDistanceCallbacks.h"
 
 typedef Vec4f dsf_vec4f;
 
@@ -15,8 +15,7 @@ struct DriftScoring {
     float begin_min_speed_mps;                    // +0x10
     float end_speed_mps;                          // +0x14
     float dare_target_distance;                   // +0x18
-    float drift_callbacks[15];                    // +0x1C
-    int32_t drift_callback_count;                 // +0x58
+    ScoringDistanceCallbacks drift_callbacks; // +0x1C
     int32_t primary_tag_handle;                   // +0x5C
     int32_t bonus_tag_handle;                     // +0x60
     int32_t willpower_bonus;                      // +0x64
@@ -33,6 +32,8 @@ struct DriftScoring {
     bool8_t is_drift_scoring_active;              // +0xA5
     unsigned char opaque_tail[2];                 // +0xA6
 
+    void AddDriftScoringCallback(float thresholdDistance);
+    void RemoveDriftScoringCallback(float thresholdDistance);
     void Shutdown();
     void SetDare(bool8_t enabled, float distance);
     void SetDebugGraphics(bool8_t enabled);
@@ -59,7 +60,7 @@ DSF_LAYOUT_ASSERT(offsetof(DriftScoring, spin_out_angle_deg) == 0x0C, DriftScori
 DSF_LAYOUT_ASSERT(offsetof(DriftScoring, begin_min_speed_mps) == 0x10, DriftScoring_begin_speed);
 DSF_LAYOUT_ASSERT(offsetof(DriftScoring, end_speed_mps) == 0x14, DriftScoring_end_speed);
 DSF_LAYOUT_ASSERT(offsetof(DriftScoring, drift_callbacks) == 0x1C, DriftScoring_callbacks);
-DSF_LAYOUT_ASSERT(offsetof(DriftScoring, drift_callback_count) == 0x58, DriftScoring_callback_count);
+DSF_LAYOUT_ASSERT(offsetof(DriftScoring, drift_callbacks) + offsetof(ScoringDistanceCallbacks, count) == 0x58, DriftScoring_callback_count);
 DSF_LAYOUT_ASSERT(offsetof(DriftScoring, drift_start_heading_xz) == 0x68, DriftScoring_start_heading);
 DSF_LAYOUT_ASSERT(offsetof(DriftScoring, prev_heading_xz) == 0x78, DriftScoring_prev_heading);
 DSF_LAYOUT_ASSERT(offsetof(DriftScoring, prev_world_pos) == 0x88, DriftScoring_prev_pos);

@@ -23,8 +23,10 @@ struct IntrusiveTaskLink {
 
 class CommonInterfaceBase {
 public:
-    virtual ~CommonInterfaceBase() {}
+    virtual ~CommonInterfaceBase() = 0;
 };
+
+inline CommonInterfaceBase::~CommonInterfaceBase() {}
 
 class __declspec(novtable) FrameSchedulerTaskBase : public CommonInterfaceBase {
 public:

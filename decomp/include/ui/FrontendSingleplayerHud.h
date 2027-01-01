@@ -14,6 +14,7 @@
 // Forward Declarations & External Functions
 // =========================================================================
 
+class MoviePlayer;
 class Engine;
 class OnlineAccountService;
 class GamerTagManager;
@@ -71,6 +72,8 @@ public:
     uint8_t                 _pad_5B8[0x160];
     GamerTagManager * volatile m_gamerTagManager;     // +0x718
     FrontendOverlayManager *m_frontendOverlayManager; // +0x71C
+    uint8_t _pad_720[0x28];
+    MoviePlayer *m_moviePlayer; // +0x748
 
     static __forceinline Engine *Get() {
         if (g_Engine == 0) {
@@ -269,14 +272,7 @@ public:
 
 class MenuScreenDescriptor;
 
-class MenuScreenListProvider {
-public:
-    virtual void VSlot00();                   // +0x00
-    virtual void VSlot01();                   // +0x04
-    virtual void Release();                   // +0x08 (slot 2)
-    virtual void VSlot03();                   // +0x0C (slot 3)
-    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
-};
+#include "ui/MenuScreenListProvider.h"
 
 class MenuDescriptor : public MenuScreenListProvider {
 public:
@@ -392,12 +388,18 @@ struct FrontEndMenuVars {
 
 
 struct MenuBackgroundMovie {
-    uint8_t _pad_000[0x438];
+    uint8_t _pad_000[0x42C];
+    void *m_fileBuffer;
+    uint32_t m_fileSize;
+    bool8_t m_pendingPlay;
+    bool8_t m_bufferLoaded;
+    uint8_t _pad_436[2];
 
     MenuBackgroundMovie();
     ~MenuBackgroundMovie();
     void Play();
     void Stop();
+    void Update();
     void Draw(void *renderCtx);
 };
 

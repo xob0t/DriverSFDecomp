@@ -45,7 +45,7 @@ struct ReplayFixedPoolList {
         ConstIterator &operator++() { m_node = m_node->next; return *this; }
         ConstIterator &operator--() { m_node = m_node->prev; return *this; }
         bool operator==(const ConstIterator &o) const { return m_node == o.m_node; }
-        bool operator!=(const ConstIterator &o) const { return m_node != o.m_node; }
+        friend bool operator!=(ConstIterator lhs, ConstIterator rhs) { return lhs.m_node != rhs.m_node; }
     };
 
     void                   *m_freeHead;

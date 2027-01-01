@@ -35,7 +35,7 @@ class __declspec(novtable) FlowStateBehaviourBase : public IActiveLifeBehaviour 
 public:
     IFlowOwner *m_flowOwner; // +0x04
 
-    virtual void vslot04() {}
+    virtual void SetFlowOwner(IFlowOwner *owner) { m_flowOwner = owner; }
     virtual void Update() {}
     virtual void OnEnter() {}
     virtual void OnExit() {}
@@ -51,6 +51,8 @@ public:
     ~WorldPauseGuard();
 };
 
+DSF_LAYOUT_ASSERT(offsetof(FlowStateBehaviourBase, m_flowOwner) == 4, flow_owner_offset);
+DSF_LAYOUT_ASSERT(sizeof(FlowStateBehaviourBase) == 8, flow_behaviour_base_size);
 DSF_LAYOUT_ASSERT(sizeof(IFlowOwner) == 0x04, IFlowOwner_size);
 DSF_LAYOUT_ASSERT(sizeof(FlowStateMachine) == 0x158, FlowStateMachine_size);
 DSF_LAYOUT_ASSERT(offsetof(FlowStateMachine, m_currentState) == 0x00, FlowStateMachine_m_currentState);

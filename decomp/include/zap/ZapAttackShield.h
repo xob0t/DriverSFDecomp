@@ -47,6 +47,10 @@ public:
     float GetSimTimeSec() const { return m_simTimeSec; }
 };
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+
 class Engine {
 public:
     uint8_t                        m_pad_000[0x584];
@@ -58,14 +62,11 @@ public:
     uint8_t                        m_pad_72C[0x38];
     MinimapMarkerManager          *m_minimapMarkerManager; // +0x764
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
-
     static Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     MinimapMarkerManager *GetMinimapMarkerManager() const {
@@ -190,7 +191,7 @@ public:
 };
 
 extern Vec4f g_cityLockDefaultOverlayUV;
-extern lua_State *g_luaState;
+extern lua_State *g_lua_State;
 
 extern void __cdecl GameAllocator_Free(void *ptr);
 extern MenuController * __cdecl MenuRegistry_GetControllerByName(const char *name);

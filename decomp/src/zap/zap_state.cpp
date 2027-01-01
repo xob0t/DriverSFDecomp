@@ -10,11 +10,11 @@ typedef char assert_PlayerZapController_size[sizeof(PlayerZapController) == 0xEE
 
 // FUNCTION: DRIVER 0x007BAA20
 PlayerZapState::PlayerZapState()
-    : m_currentLevel(ZapLevel::Seven),
-      m_requestedLevel(ZapLevel::Seven),
-      m_level1C(ZapLevel::Seven),
+    : m_currentLevel(g_ZapLevel_Seven),
+      m_requestedLevel(g_ZapLevel_Seven),
+      m_level1C(g_ZapLevel_Seven),
       m_cameraLevelFloat(1.0f),
-      m_committedLevel(ZapLevel::Three),
+      m_committedLevel(g_ZapLevel_Three),
       m_transitionProgress(0.0f),
       m_flag2C(false),
       m_overrideAltitude(false) {}
@@ -53,12 +53,12 @@ void PlayerZapState::ForceLevelsExact(ZapLevel current, ZapLevel requested, floa
 
 // FUNCTION: DRIVER 0x007BB1E0 SIZE 0x88
 void PlayerZapState::RequestLevel(ZapLevel level) {
-    if (level == ZapLevel::Six) {
-        m_requestedLevel = ZapLevel::Six;
-    } else if (level == ZapLevel::Seven) {
-        m_requestedLevel = ZapLevel::Seven;
-    } else if (level == ZapLevel::Eight) {
-        m_requestedLevel = ZapLevel::Eight;
+    if (level.value == g_ZapLevel_Six) {
+        m_requestedLevel.AssignValue(g_ZapLevel_Six);
+    } else if (level.value == g_ZapLevel_Seven) {
+        m_requestedLevel.AssignValue(g_ZapLevel_Seven);
+    } else if (level.value == g_ZapLevel_Eight) {
+        m_requestedLevel.AssignValue(g_ZapLevel_Eight);
     } else {
         while (m_requestedLevel > level && StepRequestedLevelDown()) {}
         while (m_requestedLevel < level && StepRequestedLevelUp()) {}

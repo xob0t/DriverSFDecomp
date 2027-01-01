@@ -121,9 +121,9 @@ void ZapAIPresenceMgr::Initialize() {
 // FUNCTION: DRIVER 0x007CD6F0
 void ZapAIPresence::CompleteAndCleanup() {
     if (m_luaCompleteCallbackRef != 0) {
-        lua_pushinteger(g_luaState, m_luaCompleteCallbackRef);
-        lua_gettable(g_luaState, -10000);
-        Lua_PCall(g_luaState, 0, 0, 1);
+        lua_pushinteger(g_lua_State, m_luaCompleteCallbackRef);
+        lua_gettable(g_lua_State, -10000);
+        Lua_PCall(g_lua_State, 0, 0, 1);
     }
     m_active = 0;
     if (m_targetVehicle != 0) {

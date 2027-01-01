@@ -4,6 +4,8 @@
 #include "dsf_decomp.h"
 #include <stddef.h>
 
+struct RoadQueryCache;
+struct RoadJunctionGeometry;
 struct ZeroVec4;
 struct RoadEndpointLink;
 struct RoadJunctionLink;
@@ -45,6 +47,21 @@ struct RoadChunk {
 
 class RoadSegment : public RoadChunk {
 public:
+    RoadJunctionGeometry *GetJunctionGeometry(int32_t endIndex) const;
+    int32_t GetClosestEndpointSectionIndex(float distance) const;
+    int32_t FindSplineSectionAtDistance(float distance, const RoadQueryCache *inCache, RoadQueryCache *outCache) const;
+    int32_t FindSplineSectionAtDistanceInPlace(float distance, RoadQueryCache *cache) const;
+    float ProjectPoint3D(const Vec4f *position, RoadQueryCache *cache) const;
+    float GetTotalWidthAtDistanceEx(float distance, const RoadQueryCache *inCache, RoadQueryCache *outCache) const;
+    float GetTotalWidthAtDistance(float distance, RoadQueryCache *cache) const;
+    float GetOuterEdgeOffsetAtDistanceEx(uint8_t side, float distance, const RoadQueryCache *inCache, RoadQueryCache *outCache) const;
+    float GetOuterEdgeOffsetAtDistance(uint8_t side, float distance, RoadQueryCache *cache) const;
+    void GetLeftRightEdgeOffsetsAtDistanceEx(float distance, float *right, float *left, const RoadQueryCache *inCache, RoadQueryCache *outCache) const;
+    void GetLeftRightEdgeOffsetsAtDistance(float distance, float *right, float *left, RoadQueryCache *cache) const;
+    float GetCarriagewayEdgeAtDistanceEx(uint8_t side, float distance, const RoadQueryCache *inCache, RoadQueryCache *outCache) const;
+    float GetCarriagewayEdgeAtDistance(uint8_t side, float distance, RoadQueryCache *cache) const;
+    float GetEdgeOffsetForLateralSideEx(float distance, float offset, const RoadQueryCache *inCache, RoadQueryCache *outCache) const;
+    float GetEdgeOffsetForLateralSide(float distance, float offset, RoadQueryCache *cache) const;
     __forceinline bool8_t IsTunnel() const {
         return static_cast<bool8_t>((m_flags >> 1) & 1);
     }
@@ -68,7 +85,6 @@ public:
     RoadEndpointLink *GetAdjacentLink(int32_t endIdx, uint8_t idx) const;
     uint8_t GetJunctionLinkCount(int32_t endIdx) const;
     RoadJunctionLink *GetJunctionLink(int32_t endIdx, uint8_t idx) const;
-    void GetFrameAtDistanceInPlace(Mat44f *outMat, float distance, const ZeroVec4 *inPos);
     void *GetJunction(int32_t endIndex);
     uint32_t GetIndex() const;
     uint8_t FindLaneIndexInDirection(const RoadLane *lane, int32_t direction) const;

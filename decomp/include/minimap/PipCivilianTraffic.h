@@ -113,6 +113,10 @@ public:
     void UnregisterRoleOwner(int32_t roleId);
 };
 
+class Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+extern Engine *g_Engine;
+
 class Engine {
 public:
     uint8_t                             m_pad_000[0x00C];
@@ -125,17 +129,16 @@ public:
     NetworkClock                       *m_networkClock;       // +0x584
     uint8_t                             m_pad_588[0x1C0];
     MoviePlayer                        *m_moviePlayer;        // +0x748
-    uint8_t                             m_pad_74C[0x048];
+    uint8_t                             m_pad_74C[0x00C];
+    CivilianTrafficManager             *m_trafficManager; // +0x758
+    uint8_t                             m_pad_75C[0x038];
     ServiceSlotRef<GameVehicleManager>  m_gameVehicleManager; // +0x794
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
-
     static Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     static ServiceSlotRef<ShiftRenderOwner> GetShiftRenderOwner() {
@@ -432,6 +435,8 @@ public:
     uint8_t                            m_pad_5CA84E[2];           // +0x5CA84E
     float                              m_trafficStopTime;         // +0x5CA850
     bool8_t                            m_trafficAbandoned;        // +0x5CA854
+    uint8_t                            m_pad_5CA855[0x19B];
+    int32_t                            m_vehicleModelOverride;    // +0x5CA9F0
 
     __forceinline TrafficSlotHandle ResolveSlotHandle(TrafficVehicle *veh) {
         if (veh->m_vehicleIndex != -1) {
@@ -483,6 +488,9 @@ DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_reservationMap) == 0x5CA418
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_trafficSetHash) == 0x5CA840, ctm_tsh);
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_trafficEnabled) == 0x5CA84C, ctm_te);
 DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_trafficAbandoned) == 0x5CA854, ctm_ta);
+
+DSF_STATIC_ASSERT(offsetof(Engine, m_trafficManager) == 0x758, eng_civilian_traffic);
+DSF_STATIC_ASSERT(offsetof(CivilianTrafficManager, m_vehicleModelOverride) == 0x5CA9F0, ctm_override);
 
 #define DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(cond, name) typedef char dsf_pip_civ_traffic_sa_##name[(cond) ? 1 : -1]
 DSF_PIP_CIV_TRAFFIC_STATIC_ASSERT(sizeof(Mat44fWords) == 0x40, Mat44fWords_size);

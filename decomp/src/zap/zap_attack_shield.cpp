@@ -77,18 +77,18 @@ bool ZapAttackController::HasQueuedAttacker(uint8_t attackerId) const {
 
 // FUNCTION: DRIVER 0x007B1930
 void ZapAttackController::InvokeLuaReticuleOffVehicle(GameVehicleHandle gv) {
-    lua_pushinteger(g_luaState, m_luaCallbackRefs[1]);
-    lua_gettable(g_luaState, -10000);
-    Lua_PushGameVehicle(g_luaState, gv);
-    Lua_PCall(g_luaState, 1, 0, 1);
+    lua_pushinteger(g_lua_State, m_luaCallbackRefs[1]);
+    lua_gettable(g_lua_State, -10000);
+    Lua_PushGameVehicle(g_lua_State, gv);
+    Lua_PCall(g_lua_State, 1, 0, 1);
 }
 
 // FUNCTION: DRIVER 0x007B1990
 void ZapAttackController::InvokeLuaReticuleOnVehicle(GameVehicleHandle gv) {
-    lua_pushinteger(g_luaState, m_luaCallbackRefs[0]);
-    lua_gettable(g_luaState, -10000);
-    Lua_PushGameVehicle(g_luaState, gv);
-    Lua_PCall(g_luaState, 1, 0, 1);
+    lua_pushinteger(g_lua_State, m_luaCallbackRefs[0]);
+    lua_gettable(g_lua_State, -10000);
+    Lua_PushGameVehicle(g_lua_State, gv);
+    Lua_PCall(g_lua_State, 1, 0, 1);
 }
 
 // FUNCTION: DRIVER 0x007B2230
@@ -140,9 +140,9 @@ void ZapAttackController::StopWindupSound(bool firedSuccessfully) {
 // FUNCTION: DRIVER 0x007B2C30
 void ZapAttackController::BeginCharge() {
     SetMoodFocusOverride(1, true);
-    lua_pushinteger(g_luaState, m_luaCallbackRefs[2]);
-    lua_gettable(g_luaState, -10000);
-    Lua_PCall(g_luaState, 0, 0, 1);
+    lua_pushinteger(g_lua_State, m_luaCallbackRefs[2]);
+    lua_gettable(g_lua_State, -10000);
+    Lua_PCall(g_lua_State, 0, 0, 1);
     StartWindupSound();
 }
 

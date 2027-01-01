@@ -643,3 +643,11 @@ uint8_t RoadLane::GetOutgoingLinkCount() const {
 
 // Zero-filled .data in PC 1.04.
 uint32_t g_TrafficReservationNextId = 0; // 0x013C1FB8
+
+// FUNCTION: DRIVER 0x0077B380
+bool8_t __cdecl Float_IsStrictlyInCyclicRange(float start, float value, float end) {
+    int a = value >= start;
+    int b = end >= value;
+    int c = end >= start;
+    return c ^ b ^ a;
+}

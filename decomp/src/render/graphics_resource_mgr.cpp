@@ -348,7 +348,7 @@ __declspec(noinline) GraphicsManager::~GraphicsManager() {
     g_DrawListSyncObj2.Release();
     RenderQueueFilter_Shutdown();
     delete g_Graphics_AsyncTaskGroupHolder;
-    GameAllocator_Free(g_SubmodelOwner);
+    GameAllocator_Free(g_DrspStreamer);
     g_ResourceObjectPoolOwner.Shutdown();
     g_D3D9Device.GraphicsParentArena_Shutdown();
 }
@@ -789,3 +789,7 @@ GpuQueryTracker g_GpuQueryTracker = {}; // 0x019B6444
 uint64_t g_RenderFrameCounter64;                 // 0x016F49A0
 ExpiredTextureUidList g_Graphics_ExpiredTextureUids; // 0x016F49B0
 ExpiredMeshUidList g_Graphics_ExpiredMeshUids;       // 0x017009B8
+
+DrspStreamer *g_DrspStreamer;                              // 0x019BBA74
+HANDLE *g_RenderQueueFilter_ConsumerSemaphorePtr;   // 0x01D46B28
+uint32_t g_RenderQueueFilter_WaitThreshold;         // 0x01D466C4

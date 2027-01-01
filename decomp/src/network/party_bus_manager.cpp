@@ -273,3 +273,56 @@ void OnlineVehicleSmallImageSpooler::ClearSecondarySlot(int32_t slotIndex) {
 bool __cdecl ColorRGBA_NotEqual(const ColorRGBA &lhs, const ColorRGBA &rhs) {
     return !(lhs == rhs);
 }
+
+extern void __cdecl CallLuaFunction(const char *name, const char *signature, ...);
+
+// FUNCTION: DRIVER 0x00831260
+const char *PartyBusManager::GetPartyBusString(const char *key) {
+    const char *result = 0;
+    CallLuaFunction("getPartyBusString", "s>s", key, &result);
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00831310
+int PartyBusManager::GetSelectedCoopDifficulty() {
+    int result;
+    CallLuaFunction("getSelectedCoopDifficulty", ">i", &result);
+    return result;
+}
+
+// FUNCTION: DRIVER 0x00831330
+void PartyBusManager::SetSelectedCoopDifficulty(int difficulty) {
+    CallLuaFunction("setSelectedCoopDifficulty", "i", difficulty);
+}
+
+// FUNCTION: DRIVER 0x00831370
+void PartyBusManager::SetSelectedLocation(int location) {
+    CallLuaFunction("setSelectedLocation", "i", location);
+}
+
+// FUNCTION: DRIVER 0x00831390
+int PartyBusManager::GetSelectedDuration() {
+    int result;
+    CallLuaFunction("getSelectedDuration", ">i", &result);
+    return result;
+}
+
+// FUNCTION: DRIVER 0x008313B0
+void PartyBusManager::SetSelectedDuration(int duration) {
+    CallLuaFunction("setSelectedDuration", "i", duration);
+}
+
+// FUNCTION: DRIVER 0x008313D0
+void PartyBusManager::GetSplitScreenMissionResults(int mission, int *a, int *b, int *c) {
+    CallLuaFunction("getSSMissionResults", "i>iii", mission, a, b, c);
+}
+
+// FUNCTION: DRIVER 0x008315E0
+bool8_t PartyBusManager::GetOptFaceOffEnabled() const {
+    return m_optFaceOffEnabled;
+}
+
+// FUNCTION: DRIVER 0x008316F0
+void PartyBusManager::LaunchSplitScreenMenu() {
+    CallLuaFunction("launchSplitScreenMenu", "");
+}

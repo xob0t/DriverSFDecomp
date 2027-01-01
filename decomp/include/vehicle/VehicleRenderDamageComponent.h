@@ -37,12 +37,15 @@ public:
     uint8_t m_variantIndex;
 
     __declspec(noinline) void Init(VehicleSpec *spec, uint8_t variantIndex);
+    bool HasSignificantDamage() const;
     bool IsDirtyOrDamaged() const;
     uint8_t GetVariantIndex() const;
     void SetZoneDamage(const float *zones);
     void SetOverallDamage(float damage);
     void SetPartState(int32_t partIndex, int32_t state);
     void SetPartPresent(uint32_t partIndex, bool isPresent);
+    int32_t IsPartInVariantDefaultMask(uint32_t partIdx) const;
+    int32_t IsDefaultPartMissing(uint32_t partIdx) const;
     void Reset();
     __declspec(noinline) bool HasAnyVisualDamage() const;
     void SerializeState(VehicleDamageStatePayload *out) const;

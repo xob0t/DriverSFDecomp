@@ -471,7 +471,7 @@ bool BlastCloudManager::Destroy(int32_t cloudId) {
     if (idx == -1) {
         return false;
     }
-    ReplaySystem *replay = GetParticleEngine()->replay_manager;
+    ReplaySystem *replay = GetParticleEngine()->replayMgr;
     if (replay != 0) {
         ReplaySFXClient *client = replay->FindClientById(9);
         client->RecordDestroyBlastCloud(cloudId);
@@ -487,7 +487,7 @@ bool BlastCloudManager::AttachToVehicle(int32_t cloudId, GameVehicleHandle vehic
     if (idx == -1) {
         return false;
     }
-    ReplaySystem *replay = GetParticleEngine()->replay_manager;
+    ReplaySystem *replay = GetParticleEngine()->replayMgr;
     if (replay != 0) {
         ReplaySFXClient *client = replay->FindClientById(9);
         client->RecordAttachBlastCloudToVehicle(cloudId, vehicle);
@@ -505,7 +505,7 @@ bool BlastCloudManager::StopAndDetachVehicle(int32_t cloudId) {
         return false;
     }
     BlastCloudSlot *slot = &m_slots[idx];
-    ReplaySystem *replay = GetParticleEngine()->replay_manager;
+    ReplaySystem *replay = GetParticleEngine()->replayMgr;
     if (replay != 0) {
         ReplaySFXClient *client = replay->FindClientById(9);
         client->RecordStopBlastCloud(cloudId);
@@ -530,7 +530,7 @@ bool BlastCloudManager::Update(int32_t cloudId, const BlastCloudDesc *desc) {
         return false;
     }
     m_slots[idx].ApplyDirtyDesc(desc);
-    ReplaySystem *replay = GetParticleEngine()->replay_manager;
+    ReplaySystem *replay = GetParticleEngine()->replayMgr;
     if (replay != 0) {
         ReplaySFXClient *client = replay->FindClientById(9);
         client->RecordUpdateBlastCloud(&m_slots[idx]);
@@ -540,8 +540,8 @@ bool BlastCloudManager::Update(int32_t cloudId, const BlastCloudDesc *desc) {
 
 // FUNCTION: DRIVER 0x0051D540
 void BlastCloudManager::ClearAll() {
-    if (GetParticleEngine()->replay_manager != 0) {
-        GetParticleEngine()->replay_manager->FindClientById(9)->RecordClearAllBlastClouds();
+    if (GetParticleEngine()->replayMgr != 0) {
+        GetParticleEngine()->replayMgr->FindClientById(9)->RecordClearAllBlastClouds();
     }
     for (int32_t i = 0; i < 10; ++i) {
         m_slots[i].cloud_id = -1;

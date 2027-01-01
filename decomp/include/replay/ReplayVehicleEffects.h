@@ -9,7 +9,8 @@ struct ReplayVehicleEffect {
     uint32_t   m_effectId;        // +0x14 (node+0x1C)
     uint32_t   m_unk18;           // +0x18 (node+0x20)
     float      m_param;           // +0x1C (node+0x24)
-    uint32_t   m_unk20;           // +0x20 (node+0x28)
+    bool8_t    m_flag20;          // +0x20 (node+0x28)
+    uint8_t    m_pad_21[3];       // +0x21
 };
 
 struct ReplayVehicleEffectNode;
@@ -83,6 +84,7 @@ DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_replayVehic
 DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_vec4) == 0x04, ReplayVehicleEffect_m_vec4);
 DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_effectId) == 0x14, ReplayVehicleEffect_m_effectId);
 DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_param) == 0x1C, ReplayVehicleEffect_m_param);
+DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT(offsetof(ReplayVehicleEffect, m_flag20) == 0x20, ReplayVehicleEffect_m_flag20);
 #undef DSF_REPLAY_VEH_EFFECTS_STATIC_ASSERT
 
 #endif

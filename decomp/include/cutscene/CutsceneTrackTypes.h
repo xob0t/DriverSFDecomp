@@ -1,11 +1,13 @@
 #ifndef DSF_SPIKE_CUTSCENE_TRACK_TYPES_H
 #define DSF_SPIKE_CUTSCENE_TRACK_TYPES_H
 
+#include "common/ClassFactoryHandle.h"
 #include "common/FastRand.h"
 #include "common/dsf_base.h"
 #include "common/LocalPlayerCountService.h"
 #include "common/MoodManager.h"
 #include "cutscene/CutscenePtrHandle.h"
+#include "cutscene/CutsceneDirector.h"
 #include "vehicle/DynamicVehicleActor.h"
 #include <stddef.h>
 #include <string.h>
@@ -106,13 +108,13 @@ typedef PtrHandle<AnimEntryB>             AnimEntryBPtr;
 // ============================================================================
 
 extern void __cdecl GameAllocator_Free(void *ptr);
-extern void * __cdecl ClassFactory_MakeObject(void **outPtr, int32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(int32_t classId);
 
 template <typename T>
 __forceinline PtrHandle<T> ClassFactory_Create(int32_t classId) {
-    void *raw;
-    ClassFactory_MakeObject(&raw, classId);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(classId);
+    void *raw = factoryHandle.m_ptr;
     PtrHandle<T> res(static_cast<T *>(raw));
     ClassFactory_GetClassInfo(classId);
     return res;
@@ -208,6 +210,8 @@ public:
     uint8_t                       m_pad_3CC[0x378];
     uint32_t                      m_localPlayerCount;  // +0x744, service address
     MoviePlayer                  *m_moviePlayer;       // +0x748
+    uint8_t                       m_pad_74C[8];
+    CutsceneDirector             *m_cutsceneDirector;   // +0x754
 };
 
 DSF_STATIC_ASSERT(offsetof(Engine, m_animResourceBankB) == 0x048, eng_animB);
@@ -667,8 +671,12 @@ DSF_STATIC_ASSERT(offsetof(CutsceneMoodTrack, m_moodApplied) == 0xA8, mood_app);
 // CutsceneVehicleTrack & CutsceneVehicleOccupantTrack
 // ============================================================================
 
+#include "vehicle/VehicleHandle.h"
+#include "vehicle/VehicleDynamicsHandle.h"
+
 class GameVehicle {
 public:
+    MutableVehicleDynamicsHandle GetVehicleDynamics();
     uint8_t              m_pad_000[0x53C];
     DynamicVehicleActor *m_dynamicActor; // +0x53C
 };
@@ -677,16 +685,45 @@ DSF_STATIC_ASSERT(offsetof(GameVehicle, m_dynamicActor) == 0x53C, gv_dyn);
 
 class CutsceneVehicleTrack : public CutsceneTransformTrackBase {
 public:
-    uint8_t      m_pad_0C8[0x10];       // +0xC8..+0xD7
+    int32_t      m_modelId;
+    uint8_t      m_pad_0CC[0x0C];
     int32_t      m_passengerModels[4];  // +0xD8..+0xE7
-    uint8_t      m_pad_0E8[0x2C];       // +0xE8..+0x113
+    uint8_t      m_pad_0E8[4];
+    int32_t      m_isPlayer;
+    uint8_t      m_pad_0F0[4];
+    int32_t      m_matchOnly;
+    uint8_t      m_pad_0F8[0x0C];
+    int32_t      m_spooledModelId;       // +0x104
+    bool8_t      m_spoolPending;         // +0x108
+    bool8_t      m_vehicleSpawned;        // +0x109
+    uint8_t      m_pad_10A[0x0A];       // +0x10A..+0x113
     GameVehicle *m_gameVehicle;         // +0x114
+    void        *m_pathController;      // +0x118
+    GameVehicle *m_externalVehicle;     // +0x11C
+
+    __declspec(noinline) bool ShouldUsePlayerVehicle();
+    int32_t EffectiveVehicleModel();
+    void LockPowertrain();
+    void UnlockPowertrain();
+    void DespawnVehicle();
+    void SpawnVehicle(float time);
+    void SetTargetVehicle(VehicleHandle vehicle);
+    void SyncSpoolHook();
+    virtual void SetProperty(uint32_t index, int32_t type, const uint32_t *value);
+    virtual void SetPropertiesBulk(uint32_t count, const uint32_t *values);
+    virtual void Activate();
 
     uint16_t GetPassengerModelId(int32_t seatIndex) const;
 };
 
 DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_passengerModels) == 0xD8, vt_pass);
 
+DSF_STATIC_ASSERT(offsetof(Engine, m_cutsceneDirector) == 0x754, engine_director);
+DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_modelId) == 0xC8, vt_model);
+DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_isPlayer) == 0xEC, vt_player);
+DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_matchOnly) == 0xF4, vt_match_only);
+DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_externalVehicle) == 0x11C, vt_ext);
+DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_vehicleSpawned) == 0x109, vt_spawned);
 DSF_STATIC_ASSERT(offsetof(CutsceneVehicleTrack, m_gameVehicle) == 0x114, vt_gv);
 
 extern const TrackPropertyTable  g_CutsceneVehicleOccupantTrack_PropTable;

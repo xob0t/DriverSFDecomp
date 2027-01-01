@@ -3,6 +3,8 @@
 
 #include "common/dsf_base.h"
 
+class ReplayPedestrianClient;
+
 class CutsceneCharacter;
 
 class CharacterManagerSubobj {
@@ -22,7 +24,15 @@ public:
     bool8_t m_pedStateFlag22422;    // +0x22422
 
     bool8_t GetWorldActiveFlag() const;
-    uint8_t m_pad22423[0x0D];
+    uint8_t m_pad22423;
+    ReplayPedestrianClient *m_replayPedestrianClient;
+    uint8_t m_pad22428[8];
+    void EnableFlag3();
+    void DisableFlag3();
+    void SetEnabled(bool8_t);
+    void SetFlag4(bool8_t);
+    void SetWorldActive(bool8_t);
+    void SetDensity(float);
 
     bool8_t GetPedsEnabledFlag() const;
     bool8_t GetFreezePedsFlag() const;
@@ -36,6 +46,8 @@ public:
 
 typedef char player_grid_offset[offsetof(CharacterManagerSubobj, player_grids) == 0x20C0 ? 1 : -1];
 typedef char density_cap_offset[offsetof(CharacterManagerSubobj, pedestrian_density_cap) == 0x22344 ? 1 : -1];
+
+DSF_LAYOUT_ASSERT(offsetof(CharacterManagerSubobj, m_replayPedestrianClient) == 0x22424, ped_replay_offset);
 
 struct PedestrianPool {
     uint16_t active_count;

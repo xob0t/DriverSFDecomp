@@ -138,6 +138,7 @@ struct TrafficSplineTarget {
     float GetSpeed() const;
     float GetSlot15() const;
     uint16_t *GetCurrentRoadId(uint16_t *out) const;
+    uint16_t *GetNextRoadId(uint16_t *out) const;
     bool QuerySlot11() const;
     Vec4f *GetVelocity();
     float GetRoadDistance() const;

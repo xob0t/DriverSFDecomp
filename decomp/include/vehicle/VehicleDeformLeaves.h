@@ -130,6 +130,7 @@ public:
     void AccumulateScratchDamage(float amount, float blendU);
     void SetTargetDeform(float targetA, float targetB);
     void SetUniformCrush(float left, float right);
+    void RaiseDamageStage(int32_t stage);
     void UpdateDamageStageFromAverage();
 };
 
@@ -137,6 +138,7 @@ class VehicleDeformablePartArray {
 public:
     VehicleDeformablePart m_parts[32]; // +0x000..+0x77F
 
+    VehicleDeformablePartArray();
     void CommitAllTargets(const PhysicsVehicleDeformView *physVeh);
     int32_t FindByRigidBody(const PhysicsVehicleDeformView *physVeh, const void *rigidBody) const;
     void PackSnapshot(const PhysicsVehicleDeformView *physVeh, VehicleDeformSnapshot *outSnap) const;

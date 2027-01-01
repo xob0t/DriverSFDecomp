@@ -2,7 +2,7 @@
 #define DSF_REPLAYVEHICLELEAVES_H
 
 #include "dsf_decomp.h"
-#include "replay/ReplayPackedTypes.h"
+#include "replay/ReplayVehicleEffects.h"
 #include "common/ScalarFloatInVec.h"
 #include "common/Vec3f.h"
 #include "common/Mat34f.h"
@@ -83,35 +83,6 @@ struct __declspec(align(4)) ReplayVehicleRecord {
     GameVehicle        *m_gameVehicle; // +0x58
     bool8_t             m_teleported;  // +0x5C
     uint8_t             m_pad_5D[3];   // +0x5D
-};
-
-// Note: PC 1.04 0x0074A940 writes a single byte at +0x20 (`mov byte ptr [esp+0x40], dl`),
-// refining ReplayVehicleEffects.h `uint32_t m_unk20` -> `bool8_t m_flag20; uint8_t m_pad_21[3]`.
-struct ReplayVehicleEffect {
-    uint32_t   m_replayVehicleId; // +0x00
-    PackedVec4 m_vec4;            // +0x04
-    uint32_t   m_effectId;        // +0x14
-    uint32_t   m_unk18;           // +0x18
-    float      m_param;           // +0x1C
-    bool8_t    m_flag20;          // +0x20
-    uint8_t    m_pad_21[3];       // +0x21..+0x23
-};
-
-struct ReplayVehicleEffectNode;
-
-template <>
-struct IntrusiveNode<ReplayVehicleEffect> {
-    union {
-        IntrusiveNode           *prev;
-        ReplayVehicleEffectNode *nextFree;
-    };
-    IntrusiveNode *next;
-};
-
-typedef IntrusiveNode<ReplayVehicleEffect> ReplayVehicleEffectLink;
-
-struct ReplayVehicleEffectNode : ReplayVehicleEffectLink {
-    ReplayVehicleEffect value;
 };
 
 struct ReplayEffectsPoolList {

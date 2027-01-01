@@ -23,6 +23,8 @@ public:
 
     bool8_t HasCapacity(uint32_t requested) const;
     bool IsSystemActive(uint32_t handle);
+    void ApplySystemDesc(uint32_t handle, const ParticleSystemDesc *desc);
+    void OverwriteEffectDescByUid(uint64_t uid, const ParticleSystemDesc *desc);
     ParticleSystemDesc GetSystemDesc(uint32_t handle);
     bool IsSystemActiveHandle(ParticleHandle handle);
 

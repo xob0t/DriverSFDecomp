@@ -632,3 +632,23 @@ void RadiusCallbackEntry::SetOutsideTimer(float seconds) {
     seconds *= 120.0f;
     outside_timer_ticks = static_cast<int32_t>(seconds * (1.0f / 30.0f));
 }
+
+// FUNCTION: DRIVER 0x007E1EF0
+void RadiusCallbackEntry::ForceEvaluate() {
+    EvaluateTargets(1);
+}
+
+// FUNCTION: DRIVER 0x007E1F00
+void RadiusCallbackEntry::SetAlive(bool8_t alive) {
+    if (!alive)
+        Release();
+    is_alive = alive;
+}
+
+// FUNCTION: DRIVER 0x007E1F60
+void RadiusCallbackEntry::Tick() {
+    if (update_countdown == 0)
+        EvaluateTargets(0);
+    else
+        --update_countdown;
+}

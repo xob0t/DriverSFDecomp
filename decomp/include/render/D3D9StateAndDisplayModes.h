@@ -3,6 +3,7 @@
 
 #include "common/dsf_base.h"
 #include "render/GraphicsResourceMgr.h"
+#include "render/D3D9Interfaces.h"
 #include <stddef.h>
 
 // ============================================================================
@@ -119,7 +120,25 @@ struct D3D9AdapterInfo {
     uint8_t         supportedFormatsVec[0x18];   // +0x470..+0x487
 
     uint32_t GetModeCount(int32_t *out_count);
+    int32_t GetIdentifier(void *out_ident);
+    uint32_t GetDescription(const char **out_desc);
+    int32_t GetDisplayMode(uint32_t index, D3DDisplayMode *out_mode);
 };
+
+struct D3D9AdapterManager {
+    uint8_t initialized;
+    uint8_t pad_01[3];
+    IDirect3D9Stub *pD3D9;
+    D3D9AdapterInfo *adapters;
+    uint32_t adapterCount;
+    uint32_t GetAdapterCount(uint32_t *out_count);
+    int32_t GetAdapterIdentifier(const uint32_t *adapter_idx, void *out_ident);
+    uint32_t GetAdapterDescription(const uint32_t *adapter_idx, const char **out_desc);
+    int32_t GetAdapterDisplayMode(const uint32_t *adapter_idx, const uint32_t *mode_idx, D3DDisplayMode *out_mode);
+};
+DSF_LAYOUT_ASSERT(offsetof(D3D9AdapterInfo, identifier) == 0x0C, D3D9AdapterInfo_identifier);
+DSF_LAYOUT_ASSERT(sizeof(D3D9AdapterInfo) == 0x488, D3D9AdapterInfo_size);
+DSF_LAYOUT_ASSERT(offsetof(D3D9AdapterManager, adapterCount) == 0x0C, D3D9AdapterManager_count);
 
 D3DDisplayMode * __cdecl D3DDisplayModeVec_CopyForward(
     const D3DDisplayMode *first,

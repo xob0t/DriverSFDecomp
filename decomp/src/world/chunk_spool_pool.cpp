@@ -293,14 +293,8 @@ int32_t TrafficWeightedModelSet::PickWeightedModel(uint32_t seed) const {
 }
 
 // =========================================================================
-// ObjectPool (TU-26) - 2 functions
+// ObjectPool (TU-26)
 // =========================================================================
-
-static inline SingletonDestructorNode *&GetSingletonDestructorListHead() {
-    static SingletonDestructorNode *s_head =
-        (atexit(&SingletonRegistry_RunDestructors), static_cast<SingletonDestructorNode *>(0));
-    return s_head;
-}
 
 // FUNCTION: DRIVER 0x00869990
 ObjectPoolSlot * __cdecl ObjectPoolTable_Create() {
@@ -309,6 +303,12 @@ ObjectPoolSlot * __cdecl ObjectPoolTable_Create() {
     g_ObjectPoolTableTeardownNode.m_next = GetSingletonDestructorListHead();
     GetSingletonDestructorListHead() = &g_ObjectPoolTableTeardownNode;
     return g_ObjectPoolTable_Storage;
+}
+
+// FUNCTION: DRIVER 0x00869B50 SIZE 20
+void __cdecl ObjectPoolTable_Teardown() {
+    if (!g_ObjectPoolTable)
+        g_ObjectPoolTable = ObjectPoolTable_Create();
 }
 
 // FUNCTION: DRIVER 0x00869D50
@@ -346,7 +346,7 @@ VehicleProviderED::VehicleProviderED()
 }
 
 // =========================================================================
-// VehicleSpecManager / VehicleSpecIndex (TU-26) - 2 functions
+// VehicleSpecManager / VehicleSpecIndex (TU-26)
 // =========================================================================
 
 // FUNCTION: DRIVER 0x0086BCF0
@@ -357,6 +357,11 @@ void VehicleSpecManager::LoadResource(const VehicleSpecResourceInfo *info) {
     if (range.first == range.last) {
         CreateAndInsertSpec(modelId, info, -1);
     }
+}
+
+// FUNCTION: DRIVER 0x0086BDC0 SIZE 0x49
+VehicleSpecIndex::Range* VehicleSpecIndex::EqualRange(Range *out, const int32_t *key) {
+    return FindRange(out, key);
 }
 
 // FUNCTION: DRIVER 0x0086BE90
@@ -389,3 +394,34 @@ void __cdecl VehicleSpecAllocator_GetOrCreate() {
         g_VehicleSpecAllocator->InitPools();
     }
 }
+
+// FUNCTION: DRIVER 0x0086BD40
+void VehicleSpecManager::LoadResourceWithArg(const VehicleSpecResourceInfo *info, int32_t variant) {
+    int32_t modelId = info->m_modelId;
+    VehicleSpecIndex::Range range;
+    m_specMap.EqualRange(&range, &modelId);
+    if (range.first == range.last) {
+        CreateAndInsertSpec(modelId, info, variant);
+    }
+}
+
+// PC 1.04 zero-initialized factory and streaming storage.
+ObjectPoolSlot g_ObjectPoolTable_Storage[91]; // 0x01447764
+ObjectPoolSlot *g_ObjectPoolTable;            // 0x01448BF8
+VehicleSpecAllocator *g_VehicleSpecAllocator; // 0x0144BCFC
+
+__declspec(align(16)) uint8_t g_SpoolStaticBuffer[0x280000]; // 0x0145A7D0
+void *g_ActiveSpoolSlotOwner;                               // 0x016DA7D0
+void *g_SpoolOverflowBuffer;                                // 0x016DA7D4
+uint32_t g_SpoolOverflowCapacity;                           // 0x016DA7D8
+CriticalSection g_SpoolBufferCritSec;                       // 0x016DA7DC
+
+DSF_LAYOUT_ASSERT(sizeof(g_ObjectPoolTable_Storage) == 0x888, object_pool_storage_size);
+DSF_LAYOUT_ASSERT(sizeof(g_SpoolStaticBuffer) == 0x280000, spool_static_buffer_size);
+
+SingletonDestructorNode g_ObjectPoolTableTeardownNode; // 0x0144775C
+
+// Initial allocation strides for the three vehicle pools.
+uint32_t g_PhysicsVehicleByteSize = 0x13E0;  // 0x00F3CFF8
+uint32_t g_VehicleDynamicsByteSize = 0x13E0; // 0x00F3F254
+uint32_t g_VehicleSpecByteSize = 0x49C0;     // 0x00F3EE34

@@ -177,6 +177,48 @@ struct CutsceneHiddenVehicle {
     uint32_t     m_savedControlMode; // +0x04
 };
 
+#include "vehicle/VehicleDeformSnapshot.h"
+
+struct CutsceneSavedVehicleSnapshotSub20 {
+    uint32_t m_unk00; // +0x20
+    uint32_t m_unk04; // +0x24
+    uint32_t m_unk08; // +0x28
+    uint32_t m_unk0C; // +0x2C
+
+    __forceinline CutsceneSavedVehicleSnapshotSub20()
+        : m_unk00(0), m_unk04(0), m_unk08(0), m_unk0C(0) {}
+};
+
+struct CutsceneSavedVehicleSnapshot {
+    int32_t                           m_modelId;              // +0x00
+    uint32_t                          m_colourHashLo;         // +0x04
+    uint32_t                          m_colourHashHi;         // +0x08
+    uint8_t                           m_panelVariant;         // +0x0C
+    uint8_t                           m_propVariant;          // +0x0D
+    uint16_t                          m_occupantModels[4];    // +0x0E..+0x15
+    bool8_t                           m_panelDetached[8];     // +0x16..+0x1D
+    uint8_t                           m_pad_1E[2];            // +0x1E..+0x1F
+    CutsceneSavedVehicleSnapshotSub20 m_sub20;                // +0x20..+0x2F
+    uint32_t                          m_unk30;                // +0x30
+    uint32_t                          m_unk34;                // +0x34
+    uint8_t                           m_pad_38[0x14];         // +0x38..+0x4B
+    VehicleDeformSnapshot             m_deformSnapshot;       // +0x4C..+0xB4
+    uint8_t                           m_pad_B5[3];            // +0xB5..+0xB7
+    bool8_t                           m_hasSavedRenderDamage; // +0xB8
+    uint8_t                           m_pad_B9[3];            // +0xB9..+0xBB
+
+    CutsceneSavedVehicleSnapshot();
+};
+
+DSF_CD_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_panelVariant) == 0x0C, snap_pv);
+DSF_CD_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_occupantModels) == 0x0E, snap_occ);
+DSF_CD_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_sub20) == 0x20, snap_sub20);
+DSF_CD_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_deformSnapshot) == 0x4C, snap_def);
+DSF_CD_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_hasSavedRenderDamage) == 0xB8, snap_has);
+
+DSF_CD_STATIC_ASSERT(sizeof(CutsceneSavedVehicleSnapshotSub20) == 0x10, saved_sub20_size);
+DSF_CD_STATIC_ASSERT(sizeof(CutsceneSavedVehicleSnapshot) == 0xBC, saved_vehicle_snapshot_size);
+
 class CutsceneDirector {
 public:
     CutsceneScene         *m_activeScene;               // +0x000
@@ -184,7 +226,9 @@ public:
     int32_t                m_onCompleteLuaCbRef;        // +0x008
     int32_t                m_onHoldEndLuaCbRef;         // +0x00C
     int32_t                m_onDisposeLuaCbRef;         // +0x010
-    uint8_t                m_pad_014[0x1D0];            // +0x014..+0x1E3
+    uint8_t                m_pad_014[0x64];
+    CutsceneSavedVehicleSnapshot m_savedPlayerVehicleSnapshot;
+    uint8_t                m_pad_134[0xB0];
     uint32_t               m_hiddenVehicleCount;        // +0x1E4
     CutsceneHiddenVehicle  m_hiddenVehicles[32];        // +0x1E8..+0x2E7
     bool8_t                m_savedSelfRightEnabled;     // +0x2E8
@@ -235,6 +279,7 @@ public:
     static bool CanStartInCurrentFlowState();
 };
 
+DSF_CD_STATIC_ASSERT(offsetof(CutsceneDirector, m_savedPlayerVehicleSnapshot) == 0x78, dir_player_vehicle);
 DSF_CD_STATIC_ASSERT(sizeof(CutsceneDirector) == 0xB48, dir_size);
 DSF_CD_STATIC_ASSERT(__alignof(CutsceneDirector) == 4, dir_align);
 #if defined(_MSC_VER) && !defined(__clang__)

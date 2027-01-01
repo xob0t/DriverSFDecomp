@@ -36,12 +36,7 @@ struct RenderView {
     void SetDimensions(float w, float h);
 };
 
-struct DrspStreamer {
-    uint8_t m_pad_00000[0x66921]; // +0x00000..+0x66920
-    bool    m_syncMode;           // +0x66921
-
-    void SetSyncMode(bool enable_sync);
-};
+#include "render/DrspStreamer.h"
 
 DSF_LAYOUT_ASSERT(sizeof(VehicleShadowMeshDesc) == 0x08, VehicleShadowMeshDesc_size);
 DSF_LAYOUT_ASSERT(offsetof(VehicleShadowMeshDesc, m_vtable) == 0x00, VehicleShadowMeshDesc_vtable);

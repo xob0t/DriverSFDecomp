@@ -131,7 +131,7 @@ extern void * __cdecl GameAllocator_Allocate(size_t size);
 extern ZapAutoPilot * __cdecl ZapAutoPilot_CreateInstance();
 
 struct lua_State;
-extern lua_State *g_luaState;
+extern lua_State *g_lua_State;
 extern "C" {
 void __cdecl lua_pushinteger(lua_State *L, int32_t n);
 void __cdecl lua_gettable(lua_State *L, int32_t idx);

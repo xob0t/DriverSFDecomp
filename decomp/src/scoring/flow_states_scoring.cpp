@@ -291,18 +291,18 @@ ScriptLoadTask * __cdecl ScriptLoadTask_Create() {
     return new ScriptLoadTask();
 }
 
-static inline SingletonDestructorNode *&GetSingletonDestructorListHead() {
-    static SingletonDestructorNode *s_head =
-        (atexit(&SingletonRegistry_RunDestructors), static_cast<SingletonDestructorNode *>(NULL));
-    return s_head;
-}
-
 // FUNCTION: DRIVER 0x007907E0
 __declspec(noinline) uint8_t * __cdecl BootSyncFlag_GetInstance() {
     g_BootSyncFlagTeardownNode.m_fn = &BootSyncFlag_Teardown;
     g_BootSyncFlagTeardownNode.m_next = GetSingletonDestructorListHead();
     GetSingletonDestructorListHead() = &g_BootSyncFlagTeardownNode;
     return &g_BootSyncFlagInstance;
+}
+
+// FUNCTION: DRIVER 0x00791700 SIZE 20
+void __cdecl BootSyncFlag_Teardown() {
+    if (!g_BootSyncFlagPtr)
+        g_BootSyncFlagPtr = BootSyncFlag_GetInstance();
 }
 
 // FUNCTION: DRIVER 0x00791720
@@ -1008,4 +1008,45 @@ void ScorePromptManager::RemoveScorePrompts() {
     prompt_pool_header.active_count = 0;
     active_list_sentinel.next = &active_list_sentinel;
     active_list_sentinel.prev = &active_list_sentinel;
+}
+
+SingletonDestructorNode g_BootSyncFlagTeardownNode; // 0x01435B98
+
+struct lua_State;
+extern "C" {
+    int __cdecl lua_isnumber(lua_State *L, int index);
+    float __cdecl lua_tonumber(lua_State *L, int index);
+}
+
+// FUNCTION: DRIVER 0x00634880 SIZE 85
+int __cdecl LuaWrap_scoringSystem_AddJumpScoringCallback(lua_State *L) {
+    if (lua_isnumber(L, 1)) {
+        float threshold = lua_tonumber(L, 1);
+        const volatile Engine *engine = Engine::GetSingleton();
+        ScoringSystemStunts *stunts = engine->m_scoringSystemStunts;
+        stunts->jump[0].AddJumpScoringCallback(threshold);
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x006348E0 SIZE 85
+int __cdecl LuaWrap_scoringSystem_AddDriftScoringCallback(lua_State *L) {
+    if (lua_isnumber(L, 1)) {
+        float threshold = lua_tonumber(L, 1);
+        const volatile Engine *engine = Engine::GetSingleton();
+        ScoringSystemStunts *stunts = engine->m_scoringSystemStunts;
+        stunts->drift[0].AddDriftScoringCallback(threshold);
+    }
+    return 0;
+}
+
+// FUNCTION: DRIVER 0x00634940 SIZE 85
+int __cdecl LuaWrap_scoringSystem_RemoveDriftScoringCallback(lua_State *L) {
+    if (lua_isnumber(L, 1)) {
+        float threshold = lua_tonumber(L, 1);
+        const volatile Engine *engine = Engine::GetSingleton();
+        ScoringSystemStunts *stunts = engine->m_scoringSystemStunts;
+        stunts->drift[0].RemoveDriftScoringCallback(threshold);
+    }
+    return 0;
 }

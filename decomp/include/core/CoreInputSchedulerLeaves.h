@@ -67,7 +67,9 @@ DSF_LAYOUT_ASSERT(offsetof(FrameSchedulerTaskBase, m_next) == 0x08, fs_task_next
 // UidlManager (0x004945F0)
 // =========================================================================
 
+#define DSF_WORLD_HAS_PLACEMENT_NEW
 #include "core/UidlManager.h"
+#undef DSF_WORLD_HAS_PLACEMENT_NEW
 
 // =========================================================================
 // CameraClipPreset_GetNearPlane (0x0049A2D0)

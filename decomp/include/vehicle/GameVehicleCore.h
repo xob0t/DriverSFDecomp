@@ -90,6 +90,9 @@ public:
     bool8_t                     m_isCutscenePhysicsLocked;  // +0x5EB
     uint8_t                     m_pad_5EC[0x08];
 
+    void ClearInCarArms();
+    void RefreshInCarArmsModel();
+    bool IsPhysicsSubstepDue() const;
     uint32_t GetWheelsInContactCount() const;
     void SetTrailColour(int32_t ownerId, const Vec4f *color);
     void SetTrailColourForVehicle(VehicleHandle veh, const Vec4f *color);

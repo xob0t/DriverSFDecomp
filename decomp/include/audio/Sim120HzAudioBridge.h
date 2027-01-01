@@ -91,9 +91,7 @@ public:
 // WorldPropReplayMgr / PropSystem
 // =========================================================================
 
-struct RuntimeProp {
-    uint32_t m_data[0x1B0 / 4];
-};
+#include "lua/LuaRuntimeProp.h"
 
 struct SecondaryProp {
     uint8_t m_data[0x5B8]; // +0x4A60..+0x5018

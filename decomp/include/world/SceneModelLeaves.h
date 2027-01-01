@@ -4,6 +4,14 @@
 #include "common/dsf_base.h"
 #include <stddef.h>
 #include <new>
+#include "world/ChunkResourceInterfaces.h"
+
+struct SceneModelWrapperList {
+    uint8_t entries[0x200];
+    uint32_t count;
+
+    void UnloadAll();
+};
 
 struct AlignedByteBuffer {
     void    *m_allocator; // +0x00
@@ -37,12 +45,25 @@ struct SceneModelType2 {
     // 0x00E37118. Keep the untyped intermediate calls out of this view.
     uint8_t pad04[0x1C];
     AlignedByteBuffer *buffer;
-    uint8_t pad24[0x520];
+    uint8_t pad24[0x31c];
+    SceneModelWrapperList wrappers; // +0x340
     int32_t state;
-    uint8_t pad548[0x22];
+    ChunkReader *spoolSlot; // +0x548
+    uint32_t entry; // +0x54c
+    uint32_t loadArgument; // +0x550
+    uint32_t subchunkCount;
+    uint32_t subchunkIndex;
+    IResourceWrapper *mdxnWrapper; // +0x55c
+    uint32_t slotIndex; // +0x560
+    uint8_t pad564[6];
     bool8_t mdxnLoaded;
     uint8_t pad56B[2];
     bool8_t softReleasePending;
+    bool8_t loadPending;
+    void BeginHardRelease();
+    void StartChunkRead();
+    void BeginLoad(void *slot, uint32_t entryId, uint32_t pool);
+    void BeginLoad(uint32_t argument, void *slot, uint32_t entryId, uint32_t pool);
 
     uint32_t HasActiveResources();
     uint8_t *GetBufferData() const;
@@ -64,6 +85,14 @@ struct SceneModelType1 {
 
 // Slot 8 in both model tables returns the payload of the aligned buffer.
 DSF_LAYOUT_ASSERT(offsetof(SceneModelType1, buffer) == 0x540, scene_type1_buffer);
+DSF_LAYOUT_ASSERT(sizeof(SceneModelWrapperList) == 0x204, scene_type2_wrapper_list_size);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, wrappers) == 0x340, scene_type2_wrappers);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, spoolSlot) == 0x548, scene_type2_spool);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, entry) == 0x54c, scene_type2_entry);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, loadArgument) == 0x550, scene_type2_load_arg);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, mdxnWrapper) == 0x55c, scene_type2_mdxn_wrapper);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, slotIndex) == 0x560, scene_type2_slot_index);
+DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, loadPending) == 0x56e, scene_type2_load_pending);
 DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, buffer) == 0x20, scene_type2_buffer);
 DSF_LAYOUT_ASSERT(offsetof(SceneModelType1, state) == 4, scene_type1_state);
 DSF_LAYOUT_ASSERT(offsetof(SceneModelType2, state) == 0x544, scene_type2_state);

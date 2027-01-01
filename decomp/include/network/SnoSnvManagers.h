@@ -21,23 +21,7 @@ inline void __cdecl operator delete(void *, void *) {
 // Helper Value Types
 // =========================================================================
 
-struct TrafficVehicleId {
-    int32_t lane_track_id;
-    int32_t vehicle_index;
-
-    TrafficVehicleId() {}
-    TrafficVehicleId(int32_t lane, int32_t veh) : lane_track_id(lane), vehicle_index(veh) {}
-
-    __forceinline TrafficVehicleId &operator=(const TrafficVehicleId &rhs) {
-        lane_track_id = rhs.lane_track_id;
-        vehicle_index = rhs.vehicle_index;
-        return *this;
-    }
-
-    __forceinline bool operator==(const TrafficVehicleId &other) const {
-        return lane_track_id == other.lane_track_id && vehicle_index == other.vehicle_index;
-    }
-};
+#include "network/TrafficVehicleId.h"
 
 #include "common/ServiceSlotRef.h"
 
@@ -189,6 +173,10 @@ class NetMsgBase;
 
 #include "network/NetzNetworkController.h"
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+
 class Engine {
 public:
     uint8_t                       m_pad_000[0x148];
@@ -206,14 +194,12 @@ public:
     SNVPhysicsSyncComponentMgr   *m_snvPhysicsSyncComponentMgr;  // +0x7C4
     SNVEventSyncComponentMgr     *m_snvEventSyncComponentMgr;    // +0x7C8
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
 
     static __forceinline Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     static inline ServiceSlotRef<OnlineSessionBaseManager> GetOnlineSession() {

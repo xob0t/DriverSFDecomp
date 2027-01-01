@@ -526,3 +526,9 @@ void OnlineMenuController::HideVoiceChatSlot(int32_t slotIdx) {
 }
 
 const char *g_VoiceChatVarPrefix = "iMulti_Voicechat_"; // 0x00F11B74
+
+// FUNCTION: DRIVER 0x006D2F90 SIZE 0x0C
+void LoadingHintScreenBase::OnEvent2(uint32_t, uint32_t) {
+    m_hintShown = 0;
+    RequestHint();
+}

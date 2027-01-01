@@ -376,7 +376,7 @@ void DrawListThread_WaitIdle() {
 
 // FUNCTION: DRIVER 0x00BAAEA0
 void RenderQueue_FilterAndConsume() {
-    DrawQueue *q = g_ShiftRenderQueueHolder->consumer_queue;
+    DrawQueue *q = g_DrawQueueHolder.manager->consumer_queue;
     DrawQueueRange range;
     range.begin = q->entries;
     range.end = range.begin + q->count;
@@ -913,3 +913,5 @@ uint32_t RenderStateHashTable::FindParam(uint32_t param_id) const {
     }
     return node->m_value;
 }
+
+volatile bool g_DrawListThread_IsIdle;              // 0x016ECB25

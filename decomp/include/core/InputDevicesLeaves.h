@@ -27,12 +27,15 @@ DSF_LAYOUT_ASSERT(offsetof(DirectInputDeviceFocusVtable, Acquire) == 0x1C, di_ac
 DSF_LAYOUT_ASSERT(offsetof(DirectInputDeviceFocusVtable, Unacquire) == 0x20, di_unacquire);
 DSF_LAYOUT_ASSERT(offsetof(IDirectInputDevice8A, lpVtbl) == 0, di_device_vtable);
 
-struct GUID {
+#ifndef GUID_DEFINED
+#define GUID_DEFINED
+typedef struct _GUID {
     uint32_t Data1;
     uint16_t Data2;
     uint16_t Data3;
     uint8_t  Data4[8];
-};
+} GUID;
+#endif
 
 struct XINPUT_CAPABILITIES {
     uint8_t m_raw[20];
@@ -199,6 +202,7 @@ DSF_LAYOUT_ASSERT(sizeof(DIMouse) == 0x30, DIMouse_size);
 
 class ForceFeedbackMgr {
 public:
+    void StopAndReleaseAllEffects_ThunkB();
     float   m_collisionDamageAccum;
     bool8_t m_isFfbActive;
     uint8_t m_pad05[3];

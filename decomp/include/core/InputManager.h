@@ -40,6 +40,9 @@ public:
     bool GetPadBindingForUser(int32_t padIndex, PadBindingInfo *outInfo);
     uint16_t GetDeviceVendorId(int32_t deviceIndex);
     uint16_t GetDeviceProductId(int32_t deviceIndex);
+    void ApplyDeadzonesFromProfile();
+    bool HasDirectInput() const { return m_diCount > 0; }
+    bool HasXInput() const { return m_xiCount > 0; }
 };
 
 DSF_LAYOUT_ASSERT(sizeof(PadBindingInfo) == 0x08, pad_binding_size);

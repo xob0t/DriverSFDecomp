@@ -3,7 +3,9 @@
 
 class IActiveLifeBehaviour {
 public:
-    virtual ~IActiveLifeBehaviour() {}
+    virtual ~IActiveLifeBehaviour() = 0;
 };
+
+inline IActiveLifeBehaviour::~IActiveLifeBehaviour() {}
 
 #endif

@@ -353,7 +353,7 @@ public:
         m_lastKeyIndex = 0;
     }
 
-    virtual void Activate() { m_lastKeyIndex = 0; }
+    virtual void Activate();
     void FindKeyframeLinearCached(float time);
 };
 
@@ -381,8 +381,8 @@ public:
 
     CutsceneEventChannel();
     virtual void Init(const CutsceneChannelDesc *desc, CutsceneKeyframeStream *stream) {}
-    virtual void Activate() {}
-    virtual void Reset() {}
+    virtual void Activate() { Reset(); }
+    virtual void Reset();
     virtual void EvaluateAtTime(float time) {}
 };
 

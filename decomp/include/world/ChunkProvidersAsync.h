@@ -2,6 +2,7 @@
 #define DSF_SPIKE_CHUNK_PROVIDERS_ASYNC_H
 
 #define _HAS_EXCEPTIONS 0
+#include "common/ClassFactoryHandle.h"
 #include "common/EngineServiceSlot.h"
 #include "common/SafeString.h"
 #include "world/PhysicsWorld.h"
@@ -38,7 +39,7 @@ extern Engine *g_Engine;
 
 // External engine / runtime functions
 extern Engine * __cdecl Engine_GetSingleton();
-extern void * __cdecl ClassFactory_MakeObject(void *outObj, uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
@@ -105,7 +106,6 @@ public:
     AsrdChunkHeader *m_header; // +0x04
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload() {}
     virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }
@@ -118,7 +118,6 @@ public:
     AtrdChunkHeader *m_header; // +0x04
 
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex);
-    virtual void vslot04() {}
     virtual void Unload();
     virtual bool IsReady() { return false; }
     virtual uint32_t GetType() { return 0; }

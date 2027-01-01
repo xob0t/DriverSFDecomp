@@ -52,6 +52,11 @@ struct RadiusCallbackEntry {
     uint8_t update_countdown;
     bool8_t is_alive;
 
+    void EvaluateTargets(bool8_t forceNotify);
+    void ForceEvaluate();
+    void Release();
+    void SetAlive(bool8_t);
+    void Tick();
     GameVehicle **GetAttachedVehicle(GameVehicle **out) const;
     RadiusCallbackSpec GetCallbackSpec() const;
     void SetRadius(float radius);

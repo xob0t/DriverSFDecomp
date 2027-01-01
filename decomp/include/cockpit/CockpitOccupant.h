@@ -58,6 +58,10 @@ public:
 };
 
 // Forward decls for scheduler
+struct Pedestrian;
+class VehicleOccupant;
+class OutdoorCharacter;
+class CutsceneCharacter;
 struct CharacterUpdateOutput;
 template <typename T> struct SchedulerSlotPool;
 struct CirclingBirdTask;
@@ -397,21 +401,43 @@ struct SchedulerSlotPool {
 };
 
 struct CirclingBirdTask {
+    explicit CirclingBirdTask(OutdoorCharacter *owner) { Init(owner); }
+    void Init(OutdoorCharacter *owner); // 0x0056FBF0
+    void CaptureInput();                       // 0x0056FB80
+
     uint8_t m_data[0x64];
     void Step(CharacterUpdateOutput *out);
 };
 
 struct CutsceneCharUpdateSlot {
+    explicit CutsceneCharUpdateSlot(CutsceneCharacter *ch) { Init(ch); }
+    void Init(CutsceneCharacter *ch); // 0x00573BB0
+    void Prepare();                                // 0x00573C40
+
     uint8_t m_data[0x58];
     void ComputeTransform(CharacterUpdateOutput *out);
 };
 
 struct InCarArmsUpdateSlot {
-    uint8_t m_data[0xD4];
+    void Prepare(); // 0x00574130
+    float EvalHandOverHandState();
+
+    uint8_t m_pad00[0x44];
+    uint32_t m_activeAnimStateIds[2];
+    uint8_t m_pad4C[0x4C];
+    float m_filteredSteer[2];
+    uint8_t m_padA0[0x34];
     void ComputeUpdate(CharacterUpdateOutput *out);
 };
 
+DSF_LAYOUT_ASSERT(offsetof(InCarArmsUpdateSlot, m_activeAnimStateIds) == 0x44, ArmsStateOffset);
+DSF_LAYOUT_ASSERT(offsetof(InCarArmsUpdateSlot, m_filteredSteer) == 0x98, ArmsSteerOffset);
+DSF_LAYOUT_ASSERT(sizeof(InCarArmsUpdateSlot) == 0xD4, ArmsSlotSize);
+
 struct PedestrianUpdateSlot {
+    explicit PedestrianUpdateSlot(Pedestrian *ped) { Init(ped); }
+    void Init(Pedestrian *ped); // 0x00575B50
+
     uint8_t m_pad00[0x40];
     Vec4f m_lookAtTarget;
     uint8_t m_pad50[0x30];
@@ -428,11 +454,18 @@ struct PedestrianUpdateSlot {
 };
 
 struct OutdoorCharUpdateSlot {
+    explicit OutdoorCharUpdateSlot(OutdoorCharacter *ch) { Init(ch); }
+    void Init(OutdoorCharacter *ch); // 0x0057D830
+    void Prepare();                              // 0x0057D910
+
     uint8_t m_data[0x58];
     void ComputeTransform(CharacterUpdateOutput *out);
 };
 
 struct VehicleOccupantUpdateSlot {
+    explicit VehicleOccupantUpdateSlot(VehicleOccupant *occ) { Init(occ); }
+    void Init(VehicleOccupant *occ); // 0x0057DAC0
+
     uint8_t m_data[0x98];
     void ComputeUpdate(CharacterUpdateOutput *out);
 };

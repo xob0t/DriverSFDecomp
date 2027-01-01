@@ -1,3 +1,4 @@
+#include "replay/ReplaySFXClient.h"
 #include "replay/ReplaySystem.h"
 #include <math.h>
 
@@ -254,8 +255,6 @@ void ReplayCamera::UpdateFreeCam(float dt) {
     }
 }
 
-// TODO(match): DRIVER 0x0073C790 (currently fz=77.8% in spike)
-
 static inline float MinF(float a, float b) {
     return (a < b) ? a : b;
 }
@@ -314,4 +313,176 @@ bool ReplaySystem::IsAnyClientPending() {
         }
     }
     return m_trafficSpoolerTracker.IsBusyBool();
+}
+
+#include "camera/CameraSystemService.h"
+#include "common/ServiceSlotRef.h"
+
+static inline ServiceSlotRef<CameraSystem> GetCameraSystemRef() {
+    ServiceSlotRef<CameraSystem> ref;
+    ref.ptr = GetEngineSingleton()->m_cameraSystem;
+    return ref;
+}
+
+// FUNCTION: DRIVER 0x0073C790
+void ReplayCamera::DestroyActiveCamera() {
+    if (m_currentCamera != 0) {
+        m_currentCamera = 0;
+        GetCameraSystemRef()->DeleteCamera(m_cameraHandle);
+    }
+    g_ReplayCameraNonBumperFlag = 1;
+    m_snapPrevTransform = 0;
+}
+
+// FUNCTION: DRIVER 0x0073CC00
+ReplayCamera::~ReplayCamera() { DestroyActiveCamera(); }
+
+// FUNCTION: DRIVER 0x0073E850
+void ReplayDirectorTrack::StartScriptedCamera() {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        RecordCameraModeChange(9);
+        m_scriptedCamActive = 1;
+    }
+}
+
+// FUNCTION: DRIVER 0x0073E890
+void ReplayDirectorTrack::StopScriptedCamera() {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        m_scriptedCamActive = 0;
+        SetOverrideCameraState(m_shiftOrCutsceneCamOverride, true);
+    }
+}
+
+uint8_t g_ReplayCameraNonBumperFlag = 1; // 0x00F3CFE8
+
+namespace {
+struct ReplayBoolEvent { uint32_t kind; bool8_t value; };
+struct ReplayWordEvent { uint32_t kind; uint32_t value; };
+struct ReplayFloatEvent { uint32_t kind; float value; };
+struct ReplaySoundEvent { uint32_t kind; ReplaySoundReplace sound; };
+
+typedef char assert_replay_flag_event_size[sizeof(ReplayBoolEvent) == 8 ? 1 : -1];
+typedef char assert_replay_id_event_size[sizeof(ReplayWordEvent) == 8 ? 1 : -1];
+typedef char assert_replay_density_event_size[sizeof(ReplayFloatEvent) == 8 ? 1 : -1];
+typedef char assert_replay_sound_event_size[sizeof(ReplaySoundEvent) == 16 ? 1 : -1];
+}
+
+// FUNCTION: DRIVER 0x00751340
+void ReplayPedestrianClient::RecordSetDensityMultiplier(float value) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayFloatEvent event;
+        event.kind = 0;
+        event.value = value;
+        stream->WriteEvent(8, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x007513B0
+void ReplayPedestrianClient::RecordSetBoolFlag1(bool8_t enabled) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayBoolEvent event;
+        event.kind = 1;
+        event.value = enabled != 0;
+        stream->WriteEvent(8, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00751420
+void ReplayPedestrianClient::RecordSetBoolFlag2(bool8_t enabled) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayBoolEvent event;
+        event.kind = 2;
+        event.value = enabled != 0;
+        stream->WriteEvent(8, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00751490
+void ReplayPedestrianClient::RecordSetBoolFlag3(bool8_t enabled) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayBoolEvent event;
+        event.kind = 3;
+        event.value = enabled != 0;
+        stream->WriteEvent(8, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00751500
+void ReplayPedestrianClient::RecordSetBoolFlag4(bool8_t enabled) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayBoolEvent event;
+        event.kind = 4;
+        event.value = enabled != 0;
+        stream->WriteEvent(8, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00753A80
+void ReplaySFXClient::RecordDestroyBlastCloud(int32_t cloudId) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayWordEvent event;
+        event.kind = 3;
+        event.value = cloudId;
+        stream->WriteEvent(9, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00753B80
+void ReplaySFXClient::RecordStopBlastCloud(int32_t cloudId) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayWordEvent event;
+        event.kind = 5;
+        event.value = cloudId;
+        stream->WriteEvent(9, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00753BF0
+void ReplaySFXClient::RecordClearAllBlastClouds() {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        uint32_t event = 7;
+        stream->WriteEvent(9, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00753C50
+void ReplaySFXClient::RecordSoundReplace(const ReplaySoundReplace *sound) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplaySoundEvent event;
+        event.kind = 8;
+        event.sound = *sound;
+        stream->WriteEvent(9, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
+}
+
+// FUNCTION: DRIVER 0x00753CD0
+void ReplaySFXClient::RecordSoundResetReplace(uint32_t value) {
+    ReplaySystem *sys = GetEngineSingleton()->m_replaySystem;
+    if (sys->m_mode == 1 && !(sys->m_pauseRefCount > 0)) {
+        ReplayStream *stream = sys->m_activeStream;
+        ReplayWordEvent event;
+        event.kind = 9;
+        event.value = value;
+        stream->WriteEvent(9, true, sys->GetCurrentTime(), &event, sizeof(event));
+    }
 }

@@ -181,7 +181,7 @@ public:
     FrontendOverlayManager *m_frontendOverlayManager; // +0x71C
     uint8_t                 _pad_720[0x018];
     void                   *m_networkController;      // +0x738
-    PlayerGamePlay         *m_playerGamePlay;         // +0x73C
+    PlayerGamePlay         *m_playerGamePlayManager;         // +0x73C
     uint8_t                  _pad_740[0x004];
     uint32_t                 m_localPlayerCount;  // +0x744, service address
     uint8_t                  _pad_748[0x018];
@@ -226,7 +226,7 @@ ONLINE_HUD_STATIC_ASSERT(sizeof(((PlayerGamePlay *)0)->m_localPlayerIds) == 2, a
 ONLINE_HUD_STATIC_ASSERT(offsetof(PlayerGamePlay, m_playerActive) == 0x06, assert_hud_player_active);
 ONLINE_HUD_STATIC_ASSERT(sizeof(((PlayerGamePlay *)0)->m_playerActive) == 8, assert_hud_player_active_size);
 ONLINE_HUD_STATIC_ASSERT(sizeof(PlayerGamePlay) == 0x10, assert_hud_player_prefix);
-ONLINE_HUD_STATIC_ASSERT(offsetof(Engine, m_playerGamePlay) == 0x73C, assert_hud_player_slot);
+ONLINE_HUD_STATIC_ASSERT(offsetof(Engine, m_playerGamePlayManager) == 0x73C, assert_hud_player_slot);
 ONLINE_HUD_STATIC_ASSERT(offsetof(Engine, m_partyBusManager) == 0x3AC, assert_hud_party_slot);
 #undef ONLINE_HUD_STATIC_ASSERT
 
@@ -240,7 +240,7 @@ static inline ServiceSlotRef<PartyBusManager> GetPartyBusManagerRef(Engine *eng)
 
 static inline ServiceSlotRef<PlayerGamePlay> GetPlayerGamePlayRef(Engine *eng) {
     ServiceSlotRef<PlayerGamePlay> ref;
-    ref.ptr = eng->m_playerGamePlay;
+    ref.ptr = eng->m_playerGamePlayManager;
     return ref;
 }
 
@@ -353,14 +353,7 @@ public:
 
 class MenuScreenDescriptor;
 
-class MenuScreenListProvider {
-public:
-    virtual void VSlot00();                   // +0x00
-    virtual void VSlot01();                   // +0x04
-    virtual void Release();                   // +0x08 (slot 2)
-    virtual void VSlot03();                   // +0x0C (slot 3)
-    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
-};
+#include "ui/MenuScreenListProvider.h"
 
 class MenuDescriptor : public MenuScreenListProvider {
 public:

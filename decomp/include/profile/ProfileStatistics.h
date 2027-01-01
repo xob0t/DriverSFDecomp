@@ -54,7 +54,8 @@ struct ProfileStatistics {
     int32_t                   recorded_vehicle_ids[304];   // +0x0BDC
     uint8_t                   opaque109C[0x2FC];
     int32_t                   willpower_totals[5];         // +0x1398
-    uint8_t                   opaque13AC[0x7C];
+    uint8_t                   opaque13AC[4];
+    int32_t                   unlocked_ability_keys[30];   // +0x13B0
     int32_t                   completed_mission_ids[84];   // +0x1428
     uint32_t                  challenge_sync_bitset[16];   // +0x1578
     ProfileChallengeTimeEntry challenge_times[500];        // +0x15B8
@@ -74,6 +75,10 @@ struct ProfileStatistics {
         return 0;
     }
 
+    int32_t GetMostUsedSlot0A9C() const;
+    void RecordAbilityUnlocked(int32_t abilityId, int32_t abilityLevel);
+    int32_t GetMostPlayedEntry2558() const;
+    int32_t GetMostPlayedEntry2738() const;
     int32_t CountEntries2558(bool requireFlagB) const;
     int32_t CountCompletedEntries2738() const;
     uint32_t CountPopulatedSlots0A9C() const;
@@ -109,6 +114,7 @@ DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, distance_travelled_sp) == 0x4D0, s
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, distance_travelled_alt) == 0x4D4, stats_dist_alt);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, num_zaps) == 0xA70, stats_num_zaps);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, willpower_totals) == 0x1398, stats_willpower);
+DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, unlocked_ability_keys) == 0x13B0, stats_abilities);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, completed_mission_ids) == 0x1428, stats_missions);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, challenge_sync_bitset) == 0x1578, stats_sync_bits);
 DSF_LAYOUT_ASSERT(offsetof(ProfileStatistics, challenge_times) == 0x15B8, stats_chal_times);

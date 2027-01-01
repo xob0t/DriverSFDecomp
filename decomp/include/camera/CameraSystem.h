@@ -50,7 +50,7 @@ public:
     float GetMaximumFov() const;
     float GetFovSlot11() const;
 
-    void    *m_renderListenerVftable; // +0x004
+    void   **m_renderListenerVftable; // +0x004
     Mat44f   m_viewMatrix;            // +0x008
     Mat44f   m_projMatrix;            // +0x048
     Mat44f   m_viewProjMatrix;        // +0x088
@@ -241,6 +241,27 @@ DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(IndexedFloatRef, m_lane) == 0x04, Index
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(sizeof(IndexedFloatRef) == 0x08, IndexedFloatRef_size);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(BaseCamera, m_defaultAngleQuarterPi) == 0x43C, BaseCamera_m_defaultAngleQuarterPi);
 DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(BaseCamera, m_defaultAngleHalfPi) == 0x440, BaseCamera_m_defaultAngleHalfPi);
+// Camera offsets follow dsf_Camera in the PC 1.04 field ledger.
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_viewMatrix) == 0x8, Camera_m_viewMatrix);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_projMatrix) == 0x48, Camera_m_projMatrix);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_viewProjMatrix) == 0x88, Camera_m_viewProjMatrix);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_renderMatrix) == 0xC8, Camera_m_renderMatrix);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_matrix) == 0x108, Camera_m_matrix);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_prevMatrix) == 0x148, Camera_m_prevMatrix);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_auxVectors188) == 0x188, Camera_m_auxVectors188);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_projRow3Offset) == 0x1C8, Camera_m_projRow3Offset);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_nearZ) == 0x1D8, Camera_m_nearZ);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_farZ) == 0x1DC, Camera_m_farZ);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_fovRadians) == 0x1E0, Camera_m_fovRadians);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_prevFovRadians) == 0x1E4, Camera_m_prevFovRadians);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_aspectRatio) == 0x1E8, Camera_m_aspectRatio);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_viewport) == 0x1EC, Camera_m_viewport);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_behaviourType) == 0x1F0, Camera_m_behaviourType);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_handle) == 0x1F4, Camera_m_handle);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_stepType) == 0x1F8, Camera_m_stepType);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_flag1fc) == 0x1FC, Camera_m_flag1fc);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_flag1fd) == 0x1FD, Camera_m_flag1fd);
+DSF_CAMERA_SYSTEM_STATIC_ASSERT(offsetof(Camera, m_matricesDirty) == 0x204, Camera_m_matricesDirty);
 #undef DSF_CAMERA_SYSTEM_STATIC_ASSERT
 
 #endif // DSF_SPIKE_CAMERA_SYSTEM_H

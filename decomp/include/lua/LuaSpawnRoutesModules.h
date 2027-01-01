@@ -71,7 +71,7 @@ extern "C" {
     int __cdecl lua_next(lua_State *L, int idx);
     void __cdecl luaL_register(lua_State *L, const char *libname, const luaL_Reg *l);
     int __cdecl luaL_checkinteger(lua_State *L, int narg);
-    void __cdecl lua_tovector_raw(lua_State *L, int idx, LuaVec4f *out);
+    void __cdecl lua_tovector(lua_State *L, int idx, LuaVec4f *out);
 }
 
 extern lua_State *g_lua_State;
@@ -251,14 +251,7 @@ DECLARE_LUA_MODULE_CLASS(IntelligentCameraLuaModule)
 DECLARE_LUA_MODULE_CLASS(ChaseManagerLuaModule)
 DECLARE_LUA_MODULE_CLASS(OnlineRaceManagerLuaModule)
 
-class SpawnLuaModuleBaseForDerived : public LuaReflectionModuleBase {
-public:
-    virtual ~SpawnLuaModuleBaseForDerived();
-    virtual void BindToLua(lua_State *L) {}
-    virtual void UnbindFromLua(lua_State *L);
-};
-
-class SpawnLuaModule : public SpawnLuaModuleBaseForDerived {
+class SpawnLuaModule : public SpawnLuaModuleBase {
 public:
     virtual ~SpawnLuaModule();
     SpawnLuaModule *ScalarDeletingDtor(uint8_t flags);
@@ -266,9 +259,9 @@ public:
 
 extern SpawnLuaModule *g_LuaModule_Spawn_CachedPtr;
 extern LuaEnumTable g_SpoolEntityTypeEnums;
-extern const ReflectedLuaEnumEntry g_LuaReflEnum_SpoolPackage[];
+extern const LuaEnumEntry g_LuaReflEnum_SpoolPackage[];
 extern LuaEnumTable g_RoadDirectionEnums;
-extern const ReflectedLuaEnumEntry g_LuaReflEnum_RoadDirection[];
+extern const LuaEnumEntry g_LuaReflEnum_RoadDirection[];
 
 // ---------------------------------------------------------------------------
 // SpoolSystem, SpoolCentreManager, TrafficSpooler

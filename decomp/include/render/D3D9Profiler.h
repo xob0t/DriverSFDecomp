@@ -140,6 +140,8 @@ struct RenderQueueProfiler {
     RenderProfileNode *AllocNode(const RenderProfileKeyVal *entry_data);
     static RenderQueueProfiler *GetInstance();
     void ResetFrame();
+    void BeginSection(const char *name, const RenderPacket *packet);
+    void EndSection();
 };
 
 // Layout assertions

@@ -17,23 +17,7 @@ inline void * __cdecl operator new(size_t, void *p) {
 inline void __cdecl operator delete(void *, void *) {
 }
 
-struct TrafficVehicleId {
-    int32_t lane_track_id;
-    int32_t vehicle_index;
-
-    TrafficVehicleId() {}
-    TrafficVehicleId(int32_t lane, int32_t veh) : lane_track_id(lane), vehicle_index(veh) {}
-
-    __forceinline TrafficVehicleId &operator=(const TrafficVehicleId &rhs) {
-        lane_track_id = rhs.lane_track_id;
-        vehicle_index = rhs.vehicle_index;
-        return *this;
-    }
-
-    __forceinline bool operator==(const TrafficVehicleId &other) const {
-        return lane_track_id == other.lane_track_id && vehicle_index == other.vehicle_index;
-    }
-};
+#include "network/TrafficVehicleId.h"
 
 template <typename T, int Capacity>
 struct FixedPoolListTU20 : public PoolStorageBase<T, Capacity>, public PoolListBase<T> {

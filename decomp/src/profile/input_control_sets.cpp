@@ -458,7 +458,7 @@ void InputControlSetManager::LoadDefaultControlSetFile(int32_t deviceType) {
 // FUNCTION: DRIVER 0x005028D0 SIZE 0x134
 InputKeyNameEntry InputControlSetManager::LocalizeKeyEntry(const InputKeyNameEntry &entry) {
     if (g_Engine == NULL) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     IPlatformHost *platformHost = g_Engine->m_platformHost;
     if (platformHost == NULL) {
@@ -1019,3 +1019,6 @@ uint32_t g_ControlRemapPageRowCounts[2];
 uint32_t ControlRemapper::GetRowCount() const {
     return g_ControlRemapPageRowCounts[pending_row_and_active_page[1]];
 }
+
+// FUNCTION: DRIVER 0x00862780
+void ControlRemapper::NoOpDtor() {}

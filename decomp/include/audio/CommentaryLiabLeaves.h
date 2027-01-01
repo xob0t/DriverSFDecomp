@@ -60,6 +60,15 @@ struct CommentaryLIABDebugger {
 
     CommentaryLIABDebugger();
     ~CommentaryLIABDebugger();
+    bool IsFollowUpEvent(const char *eventName, CommentaryCharacterBank *bank);
+    void Finish();
+    void AdvanceNextBank();
+    void AdvancePrevBank();
+    CommentaryEvent *AdvancePrevRootEvent();
+    CommentaryEvent *AdvanceNextRootEvent();
+    uint32_t SkipPrev();
+    uint32_t SkipNext();
+    uint32_t SkipNextBank();
     void Stop();
     void ResetCurrentEventChain();
     void SelectBank(CommentaryCharacterBank *bank);

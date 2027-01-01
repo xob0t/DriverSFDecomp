@@ -4,7 +4,9 @@
 // Shared global-namespace virtual network base preserving VC9 COMDAT mangling.
 class INetBase {
 public:
-    virtual ~INetBase() {}
+    virtual ~INetBase() = 0;
 };
+
+inline INetBase::~INetBase() {}
 
 #endif

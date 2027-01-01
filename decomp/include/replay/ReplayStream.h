@@ -5,31 +5,6 @@
 #include <stddef.h>
 #include <string.h>
 
-class ReplayPlatformHost {
-public:
-    virtual void VFunc00() = 0;
-    virtual void VFunc04() = 0;
-    virtual void VFunc08() = 0;
-    virtual void VFunc0C() = 0;
-    virtual bool IsLoggingEnabled() = 0; // +0x10
-};
-
-class ReplayStreamEngine {
-public:
-    uint8_t             m_pad_00[0x1C];
-    ReplayPlatformHost *m_platformHost; // +0x1C
-
-    static ReplayStreamEngine *Get() {
-        if (!s_instance) {
-            s_instance = CreateSingleton();
-        }
-        return s_instance;
-    }
-
-    static ReplayStreamEngine *s_instance;
-    static ReplayStreamEngine * __cdecl CreateSingleton();
-};
-
 extern void __cdecl ReplayLog_WriteError(const char *file, const char *fmt, ...);
 extern uint32_t __cdecl Replay_Compress(const void *src, uint32_t srcSize, void *dst, uint32_t dstCap);
 
@@ -281,7 +256,6 @@ DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_iterNext) == 4, 
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_clientId) == 8, ReplayClientKeyNode_m_clientId);
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyNode, m_tail) == 0x10, ReplayClientKeyNode_m_tail);
 DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayStream) == 0x8598, ReplayStream_size);
-DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayStreamEngine, m_platformHost) == 0x1C, ReplayStreamEngine_m_platformHost);
 DSF_REPLAY_STREAM_STATIC_ASSERT(sizeof(ReplayClientKeyInsertResult) == 8, ReplayClientKeyInsertResult_size);
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyInsertResult, m_node) == 0, ReplayClientKeyInsertResult_m_node);
 DSF_REPLAY_STREAM_STATIC_ASSERT(offsetof(ReplayClientKeyInsertResult, m_inserted) == 4, ReplayClientKeyInsertResult_m_inserted);

@@ -9,7 +9,8 @@ template <typename T> struct ObjectHandle;
 class IResourceWrapper {
 public:
     virtual void Load(ChunkReader *chunkReader, uint32_t entryIndex) = 0; // +0x00
-    virtual void vslot04() {}                                             // +0x04 (0x008EC3A0)
+    // Shared no-op at 0x008EC3A0 pops three words. Their meanings are unknown.
+    virtual void vslot04(uint32_t, uint32_t, uint32_t) {}                                             // +0x04 (0x008EC3A0)
     virtual void Unload() = 0;                                            // +0x08
     virtual bool IsReady() = 0;                                           // +0x0C
     virtual uint32_t GetType() = 0;                                       // +0x10

@@ -4,7 +4,7 @@
 #include "dsf_decomp.h"
 
 struct ParticleRenderDesc {
-    uint8_t  pad_000[0x40];                 // +0x000 (desc +0x2A0)
+    Mat44f   color;                         // +0x000 (desc +0x2A0)
     Mat44f   color_variance;                // +0x040 (desc +0x2E0)
     Vec4f    color_time;                    // +0x080 (desc +0x320)
     Vec4f    intensity;                     // +0x090 (desc +0x330)

@@ -54,7 +54,7 @@ void FilmDirectorUI::SetHudActive(bool8_t active) {
 
 // FUNCTION: DRIVER 0x00741320
 void FilmDirectorUI::RefreshReplayCamera() {
-    GetEngineSingleton()->m_replaySystem->RefreshCameraAndVehicles(0);
+    GetEngineSingleton()->m_replayMgr->RefreshCameraAndVehicles(0);
 }
 
 static inline float MaxF(float a, float b) {
@@ -63,7 +63,7 @@ static inline float MaxF(float a, float b) {
 
 // FUNCTION: DRIVER 0x00741350
 void FilmDirectorUI::UpdateTimelineWindowOrigin() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     float rawOffset = (rs->m_system.GetCurrentTime() - rs->GetClipStartTime()) - 10.0f;
     float offset = MaxF(0.0f, rawOffset);
     float windowEnd = offset + 40.0f;
@@ -76,7 +76,7 @@ void FilmDirectorUI::UpdateTimelineWindowOrigin() {
 
 // FUNCTION: DRIVER 0x00741430
 void FilmDirectorUI::SyncPlayheadToHud(float playTime) {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     ReplayDirectorHUD *hud = static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8));
     hud->SetCurrentPlayTime(playTime - rs->GetClipStartTime());
     TimelineWindow w = m_timelineRenderer.GetWindow();
@@ -85,14 +85,14 @@ void FilmDirectorUI::SyncPlayheadToHud(float playTime) {
 
 // FUNCTION: DRIVER 0x00741620
 DirectorShotRef FilmDirectorUI::GetShotAtPlayhead() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     return rs->m_system.m_directorTrack.GetShotAtTime(rs->m_system.GetCurrentTime());
 }
 
 // FUNCTION: DRIVER 0x00741660
 void FilmDirectorUI::EnterState1_Preview() {
     ReplayDirectorHUD *hud = static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8));
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     hud->EnterFootageEditorPage();
     *static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8))->m_var30 = 1;
     *static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8))->m_var40 = 1;
@@ -137,7 +137,7 @@ static uint32_t FindCameraCycleIndex(int32_t camMode) {
 
 // FUNCTION: DRIVER 0x007419C0
 void FilmDirectorUI::CycleShotCameraMode() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     DirectorShotRef shot = rs->m_system.m_directorTrack.GetShotAtTime(rs->m_system.GetCurrentTime());
     if (shot.m_ptr != 0) {
         uint32_t idx = FindCameraCycleIndex(shot.m_ptr->m_cameraMode);
@@ -164,7 +164,7 @@ void FilmDirectorUI::CycleShotCameraMode() {
 
 // FUNCTION: DRIVER 0x00741AC0
 void FilmDirectorUI::ToggleShotCameraOption() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     DirectorShotRef shot = rs->m_system.m_directorTrack.GetShotAtTime(rs->m_system.GetCurrentTime());
     if (shot.m_ptr != 0) {
         shot.m_ptr->m_cameraOptionFlag = (shot.m_ptr->m_cameraOptionFlag == 0);
@@ -208,7 +208,7 @@ void FilmDirectorUI::CycleShotSpeedPreset() {
 void FilmDirectorUI::SplitShotAtPlayhead() {
     DirectorShotRef shot = GetOrCreateShotAtPlayhead();
     if (shot.m_ptr != 0) {
-        ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+        ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
         if (rs->m_system.m_directorTrack.SplitShotAtTime(rs->m_system.GetCurrentTime())) {
             m_hasUnsavedEdits = 1;
         }
@@ -218,7 +218,7 @@ void FilmDirectorUI::SplitShotAtPlayhead() {
 // FUNCTION: DRIVER 0x00741E00
 void FilmDirectorUI::EnterState9_EditShots() {
     ReplayDirectorHUD *hud = static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8));
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     *hud->m_var70 = 0;
     hud->SetLeftStickIconVisible(0);
     hud->SetRightStickIconVisible(0);
@@ -233,14 +233,14 @@ void FilmDirectorUI::EnterState9_EditShots() {
 
 // FUNCTION: DRIVER 0x00741FE0
 void FilmDirectorUI::EnterState10_ResizeShot() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     m_selectedShot = GetShotAtPlayhead();
     if (m_selectedShot.m_ptr == 0) {
         MenuController *hud = MenuRegistry_GetControllerById(8);
         if (hud->m_mmdkMenu != 0) {
             hud->m_mmdkMenu->TriggerAction(1, 0, 0);
         }
-        GetEngineSingleton()->m_replaySystem->RefreshCameraAndVehicles(0);
+        GetEngineSingleton()->m_replayMgr->RefreshCameraAndVehicles(0);
         m_nextState = 9;
         return;
     }
@@ -252,7 +252,7 @@ void FilmDirectorUI::EnterState10_ResizeShot() {
 
 // FUNCTION: DRIVER 0x007422A0
 void FilmDirectorUI::BackupShotBeforeEdit() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     DirectorShotRef shot = rs->m_system.m_directorTrack.GetShotAtTime(rs->m_system.GetCurrentTime());
     if (shot.m_ptr != 0) {
         m_shotEditBackup = *shot.m_ptr;
@@ -300,7 +300,7 @@ void FilmDirectorUI::UpdateState12_PromptClipName() {
 
 // FUNCTION: DRIVER 0x00742410
 void FilmDirectorUI::EnterState14_CommitSavedClip() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     uint32_t byteSize = rs->m_system.m_savedStreamSizes[1];
     ReplaySaveBufferRef bufRef;
     rs->m_system.ConsumeSavedBuffer(bufRef);
@@ -314,7 +314,7 @@ void FilmDirectorUI::EnterState14_CommitSavedClip() {
 // FUNCTION: DRIVER 0x007424F0
 void FilmDirectorUI::EnterState16_PrepareUpload() {
     ReplayDirectorHUD *hud = static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8));
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     m_savedTrimBounds[0] = rs->GetClipStartTime();
     m_savedTrimBounds[1] = rs->GetClipEndTime();
     *hud->m_var40 = 0;
@@ -395,7 +395,7 @@ void FilmDirectorUI::EnterState3_ShowError() {
 
 // FUNCTION: DRIVER 0x00742C00
 void FilmDirectorUI::SeekToClipStart() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     if (!rs->RequestSeek(0.0f, 0)) {
         OneShotSoundManager *sm = GetEngineSingleton()->m_oneShotSoundManager;
         sm->PlayUIOrCountdownByEventId(0x53DD8780u, 1);
@@ -404,7 +404,7 @@ void FilmDirectorUI::SeekToClipStart() {
 
 // FUNCTION: DRIVER 0x00742C60
 void FilmDirectorUI::SeekToClipEnd() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     if (!rs->RequestSeek(rs->GetClipEndTime(), 0)) {
         OneShotSoundManager *sm = GetEngineSingleton()->m_oneShotSoundManager;
         sm->PlayUIOrCountdownByEventId(0x53DD8780u, 1);
@@ -413,7 +413,7 @@ void FilmDirectorUI::SeekToClipEnd() {
 
 // FUNCTION: DRIVER 0x00742CC0
 void FilmDirectorUI::StepPrevSeekPoint() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     float curTime = rs->m_system.GetCurrentTime();
     float targetTime;
     if (rs->m_system.m_playbackSpeed > 0.0f) {
@@ -432,7 +432,7 @@ void FilmDirectorUI::StepPrevSeekPoint() {
 
 // FUNCTION: DRIVER 0x00742DA0
 void FilmDirectorUI::StepNextSeekPoint() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     float targetTime = rs->m_system.GetNextSeekTime(rs->m_system.GetCurrentTime(), false);
     if (targetTime <= m_seekLimits.m_max) {
         if (!GetEngineSingleton()->GetReplaySystemVol()->RequestSeek(targetTime, 0)) {
@@ -469,7 +469,7 @@ void FilmDirectorUI::RequestUploadClip() {
 
 // FUNCTION: DRIVER 0x00742ED0
 void FilmDirectorUI::UpdateStateSaveClip() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     if (rs->m_system.m_mode == 0) {
         m_saveClipOk = rs->m_system.m_saveCompleteFlag;
         m_saveResultSlot = m_saveClipOk ? rs->m_system.m_savedStreamSizes[4] : 0;
@@ -484,7 +484,7 @@ void FilmDirectorUI::UpdateStateSaveClip() {
 
 // FUNCTION: DRIVER 0x00742F50
 void FilmDirectorUI::UpdateStateReloadClip() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     if (rs->m_system.m_mode == 0) {
         m_reloadSaveOk = rs->m_system.m_saveCompleteFlag;
         ReloadPlaybackAfterSave(1);
@@ -497,7 +497,7 @@ void FilmDirectorUI::UpdateStateReloadClip() {
 
 // FUNCTION: DRIVER 0x00742FB0
 void FilmDirectorUI::UpdateStateTrimExport1() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     if (rs->m_system.m_mode == 0) {
         if (!rs->m_system.m_saveCompleteFlag && rs->m_system.m_trimDeltaSec > 0.0f) {
             m_savedTrimBounds[1] = m_savedTrimBounds[0] + rs->m_system.m_trimDeltaSec;
@@ -509,7 +509,7 @@ void FilmDirectorUI::UpdateStateTrimExport1() {
 
 // FUNCTION: DRIVER 0x00743270
 void FilmDirectorUI::UpdateStateSaveForUpload() {
-    ReplaySystemFull *rs = GetEngineSingleton()->m_replaySystem;
+    ReplaySystemFull *rs = GetEngineSingleton()->m_replayMgr;
     if (rs->m_system.m_mode == 0) {
         if (rs->m_system.m_saveCompleteFlag) {
             static_cast<ReplayDirectorHUD *>(MenuRegistry_GetControllerById(8))->SetUploadProgressKB(0, rs->m_system.m_savedStreamSizes[1]);

@@ -9,6 +9,7 @@
 #include "world/PropMatrix.h"
 #include "world/PropSpawnParams.h"
 #include "world/PropResource.h"
+#include "world/RuntimePropRenderSubmission.h"
 #include "world/PropSmashContext.h"
 #include "world/PropTypeProxyStruct.h"
 #include "world/NonTrivialPtrArg.h"
@@ -109,7 +110,6 @@ public:
     uint8_t             m_pad080[0x2EC];
     ProfileManager     *m_profileManager;     // +0x36C
 
-    static Engine * __cdecl GetSingleton();
 
     inline ShiftRenderOwner *GetShiftRenderOwnerVol() {
         return *reinterpret_cast<ShiftRenderOwner * volatile *>(&m_shiftRenderOwner);
@@ -117,10 +117,11 @@ public:
 };
 
 extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
 __forceinline Engine *GetEngineSingleton() {
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     return g_Engine;
 }
@@ -522,12 +523,6 @@ struct RuntimePropPoolList : public FixedPoolList<RuntimeProp *, 70> {
         sentinel.prev->next = slot;
         sentinel.prev = slot;
     }
-};
-
-struct RuntimePropRenderSubmission {
-    uint8_t  m_data[0x40]; // +0x00
-    uint32_t m_flags;      // +0x40
-    uint32_t m_pad44[3];   // +0x44 (total 0x50)
 };
 
 struct RuntimeProp : public RuntimePropLink {

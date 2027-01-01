@@ -182,7 +182,7 @@ RoadDirPair __cdecl TrafficRoadKey_Decode(uint32_t key) {
 // FUNCTION: DRIVER 0x00771760
 void TrafficRoadSelector::Init() {
     m_refreshTimerFrames = 0;
-    m_zapLevel = ZapLevel::Four;
+    m_zapLevel.AssignValue(g_ZapLevel_Four);
     m_zapLevelChanged = 0;
     m_simulationAreaHardcoded = 0;
 }

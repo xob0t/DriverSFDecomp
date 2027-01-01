@@ -31,9 +31,19 @@ public:
 
 DSF_LAYOUT_ASSERT(offsetof(MmDkPage, m_name) == 0x00, MmDkPage_m_name);
 
+class MenuController;
+struct MenuControllerVtable {
+    void *m_slots00To18[7];
+    int32_t (__thiscall *SetVarFloat)(MenuController *, const char *, float);
+};
+DSF_LAYOUT_ASSERT(offsetof(MenuControllerVtable, SetVarFloat) == 0x1C, menu_set_var_float);
+
 class MenuController {
 public:
     void     *m_vftable;           // +0x00
+    MenuControllerVtable *GetControllerVtable() const {
+        return static_cast<MenuControllerVtable *>(m_vftable);
+    }
     void     *m_binaryDataPtr;     // +0x04
     MmDkMenu *m_mmdkMenu;          // +0x08
     int32_t   m_menuId;            // +0x0C
@@ -52,6 +62,7 @@ public:
 
     // Landed at 0x006CA340 (decomp/src/ui/mmdk_menu_controller.cpp)
     MmDkPage *GetCurrentPage() const;
+    void ResetAndNotifyScreens(uint32_t timeMs);
 };
 
 DSF_LAYOUT_ASSERT(sizeof(MenuController) == 0x30, MenuController_size);
@@ -346,6 +357,14 @@ public:
 
     void Reset();
     void SetLoadingIconVisible(bool8_t visible);
+    void Update(uint32_t currentTimeMs);
+    void HideAllPlayerLabels();
+    void UpdatePlayerLabels(bool8_t enableDistanceFade);
+    void FormatTimeMMSS(const char *varName, float seconds);
+    void SetTotalPlayTime(float seconds);
+    void SetCurrentPlayTime(float seconds);
+    void SetLeftStickPos(float normalizedPos);
+    void SetRightStickPos(float normalizedPos);
     bool8_t ConsumeTrimmingTrianglePressed();
     bool8_t ConsumeTrimmingSquarePressed();
     bool8_t ConsumeSaveSlotTrianglePressed();

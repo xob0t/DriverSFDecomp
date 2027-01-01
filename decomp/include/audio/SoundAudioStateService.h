@@ -50,7 +50,7 @@ public:
     __declspec(noinline) void ResetAllStates();
     void SuspendForCutscene();
     void ResumeFromCutscene();
-    bool IsStateActive(int32_t stateIdx) const;
+    __declspec(noinline) bool IsStateActive(int32_t stateIdx) const;
     void Shutdown();
     bool EnterState(
         int32_t stateIdx,

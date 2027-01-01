@@ -25,6 +25,8 @@ public:
 
     EnvironmentLightingState();
     void ResetDefaults();
+    void ResetThunk();
+    bool CheckHash();
     MoodState *GetActiveMoodState();
     Vec4f *GetSunDiffuseColor();
     Vec4f *GetSunDirection();

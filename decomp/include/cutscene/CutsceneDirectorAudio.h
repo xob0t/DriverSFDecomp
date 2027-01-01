@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_CUTSCENE_DIRECTOR_AUDIO_H
 #define DSF_DECOMP_CUTSCENE_DIRECTOR_AUDIO_H
 
+#include "common/ClassFactoryHandle.h"
 #include "common/SimulationSpeed.h"
 #include "common/SimClock120Hz.h"
 #include "common/FileLayer.h"
@@ -90,22 +91,20 @@ typedef PtrHandle<TowingLink>             TowingLinkPtr;
 // External engine / runtime functions & globals
 // ============================================================================
 
-struct lua_State;
+#include "lua/LuaCallbacks.h"
 extern lua_State *g_lua_State;
-extern void __cdecl LuaCallback_ReleaseRef(void *luaState, int32_t ref);
-extern void __cdecl LuaCallback_InvokeVoid(void *luaState, int32_t ref);
 extern void __cdecl CallLuaFunction(const char *funcName, const char *sig, ...);
 
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
-extern void * __cdecl ClassFactory_MakeObject(void **outPtr, int32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern const char * __cdecl ClassFactory_GetClassInfo(int32_t classId);
 extern void __cdecl GameAllocator_Free(void *ptr);
 
 template <typename T>
 __forceinline PtrHandle<T> ClassFactory_Create(int32_t classId) {
-    void *raw;
-    ClassFactory_MakeObject(&raw, classId);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(classId);
+    void *raw = factoryHandle.m_ptr;
     PtrHandle<T> res(static_cast<T *>(raw));
     ClassFactory_GetClassInfo(classId);
     return res;
@@ -541,49 +540,6 @@ public:
 DSF_STATIC_ASSERT(offsetof(CutsceneAudioTrack, m_audioOverrideState) == 0x84, audio_ov);
 DSF_STATIC_ASSERT(offsetof(CutsceneAudioTrack, m_activeSoundList) == 0x94, audio_list);
 DSF_STATIC_ASSERT(offsetof(CutsceneAudioTrack, m_activeSoundList) + offsetof(AudioSoundList, sentinel) == 0x6E0, audio_sent);
-
-// ============================================================================
-// CutsceneSavedVehicleSnapshot
-// ============================================================================
-
-#include "vehicle/VehicleDeformSnapshot.h"
-
-struct CutsceneSavedVehicleSnapshotSub20 {
-    uint32_t m_unk00; // +0x20
-    uint32_t m_unk04; // +0x24
-    uint32_t m_unk08; // +0x28
-    uint32_t m_unk0C; // +0x2C
-
-    __forceinline CutsceneSavedVehicleSnapshotSub20()
-        : m_unk00(0), m_unk04(0), m_unk08(0), m_unk0C(0) {}
-};
-
-struct CutsceneSavedVehicleSnapshot {
-    int32_t                           m_modelId;              // +0x00
-    uint32_t                          m_colourHashLo;         // +0x04
-    uint32_t                          m_colourHashHi;         // +0x08
-    uint8_t                           m_panelVariant;         // +0x0C
-    uint8_t                           m_propVariant;          // +0x0D
-    uint16_t                          m_occupantModels[4];    // +0x0E..+0x15
-    bool8_t                           m_panelDetached[8];     // +0x16..+0x1D
-    uint8_t                           m_pad_1E[2];            // +0x1E..+0x1F
-    CutsceneSavedVehicleSnapshotSub20 m_sub20;                // +0x20..+0x2F
-    uint32_t                          m_unk30;                // +0x30
-    uint32_t                          m_unk34;                // +0x34
-    uint8_t                           m_pad_38[0x14];         // +0x38..+0x4B
-    VehicleDeformSnapshot             m_deformSnapshot;       // +0x4C..+0xB4
-    uint8_t                           m_pad_B5[3];            // +0xB5..+0xB7
-    bool8_t                           m_hasSavedRenderDamage; // +0xB8
-    uint8_t                           m_pad_B9[3];            // +0xB9..+0xBB
-
-    CutsceneSavedVehicleSnapshot();
-};
-
-DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_panelVariant) == 0x0C, snap_pv);
-DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_occupantModels) == 0x0E, snap_occ);
-DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_sub20) == 0x20, snap_sub20);
-DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_deformSnapshot) == 0x4C, snap_def);
-DSF_STATIC_ASSERT(offsetof(CutsceneSavedVehicleSnapshot, m_hasSavedRenderDamage) == 0xB8, snap_has);
 
 // ============================================================================
 // Free functions

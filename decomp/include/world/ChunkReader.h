@@ -34,7 +34,6 @@ typedef ChunkFixedArray<void *, 1100> ChunkPtrArray;
 
 class ChunkReader {
 public:
-    void        **m_vftable;           // +0x0000
     int32_t       m_sourceMode;        // +0x0004
     union {
         struct {
@@ -56,15 +55,19 @@ public:
     int32_t       m_childRefcount;     // +0x560C
     uint32_t      m_asyncState;        // +0x5610
     uint8_t       m_headerReadFlag;    // +0x5614
-    bool8_t       m_openSucceeded;     // +0x5615
+    bool          m_openSucceeded;     // +0x5615
     uint8_t       m_pad_5616[2];       // +0x5616..+0x5617 (total 0x5618)
 
     ChunkReader();
-    ~ChunkReader();
+    virtual ~ChunkReader();
     bool OpenFromMemory(void *data, uint32_t flags);
     bool OpenSyncHeader();
+    bool SerializeEntryPayload(uint32_t index, uint8_t *out);
+    void Close();
+    void CloseThunk();
     bool LoadMem(const void *buf, int32_t isBorrowed, uint32_t unusedFlag);
     bool Open(const char *path, bool async, bool flag200);
+    uint32_t ChainSize();
     void ChainRead(void *dst, uint32_t size);
     void ChainWait();
     bool8_t ChainBusy();

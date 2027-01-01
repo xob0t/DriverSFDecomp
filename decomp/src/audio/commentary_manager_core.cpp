@@ -574,3 +574,56 @@ bool CommentaryManager::Available(bool8_t ignoreFollowUp) {
     }
     return true;
 }
+
+// FUNCTION: DRIVER 0x00734100
+void CommentaryManager::SetLIABDebugCharacter(const char *charName, bool8_t enable) {
+    m_liabDebugState.m_enabled = enable;
+    if (enable) {
+        Str_CopySafe(m_liabDebugState.m_characterName, sizeof(m_liabDebugState.m_characterName), charName);
+    }
+    ForceEventChange();
+}
+
+// FUNCTION: DRIVER 0x00734140
+void CommentaryManager::Init() {
+    m_field1C3B4 = 3.0f;
+    for (int32_t i = 0; i < 3; ++i) {
+        m_shortNameHistory.m_events[i] = 0;
+    }
+    for (int32_t i = 0; i < 3; ++i) {
+        m_felonyEventHistory.m_events[i] = 0;
+    }
+    ForceEventChange();
+    m_pendingCollision.m_eventType = 0;
+    m_pendingCollision.m_delayFrames = 0;
+}
+
+// FUNCTION: DRIVER 0x007319B0 SIZE 0x112
+void CommentaryManager::PruneEventQueue() {
+    m_queueHead = 0;
+    m_queueTail = 0;
+    m_queueCount = 0;
+    for (int i = 0; i < 11; ++i) {
+        CommentaryQueueEntry &entry = m_eventQueue[i];
+        if (entry.m_event && ((entry.m_event->HasStickyQueueFlag() && !entry.m_flag48) ||
+            (entry.m_event->GetEffectivePriority() == 1 && !entry.m_flag48))) {
+            if (m_queueTail != i) {
+                m_eventQueue[m_queueTail++] = entry;
+                ++m_queueCount;
+            } else {
+                ++m_queueTail;
+                ++m_queueCount;
+                continue;
+            }
+        } else if (entry.m_event && entry.m_luaCbRef != -1 && !entry.m_flag48) {
+            LuaCallback_InvokeInt(g_lua_State, entry.m_luaCbRef, entry.m_luaCbArg);
+            LuaCallback_ReleaseRef(g_lua_State, entry.m_luaCbRef);
+        }
+        entry.m_timestamp = -1.0f;
+        entry.m_name[0] = 0;
+        entry.m_event = 0;
+        entry.m_flag48 = 0;
+        entry.m_luaCbRef = -1;
+        entry.m_luaCbArg = 0;
+    }
+}

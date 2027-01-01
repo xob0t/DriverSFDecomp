@@ -159,11 +159,11 @@ DSF_LAYOUT_ASSERT(sizeof(OnlinePausePlayerListScreen) == 0x10, OnlinePausePlayer
 
 class OnlinePlayerListScreen : public MenuScreen {
 public:
-    uint32_t m_leaderNameWords[8];  // +0x010..+0x02F
+    char     m_leaderNameWords[32];  // +0x010..+0x02F
     uint8_t  _pad_030[0x168];       // +0x030..+0x197
-    uint32_t m_connectedSlotIds[2]; // +0x198..+0x19F
+    uint8_t  m_connectedSlotIds[8]; // +0x198..+0x19F
     uint8_t  _pad_1A0[0x08];        // +0x1A0..+0x1A7
-    uint32_t m_otherPlayerIds[2];   // +0x1A8..+0x1AF
+    uint8_t  m_otherPlayerIds[8];   // +0x1A8..+0x1AF
     int32_t  m_count1B0;            // +0x1B0
     int32_t  m_count1B4;            // +0x1B4
     int32_t  m_count1B8;            // +0x1B8
@@ -299,9 +299,9 @@ DSF_LAYOUT_ASSERT(sizeof(OnlineStatDescriptor) == 0x08, OnlineStatDescriptor_siz
 
 class OnlineStatsScreen : public MenuScreen {
 public:
-    uint32_t             m_field10;        // +0x010
+    int32_t              m_field10;        // +0x010
     uint32_t             m_field14;        // +0x014
-    uint32_t             m_field18;        // +0x018
+    int32_t              m_field18;        // +0x018
     uint32_t             m_field1C;        // +0x01C
     uint32_t             m_field20;        // +0x020
     OnlineStatDescriptor m_statDescs[100]; // +0x024..+0x343
@@ -311,6 +311,8 @@ public:
 
 DSF_LAYOUT_ASSERT(sizeof(OnlineStatsScreen) == 0x344, OnlineStatsScreen_size);
 #if defined(_MSC_VER) && !defined(__clang__)
+DSF_LAYOUT_ASSERT(offsetof(OnlineStatsScreen, m_field10) == 0x10, OnlineStatsScreen_m_field10);
+DSF_LAYOUT_ASSERT(offsetof(OnlineStatsScreen, m_field18) == 0x18, OnlineStatsScreen_m_field18);
 DSF_LAYOUT_ASSERT(offsetof(OnlineStatsScreen, m_statDescs) == 0x24, OnlineStatsScreen_m_statDescs);
 #endif
 
@@ -318,7 +320,7 @@ class ConnectingGameScreen : public MenuScreen {
 public:
     bool8_t  m_isActive;     // +0x10
     uint8_t  _pad_11[0x2B];  // +0x11..+0x3B
-    uint32_t m_natTypes[8];  // +0x3C..+0x5B
+    int32_t  m_natTypes[8];  // +0x3C..+0x5B
 
     ConnectingGameScreen(MenuController *menuCtrl, const char *pageName);
 };
@@ -332,8 +334,11 @@ DSF_LAYOUT_ASSERT(offsetof(ConnectingGameScreen, m_natTypes) == 0x3C, Connecting
 class ChallengeRewardsScreen : public MenuScreen {
 public:
     uint32_t m_titleHash;   // +0x10
-    void    *m_sprites[4];  // +0x14..+0x23
-    void    *m_ptr24;       // +0x24
+    void    *m_abilityRewardsSprite;   // +0x14
+    void    *m_challengeRewardsSprite; // +0x18
+    int32_t *m_rewardsPopupVar;        // +0x1C
+    void    *m_leaderboardTimeline;    // +0x20
+    int32_t  m_loadState;              // +0x24
     uint32_t _pad_28;       // +0x28
     int32_t  m_id2C;        // +0x2C
     int32_t  m_id30;        // +0x30
@@ -348,19 +353,25 @@ public:
 DSF_LAYOUT_ASSERT(sizeof(ChallengeRewardsScreen) == 0x38, ChallengeRewardsScreen_size);
 #if defined(_MSC_VER) && !defined(__clang__)
 DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_titleHash) == 0x10, ChallengeRewardsScreen_m_titleHash);
+DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_abilityRewardsSprite) == 0x14, ChallengeRewardsScreen_m_abilityRewardsSprite);
+DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_challengeRewardsSprite) == 0x18, ChallengeRewardsScreen_m_challengeRewardsSprite);
+DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_rewardsPopupVar) == 0x1C, ChallengeRewardsScreen_m_rewardsPopupVar);
+DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_leaderboardTimeline) == 0x20, ChallengeRewardsScreen_m_leaderboardTimeline);
+DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_loadState) == 0x24, ChallengeRewardsScreen_m_loadState);
 DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_id2C) == 0x2C, ChallengeRewardsScreen_m_id2C);
 DSF_LAYOUT_ASSERT(offsetof(ChallengeRewardsScreen, m_flag34) == 0x34, ChallengeRewardsScreen_m_flag34);
 #endif
 
 class MultiQuickOptionsMenu : public MenuScreen {
 public:
-    uint32_t m_subMenuState; // +0x10
-    uint32_t m_volumes[8];   // +0x14..+0x33
-    bool8_t  m_vibrationA;   // +0x34
-    bool8_t  m_vibrationB;   // +0x35
+    int32_t  m_subMenuState; // +0x10
+    int32_t  m_savedVolumes[4];   // +0x14..+0x23
+    int32_t  m_workingVolumes[4]; // +0x24..+0x33
+    uint8_t  m_vibrationA;   // +0x34
+    uint8_t  m_vibrationB;   // +0x35
     uint8_t  _pad_36[2];     // +0x36..+0x37
-    uint32_t m_brightnessA;  // +0x38
-    uint32_t m_brightnessB;  // +0x3C
+    int32_t  m_brightnessA;  // +0x38
+    int32_t  m_brightnessB;  // +0x3C
 
     MultiQuickOptionsMenu(MenuController *menuCtrl, const char *pageName);
 };
@@ -368,7 +379,8 @@ public:
 DSF_LAYOUT_ASSERT(sizeof(MultiQuickOptionsMenu) == 0x40, MultiQuickOptionsMenu_size);
 #if defined(_MSC_VER) && !defined(__clang__)
 DSF_LAYOUT_ASSERT(offsetof(MultiQuickOptionsMenu, m_subMenuState) == 0x10, MultiQuickOptionsMenu_m_subMenuState);
-DSF_LAYOUT_ASSERT(offsetof(MultiQuickOptionsMenu, m_volumes) == 0x14, MultiQuickOptionsMenu_m_volumes);
+DSF_LAYOUT_ASSERT(offsetof(MultiQuickOptionsMenu, m_savedVolumes) == 0x14, MultiQuickOptionsMenu_m_savedVolumes);
+DSF_LAYOUT_ASSERT(offsetof(MultiQuickOptionsMenu, m_workingVolumes) == 0x24, MultiQuickOptionsMenu_m_workingVolumes);
 DSF_LAYOUT_ASSERT(offsetof(MultiQuickOptionsMenu, m_vibrationA) == 0x34, MultiQuickOptionsMenu_m_vibrationA);
 DSF_LAYOUT_ASSERT(offsetof(MultiQuickOptionsMenu, m_brightnessA) == 0x38, MultiQuickOptionsMenu_m_brightnessA);
 #endif

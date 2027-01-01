@@ -9,6 +9,8 @@ struct SlrrEntry {
     uint32_t m_stringId;     // +0x04
 };
 
+class ChunkReader;
+
 class SlrrTable {
 public:
     int32_t   *m_headerPtr;     // +0x00 (*m_headerPtr == entry count)
@@ -18,6 +20,7 @@ public:
     SlrrTable();
     ~SlrrTable();
     void Reset();
+    bool Load(ChunkReader *source, uint32_t index);
     const uint8_t *FindById(uint32_t stringId) const;
     SlrrEntry *BinarySearchEntry(uint32_t stringId) const;
 };

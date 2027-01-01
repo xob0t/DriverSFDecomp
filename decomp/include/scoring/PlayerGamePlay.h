@@ -157,12 +157,7 @@ public:
     }
 };
 
-class StatisticsManager {
-public:
-    void ReadStat(int32_t statId);
-    void DispatchRead(int32_t a, int32_t b, int32_t c);
-    void WriteIntStat(int32_t statId, int32_t value, int32_t flag);
-};
+#include "scoring/StatisticsManager.h"
 
 class GameVehicle;
 
@@ -181,6 +176,9 @@ DSF_LAYOUT_ASSERT(offsetof(PlayerVehicleRegistry, replay_multiplayer_client) == 
 
 #include "common/ServiceProxy.h"
 
+class InterestingVehicleManager;
+class PlayerGamePlay;
+
 class Engine {
 public:
     uint8_t                          m_pad_000[0x7C];
@@ -192,12 +190,19 @@ public:
     uint8_t                          m_pad_394[0x1F4];
     NetworkController * volatile     m_netzNetworkController;  // +0x588
     uint8_t                          m_pad_58C[0xA4];
-    OnlineSessionBaseManager        *m_onlineSessionBaseMgr;   // +0x630
+    OnlineSessionBaseManager        *m_onlineSessionBaseManager;   // +0x630
     uint8_t                          m_pad_634[0x04];
     StatisticsManager * volatile     m_statisticsManager;      // +0x638
     uint8_t                          m_pad_63C[0x24];
     PlayerVehicleRegistry * volatile m_playerVehicleRegistry;  // +0x660
+    uint8_t                          m_pad_664[0x74];
+    InterestingVehicleManager       *m_interestingVehicleManager; // +0x6D8
+    uint8_t                          m_pad_6DC[0x60];
+    PlayerGamePlay                  *m_playerGamePlayManager; // +0x73C
 };
+
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_interestingVehicleManager) == 0x6D8, scoring_engine_interesting);
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_playerGamePlayManager) == 0x73C, scoring_engine_player_gameplay);
 
 extern Engine *g_Engine;
 extern Engine *__cdecl Engine_GetSingleton();
@@ -227,7 +232,7 @@ static inline ServiceProxy<ActiveVehicles> GetActiveVehiclesProxy(Engine *eng) {
 }
 
 static inline OnlineSessionBaseManager *GetOnlineSessionBaseMgr(Engine *eng) {
-    return *reinterpret_cast<OnlineSessionBaseManager * volatile *>(&eng->m_onlineSessionBaseMgr);
+    return *reinterpret_cast<OnlineSessionBaseManager * volatile *>(&eng->m_onlineSessionBaseManager);
 }
 
 static __forceinline Vec4f MakeVec4fXZ(const Vec4f &pos) {
@@ -400,7 +405,7 @@ DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_simClock120Hz) == 0x7C, Sco
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_activeVehiclesManager) == 0x150, ScoringEngineDirectory_m_activeVehiclesManager);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_onlineIconSpooler) == 0x390, ScoringEngineDirectory_m_onlineIconSpooler);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_netzNetworkController) == 0x588, ScoringEngineDirectory_m_netzNetworkController);
-DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseMgr) == 0x630, ScoringEngineDirectory_m_onlineSessionBaseMgr);
+DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_onlineSessionBaseManager) == 0x630, ScoringEngineDirectory_m_onlineSessionBaseMgr);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_statisticsManager) == 0x638, ScoringEngineDirectory_m_statisticsManager);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(offsetof(Engine, m_playerVehicleRegistry) == 0x660, ScoringEngineDirectory_m_playerVehicleRegistry);
 DSF_PLAYER_GAMEPLAY_STATIC_ASSERT(sizeof(PlayerCoreStats) == 0x80, PlayerCoreStats_size);

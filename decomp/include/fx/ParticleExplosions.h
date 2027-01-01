@@ -30,7 +30,7 @@ public:
     uint8_t                             m_pad_000[0x00C];
     GraphicsManager * volatile          graphics_manager;           // +0x00C
     uint8_t                             m_pad_010[0x21C];
-    ReplaySystem                       *replay_manager;             // +0x22C
+    ReplaySystem                       *replayMgr;             // +0x22C
     uint8_t                             m_pad_230[0x0E4];
     DynamicLightPoolManager * volatile  dynamic_light_pool_manager; // +0x314
     uint8_t                             m_pad_318[0x430];
@@ -685,8 +685,10 @@ public:
 
 class IActiveLifeBehaviourB {
 public:
-    virtual ~IActiveLifeBehaviourB() {}
+    virtual ~IActiveLifeBehaviourB() = 0;
 };
+
+inline IActiveLifeBehaviourB::~IActiveLifeBehaviourB() {}
 
 class ParticleSystemBase8 : public IActiveLifeBehaviour {
 public:
@@ -753,14 +755,7 @@ public:
     const Mat44f *GetWorldMatrix();
 };
 
-class ReplaySFXClient {
-public:
-    void RecordDestroyBlastCloud(int32_t cloudId);
-    void RecordAttachBlastCloudToVehicle(int32_t cloudId, GameVehicleHandle vehicle);
-    void RecordStopBlastCloud(int32_t cloudId);
-    void RecordUpdateBlastCloud(const struct BlastCloudSlot *slot);
-    void RecordClearAllBlastClouds();
-};
+#include "replay/ReplaySFXClient.h"
 
 struct BlastCloudDesc {
     Vec4Ctor     position;                // +0x00
@@ -849,7 +844,7 @@ DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(RainParticleSystem) == 0x660, RainP
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(SandParticleSystem) == 0x420, SandParticleSystem_size);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(sizeof(BlastCloudDesc) == 0x5C, BlastCloudDesc_size);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, graphics_manager) == 0xC, ParticleEngineDirectory_graphics_manager);
-DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, replay_manager) == 0x22C, ParticleEngineDirectory_replay_manager);
+DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, replayMgr) == 0x22C, ParticleEngineDirectory_replay_manager);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, dynamic_light_pool_manager) == 0x314, ParticleEngineDirectory_dynamic_light_pool_manager);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, movie_player) == 0x748, ParticleEngineDirectory_movie_player);
 DSF_PARTICLE_EXPLOSIONS_STATIC_ASSERT(offsetof(Engine, game_vehicle_manager) == 0x794, ParticleEngineDirectory_game_vehicle_manager);

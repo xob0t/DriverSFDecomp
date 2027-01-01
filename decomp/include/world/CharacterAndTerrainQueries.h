@@ -4,6 +4,7 @@
 #include "common/dsf_base.h"
 
 #include "world/StreamingJobs.h"
+#include "world/ShiftTerrainManager.h"
 #include "ai/AIVec4.h"
 
 struct OccupantModelExclusions {
@@ -88,19 +89,18 @@ struct PedestrianZoneGrid {
     uint8_t pad_00[0xF204];
     PedPendingEdge pending_road_edges[48];
     PedSidewalkChain sidewalk_chains[48];
-    uint8_t pad_FF84[0x184];
+    uint32_t sidewalk_chain_liveness[48];
+    uint8_t pad_10044[0xC4];
     PedestrianGridCounters grid_counters_and_area;
+    void RefreshPropFragmentHazards();
+    void RefreshVehicleHazards();
+    void RefreshHazards();
+    uint16_t SelectEvictionChainSlot() const;
+    uint16_t FindRoadChainByEdge(const void *roadEdge) const;
+    uint16_t FindCornerChain(const void *a, const void *b) const;
+    PedPendingEdge *QueuePendingRoadEdge(const void *road, const void *opposite);
     void TickJaywalkCooldown();
     bool HasPendingCornerEdge(const void *a, const void *b) const;
-};
-
-struct ShiftTerrainJobs {
-    uint8_t pad_00[0x165E8];
-    ShiftGridJob lowDetail;
-    ShiftGridJob *jobs;
-    int32_t capacity;
-    int32_t count;
-    void ForEachGridJob(void (__cdecl *visit)(ShiftGridJob *));
 };
 
 DSF_LAYOUT_ASSERT(sizeof(PedestrianVoiceList::Link) == 8, ped_voice_link);
@@ -109,11 +109,9 @@ DSF_LAYOUT_ASSERT(sizeof(PedPendingEdge) == 24, corner_edge_size);
 DSF_LAYOUT_ASSERT(offsetof(OccupantModelExclusions, count) == 0xC8, OccupantModelExclusions_count);
 DSF_LAYOUT_ASSERT(offsetof(OccupantModelExclusions, fixedModels) == 0xCA, OccupantModelExclusions_fixedModels);
 DSF_LAYOUT_ASSERT(offsetof(PedestrianVoiceList, sentinel) == 0x22418, PedestrianVoiceList_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(PedestrianZoneGrid, sidewalk_chain_liveness) == 0xFF84, ped_grid_liveness);
 DSF_LAYOUT_ASSERT(offsetof(PedestrianZoneGrid, pending_road_edges) == 0xF204, PedestrianZoneGrid_pending);
 DSF_LAYOUT_ASSERT(offsetof(PedestrianZoneGrid, grid_counters_and_area) == 0x10108, PedestrianZoneGrid_count);
-DSF_LAYOUT_ASSERT(offsetof(ShiftTerrainJobs, lowDetail) == 0x165E8, ShiftTerrainJobs_lowDetail);
-DSF_LAYOUT_ASSERT(offsetof(ShiftTerrainJobs, jobs) == 0x165F8, ShiftTerrainJobs_jobs);
-DSF_LAYOUT_ASSERT(offsetof(ShiftTerrainJobs, count) == 0x16600, ShiftTerrainJobs_count);
 
 DSF_LAYOUT_ASSERT(offsetof(PedestrianZoneGrid, sidewalk_chains) == 0xF684, PedestrianZoneGrid_sidewalk_chains);
 DSF_LAYOUT_ASSERT(offsetof(PedestrianGridCounters, jaywalk_cooldown) == 0x4, PedestrianGridCounters_jaywalk_cooldown);
@@ -136,6 +134,8 @@ struct PedSidewalkSegment {
     uint16_t poolNext;
 
     PedSidewalkSegment();
+    Vec4f GetDirectionXZ() const;
+    Vec4f GetStartPosXZ() const;
 };
 
 DSF_LAYOUT_ASSERT(sizeof(PedSidewalkSegment) == 0x2C, sidewalk_segment_stride);

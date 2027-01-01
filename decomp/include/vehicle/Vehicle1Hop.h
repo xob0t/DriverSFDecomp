@@ -181,10 +181,13 @@ public:
     Vec4f m_exclusionCenter;
     float m_exclusionRadius;
 
+    FelonyVehicleSpawnManager();
     void SetExclusionZone(Vec4f center, float radius);
     void ClearModelTypes();
     uint32_t PickRandomModelUID();
 };
+
+FelonyVehicleSpawnManager * __cdecl FelonyVehicleSpawnMgr_AllocAndConstruct();
 
 // ============================================================================
 // GameVehicleManager (0x008C6600)

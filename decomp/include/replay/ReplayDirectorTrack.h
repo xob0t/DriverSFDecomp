@@ -50,6 +50,11 @@ public:
     uint8_t                 m_pad_A642[2];              // +0xA642..+0xA643
 
     ReplayDirectorTrack();
+    void SerializeToHeader(void *headerMeta, float baseTime);
+    __declspec(noinline) bool IsTimeEditable(float time) const;
+    bool HasShotAtTime(float time) const;
+    bool CanInsertShotAtTime(float time) const;
+
 
     static bool IsRestrictedCamMode(int32_t camMode) {
         return camMode == 8 || camMode == 9 || camMode == 11;
@@ -65,14 +70,16 @@ public:
     void TrimStart(float startTime);
     void TrimEnd(float endTime);
     void RecordCameraModeChange(int32_t camMode);
-    void StartScriptedCamera();
+    __declspec(noinline) void StartScriptedCamera();
+    void StopScriptedCamera();
+    void SetOverrideCameraState(int32_t overrideState, bool force);
 
     void SerializeRecordedEntries(void *headerMeta, float baseTime) const;
     int32_t GetRecordedCameraModeAtTime(float time) const;
     void SetRecordedCameraModeAtTime(float time, int32_t mode);
     ReplayRecordedEntryList::Iterator FindRecordedEntryAtTime(float time);
     ReplayRecordedEntryList::ConstIterator FindRecordedEntryAtTime(float time) const;
-    ReplayDirectorShotList::ConstIterator FindShotAtTime(float time) const;
+    __declspec(noinline) ReplayDirectorShotList::ConstIterator FindShotAtTime(float time) const;
     ReplayDirectorShotList::ConstIterator FindFirstShotAfterTime(float time) const;
     void ClearRecordedEntries(bool resetCamState);
     void SetLastRecordedSpeedPreset(int32_t speedPreset);

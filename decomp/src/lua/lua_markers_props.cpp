@@ -755,7 +755,7 @@ RuntimePropHandle PropSystem::GetRuntimeProp(uint32_t packedId) {
     RuntimeProp *prop = &m_runtimePropPool[packedId % 70u];
     if (prop != 0 &&
         (reinterpret_cast<uint32_t>(prop) - reinterpret_cast<uint32_t>(m_runtimePropPool)) % sizeof(RuntimeProp) == 0 &&
-        prop->m_generation == gen &&
+        static_cast<uint32_t>(prop->m_generation) == gen &&
         gen != 0xFFFFFFFFu) {
         return RuntimePropHandle(prop, gen);
     }
@@ -865,3 +865,9 @@ LuaEnumTable g_MarkerAnimTypeEnums = {}; // 0x0123B970
 LuaEnumTable g_MarkerRadiusEnums = {}; // 0x0123B980
 
 LuaEnumTable g_MarkerEventEnums = {}; // 0x0123B988
+
+const char *ZapHighlightLuaModule::s_aliasName;              // 0x0123B64C
+const char *GamerTagLuaModule::s_aliasName;                  // 0x0123B6E8
+const char *MarkerLuaModule::s_aliasName;                    // 0x0123B824
+const char *ScorePromptLuaModule::s_aliasName;               // 0x0123B994
+const char *PropSystemLuaModule::s_aliasName;                // 0x0123BAD4

@@ -1,6 +1,7 @@
 #ifndef DSF_DECOMP_ZAP_EVENTS_TASKS_H
 #define DSF_DECOMP_ZAP_EVENTS_TASKS_H
 
+#include "common/ClassFactoryHandle.h"
 #include "dsf_decomp.h"
 #include "zap/ZapComponentBase.h"
 #include <stddef.h>
@@ -20,7 +21,7 @@ extern void __cdecl ObjectPool_Create(uint32_t poolId, uint32_t capacity);
 extern void __cdecl ObjectPool_Destroy(int32_t poolId);
 extern uint32_t __cdecl ClassFactory_ClassOf(void *obj);
 extern void __cdecl ClassFactory_FreeObject(uint32_t classId, void *obj);
-extern void __cdecl ClassFactory_MakeObject(void **outObj, uint32_t classId);
+extern ClassFactoryHandle __cdecl ClassFactory_MakeObject(uint32_t classId);
 extern void * __cdecl ClassFactory_GetClassInfo(uint32_t classId);
 
 extern bool __cdecl Lua_PushGlobalTableFunction(lua_State *L, const char *tableName, const char *funcName);
@@ -59,7 +60,7 @@ public:
     virtual bool IsComplete() { return false; }                           // +0x04
     virtual bool IsTransitionActive() { return false; }                   // +0x08
     virtual void Init(PlayerZapController *owner);                        // +0x0C
-    virtual void OnComplete() {}                                          // +0x10
+    virtual void OnComplete();                                          // +0x10
     virtual void Abort() {}                                               // +0x14
     virtual void vslot6();                                                // +0x18
     virtual void RetargetPoint(const Vec4f *pt, float param);             // +0x1C
@@ -76,7 +77,7 @@ public:
     virtual ~ZapTransitionTask_LeaveLevel5();
     virtual bool IsComplete() { return false; }
     virtual void Init(PlayerZapController *owner) { m_owner = owner; }
-    virtual void OnComplete() {}
+    virtual void OnComplete();
     virtual void Abort() {}
     virtual void Tick() {}
     ZapTransitionTask_LeaveLevel5 *ScalarDeletingDtor(uint32_t flags);
@@ -90,7 +91,7 @@ public:
     virtual ~ZapTransitionTask_EnterLevel5();
     virtual bool IsComplete() { return false; }
     virtual void Init(PlayerZapController *owner) { m_owner = owner; }
-    virtual void OnComplete() {}
+    virtual void OnComplete();
     virtual void Abort() {}
     virtual void Tick() {}
     ZapTransitionTask_EnterLevel5 *ScalarDeletingDtor(uint32_t flags);
@@ -134,11 +135,14 @@ public:
     uint8_t m_pad_14[0x10];
 };
 
+#include "zap/PlayerZapState.h"
+
 class PlayerZapController {
 public:
     uint8_t                 m_pad_000[0x338];
     ZapTargetSelector       m_targetSelector;    // +0x338 (size 0x2C -> 0x364)
-    uint8_t                 m_pad_364[0x68];
+    uint8_t                 m_pad_364[0x38];
+    PlayerZapState          m_zapState;          // +0x39C
     ZapCameraMovementCtrl   m_cameraMovementCtrl; // +0x3CC (size 0x88 -> 0x454)
     ZapVisualController     m_visualController;  // +0x454 (size 0xF0 -> 0x544)
     ZapEventDispatcher      m_eventDispatcher;   // +0x544 (size 0x28 -> 0x56C)
@@ -154,6 +158,7 @@ typedef char ZapVisualPlayerSize[(sizeof(PlayerZapController) == 0xEE4) ? 1 : -1
 // VC9 supports offsetof on these non-standard-layout types.
 #if defined(_MSC_VER) && !defined(__clang__)
 typedef char ZapVisualPlayerOffset[(offsetof(PlayerZapController, m_visualController) == 0x454) ? 1 : -1];
+typedef char ZapTasksStateOffset[(offsetof(PlayerZapController, m_zapState) == 0x39C) ? 1 : -1];
 typedef char ZapTasksMovementOffset[(offsetof(PlayerZapController, m_cameraMovementCtrl) == 0x3CC) ? 1 : -1];
 #endif
 #define ZAP_TASKS_STATIC_ASSERT(cond, name) typedef char assert_zap_tasks_##name[(cond) ? 1 : -1]

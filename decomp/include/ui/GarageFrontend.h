@@ -155,20 +155,7 @@ public:
     CityStateViewportSlot m_viewports[2];
 };
 
-struct Color4f;
-
-class TransitionsManager {
-public:
-    void StartTransition(int32_t slotType, const Color4f *color, int32_t audioMode,
-                         float fadeTime, float holdTime, int32_t param7,
-                         uint32_t flags, int32_t param9, int32_t viewportIdx,
-                         int32_t param11);
-    void StartTransitionColor(int32_t slotType, Color4f color, int32_t audioMode,
-                              float fadeTime, float holdTime, int32_t param7,
-                              uint32_t flags, int32_t param9, int32_t viewportIdx,
-                              int32_t param11);
-    void RenderLayer(void *renderCtx, int32_t layer);
-};
+#include "replay/TransitionsManager.h"
 
 #define DSF_VSLOT_PAD_4(p) \
     virtual void p##_0(); virtual void p##_1(); virtual void p##_2(); virtual void p##_3()
@@ -187,17 +174,7 @@ public:
 
 struct SpeechChannel;
 
-class SubtitleManager {
-public:
-    void Initialize();
-    void Shutdown();
-    void ClearCompletionCallback(SpeechChannel *channel);
-    void Update();
-    bool IsMovieTrackPlaying(uint32_t trackCrc32);
-    void StopTrack(uint32_t trackCrc32);
-    void SetPaused(bool paused);
-    void Render(void *renderCtx);
-};
+#include "audio/SubtitleManager.h"
 
 class Engine {
 public:
@@ -416,14 +393,7 @@ public:
 
 class MenuScreenDescriptor;
 
-class MenuScreenListProvider {
-public:
-    virtual void VSlot00();                   // +0x00
-    virtual void VSlot01();                   // +0x04
-    virtual void Release();                   // +0x08 (slot 2)
-    virtual void VSlot03();                   // +0x0C (slot 3)
-    virtual MenuScreenDescriptor *GetFirst(); // +0x10 (slot 4)
-};
+#include "ui/MenuScreenListProvider.h"
 
 class MenuController {
 public:

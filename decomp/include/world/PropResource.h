@@ -1,13 +1,13 @@
 #ifndef DSF_WORLD_PROP_RESOURCE_H
 #define DSF_WORLD_PROP_RESOURCE_H
 
-#include "dsf_decomp.h"
+#include "world/PropMatrix.h"
 #include <stddef.h>
 
 #include "common/Vec3f.h"
 
 struct PropTypeRecord {
-    Mat44f   m_localMat;        // +0x00
+    Mat44fEx m_localMat;        // +0x00
     uint64_t m_uid64;           // +0x40
     Vec3f    m_inertia;         // +0x48
     float    m_customMass;      // +0x54

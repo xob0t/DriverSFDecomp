@@ -12,14 +12,7 @@
 #include <intrin.h>
 #include <new>
 
-struct SerializedVec3 {
-    float x;
-    float y;
-    float z;
-
-    SerializedVec3() {}
-    SerializedVec3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-};
+#include "replay/ReplayDirectorTrackMetadata.h"
 
 void __cdecl ReplayVec3_Assign(SerializedVec3 *dst, float x, float y, float z);
 void __cdecl ReplayMath_UnpackVec3ToVec4(Vec4f *outVec4, const SerializedVec3 *inVec3);
@@ -27,15 +20,6 @@ void __cdecl ReplayMath_UnpackVec3ToVec4(Vec4f *outVec4, const SerializedVec3 *i
 #include "replay/DirectorShot.h"
 
 #include "replay/ReplayDirectorTrack.h"
-
-struct ReplayDirectorTrackMetadata {
-    uint32_t m_recordedEntryCount;      // +0x0000
-    uint32_t m_customShotCount;         // +0x0004
-    uint8_t  m_customShotsRaw[0x1400];  // +0x0008..+0x1407
-    uint16_t m_recordedTimes50Hz[2048]; // +0x1408..+0x2407
-    uint8_t  m_recordedCamModes[2048];  // +0x2408..+0x2C07
-    uint8_t  m_recordedExtras[2048];    // +0x2C08..+0x3407
-};
 
 struct KeyedIntrusiveLink {
     KeyedIntrusiveLink *m_prev; // +0x00

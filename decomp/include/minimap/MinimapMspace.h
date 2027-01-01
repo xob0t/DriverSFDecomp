@@ -116,6 +116,10 @@ extern uint32_t g_WorldMap3D_RoadParam;
 
 #include "common/ServiceProxy.h"
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+
 class Engine {
 public:
     uint8_t                         m_pad_000[0x00C];
@@ -132,17 +136,15 @@ public:
     OneShotSoundManager            *m_oneShotSoundManager;   // +0x728
     uint8_t                         m_pad_72C[0x018];
     uint32_t                        m_localPlayerCount;  // +0x744, service address
-    uint8_t                         m_pad_748[0x01C];
+    uint8_t                         m_pad_748[0x018];
+    MinimapManager                 *m_minimapManager;        // +0x760
     MinimapMarkerManager * volatile m_minimapMarkerManager;  // +0x764
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
-
     static Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     static ServiceProxy<CameraSystem> GetCameraSystemProxy() {
@@ -341,8 +343,10 @@ DSF_LAYOUT_ASSERT(sizeof(MinimapFloatList) == 0x194, minimap_float_list);
 
 class IMinimapManagerBase {
 public:
-    virtual ~IMinimapManagerBase() {}
+    virtual ~IMinimapManagerBase() = 0;
 };
+
+inline IMinimapManagerBase::~IMinimapManagerBase() {}
 
 // =========================================================================
 // Minimap subcomponents
@@ -704,6 +708,7 @@ DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_cameraSystem) == 0x348, Engi
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_worldRenderController) == 0x3B8, Engine_m_worldRenderController);
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_oneShotSoundManager) == 0x728, Engine_m_oneShotSoundManager);
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_localPlayerCount) == 0x744, Engine_m_localPlayerCount);
+DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_minimapManager) == 0x760, Engine_m_minimapManager);
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(Engine, m_minimapMarkerManager) == 0x764, Engine_m_minimapMarkerManager);
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(sizeof(MinimapRoadTileGrid) == 0x8D38, MinimapRoadTileGrid_size);
 DSF_MINIMAP_MSPACE_STATIC_ASSERT(offsetof(MinimapPlayerMarker, m_markerHandle) == 0x28, MinimapPlayerMarker_m_markerHandle);

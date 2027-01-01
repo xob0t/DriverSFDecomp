@@ -43,7 +43,7 @@ bool BallisticPropFragment::Init(const void *params) {
 // FUNCTION: DRIVER 0x005AE5E0
 CameraSceneOutput::CameraSceneOutput() {
     m_fovRadians = 1.308f;
-    AIMat44 id;
+    Mat44fOps id;
     id.SetIdentity();
     m_worldMatrix = id;
     id.SetIdentity();

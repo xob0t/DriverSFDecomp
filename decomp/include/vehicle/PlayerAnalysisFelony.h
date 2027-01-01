@@ -481,14 +481,6 @@ DSF_STATIC_ASSERT(offsetof(PlayerAnalysisChannel, m_ignoredVehicleRoles) == 0xE0
 DSF_STATIC_ASSERT(offsetof(PlayerAnalysisChannel, m_positiveGainScale) == 0xF0, pac_pgs);
 DSF_STATIC_ASSERT(sizeof(PlayerAnalysisChannel) == 0xF4, pac_sz);
 
-class SafeDrivingTracker {
-public:
-    uint8_t m_data[0xB0];
-    SafeDrivingTracker();
-    int32_t GetMetricId() const;
-    void ResetAll();
-};
-
 #include "vehicle/DrivingTrackers.h"
 
 class PlayerAnalysis {

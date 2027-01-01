@@ -170,10 +170,10 @@ bool SpoolPackageSlot::IsEntityPresent(uint16_t entityId) const {
 }
 
 // FUNCTION: DRIVER 0x005A57B0
-void ShiftTerrainJobs::ForEachGridJob(void (__cdecl *visit)(ShiftGridJob *)) {
-    ShiftGridJob *end = jobs + count;
-    for (ShiftGridJob *it = jobs; it != end; ++it) visit(it);
-    visit(&lowDetail);
+void ShiftTerrainManager::ForEachGridJob(void (__cdecl *visit)(ShiftGridJob *)) {
+    ShiftGridJob *end = detailed_jobs.data + detailed_jobs.count;
+    for (ShiftGridJob *it = detailed_jobs.data; it != end; ++it) visit(it);
+    visit(&low_detail_job);
 }
 
 // FUNCTION: DRIVER 0x0083D530

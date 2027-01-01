@@ -109,12 +109,46 @@ DSF_LAYOUT_ASSERT(sizeof(AIGroupFollowController) == 12, follow_controller_size)
 DSF_LAYOUT_ASSERT(offsetof(AIGroupTakedownController, m_owner) == 0, takedown_owner);
 DSF_LAYOUT_ASSERT(offsetof(AIVehiclePredictionTask, m_active) == 0xDED, prediction_active);
 
+struct AIDynamicPathStep {
+    uint8_t m_pad_00[7];
+    uint8_t m_packedSliceLane; // +0x07 (low 4 bits = slice, high 4 bits = lane)
+};
+DSF_LAYOUT_ASSERT(sizeof(AIDynamicPathStep) == 0x08, dyn_step_size);
+DSF_LAYOUT_ASSERT(offsetof(AIDynamicPathStep, m_packedSliceLane) == 0x07, dyn_step_packed);
+
+struct AIDynamicPathSlice {
+    uint8_t                     m_pad_00[0x80];       // +0x00..+0x7F
+    float                       m_candidates[20][2];     // +0x80..+0x11F
+    uint32_t                    m_candidateCount;     // +0x120
+    float                       m_centerlineOffset;   // +0x124
+    float                       m_speedLimit;         // +0x128
+    uint16_t                    m_spatialId;          // +0x12C
+    bool8_t                     m_centerBlocked;      // +0x12E
+    uint8_t                     m_pad_12F;            // +0x12F
+};
+DSF_LAYOUT_ASSERT(sizeof(AIDynamicPathSlice) == 0x130, dyn_slice_size);
+DSF_LAYOUT_ASSERT(offsetof(AIDynamicPathSlice, m_candidates) == 0x80, dyn_slice_cands);
+
+struct AIDynamicPathCandidate {
+    AIDynamicPathStep m_steps[8];    // +0x00..+0x3F
+    uint32_t          m_stepCount;   // +0x40
+    float             m_totalCost;   // +0x44
+};
+DSF_LAYOUT_ASSERT(sizeof(AIDynamicPathCandidate) == 0x48, dyn_cand_size);
+
+
 // Planner prefix through the two 40-sample tables, spaced 50 ms apart.
 struct AIDynamicPathPlanner {
-    uint8_t m_pad00[0xC90];
+    AIDynamicPathSlice m_slices[8];
+    uint32_t m_sliceCount;
+    AIDynamicPathCandidate m_topCandidates[10];
+    uint32_t m_candidateCount;
+    uint8_t m_padC58[0x38];
     float m_speedLut[40];
     float m_distLut[40];
 
+    AIDynamicPathPlanner();
+    float GetCandidateLateralOffset(const AIDynamicPathStep *step) const;
     float SampleDistanceAtTime(float time) const;
     float SampleTimeAtDistance(float dist) const;
 };

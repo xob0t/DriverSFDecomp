@@ -194,8 +194,8 @@ ObjectHandle<ScndProvider> __cdecl ScndProvider_Create() {
 // FUNCTION: DRIVER 0x0048E3E0
 ObjectHandle<ScndResourceWrapper> ScndProvider::AcquireWrapper() {
     ScndProviderOwner *owner = Engine::GetSingleton()->m_scndProviderOwner;
-    ScndResourceWrapper *wrapper;
-    ClassFactory_MakeObject(&wrapper, 0x76);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x76);
+    ScndResourceWrapper *wrapper = static_cast<ScndResourceWrapper *>(factoryHandle.m_ptr);
     ObjectHandle<ScndResourceWrapper> handle(wrapper);
     ClassFactory_GetClassInfo(0x76);
     owner->m_wrappers.PushBack(handle.ptr);

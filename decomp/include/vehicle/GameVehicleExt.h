@@ -47,17 +47,7 @@ struct VehicleHandle {
 
 #include "vehicle/VehicleCarrierControlProxy.h"
 
-struct PulseOverlayHandle {
-    VehiclePulseOverlayComponent *ptr;
-    PulseOverlayHandle() : ptr(0) {}
-    PulseOverlayHandle(VehiclePulseOverlayComponent *p) : ptr(p) {}
-};
-
-struct RenderDamageHandle {
-    VehicleRenderDamageComponent *ptr;
-    RenderDamageHandle() : ptr(0) {}
-    RenderDamageHandle(VehicleRenderDamageComponent *p) : ptr(p) {}
-};
+#include "vehicle/VehicleComponentMgr.h"
 
 struct TrafficAvoidanceTrackHandle {
     LaneTrackData *ptr;
@@ -198,17 +188,6 @@ public:
     bool HasDeletionListeners(VehicleHandle veh) const;
 };
 DSF_DECOMP_STATIC_ASSERT(offsetof(GameVehicleManager, m_vehicleEventObserver) == 0x89B0, gvm_observer);
-
-struct TrailComponentAllocHandle;
-class VehicleTrailComponent;
-
-class VehicleComponentMgr {
-public:
-    PulseOverlayHandle AllocPulseOverlayComponent();
-    RenderDamageHandle AllocRenderDamageComponent();
-    TrailComponentAllocHandle AllocTrailComponent();
-    void FreeTrailComponent(VehicleTrailComponent **trail);
-};
 
 class LaneTrackData;
 

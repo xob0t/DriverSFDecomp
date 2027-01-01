@@ -3,6 +3,7 @@
 
 #include "dsf_decomp.h"
 #include "common/Vec4fInit.h"
+#include "ai/AIMat44.h"
 #include "vehicle/VehiclePowertrain.h"
 #include <stddef.h>
 
@@ -61,10 +62,7 @@ public:
     Vec4f    m_contactNormalWorld;        // +0x02C..+0x03B
     int32_t  m_surfaceMaterialId;         // +0x03C
     void    *m_contactRigidBody;          // +0x040
-    Vec4f    m_wheelForwardAxis;          // +0x044..+0x053
-    Vec4f    m_wheelLateralAxis;          // +0x054..+0x063
-    Vec4f    m_wheelUpAxis;               // +0x064..+0x073
-    Vec4f    m_wheelFramePos;             // +0x074..+0x083
+    AIMat44  m_contactFrame;              // +0x044..+0x083
     Vec4f    m_contactOffset84;           // +0x084..+0x093
     float    m_field_094;                 // +0x094
     int32_t  m_field_098;                 // +0x098
@@ -100,6 +98,8 @@ public:
     bool8_t  m_parkLocked;                // +0x15F
     uint32_t m_pad_160;                   // +0x160..+0x163
 
+    void Init(const WheelInitDesc *desc);
+    void ResetContactFrame();
     Vec4f GetNegatedLateralAxis() const;
     void SetTireHeat(float heat);
     Vec4f GetSuspensionForce() const;
@@ -181,7 +181,8 @@ public:
     uint8_t      m_pad_1274[0xB8];
     void        *m_havokRigidBody;            // +0x132C
     int32_t      m_dynamicsSimState;          // +0x1330
-    uint8_t      m_pad_1334[0x0C];
+    int32_t      m_savedSimState;             // +0x1334
+    uint8_t      m_pad_1338[0x08];
     float        m_substepAccumDt;            // +0x1340
     bool8_t      m_flag1344;                  // +0x1344
     uint8_t      m_pad_1345[0x03];            // +0x1345..+0x1347
@@ -209,6 +210,11 @@ public:
     float GetDamagePowerScale() const;
     float GetForwardSpeed() const;
     void ApplyGravityOrAirborneAccel(const VehicleDynamicsSpec *spec, VehicleStepForces *stepForces) const;
+    void SetSimState(int32_t state);
+    void WakeFromSleep();
+    float GetEngineRpm() const;
+    const VehicleWheel *ForwardWheelConst(uint32_t wheelIdx) const;
+    float ForwardSpeed() const;
     void *GetRigidBody() const;
     int32_t GetSimState() const;
     void *GetPowertrain();
@@ -240,8 +246,10 @@ DSF_LAYOUT_ASSERT(sizeof(VehicleWheel) == 0x164, vw_size);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_rayStartWorld) == 0x00C, vw_rayStart);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_contactPointWorld) == 0x01C, vw_contactPt);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_surfaceMaterialId) == 0x03C, vw_matId);
-DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_wheelForwardAxis) == 0x044, vw_fwdAxis);
-DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_wheelLateralAxis) == 0x054, vw_latAxis);
+DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_contactFrame) == 0x044, vw_fwdAxis);
+DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_contactFrame) + offsetof(AIMat44, row2) == 0x064, vw_upAxis);
+DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_contactFrame) + offsetof(AIMat44, row3) == 0x074, vw_framePos);
+DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_contactFrame) + offsetof(AIMat44, row1) == 0x054, vw_latAxis);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_contactOffset84) == 0x084, vw_off84);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_isOnMovingBody) == 0x09C, vw_moving);
 DSF_LAYOUT_ASSERT(offsetof(VehicleWheel, m_suspensionForce) == 0x0A0, vw_suspForce);
@@ -284,6 +292,7 @@ DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_flag1344) == 0x1344, vd_flag1344);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_prevWorldMatrix) == 0x1348, vd_prevMat);
 
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_dynamicsSimState) == 0x1330, vd_m_dynamicsSimState);
+DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_savedSimState) == 0x1334, vd_savedSimState);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_havokRigidBody) == 0x132C, vd_m_havokRigidBody);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_wheelsOnMovingBodyCount) == 0xDB4, vd_m_wheelsOnMovingBodyCount);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamics, m_powertrain) == 0xE0, vd_m_powertrain);

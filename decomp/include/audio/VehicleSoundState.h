@@ -14,6 +14,7 @@ public:
     float m_orientation[4];
     AudioEmitter *m_emitter;
 
+    void AcquireEmitter(const char *debugName);
     bool IsPlayingIdActive(uint32_t playingId) const;
     __declspec(noinline) bool IsEventPlaying(uint32_t eventId) const;
     void SetRTPC(uint32_t rtpcId, float value);

@@ -255,11 +255,6 @@ TrafficEventWeightIndex::Range* TrafficEventWeightIndex::EqualRange(Range *out, 
     return FindRange(out, key);
 }
 
-// FUNCTION: DRIVER 0x0086BDC0 SIZE 0x49
-VehicleSpecIndex::Range* VehicleSpecIndex::EqualRange(Range *out, const int32_t *key) {
-    return FindRange(out, key);
-}
-
 // FUNCTION: DRIVER 0x004CF140 SIZE 0x49
 PresenceCategoryIndex::Range* PresenceCategoryIndex::EqualRange(Range *out, const uint32_t *key) {
     return FindRange(out, key);

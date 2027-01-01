@@ -754,3 +754,18 @@ void CharacterUpdateOutput::PushVec2(const uint32_t *hash, float x, float y) {
     values[valueCount++] = x;
     values[valueCount++] = y;
 }
+
+// FUNCTION: DRIVER 0x005746A0
+float InCarArmsUpdateSlot::EvalHandOverHandState() {
+    float angle = 0.0f;
+    if (m_activeAnimStateIds[0] == 0xB8B0B539) {
+        m_filteredSteer[1] = 0.25f;
+        m_filteredSteer[0] = 0.25f;
+        angle = 1.7455555f;
+    } else if (m_activeAnimStateIds[0] == 0xC4AFB1BF) {
+        m_filteredSteer[1] = -0.25f;
+        m_filteredSteer[0] = -0.25f;
+        angle = -1.7455555f;
+    }
+    return angle;
+}

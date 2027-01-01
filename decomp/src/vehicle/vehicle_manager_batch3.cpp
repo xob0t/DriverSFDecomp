@@ -203,3 +203,24 @@ void VehicleLightsComponent::SetAllLights(bool enable) {
         }
     }
 }
+
+// FUNCTION: DRIVER 0x008C4FE0
+void GameVehicleManager::AddCustomVehicleSimAnchor(
+    PodVehicleHandle vehicle,
+    int32_t priorityTier,
+    float innerRadius,
+    float outerRadius,
+    float priorityWeight,
+    float secondaryPriority,
+    int32_t roleMode,
+    bool8_t isEnabled) {
+    m_simArbiter.AddVehicleTargetAnchor(
+        vehicle,
+        priorityTier,
+        innerRadius,
+        outerRadius,
+        priorityWeight,
+        secondaryPriority,
+        roleMode,
+        isEnabled);
+}

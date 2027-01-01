@@ -37,10 +37,57 @@ struct Win32AsyncFile {
 
     uint32_t GetAlignedSize() const;
     bool IsIdle();
-    uint32_t BeginRead(void *dst, int32_t byteCount);
+    bool BeginRead(void *dst, int32_t byteCount);
+    __declspec(noinline) bool CancelPendingIO();
+    __declspec(noinline) bool TryCancel();
+    bool PollOverlapped();
+    bool BeginWrite(void *, int32_t);
+    void EnqueueTransfer();
+    void CloseHandleInternal();
+    bool PollTransfer();
+    bool Close();
+    void Destruct();
+    int32_t SeekInternal(int32_t, int32_t);
 };
 DSF_LAYOUT_ASSERT(sizeof(OVERLAPPED) == 0x14, OVERLAPPED_size);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_overlapped) == 0x0C, Win32AsyncFile_overlapped);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_hFile) == 0x24, Win32AsyncFile_hFile);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_alignedFileSize) == 0x28, Win32AsyncFile_alignedFileSize);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_rawFileSize) == 0x2C, Win32AsyncFile_rawFileSize);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_filePos) == 0x30, Win32AsyncFile_filePos);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_openMode) == 0x34, Win32AsyncFile_openMode);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_isOpen) == 0x38, Win32AsyncFile_isOpen);
+DSF_LAYOUT_ASSERT(offsetof(Win32AsyncFile, m_isBusy) == 0x39, Win32AsyncFile_isBusy);
 DSF_LAYOUT_ASSERT(sizeof(Win32AsyncFile) == 0x3C, Win32AsyncFile_size);
+
+struct FileServiceLink {
+    FileServiceLink *prev, *next;
+};
+struct FileServiceNode : FileServiceLink {
+    Win32AsyncFile *file;
+};
+
+DSF_LAYOUT_ASSERT(sizeof(FileServiceLink) == 8, file_link_size);
+DSF_LAYOUT_ASSERT(sizeof(FileServiceNode) == 12, file_node_size);
+DSF_LAYOUT_ASSERT(offsetof(FileServiceNode, file) == 8, file_node_pointer);
+
+struct FilesystemIOService {
+    uint8_t m_pad0000[0x2000];
+    FileServiceNode *m_freeNodes;
+    int32_t m_freeCount, m_usedCount;
+    uint8_t m_pad200c[0x180];
+    FileServiceLink m_sentinel;
+    bool8_t m_active, m_hasPending;
+    bool ResolvePath(const char *virtualPath, uint32_t modeFlags, char *outPath);
+    bool CancelFile(Win32AsyncFile *file);
+    void PollQueue();
+    void EnqueueFile(Win32AsyncFile *file);
+    void Shutdown();
+    void Destruct();
+};
+DSF_LAYOUT_ASSERT(offsetof(FilesystemIOService, m_sentinel) == 0x218c, FileService_sentinel);
+DSF_LAYOUT_ASSERT(offsetof(FilesystemIOService, m_active) == 0x2194, FileService_active);
+DSF_LAYOUT_ASSERT(offsetof(FilesystemIOService, m_hasPending) == 0x2195, FileService_pending);
 
 struct FileLayerSlotTable {
     Win32AsyncFile *m_slots[32];   // +0x00..+0x7F

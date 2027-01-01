@@ -1,3 +1,4 @@
+#include "audio/SoundTransitionAmbienceService.h"
 #include "audio/ImaAdpcm.h"
 #include "audio/AudioSubsystems.h"
 #include "audio/ParticleSoundEmitter.h"
@@ -67,11 +68,11 @@ void WwiseMotionManager::Init() {
 // FUNCTION: DRIVER 0x0084B2F0
 void WwiseMotionManager::SetPlayerVibrationEnabled(bool8_t enabled, uint8_t playerIndex) {
     if (!enabled && m_vibrationEnabled[playerIndex] && !m_playerSuppressed[playerIndex]) {
-        PadBinding binding;
+        PadBindingInfo binding;
         InputManager *im = GetEngine()->m_inputMgr;
         im->GetPadBindingForUser(playerIndex, &binding);
-        if (binding.m_controllerPort != -1 && binding.m_controllerPort < 4) {
-            AK::MotionEngine::RemovePlayerMotionDevice(binding.m_controllerPort, 0, 0x196);
+        if (binding.m_userId != -1 && binding.m_userId < 4) {
+            AK::MotionEngine::RemovePlayerMotionDevice(binding.m_userId, 0, 0x196);
         }
         m_deviceDetachedState[playerIndex] = 1;
         m_controllerPort[playerIndex] = -1;
@@ -781,3 +782,8 @@ int32_t g_ImaAdpcmStepTable_TU27[89] = IMA_STEP_VALUES; // 0x00F3F4A0
 
 #undef IMA_INDEX_VALUES
 #undef IMA_STEP_VALUES
+
+// FUNCTION: DRIVER 0x0054C3B0
+void SoundTransitionAmbienceService::RestoreAfterCutscene() {
+    GetEngine()->m_audioManager->PostDefaultEvent(0x12E2057Du);
+}

@@ -258,7 +258,7 @@ DSF_LAYOUT_ASSERT(offsetof(TrafficEventWeightIndexLayout, sentinel) == 0xE4, Tra
 DSF_LAYOUT_ASSERT(sizeof(TrafficEventWeightIndex::Link) == 8, TrafficEventWeightIndex_stride);
 
 struct VehicleSpecIndex : SortedRecordIndex<int32_t, 0x444> {
-    Range* EqualRange(Range *out, const int32_t *key);
+    __declspec(noinline) Range* EqualRange(Range *out, const int32_t *key);
 };
 typedef SortedRecordIndex<int32_t, 0x444> VehicleSpecIndexLayout;
 DSF_LAYOUT_ASSERT(offsetof(VehicleSpecIndexLayout, sentinel) == 0x444, VehicleSpecIndexLayout_sentinel);

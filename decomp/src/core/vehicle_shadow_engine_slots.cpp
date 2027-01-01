@@ -17,8 +17,8 @@ void VehicleEffectsRenderManager::AddOrientedQuadSecondary(const float *quadPara
 // FUNCTION: DRIVER 0x00535BB0
 ShadowInstanceHandle VehicleShadowManager::CreateInstance(GameVehicle *vehicle) {
     ObjectPool_GetFreeCount(0x1F);
-    VehicleShadowInstance *inst;
-    ClassFactory_MakeObject(&inst, 0x93);
+    ClassFactoryHandle factoryHandle = ClassFactory_MakeObject(0x93);
+    VehicleShadowInstance *inst = static_cast<VehicleShadowInstance *>(factoryHandle.m_ptr);
     ShadowInstanceHandle handle(inst);
     ClassFactory_GetClassInfo(0x93);
     handle.ptr->Init(m_atlasTextureHandle, vehicle);

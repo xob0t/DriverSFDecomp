@@ -1312,6 +1312,36 @@ class Offline(unittest.TestCase):
             vr.Image(Path(__file__))
 
 
+class SharedLifetimeTable(unittest.TestCase):
+    def test_one_pure_slot_and_distinct_base_names(self):
+        index = vr.Index.load([])
+        tables = [r for r in index.records[0xEA5C30] if r["kind"] == "vtable"]
+        self.assertEqual(len(tables), 1)
+        table = tables[0]
+        self.assertEqual(table["slot_count"], 1)
+        self.assertEqual(len(table["slots"]), 1)
+        slot = table["slots"][0]
+        self.assertEqual((slot["index"], slot["name"], slot["va"]), (0, "_purecall", "0x00C28B85"))
+        self.assertEqual(index.names["function", slot["name"]], {0xC28B85})
+        for base in ("LuaModuleLifetime", "IActiveLifeBehaviour", "INetBase", "IZapTransitionTaskBase"):
+            self.assertEqual(index.names["vtable", base], {0xEA5C30})
+
+    @unittest.skipUnless(os.getenv("DSF_RELOC_LIVE") == "1", "set DSF_RELOC_LIVE=1 for dsf-build")
+    def test_lifetime_provider_stops_before_next_table(self):
+        paths = [vr.ROOT / "decomp/src/lua/lua_race_atlas_modules.cpp"]
+        result = vr.verify(paths, Path(os.getenv("DSF_EXE", vr.DEFAULT_EXE)), jobs=1)
+        uses = [s for s in result.sites if s.symbol == "??_7LuaModuleLifetime@@6B@"]
+        self.assertTrue(uses)
+        self.assertEqual(result.pe.read(0xEA5C30, 8), dword(0xC28B85) + dword(0xC5AE30))
+        for site in uses:
+            self.assertEqual((site.base, site.status), (0xEA5C30, "verified"))
+            self.assertTrue(site.tables)
+            for table in site.tables:
+                self.assertEqual(table.provider["size"], 4)
+                self.assertEqual([(s.va, s.target, s.symbol) for s in table.slots],
+                                 [(0xEA5C30, 0xC28B85, "__purecall")])
+
+
 class SpawnerAndZapTables(unittest.TestCase):
     lengths = {0xE2FF0C: 6, 0xE2FF24: 6, 0xE2FF8C: 7, 0xE2DDD0: 4, 0xE2E088: 4}
 

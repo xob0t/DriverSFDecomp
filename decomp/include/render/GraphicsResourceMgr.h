@@ -304,8 +304,10 @@ struct ShiftRenderCache {
 };
 
 struct ICommonPureBase {
-    virtual ~ICommonPureBase() {}
+    virtual ~ICommonPureBase() = 0;
 };
+
+inline ICommonPureBase::~ICommonPureBase() {}
 
 struct IRenderTargetBase : ICommonPureBase {
 };
@@ -477,7 +479,7 @@ extern ExpiredTextureUidList g_Graphics_ExpiredTextureUids;
 extern ExpiredMeshUidList g_Graphics_ExpiredMeshUids;
 extern RenderView *g_Graphics_DefaultRenderView;
 extern AsyncTaskGroupHolder *g_Graphics_AsyncTaskGroupHolder;
-extern void *g_SubmodelOwner;
+#include "render/DrspStreamer.h"
 extern GraphicsPoolHeapEntry g_Graphics_PoolHeapEntries[];
 
 struct ResourceReleaseDebug {
@@ -567,17 +569,6 @@ DSF_GRAPHICS_RES_MGR_STATIC_ASSERT(offsetof(ResourceReleaseDebug, drain_batch_co
 
 extern void DrawListThread_WaitIdle();
 
-struct RenderQueueHolder {
-    RenderQueueManager *manager; // +0x00
-
-    __declspec(noinline) void PushFlushMarker(uint8_t flag);
-    __declspec(noinline) void BeginFrame();
-    void EnsureCommandStats();
-    void EmitFlushMarker();
-};
-DSF_LAYOUT_ASSERT(sizeof(RenderQueueHolder) == 0x04, RenderQueueHolder_size);
-DSF_LAYOUT_ASSERT(offsetof(RenderQueueHolder, manager) == 0x00, RenderQueueHolder_manager);
-
 struct DrspJob {
     uint8_t pad_00[0x0C];
     uint8_t completed; // +0x0C
@@ -597,7 +588,6 @@ struct DefaultRenderStates {
     __declspec(noinline) void ResetAll(bool unused_flag);
 };
 
-extern RenderQueueHolder g_DrawQueueHolder;
 extern HANDLE  *g_RenderQueueFilter_ConsumerSemaphorePtr;
 extern uint32_t g_RenderQueueFilter_WaitThreshold;
 extern uint32_t g_FilterOutputBuffer_End;

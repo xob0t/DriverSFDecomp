@@ -347,6 +347,8 @@ DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightEntry) == 0x58, DynamicLight
 DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightEntry, desc) == 0, DynamicLightEntry_desc);
 DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightEntry, world_position) == 0x44, DynamicLightEntry_world_position);
 DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightEntry, remaining_ticks) == 0x54, DynamicLightEntry_remaining_ticks);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(DynamicLightPodIter) == 4, DynamicLightPodIter_size);
+DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(DynamicLightPodIter, ptr) == 0, DynamicLightPodIter_ptr);
 DSF_DYN_LIGHT_POOL_STATIC_ASSERT(sizeof(QuadDrawOptions) == 0x14, QuadDrawOptions_size);
 DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, mode) == 0, QuadDrawOptions_mode);
 DSF_DYN_LIGHT_POOL_STATIC_ASSERT(offsetof(QuadDrawOptions, flags) == 0x4, QuadDrawOptions_flags);

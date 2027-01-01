@@ -97,18 +97,10 @@ extern void __cdecl AsyncSpoolJobManager_Update();
 
 #include "common/PlatformHost.h"
 
-struct PadBinding {
-    uint32_t m_deviceType;     // +0x00
-    int32_t  m_controllerPort; // +0x04
-};
-
-class InputManager {
-public:
-    void **m_vftable; // +0x00
-    bool GetPadBindingForUser(uint32_t userIndex, PadBinding *outBinding);
-};
+#include "core/InputManager.h"
 
 class SoundBankManager;
+class SoundEnvironmentOverrideService;
 
 class Engine {
 public:
@@ -121,9 +113,13 @@ public:
     uint8_t                  m_pad60[0x04];       // +0x060
     WwiseMotionManager      *m_wwiseMotionManager;// +0x064
     InputManager * volatile  m_inputMgr;          // +0x068
-    uint8_t                  m_pad6C[0x300];      // +0x06C
+    uint8_t                  m_pad6C[0x204];
+    SoundEnvironmentOverrideService *m_soundEnvironmentOverrideService; // +0x270
+    uint8_t                  m_pad274[0xF8];     // +0x274
     ProfileManager          *m_profileManager;    // +0x36C
 };
+
+DSF_LAYOUT_ASSERT(offsetof(Engine, m_soundEnvironmentOverrideService) == 0x270, audio_engine_environment_override);
 
 extern Engine *g_Engine;
 extern Engine * __cdecl Engine_GetSingleton();

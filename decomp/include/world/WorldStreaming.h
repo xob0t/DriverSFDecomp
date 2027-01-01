@@ -41,7 +41,7 @@ extern void __cdecl PhysicsWorld_DetachSectorJnr(void *world, void *jnrRes);
 extern void __cdecl PhysicsWorld_ResetSector(void *world);
 extern int32_t __cdecl PhysicsJnr_GetSectorId(void *jnrRes);
 extern void __cdecl PhysicsWorld_UnregisterTerrainProvider(void *world, int32_t a, int32_t b);
-extern void __cdecl PhysicsWorld_ReleaseWallBody(void *body);
+#include "world/PhysicsWorld.h"
 
 extern const Mat44f * __cdecl StaticProp_GetFullTransformMatrix(const void *propInst);
 
@@ -68,16 +68,7 @@ WORLD_CONTROL_STATIC_ASSERT(offsetof(CompiledActionTable, m_entries) == 4, compi
 
 extern InputControlSetManager g_InputControlSetManagerA;
 
-class InputControlMap {
-public:
-    uint32_t         m_header[4];   // +0x0000
-    InputControlSlot m_slots[256];  // +0x0010 (0x1400 bytes)
-    uint32_t         m_slotCount;   // +0x1410
-
-    void Init(uint32_t header, CompiledActionTable *table, void *tableEnd, int32_t playerIndex);
-    InputControlSlot **GetSlotByActionId(InputControlSlot **out, int32_t action);
-    void InitDualPlayer(uint32_t controlSetId);
-};
+#include "profile/InputControlMap.h"
 
 class IInputActionDispatcher {
 public:
@@ -284,15 +275,14 @@ public:
     PropSystem             *m_propSystem;         // +0x244
     uint8_t                 m_pad248[0x4];
     AnimatedPropManager    *m_animatedPropManager;// +0x24C
-
-    static Engine * __cdecl GetSingleton();
 };
 
 extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
 __forceinline Engine *GetEngineSingleton() {
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     return g_Engine;
 }
@@ -348,9 +338,9 @@ extern void *g_TerrainPatchWallBodies[2];
 
 #define DSF_WORLD_STREAMING_STATIC_ASSERT(cond, name) typedef char dsf_world_streaming_sa_##name[(cond) ? 1 : -1]
 DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(InputControlMap) == 0x1414, InputControlMap_size);
-DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_header) == 0, InputControlMap_m_header);
+DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_field00) == 0, InputControlMap_m_header);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_slots) == 0x10, InputControlMap_m_slots);
-DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(InputControlMap, m_slotCount) == 0x1410, InputControlMap_m_slotCount);
+DSF_WORLD_STREAMING_STATIC_ASSERT((offsetof(InputControlMap, m_slots) + offsetof(InputControlSlotArray, m_count)) == 0x1410, InputControlMap_m_slotCount);
 DSF_WORLD_STREAMING_STATIC_ASSERT(sizeof(VisMaskBuffer) == 0x104, VisMaskBuffer_size);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(VisMaskBuffer, m_data) == 0, VisMaskBuffer_m_data);
 DSF_WORLD_STREAMING_STATIC_ASSERT(offsetof(VisMaskBuffer, m_size) == 0x100, VisMaskBuffer_m_size);

@@ -6,17 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "common/IPlatformHost.h"
-
-class Engine {
-public:
-    uint8_t        m_pad_00[0x1C];
-    IPlatformHost *m_platformHost; // +0x1C
-
-    static Engine *GetSingleton();
-};
-
-extern Engine *g_Engine;
+#include "common/EnginePlatformHost.h"
 
 extern const InputKeyNameEntry g_DefaultKeyboardKeyTable[143];
 extern const InputKeyNameEntry g_MouseButtonKeyTable[8];

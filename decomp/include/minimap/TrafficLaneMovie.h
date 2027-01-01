@@ -36,26 +36,13 @@ extern int __cdecl Game_Snprintf(char *buf, size_t size, const char *fmt, ...);
 
 #include "common/ServiceSlotRef.h"
 
-class BinkManager {
-public:
-    void DestroyPlayer(BinkPlayer **playerPtr);
-};
+#include "minimap/BinkManager.h"
 
 #include "core/UidlManager.h"
 
 struct SpeechChannel;
 
-class SubtitleManager {
-public:
-    void Initialize();
-    void Shutdown();
-    void ClearCompletionCallback(SpeechChannel *channel);
-    void Update();
-    bool IsMovieTrackPlaying(uint32_t trackCrc32);
-    void StopTrack(uint32_t trackCrc32);
-    void SetPaused(bool paused);
-    void Render(void *renderCtx);
-};
+#include "audio/SubtitleManager.h"
 
 class MinimapMarkerManager {
 public:
@@ -63,6 +50,10 @@ public:
 };
 
 #include "common/ServiceProxy.h"
+
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
 class Engine {
 public:
@@ -77,14 +68,11 @@ public:
     uint8_t                         m_pad_1EC[0x578];
     MinimapMarkerManager           *m_minimapMarkerManager; // +0x764
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
-
     static Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     static ServiceSlotRef<GraphicsManager> GetGraphicsManager() {

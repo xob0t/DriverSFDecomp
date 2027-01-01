@@ -187,6 +187,10 @@ struct ParticleSystemDesc {
     }
 
     ParticleSystemDesc();
+
+    // GetSlotDesc writes the complete output before the caller reads it.
+    enum Initialization { OutputBuffer };
+    explicit ParticleSystemDesc(Initialization) {}
 };
 
 DSF_LAYOUT_ASSERT(offsetof(ParticleEmitterDesc, position) == 0x80, off_particle_position);

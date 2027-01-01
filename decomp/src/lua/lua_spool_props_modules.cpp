@@ -724,12 +724,12 @@ int32_t __cdecl LuaWrap_spoolsystem_position(lua_State *L) {
         pos.y = source.y;
         pos.z = source.z;
         pos.w = source.w;
-        lua_pushvector_raw(L, &pos);
+        lua_pushvector(L, &pos);
         return 1;
     }
     if (lua_isvector(L, -2) != 0) {
         LuaVec4f pos;
-        lua_tovector_raw(L, -2, &pos);
+        lua_tovector(L, -2, &pos);
         GetSpoolCentreManager().ptr->UpdateSpoolCentre(pos.x, pos.y, pos.z, 0);
     }
     return 0;
@@ -803,3 +803,11 @@ uint32_t g_PvsDiag_Stat1; // 0x0123BD54
 uint32_t g_PvsDiag_Stat2; // 0x0123BD5C
 
 const char *g_SpoolAvailabilityTableName = "spoolavailability"; // 0x00F0F934
+
+const char *TransitionsLuaModule::s_aliasName;               // 0x0123BC14
+const char *PvsDiagnosticsLuaModule::s_aliasName;            // 0x0123BDDC
+const char *AlleyChaserLuaModule::s_aliasName;               // 0x0123BF20
+const char *BillboardManagerLuaModule::s_aliasName;          // 0x0123BFB8
+const char *GuiSpoolerLuaModule::s_aliasName;                // 0x0123C0D8
+const char *LocalisationSpoolerLuaModule::s_aliasName;       // 0x0123C174
+const char *SpoolSystemLuaModuleBase::s_aliasName;           // 0x0123C2C0

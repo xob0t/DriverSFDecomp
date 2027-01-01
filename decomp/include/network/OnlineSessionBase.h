@@ -390,6 +390,10 @@ public:
 
 #include "common/ServiceSlotRef.h"
 
+class Engine;
+extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
+
 class Engine {
 public:
     uint8_t                 m_pad_000[0x7C];
@@ -423,23 +427,21 @@ public:
     uint8_t                 m_pad_6BC[0x60];
     FrontendOverlayManager *m_frontendOverlayManager; // +0x71C
 
-    static Engine *s_instance;
-    static Engine * __cdecl GetSingleton();
 
     static __forceinline Engine *Get() {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
-        return s_instance;
+        return g_Engine;
     }
 
     template <typename T>
     static inline ServiceSlotRef<T> GetServiceRef(T * Engine::*member) {
-        if (s_instance == 0) {
-            s_instance = GetSingleton();
+        if (g_Engine == 0) {
+            g_Engine = Engine_GetSingleton();
         }
         ServiceSlotRef<T> r;
-        r.ptr = s_instance->*member;
+        r.ptr = g_Engine->*member;
         return r;
     }
 

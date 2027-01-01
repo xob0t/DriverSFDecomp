@@ -7,6 +7,7 @@ struct Mat44fOps;
 
 class GameSoundManager {
 public:
+    void Dtor();
     int32_t  m_cameraTypeOverride;      // +0x000
     uint8_t  m_pad_004[0x08];
     bool8_t  m_pauseMapFlag0C;          // +0x00C

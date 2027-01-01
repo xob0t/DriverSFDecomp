@@ -14,4 +14,13 @@ struct VehicleDynamicsHandle {
 DSF_LAYOUT_ASSERT(sizeof(VehicleDynamicsHandle) == 4, const_dynamics_handle_size);
 DSF_LAYOUT_ASSERT(offsetof(VehicleDynamicsHandle, ptr) == 0, const_dynamics_handle_ptr);
 
+struct MutableVehicleDynamicsHandle {
+    VehicleDynamics *ptr;
+    MutableVehicleDynamicsHandle() : ptr(0) {}
+    MutableVehicleDynamicsHandle(VehicleDynamics *p) : ptr(p) {}
+};
+
+DSF_LAYOUT_ASSERT(sizeof(MutableVehicleDynamicsHandle) == 4, mutable_dynamics_size);
+DSF_LAYOUT_ASSERT(offsetof(MutableVehicleDynamicsHandle, ptr) == 0, mutable_dynamics_ptr);
+
 #endif

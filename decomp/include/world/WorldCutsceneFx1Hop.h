@@ -79,16 +79,7 @@ struct BallisticPropFragment {
 // CameraSceneOutput (0x005AE5E0)
 // ============================================================================
 
-struct CameraSceneOutput {
-    float   m_fovRadians;      // +0x00
-    AIMat44 m_worldMatrix;     // +0x04..+0x43
-    AIMat44 m_prevWorldMatrix; // +0x44..+0x83
-    Vec4f   m_upVector;        // +0x84..+0x93
-    int32_t m_behaviourType;   // +0x94
-    uint32_t m_extraParam438;  // +0x98
-
-    CameraSceneOutput();
-};
+#include "camera/CameraSceneOutput.h"
 
 DSF_LAYOUT_ASSERT(sizeof(Mat44Ex) == 0x40, wcf_mat44ex_size);
 DSF_LAYOUT_ASSERT(offsetof(Mat44Ex, row3) == 0x30, wcf_mat44ex_row3);
@@ -103,9 +94,5 @@ DSF_LAYOUT_ASSERT(offsetof(BallisticPropFragment, m_modelUid) == 0x78, bpf_uid);
 DSF_LAYOUT_ASSERT(offsetof(BallisticPropFragment, m_modelUidIndex) == 0x80, bpf_uididx);
 DSF_LAYOUT_ASSERT(offsetof(BallisticPropFragment, m_lifetime) == 0x8C, bpf_life);
 DSF_LAYOUT_ASSERT(offsetof(BallisticPropFragment, m_flag90) == 0x90, bpf_flag90);
-DSF_LAYOUT_ASSERT(offsetof(CameraSceneOutput, m_worldMatrix) == 0x04, cso_wmat);
-DSF_LAYOUT_ASSERT(offsetof(CameraSceneOutput, m_prevWorldMatrix) == 0x44, cso_pmat);
-DSF_LAYOUT_ASSERT(offsetof(CameraSceneOutput, m_upVector) == 0x84, cso_up);
-DSF_LAYOUT_ASSERT(sizeof(CameraSceneOutput) == 0x9C, cso_size);
 
 #endif // DSF_SPIKE_000F07D2_WORLD_CUTSCENE_FX_1HOP_H

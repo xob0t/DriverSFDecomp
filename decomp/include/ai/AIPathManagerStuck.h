@@ -182,8 +182,10 @@ DSF_AI2_STATIC_ASSERT(offsetof(LowLevelAIDynamic, m_enableGroundProbes) == 0x155
 
 class IPathRequestBase {
 public:
-    virtual ~IPathRequestBase() {}
+    virtual ~IPathRequestBase() = 0;
 };
+
+inline IPathRequestBase::~IPathRequestBase() {}
 
 class LowLevelAIPathRequest : public IPathRequestBase {
 public:

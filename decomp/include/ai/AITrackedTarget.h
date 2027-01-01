@@ -16,6 +16,7 @@ struct AIRoadHandle {
     AIRoadHandle() {}
     explicit AIRoadHandle(uint16_t raw) : m_raw(raw) {}
 
+    void SetRoadPtr(const RoadSegment *roadPtr);
     RoadSegment *GetSegmentPtr() const;
     bool         operator==(const AIRoadHandle &other) const;
     bool         operator!=(const AIRoadHandle &other) const;

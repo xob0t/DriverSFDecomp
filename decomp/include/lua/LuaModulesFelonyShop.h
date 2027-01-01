@@ -31,7 +31,7 @@ extern "C" {
     void __cdecl lua_settop(lua_State *L, int idx);
     int __cdecl lua_type(lua_State *L, int idx);
     float __cdecl lua_tonumber(lua_State *L, int idx);
-    int __cdecl lua_tointeger_u(lua_State *L, int idx);  // Signed conversion. Callers store the result in uint32_t.
+    int __cdecl lua_tointeger(lua_State *L, int idx);  // Signed conversion. Callers store the result in uint32_t.
     const char *__cdecl lua_tolstring(lua_State *L, int idx, size_t *len);
     void __cdecl lua_pushnil(lua_State *L);
     void __cdecl lua_pushboolean(lua_State *L, int b);

@@ -6,6 +6,8 @@
 #include "world/PropFragmentManager.h"
 #include "world/PropMatrix.h"
 #include "world/PropSpawnParams.h"
+#include "world/PropResource.h"
+#include "world/RuntimePropRenderSubmission.h"
 #include "world/PropProvider.h"
 #include "world/WorldSectorPool.h"
 #include "world/PropTypeProxyClass.h"
@@ -29,14 +31,7 @@ struct Vec4fEx : public Vec4f {
 
 extern void __cdecl Mat4_Lerp(Mat44fEx *out, const Mat44fEx *a, const Mat44fEx *b, float t);
 
-struct RenderBoundsBox {
-    Vec4f m_origin; // +0x00
-    Vec4f m_axisX;  // +0x10
-    Vec4f m_axisY;  // +0x20
-    Vec4f m_axisZ;  // +0x30
-
-    void TransformByMatrix(const Mat44Ex *mat);
-};
+#include "world/RenderBoundsBox.h"
 
 extern const RenderBoundsBox *g_ModelBoundsTable[];
 
@@ -61,15 +56,14 @@ public:
     ShiftTerrainManager *m_shiftTerrainManager; // +0x200
     uint8_t              m_pad204[0x03C];
     WorldSectorPool     *m_worldSectorPool;     // +0x240
-
-    static Engine * __cdecl GetSingleton();
 };
 
 extern Engine *g_Engine;
+extern Engine *__cdecl Engine_GetSingleton();
 
 __forceinline Engine *GetEngineSingleton() {
     if (g_Engine == 0) {
-        g_Engine = Engine::GetSingleton();
+        g_Engine = Engine_GetSingleton();
     }
     return g_Engine;
 }
@@ -94,11 +88,6 @@ extern void     __cdecl PhysicsBody_SetTransform(void *body, const Mat44fEx *mat
 // PropTypeProxy, PropSpawnParams, PropHandle, RuntimeProp
 // ============================================================================
 
-struct PropTypeRecord {
-    Mat44fEx m_localMat; // +0x00
-    uint64_t m_uid64;    // +0x40
-};
-
 __forceinline const Mat44fEx *PropTypeProxy::GetLocalMat() const {
     return &m_typeRecord->m_localMat;
 }
@@ -111,13 +100,6 @@ struct PropHandleRet {
 };
 
 #include "world/RuntimePropHandle.h"
-
-struct RuntimePropRenderSubmission {
-    RenderBoundsBox         m_bounds; // +0x00 (0x40 bytes)
-    uint32_t                m_flags;  // +0x40
-    RuntimeProp * volatile  m_prop;   // +0x44
-    uint32_t                m_pad48[2];
-};
 
 #include "world/IPropSmashCallback.h"
 
@@ -295,8 +277,8 @@ public:
 #define DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(cond, name) typedef char dsf_runtime_prop_frags_sa_##name[(cond) ? 1 : -1]
 DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(sizeof(RenderBoundsBox) == 0x40, RenderBoundsBox_size);
 DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_origin) == 0, RenderBoundsBox_m_origin);
-DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisX) == 0x10, RenderBoundsBox_m_axisX);
-DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisZ) == 0x30, RenderBoundsBox_m_axisZ);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisExtents) == 0x10, RenderBoundsBox_m_axisX);
+DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(RenderBoundsBox, m_axisExtents) + 2 * sizeof(Vec4f) == 0x30, RenderBoundsBox_m_axisZ);
 DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(sizeof(PropEventListenerList) == 0x10C, PropEventListenerList_size);
 DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropEventListenerList, m_entries) == 0, PropEventListenerList_m_entries);
 DSF_RUNTIME_PROP_FRAGS_STATIC_ASSERT(offsetof(PropEventListenerList, m_count) == 0x108, PropEventListenerList_m_count);

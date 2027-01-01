@@ -754,3 +754,16 @@ void GameVehicle::SetupInCarArms() {
         m_dynamicActor->SetupPlayerInCarArms(VehicleHandle(this));
     }
 }
+
+// FUNCTION: DRIVER 0x008E6290
+int32_t VehicleRenderDamageComponent::IsPartInVariantDefaultMask(uint32_t partIdx) const {
+    uint64_t mask = m_modelVariantMeta->m_data.m_regions[m_variantIndex].regionMask;
+    return (mask & (1ULL << partIdx)) != 0 ? 1 : 0;
+}
+
+// FUNCTION: DRIVER 0x008E62D0
+int32_t VehicleRenderDamageComponent::IsDefaultPartMissing(uint32_t partIdx) const {
+    uint64_t defaultMask = m_modelVariantMeta->m_data.m_regions[m_variantIndex].regionMask;
+    uint64_t bit = 1ULL << partIdx;
+    return ((defaultMask & bit & ~m_attachedPartMask) != 0) ? 1 : 0;
+}
